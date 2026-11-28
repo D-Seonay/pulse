@@ -193,7 +193,7 @@ Pas de compte, pas de serveur, pas de publicité, aucune analytics. Pulse n'écr
 Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical.
 ```
 
-Points à contrôler avant de coller : chaque fonction citée existe dans le build soumis (widgets, écran verrouillé, Live Activity, import Hevy, rappels de compléments, course GPS et export GPX, photos de séance et photos de corps, objectif de sommeil et rappel de coucher, partage, plateau, raccourcis Siri). Le meilleur segment des records de course n'est calculé que pour les courses suivies dans Pulse (#88 partiel) : la phrase le dit à propos de la course GPS.
+Points à contrôler avant de coller : chaque fonction citée existe dans le build soumis (widgets, écran verrouillé, Live Activity, import Hevy, rappels de compléments, course GPS et export GPX, photos de séance et photos de corps, objectif de sommeil et rappel de coucher, partage, plateau, raccourcis Siri). Le meilleur segment des records de course est calculé pour les courses suivies dans Pulse et pour celles d'Apple Santé qui ont des échantillons de distance ou un tracé (#88) ; une course sans l'un ni l'autre garde l'allure moyenne.
 
 ### Nouveautés de la version 1.0.5
 
