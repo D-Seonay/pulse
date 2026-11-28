@@ -25,8 +25,8 @@ extension AppDependencies {
     }
 
     /// Le passage du jour : les nuits, puis les courses et les vélos quand la source Apple Santé sait les lire (spec M6 §3), le
-    /// poids et la masse grasse (spec M7 §14), les meilleurs segments des courses Pulse, les règles anti-interférence (§9), et la
-    /// série et la semaine publiées avec l'instantané du widget (§11).
+    /// poids et la masse grasse (spec M7 §14), les meilleurs segments des courses (Pulse et Apple Santé), les règles
+    /// anti-interférence (§9), et la série et la semaine publiées avec l'instantané du widget (§11).
     static func makeRefresher(_ wiring: Wiring, stores: RefresherStores, scores: DailyScoreService) -> DayRefresher {
         let calendar = wiring.calendar
         let workouts = DeduplicatingWorkoutRepository(base: stores.storedWorkouts)
@@ -53,7 +53,7 @@ extension AppDependencies {
             planning: stores.planning, relocation: SwiftDataHealthDataRelocation(modelContainer: stores.container),
             runBestEfforts: RunBestEffortIndex(
                 workouts: stores.storedWorkouts, tracks: SwiftDataRunTrackRepository(modelContainer: stores.container),
-                store: stores.runBestEfforts),
+                store: stores.runBestEfforts, health: wiring.healthSource as? any HealthRunPathSource),
             calendar: calendar, now: wiring.now)
     }
 }

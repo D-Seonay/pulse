@@ -38,15 +38,15 @@ public enum RunDistance: Double, CaseIterable, Sendable {
     case half = 21_097.5
 }
 
-/// Le meilleur temps sur une distance : le meilleur segment continu d'une course Pulse quand son tracé l'a donné, sinon le temps
-/// de la sortie ramené à son allure moyenne.
+/// Le meilleur temps sur une distance : le meilleur segment continu d'une course quand son tracé (Pulse) ou ses échantillons de
+/// distance (Apple Santé) l'ont donné, sinon le temps de la sortie ramené à son allure moyenne.
 public struct RunBest: Sendable, Equatable, Identifiable {
     public var distance: RunDistance
     public var seconds: Double?
     /// Le début de la sortie qui donne le temps.
     public var date: Date?
     public var isNew: Bool
-    /// Vrai si le temps vient d'un vrai segment du tracé ; faux s'il est ramené à l'allure moyenne de la sortie.
+    /// Vrai si le temps vient d'un vrai segment de la course ; faux s'il est ramené à l'allure moyenne de la sortie.
     public var isSegment: Bool
 
     public var id: RunDistance { distance }
@@ -80,7 +80,7 @@ public struct RecordStats: Sendable, Equatable {
     public static func make(records: [PersonalRecord], sessions: [WorkoutSession], directory: ExerciseDirectory,
                             period: StatsPeriod, now: Date, calendar: Calendar,
                             runEfforts: [UUID: RunBestEfforts] = [:]) -> RecordStats {
-        // `runEfforts` : les meilleurs segments déjà calculés des courses Pulse (cache rempli au passage du jour), par séance.
+        // `runEfforts` : les meilleurs segments déjà calculés des courses (cache rempli au passage du jour), par séance.
         let interval = period.interval(now: now, calendar: calendar)
         return RecordStats(
             strength: strengthLines(records: records, sessions: sessions, directory: directory, interval: interval),

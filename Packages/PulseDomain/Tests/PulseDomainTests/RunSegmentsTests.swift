@@ -121,6 +121,66 @@ struct RunSegmentsTests {
         #expect(RunSegments.fastest(meters: 5_000, in: samples) == nil)
     }
 
+    /// Une sortie d'Apple Santé, un échantillon de distance toutes les 10 s : `speeds[i]` est la vitesse (m/s) du (i+1)e km.
+    private static func healthDistances(_ speeds: [Double], start: Date) -> [RunDistanceSample] {
+        var samples: [RunDistanceSample] = []
+        var time = start
+        for speed in speeds {
+            for _ in 0..<Int(1_000 / (speed * 10)) {
+                samples.append(RunDistanceSample(start: time, end: time.addingTimeInterval(10), meters: speed * 10))
+                time = time.addingTimeInterval(10)
+            }
+        }
+        return samples
+    }
+
+    @Test("les échantillons de distance d'Apple Santé donnent le 5 km rapide au milieu d'une sortie de 12 km")
+    func fastFiveKFromHealthDistances() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+        // 3 km à 2,5 m/s (6:40/km), 5 km à 4 m/s (4:10/km), 4 km à 2,5 m/s.
+        let distances = Self.healthDistances(Array(repeating: 2.5, count: 3) + Array(repeating: 4, count: 5)
+            + Array(repeating: 2.5, count: 4), start: start)
+        let samples = RunSegments.samples(from: distances.shuffled())
+        #expect(samples.first == RunSegmentSample(seconds: 0, meters: 0))
+        #expect(abs((samples.last?.meters ?? 0) - 12_000) < 1e-6)
+        // Des échantillons qui se suivent ne doublent pas les instants.
+        #expect(samples.count == distances.count + 1)
+        let best = try #require(RunSegments.fastest(meters: 5_000, in: samples))
+        #expect(abs(best - 1_250) < 1e-3)
+        #expect(best < samples[samples.count - 1].seconds * 5_000 / 12_000)
+    }
+
+    @Test("une pause entre deux échantillons compte en temps, pas en distance")
+    func healthPauseCountsAsTime() throws {
+        let start = Date(timeIntervalSince1970: 1_000)
+        // 2 km en 600 s, pause de 120 s sans échantillon, 2 km en 500 s.
+        let distances = [RunDistanceSample(start: start, end: start.addingTimeInterval(600), meters: 2_000),
+                         RunDistanceSample(start: start.addingTimeInterval(720), end: start.addingTimeInterval(1_220),
+                                           meters: 2_000)]
+        let samples = RunSegments.samples(from: distances)
+        #expect(samples == [RunSegmentSample(seconds: 0, meters: 0), RunSegmentSample(seconds: 600, meters: 2_000),
+                            RunSegmentSample(seconds: 720, meters: 2_000), RunSegmentSample(seconds: 1_220, meters: 4_000)])
+        #expect(RunSegments.fastest(meters: 3_000, in: samples) == 920)
+    }
+
+    @Test("un échantillon qui chevauche, trop rapide, sans durée ou sans distance est écarté")
+    func healthOutliersAreIgnored() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        let at = { (seconds: Double) in start.addingTimeInterval(seconds) }
+        let distances = [RunDistanceSample(start: at(0), end: at(100), meters: 300),
+                         // Doublon d'une autre source, à cheval sur le premier.
+                         RunDistanceSample(start: at(50), end: at(150), meters: 300),
+                         RunDistanceSample(start: at(100), end: at(200), meters: 300),
+                         // 30 m/s : un saut, pas une course.
+                         RunDistanceSample(start: at(200), end: at(210), meters: 300),
+                         RunDistanceSample(start: at(210), end: at(210), meters: 5),
+                         RunDistanceSample(start: at(210), end: at(220), meters: 0)]
+        let samples = RunSegments.samples(from: distances, maxSpeed: 25 / 3.6)
+        #expect(samples == [RunSegmentSample(seconds: 0, meters: 0), RunSegmentSample(seconds: 100, meters: 300),
+                            RunSegmentSample(seconds: 200, meters: 600)])
+        #expect(RunSegments.samples(from: []).isEmpty)
+    }
+
     /// Chaque instant comme début et comme fin, avec interpolation : la référence lente.
     private static func bruteForce(meters distance: Double, in samples: [RunSegmentSample]) -> Double? {
         func time(at meters: Double, latest: Bool) -> Double? {

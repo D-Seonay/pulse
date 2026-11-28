@@ -13,6 +13,21 @@ public struct RunSegmentSample: Sendable, Equatable {
     }
 }
 
+/// La distance couverte entre deux instants, telle qu'Apple Santé l'enregistre pendant une course (un échantillon toutes les
+/// quelques secondes sur une montre).
+public struct RunDistanceSample: Sendable, Equatable {
+    public var start: Date
+    public var end: Date
+    /// En mètres.
+    public var meters: Double
+
+    public init(start: Date, end: Date, meters: Double) {
+        self.start = start
+        self.end = end
+        self.meters = meters
+    }
+}
+
 /// Le meilleur segment continu d'une course : la fenêtre glissante la plus rapide sur une distance donnée (5 km dans une sortie
 /// de 12 km, par exemple). Pur calcul, sur une suite d'instants (temps, distance cumulée).
 public enum RunSegments {
@@ -85,6 +100,35 @@ public enum RunSegments {
     }
 
     private static let earthRadius = 6_371_000.0
+
+    /// Les instants d'une course lue dans Apple Santé, depuis ses échantillons de distance : le temps depuis le début du premier
+    /// échantillon et la distance cumulée. Comme pour un tracé, la relecture ne rend jamais un segment plus rapide que la réalité :
+    /// - entre deux échantillons (une pause), la distance ne bouge pas mais le temps passe ;
+    /// - un échantillon qui chevauche le précédent (doublon d'une autre source) est écarté, comme un échantillon plus rapide que
+    ///   `maxSpeed` (m/s), sans durée ou sans distance positive.
+    public static func samples(from distances: [RunDistanceSample], maxSpeed: Double = .infinity) -> [RunSegmentSample] {
+        let sorted = distances.sorted { $0.start != $1.start ? $0.start < $1.start : $0.end < $1.end }
+        var origin: Date?
+        var lastEnd: Date?
+        var cumulative = 0.0
+        var result: [RunSegmentSample] = []
+        result.reserveCapacity(sorted.count * 2)
+        for sample in sorted {
+            let elapsed = sample.end.timeIntervalSince(sample.start)
+            guard elapsed > 0, sample.meters > 0, sample.meters / elapsed <= maxSpeed else { continue }
+            if let lastEnd, sample.start < lastEnd { continue }
+            let first = origin ?? sample.start
+            origin = first
+            // Le début de l'échantillon ouvre un nouvel instant, sauf s'il suit le précédent sans écart.
+            if sample.start != lastEnd {
+                result.append(RunSegmentSample(seconds: sample.start.timeIntervalSince(first), meters: cumulative))
+            }
+            cumulative += sample.meters
+            result.append(RunSegmentSample(seconds: sample.end.timeIntervalSince(first), meters: cumulative))
+            lastEnd = sample.end
+        }
+        return result
+    }
 
     /// Distance haversine entre deux points, en mètres.
     static func meters(from origin: RunTrackPoint, to target: RunTrackPoint) -> Double {
