@@ -110,7 +110,8 @@ public struct RunBestEffortIndex: Sendable {
     /// à la distance de la séance. Une pause compte en temps : le segment est au pire plus lent que la réalité, jamais plus rapide.
     public static func efforts(of path: HealthRunPath, session: WorkoutSession) -> RunBestEfforts {
         let distances = RunSegments.samples(from: path.distances, maxSpeed: RunTrackBuilder.maxSpeed)
-        let samples = distances.count >= 2
+        // Un seul échantillon (deux instants) sur toute la sortie ne dit que son allure moyenne : il ne fait pas un segment.
+        let samples = distances.count > 2
             ? distances
             : RunSegments.samples(from: path.route, totalMeters: session.distanceMeters, maxSpeed: RunTrackBuilder.maxSpeed)
         return efforts(sessionID: session.id, samples: samples)

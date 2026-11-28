@@ -81,6 +81,18 @@ struct RunBestEffortHealthTests {
         #expect(abs((stats.runs.first?.seconds ?? 0) - 1_250) < 1e-3)
     }
 
+    @Test("un seul échantillon sur toute la sortie ne fait pas un segment : le tracé est pris, sinon l'allure moyenne reste")
+    func singleDistanceSampleIsNotASegment() throws {
+        let session = run(meters: 6_000, minutes: 30)
+        let whole = [RunDistanceSample(start: session.startedAt, end: session.startedAt.addingTimeInterval(1_800), meters: 6_000)]
+        #expect(RunBestEffortIndex.efforts(of: HealthRunPath(distances: whole), session: session).efforts == [])
+        // 2 km à 2,5 m/s puis 4 km à 4 m/s : le tracé donne un 5 km plus rapide que l'allure moyenne.
+        let route = RunTraceFactory.legs([(2_000, 2.5), (4_000, 4)], start: session.startedAt)
+        let efforts = RunBestEffortIndex.efforts(of: HealthRunPath(distances: whole, route: route), session: session)
+        let fiveK = try #require(efforts.seconds(for: 5_000))
+        #expect(abs(fiveK - (1_000 / 2.5 + 4_000 / 4)) < 25)
+    }
+
     @Test("un premier passage sur beaucoup de courses se répartit sur les suivants, des plus récentes aux plus anciennes")
     func healthReadsAreCappedPerPass() async throws {
         let workouts = InMemoryWorkoutRepository()
