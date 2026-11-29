@@ -341,3 +341,33 @@ public actor InMemoryRunDraftStore: RunDraftStore {
         draft = nil
     }
 }
+
+/// Le journal en mémoire : une entrée par jour local, une entrée vide retire celle du jour.
+public actor InMemoryJournalRepository: JournalRepository {
+    private let calendar: Calendar
+    private var entriesByDay: [Date: JournalEntry] = [:]
+
+    public init(calendar: Calendar, entries: [JournalEntry] = []) {
+        self.calendar = calendar
+        for entry in entries { entriesByDay[calendar.startOfDay(for: entry.day)] = entry }
+    }
+
+    public func entries(from: Date, to: Date) async throws -> [JournalEntry] {
+        entriesByDay.values.filter { $0.day >= from && $0.day < to }.sorted { $0.day < $1.day }
+    }
+
+    public func save(_ entry: JournalEntry) async throws {
+        let day = calendar.startOfDay(for: entry.day)
+        guard !entry.isEmpty else {
+            entriesByDay[day] = nil
+            return
+        }
+        var stamped = entry
+        stamped.day = day
+        if let existing = entriesByDay[day] {
+            stamped.id = existing.id
+            stamped.createdAt = existing.createdAt
+        }
+        entriesByDay[day] = stamped
+    }
+}
