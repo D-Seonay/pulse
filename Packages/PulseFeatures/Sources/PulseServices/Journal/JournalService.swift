@@ -106,14 +106,39 @@ public final class JournalService: Sendable {
         return CarnetPage(from: from, to: to, days: days)
     }
 
-    /// Ce que chaque tag change au lendemain, sur les `TagImpactAnalyzer.windowDays` derniers jours.
+    /// Ce que chaque tag, saisi ou détecté à partir des séances, change au lendemain, sur les `TagImpactAnalyzer.windowDays`
+    /// derniers jours.
     public func impacts() async throws -> [TagImpact] {
+        try await read().impacts
+    }
+
+    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Ta soirée d'hier » de l'écran
+    /// « Pourquoi » (issue #145).
+    public func lastEveningImpacts() async throws -> [TagImpact] {
+        let reading = try await read()
+        return TagImpactAnalyzer.notable(reading.impacts, on: lastEvening(), entries: reading.entries, sessions: reading.sessions,
+                                         calendar: calendar)
+    }
+
+    /// Les écarts de la période, avec les soirées dont ils viennent.
+    private struct ImpactReading {
+        var impacts: [TagImpact] = []
+        var entries: [JournalEntry] = []
+        var sessions: [WorkoutSession] = []
+    }
+
+    /// Les soirées et les matins de la période des écarts, lus en parallèle, et les écarts qui en découlent.
+    private func read() async throws -> ImpactReading {
         let today = calendar.startOfDay(for: now())
         guard let to = calendar.date(byAdding: .day, value: 1, to: today),
               let from = calendar.date(byAdding: .day, value: -TagImpactAnalyzer.windowDays, to: to),
-              let eveningsFrom = calendar.date(byAdding: .day, value: -1, to: from) else { return [] }
+              let eveningsFrom = calendar.date(byAdding: .day, value: -1, to: from) else { return ImpactReading() }
         async let entries = journal.entries(from: eveningsFrom, to: today)
+        async let sessions = workouts.sessions(from: eveningsFrom, to: today)
         async let recoveries = recovery.dailyRecoveries(from: from, to: to)
-        return TagImpactAnalyzer.impacts(entries: try await entries, recoveries: try await recoveries, calendar: calendar)
+        let (readEntries, readSessions) = (try await entries, try await sessions)
+        let impacts = TagImpactAnalyzer.impacts(entries: readEntries, sessions: readSessions, recoveries: try await recoveries,
+                                                calendar: calendar)
+        return ImpactReading(impacts: impacts, entries: readEntries, sessions: readSessions)
     }
 }

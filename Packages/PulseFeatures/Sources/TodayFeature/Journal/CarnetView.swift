@@ -148,8 +148,8 @@ struct TagImpactSection: View {
                 VStack(alignment: .leading, spacing: 12) {
                     if impacts.isEmpty {
                         Text(hasLoaded ? String(localized: """
-                            Tague tes soirées depuis l'accueil : après 5 soirées avec un même tag, Pulse compare tes lendemains \
-                            aux autres matins.
+                            Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après 5 soirées \
+                            avec un même tag, Pulse compare tes lendemains.
                             """, bundle: .module) : String(localized: "Lecture…", bundle: .module))
                             .font(.footnote)
                             .foregroundStyle(PulsePalette.text2)
@@ -161,8 +161,9 @@ struct TagImpactSection: View {
                         }
                     }
                     Text(String(localized: """
-                        Moyennes sur les 90 derniers jours, comparées aux autres matins mesurés. Un lien n'est pas une cause, \
-                        et ces écarts ne changent ni ton score ni tes séances.
+                        Moyennes sur les 90 derniers jours, comparées aux soirées notées sans ce tag (« Rien de particulier » \
+                        compris), ou à défaut aux autres matins mesurés. Les tags « détectés » viennent de tes séances. Un lien \
+                        n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances.
                         """, bundle: .module))
                         .font(.caption)
                         .foregroundStyle(PulsePalette.muted)
@@ -180,11 +181,11 @@ private struct ImpactRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text(JournalText.title(impact.tag))
+                Text(JournalText.title(impact.factor))
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.text)
                 Spacer(minLength: 8)
-                Text(JournalText.evenings(impact.taggedCount))
+                Text(JournalText.count(impact))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
             }

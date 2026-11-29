@@ -90,7 +90,37 @@ private struct Fixture {
     }
     try await fixture.service.save(day: day(-200), tags: [.alcohol], note: nil)
     let impact = try #require(try await fixture.service.impacts().first)
-    #expect(impact.tag == .alcohol && impact.taggedCount == 8 && impact.otherCount == 22)
+    #expect(impact.factor == .journal(.alcohol) && impact.taggedCount == 8 && impact.otherCount == 22)
     #expect(impact.effects.first { $0.metric == .hrv }?.isUnfavorable == true)
+}
+
+/// Hier soir : alcool (écart net connu) et sieste (pas assez de soirées) ; seul l'alcool remonte dans « Pourquoi ».
+@Test func lastEveningImpactsKeepTheNotableFactorsOfYesterday() async throws {
+    let fixture = Fixture()
+    for offset in -29...0 {
+        let tagged = offset % 4 == 0
+        try await fixture.recovery.save(recovery(offset, hrv: tagged ? 40 : 50 + Double(offset % 3)))
+        if tagged { try await fixture.service.save(day: day(offset - 1), tags: [.alcohol], note: nil) }
+    }
+    try await fixture.service.save(day: day(-1), tags: [.alcohol, .nap], note: nil)
+    let last = try await fixture.service.lastEveningImpacts()
+    #expect(last.map(\.factor) == [.journal(.alcohol)])
+}
+
+/// Une séance finie tard compte comme tag détecté, sans rien saisir.
+@Test func lateSessionsCountAsDetectedTags() async throws {
+    let fixture = Fixture()
+    for offset in -29...0 {
+        let late = offset % 4 == 0
+        try await fixture.recovery.save(recovery(offset, hrv: late ? 40 : 50 + Double(offset % 3)))
+        if late {
+            let begin = day(offset - 1).addingTimeInterval(20 * 3_600)
+            try await fixture.workouts.save(WorkoutSession(startedAt: begin, endedAt: begin.addingTimeInterval(3_600), kind: .strength,
+                                                           source: .pulse, status: .completed, title: "Push", createdAt: now,
+                                                           updatedAt: now))
+        }
+    }
+    let impact = try #require(try await fixture.service.impacts().first)
+    #expect(impact.factor == .detected(.lateWorkout) && impact.taggedCount == 8 && impact.hasEnoughData)
 }
 // swiftlint:enable force_unwrapping

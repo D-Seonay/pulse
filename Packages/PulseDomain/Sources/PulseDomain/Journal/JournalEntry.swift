@@ -14,8 +14,22 @@ public enum JournalTag: String, Sendable, Codable, CaseIterable, Identifiable {
     case nap
     case soreness
     case disturbedNight
+    /// « Rien de particulier » : une soirée notée sans rien de marquant (issue #143). Exclusif des autres tags ; il sert de
+    /// référence aux écarts, sans écart à lui.
+    case nothing
 
     public var id: String { rawValue }
+
+    /// Les tags qui décrivent quelque chose : tous sauf `nothing`.
+    public static var notable: [JournalTag] { allCases.filter { $0 != .nothing } }
+
+    /// `next` rendu cohérent : `nothing` qui vient d'être choisi retire les autres ; un autre tag choisi retire `nothing`.
+    public static func exclusive(_ next: Set<JournalTag>, previous: Set<JournalTag>) -> Set<JournalTag> {
+        guard next.contains(.nothing) else { return next }
+        if !previous.contains(.nothing) { return [.nothing] }
+        let others = next.subtracting([.nothing])
+        return others.isEmpty ? next : others
+    }
 
     /// Les tags lus de valeurs brutes, sans doublon ni valeur inconnue, dans l'ordre du catalogue.
     public static func ordered(_ raw: some Sequence<String>) -> [JournalTag] {

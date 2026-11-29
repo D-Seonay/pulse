@@ -57,20 +57,32 @@ public struct TagImpactEffect: Sendable, Equatable, Identifiable {
     public var isUnfavorable: Bool { metric.higherIsBetter ? taggedMean < otherMean : taggedMean > otherMean }
 }
 
+/// Avec quels matins un tag est comparé.
+public enum ImpactComparison: Sendable, Equatable {
+    /// Les lendemains des soirées notées dans le journal sans ce tag (« Rien de particulier » compris) : le groupe de
+    /// référence quand il compte au moins `TagImpactAnalyzer.minimumCount` matins.
+    case loggedEvenings
+    /// Tous les autres matins mesurés, journal rempli ou non : le repli tant qu'il y a trop peu de soirées notées.
+    case allMornings
+}
+
 /// Ce qu'un tag change, en moyenne, au lendemain. Sans assez de soirées des deux côtés, `effects` est vide.
 public struct TagImpact: Sendable, Equatable, Identifiable {
-    public var tag: JournalTag
-    /// Les soirées taguées suivies d'un matin mesuré, et les autres matins mesurés de la période.
+    public var factor: ImpactFactor
+    /// Les soirées taguées suivies d'un matin mesuré, et les matins de comparaison.
     public var taggedCount: Int
     public var otherCount: Int
+    public var comparison: ImpactComparison
     public var effects: [TagImpactEffect]
 
-    public var id: JournalTag { tag }
+    public var id: ImpactFactor { factor }
 
-    public init(tag: JournalTag, taggedCount: Int, otherCount: Int, effects: [TagImpactEffect]) {
-        self.tag = tag
+    public init(factor: ImpactFactor, taggedCount: Int, otherCount: Int, comparison: ImpactComparison = .allMornings,
+                effects: [TagImpactEffect]) {
+        self.factor = factor
         self.taggedCount = taggedCount
         self.otherCount = otherCount
+        self.comparison = comparison
         self.effects = effects
     }
 
@@ -89,42 +101,61 @@ public struct TagImpact: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Relie les tags du soir aux mesures du lendemain, sans rien en déduire : une moyenne, son nombre d'occurrences, et seulement
-/// au-delà d'un minimum. Les matins estimés (check-in sans montre) ne comptent pas : seuls les matins mesurés.
-/// Les « autres matins » sont tous les matins mesurés qui ne suivent pas une soirée portant ce tag, journal rempli ou non.
+/// Relie ce qui marque les soirées (tags saisis ou détectés) aux mesures du lendemain, sans rien en déduire : une moyenne,
+/// son nombre d'occurrences, et seulement au-delà d'un minimum. Les matins estimés (check-in sans montre) ne comptent pas.
+/// La comparaison se fait avec les lendemains des soirées notées sans ce tag ; tant qu'il y en a moins que le minimum, avec
+/// tous les autres matins mesurés (issue #143).
 public enum TagImpactAnalyzer {
-    /// Il faut au moins ce nombre de lendemains tagués, et d'autres matins, pour comparer.
+    /// Il faut au moins ce nombre de lendemains tagués, et de matins de comparaison, pour comparer.
     public static let minimumCount = 5
     /// La période lue, en jours.
     public static let windowDays = 90
     /// Au-delà d'une demi-variabilité habituelle, l'écart est dit net.
     public static let notableEffectSize = 0.5
-    /// La taille d'effet donnée quand les autres matins ne varient pas du tout.
+    /// La taille d'effet donnée quand les matins de comparaison ne varient pas du tout.
     static let saturatedEffectSize = 99.0
 
-    /// Un résultat par tag porté au moins une fois, le plus marqué d'abord, puis ceux sans assez de données (les plus
+    /// Un résultat par facteur présent au moins une fois, le plus marqué d'abord, puis ceux sans assez de données (les plus
     /// avancés d'abord).
-    public static func impacts(entries: [JournalEntry], recoveries: [DailyRecovery], calendar: Calendar) -> [TagImpact] {
+    public static func impacts(entries: [JournalEntry], sessions: [WorkoutSession] = [], recoveries: [DailyRecovery],
+                               calendar: Calendar) -> [TagImpact] {
         var mornings: [Date: DailyRecovery] = [:]
         for recovery in recoveries where !recovery.isEstimated {
             mornings[calendar.startOfDay(for: recovery.day)] = recovery
         }
-        var taggedMornings: [JournalTag: Set<Date>] = [:]
-        for entry in entries {
-            guard let morning = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: entry.day)) else { continue }
-            for tag in entry.tags { taggedMornings[tag, default: []].insert(morning) }
+        func morning(after evening: Date) -> Date? {
+            calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: evening))
         }
-        let results = JournalTag.allCases.compactMap { tag -> TagImpact? in
-            guard let tagged = taggedMornings[tag] else { return nil }
+        let loggedMornings = Set(entries.filter { !$0.isEmpty }.compactMap { morning(after: $0.day) })
+        var taggedMornings: [ImpactFactor: Set<Date>] = [:]
+        for (evening, factors) in ImpactFactor.evenings(entries: entries, sessions: sessions, calendar: calendar) {
+            guard let next = morning(after: evening) else { continue }
+            for factor in factors { taggedMornings[factor, default: []].insert(next) }
+        }
+        let results = ImpactFactor.all.compactMap { factor -> TagImpact? in
+            guard let tagged = taggedMornings[factor] else { return nil }
             let taggedRecoveries = tagged.compactMap { mornings[$0] }
-            let otherRecoveries = mornings.filter { !tagged.contains($0.key) }.map(\.value)
-            var impact = TagImpact(tag: tag, taggedCount: taggedRecoveries.count, otherCount: otherRecoveries.count, effects: [])
+            let untagged = mornings.filter { !tagged.contains($0.key) }
+            let logged = untagged.filter { loggedMornings.contains($0.key) }
+            let comparison: ImpactComparison = logged.count >= minimumCount ? .loggedEvenings : .allMornings
+            let others = Array((comparison == .loggedEvenings ? logged : untagged).values)
+            var impact = TagImpact(factor: factor, taggedCount: taggedRecoveries.count, otherCount: others.count,
+                                   comparison: comparison, effects: [])
             if impact.hasEnoughData {
-                impact.effects = TagImpactMetric.allCases.compactMap { effect($0, tagged: taggedRecoveries, others: otherRecoveries) }
+                impact.effects = TagImpactMetric.allCases.compactMap { effect($0, tagged: taggedRecoveries, others: others) }
             }
             return impact
         }
         return results.sorted(by: isShownBefore)
+    }
+
+    /// Les résultats des facteurs présents sur la soirée `evening` qui ont au moins un écart net, le plus marqué d'abord :
+    /// ce que l'écran « Pourquoi » dit de la soirée d'hier (issue #145).
+    public static func notable(_ impacts: [TagImpact], on evening: Date, entries: [JournalEntry], sessions: [WorkoutSession],
+                               calendar: Calendar) -> [TagImpact] {
+        let present = ImpactFactor.evenings(entries: entries, sessions: sessions, calendar: calendar)[calendar.startOfDay(for: evening)]
+            ?? []
+        return impacts.filter { present.contains($0.factor) && !$0.notableEffects.isEmpty }
     }
 
     private static func isShownBefore(_ lhs: TagImpact, _ rhs: TagImpact) -> Bool {

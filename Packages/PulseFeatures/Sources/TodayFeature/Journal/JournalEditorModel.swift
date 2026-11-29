@@ -57,7 +57,9 @@ final class JournalEditorModel {
         JournalTag.allCases.filter(tags.contains)
     }
 
-    func setTags(_ newTags: Set<JournalTag>) async {
+    /// « Rien de particulier » reste exclusif : le choisir retire les autres, en choisir un autre le retire.
+    func setTags(_ requested: Set<JournalTag>) async {
+        let newTags = JournalTag.exclusive(requested, previous: tags)
         guard newTags != tags else { return }
         tags = newTags
         await save()

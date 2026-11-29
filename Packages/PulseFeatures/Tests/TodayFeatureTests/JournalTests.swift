@@ -116,13 +116,15 @@ struct JournalTextTests {
     }
 
     @Test func summarySaysWhatIsMissingOrWhatChanges() {
-        let few = TagImpact(tag: .alcohol, taggedCount: 3, otherCount: 20, effects: [])
+        let few = TagImpact(factor: .journal(.alcohol), taggedCount: 3, otherCount: 20, effects: [])
         #expect(JournalText.summary(few) == "Pas encore assez de soirées pour comparer (3/5).")
-        let always = TagImpact(tag: .stress, taggedCount: 30, otherCount: 2, effects: [])
+        let always = TagImpact(factor: .journal(.stress), taggedCount: 30, otherCount: 2, effects: [])
         #expect(JournalText.summary(always) == "Pas encore assez d'autres matins pour comparer.")
-        let flat = TagImpact(tag: .nap, taggedCount: 6, otherCount: 20, effects: [effect(.hrv, tagged: 50, other: 50.5, size: 0.1)])
+        let flat = TagImpact(factor: .journal(.nap), taggedCount: 6, otherCount: 20,
+                             effects: [effect(.hrv, tagged: 50, other: 50.5, size: 0.1)])
         #expect(JournalText.summary(flat) == "Peu d'effet visible sur tes lendemains.")
-        let marked = TagImpact(tag: .alcohol, taggedCount: 6, otherCount: 20, effects: [
+        let marked = TagImpact(factor: .journal(.alcohol), taggedCount: 6, otherCount: 20, comparison: .loggedEvenings,
+                               effects: [
             effect(.hrv, tagged: 43, other: 50, size: -1.2), effect(.restingHeartRate, tagged: 60, other: 55, size: 0.8),
             effect(.sleep, tagged: 440, other: 450, size: -0.6), effect(.score, tagged: 69, other: 70, size: -0.1)
         ])
@@ -146,7 +148,6 @@ struct JournalTextTests {
             + "Soirée : Alcool, Repas tardif. Pot")
     }
 }
-// swiftlint:enable force_unwrapping
 
 @MainActor
 @Test func aRefreshKeepsANoteBeingTyped() async {
@@ -156,3 +157,54 @@ struct JournalTextTests {
     await model.load()
     #expect(model.note == "En cours")
 }
+
+@MainActor
+@Test func nothingStaysExclusiveInTheEditor() async {
+    let model = JournalEditorModel(service: service(), day: yesterday)
+    await model.load()
+    await model.setTags([.alcohol])
+    await model.setTags([.alcohol, .nothing])
+    #expect(model.tags == [.nothing])
+    await model.setTags([.nothing, .stress])
+    #expect(model.tags == [.stress])
+}
+
+@Test func detectedTagsAndComparisonAreSpelledOut() {
+    let effects = [effect(.hrv, tagged: 43, other: 50, size: -1.2)]
+    let detected = TagImpact(factor: .detected(.lateWorkout), taggedCount: 8, otherCount: 20, comparison: .allMornings,
+                             effects: effects)
+    #expect(JournalText.title(detected.factor) == "Séance tardive")
+    #expect(JournalText.count(detected) == "8 soirées, détecté")
+    #expect(JournalText.summary(detected) == "En moyenne le lendemain, face à tous les autres matins : VFC 14\u{202F}% plus basse.")
+    let alcohol = TagImpact(factor: .journal(.alcohol), taggedCount: 8, otherCount: 20, comparison: .loggedEvenings,
+                            effects: effects)
+    #expect(JournalText.count(alcohol) == "8 soirées")
+    #expect(JournalText.lastEvening(alcohol) == "Hier soir : alcool. En moyenne le lendemain : VFC 14\u{202F}% plus basse (8 soirées).")
+    #expect(JournalText.lastEvening(detected)
+        == "Hier soir : séance tardive. En moyenne le lendemain : VFC 14\u{202F}% plus basse (8 soirées).")
+}
+
+@MainActor
+@Test func editingLastEveningRefreshesTheWhySection() async throws {
+    // Le modèle de l'accueil relit la section après un enregistrement de la carte : vérifié par le service, qui la calcule.
+    let journal = InMemoryJournalRepository(calendar: calendar)
+    let recovery = InMemoryRecoveryRepository(calendar: calendar)
+    for offset in -29...0 {
+        let tagged = abs(offset) % 4 == 2
+        let day = calendar.date(byAdding: .day, value: offset, to: today)!
+        try await recovery.save(DailyRecovery(day: day, score: 70, category: .normal, isEstimated: false,
+                                              sdnnMs: tagged ? 40 : 50 + Double(abs(offset) % 3), calibration: .ready,
+                                              createdAt: now, updatedAt: now))
+        if tagged {
+            try await journal.save(JournalEntry(day: calendar.date(byAdding: .day, value: -1, to: day)!, tags: [.alcohol],
+                                                createdAt: now, updatedAt: now))
+        }
+    }
+    let journalService = service(journal, recovery: recovery)
+    #expect(try await journalService.lastEveningImpacts().isEmpty)
+    let editor = JournalEditorModel(service: journalService, day: yesterday)
+    await editor.load()
+    await editor.setTags([.alcohol])
+    #expect(try await journalService.lastEveningImpacts().map(\.factor) == [.journal(.alcohol)])
+}
+// swiftlint:enable force_unwrapping

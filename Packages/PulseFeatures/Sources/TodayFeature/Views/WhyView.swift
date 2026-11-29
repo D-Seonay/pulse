@@ -18,6 +18,9 @@ struct WhyView: View {
                     ReadingCard(text: why.reading, spokenText: why.spokenReading)
                     ChangesSection(changes: why.changes)
                     SignalsSection(signals: why.signals, formula: why.formula, feeling: why.feeling, rule: why.rule)
+                    if !model.lastEveningImpacts.isEmpty {
+                        WhyEveningSection(impacts: model.lastEveningImpacts)
+                    }
                     if !why.details.isEmpty {
                         WhyDetailsSection(details: why.details)
                     }

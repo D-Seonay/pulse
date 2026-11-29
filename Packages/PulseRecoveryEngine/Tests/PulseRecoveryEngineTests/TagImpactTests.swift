@@ -41,7 +41,7 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
     let scenario = alcoholScenario()
     let impacts = TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries, calendar: calendar)
     let alcohol = try #require(impacts.first)
-    #expect(alcohol.tag == .alcohol && alcohol.hasEnoughData)
+    #expect(alcohol.factor == .journal(.alcohol) && alcohol.hasEnoughData && alcohol.comparison == .allMornings)
     #expect(alcohol.taggedCount == 6 && alcohol.otherCount == 24)
     let hrv = try #require(alcohol.effects.first { $0.metric == .hrv })
     #expect(hrv.relativeChange < -0.15 && hrv.isNotable && hrv.isUnfavorable)
@@ -99,7 +99,7 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
     var scenario = alcoholScenario()
     scenario.entries += [entry(2, [.nap]), entry(6, [.nap])]
     let impacts = TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries, calendar: calendar)
-    #expect(impacts.map(\.tag) == [.alcohol, .nap])
+    #expect(impacts.map(\.factor) == [.journal(.alcohol), .journal(.nap)])
     #expect(impacts.last?.taggedCount == 2)
 }
 
@@ -110,5 +110,83 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
     let hrv = try #require(impact.effects.first { $0.metric == .hrv })
     #expect(hrv.isNotable && hrv.effectSize < 0)
     #expect(abs(hrv.relativeChange - -0.1) < 0.0001)
+}
+
+// MARK: - Soirées notées (#143)
+
+/// Dès 5 soirées notées sans le tag (« Rien de particulier » compris), elles seules servent de comparaison : une soirée
+/// alcool oubliée, non notée, ne dilue plus l'écart.
+@Test func loggedEveningsBecomeTheComparisonGroup() throws {
+    var scenario = alcoholScenario()
+    // Les matins non tagués non notés ont une VFC aussi basse que les lendemains d'alcool : ils dilueraient l'écart.
+    let calm = [2, 6, 10, 14, 18, 22]
+    scenario.recoveries = scenario.recoveries.map { morning in
+        let offset = calendar.dateComponents([.day], from: start, to: morning.day).day!
+        if [1, 5, 9, 13, 17, 21].contains(offset) { return morning }
+        return calm.contains(offset - 1) ? recovery(offset, hrv: 52) : recovery(offset, hrv: 41)
+    }
+    scenario.entries += calm.map { entry($0, [.nothing]) }
+    let impact = try #require(TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries,
+                                                         calendar: calendar).first)
+    #expect(impact.comparison == .loggedEvenings && impact.otherCount == 6)
+    let hrv = try #require(impact.effects.first { $0.metric == .hrv })
+    #expect(hrv.isNotable && hrv.relativeChange < -0.15)
+}
+
+@Test func nothingHasNoImpactOfItsOwn() {
+    let recoveries = (0..<30).map { recovery($0, hrv: 50) }
+    let entries = (0..<20).map { entry($0, [.nothing]) }
+    #expect(TagImpactAnalyzer.impacts(entries: entries, recoveries: recoveries, calendar: calendar).isEmpty)
+}
+
+// MARK: - Tags détectés (#144)
+
+private func session(_ offset: Int, hour: Int, minutes: Double = 60, kind: SessionKind = .strength, rpe: Double? = nil,
+                     meters: Double? = nil, status: SessionStatus = .completed) -> WorkoutSession {
+    let begin = calendar.date(byAdding: .hour, value: hour, to: day(offset))!
+    return WorkoutSession(startedAt: begin, endedAt: begin.addingTimeInterval(minutes * 60), kind: kind, source: .pulse,
+                          status: status, title: "Séance", overallRPE: rpe, durationMinutes: minutes, distanceMeters: meters,
+                          createdAt: start, updatedAt: start)
+}
+
+@Test func sessionsAreTaggedByTheirEvening() {
+    let tags = DetectedTag.evenings(of: [
+        session(0, hour: 19, minutes: 75),                              // finit à 20 h 15 : tardive
+        session(1, hour: 18, minutes: 45, rpe: 9),                      // grosse séance, finie à 18 h 45
+        session(2, hour: 9, minutes: 100, kind: .run, meters: 12_000),  // longue course par la durée
+        session(3, hour: 23, minutes: 90),                              // finit après minuit : tardive et longue
+        session(4, hour: 21, status: .abandoned),                       // abandonnée : ignorée
+        session(5, hour: 7, kind: .run, meters: 15_000)                 // longue course par la distance
+    ], calendar: calendar)
+    #expect(tags[day(0)] == [.lateWorkout])
+    #expect(tags[day(1)] == [.hardSession])
+    #expect(tags[day(2)] == [.longRun])
+    #expect(tags[day(3)] == [.lateWorkout])
+    #expect(tags[day(4)] == nil)
+    #expect(tags[day(5)] == [.longRun])
+}
+
+@Test func detectedTagsAreComparedLikeJournalTags() throws {
+    let lateEvenings = stride(from: 0, to: 24, by: 4).map { $0 }
+    let sessions = lateEvenings.map { session($0, hour: 20) }
+    let recoveries = (0..<30).map { offset in
+        lateEvenings.contains(offset - 1) ? recovery(offset, hrv: 40 + Double(offset % 3)) : recovery(offset, hrv: 50 + Double(offset % 5))
+    }
+    let impact = try #require(TagImpactAnalyzer.impacts(entries: [], sessions: sessions, recoveries: recoveries,
+                                                         calendar: calendar).first)
+    #expect(impact.factor == .detected(.lateWorkout) && impact.taggedCount == 6 && impact.hasEnoughData)
+    #expect(impact.effects.first { $0.metric == .hrv }?.isUnfavorable == true)
+}
+
+// MARK: - Soirée d'hier (#145)
+
+@Test func notableKeepsOnlyLastEveningFactorsWithAClearEffect() {
+    let scenario = alcoholScenario()
+    var entries = scenario.entries
+    entries.append(entry(28, [.alcohol, .nap]))
+    let impacts = TagImpactAnalyzer.impacts(entries: entries, recoveries: scenario.recoveries, calendar: calendar)
+    let last = TagImpactAnalyzer.notable(impacts, on: day(28), entries: entries, sessions: [], calendar: calendar)
+    #expect(last.map(\.factor) == [.journal(.alcohol)])
+    #expect(TagImpactAnalyzer.notable(impacts, on: day(27), entries: entries, sessions: [], calendar: calendar).isEmpty)
 }
 // swiftlint:enable force_unwrapping
