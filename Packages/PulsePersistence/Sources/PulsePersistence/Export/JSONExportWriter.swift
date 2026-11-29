@@ -33,6 +33,7 @@ public enum JSONExportWriter {
                               sessionPhotos: snapshot.sessionPhotos,
                               scheduledDays: snapshot.scheduledDays,
                               dailyRecoveries: snapshot.dailyRecoveries, checkIns: snapshot.checkIns,
+                              journalEntries: snapshot.journalEntries,
                               supplements: snapshot.supplements, supplementIntakes: snapshot.supplementIntakes,
                               bodyMeasurements: snapshot.bodyMeasurements, personalRecords: snapshot.personalRecords,
                               contentExercises: names)

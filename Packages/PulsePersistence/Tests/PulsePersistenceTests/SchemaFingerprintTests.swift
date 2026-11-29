@@ -131,6 +131,23 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { ($0.hasPrefix("StoredCheckIn.") || $0.hasPrefix("StoredDailyRecovery.")) && $0.contains("unique") })
 }
 
+@Test func v10SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV10.self), against: "schema-v10")
+}
+
+/// La V10 n'ajoute que le journal, synchronisé : aucun champ obligatoire sans valeur par défaut, aucune contrainte d'unicité.
+@Test func v10OnlyAddsJournalEntries() {
+    let v9 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV9.self)))
+    let v10 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV10.self)))
+    #expect(v9.subtracting(v10).isEmpty)
+    let added = v10.subtracting(v9)
+    #expect(Set(added.compactMap { $0.split(separator: ".").first.map(String.init) }) == ["StoredJournalEntry"])
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredJournalEntry.createdAt", "StoredJournalEntry.day", "StoredJournalEntry.dayKey", "StoredJournalEntry.deletedAt",
+            "StoredJournalEntry.id", "StoredJournalEntry.note", "StoredJournalEntry.tags", "StoredJournalEntry.updatedAt"])
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

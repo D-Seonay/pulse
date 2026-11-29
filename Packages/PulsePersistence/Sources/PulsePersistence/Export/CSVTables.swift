@@ -80,6 +80,7 @@ public enum CSVTables {
             .scheduledDays: table(document.scheduledDays, CSVColumns.scheduledDays, format),
             .dailyRecoveries: table(document.dailyRecoveries, CSVColumns.dailyRecoveries, format),
             .checkIns: table(document.checkIns, CSVColumns.checkIns, format),
+            .journalEntries: table(document.journalEntries, CSVColumns.journalEntries, format),
             .supplements: table(document.supplements, CSVColumns.supplements, format),
             .supplementIntakes: table(document.supplementIntakes, CSVColumns.supplementIntakes, format),
             .bodyMeasurements: table(document.bodyMeasurements, CSVColumns.bodyMeasurements, format),
@@ -112,7 +113,9 @@ public enum CSVTables {
         .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, nombre de points",
         .sessionPhotos: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
         .scheduledDays: "semaine datée : séances placées, déplacées, validées", .dailyRecoveries: "score de récupération par jour",
-        .checkIns: "check-ins du matin", .supplements: "compléments", .supplementIntakes: "prises de compléments",
+        .checkIns: "check-ins du matin",
+        .journalEntries: "journal du soir : tags (joints par |) et note, un jour par ligne",
+        .supplements: "compléments", .supplementIntakes: "prises de compléments",
         .bodyMeasurements: "poids et masse grasse", .personalRecords: "records personnels"
     ]
 

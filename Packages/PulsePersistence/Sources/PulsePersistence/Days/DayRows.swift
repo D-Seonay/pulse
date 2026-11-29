@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une ligne « une par jour civil » : score, check-in ou lecture de nuit.
+/// Une ligne « une par jour civil » : score, check-in, journal ou lecture de nuit.
 protocol DayKeyedRow: AnyObject {
     var day: Date { get }
     var dayKey: String? { get set }
@@ -14,6 +14,10 @@ extension StoredDailyRecovery: DayKeyedRow {
 }
 
 extension StoredCheckIn: DayKeyedRow {
+    var tieBreaker: String { id.uuidString }
+}
+
+extension StoredJournalEntry: DayKeyedRow {
     var tieBreaker: String { id.uuidString }
 }
 

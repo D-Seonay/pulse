@@ -14,6 +14,7 @@ public struct ExportSnapshot: Sendable {
     public var scheduledDays: [ScheduledDay] = []
     public var dailyRecoveries: [DailyRecovery] = []
     public var checkIns: [CheckIn] = []
+    public var journalEntries: [JournalEntry] = []
     public var supplements: [Supplement] = []
     public var supplementIntakes: [SupplementIntake] = []
     public var bodyMeasurements: [BodyMeasurement] = []
@@ -72,6 +73,8 @@ public actor ExportSnapshotLoader {
         snapshot.dailyRecoveries = RecoveryReadingJoin.fill(recoveries, with: readings, calendar: calendar)
         snapshot.checkIns = DayRows.latest(try fetch(StoredCheckIn.self, #Predicate { $0.deletedAt == nil }, []), calendar: calendar)
             .map { $0.row.toDomain() }
+        snapshot.journalEntries = DayRows.latest(try fetch(StoredJournalEntry.self, #Predicate { $0.deletedAt == nil }, []),
+                                                 calendar: calendar).map { $0.row.toDomain() }
         snapshot.supplements = try fetch(StoredSupplement.self, #Predicate { $0.deletedAt == nil },
                                          [SortDescriptor(\.order), SortDescriptor(\.createdAt)]).map { $0.toDomain() }
         snapshot.supplementIntakes = try fetch(StoredSupplementIntake.self, #Predicate { $0.deletedAt == nil },
