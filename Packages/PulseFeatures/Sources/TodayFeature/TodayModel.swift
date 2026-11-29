@@ -61,6 +61,10 @@ public final class TodayModel {
     public private(set) var isSubmittingCheckIn = false
     /// Le ressenti du matin, donné depuis l'écran « Pourquoi » quand le score est mesuré.
     let feeling = CheckInForm()
+    /// Les tags et la note d'hier soir, sur la carte « Hier soir » ; `nil` sans journal.
+    let journal: JournalEditorModel?
+    /// Vrai quand le carnet est poussé depuis la carte « Hier soir ».
+    var isShowingCarnet = false
     var isSubmittingFeeling = false
     var feelingError: String?
 
@@ -86,6 +90,7 @@ public final class TodayModel {
     public init(environment: TodayEnvironment) {
         self.environment = environment
         directory = ExerciseDirectory(library: environment.library, userExercises: [])
+        journal = environment.journal.map { JournalEditorModel(service: $0, day: $0.lastEvening()) }
         greeting = Self.greeting(firstName: nil)
         dateText = Self.dateText(environment.now(), calendar: environment.calendar)
     }
@@ -122,6 +127,7 @@ public final class TodayModel {
         let day = await environment.refresher.refresh(origin: .foreground)
         healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
         await refreshDirectory()
+        await refreshJournal()
         profile = day.profile
         live = await environment.readLive(plannedDay: day.plannedDay, previous: live)
         greeting = Self.greeting(firstName: day.profile?.firstName)
@@ -170,6 +176,9 @@ public final class TodayModel {
 
     /// Relit les exercices de l'utilisateur, archivés compris : une séance planifiée peut encore les nommer. Si la lecture échoue,
     /// l'annuaire précédent est gardé.
+    /// Le contenu et les exercices de l'utilisateur de la dernière actualisation : le carnet nomme les notes par exercice.
+    var currentDirectory: ExerciseDirectory { directory }
+
     private func refreshDirectory() async {
         guard let userExercises = try? await environment.userExercises.all(includeArchived: true) else { return }
         directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)

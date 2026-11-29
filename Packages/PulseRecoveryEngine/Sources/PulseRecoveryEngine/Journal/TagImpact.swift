@@ -39,6 +39,17 @@ public struct TagImpactEffect: Sendable, Equatable, Identifiable {
 
     public var id: TagImpactMetric { metric }
 
+    public init(metric: TagImpactMetric, taggedMean: Double, otherMean: Double, relativeChange: Double, effectSize: Double,
+                taggedCount: Int, otherCount: Int) {
+        self.metric = metric
+        self.taggedMean = taggedMean
+        self.otherMean = otherMean
+        self.relativeChange = relativeChange
+        self.effectSize = effectSize
+        self.taggedCount = taggedCount
+        self.otherCount = otherCount
+    }
+
     /// Vrai quand l'écart dépasse nettement la variabilité habituelle : sinon « peu d'effet ».
     public var isNotable: Bool { abs(effectSize) >= TagImpactAnalyzer.notableEffectSize }
 
@@ -55,6 +66,13 @@ public struct TagImpact: Sendable, Equatable, Identifiable {
     public var effects: [TagImpactEffect]
 
     public var id: JournalTag { tag }
+
+    public init(tag: JournalTag, taggedCount: Int, otherCount: Int, effects: [TagImpactEffect]) {
+        self.tag = tag
+        self.taggedCount = taggedCount
+        self.otherCount = otherCount
+        self.effects = effects
+    }
 
     public var hasEnoughData: Bool {
         taggedCount >= TagImpactAnalyzer.minimumCount && otherCount >= TagImpactAnalyzer.minimumCount

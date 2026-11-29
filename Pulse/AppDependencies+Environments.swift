@@ -4,6 +4,7 @@ import OnboardingFeature
 import PlanningFeature
 import ProfileFeature
 import PulseDomain
+import PulsePersistence
 import PulseServices
 import RunFeature
 import StatsFeature
@@ -42,7 +43,15 @@ extension AppDependencies {
         TodayEnvironment(refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
                          activeSession: liveSession, library: content, calendar: calendar, now: now,
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
-                         healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders)
+                         healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
+                         journal: journal())
+    }
+
+    /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
+    /// chaque environnement peut avoir le sien.
+    func journal() -> JournalService {
+        JournalService(journal: SwiftDataJournalRepository(modelContainer: container, calendar: calendar), recovery: recovery,
+                       workouts: workouts, calendar: calendar, now: now)
     }
 
     func trainEnvironment() -> TrainEnvironment {
