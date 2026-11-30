@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    " et ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " et "
+          }
+        }
+      }
+    },
     "%@ (copie)": {
       "localizations": {
         "fr": {
@@ -131,6 +141,26 @@
         }
       }
     },
+    "%@ : ton 1RM estimé est de %@, le %@ (formule de Brzycki).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : ton 1RM estimé est de %@, le %@ (formule de Brzycki)."
+          }
+        }
+      }
+    },
+    "%@ cette semaine.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cette semaine."
+          }
+        }
+      }
+    },
     "%@ de retard sur 7 nuits : vise tes %@ cette nuit.": {
       "localizations": {
         "fr": {
@@ -231,6 +261,46 @@
         }
       }
     },
+    "%@, %lld répétitions à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld répétitions à %@"
+          }
+        }
+      }
+    },
+    "%@, 1 répétition à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, 1 répétition à %@"
+          }
+        }
+      }
+    },
+    "%@, 1RM estimé %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, 1RM estimé %@"
+          }
+        }
+      }
+    },
+    "%@, charge max %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, charge max %@"
+          }
+        }
+      }
+    },
     "%@, séance allégée": {
       "localizations": {
         "fr": {
@@ -267,6 +337,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, volume allégé"
+          }
+        }
+      }
+    },
+    "%lld courses": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld courses"
+          }
+        }
+      }
+    },
+    "%lld de musculation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de musculation"
           }
         }
       }
@@ -317,6 +407,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld records ce mois-ci : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld records ce mois-ci : %@."
+          }
+        }
+      }
+    },
+    "%lld records ce mois-ci, dont %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld records ce mois-ci, dont %@."
           }
         }
       }
@@ -391,6 +501,36 @@
         }
       }
     },
+    "%lld sorties vélo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sorties vélo"
+          }
+        }
+      }
+    },
+    "%lld séances cette semaine : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld séances cette semaine : %@."
+          }
+        }
+      }
+    },
+    "%lld séances de musculation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld séances de musculation"
+          }
+        }
+      }
+    },
     "%lld séances faites en fatigue ou en décharge ne sont pas comptées.": {
       "localizations": {
         "fr": {
@@ -451,12 +591,52 @@
         }
       }
     },
+    "1 course": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 course"
+          }
+        }
+      }
+    },
+    "1 record ce mois-ci : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 record ce mois-ci : %@."
+          }
+        }
+      }
+    },
     "1 semaine": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "1 semaine"
+          }
+        }
+      }
+    },
+    "1 sortie vélo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sortie vélo"
+          }
+        }
+      }
+    },
+    "1 séance de musculation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 séance de musculation"
           }
         }
       }
@@ -667,6 +847,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nuit courte hier (%@) et séance %@ demain : vise tes %@."
+          }
+        }
+      }
+    },
+    "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge."
+          }
+        }
+      }
+    },
+    "Pas encore de record ce mois-ci.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de record ce mois-ci."
+          }
+        }
+      }
+    },
+    "Pas encore de séance cette semaine.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de séance cette semaine."
           }
         }
       }
