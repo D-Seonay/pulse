@@ -66,6 +66,9 @@
     "Fractionné remplacé par une sortie facile" : {
 
     },
+    "Fractionné remplacé par une sortie facile de %lld min" : {
+
+    },
     "Plateau : on repart un peu plus léger, −%lld %%" : {
       "localizations" : {
         "fr" : {

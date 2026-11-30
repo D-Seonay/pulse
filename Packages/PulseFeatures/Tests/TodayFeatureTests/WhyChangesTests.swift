@@ -193,6 +193,20 @@ struct WhyChangesTests {
                                            detail: "Même échauffement, même effort, même récupération : seulement moins de répétitions.")])
     }
 
+    @Test func singleGuidedRepetitionIsSwappedForAnEasyRunOfItsEstimatedDuration() throws {
+        guard case .run(var day) = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00") else {
+            Issue.record("Une course était attendue")
+            return
+        }
+        day.runTargetMinutes = nil
+        day.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .seconds(1_200), recoverySeconds: 0,
+                                           cooldownMinutes: 10)
+        let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: .run(day))
+        #expect(content.changes == [Change(
+            pill: "→", title: "Fractionné remplacé par une sortie facile de 40 min",
+            detail: "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km.")])
+    }
+
     @Test func overreachedRunSuggestsRest() throws {
         let run = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00")
         let content = try WhyFixture.content(WhyFixture.recovery(score: 30), plannedDay: run)

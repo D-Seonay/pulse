@@ -133,6 +133,23 @@ struct SessionCardStateTests {
         #expect(full.launch.intervals?.repetitions == 8 && full.suggestion == nil)
     }
 
+    /// Un fractionné guidé d'une seule répétition en fatigue modérée : une sortie facile de sa durée estimée, sur la carte et
+    /// dans la course lancée (10 min, 2 km à 6 min/km, 10 min : 32 min).
+    @Test func singleGuidedRepetitionUnderFatigueRunsTheEstimatedDuration() throws {
+        guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
+            Issue.record("Une course était attendue")
+            return
+        }
+        day = RunDayEditor.setIntervals(IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(2_000),
+                                                        recoverySeconds: 0, cooldownMinutes: 10), in: day)
+        let scored = recovery(50)
+        let session = TodaySession(plannedDay: .run(day), recovery: scored)
+        let card = try #require(run(SessionCardState.make(session: session, score: .scored(scored), directory: directory)))
+        #expect(card.target == "32 min")
+        #expect(card.suggestion == "Fatigue modérée : remplace le fractionné par une sortie facile de 32 min.")
+        #expect(card.launch.runType == .easy && card.launch.intervals == nil && card.launch.targetMinutes == 32)
+    }
+
     @Test func overreachedRunSuggestsRest() throws {
         let card = try #require(run(try card("runner-strength", on: "2026-11-05T08:00", score: 30)))
         #expect(card.title == "Fractionné" && card.target == "30 min")

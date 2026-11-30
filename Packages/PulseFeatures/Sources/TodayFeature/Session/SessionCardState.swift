@@ -91,9 +91,11 @@ enum SessionCardState: Equatable {
             let suggestion = status == .adjusted ? session.adjusted.flatMap(runSuggestion) : nil
             // L'ajustement ne part avec la course que tant qu'il tient : « Séance d'origine » rétablie, la course reste telle que prévue.
             let launch = RunLaunch.planned(day, programID: programID, adjusted: status == .adjusted ? session.adjusted : nil)
-            // Un fractionné guidé montre ses blocs tels qu'ils partiront, allégés en fatigue modérée.
+            // Un fractionné guidé montre ses blocs tels qu'ils partiront, allégés en fatigue modérée ; échangé contre une sortie
+            // facile, la durée estimée avec laquelle elle partira.
             return .run(RunCard(title: day.runType?.localizedName ?? day.name,
-                                target: launch.intervals.map(PulseIntervalText.summary) ?? runTarget(day),
+                                target: launch.intervals.map(PulseIntervalText.summary)
+                                    ?? runTarget(minutes: launch.targetMinutes, kilometres: launch.targetKm),
                                 targetSpoken: launch.intervals.map(PulseIntervalText.summarySpoken), suggestion: suggestion,
                                 launch: launch))
         case .strength(let day):
@@ -133,7 +135,12 @@ enum SessionCardState: Equatable {
         if kinds.contains(.suggestRest) {
             return String(localized: "Surmenage : repos conseillé aujourd'hui, la course peut attendre.", bundle: .module)
         }
-        if kinds.contains(.swapIntervalsForEasy) {
+        if let swap = adjusted.adjustments.first(where: { $0.kind == .swapIntervalsForEasy }) {
+            // Un fractionné guidé n'a pas de durée prévue : l'ajustement porte sa durée estimée.
+            if let minutes = swap.value.map({ Int($0) }) {
+                return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de \(minutes) min.",
+                              bundle: .module)
+            }
             return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de même durée.", bundle: .module)
         }
         if let lighter = adjusted.adjustments.first(where: { $0.kind == .lighterIntervals }),
@@ -147,11 +154,16 @@ enum SessionCardState: Equatable {
 
     /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.
     static func runTarget(_ day: RoutineDay) -> String? {
+        runTarget(minutes: day.runTargetMinutes, kilometres: day.runTargetKm)
+    }
+
+    /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.
+    static func runTarget(minutes: Int?, kilometres: Double?) -> String? {
         var parts: [String] = []
-        if let minutes = day.runTargetMinutes {
+        if let minutes {
             parts.append(PulseFormat.duration(minutes: minutes))
         }
-        if let km = day.runTargetKm {
+        if let km = kilometres {
             parts.append(PulseUnits.current.distance(kilometres: km, maxFractionDigits: 1, grouped: true))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")

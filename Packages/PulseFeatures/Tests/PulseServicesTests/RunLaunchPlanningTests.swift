@@ -39,6 +39,18 @@ struct RunLaunchPlanningTests {
         #expect(launch.routineDayID == planned.id)
     }
 
+    /// Un fractionné guidé n'a pas d'objectif : échangé contre une sortie facile, il part avec sa durée estimée (10 min, 1 km à
+    /// 6 min/km, 10 min : 26 min).
+    @Test func swappedGuidedIntervalsRunTheirEstimatedDuration() {
+        let planned = RoutineDay(order: 2, name: "Fractionné", kind: .run, runType: .intervals,
+                                 runIntervals: IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(1_000),
+                                                               recoverySeconds: 0, cooldownMinutes: 10))
+        let adjusted = SessionAdjuster.adjust(planned, category: .moderateFatigue)
+        let launch = RunLaunch.planned(planned, programID: programID, adjusted: adjusted)
+        #expect(launch.runType == .easy && launch.intervals == nil && launch.adjustmentNote == "au lieu du fractionné")
+        #expect(launch.targetMinutes == 26 && launch.targetKm == nil)
+    }
+
     @Test func suggestRestKeepsTheTarget() {
         let planned = day(.intervals, minutes: 35)
         let adjusted = AdjustedSession(day: planned, adjustments: [SessionAdjustment(kind: .suggestRest, reason: "Surmenage")])

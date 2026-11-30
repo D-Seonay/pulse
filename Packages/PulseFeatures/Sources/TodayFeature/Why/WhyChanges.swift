@@ -49,7 +49,8 @@ enum WhyChanges {
                           detail: String(localized: "La séance prévue reste disponible avec « Rétablir la séance d'origine ».",
                                          bundle: .module))
         case .swapIntervalsForEasy:
-            return Change(pill: "→", title: title, detail: nil)
+            // Un fractionné guidé échangé : la raison donne sa durée estimée, le détail dit comment elle se calcule.
+            return Change(pill: "→", title: title, detail: adjustment.value == nil ? nil : estimatedDurationDetail)
         case .lighterIntervals:
             let removed = PulseFormat.integer(abs(adjustment.value ?? 1), unit: nil)
             return Change(pill: "\u{2212}\(removed)", title: title,
@@ -66,6 +67,12 @@ enum WhyChanges {
     }
 
     // MARK: - Détails
+
+    /// Comment se calcule la durée de la sortie facile qui remplace un fractionné guidé.
+    private static var estimatedDurationDetail: String {
+        String(localized: "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km.",
+               bundle: .module)
+    }
 
     /// « Une série en moins sur : A, B et C. » ; « Des séries en moins sur : … » si l'un des exercices en a perdu plusieurs.
     private static func lostSets(adjusted: AdjustedSession, original: RoutineDay, directory: ExerciseDirectory) -> String? {

@@ -143,3 +143,17 @@ private struct RunSetup {
     model.setGuided(true)
     #expect(model.intervals?.repetitions == 10 && model.goal == .none)
 }
+
+@MainActor @Test func leavingIntervalsGivesBackTheGoalSetBefore() async throws {
+    let setup = try await RunSetup()
+    let model = await setup.model()
+    model.setMinutes(45)
+    model.setType(.intervals)
+    #expect(model.goal == .none)
+    model.setType(.easy)
+    #expect(model.goal == .minutes(45), "La sortie facile de 45 min ne repasse pas à 30 min")
+    model.setKilometres(8)
+    model.setType(.intervals)
+    model.setGuided(false)
+    #expect(model.goal == .kilometres(8), "Couper « Fractionné guidé » rend aussi l'objectif réglé")
+}

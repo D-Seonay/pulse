@@ -27,6 +27,9 @@ public final class RunDayEditorModel {
     /// La dernière durée et la dernière distance réglées : passer d'un objectif à l'autre puis revenir ne perd pas la valeur.
     @ObservationIgnored private var lastMinutes = RunDayRules.defaultMinutes
     @ObservationIgnored private var lastKilometres = RunDayRules.defaultKilometres
+    /// La forme du dernier objectif réglé ; `nil` tant qu'aucun ne l'a été (une course lue déjà guidée). Quitter le fractionné
+    /// guidé le rend, au lieu de l'objectif par défaut du type.
+    @ObservationIgnored private var lastGoalKind: RunGoalKind?
     /// Le dernier fractionné décrit et les dernières longueurs d'effort : couper le guidage, ou passer de la durée à la distance,
     /// puis revenir ne perd rien.
     @ObservationIgnored private var lastIntervals: IntervalWorkout?
@@ -95,19 +98,29 @@ public final class RunDayEditorModel {
 
     // MARK: - Brouillon
 
-    /// Change le type : la course prend le nom du nouveau type.
+    /// Change le type : la course prend le nom du nouveau type. Passer au fractionné reprend le dernier fractionné décrit ; le
+    /// quitter rend le dernier objectif réglé.
     public func setType(_ type: RunType) {
+        let wasGuided = intervals != nil
+        if wasGuided { lastIntervals = intervals }
         day = RunDayEditor.setType(type, in: day)
+        if let lastIntervals, intervals != nil, !wasGuided {
+            day = RunDayEditor.setIntervals(lastIntervals, in: day)
+        }
+        if wasGuided, intervals == nil { restoreGoal() }
     }
 
     /// Passe à un objectif de durée, de distance, ou à aucun, en reprenant la dernière valeur réglée pour cette forme.
     public func setGoalKind(_ kind: RunGoalKind) {
         guard kind != goalKind else { return }
         switch kind {
-        case .none: day = RunDayEditor.setGoal(.none, in: day)
+        case .none:
+            day = RunDayEditor.setGoal(.none, in: day)
+            lastGoalKind = RunGoalKind.none
         case .duration: day = RunDayEditor.setGoal(.minutes(lastMinutes), in: day)
         case .distance: day = RunDayEditor.setGoal(.kilometres(lastKilometres), in: day)
         }
+        remember(goal)
     }
 
     public func setMinutes(_ minutes: Int) {
@@ -125,6 +138,16 @@ public final class RunDayEditorModel {
         guard guided != (intervals != nil) else { return }
         if !guided { lastIntervals = intervals }
         day = RunDayEditor.setIntervals(guided ? lastIntervals ?? .standard : nil, in: day)
+        if !guided { restoreGoal() }
+    }
+
+    /// Rend le dernier objectif réglé, avec sa dernière valeur ; sans objectif réglé, le jour garde celui de son type.
+    private func restoreGoal() {
+        switch lastGoalKind {
+        case .duration?: day = RunDayEditor.setGoal(.minutes(lastMinutes), in: day)
+        case .distance?: day = RunDayEditor.setGoal(.kilometres(lastKilometres), in: day)
+        case .none?, nil: break
+        }
     }
 
     /// Modifie le fractionné guidé ; sans effet pour une course libre. Les valeurs sont ramenées dans leurs bornes.
@@ -166,9 +189,10 @@ public final class RunDayEditorModel {
 
     private func remember(_ goal: RunGoal) {
         switch goal {
-        case .none: break
+        case .none: return
         case .minutes(let minutes): lastMinutes = minutes
         case .kilometres(let kilometres): lastKilometres = kilometres
         }
+        lastGoalKind = goal.kind
     }
 }

@@ -174,6 +174,23 @@ struct SessionAdjusterTests {
             == [.swapIntervalsForEasy])
     }
 
+    /// Un fractionné guidé d'une seule répétition n'a pas d'objectif : la sortie facile prend sa durée estimée, un effort en
+    /// distance compté à 6 min/km.
+    @Test func singleGuidedRepetitionBecomesAnEasyRunOfTheEstimatedDuration() {
+        var timed = RoutineDay(id: UUID(), order: 1, name: "Fractionné", kind: .run, runType: .intervals)
+        timed.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .seconds(1_200), recoverySeconds: 0,
+                                             cooldownMinutes: 10)
+        let swapped = SessionAdjuster.adjust(timed, category: .moderateFatigue)
+        #expect(swapped.adjustments == [
+            SessionAdjustment(kind: .swapIntervalsForEasy, reason: "Fractionné remplacé par une sortie facile de 40 min", value: 40)
+        ])
+        #expect(swapped.day == timed)
+        var distance = timed
+        distance.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(2_000), recoverySeconds: 0,
+                                                cooldownMinutes: 10)
+        #expect(SessionAdjuster.adjust(distance, category: .moderateFatigue).adjustments.first?.value == 32)
+    }
+
     @Test func guidedIntervalsStayIntactOutsideModerateFatigue() {
         var day = runDay(.intervals)
         day.runIntervals = .standard

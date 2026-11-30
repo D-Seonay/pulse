@@ -176,6 +176,9 @@
         }
       }
     },
+    "Fatigue modérée : remplace le fractionné par une sortie facile de %lld min." : {
+
+    },
     "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits." : {
       "localizations" : {
         "fr" : {
@@ -185,6 +188,9 @@
           }
         }
       }
+    },
+    "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km." : {
+
     },
     "Même échauffement, même effort, même récupération : seulement moins de répétitions." : {
       "localizations" : {
