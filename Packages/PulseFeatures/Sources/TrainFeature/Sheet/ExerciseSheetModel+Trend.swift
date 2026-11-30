@@ -105,8 +105,11 @@ extension ExerciseSheetModel {
     }
 
     /// Fixe l'objectif à long terme, daté de maintenant : une charge positive et de 1 à 12 répétitions, sinon rien ne change.
+    /// Le même objectif réenregistré garde sa date : la série qui l'a déjà atteint reste marquée.
     public func setLongTermGoal(weightKg: Double, reps: Int) async {
-        let goal = LongTermGoal(weightKg: weightKg, reps: reps, setAt: environment.now())
+        // Au demi-gramme près : la charge a pu faire l'aller-retour par les livres.
+        let kept = longTermGoal.flatMap { abs($0.weightKg - weightKg) < 0.0005 && $0.reps == reps ? $0.setAt : nil }
+        let goal = LongTermGoal(weightKg: weightKg, reps: reps, setAt: kept ?? environment.now())
         guard goal.isValid else {
             errorMessage = String(localized: "Un objectif se fixe avec une charge et 1 à 12 répétitions.", bundle: .module)
             return

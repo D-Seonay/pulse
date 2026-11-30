@@ -111,6 +111,23 @@ private func risingFixture() async throws -> TrainFixture {
     #expect(model.goalStatusText == "Atteint le 2 novembre")
 }
 
+/// Réenregistrer l'objectif sans le changer garde sa date de fixation : la série qui l'avait atteint garde son 🎯.
+@MainActor @Test func savingTheSameGoalKeepsItsDate() async throws {
+    let fixture = try await risingFixture()
+    let earlier = TrainClock.date(month: 10, day: 1, hour: 9)
+    let goal = LongTermGoal(weightKg: 80, reps: 5, setAt: earlier)
+    try await fixture.environment.exerciseSettings.save(ExerciseSettings(exercise: bench, longTermGoal: goal,
+                                                                         createdAt: earlier, updatedAt: earlier))
+    let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
+    await model.load()
+    await model.setLongTermGoal(weightKg: 80, reps: 5)
+    #expect(model.longTermGoal == goal)
+    #expect(try await fixture.environment.exerciseSettings.settings(for: bench)?.longTermGoal?.setAt == earlier)
+    // Une autre charge ou d'autres répétitions font un nouvel objectif, daté de maintenant.
+    await model.setLongTermGoal(weightKg: 80, reps: 6)
+    #expect(model.longTermGoal == LongTermGoal(weightKg: 80, reps: 6, setAt: fixture.now))
+}
+
 @MainActor @Test func aGoalOutsideOneToTwelveRepsIsRefused() async throws {
     let fixture = try await risingFixture()
     let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)

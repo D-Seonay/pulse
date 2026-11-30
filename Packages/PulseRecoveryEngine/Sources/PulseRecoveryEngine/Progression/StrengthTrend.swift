@@ -138,11 +138,13 @@ public enum StrengthTrend {
         return Fit(intercept: meanY - slope * meanX, slope: slope, origin: origin)
     }
 
-    /// La première série de travail, faite après la fixation de l'objectif, à sa charge ou plus et à ses répétitions ou plus.
+    /// La première série de travail (normale ou à l'échec, comme la tendance), faite après la fixation de l'objectif, à sa
+    /// charge ou plus et à ses répétitions ou plus. Échauffements et séries dégressives ne comptent pas.
     public static func goalReachingSet(_ goal: LongTermGoal, sessions: [WorkoutSession], exercise: ExerciseReference) -> GoalHit? {
         let done = sessions.filter { $0.status == .completed || $0.status == .abandoned }.sorted { $0.startedAt < $1.startedAt }
         for session in done {
-            let sets = session.sets.filter { $0.exercise == exercise && $0.setType != .warmup }.sorted { $0.order < $1.order }
+            let sets = session.sets.filter { $0.exercise == exercise && ($0.setType == .working || $0.setType == .failure) }
+                .sorted { $0.order < $1.order }
             for set in sets where (set.completedAt ?? session.startedAt) >= goal.setAt {
                 if (set.actualWeightKg ?? 0) >= goal.weightKg - 1e-9, (set.actualReps ?? 0) >= goal.reps {
                     return GoalHit(sessionID: session.id, setID: set.id, date: set.completedAt ?? session.startedAt)

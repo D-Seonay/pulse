@@ -186,4 +186,13 @@ struct StrengthTrendTests {
         #expect(hit?.sessionID == reached.id && hit?.setID == reached.sets[0].id && hit?.date == monday(4))
         #expect(StrengthTrend.goalReachingSet(goal, sessions: [before, close], exercise: bench) == nil)
     }
+
+    /// Seules les séries de travail et à l'échec atteignent l'objectif, comme pour la tendance : ni dégressive, ni échauffement.
+    @Test func aDropSetDoesNotReachTheGoal() {
+        let goal = LongTermGoal(weightKg: 100, reps: 5, setAt: monday(2))
+        let dropped = session(on: monday(3), [Lift(.drop, 100, 6), Lift(.warmup, 100, 5)])
+        #expect(StrengthTrend.goalReachingSet(goal, sessions: [dropped], exercise: bench) == nil)
+        let failed = session(on: monday(4), [Lift(.failure, 100, 5)])
+        #expect(StrengthTrend.goalReachingSet(goal, sessions: [dropped, failed], exercise: bench)?.sessionID == failed.id)
+    }
 }
