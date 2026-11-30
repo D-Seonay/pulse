@@ -299,3 +299,24 @@ struct LoadProgressionTests {
         #expect(proposal.sets.map(\.weightKg) == [80])
     }
 }
+
+/// Ce que dit une série gardée pour confirmer, selon ce qu'elle garde.
+extension LoadProgressionTests {
+    @Test func confirmingWithoutALoadSaysWhatIsKept() {
+        // Un exercice tenu garde sa durée, le poids du corps sans lest ses répétitions : pas de « charge » à garder.
+        let held = propose(routine(sets: 1, range: 30...60), last: [done(nil, nil, rpe: 9, seconds: 60)], kind: .bodyweight,
+                           timed: true)
+        #expect(held.loadAdjustment?.reason
+                == "Développé couché à la barre : 60 secondes à RPE 9 la dernière fois, même durée pour confirmer")
+        let bodyweight = propose(routine(sets: 1), last: [done(nil, 12, rpe: 9)], kind: .bodyweight)
+        #expect(bodyweight.loadAdjustment?.reason
+                == "Développé couché à la barre : 12 répétitions à RPE 9 la dernière fois, mêmes répétitions pour confirmer")
+        let assisted = propose(routine(sets: 1), last: [done(20, 12, rpe: 9)], kind: .assisted)
+        #expect(assisted.loadAdjustment?.reason
+                == "Développé couché à la barre : 12 répétitions à RPE 9 la dernière fois, même assistance pour confirmer")
+        // Avec un lest, c'est bien une charge.
+        let ballasted = propose(routine(sets: 1), last: [done(10, 12, rpe: 9)], kind: .bodyweight)
+        #expect(ballasted.loadAdjustment?.reason
+                == "Développé couché à la barre : 12 répétitions à RPE 9 la dernière fois, même charge pour confirmer")
+    }
+}

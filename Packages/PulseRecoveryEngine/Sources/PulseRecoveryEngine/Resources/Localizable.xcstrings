@@ -4,7 +4,16 @@
     "%@ : %@ %@, %@" : {
 
     },
+    "%@ : %@ à RPE %@ la dernière fois, même assistance pour confirmer" : {
+
+    },
     "%@ : %@ à RPE %@ la dernière fois, même charge pour confirmer" : {
+
+    },
+    "%@ : %@ à RPE %@ la dernière fois, même durée pour confirmer" : {
+
+    },
+    "%@ : %@ à RPE %@ la dernière fois, mêmes répétitions pour confirmer" : {
 
     },
     "%@ : +2 répétitions par série, effort facile (RPE %@)" : {
@@ -69,6 +78,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprise après %lld semaines : −%lld %%"
+          }
+        }
+      }
+    },
+    "Reprise après plus de 4 semaines : −%lld %%" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise après plus de 4 semaines : −%lld %%"
           }
         }
       }

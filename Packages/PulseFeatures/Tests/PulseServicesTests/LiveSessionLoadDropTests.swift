@@ -50,7 +50,7 @@ struct LiveSessionLoadDropTests {
                                        profile: Fix.profile(), now: TestClock.date(day), recent: [Fix.bench: [last]],
                                        calendar: TestClock.calendar).exercises[0].loadDrop?.text
         }
-        #expect(drop(on: "2026-11-03T18:30") == "Reprise après 4 semaines : −5 %")
+        #expect(drop(on: "2026-11-03T18:30") == "Reprise après plus de 4 semaines : −5 %")
         #expect(drop(on: "2026-11-02T18:30") == nil)
     }
 

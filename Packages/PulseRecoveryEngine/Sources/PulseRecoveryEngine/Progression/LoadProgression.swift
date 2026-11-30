@@ -84,8 +84,9 @@ public enum LoadProgression {
         case kept
         case increased(deltaKg: Double, reached: Int)
         case assistanceAtZero(reached: Int)
-        /// Le haut de la fourchette atteint à un RPE dur : même charge une fois.
-        case confirming(reached: Int, rpe: Double)
+        /// Le haut de la fourchette atteint à un RPE dur : même charge une fois. `weightKg` : la charge gardée (le lest pour le
+        /// poids du corps), qui dit ce que la série garde.
+        case confirming(reached: Int, rpe: Double, weightKg: Double?)
         /// Deux répétitions de plus après un effort facile.
         case easyReps
     }
@@ -103,7 +104,7 @@ public enum LoadProgression {
         let isHard = (effort ?? 0) > maxRPEForIncrease
         if atTop, isHard, let effort, !isConfirmed(before, weightKg: previousWeight, range: range, context: context) {
             return (proposed(weightKg: keptWeight, value: range.upperBound, context: context),
-                    .confirming(reached: reached, rpe: effort))
+                    .confirming(reached: reached, rpe: effort, weightKg: keptWeight))
         }
         let isEasy = context.easyRPE != nil && !isHard
         if atTop, context.loadKind == .assisted, (previousWeight ?? 0) <= 0 {

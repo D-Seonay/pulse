@@ -26,9 +26,12 @@ public struct LoadDrop: Sendable, Equatable, Codable {
     public var factor: Double { 1 - Double(percent) / 100 }
 
     /// « Reprise après 6 semaines : −5 % », « Plateau : on repart un peu plus léger, −10 % », « Deux séances sous la
-    /// fourchette : −5 % ».
+    /// fourchette : −5 % ». Une pause de 29 à 34 jours, quatre semaines pleines mais au-delà de la règle, se dit « Reprise
+    /// après plus de 4 semaines ».
     public var text: String {
         switch reason {
+        case .layoff(let weeks) where weeks * 7 < LoadDropRule.layoffDays:
+            String(localized: "Reprise après plus de 4 semaines : −\(percent) %", bundle: .module)
         case .layoff(let weeks):
             String(localized: "Reprise après \(weeks) semaines : −\(percent) %", bundle: .module)
         case .misses:

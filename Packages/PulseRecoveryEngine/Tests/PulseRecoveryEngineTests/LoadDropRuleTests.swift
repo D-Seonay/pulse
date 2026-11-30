@@ -53,6 +53,14 @@ struct LoadDropRuleTests {
         #expect(drop(days: 28) == nil && drop(days: nil) == nil)
     }
 
+    @Test func aLayoffOfJustOverFourWeeksSaysSo() {
+        // 29 à 34 jours : quatre semaines pleines, mais au-delà de la règle des quatre semaines. « Reprise après 4 semaines »
+        // laisserait croire qu'une pause de quatre semaines suffit.
+        #expect(drop(days: 29)?.text == "Reprise après plus de 4 semaines : −5 %")
+        #expect(drop(days: 34)?.text == "Reprise après plus de 4 semaines : −5 %")
+        #expect(drop(days: 35)?.text == "Reprise après 5 semaines : −5 %")
+    }
+
     @Test func aLayoffWinsOverOldMisses() {
         let missed = [[done(60, 6)], [done(60, 6)]]
         #expect(drop(days: 50, recent: missed)?.reason == .layoff(weeks: 7))
