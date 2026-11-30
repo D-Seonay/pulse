@@ -179,7 +179,7 @@ extension LiveSession {
     }
 
     /// Les heures des séries validées, réparties à intervalles égaux entre le début et `endedAt` : la dernière finit la séance.
-    private func spreadCompletions(until endedAt: Date) -> [UUID: Date] {
+    func spreadCompletions(until endedAt: Date) -> [UUID: Date] {
         let validated = exercises.flatMap(\.sets).compactMap { set in set.completedAt.map { (id: set.id, at: $0) } }
             .sorted { $0.at < $1.at }
         let step = max(0, endedAt.timeIntervalSince(startedAt)) / Double(max(1, validated.count))

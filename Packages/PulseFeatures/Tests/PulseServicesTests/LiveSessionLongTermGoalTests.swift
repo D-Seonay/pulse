@@ -72,6 +72,37 @@ struct LiveSessionLongTermGoalTests {
         #expect(hit.date == TestClock.date("2026-11-02T08:20"))
     }
 
+    /// Une série validée avant la fixation ne compte pas, comme sur la fiche (`completedAt >= setAt`).
+    @Test func aSetValidatedBeforeTheGoalWasSetIsNotMarked() {
+        let late = LongTermGoal(weightKg: 100, reps: 5, setAt: TestClock.date("2026-11-02T08:30"))
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:20"), Fix.set(100, 5, at: "2026-11-02T08:40")],
+                                         goal: late)])
+        #expect(marks(session) == [[false, true]])
+    }
+
+    /// Une série décochée perd la marque, qui passe à la série suivante qui atteint l'objectif.
+    @Test func uncheckingTheMarkedSetMovesTheMarkToTheNextOne() async throws {
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:20"), Fix.set(100, 5, at: "2026-11-02T08:30")],
+                                         goal: goal)])
+        #expect(marks(session) == [[true, false]])
+        let exercise = session.exercises[0]
+        let unchecked = try await fixture.resume(session).apply(.unvalidate(exercise: exercise.id, set: exercise.sets[0].id))
+        #expect(marks(unchecked) == [[false, true]])
+    }
+
+    /// Une séance en cours enregistrée avant la mise à jour n'a pas la clé `longTermGoal` : elle se relit, sans objectif.
+    @Test func aSessionSavedBeforeLongTermGoalsStillDecodes() throws {
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:20")], goal: goal)])
+        var json = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(session)) as? [String: Any])
+        var exercises = try #require(json["exercises"] as? [[String: Any]])
+        #expect(exercises[0].removeValue(forKey: "longTermGoal") != nil)
+        json["exercises"] = exercises
+        let decoded = try JSONDecoder().decode(LiveSession.self, from: JSONSerialization.data(withJSONObject: json))
+        #expect(decoded.exercises[0].longTermGoal == nil)
+        #expect(decoded.exercises[0].sets.count == 1)
+        #expect(decoded.longTermGoalSetIDs.isEmpty)
+    }
+
     @Test func theFrozenGoalSurvivesTheSnapshot() throws {
         let session = Fix.session([bench([Fix.set(100, 5)], goal: goal)])
         let decoded = try #require(LiveSession.decode(try session.encoded()))
@@ -104,19 +135,51 @@ struct LiveSessionLongTermGoalTests {
         #expect(session.exercises[0].longTermGoal == later)
     }
 
-    @Test func aGoalSetAfterThePastSessionStartIsNotFrozen() {
-        let exercise = Fix.bench([])
-        let late = LongTermGoal(weightKg: 100, reps: 5, setAt: TestClock.date("2026-11-03T08:00"))
-        #expect(LiveExercise.pendingLongTermGoal(late, for: exercise, history: [], start: Fix.start) == nil)
-        #expect(LiveExercise.pendingLongTermGoal(goal, for: exercise, history: [], start: Fix.start) == goal)
+    /// La marge d'un jour : une séance commencée juste avant la fixation, dont une série validée après l'atteint, compte pour
+    /// la fiche ; l'objectif est donc déjà atteint et n'est pas figé.
+    @Test func aSessionStartedJustBeforeTheGoalWithASetAfterItAlreadyReachesIt() async throws {
+        let before = TestClock.date("2026-10-01T07:30")
+        let set = WorkoutSet(order: 0, exercise: LiveFixtures.bench, exerciseName: "x", setType: .working, actualWeightKg: 100,
+                             actualReps: 5, completedAt: TestClock.date("2026-10-01T08:15"))
+        try await fixture.workouts.save(WorkoutSession(startedAt: before, kind: .strength, source: .pulse, status: .completed,
+                                                       title: "Push", sets: [set], createdAt: before, updatedAt: before))
+        try await saveGoal(goal)
+        let session = try await fixture.makeService().start(ActiveSessionFixture.pushLaunch)
+        #expect(session.exercises[0].longTermGoal == nil)
+    }
+
+    /// Une séance saisie après coup (28 octobre, 18 h à 19 h 05), avec un objectif fixé à 18 h 30 : il est figé, et seule une
+    /// série dont l'heure enregistrée (répartie sur la séance) suit la fixation le marque, comme la fiche la retrouvera.
+    @Test func aPastEntryFreezesAGoalSetDuringItAndMarksTheSetTheSheetWillFind() async throws {
+        let interval = DateInterval(start: TestClock.date("2026-10-28T18:00"), end: TestClock.date("2026-10-28T19:05"))
+        let launch = SessionLaunch.past(LiveFixtures.day([LiveFixtures.exercise(LiveFixtures.bench, order: 0, sets: 3)]),
+                                        programID: nil, interval: interval)
+        let during = LongTermGoal(weightKg: 100, reps: 5, setAt: TestClock.date("2026-10-28T18:30"))
+        try await saveGoal(during)
+        let service = fixture.makeService()
+        var session = try await service.start(launch)
+        #expect(session.exercises[0].longTermGoal == during)
+        let exercise = session.exercises[0]
+        for set in exercise.sets where set.setType != .warmup {
+            _ = try await service.apply(.edit(exercise: exercise.id, set: set.id, weightKg: .some(100), reps: .some(5)))
+            session = try await service.apply(.validate(exercise: exercise.id, set: set.id))
+        }
+        // Trois séries réparties à 18 h 21, 18 h 43 et 19 h 05 : la première précède la fixation.
+        let hits = session.longTermGoalSetIDs
+        #expect(session.exercises[0].sets.filter { $0.setType != .warmup }.map { hits.contains($0.id) } == [false, true, false])
+        let saved = session.workoutSession(status: .completed, endedAt: interval.end, overallRPE: nil, note: nil,
+                                           savedAt: fixture.clock.now)
+        let hit = try #require(StrengthTrend.goalReachingSet(during, sessions: [saved], exercise: LiveFixtures.bench))
+        #expect(session.longTermGoalSetIDs == [hit.setID])
     }
 
     @Test func anExerciseWithoutLoadAndRepsHasNoLongTermGoal() {
         // La fiche ne propose l'objectif qu'en charge × répétitions : pas de tractions ni de gainage.
-        #expect(LiveExercise.pendingLongTermGoal(goal, for: Fix.pullUp([]), history: [], start: Fix.start) == nil)
+        #expect(LiveExercise.pendingLongTermGoal(goal, for: Fix.pullUp([]), history: []) == nil)
         var plank = Fix.bench([])
         plank.tracksDuration = true
-        #expect(LiveExercise.pendingLongTermGoal(goal, for: plank, history: [], start: Fix.start) == nil)
+        #expect(LiveExercise.pendingLongTermGoal(goal, for: plank, history: []) == nil)
+        #expect(LiveExercise.pendingLongTermGoal(goal, for: Fix.bench([]), history: []) == goal)
     }
 
     @Test func anAddedExerciseFreezesItsGoalToo() async throws {
@@ -136,6 +199,54 @@ struct LiveSessionLongTermGoalTests {
         let replacement = try await service.replacement(for: session.exercises[0].id, with: LiveFixtures.pecDeck,
                                                         reason: .machineBusy)
         #expect(replacement?.longTermGoal == pecDeckGoal)
+    }
+
+    // MARK: - Fiche ouverte en séance
+
+    /// Scénario A : objectif fixé pendant la séance, à 8 h 30. Fermer la fiche le fige ; la série de 8 h 40 le marque, pas
+    /// celle de 8 h 20, comme sur la fiche.
+    @Test func aGoalSetDuringTheSessionIsFrozenWhenTheSheetCloses() async throws {
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:20"), Fix.set(100, 5, at: "2026-11-02T08:40")],
+                                         goal: nil)])
+        let service = try await fixture.resume(session)
+        let late = LongTermGoal(weightKg: 100, reps: 5, setAt: TestClock.date("2026-11-02T08:30"))
+        try await saveGoal(late)
+        let refreshed = try await service.refreshLongTermGoals()
+        #expect(refreshed.exercises[0].longTermGoal == late)
+        #expect(marks(refreshed) == [[false, true]])
+        #expect(try await fixture.stored()?.exercises[0].longTermGoal == late)
+        let recap = try await service.recap(endedAt: fixture.clock.now)
+        #expect(recap.longTermGoals == [ReachedLongTermGoal(exerciseName: "Développé couché à la barre", goal: late)])
+    }
+
+    /// Scénario B : objectif monté à 105 × 5 pendant la séance. Le 100 × 5 ne l'atteint plus : ni drapeau, ni ligne du récap.
+    @Test func aGoalRaisedDuringTheSessionReplacesTheFrozenOne() async throws {
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:40")], goal: goal)])
+        let service = try await fixture.resume(session)
+        let raised = LongTermGoal(weightKg: 105, reps: 5, setAt: TestClock.date("2026-11-02T08:30"))
+        try await saveGoal(raised)
+        let refreshed = try await service.refreshLongTermGoals()
+        #expect(refreshed.exercises[0].longTermGoal == raised)
+        #expect(refreshed.longTermGoalSetIDs.isEmpty)
+        #expect(try await service.recap(endedAt: fixture.clock.now).longTermGoals.isEmpty)
+    }
+
+    /// Un objectif retiré pendant la séance : plus d'objectif figé, plus de drapeau.
+    @Test func aGoalRemovedDuringTheSessionIsDropped() async throws {
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:40")], goal: goal)])
+        let service = try await fixture.resume(session)
+        try await saveGoal(nil)
+        let refreshed = try await service.refreshLongTermGoals()
+        #expect(refreshed.exercises[0].longTermGoal == nil)
+        #expect(refreshed.longTermGoalSetIDs.isEmpty)
+    }
+
+    /// Rien n'a changé sur la fiche : la séance reste la même, `lastActionAt` compris.
+    @Test func closingTheSheetWithoutChangeKeepsTheSession() async throws {
+        let session = Fix.session([bench([Fix.set(100, 5, at: "2026-11-02T08:40")], goal: goal)])
+        let service = try await fixture.resume(session)
+        try await saveGoal(goal)
+        #expect(try await service.refreshLongTermGoals() == session)
     }
 
     // MARK: - Récap

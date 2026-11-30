@@ -156,6 +156,8 @@ struct LiveSetRow: View {
     private var goalMark: some View {
         Image(systemName: "target")
             .font(.caption2.weight(.bold))
+            // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(PulsePalette.ok)
             .padding(2)
             .background(PulsePalette.liveBackground, in: Circle())
@@ -169,6 +171,8 @@ struct LiveSetRow: View {
     private var longTermGoalMark: some View {
         Image(systemName: "flag.checkered")
             .font(.caption2.weight(.bold))
+            // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(PulsePalette.gold)
             .padding(2)
             .background(PulsePalette.liveBackground, in: Circle())

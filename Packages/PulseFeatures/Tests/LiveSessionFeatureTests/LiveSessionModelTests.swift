@@ -274,3 +274,17 @@ private func field(_ model: LiveSessionModel, exercise: Int = 0, set: Int, _ kin
     await model.keypadKey(.digit(9))
     #expect(model.session.exercises[0].sets[0].reps == 9)
 }
+
+/// La fiche ouverte en séance fixe un objectif à long terme : à sa fermeture, la séance le reprend.
+@MainActor @Test func closingTheSheetPicksUpAGoalSetDuringTheSession() async throws {
+    let fixture = LiveFixture()
+    try await fixture.seedBenchHistory()
+    let model = try await fixture.startedModel()
+    #expect(model.session.exercises[0].longTermGoal == nil)
+    fixture.clock.set("2026-11-02T08:10")
+    let goal = LongTermGoal(weightKg: 60, reps: 5, setAt: fixture.clock.now)
+    try await fixture.settings.save(ExerciseSettings(exercise: LiveFixture.bench, longTermGoal: goal, createdAt: fixture.clock.now,
+                                                     updatedAt: fixture.clock.now))
+    await model.refreshLongTermGoals()
+    #expect(model.session.exercises[0].longTermGoal == goal)
+}
