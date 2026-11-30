@@ -171,12 +171,11 @@ extension NumericKeypad {
         if text.hasSuffix(",") {
             return String(localized: "\(String(text.dropLast())) virgule", bundle: .module)
         }
-        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
-        return switch field {
-        case .weight: LiveSetRow.kilos(value)
-        case .reps: PulseSpoken.repetitions(Int(value))
-        case .duration: LiveSetRow.seconds(Int(value))
+        if field == .duration {
+            return KeypadInput.durationSeconds(text).map(PulseSpoken.duration(seconds:)) ?? text
         }
+        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
+        return field == .weight ? LiveSetRow.kilos(value) : PulseSpoken.repetitions(Int(value))
     }
 
     /// Ce qu'une touche fait dire : la nouvelle valeur du champ ; `nil` pour « Suivant » (le titre change et s'annonce) ou une

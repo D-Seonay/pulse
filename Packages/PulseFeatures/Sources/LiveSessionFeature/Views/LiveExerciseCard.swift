@@ -288,7 +288,7 @@ private struct LiveColumnsHeader: View {
             Text(String(localized: "Série", bundle: .module)).frame(width: LiveSetRow.badgeWidth)
             Text(String(localized: "Précédent", bundle: .module)).frame(maxWidth: .infinity)
             Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
-            Text(tracksDuration ? String(localized: "Sec", bundle: .module) : String(localized: "Reps", bundle: .module))
+            Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Reps", bundle: .module))
                 .frame(width: valueWidth)
             Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
             Color.clear.frame(width: LiveSetRow.targetHeight, height: 1)

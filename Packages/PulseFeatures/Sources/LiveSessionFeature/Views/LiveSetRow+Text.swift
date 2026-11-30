@@ -47,7 +47,7 @@ extension LiveSetRow {
         size >= .xLarge
     }
 
-    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Reps », « Sec ».
+    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Reps », « Durée ».
     nonisolated static func cellTitle(for kind: KeypadField.Kind, loadKind: LoadKind) -> String {
         switch kind {
         case .weight:
@@ -57,7 +57,7 @@ extension LiveSetRow {
             case .assisted: String(localized: "Assistance (kg)", bundle: .module)
             }
         case .reps: String(localized: "Reps", bundle: .module)
-        case .duration: String(localized: "Sec", bundle: .module)
+        case .duration: String(localized: "Durée", bundle: .module)
         }
     }
 

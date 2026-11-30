@@ -40,7 +40,7 @@ import Testing
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .bodyweight) == "Lest (kg)")
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .assisted) == "Assistance (kg)")
         #expect(LiveSetRow.cellTitle(for: .reps, loadKind: .external) == "Reps")
-        #expect(LiveSetRow.cellTitle(for: .duration, loadKind: .external) == "Sec")
+        #expect(LiveSetRow.cellTitle(for: .duration, loadKind: .external) == "Durée")
     }
 
     @Test func checkSaysTheSetAndItsState() {
@@ -97,7 +97,8 @@ import Testing
         #expect(NumericKeypad.valueAnnouncement(field: .weight, text: "62,") == "62 virgule")
         #expect(NumericKeypad.valueAnnouncement(field: .reps, text: "8") == "8 répétitions")
         #expect(NumericKeypad.valueAnnouncement(field: .reps, text: "1") == "1 répétition")
-        #expect(NumericKeypad.valueAnnouncement(field: .duration, text: "45") == "45 secondes")
+        #expect(NumericKeypad.valueAnnouncement(field: .duration, text: "0:45") == "45 secondes")
+        #expect(NumericKeypad.valueAnnouncement(field: .duration, text: "1:30") == "1 minute 30")
         #expect(NumericKeypad.valueAnnouncement(field: .reps, text: "") == "vide")
     }
 
