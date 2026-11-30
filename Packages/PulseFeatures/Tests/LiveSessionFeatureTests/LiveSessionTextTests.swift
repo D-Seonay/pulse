@@ -59,6 +59,13 @@ import Testing
         #expect(text == "Série 3, 70 kilos, 5 répétitions, RPE 8,5, validée")
     }
 
+    @Test func aSetThatReachesItsGoalSaysSo() {
+        var done = set(weight: 70, reps: 5)
+        done.completedAt = LiveClock.date("2026-11-02T08:30")
+        let text = LiveSetRow.accessibilityText(for: done, index: 0, loadKind: .external, reachesGoal: true)
+        #expect(text == "Série 1, 70 kilos, 5 répétitions, validée, objectif atteint")
+    }
+
     @Test func singularsAndTypes() {
         let text = LiveSetRow.accessibilityText(for: set(weight: 1, reps: 1, type: .warmup), index: 0, loadKind: .external)
         #expect(text == "Série 1, échauffement, proposé 1 kilo, 1 répétition, non validée")

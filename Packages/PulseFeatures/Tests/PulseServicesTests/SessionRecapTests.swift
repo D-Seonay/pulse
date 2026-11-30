@@ -1,6 +1,7 @@
 import Foundation
 import PulseContent
 import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 import Testing
 
@@ -51,6 +52,19 @@ struct SessionRecapTests {
                                                     "Tractions : 6 répétitions à +10 kg, nouveau record"])
         #expect(recap.beatenRecords.map(\.spokenText) == ["Tractions : 10 répétitions au poids du corps, nouveau record",
                                                           "Tractions : 6 répétitions avec un lest de 10 kilos, nouveau record"])
+    }
+
+    @Test func recapCountsTheExercisesThatReachedTheirGoal() async throws {
+        // Bench : 60 × 12 et 72,5 × 5 pour 70 × 5 proposés, atteints. Pec deck : 40 × 8 pour 40 × 10, manqué. Tractions : 8
+        // au poids du corps pour 8, atteint. La série non validée et l'échauffement ne comptent pas.
+        let session = Fix.session([
+            Fix.bench(Fix.benchSets()),
+            Fix.pecDeck([Fix.set(40, 8, at: "2026-11-02T08:45", proposed: ProposedSet(weightKg: 40, reps: 10))]),
+            Fix.pullUp([Fix.set(nil, 8, at: "2026-11-02T08:50")])
+        ])
+        let service = try await fixture.resume(session)
+        let recap = try await service.recap(endedAt: fixture.clock.now)
+        #expect(recap.goals == GoalTally(reached: 2, total: 3))
     }
 
     @Test func recapWeighsMusclesAndCountsSetsPerGroup() async throws {

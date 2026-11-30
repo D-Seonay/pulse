@@ -5,7 +5,7 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// L'onglet Stats (spec M7 §5 et §12, maquette `stats`) : l'en-tête, le segment des cinq vues, les puces de période, puis la
+/// L'onglet Stats (spec M7 §5 et §12, maquette `stats`) : l'en-tête, le segment des six vues, les puces de période, puis la
 /// vue choisie. La période est gardée d'un lancement à l'autre ; toucher un record de force pousse la fiche de l'exercice.
 public struct StatsScreen: View {
     private let model: StatsModel
@@ -127,13 +127,15 @@ public struct StatsScreen: View {
             MusclesSection(muscles: snapshot.muscles, window: window)
         case .attendance:
             AttendanceSection(attendance: snapshot.attendance, window: window)
+        case .sessions:
+            SessionsSection(sessions: snapshot.sessions, window: window)
         case .records:
             RecordsSection(records: snapshot.records, window: window) { openedExercise = $0 }
         }
     }
 }
 
-/// Le segment des cinq vues : il défile à l'horizontale quand il ne tient pas (iPhone mini, texte agrandi).
+/// Le segment des six vues : il défile à l'horizontale quand il ne tient pas (iPhone mini, texte agrandi).
 private struct StatsViewSegment: View {
     let model: StatsModel
 

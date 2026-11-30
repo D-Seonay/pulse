@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Records (spec M7 §10) : les records de force, qui ouvrent la progression de l'exercice, puis les meilleurs temps de
-/// course. Un record ignore la période ; elle ne sert qu'à marquer « nouveau » ce qui a été battu dedans.
+/// La vue Records (spec M7 §10) : les records de force, qui ouvrent la progression de l'exercice, les records récents, puis les
+/// meilleurs temps de course. Un record ignore la période ; elle ne sert qu'à marquer « nouveau » ce qui a été battu dedans.
 struct RecordsSection: View {
     let records: RecordStats
     let window: StatsWindow
@@ -17,6 +17,7 @@ struct RecordsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             StrengthRecordsCard(lines: records.strength, window: window, open: open) { sharing = $0 }
+            RecentRecordsCard(days: records.recent, window: window, open: open)
             RunRecordsCard(runs: records.runs, window: window) { sharing = $0 }
             Text(String(localized: "Records de tout l'historique ; « nouveau » marque ceux battus dans la période choisie.",
                         bundle: .module))

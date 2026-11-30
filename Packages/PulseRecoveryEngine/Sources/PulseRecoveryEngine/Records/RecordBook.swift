@@ -3,13 +3,22 @@ import PulseDomain
 
 /// Calcule les records personnels depuis l'historique des séances (spec M4 §8.2).
 public enum RecordBook {
+    /// Les paliers de « meilleure charge à N reps », au sens « à au moins N reps » : 100 kg × 6 compte pour 1, 3 et 5.
+    public static let repTiers = [1, 3, 5, 8, 10, 12]
+
     public struct Result: Sendable, Equatable {
+        /// Les records enregistrés (`PersonalRecord`) : charge max, 1RM estimé et répétitions à une charge.
         public var records: [PersonalRecord]
         public var recordSetIDs: Set<UUID>
+        /// Les critères battus séance par séance, du plus ancien au plus récent, paliers compris. Recalculés à chaque fois
+        /// depuis l'historique, ils ne sont pas enregistrés : une version plus ancienne de l'app sur un autre appareil ne
+        /// saurait pas lire un nouveau genre de record.
+        public var sessionRecords: [SessionRecords]
 
-        public init(records: [PersonalRecord] = [], recordSetIDs: Set<UUID> = []) {
+        public init(records: [PersonalRecord] = [], recordSetIDs: Set<UUID> = [], sessionRecords: [SessionRecords] = []) {
             self.records = records
             self.recordSetIDs = recordSetIDs
+            self.sessionRecords = sessionRecords
         }
     }
 
@@ -26,6 +35,8 @@ public enum RecordBook {
         var maxWeight: Double?
         var oneRepMax: Double?
         var repsAtWeight: [Double: Int] = [:]
+        /// La meilleure charge à au moins N répétitions, par palier de `repTiers`.
+        var weightAtReps: [Int: Double] = [:]
     }
 
     public static func compute(sessions: [WorkoutSession], loadKind: (ExerciseReference) -> LoadKind, now: Date) -> Result {
@@ -38,9 +49,18 @@ public enum RecordBook {
             for (exercise, sets) in groupedByExercise(session.sets) {
                 let kind = loadKind(exercise)
                 let prior = histories[exercise]
-                for finding in findings(in: sets, kind: kind, prior: prior) {
+                let found = findings(in: sets, kind: kind, prior: prior)
+                for finding in found {
                     result.records.append(record(for: finding, in: session, now: now))
                     if prior != nil { result.recordSetIDs.insert(finding.set.id) }
+                }
+                if let prior {
+                    let beaten = beatenCriteria(found, in: sets, kind: kind, prior: prior)
+                    if !beaten.isEmpty {
+                        result.sessionRecords.append(SessionRecords(
+                            sessionID: session.id, date: session.startedAt, exercise: exercise,
+                            exerciseName: sets.first?.exerciseName ?? "", beaten: beaten))
+                    }
                 }
                 histories[exercise] = merged(prior, with: sets, kind: kind)
             }
@@ -132,10 +152,115 @@ public enum RecordBook {
             history.repsAtWeight[weight] = max(history.repsAtWeight[weight] ?? 0, reps)
             guard kind == .external else { continue }
             history.maxWeight = max(history.maxWeight ?? 0, weight)
+            for tier in repTiers where reps >= tier {
+                history.weightAtReps[tier] = max(history.weightAtReps[tier] ?? 0, weight)
+            }
             if let estimate = OneRepMax.brzycki(weightKg: weight, reps: reps) {
                 history.oneRepMax = max(history.oneRepMax ?? 0, estimate)
             }
         }
         return history
+    }
+
+    // MARK: - Records séance par séance
+
+    /// Les critères qu'une séance bat sur un exercice déjà fait avant : charge max, 1RM estimé, paliers de répétitions (charge
+    /// externe ; pas le palier 1 quand la charge max est battue à la même valeur), puis répétitions à une charge déjà faite.
+    /// Chaque critère garde la meilleure valeur de la séance et le meilleur résultat d'avant la séance, même s'il a été battu
+    /// plusieurs fois dans la séance. Égaler n'est pas battre. `found` : les records de la séance, déjà calculés.
+    private static func beatenCriteria(_ found: [Finding], in sets: [WorkoutSet], kind: LoadKind,
+                                       prior: History) -> [BeatenCriterion] {
+        var beaten: [BeatenCriterion] = []
+        if let best = found.first(where: { $0.kind == .maxWeight }) {
+            beaten.append(criterion(.maxWeight, best, previous: prior.maxWeight))
+        }
+        if let best = found.first(where: { $0.kind == .estimatedOneRepMax }) {
+            beaten.append(criterion(.estimatedOneRepMax, best, previous: prior.oneRepMax))
+        }
+        if kind == .external {
+            let tiers = bestWeightByTier(in: sets)
+            let maxWeight = beaten.first { $0.criterion == .maxWeight }?.value
+            for tier in repTiers {
+                guard let best = tiers[tier], best.value > (prior.weightAtReps[tier] ?? 0) else { continue }
+                // « À 1 rep » répète la charge max battue à la même valeur : une seule ligne suffit.
+                if tier == 1, best.value == maxWeight { continue }
+                beaten.append(criterion(.weightAtReps(tier), best, previous: prior.weightAtReps[tier]))
+            }
+        }
+        for finding in found where finding.kind == .repsAtWeight {
+            beaten.append(criterion(.repsAtWeight(finding.weightKg), finding,
+                                    previous: prior.repsAtWeight[finding.weightKg].map(Double.init)))
+        }
+        return beaten
+    }
+
+    /// Par palier, la série la plus lourde à au moins ce nombre de répétitions ; à égalité, la première.
+    private static func bestWeightByTier(in sets: [WorkoutSet]) -> [Int: Finding] {
+        var best: [Int: Finding] = [:]
+        for set in sets {
+            guard let weight = weight(of: set, kind: .external), let reps = set.actualReps else { continue }
+            for tier in repTiers where reps >= tier && weight > (best[tier]?.value ?? 0) {
+                best[tier] = Finding(kind: .maxWeight, value: weight, weightKg: weight, set: set)
+            }
+        }
+        return best
+    }
+
+    private static func criterion(_ criterion: RecordCriterion, _ finding: Finding, previous: Double?) -> BeatenCriterion {
+        BeatenCriterion(criterion: criterion, value: finding.value, previous: previous.flatMap { $0 > 0 ? $0 : nil },
+                        weightKg: finding.weightKg, reps: finding.set.actualReps ?? 0, setID: finding.set.id)
+    }
+}
+
+/// Un critère de record, dans l'ordre où il s'affiche : le premier battu dans une séance est son critère principal.
+public enum RecordCriterion: Sendable, Hashable {
+    case maxWeight
+    case estimatedOneRepMax
+    /// La meilleure charge à au moins N répétitions (`RecordBook.repTiers`).
+    case weightAtReps(Int)
+    /// Le plus de répétitions à une charge (un lest ou une assistance hors charge externe ; 0 au poids du corps).
+    case repsAtWeight(Double)
+}
+
+/// Un critère battu dans une séance : la meilleure valeur de la séance (kilos, ou répétitions pour `repsAtWeight`) et le
+/// meilleur résultat d'avant la séance, `nil` quand il n'y en avait pas (« 🏆 nouveau »).
+public struct BeatenCriterion: Sendable, Equatable {
+    public var criterion: RecordCriterion
+    public var value: Double
+    public var previous: Double?
+    /// La série qui donne la valeur : sa charge et ses répétitions.
+    public var weightKg: Double
+    public var reps: Int
+    public var setID: UUID
+
+    public init(criterion: RecordCriterion, value: Double, previous: Double?, weightKg: Double, reps: Int, setID: UUID) {
+        self.criterion = criterion
+        self.value = value
+        self.previous = previous
+        self.weightKg = weightKg
+        self.reps = reps
+        self.setID = setID
+    }
+
+    /// L'écart avec le meilleur résultat d'avant la séance ; `nil` sans résultat d'avant.
+    public var gain: Double? { previous.map { value - $0 } }
+}
+
+/// Les critères battus par une séance sur un exercice, le principal en premier.
+public struct SessionRecords: Sendable, Equatable, Identifiable {
+    public var sessionID: UUID
+    public var date: Date
+    public var exercise: ExerciseReference
+    public var exerciseName: String
+    public var beaten: [BeatenCriterion]
+
+    public var id: String { "\(sessionID.uuidString)-\(exercise)" }
+
+    public init(sessionID: UUID, date: Date, exercise: ExerciseReference, exerciseName: String, beaten: [BeatenCriterion]) {
+        self.sessionID = sessionID
+        self.date = date
+        self.exercise = exercise
+        self.exerciseName = exerciseName
+        self.beaten = beaten
     }
 }

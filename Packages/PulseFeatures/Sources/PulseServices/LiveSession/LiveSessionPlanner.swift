@@ -141,15 +141,18 @@ public enum LiveSessionPlanner {
         return (exercise, loadAdjustment)
     }
 
-    /// Les séries de travail du jour, chacune avec sa série de la dernière fois.
+    /// Les séries de travail du jour, chacune avec sa série de la dernière fois et son objectif figé.
     private static func workingSets(_ proposed: [ProposedSet], lastSets: [WorkoutSet], loadKind: LoadKind,
                                     tracksDuration: Bool) -> [LiveSet] {
         proposed.enumerated().map { index, proposed in
             let before = index < lastSets.count ? lastSets[index] : nil
-            return LiveSet(proposed: proposed,
-                           previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
-                           previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
-                                                                          tracksDuration: tracksDuration))
+            var set = LiveSet(proposed: proposed,
+                              previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
+                              previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
+                                                                             tracksDuration: tracksDuration))
+            // L'objectif du jour se fige ici ; aucun au premier passage sur l'exercice (Overload, `SPEC.md` §7.10).
+            set.goal = lastSets.isEmpty ? nil : proposed
+            return set
         }
     }
 

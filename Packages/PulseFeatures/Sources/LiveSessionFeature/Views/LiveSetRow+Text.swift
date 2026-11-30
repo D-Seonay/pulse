@@ -111,8 +111,10 @@ extension LiveSetRow {
     }
 
     /// « Série 2, proposé 70 kilos, 5 répétitions, non validée ». `index` est la position de la série dans l'exercice, à partir
-    /// de 0. « proposé » précède la première valeur tant que la série n'a ni été modifiée ni validée.
-    nonisolated static func accessibilityText(for set: LiveSet, index: Int, loadKind: LoadKind, tracksDuration: Bool = false) -> String {
+    /// de 0. « proposé » précède la première valeur tant que la série n'a ni été modifiée ni validée. Une série validée qui
+    /// atteint son objectif du jour finit par « objectif atteint ».
+    nonisolated static func accessibilityText(for set: LiveSet, index: Int, loadKind: LoadKind, tracksDuration: Bool = false,
+                                              reachesGoal: Bool = false) -> String {
         var parts = [String(localized: "Série \(index + 1)", bundle: .module)]
         if let type = typeName(set.setType) { parts.append(type) }
         var values = spokenValues(of: set, loadKind: loadKind, tracksDuration: tracksDuration)
@@ -125,6 +127,7 @@ extension LiveSetRow {
         }
         parts.append(set.completedAt == nil ? String(localized: "non validée", bundle: .module)
                         : String(localized: "validée", bundle: .module))
+        if reachesGoal { parts.append(String(localized: "objectif atteint", bundle: .module)) }
         return parts.joined(separator: ", ")
     }
 

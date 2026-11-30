@@ -17,7 +17,7 @@ public enum LiveSessionChange: Sendable, Equatable {
     case edit(exercise: UUID, set: UUID, weightKg: Double?? = nil, reps: Int?? = nil, durationSeconds: Int?? = nil,
               rpe: Double?? = nil)
     case setType(exercise: UUID, set: UUID, SetType)
-    /// Ajoute une série qui reprend les valeurs de la dernière.
+    /// Ajoute une série qui reprend les valeurs de la dernière, sans objectif du jour.
     case addSet(exercise: UUID)
     case deleteSet(exercise: UUID, set: UUID)
     case addExercises([LiveExercise])
@@ -148,7 +148,8 @@ extension LiveSession {
         exercises[exerciseIndex] = exercise
     }
 
-    /// Une nouvelle série aux valeurs de `last`, proposées et non modifiées.
+    /// Une nouvelle série aux valeurs de `last`, proposées et non modifiées. Elle n'a pas d'objectif : il se fige au lancement
+    /// (Overload, `SPEC.md` §7.10), et une série en bonus ne fait pas manquer l'exercice.
     private static func copy(of last: LiveSet?) -> LiveSet {
         guard let last else { return LiveSet(proposed: ProposedSet(), previous: nil) }
         let proposal = ProposedSet(weightKg: last.weightKg, reps: last.reps, durationSeconds: last.durationSeconds)
@@ -195,12 +196,13 @@ private extension LiveExercise {
         }
     }
 
-    /// Remplace la proposition d'une série non modifiée : ses valeurs la suivent, elle reste non modifiée.
+    /// Remplace la proposition d'une série non modifiée : ses valeurs la suivent, elle reste non modifiée. Son objectif, figé
+    /// au lancement, ne change pas.
     mutating func propose(_ proposal: ProposedSet, at index: Int) {
         let set = sets[index]
         sets[index] = LiveSet(id: set.id, setType: set.setType, previous: set.previous, previousSpoken: set.previousSpoken,
                               proposed: proposal, weightKg: proposal.weightKg, reps: proposal.reps,
-                              durationSeconds: proposal.durationSeconds, rpe: set.rpe)
+                              durationSeconds: proposal.durationSeconds, rpe: set.rpe, goal: set.goal)
     }
 
     /// Reporte la charge saisie sur la série de travail `setID` (« la machine est légère aujourd'hui, +5 kg ») : les séries de
