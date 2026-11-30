@@ -96,6 +96,21 @@ struct PlateauDetectorTests {
         #expect(found.bestDate == day(63))
     }
 
+    @Test func anOldReturnAfterTwoToFourWeeksStillRestartsTheCount() throws {
+        // Trois semaines sans bench, enregistrées avec l'ancien barème (#116) : la séance de 42 jours avait reçu −10 % (72,5 kg
+        // prévus après 85 kg). Ses charges ont été baissées exprès : elle reste une reprise, et le meilleur d'avant la pause
+        // n'est plus une référence.
+        let resumed = [session(70, [(77.5, 5)]), session(63, [(85, 5)]), session(42, [(72.5, 5)], planned: 72.5),
+                       session(35, [(80, 5)]), session(28, [(80, 4)]), session(21, [(77.5, 6)]), session(14, [(80, 5)])]
+        #expect(plateau(resumed) == nil)
+        let found = try #require(plateau(resumed + [session(7, [(80, 4)])]))
+        #expect(found.bestDate == day(35) && found.excludedCount == 0)
+        // Les mêmes charges prévues que la dernière fois : pas une reprise.
+        var kept = resumed
+        kept[2] = session(42, [(72.5, 5)], planned: 85)
+        #expect(try #require(plateau(kept)).bestDate == day(63))
+    }
+
     @Test func sessionsWithoutAnEstimateStillBridgeThePause() throws {
         // Deux séances en 15 répétitions (pas de 1RM estimé) entre 77 et 42 jours : le bench n'a jamais quitté la semaine, la
         // séance de 42 jours n'est pas une reprise et le meilleur d'avant (85 × 5) reste la référence.
@@ -121,6 +136,19 @@ struct PlateauDetectorTests {
         let lowered = stalledUntilLastWeek + [session(2, [(72.5, 8)], planned: 72.5)]
         #expect(plateau(lowered) == nil)
         #expect(PlateauDetector.plateaus(of: [bench], in: lowered, directory: LiveFixtures.directory,
+                                         now: now, calendar: TestClock.calendar).isEmpty)
+    }
+
+    @Test func aPlateauDropKeptAfterADeloadWeekRestartsTheCount() {
+        // Le plateau se voit après la séance de 9 jours (80 kg). La décharge (5 jours, 72,5 kg) ne reçoit pas la baisse du
+        // plateau, qui ne baisse pas plus qu'elle. La séance suivante part de la dernière fois hors décharge, 80 kg − 10 % :
+        // 72,5 kg prévus, autant que la décharge mais moins que 80 kg. Elle a gardé la baisse : le plateau ne se propose pas
+        // une seconde fois (72,5 − 10 % la séance d'après, −19 % en tout).
+        let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
+        let sessions = stalledUntilLastWeek + [session(5, [(72.5, 8)], applied: [deload], planned: 72.5),
+                                              session(2, [(72.5, 8)], planned: 72.5)]
+        #expect(plateau(sessions) == nil)
+        #expect(PlateauDetector.plateaus(of: [bench], in: sessions, directory: LiveFixtures.directory,
                                          now: now, calendar: TestClock.calendar).isEmpty)
     }
 
