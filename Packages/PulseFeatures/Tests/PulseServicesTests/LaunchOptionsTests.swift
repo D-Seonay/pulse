@@ -9,6 +9,13 @@ struct LaunchOptionsTests {
         #expect(LaunchOptions.parse(["Pulse", "-PulseHealthScenario", "nope"]).healthScenario == nil)
     }
 
+    @Test func uiTestStoresHideTheTips() {
+        #expect(LaunchOptions.parse(["Pulse", "-PulseStore", "inMemory"]).hidesTips)
+        #expect(LaunchOptions.parse(["Pulse", "-PulseStore", "disk"]).hidesTips)
+        #expect(!LaunchOptions.parse(["Pulse"]).hidesTips)
+        #expect(!LaunchOptions.parse(["Pulse", "-PulseHealthScenario", "badNight"]).hidesTips)
+    }
+
     @Test func emptyArgumentsGiveDefaults() {
         #expect(LaunchOptions.parse(["Pulse"]) == LaunchOptions())
     }

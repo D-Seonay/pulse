@@ -1,5 +1,6 @@
 import PulseDesignSystem
 import SwiftUI
+import TipKit
 
 /// L'écran de la séance avec la suite de « Terminer » et d'« Abandonner » (spec M4 §14.6, §16, §17) : la confirmation s'il reste
 /// des séries prévues, l'alerte de la séance oubliée avec l'heure proposée, puis le récap en plein écran, qu'on ferme en
@@ -40,10 +41,18 @@ public struct FinishFlow: View {
                 Text(flow.errorMessage ?? "")
             }
             .recapCover(item: recapBinding) { recap in
-                RecapView(model: recap, calendar: flow.calendar, onSaved: { flow.recapSaved() },
+                RecapView(model: recap, calendar: flow.calendar, onSaved: { recapSaved() },
                           onResume: { flow.resumeFromRecap() })
                     .interactiveDismissDisabled()
             }
+    }
+
+    /// Une vraie séance enregistrée compte pour l'astuce de la Live Activity, qui attend la séance suivante (issue #100).
+    private func recapSaved() {
+        if !model.session.isPastEntry {
+            Task { await LiveSessionTips.sessionFinished.donate() }
+        }
+        flow.recapSaved()
     }
 
     /// Le chevron qui réduit l'écran ; aucun pour une saisie après coup, qui n'a pas de bandeau pour revenir.

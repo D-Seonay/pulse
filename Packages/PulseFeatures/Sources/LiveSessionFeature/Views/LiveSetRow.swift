@@ -268,8 +268,12 @@ struct LiveSetRow: View {
         .accessibilityHint(isDone ? String(localized: "Annule la validation de la série", bundle: .module)
                             : String(localized: "Valide la série", bundle: .module))
         .accessibilityIdentifier(LiveSessionIdentifiers.check(exercise: exerciseIndex, set: index))
-        // Le bandeau de repos est lu après toute la liste : on peut passer le repos depuis n'importe quelle coche.
+        // Le bandeau de repos est lu après toute la liste : on peut passer le repos depuis n'importe quelle coche. Le balayage
+        // vers la gauche a aussi son action : VoiceOver supprime la série sans le geste (issue #100).
         .accessibilityActions {
+            Button(String(localized: "Supprimer la série", bundle: .module)) {
+                Task { await model.deleteSet(set.id) }
+            }
             if isRestRunning {
                 Button(String(localized: "Passer le repos", bundle: .module)) {
                     Task { await RestBanner.skipRest(on: model) }

@@ -38,7 +38,19 @@ public struct LiveSessionView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
             }
+            // Le balayage à la deuxième série, puis « Valider » sur la Live Activity à une séance suivante (issue #100).
+            PulseTipView {
+                SwipeSetTip()
+                LiveActivityTip()
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 4)
             exerciseList
+        }
+        .onChange(of: LiveSessionTipRules.swipeSet(in: model.session), initial: true) {
+            SwipeSetTip.isEligible = LiveSessionTipRules.swipeSet(in: model.session)
+            LiveActivityTip.isEligible = LiveSessionTipRules.liveActivity(in: model.session,
+                                                                         activitiesEnabled: LiveSessionTipRules.activitiesEnabled)
         }
         .background(PulsePalette.liveBackground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel }
