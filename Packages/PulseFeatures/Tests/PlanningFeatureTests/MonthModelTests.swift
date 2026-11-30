@@ -28,6 +28,19 @@ struct MonthModelTests {
         #expect(model.action(for: try day(model, 23)) == nil, "Au-delà de la semaine, rien ne montre le jour prévu")
     }
 
+    /// L'astuce « Touche une case » attend un calendrier où une case au moins ouvre quelque chose (issue #100).
+    @Test func theDayTipWaitsForASelectableDay() async throws {
+        let fixture = PlanningFixture()
+        try await fixture.activate()
+        let empty = MonthModel(environment: fixture.environment, streak: nil, historyStart: nil)
+        #expect(!empty.hasSelectableDay, "Rien n'est lu")
+        _ = try await fixture.log(day: 10)
+        let model = MonthModel(environment: fixture.environment, streak: nil, historyStart: nil)
+        await model.load()
+        #expect(model.hasSelectableDay)
+        #expect(PlanningTips.all.map(\.id) == ["pulse.tip.monthDay"])
+    }
+
     @Test func eachActionHasItsSpokenHint() async throws {
         let model = MonthModel(environment: PlanningFixture().environment, streak: nil, historyStart: nil)
         #expect(model.accessibilityHint(of: .open(.session(UUID()))) == "Ouvre la séance")

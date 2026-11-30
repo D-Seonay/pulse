@@ -6,4 +6,6 @@ public enum ProfileIdentifiers {
     public static let connectHealth = "settings.health.connect"
     /// « Importer depuis Hevy », dans Mes données.
     public static let hevyImport = "mydata.hevyImport"
+    /// « Revoir les astuces », dans la section Astuces des Paramètres.
+    public static let reviewTips = "settings.tips.review"
 }

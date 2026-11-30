@@ -150,6 +150,8 @@ struct LiveSetRow: View {
         }
         .accessibilityLabel(String(localized: "Type de la série \(index + 1)", bundle: .module))
         .accessibilityValue(Self.typeName(set.setType) ?? String(localized: "normale", bundle: .module))
+        // Le menu est aussi l'équivalent VoiceOver du balayage vers la gauche (issue #100) : l'indice le dit.
+        .accessibilityHint(Self.typeMenuHint)
     }
 
     /// 🎯 : la série validée atteint son objectif du jour. Dite par l'étiquette de la ligne, pas ici.

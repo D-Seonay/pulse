@@ -1,6 +1,36 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    "Glisse le doigt sur un graphique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Glisse le doigt sur un graphique"
+          }
+        }
+      }
+    },
+    "Il ouvre la progression de l'exercice. Garde le doigt sur un record de force ou de course pour le partager.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il ouvre la progression de l'exercice. Garde le doigt sur un record de force ou de course pour le partager."
+          }
+        }
+      }
+    },
+    "La date et les valeurs du point touché s'affichent au-dessus de la courbe.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La date et les valeurs du point touché s'affichent au-dessus de la courbe."
+          }
+        }
+      }
+    },
     "Records récents": {
       "localizations": {
         "fr": {
@@ -127,6 +157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Normales"
+          }
+        }
+      }
+    },
+    "Touche un record": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche un record"
           }
         }
       }

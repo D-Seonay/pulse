@@ -189,12 +189,14 @@ public final class FinishFlowModel {
             // Les photos prises pendant la séance sont dans le modèle de la séance live : le récap le reprend.
             let model = RecapModel(service: live.environment.service, endedAt: endedAt, supplements: supplements,
                                    photos: live.photos,
-                                   reviewPrompt: live.session.isPastEntry ? nil : live.environment.reviewPrompt)
+                                   reviewPrompt: live.session.isPastEntry ? nil : live.environment.reviewPrompt,
+                                   isPastEntry: live.session.isPastEntry)
             recap = model
             await model.load()
         case .abandon:
             do {
                 let abandoned = try await live.environment.service.abandon(endedAt: endedAt)
+                LiveSessionTips.sessionSaved(abandoned, isPastEntry: live.session.isPastEntry)
                 await live.discardPhotosIfUnsaved(after: abandoned)
                 onFinished()
             } catch {

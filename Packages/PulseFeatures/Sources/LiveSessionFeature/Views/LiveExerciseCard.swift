@@ -315,11 +315,12 @@ private struct LiveColumnsHeader: View {
 private extension View {
     /// Les balayages d'une série. De gauche à droite : valide la série (ou la dévalide), comme la coche ; un balayage complet
     /// suffit. De droite à gauche : supprime, poubelle rouge sur fond sombre. Une série validée ne part pas d'un balayage
-    /// complet : sa suppression ne se défait pas.
+    /// complet : sa suppression ne se défait pas. Un balayage fait ferme l'astuce qui l'explique (issue #100).
     func setSwipeActions(model: LiveSessionModel, set: LiveSet) -> some View {
         let isDone = set.completedAt != nil
         return swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
+                LiveSessionTips.performed(.swipeSet)
                 Task { await model.tap(set: set.id) }
             } label: {
                 LiveSwipeIcon(isDone ? "arrow.uturn.backward" : "checkmark",
@@ -331,6 +332,7 @@ private extension View {
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: !isDone) {
             Button(role: .destructive) {
+                LiveSessionTips.performed(.swipeSet)
                 Task { await model.deleteSet(set.id) }
             } label: {
                 LiveSwipeIcon("trash", title: String(localized: "Supprimer la série", bundle: .module),

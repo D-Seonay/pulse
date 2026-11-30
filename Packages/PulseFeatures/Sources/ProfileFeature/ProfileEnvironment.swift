@@ -105,11 +105,16 @@ public struct ProfileAppScreens {
     public var dataDebug: (() -> AnyView)?
     /// `onErased` part une fois tout supprimé.
     public var eraseConfirmation: (_ onErased: @escaping () async -> Void) -> AnyView
+    /// « Revoir les astuces » des Paramètres : l'app remet en jeu les astuces de toutes les features (issue #100). Sans lui, la
+    /// ligne n'apparaît pas.
+    public var reviewTips: (@MainActor () async -> Void)?
 
     public init(healthDiagnostics: @escaping () -> AnyView, dataDebug: (() -> AnyView)?,
-                eraseConfirmation: @escaping (_ onErased: @escaping () async -> Void) -> AnyView) {
+                eraseConfirmation: @escaping (_ onErased: @escaping () async -> Void) -> AnyView,
+                reviewTips: (@MainActor () async -> Void)? = nil) {
         self.healthDiagnostics = healthDiagnostics
         self.dataDebug = dataDebug
         self.eraseConfirmation = eraseConfirmation
+        self.reviewTips = reviewTips
     }
 }

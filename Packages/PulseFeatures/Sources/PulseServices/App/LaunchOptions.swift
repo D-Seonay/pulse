@@ -42,6 +42,11 @@ public struct LaunchOptions: Sendable, Equatable {
         self.ownerAuthentication = ownerAuthentication
     }
 
+    /// Les modes des tests d'interface (`-PulseStore`) cachent les astuces TipKit : aucun test ne tombe sur une bulle inattendue.
+    public var hidesTips: Bool {
+        storeInMemory || storeOnDisk
+    }
+
     /// `-PulseStore inMemory|disk`, `-PulseResetStore YES`, `-PulseSeed onboardedPPL`, `-PulseHealthScenario <nom>`,
     /// `-PulseNow <ISO 8601>`, `-PulseOwnerAuthentication succeeds|fails|noPasscode`. Une valeur inconnue est ignorée.
     public static func parse(_ arguments: [String]) -> LaunchOptions {
