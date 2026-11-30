@@ -195,7 +195,7 @@ enum LiveSessionText {
     /// Ce que le jour a changé pour un exercice, dans l'ordre : charge, séries, RPE, repos. `planned` : l'exercice avant les
     /// ajustements de la catégorie (`nil` pour un exercice ajouté en séance). `nil` si rien n'a changé.
     static func dayNote(loadAdjustment: SessionAdjustment?, hasHistory: Bool, policy: ProgressionPolicy,
-                        planned: RoutineExercise?, adjusted: RoutineExercise) -> String? {
+                        planned: RoutineExercise?, adjusted: RoutineExercise, asksRPE: Bool = true) -> String? {
         var notes: [String] = []
         if !policy.allowsIncrease {
             if hasHistory { notes.append(String(localized: "Même charge", bundle: .module)) }
@@ -209,7 +209,7 @@ enum LiveSessionText {
             } else if removed > 1 {
                 notes.append(String(localized: "\(removed) séries en moins", bundle: .module))
             }
-            if adjusted.targetRPE < planned.targetRPE {
+            if asksRPE, adjusted.targetRPE < planned.targetRPE {
                 notes.append(String(localized: "RPE \(decimal(adjusted.targetRPE)) max", bundle: .module))
             }
             if adjusted.restSeconds != planned.restSeconds {

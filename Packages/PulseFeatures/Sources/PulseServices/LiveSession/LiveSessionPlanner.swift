@@ -97,46 +97,60 @@ public enum LiveSessionPlanner {
         let tracksDuration = info?.tracksDuration ?? false
         let incrementKg = info.map { IncrementResolver.increment(for: $0, settings: settings, profile: context.profile) }
             ?? settings?.incrementKg ?? fallbackIncrementKg
-        let rounding = rounding(for: info, profile: context.profile)
+        let barType = info?.barType(chosen: settings?.barType)
+        let rounding = rounding(for: info, profile: context.profile, settings: settings)
+        let rpeEnabled = settings?.rpeEnabled ?? true
+        let progressionEnabled = settings?.progressionEnabled ?? true
         let recall = Recall(recent: recent, start: context.start, calendar: context.calendar)
-        let proposal = LoadProgression.propose(exercise: routineExercise, name: name, loadKind: loadKind,
-                                               tracksDuration: tracksDuration, lastSets: lastSets, incrementKg: incrementKg,
-                                               rounding: rounding, policy: context.policy,
-                                               previousSets: recall.sets(before: lastSets))
+        let proposal = proposal(for: routineExercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
+                                lastSets: lastSets, previousSets: recall.sets(before: lastSets), settings: settings,
+                                incrementKg: incrementKg, rounding: rounding, policy: context.policy)
         let scaledSets = loadKind == .external ? scaled(proposal.sets, by: context.loadFactor, increment: incrementKg,
                                                          rounding: rounding) : proposal.sets
-        let drop = recall.drop(for: routineExercise, tracksDuration: tracksDuration,
-                               plateau: context.plateaus.contains(routineExercise.exercise))
+        let drop = progressionEnabled
+            ? recall.drop(for: routineExercise, tracksDuration: tracksDuration,
+                          plateau: context.plateaus.contains(routineExercise.exercise))
+            : nil
         let dropped = applyingDrop(drop, to: scaledSets,
                                    routineExercise: routineExercise, lastSets: lastSets, loadKind: loadKind,
                                    tracksDuration: tracksDuration, incrementKg: incrementKg, rounding: rounding,
                                    loadFactor: context.loadFactor)
         // Une baisse remplace la hausse : ni la raison de la hausse, ni « Même charge ».
         let loadAdjustment = dropped.drop == nil ? proposal.loadAdjustment : nil
-        let working = dropped.sets.enumerated().map { index, proposed in
-            let before = index < lastSets.count ? lastSets[index] : nil
-            return LiveSet(proposed: proposed,
-                           previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
-                           previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
-                                                                          tracksDuration: tracksDuration))
-        }
+        let working = workingSets(dropped.sets, lastSets: lastSets, loadKind: loadKind, tracksDuration: tracksDuration)
         var loadDrop = dropped.drop
         loadDrop?.setIDs = working.map(\.id)
         let warmupPlan = warmupPlan(info: info, settings: settings, rounding: rounding, context: context,
                                     workedMuscles: workedMuscles)
         let sets = LiveSessionPlanner.warmupSets(firstWorkingKg: working.first?.proposed.weightKg, plan: warmupPlan,
                                                  incrementKg: incrementKg) + working
-        let lowered = planned.map { routineExercise.targetRPE < $0.targetRPE } ?? false
+        // RPE coupé (issue #153) : ni plafond de RPE, ni « RPE 7 max » dans la note du jour.
+        let lowered = rpeEnabled && (planned.map { routineExercise.targetRPE < $0.targetRPE } ?? false)
         let exercise = LiveExercise(
             exercise: routineExercise.exercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
-            isBarbell: info?.equipment == .barbell, incrementKg: incrementKg, supersetGroup: routineExercise.supersetGroup,
+            isBarbell: barType != nil, incrementKg: incrementKg, supersetGroup: routineExercise.supersetGroup,
             restSeconds: routineExercise.restSeconds, rpeCap: lowered ? routineExercise.targetRPE : nil,
-            dayNote: LiveSessionText.dayNote(loadAdjustment: loadAdjustment, hasHistory: !lastSets.isEmpty && dropped.drop == nil,
-                                             policy: context.policy, planned: planned, adjusted: routineExercise),
+            dayNote: LiveSessionText.dayNote(loadAdjustment: loadAdjustment,
+                                             hasHistory: !lastSets.isEmpty && dropped.drop == nil && progressionEnabled,
+                                             policy: context.policy, planned: planned, adjusted: routineExercise,
+                                             asksRPE: rpeEnabled),
             lastTimeText: LiveSessionText.lastTime(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
             lastTimeSpoken: LiveSessionText.lastTimeSpoken(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
-            note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop)
+            note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop, barType: barType,
+            rpeEnabled: rpeEnabled ? nil : false)
         return (exercise, loadAdjustment)
+    }
+
+    /// Les séries de travail du jour, chacune avec sa série de la dernière fois.
+    private static func workingSets(_ proposed: [ProposedSet], lastSets: [WorkoutSet], loadKind: LoadKind,
+                                    tracksDuration: Bool) -> [LiveSet] {
+        proposed.enumerated().map { index, proposed in
+            let before = index < lastSets.count ? lastSets[index] : nil
+            return LiveSet(proposed: proposed,
+                           previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
+                           previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
+                                                                          tracksDuration: tracksDuration))
+        }
     }
 
     /// L'échauffement automatique d'un exercice à charge externe compté en répétitions, s'il y a lieu (spec M4 §8.3).
@@ -170,11 +184,48 @@ public enum LiveSessionPlanner {
         }
     }
 
-    /// Aux disques déclarés sur une barre, à l'incrément ailleurs ou sans disques connus.
-    static func rounding(for info: ExerciseInfo?, profile: UserProfile?) -> WeightRounding {
-        guard info?.equipment == .barbell, let profile, let smallest = profile.availablePlatesKg.filter({ $0 > 0 }).min() else {
+    /// Aux disques déclarés sur la barre de l'exercice (retenue dans `settings`, sinon devinée), à l'incrément ailleurs ou sans
+    /// disques connus.
+    static func rounding(for info: ExerciseInfo?, profile: UserProfile?, settings: ExerciseSettings? = nil) -> WeightRounding {
+        guard let bar = info?.barType(chosen: settings?.barType), let profile,
+              let smallest = profile.availablePlatesKg.filter({ $0 > 0 }).min() else {
             return .increment
         }
-        return .plates(barKg: profile.barWeightKg, smallestPlateKg: smallest)
+        return .plates(barKg: profile.barWeightKg(for: bar), smallestPlateKg: smallest)
+    }
+
+    // swiftlint:disable function_parameter_count
+    /// La proposition du jour. RPE coupé (issue #153) : la progression l'ignore. Progression coupée : la dernière fois, sans
+    /// hausse.
+    private static func proposal(for routineExercise: RoutineExercise, name: String, loadKind: LoadKind, tracksDuration: Bool,
+                                 lastSets: [WorkoutSet], previousSets: [WorkoutSet], settings: ExerciseSettings?,
+                                 incrementKg: Double, rounding: WeightRounding, policy: ProgressionPolicy) -> ExerciseProposal {
+        guard settings?.progressionEnabled ?? true else {
+            return ExerciseProposal(sets: heldSets(routineExercise, lastSets: lastSets, tracksDuration: tracksDuration))
+        }
+        let keepsRPE = settings?.rpeEnabled ?? true
+        let progressionSets = keepsRPE ? lastSets : lastSets.map(withoutRPE)
+        let earlierSets = keepsRPE ? previousSets : previousSets.map(withoutRPE)
+        return LoadProgression.propose(exercise: routineExercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
+                                       lastSets: progressionSets, incrementKg: incrementKg, rounding: rounding, policy: policy,
+                                       previousSets: earlierSets)
+    }
+    // swiftlint:enable function_parameter_count
+
+    /// Sans progression : chaque série reprend la même série de la dernière fois (à défaut la dernière), sinon le bas de la
+    /// fourchette de la routine, sans charge.
+    static func heldSets(_ routineExercise: RoutineExercise, lastSets: [WorkoutSet], tracksDuration: Bool) -> [ProposedSet] {
+        (0..<max(0, routineExercise.sets)).map { index in
+            let before = lastSets.indices.contains(index) ? lastSets[index] : lastSets.last
+            let low = routineExercise.repRange(forSet: index).lowerBound
+            return ProposedSet(weightKg: before?.actualWeightKg, reps: tracksDuration ? nil : (before?.actualReps ?? low),
+                               durationSeconds: tracksDuration ? (before?.durationSeconds ?? low) : nil)
+        }
+    }
+
+    private static func withoutRPE(_ set: WorkoutSet) -> WorkoutSet {
+        var plain = set
+        plain.rpe = nil
+        return plain
     }
 }

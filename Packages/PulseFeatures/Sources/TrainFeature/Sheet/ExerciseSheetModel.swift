@@ -3,6 +3,7 @@ import Observation
 import PulseContent
 import PulseDesignSystem
 import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 
 /// Les trois onglets de la fiche exercice.
@@ -43,9 +44,22 @@ public final class ExerciseSheetModel {
     public private(set) var increment: Double = 2.5
     /// La note de la dernière séance avec l'exercice : la séance suivante la reprend sur la carte (« banc cran 3 »).
     public private(set) var pinnedNote: String?
-    public private(set) var errorMessage: String?
+    public internal(set) var errorMessage: String?
+    /// La tendance projetée du 1RM estimé (issue #150) ; `.unavailable` hors charge × répétitions.
+    public internal(set) var trendState: ExerciseTrendState = .unavailable
+    /// La courbe en pointillés, de maintenant à +12 semaines ; vide sans tendance positive.
+    public internal(set) var projection: [ChartPoint] = []
+    /// Vrai quand la tendance part de la première séance faute d'ancienneté : la fiche invite à la renseigner.
+    public internal(set) var asksTrainingAge = false
+    /// Les réglages de l'exercice : barre, RPE, progression, objectif à long terme ; `nil` tant que rien n'est réglé.
+    public internal(set) var exerciseSettings: ExerciseSettings?
+    /// Où en est l'objectif à long terme ; `nil` sans objectif.
+    public internal(set) var goalStatus: LongTermGoalStatus?
 
-    @ObservationIgnored private let environment: TrainEnvironment
+    @ObservationIgnored let environment: TrainEnvironment
+    /// Les séances lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
+    @ObservationIgnored var history: [WorkoutSession] = []
+    @ObservationIgnored var trendFit: StrengthTrend.Fit?
 
     public init(environment: TrainEnvironment, reference: ExerciseReference) {
         self.environment = environment
@@ -69,6 +83,9 @@ public final class ExerciseSheetModel {
             increment = info.map { IncrementResolver.increment(for: $0, settings: settings, profile: profile) } ?? increment
             currentOneRepMax = records.filter { $0.kind == .estimatedOneRepMax }.map(\.value).max()
             applyHistory(of: sessions)
+            exerciseSettings = settings
+            history = sessions
+            applyTrend(profile: profile)
             pinnedNote = sessions.filter { $0.status != .inProgress }.sorted { $0.startedAt > $1.startedAt }
                 .lazy.compactMap { RecentExerciseSession($0, exercise: self.reference) }.first?.note
             plateau = PlateauDetector.plateau(for: reference, in: sessions, loadKind: info?.loadKind ?? .external,
@@ -87,7 +104,8 @@ public final class ExerciseSheetModel {
         let clamped = IncrementStore.clamped(kg)
         increment = clamped
         do {
-            try await IncrementStore(settings: environment.exerciseSettings).save(clamped, for: reference, now: environment.now())
+            exerciseSettings = try await IncrementStore(settings: environment.exerciseSettings)
+                .save(clamped, for: reference, now: environment.now())
             errorMessage = nil
         } catch {
             increment = previous

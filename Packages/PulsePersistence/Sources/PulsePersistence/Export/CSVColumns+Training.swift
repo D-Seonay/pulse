@@ -8,7 +8,8 @@ enum CSVColumns {
         .init(name: "sex") { $1.raw($0.sex) },
         .init(name: "birth_date") { $1.date($0.birthDate) }, .init(name: "height_cm") { $1.num($0.heightCm) },
         .init(name: "weight_kg") { $1.num($0.weightKg) }, .init(name: "strength_level") { $1.raw($0.strengthLevel) },
-        .init(name: "running_level") { $1.raw($0.runningLevel) }, .init(name: "focus") { $1.num($0.focus) },
+        .init(name: "running_level") { $1.raw($0.runningLevel) }, .init(name: "training_age") { $1.raw($0.trainingAge) },
+        .init(name: "training_age_set_at") { $1.date($0.trainingAgeSetAt) }, .init(name: "focus") { $1.num($0.focus) },
         .init(name: "training_days_per_week") { $1.int($0.trainingDaysPerWeek) },
         .init(name: "rest_weekdays") { $1.list($0.restWeekdays) },
         .init(name: "equipment_access") { $1.raw($0.equipmentAccess) }, .init(name: "pain_areas") { $1.list($0.painAreas) },
@@ -16,6 +17,8 @@ enum CSVColumns {
         .init(name: "anti_interference_rules_disabled") { $1.list($0.antiInterferenceRulesDisabled) },
         .init(name: "upper_increment_kg") { $1.num($0.upperIncrementKg) },
         .init(name: "lower_increment_kg") { $1.num($0.lowerIncrementKg) }, .init(name: "bar_weight_kg") { $1.num($0.barWeightKg) },
+        .init(name: "women_bar_weight_kg") { $1.num($0.womenBarWeightKg) },
+        .init(name: "ez_bar_weight_kg") { $1.num($0.ezBarWeightKg) }, .init(name: "trap_bar_weight_kg") { $1.num($0.trapBarWeightKg) },
         .init(name: "available_plates_kg") { $1.doubles($0.availablePlatesKg) },
         .init(name: "default_rest_seconds") { $1.int($0.defaultRestSeconds) },
         .init(name: "auto_warmup_enabled") { $1.bool($0.autoWarmupEnabled) }, .init(name: "theme") { $1.raw($0.theme) },
@@ -74,7 +77,10 @@ enum CSVColumns {
     static let exerciseSettings: [CSVColumn<ExerciseSettings>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "content_exercise_id") { item, _ in item.exercise.contentID },
         .init(name: "user_exercise_id") { $1.uuid($0.exercise.userID) }, .init(name: "increment_kg") { $1.num($0.incrementKg) },
-        .init(name: "warmup_set_count") { $1.int($0.warmupSetCount) },
+        .init(name: "warmup_set_count") { $1.int($0.warmupSetCount) }, .init(name: "bar_type") { $1.raw($0.barType) },
+        .init(name: "rpe_enabled") { $1.bool($0.rpeEnabled) }, .init(name: "progression_enabled") { $1.bool($0.progressionEnabled) },
+        .init(name: "goal_weight_kg") { $1.num($0.longTermGoal?.weightKg) }, .init(name: "goal_reps") { $1.int($0.longTermGoal?.reps) },
+        .init(name: "goal_set_at") { $1.date($0.longTermGoal?.setAt) },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 

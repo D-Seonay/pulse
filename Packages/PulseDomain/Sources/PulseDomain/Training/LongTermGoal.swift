@@ -1,0 +1,22 @@
+import Foundation
+
+/// L'objectif à long terme d'un exercice (issue #150) : une performance visée, charge × répétitions, et sa date de fixation.
+public struct LongTermGoal: Sendable, Equatable, Codable {
+    public static let repsRange = 1...12
+
+    public var weightKg: Double
+    public var reps: Int
+    /// Le moment où l'objectif a été fixé : seules les séries faites ensuite peuvent l'atteindre.
+    public var setAt: Date
+
+    public init(weightKg: Double, reps: Int, setAt: Date) {
+        self.weightKg = weightKg
+        self.reps = reps
+        self.setAt = setAt
+    }
+
+    /// Une charge positive et de 1 à 12 répétitions, comme le 1RM estimé.
+    public var isValid: Bool {
+        weightKg > 0 && Self.repsRange.contains(reps)
+    }
+}

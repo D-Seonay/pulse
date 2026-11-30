@@ -177,13 +177,23 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     /// La baisse des charges du jour (reprise après une pause, échecs répétés), tant qu'elle n'est pas remise. Optionnelle :
     /// une séance enregistrée avant se relit sans.
     public var loadDrop: LiveLoadDrop?
+    /// La barre de l'exercice, retenue ou devinée, s'il se charge en disques (issue #153). Optionnelle, comme `loadDrop`.
+    public var barType: BarType?
+    /// Faux quand l'exercice ne demande pas le RPE (issue #153) ; `nil` le demande, comme une séance enregistrée avant.
+    public var rpeEnabled: Bool?
+
+    /// Vrai quand la ligne de série montre la case du RPE.
+    public var asksRPE: Bool {
+        rpeEnabled ?? true
+    }
 
     public init(id: UUID = UUID(), exercise: ExerciseReference, name: String, loadKind: LoadKind, tracksDuration: Bool,
                 isBarbell: Bool, incrementKg: Double, supersetGroup: Int? = nil, restSeconds: Int, rpeCap: Double? = nil,
                 dayNote: String? = nil, lastTimeText: String? = nil, lastTimeSpoken: String? = nil, note: String? = nil,
                 sets: [LiveSet],
                 warmupPlan: LiveWarmupPlan? = nil, replacedExercise: ExerciseReference? = nil,
-                replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil) {
+                replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil, barType: BarType? = nil,
+                rpeEnabled: Bool? = nil) {
         self.id = id
         self.exercise = exercise
         self.name = name
@@ -203,6 +213,8 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         self.replacedExercise = replacedExercise
         self.replacementReason = replacementReason
         self.loadDrop = loadDrop
+        self.barType = barType
+        self.rpeEnabled = rpeEnabled
     }
 }
 

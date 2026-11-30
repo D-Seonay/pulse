@@ -1140,6 +1140,146 @@
           }
         }
       }
+    },
+    "1 à 2 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 à 2 ans"
+          }
+        }
+      }
+    },
+    "barre EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre EZ"
+          }
+        }
+      }
+    },
+    "barre femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre femme"
+          }
+        }
+      }
+    },
+    "barre olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre olympique"
+          }
+        }
+      }
+    },
+    "Je débute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je débute"
+          }
+        }
+      }
+    },
+    "Moins de 6 mois": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins de 6 mois"
+          }
+        }
+      }
+    },
+    "Olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olympique"
+          }
+        }
+      }
+    },
+    "Plus de 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de 5 ans"
+          }
+        }
+      }
+    },
+    "2 à 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 à 5 ans"
+          }
+        }
+      }
+    },
+    "6 mois à 1 an": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 mois à 1 an"
+          }
+        }
+      }
+    },
+    "EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EZ"
+          }
+        }
+      }
+    },
+    "Femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Femme"
+          }
+        }
+      }
+    },
+    "Trap bar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trap bar"
+          }
+        }
+      }
+    },
+    "trap bar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trap bar"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
