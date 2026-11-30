@@ -1,6 +1,656 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    "Records récents": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Records récents"
+          }
+        }
+      }
+    },
+    "aucun record battu : un record se bat sur un exercice déjà fait au moins une fois": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucun record battu : un record se bat sur un exercice déjà fait au moins une fois"
+          }
+        }
+      }
+    },
+    "minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "minute"
+          }
+        }
+      }
+    },
+    "minutes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "minutes"
+          }
+        }
+      }
+    },
+    "moins %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "moins %@"
+          }
+        }
+      }
+    },
+    "pas de période précédente": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pas de période précédente"
+          }
+        }
+      }
+    },
+    "1 à 5 reps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 à 5 reps"
+          }
+        }
+      }
+    },
+    "6 à 12 reps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 à 12 reps"
+          }
+        }
+      }
+    },
+    "13 reps et plus": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 reps et plus"
+          }
+        }
+      }
+    },
+    "1 à 5 répétitions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 à 5 répétitions"
+          }
+        }
+      }
+    },
+    "6 à 12 répétitions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 à 12 répétitions"
+          }
+        }
+      }
+    },
+    "13 répétitions et plus": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "13 répétitions et plus"
+          }
+        }
+      }
+    },
+    "Normales": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normales"
+          }
+        }
+      }
+    },
+    "Échauffement": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échauffement"
+          }
+        }
+      }
+    },
+    "Dégressives": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dégressives"
+          }
+        }
+      }
+    },
+    "À l'échec": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À l'échec"
+          }
+        }
+      }
+    },
+    "Séance sans titre": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séance sans titre"
+          }
+        }
+      }
+    },
+    "série": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "série"
+          }
+        }
+      }
+    },
+    "séries": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "séries"
+          }
+        }
+      }
+    },
+    "séance": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "séance"
+          }
+        }
+      }
+    },
+    "séances": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "séances"
+          }
+        }
+      }
+    },
+    "Encore %@ sur la période": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Encore %@ sur la période"
+          }
+        }
+      }
+    },
+    "%lld/%lld exercice": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld exercice"
+          }
+        }
+      }
+    },
+    "%lld/%lld exercices": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld/%lld exercices"
+          }
+        }
+      }
+    },
+    "%lld exercice sur %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld exercice sur %lld"
+          }
+        }
+      }
+    },
+    "%lld exercices sur %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld exercices sur %lld"
+          }
+        }
+      }
+    },
+    "Aujourd'hui, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd'hui, %@"
+          }
+        }
+      }
+    },
+    "Hier, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier, %@"
+          }
+        }
+      }
+    },
+    "Il y a %lld jours, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a %lld jours, %@"
+          }
+        }
+      }
+    },
+    "Aujourd'hui": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aujourd'hui"
+          }
+        }
+      }
+    },
+    "Hier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier"
+          }
+        }
+      }
+    },
+    "Il y a %lld j": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il y a %lld j"
+          }
+        }
+      }
+    },
+    "Charge max": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charge max"
+          }
+        }
+      }
+    },
+    "Meilleure charge à %lld rep": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleure charge à %lld rep"
+          }
+        }
+      }
+    },
+    "Meilleure charge à %lld reps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meilleure charge à %lld reps"
+          }
+        }
+      }
+    },
+    "Reps à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reps à %@"
+          }
+        }
+      }
+    },
+    "Reps au poids du corps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reps au poids du corps"
+          }
+        }
+      }
+    },
+    "à %@ rep %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à %@ rep %@"
+          }
+        }
+      }
+    },
+    "à %@ reps %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à %@ reps %@"
+          }
+        }
+      }
+    },
+    "%lld reps à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld reps à %@"
+          }
+        }
+      }
+    },
+    "%lld reps au poids du corps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld reps au poids du corps"
+          }
+        }
+      }
+    },
+    "nouveau record": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "nouveau record"
+          }
+        }
+      }
+    },
+    "Aussi : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aussi : %@."
+          }
+        }
+      }
+    },
+    "charge max %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "charge max %@"
+          }
+        }
+      }
+    },
+    "maximum estimé sur une répétition %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maximum estimé sur une répétition %@"
+          }
+        }
+      }
+    },
+    "meilleure charge à %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "meilleure charge à %@ %@"
+          }
+        }
+      }
+    },
+    "répétition": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "répétition"
+          }
+        }
+      }
+    },
+    "répétitions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "répétitions"
+          }
+        }
+      }
+    },
+    "à %@ %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "à %@ %@ %@"
+          }
+        }
+      }
+    },
+    "%@ au poids du corps": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ au poids du corps"
+          }
+        }
+      }
+    },
+    "%@ à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ à %@"
+          }
+        }
+      }
+    },
+    "%@ avec un lest de %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ avec un lest de %@"
+          }
+        }
+      }
+    },
+    "%@ avec une assistance de %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ avec une assistance de %@"
+          }
+        }
+      }
+    },
+    "%@ et %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ et %@"
+          }
+        }
+      }
+    },
+    "RPE moyen": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RPE moyen"
+          }
+        }
+      }
+    },
+    "aucune série notée sur la période": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune série notée sur la période"
+          }
+        }
+      }
+    },
+    "Effort moyen ressenti": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effort moyen ressenti"
+          }
+        }
+      }
+    },
+    "Objectifs atteints": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectifs atteints"
+          }
+        }
+      }
+    },
+    "aucun exercice avec un objectif proposé sur la période": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucun exercice avec un objectif proposé sur la période"
+          }
+        }
+      }
+    },
+    "Zones de répétitions": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zones de répétitions"
+          }
+        }
+      }
+    },
+    "aucune série de travail chargée sur la période": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune série de travail chargée sur la période"
+          }
+        }
+      }
+    },
+    "Séries de travail en charge externe ou lestées, échauffements exclus.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séries de travail en charge externe ou lestées, échauffements exclus."
+          }
+        }
+      }
+    },
+    "Séries par type": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Séries par type"
+          }
+        }
+      }
+    },
+    "aucune série validée sur la période": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune série validée sur la période"
+          }
+        }
+      }
+    },
+    "Routines les plus faites": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Routines les plus faites"
+          }
+        }
+      }
+    },
     "%@ × %lld": {
       "localizations": {
         "fr": {

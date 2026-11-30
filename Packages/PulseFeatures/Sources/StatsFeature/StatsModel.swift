@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import PulseServices
 
-/// L'état de l'onglet Stats (spec M7 §5) : la vue choisie, la période et les cinq vues calculées pour cette période.
+/// L'état de l'onglet Stats (spec M7 §5) : la vue choisie, la période et les six vues calculées pour cette période.
 @MainActor
 @Observable
 public final class StatsModel {
