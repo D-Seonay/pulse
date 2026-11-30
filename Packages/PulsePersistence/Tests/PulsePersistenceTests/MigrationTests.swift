@@ -320,3 +320,29 @@ private func writeV8Store(in directory: URL) throws -> RunDraft {
     try context.save()
     return draft
 }
+
+/// Un magasin V9 avec un check-in : à l'ouverture en V10, les données restent et le journal, vide, s'écrit.
+@Test func v9StoreOpensAsV10KeepingDataAndAcceptsJournal() async throws {
+    let directory = try makeStoreDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    do {
+        let container = try makeFrozenContainer(PulseSchemaV9.self, synced: PulseSchemaV9.syncedModels,
+                                                local: PulseSchemaV9.localModels, in: directory)
+        let context = ModelContext(container)
+        let checkIn = StoredCheckIn(CheckIn(day: Calendar.autoupdatingCurrent.startOfDay(for: Fixed.t0),
+                                            answers: CheckInAnswers(sleep: 3, pain: 4, motivation: 2), score: 64,
+                                            createdAt: Fixed.t1, updatedAt: Fixed.t1))
+        context.insert(checkIn)
+        try context.save()
+    }
+
+    let container = try PersistenceStack.makeContainer(directory: directory)
+    let context = ModelContext(container)
+    #expect(try context.fetch(FetchDescriptor<StoredCheckIn>()).map(\.score) == [64])
+    #expect(try context.fetchCount(FetchDescriptor<StoredJournalEntry>()) == 0)
+    let journal = SwiftDataJournalRepository(modelContainer: container, calendar: .autoupdatingCurrent)
+    let day = Calendar.autoupdatingCurrent.startOfDay(for: Fixed.t0)
+    try await journal.save(JournalEntry(day: day, tags: [.alcohol], note: nil, createdAt: Fixed.t1, updatedAt: Fixed.t1))
+    let nextDay = try #require(Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1, to: day))
+    #expect(try await journal.entries(from: day, to: nextDay).map(\.tags) == [[.alcohol]])
+}
