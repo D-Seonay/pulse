@@ -199,6 +199,14 @@ public final class LiveSessionModel {
         }
     }
 
+    /// À la fermeture de la fiche ouverte en séance : la séance reprend les objectifs à long terme fixés, modifiés ou retirés
+    /// sur la fiche. Le drapeau n'est pas essentiel : un échec garde la séance telle quelle, sans message.
+    public func refreshLongTermGoals() async {
+        pendingChanges += 1
+        defer { pendingChanges -= 1 }
+        if let refreshed = try? await environment.service.refreshLongTermGoals() { session = refreshed }
+    }
+
     /// La charge des séries de travail restantes de l'exercice (calculateur de disques).
     public func setRemainingLoad(_ weightKg: Double, exercise: UUID) async {
         await perform(.setRemainingLoad(exercise: exercise, weightKg: weightKg))

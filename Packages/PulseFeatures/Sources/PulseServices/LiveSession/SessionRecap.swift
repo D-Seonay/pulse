@@ -28,6 +28,29 @@ public struct BeatenRecord: Sendable, Equatable {
     }
 }
 
+/// Un objectif à long terme atteint pour la première fois pendant la séance (issue #150) : « Objectif à long terme atteint :
+/// Développé couché à la barre, 100 kg × 5 ».
+public struct ReachedLongTermGoal: Sendable, Equatable {
+    public var exerciseName: String
+    public var goal: LongTermGoal
+
+    public init(exerciseName: String, goal: LongTermGoal) {
+        self.exerciseName = exerciseName
+        self.goal = goal
+    }
+
+    public var text: String {
+        let weight = "\(LiveSessionText.weight(goal.weightKg)) \(PulseUnits.current.weightSymbol)"
+        return String(localized: "Objectif à long terme atteint : \(exerciseName), \(weight) × \(goal.reps)", bundle: .module)
+    }
+
+    /// Le même texte dit en mots : « …, 100 kilos, 5 répétitions ».
+    public var spokenText: String {
+        let values = "\(LiveSessionText.kilosSpoken(goal.weightKg)), \(LiveSessionText.repetitions(goal.reps))"
+        return String(localized: "Objectif à long terme atteint : \(exerciseName), \(values)", bundle: .module)
+    }
+}
+
 /// Le bilan de fin de séance (spec M4 §17) : durée, tonnage, séries de travail, records battus, muscles travaillés et RPE
 /// pré-placé. Il garde l'historique récent de charge pour dire, quel que soit le RPE choisi, le ratio aigu / chronique d'après.
 public struct SessionRecap: Sendable, Equatable {
@@ -51,6 +74,8 @@ public struct SessionRecap: Sendable, Equatable {
     /// Lus sur la séance telle qu'elle s'enregistre, comme l'historique : un exercice tenu n'y a pas d'objectif, sa durée visée
     /// n'étant pas enregistrée.
     public var goals = GoalTally()
+    /// Les objectifs à long terme atteints pour la première fois pendant la séance, dans l'ordre de la séance.
+    public var longTermGoals: [ReachedLongTermGoal] = []
     let load: LoadHistory
 
     static let defaultRPE = 7
@@ -74,7 +99,7 @@ public struct SessionRecap: Sendable, Equatable {
             && lhs.beatenRecords == rhs.beatenRecords && lhs.muscleWeights == rhs.muscleWeights
             && lhs.setsPerGroup.elementsEqual(rhs.setsPerGroup, by: { $0.0 == $1.0 && $0.1 == $1.1 })
             && lhs.suggestedRPE == rhs.suggestedRPE && lhs.plateaus == rhs.plateaus && lhs.goals == rhs.goals
-            && lhs.load == rhs.load
+            && lhs.longTermGoals == rhs.longTermGoals && lhs.load == rhs.load
     }
 }
 
@@ -110,8 +135,10 @@ struct LoadHistory: Sendable, Equatable {
 
 extension SessionRecap {
     /// Le bilan de `draft`, la séance telle qu'elle serait enregistrée, sur `history` (les autres séances enregistrées).
+    /// `longTermGoals` : les objectifs à long terme figés au lancement, encore à atteindre ; ceux que `draft` atteint sont dits.
     static func make(draft: WorkoutSession, history: [WorkoutSession], directory: ExerciseDirectory,
-                     loadKind: (ExerciseReference) -> LoadKind, load: LoadHistory, profile: UserProfile? = nil) -> SessionRecap {
+                     loadKind: (ExerciseReference) -> LoadKind, load: LoadHistory, profile: UserProfile? = nil,
+                     longTermGoals: [ExerciseReference: LongTermGoal] = [:]) -> SessionRecap {
         let working = draft.sets.filter { $0.setType != .warmup }
         let rpes = working.compactMap(\.rpe)
         let suggested = rpes.isEmpty ? defaultRPE : Int((rpes.reduce(0, +) / Double(rpes.count)).rounded())
@@ -130,7 +157,25 @@ extension SessionRecap {
             plateaus: plateaus(of: draft, history: history, directory: directory, loadKind: loadKind, profile: profile, load: load,
                                skipping: Set(beaten.map(\.exercise))),
             goals: SessionGoals.tally(of: draft.sets, loadKind: loadKind),
+            longTermGoals: reachedLongTermGoals(of: draft, goals: longTermGoals, directory: directory),
             load: load)
+    }
+
+    /// Les objectifs de `goals` que `draft` atteint, comme la fiche les retrouve (`StrengthTrend.goalReachingSet`), dans
+    /// l'ordre de la séance.
+    private static func reachedLongTermGoals(of draft: WorkoutSession, goals: [ExerciseReference: LongTermGoal],
+                                             directory: ExerciseDirectory) -> [ReachedLongTermGoal] {
+        guard !goals.isEmpty else { return [] }
+        var exercises: [ExerciseReference] = []
+        for set in draft.sets.sorted(by: { $0.order < $1.order }) where !exercises.contains(set.exercise) {
+            exercises.append(set.exercise)
+        }
+        return exercises.compactMap { reference in
+            guard let goal = goals[reference],
+                  let hit = StrengthTrend.goalReachingSet(goal, sessions: [draft], exercise: reference) else { return nil }
+            let name = directory.info(reference)?.name ?? draft.sets.first { $0.id == hit.setID }?.exerciseName ?? ""
+            return ReachedLongTermGoal(exerciseName: name, goal: goal)
+        }
     }
 
     // swiftlint:disable function_parameter_count

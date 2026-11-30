@@ -90,11 +90,13 @@ extension ExerciseSheetModel {
 
     // MARK: - Réglages
 
-    /// Demande ou non le RPE de l'exercice en séance. Les autres réglages sont gardés.
+    /// Demande ou non le RPE de l'exercice en séance, et le montre ou non dans les dernières séances. Les autres réglages sont
+    /// gardés.
     public func setRPEEnabled(_ enabled: Bool) async {
         await saveSettings(failure: String(localized: "Pulse n'a pas pu enregistrer ce réglage.", bundle: .module)) {
             $0.rpeEnabled = enabled
         }
+        applyHistory(of: history)
     }
 
     /// Propose ou non une progression pour l'exercice. Les autres réglages sont gardés.
