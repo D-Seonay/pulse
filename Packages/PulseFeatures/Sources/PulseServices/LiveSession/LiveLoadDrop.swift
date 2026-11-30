@@ -59,10 +59,15 @@ extension LiveSessionPlanner {
         /// Les séries de la séance hors décharge d'avant celle de `lastSets` (« la dernière fois », retrouvée par ses séries),
         /// vides sans elle : elles disent si un maximum fait à un RPE dur a déjà été confirmé (`LoadProgression`).
         func sets(before lastSets: [WorkoutSet]) -> [WorkoutSet] {
+            Self.sessionBefore(lastSets, in: recent)?.sets ?? []
+        }
+
+        /// La séance hors décharge d'avant celle de `lastSets` dans `recent`, `nil` sans elle.
+        static func sessionBefore(_ lastSets: [WorkoutSet], in recent: [RecentExerciseSession]) -> RecentExerciseSession? {
             let undeloaded = recent.filter { !$0.isDeloaded }
             guard !lastSets.isEmpty, let index = undeloaded.firstIndex(where: { $0.sets.map(\.id) == lastSets.map(\.id) }),
-                  undeloaded.indices.contains(index + 1) else { return [] }
-            return undeloaded[index + 1].sets
+                  undeloaded.indices.contains(index + 1) else { return nil }
+            return undeloaded[index + 1]
         }
     }
 
@@ -97,6 +102,24 @@ extension LiveSessionPlanner {
                                        rounding: rounding).first?.weightKg ?? lastKg
             restored.isIncrease = false
             return restored
+        }
+    }
+}
+
+extension WorkoutRepository {
+    /// Les dernières séances d'un exercice que lit le planificateur (`WorkoutRepository.recentSessions`) : au moins
+    /// `ActiveSessionService.recentSessionCount`, pour la pause et les échecs répétés, et assez pour atteindre la séance hors
+    /// décharge d'avant « la dernière fois » (`lastSets`), qui dit si un maximum fait à un RPE dur a déjà été confirmé. Après
+    /// une semaine de décharge, celle-ci est plus loin que les trois dernières séances : la lecture double jusqu'à elle, ou
+    /// jusqu'au bout de l'historique.
+    public func planningSessions(for exercise: ExerciseReference, startedBefore date: Date,
+                                 lastSets: [WorkoutSet]) async throws -> [RecentExerciseSession] {
+        var limit = ActiveSessionService.recentSessionCount
+        while true {
+            let recent = try await recentSessions(for: exercise, startedBefore: date, limit: limit)
+            if recent.count < limit || lastSets.isEmpty
+                || LiveSessionPlanner.Recall.sessionBefore(lastSets, in: recent) != nil { return recent }
+            limit *= 2
         }
     }
 }

@@ -40,10 +40,11 @@ extension TodayEnvironment {
                                                         calendar: calendar)
         }
         for reference in references {
-            reading.history[reference] = (try? await workouts.lastSets(for: reference)) ?? previous.history[reference]
+            let history = (try? await workouts.lastSets(for: reference)) ?? previous.history[reference]
+            reading.history[reference] = history
             reading.settings[reference] = (try? await exerciseSettings.settings(for: reference)) ?? previous.settings[reference]
-            reading.recent[reference] = (try? await workouts.recentSessions(
-                for: reference, startedBefore: .distantFuture, limit: ActiveSessionService.recentSessionCount))
+            reading.recent[reference] = (try? await workouts.planningSessions(
+                for: reference, startedBefore: .distantFuture, lastSets: history ?? []))
                 ?? previous.recent[reference]
         }
         return reading

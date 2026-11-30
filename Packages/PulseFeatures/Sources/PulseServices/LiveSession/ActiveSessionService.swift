@@ -16,8 +16,8 @@ public enum ActiveSessionError: Error, Equatable {
 /// après une relance passent par lui. Tous ses appels passent l'un après l'autre par une même file ; chaque changement est
 /// enregistré dans le snapshot avant de rendre la main, puis le repos, sa notification et la Live Activity suivent.
 public final class ActiveSessionService: Sendable {
-    /// Les dernières séances lues par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au cas où
-    /// la plus récente serait une décharge.
+    /// Les dernières séances lues au moins par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au
+    /// cas où la plus récente serait une décharge. `WorkoutRepository.planningSessions` lit plus loin quand il le faut.
     public static let recentSessionCount = 3
 
     let store: any ActiveSessionStore
@@ -100,8 +100,8 @@ public final class ActiveSessionService: Sendable {
                 history[reference] = try await self.workouts.lastSets(for: reference, startedBefore: historyLimit)
                 settingsByExercise[reference] = try await self.settings.settings(for: reference)
                 // La pause et la note se lisent sur toutes les séances d'avant, décharge en cours comprise.
-                recent[reference] = try await self.workouts.recentSessions(
-                    for: reference, startedBefore: launch.past?.start ?? .distantFuture, limit: Self.recentSessionCount)
+                recent[reference] = try await self.workouts.planningSessions(
+                    for: reference, startedBefore: launch.past?.start ?? .distantFuture, lastSets: history[reference] ?? [])
             }
             let start = launch.past?.start ?? self.now()
             let plateaus = try await self.plateaus(of: Array(history.keys), before: start, directory: directory)
@@ -126,13 +126,13 @@ public final class ActiveSessionService: Sendable {
             var worked = Set(session.exercises.flatMap { directory.info($0.exercise)?.primaryMuscles ?? [] })
             let plateaus = try await self.plateaus(of: references, before: session.startedAt, directory: directory)
             for reference in references {
+                let history = try await self.workouts.lastSets(for: reference, startedBefore: session.proposalHistoryLimit)
                 added.append(LiveSessionPlanner.exercise(
-                    reference, directory: directory,
-                    history: try await self.workouts.lastSets(for: reference, startedBefore: session.proposalHistoryLimit),
+                    reference, directory: directory, history: history,
                     settings: try await self.settings.settings(for: reference), profile: profile, policy: session.policy,
                     workedMuscles: worked, loadFactor: session.addedLoadFactor,
-                    recent: try await self.workouts.recentSessions(for: reference, startedBefore: session.historyLimit,
-                                                                   limit: Self.recentSessionCount),
+                    recent: try await self.workouts.planningSessions(for: reference, startedBefore: session.historyLimit,
+                                                                     lastSets: history),
                     now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference)))
                 worked.formUnion(directory.info(reference)?.primaryMuscles ?? [])
             }
