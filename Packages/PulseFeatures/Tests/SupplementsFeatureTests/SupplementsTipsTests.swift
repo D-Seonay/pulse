@@ -10,6 +10,12 @@ import Testing
         #expect(SupplementsTipRules.archive(dueToday: 0, notDueToday: 2))
     }
 
+    /// L'appui long ouvre un menu, puis une confirmation : l'astuce ne dit pas qu'il archive d'un coup.
+    @Test func theTipDescribesTheMenu() {
+        #expect(ArchiveSupplementTip.messageText
+                == "Garde le doigt sur un complément pour l'archiver depuis le menu : il quitte la liste, son historique reste.")
+    }
+
     @Test func everySupplementsTipCanBeReviewed() {
         #expect(SupplementsTips.all.map(\.id) == ["pulse.tip.archiveSupplement"])
     }

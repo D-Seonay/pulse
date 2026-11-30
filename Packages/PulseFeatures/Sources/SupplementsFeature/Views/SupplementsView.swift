@@ -49,7 +49,7 @@ public struct SupplementsView: View {
             .padding(PulseMetrics.spacing)
         }
         .refreshable { await model.load(announcesFailure: true) }
-        .onChange(of: archiveTipEligible, initial: true) { ArchiveSupplementTip.isEligible = archiveTipEligible }
+        .archiveTip(isEligible: archiveTipEligible, archiving: archiving?.id)
         .pulseScreenBackground(aura: 0.5)
         .navigationTitle(String(localized: "Compléments", bundle: .module))
         .pulseInlineTitle()

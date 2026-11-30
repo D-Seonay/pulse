@@ -12,9 +12,17 @@ struct SettingsTipsTests {
         #expect(screens.reviewTips == nil)
     }
 
-    @Test func theFooterSaysWhatHappens() {
-        #expect(TipsSettingsSection.footerText
-                == "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois.")
-        #expect(TipsSettingsSection.reviewedText == "Les astuces reviendront, une à la fois, au bon moment.")
+    /// Les astuces reviennent tout de suite, ou au prochain lancement quand le magasin repart de zéro ; celle de la Live
+    /// Activity attend alors une nouvelle séance enregistrée.
+    @Test func theFooterSaysWhenTheTipsComeBack() {
+        #expect(TipsSettingsSection.footerText == """
+            Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. \
+            Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle \
+            séance enregistrée.
+            """)
+        #expect(TipsSettingsSection.reviewedText == """
+            Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live \
+            Activity attend une nouvelle séance enregistrée.
+            """)
     }
 }

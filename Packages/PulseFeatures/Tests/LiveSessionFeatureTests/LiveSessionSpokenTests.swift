@@ -50,6 +50,11 @@ import Testing
         #expect(LiveSetRow.checkSpokenValue(isDone: false) == "non validée")
     }
 
+    /// Sans balayage, VoiceOver supprime une série par le menu de son numéro : l'indice du menu le dit (issue #100).
+    @Test func theTypeMenuSaysItAlsoDeletesTheSet() {
+        #expect(LiveSetRow.typeMenuHint == "Change le type de la série, ou la supprime")
+    }
+
     @Test func rowsStackFromTheLargerTextSizes() {
         #expect(!LiveSetRow.usesStackedLayout(.large))
         #expect(!LiveSetRow.usesStackedLayout(.medium))

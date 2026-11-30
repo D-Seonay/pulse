@@ -521,12 +521,12 @@
         }
       }
     },
-    "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois." : {
+    "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle séance enregistrée." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois."
+            "value" : "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle séance enregistrée."
           }
         }
       }
@@ -1141,12 +1141,12 @@
         }
       }
     },
-    "Les astuces reviendront, une à la fois, au bon moment." : {
+    "Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live Activity attend une nouvelle séance enregistrée." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les astuces reviendront, une à la fois, au bon moment."
+            "value" : "Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live Activity attend une nouvelle séance enregistrée."
           }
         }
       }

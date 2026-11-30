@@ -139,6 +139,8 @@ struct LiveSetRow: View {
         }
         .accessibilityLabel(String(localized: "Type de la série \(index + 1)", bundle: .module))
         .accessibilityValue(Self.typeName(set.setType) ?? String(localized: "normale", bundle: .module))
+        // Le menu est aussi l'équivalent VoiceOver du balayage vers la gauche (issue #100) : l'indice le dit.
+        .accessibilityHint(Self.typeMenuHint)
     }
 
     /// 🎯 : la série validée atteint son objectif du jour. Dite par l'étiquette de la ligne, pas ici.
@@ -268,12 +270,8 @@ struct LiveSetRow: View {
         .accessibilityHint(isDone ? String(localized: "Annule la validation de la série", bundle: .module)
                             : String(localized: "Valide la série", bundle: .module))
         .accessibilityIdentifier(LiveSessionIdentifiers.check(exercise: exerciseIndex, set: index))
-        // Le bandeau de repos est lu après toute la liste : on peut passer le repos depuis n'importe quelle coche. Le balayage
-        // vers la gauche a aussi son action : VoiceOver supprime la série sans le geste (issue #100).
+        // Le bandeau de repos est lu après toute la liste : on peut passer le repos depuis n'importe quelle coche.
         .accessibilityActions {
-            Button(String(localized: "Supprimer la série", bundle: .module)) {
-                Task { await model.deleteSet(set.id) }
-            }
             if isRestRunning {
                 Button(String(localized: "Passer le repos", bundle: .module)) {
                     Task { await RestBanner.skipRest(on: model) }

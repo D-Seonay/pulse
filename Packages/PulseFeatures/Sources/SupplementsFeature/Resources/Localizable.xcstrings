@@ -411,12 +411,12 @@
         }
       }
     },
-    "Garde le doigt sur un complément pour l'archiver : il quitte la liste, son historique reste.": {
+    "Garde le doigt sur un complément pour l'archiver depuis le menu : il quitte la liste, son historique reste.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Garde le doigt sur un complément pour l'archiver : il quitte la liste, son historique reste."
+            "value": "Garde le doigt sur un complément pour l'archiver depuis le menu : il quitte la liste, son historique reste."
           }
         }
       }

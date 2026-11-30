@@ -173,6 +173,16 @@
         }
       }
     },
+    "Change le type de la série, ou la supprime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change le type de la série, ou la supprime"
+          }
+        }
+      }
+    },
     "Enregistrer sans noter": {
       "localizations": {
         "fr": {

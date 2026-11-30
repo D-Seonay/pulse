@@ -1,3 +1,4 @@
+import PulseDesignSystem
 import SwiftUI
 import TipKit
 
@@ -5,6 +6,12 @@ import TipKit
 public enum PlanningTips {
     /// Les astuces que « Revoir les astuces » remet en jeu.
     public static var all: [any Tip] { [MonthDayTip()] }
+
+    /// Une case du mois vient d'être touchée : l'astuce ne se montre plus.
+    @MainActor
+    static func dayOpened() {
+        PulseTips.actionPerformed(MonthDayTip())
+    }
 }
 
 /// Toucher une case du mois ouvre la séance faite, ou revient au jour prévu dans « Cette semaine ».

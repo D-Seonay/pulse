@@ -1,11 +1,34 @@
+import PulseDesignSystem
 import PulseServices
 import SwiftUI
 import TipKit
 
 /// Les astuces des Stats (issue #100) : le doigt sur un graphique, puis les records qui se touchent et se partagent.
 public enum StatsTips {
+    /// Un geste que montre une astuce des Stats.
+    enum Gesture {
+        /// Toucher ou glisser sur un graphique.
+        case selectChart
+        /// Toucher un record, qui ouvre la progression de l'exercice.
+        case openRecord
+    }
+
     /// Les astuces que « Revoir les astuces » remet en jeu.
     public static var all: [any Tip] { [ChartSelectionTip(), RecordsTip()] }
+
+    /// L'astuce qui explique `gesture`.
+    static func tip(for gesture: Gesture) -> any Tip {
+        switch gesture {
+        case .selectChart: ChartSelectionTip()
+        case .openRecord: RecordsTip()
+        }
+    }
+
+    /// Le geste vient d'être fait : son astuce ne se montre plus.
+    @MainActor
+    static func performed(_ gesture: Gesture) {
+        PulseTips.actionPerformed(tip(for: gesture))
+    }
 }
 
 /// Quand les astuces des Stats deviennent éligibles. L'écran en montre une au plus par ouverture.

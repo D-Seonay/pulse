@@ -39,6 +39,20 @@ import Testing
         #expect(!LiveSessionTipRules.liveActivity(in: past, activitiesEnabled: true))
     }
 
+    /// L'astuce de la Live Activity attend une vraie séance enregistrée, terminée ou abandonnée avec des séries ; une saisie
+    /// après coup, sans Live Activity, ne compte pas, ni un abandon sans série, qui n'écrit rien.
+    @Test func onlyARealSavedSessionCountsForTheLiveActivityTip() {
+        #expect(LiveSessionTipRules.countsAsSavedSession(setCount: 3, isPastEntry: false))
+        #expect(!LiveSessionTipRules.countsAsSavedSession(setCount: 0, isPastEntry: false))
+        #expect(!LiveSessionTipRules.countsAsSavedSession(setCount: 3, isPastEntry: true))
+    }
+
+    /// Le geste fait ferme l'astuce qui l'explique : le balayage d'une série, « Valider » sur la Live Activity.
+    @Test func eachGestureClosesItsOwnTip() {
+        #expect(LiveSessionTips.tip(for: .swipeSet).id == "pulse.tip.swipeSet")
+        #expect(LiveSessionTips.tip(for: .validateFromActivity).id == "pulse.tip.liveActivity")
+    }
+
     /// Les astuces que « Revoir les astuces » remet en jeu.
     @Test func everyLiveTipCanBeReviewed() {
         #expect(LiveSessionTips.all.map(\.id) == ["pulse.tip.swipeSet", "pulse.tip.liveActivity"])

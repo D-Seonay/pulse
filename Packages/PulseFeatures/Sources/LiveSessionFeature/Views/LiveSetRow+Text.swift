@@ -182,4 +182,10 @@ extension LiveSetRow {
         PulseSpoken.count(count, singular: String(localized: "seconde", bundle: .module),
                           plural: String(localized: "secondes", bundle: .module))
     }
+
+    /// L'indice du menu du numéro : il change le type de la série et la supprime. C'est l'équivalent VoiceOver du balayage
+    /// vers la gauche (issue #100).
+    nonisolated static var typeMenuHint: String {
+        String(localized: "Change le type de la série, ou la supprime", bundle: .module)
+    }
 }

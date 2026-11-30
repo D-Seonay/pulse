@@ -1,17 +1,50 @@
 #if os(iOS)
 import ActivityKit
 #endif
+import PulseDesignSystem
+import PulseDomain
 import PulseServices
 import SwiftUI
 import TipKit
 
 /// Les astuces de la séance en direct (issue #100) : le balayage d'une série, puis la validation depuis la Live Activity.
 public enum LiveSessionTips {
-    /// Une séance enregistrée depuis le récap : l'astuce de la Live Activity attend la séance suivante.
-    public static let sessionFinished = Tips.Event(id: "pulse.session.finished")
+    /// Un geste que montre une astuce de la séance.
+    public enum Gesture: Sendable {
+        /// Balayer une série, vers la droite ou vers la gauche.
+        case swipeSet
+        /// « Valider » sur la Live Activity.
+        case validateFromActivity
+    }
+
+    /// Une vraie séance enregistrée : l'astuce de la Live Activity attend la séance suivante.
+    static let sessionFinished = Tips.Event(id: "pulse.session.finished")
 
     /// Les astuces que « Revoir les astuces » remet en jeu.
     public static var all: [any Tip] { [SwipeSetTip(), LiveActivityTip()] }
+
+    /// L'astuce qui explique `gesture`.
+    static func tip(for gesture: Gesture) -> any Tip {
+        switch gesture {
+        case .swipeSet: SwipeSetTip()
+        case .validateFromActivity: LiveActivityTip()
+        }
+    }
+
+    /// Le geste vient d'être fait : son astuce ne se montre plus. L'app l'appelle aussi pour « Valider » sur la Live Activity,
+    /// dont l'intention s'exécute dans son processus.
+    @MainActor
+    public static func performed(_ gesture: Gesture) {
+        PulseTips.actionPerformed(tip(for: gesture))
+    }
+
+    /// La séance vient d'être écrite, terminée depuis le récap ou abandonnée avec ses séries : l'événement que l'astuce de la
+    /// Live Activity attend. Appelée une fois par fin de séance, là où le service rend la séance écrite.
+    @MainActor
+    static func sessionSaved(_ saved: WorkoutSession, isPastEntry: Bool) {
+        guard LiveSessionTipRules.countsAsSavedSession(setCount: saved.sets.count, isPastEntry: isPastEntry) else { return }
+        PulseTips.donate(sessionFinished)
+    }
 }
 
 /// Quand les astuces de la séance deviennent éligibles. TipKit ne fait que les montrer une fois.
@@ -27,6 +60,12 @@ enum LiveSessionTipRules {
     /// Activities permises, dès qu'une série est validée et qu'une autre reste à faire.
     static func liveActivity(in session: LiveSession, activitiesEnabled: Bool) -> Bool {
         activitiesEnabled && !session.isPastEntry && swipeSet(in: session)
+    }
+
+    /// Une séance compte pour l'astuce de la Live Activity quand elle est écrite avec des séries pendant une vraie séance : une
+    /// saisie après coup n'a pas de Live Activity, et un abandon sans série n'écrit rien.
+    static func countsAsSavedSession(setCount: Int, isPastEntry: Bool) -> Bool {
+        setCount > 0 && !isPastEntry
     }
 
     /// Vrai quand l'iPhone permet les Live Activities à Pulse.
