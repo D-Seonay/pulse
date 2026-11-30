@@ -264,7 +264,7 @@ struct PlateCalculatorSheet: View {
 
     private func load() async {
         guard !hasLoaded, let exercise,
-              let current = try? await model.environment.service.barSetup(for: exercise.exercise, guessed: exercise.barType) else {
+              let current = try? await model.environment.service.barSetup(for: exercise.exercise) else {
             return
         }
         setup = current
@@ -273,13 +273,14 @@ struct PlateCalculatorSheet: View {
         hasLoaded = true
     }
 
+    /// N'enregistre la barre que si l'utilisateur en change : l'ouverture du calculateur ne réécrit rien.
     private func saveBar() {
-        guard hasLoaded, let bar, let exercise else { return }
+        guard hasLoaded, let exercise, let bar = Self.barToSave(bar, setup: setup) else { return }
         let reference = exercise.exercise
-        let guessed = exercise.barType
         Task {
             do {
-                try await model.environment.service.saveBarType(bar, for: reference, guessed: guessed)
+                try await model.environment.service.saveBarType(bar, for: reference)
+                setup?.bar = bar
                 saveFailed = false
             } catch {
                 saveFailed = true
@@ -302,6 +303,12 @@ struct PlateCalculatorSheet: View {
 }
 
 extension PlateCalculatorSheet {
+    /// La barre à enregistrer : celle choisie, si elle diffère de celle lue ou enregistrée en dernier ; `nil` sinon.
+    static func barToSave(_ bar: BarType?, setup: BarSetup?) -> BarType? {
+        guard let bar, let setup, bar != setup.bar else { return nil }
+        return bar
+    }
+
     /// « EZ · 10 kg » : une puce de barre, à son poids réglé.
     static func barLabel(_ type: BarType, setup: BarSetup?) -> String {
         let weight = setup?.weight(of: type) ?? type.defaultWeightKg

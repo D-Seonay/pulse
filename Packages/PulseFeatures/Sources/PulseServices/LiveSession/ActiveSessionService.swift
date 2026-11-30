@@ -164,21 +164,24 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// La barre d'un exercice (retenue, sinon `guessed`, sinon l'olympique), le poids de chaque barre et les disques du profil ;
-    /// sans profil, ceux d'une salle courante (barres usuelles, disques de 25 à 1,25 kg).
-    public func barSetup(for reference: ExerciseReference, guessed: BarType?) async throws -> BarSetup {
+    /// La barre d'un exercice (retenue, sinon devinée d'après l'annuaire, sinon l'olympique), le poids de chaque barre et les
+    /// disques du profil ; sans profil, ceux d'une salle courante (barres usuelles, disques de 25 à 1,25 kg).
+    public func barSetup(for reference: ExerciseReference) async throws -> BarSetup {
         let profile = try await profiles.load() ?? UserProfile(createdAt: now(), updatedAt: now())
         let chosen = try await settings.settings(for: reference)?.barType
+        let guessed = try await guessedBar(for: reference)
         let weights = Dictionary(uniqueKeysWithValues: BarType.allCases.map { ($0, profile.barWeightKg(for: $0)) })
-        return BarSetup(bar: chosen ?? guessed ?? .olympic, barWeightsKg: weights, platesKg: profile.availablePlatesKg)
+        return BarSetup(bar: chosen ?? guessed, barWeightsKg: weights, platesKg: profile.availablePlatesKg)
     }
 
     /// Retient la barre choisie dans le calculateur pour l'exercice ; la barre devinée efface le choix, pour que l'exercice suive
-    /// de nouveau la détection. Les autres réglages de l'exercice sont gardés.
-    public func saveBarType(_ bar: BarType, for reference: ExerciseReference, guessed: BarType?) async throws {
+    /// de nouveau la détection. La barre devinée se lit dans l'annuaire : la barre d'une séance lancée est déjà la barre résolue,
+    /// choix inclus, et la prendre pour la barre devinée effacerait le choix à la séance suivante. Les autres réglages de
+    /// l'exercice sont gardés.
+    public func saveBarType(_ bar: BarType, for reference: ExerciseReference) async throws {
         try await queue.run {
             let now = self.now()
-            let remembered: BarType? = bar == (guessed ?? .olympic) ? nil : bar
+            let remembered: BarType? = try await bar == self.guessedBar(for: reference) ? nil : bar
             let current = try await self.settings.settings(for: reference)
             guard current?.barType != remembered else { return }
             var settings = current ?? ExerciseSettings(exercise: reference, createdAt: now, updatedAt: now)
@@ -186,6 +189,11 @@ public final class ActiveSessionService: Sendable {
             settings.updatedAt = now
             try await self.settings.save(settings)
         }
+    }
+
+    /// La barre que l'exercice laisse deviner (matériel, nom), sans choix retenu ; l'olympique sans barre devinée.
+    private func guessedBar(for reference: ExerciseReference) async throws -> BarType {
+        try await directory().info(reference)?.guessedBarType ?? .olympic
     }
 
     /// Enregistre les disques disponibles dans le profil, positifs et du plus lourd au plus léger. Sans profil, rien n'est
