@@ -42,8 +42,10 @@ struct SessionLiveActivity: Widget {
 
 extension ActivityViewContext<PulseSessionAttributes> {
     /// L'état affiché : une activité périmée (fin du repos passée) est hors repos.
+    /// L'unité de poids partagée est relue à chaque mise à jour : VoiceOver dit « kilos » ou « livres » comme l'app.
     fileprivate var model: SessionActivityModel {
-        SessionActivityModel(content: state, isStale: isStale)
+        WidgetUnitsStore.appGroup().apply()
+        return SessionActivityModel(content: state, isStale: isStale)
     }
 }
 

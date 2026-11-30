@@ -846,6 +846,96 @@
           }
         }
       }
+    },
+    "%@ livre" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ livre"
+          }
+        }
+      }
+    },
+    "%@ livres" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ livres"
+          }
+        }
+      }
+    },
+    "%@ mile" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mile"
+          }
+        }
+      }
+    },
+    "%@ miles" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ miles"
+          }
+        }
+      }
+    },
+    "%@ par mile" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ par mile"
+          }
+        }
+      }
+    },
+    "kilos" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kilos"
+          }
+        }
+      }
+    },
+    "livres" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "livres"
+          }
+        }
+      }
+    },
+    "kilomètre" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kilomètre"
+          }
+        }
+      }
+    },
+    "mile" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mile"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

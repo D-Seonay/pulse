@@ -26,8 +26,12 @@ final class AppRootModel {
     }
 
     private(set) var destination: Destination = .loading
-    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance de l'app.
-    private(set) var profile: UserProfile?
+    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance et l'unité de poids de l'app.
+    private(set) var profile: UserProfile? {
+        didSet {
+            if let unit = profile?.weightUnit { SharedWeightUnit.apply(unit) }
+        }
+    }
     private(set) var onboarding: OnboardingModel?
     private(set) var today: TodayModel?
     private(set) var train: TrainModel?
@@ -242,7 +246,13 @@ final class AppRootModel {
                 profileModel = ProfileModel(environment: dependencies.profileEnvironment()) { [weak self] saved in
                     guard let self else { return }
                     let goalChanged = saved.sleepGoalMinutes != profile?.sleepGoalMinutes
+                    let unitChanged = profile.map { $0.weightUnit != saved.weightUnit } ?? false
                     profile = saved
+                    // Une autre unité de poids : les onglets relisent leurs textes (poids, charges, widgets).
+                    if unitChanged, let today {
+                        Task { await self.reloadTabs(today: today) }
+                        return
+                    }
                     guard goalChanged, let today else { return }
                     // Une lecture déjà en cours fait revenir `refresh()` tout de suite, peut-être sur l'ancien objectif : on
                     // l'attend, quelques secondes au plus, comme `MainTabView`, puis on relit.

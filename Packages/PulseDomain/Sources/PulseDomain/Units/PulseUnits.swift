@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// L'unité des distances affichées : kilomètres, ou miles dans une région au système de mesure américain ou britannique.
 public enum DistanceUnit: String, Sendable, CaseIterable {
@@ -14,6 +15,8 @@ public struct PulseUnits: Sendable, Equatable {
     static let poundsPerKilogram = 2.204_622_621_848_776
     static let metersPerMile = 1_609.344
     private static let dash = "\u{2014}"
+    /// Les décimales d'un poids en livres, au plus.
+    static let poundFractionDigits = 1
 
     public let weightUnit: WeightUnit
     public let distanceUnit: DistanceUnit
@@ -28,11 +31,26 @@ public struct PulseUnits: Sendable, Equatable {
 
     // MARK: - Unités de l'app
 
-    /// Les unités de l'app : kilos et kilomètres pour l'instant. Les saisies (séries, disques, pesée, corrections) sont encore en
-    /// kilos et en kilomètres ; afficher des livres ou des miles avant de les convertir mélangerait les unités. Une fois les
-    /// saisies converties et le choix kg / lb rétabli dans Réglages (#132, #95), `current` lira l'unité du profil et le système
-    /// de mesure de la région.
-    public static let current = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
+    /// L'unité de poids choisie dans Réglages, que l'app pose au chargement et à chaque changement du profil, et que l'extension
+    /// des widgets relit dans le groupe d'apps. Des kilos tant que rien n'est posé.
+    private static let weightUnitStorage = Mutex(WeightUnit.kg)
+
+    /// Les unités d'une portée, à la place de `current` : tests et aperçus qui vérifient un texte en livres ou en miles sans toucher
+    /// aux unités de l'app.
+    @TaskLocal public static var scoped: PulseUnits?
+
+    /// Les unités de l'app : le poids de `UserProfile.weightUnit` (posé par `setWeightUnit(_:)`), la distance du système de mesure
+    /// de la région, relu à chaque appel. Un écran affiché garde ses textes jusqu'à sa prochaine relecture.
+    public static var current: PulseUnits {
+        if let scoped { return scoped }
+        return PulseUnits(weightUnit: weightUnitStorage.withLock { $0 },
+                          measurementSystem: Locale.autoupdatingCurrent.measurementSystem)
+    }
+
+    /// Pose l'unité de poids de l'app (profil chargé ou réglage changé).
+    public static func setWeightUnit(_ unit: WeightUnit) {
+        weightUnitStorage.withLock { $0 = unit }
+    }
 
     // MARK: - Poids
 
@@ -48,12 +66,44 @@ public struct PulseUnits: Sendable, Equatable {
         weightUnit == .kg ? value : value / Self.poundsPerKilogram
     }
 
-    /// « 62,5 », « 12 450 » (groupé), dans l'unité affichée, sans symbole.
-    public func weightNumber(_ kilograms: Double, maxFractionDigits: Int, grouped: Bool = false) -> String {
-        number(displayedWeight(kilograms: kilograms), maxFractionDigits: maxFractionDigits, grouped: grouped)
+    /// Les décimales d'un poids affiché : celles demandées en kilos, une au plus en livres. Une charge saisie en livres est
+    /// stockée en kilos (135 lb → 61,2349 kg) et peut revenir arrondie au centième de kilo (134,99 lb) : elle se relit « 135 ».
+    public func weightFractionDigits(_ maxFractionDigits: Int) -> Int {
+        weightUnit == .kg ? maxFractionDigits : min(maxFractionDigits, Self.poundFractionDigits)
     }
 
-    /// « 82,5 kg », « 220,5 lb ». Une valeur non finie donne « — ».
+    /// Un poids dans l'unité affichée, arrondi comme il s'affiche (une décimale en livres, deux en kilos) : la valeur de départ
+    /// d'un champ de saisie.
+    public func editableWeight(kilograms: Double) -> Double {
+        let scale = pow(10, Double(weightFractionDigits(2)))
+        return (displayedWeight(kilograms: kilograms) * scale).rounded() / scale
+    }
+
+    /// Un pas de charge (incrément) dans l'unité affichée. En livres, il tombe sur un multiple de 1,25 lb (le plus petit disque
+    /// courant) dès 2,5 lb, sur un quart de livre en dessous : 2,5 kg font 5 lb, 1,25 kg font 2,5 lb.
+    public func displayedIncrement(kilograms: Double) -> Double {
+        guard weightUnit == .lb else { return kilograms }
+        let pounds = displayedWeight(kilograms: kilograms)
+        let step = pounds >= 2.5 ? 1.25 : 0.25
+        return max(step, (pounds / step).rounded() * step)
+    }
+
+    /// « 62,5 », « 12 450 » (groupé), dans l'unité affichée, sans symbole.
+    public func weightNumber(_ kilograms: Double, maxFractionDigits: Int, grouped: Bool = false) -> String {
+        displayedWeightNumber(displayedWeight(kilograms: kilograms), maxFractionDigits: maxFractionDigits, grouped: grouped)
+    }
+
+    /// « 135 », d'une valeur déjà dans l'unité affichée (tampon de saisie, disque en livres), sans symbole.
+    public func displayedWeightNumber(_ value: Double, maxFractionDigits: Int, grouped: Bool = false) -> String {
+        number(value, maxFractionDigits: weightFractionDigits(maxFractionDigits), grouped: grouped)
+    }
+
+    /// « 135 lb », d'une valeur déjà dans l'unité affichée.
+    public func displayedWeightText(_ value: Double, maxFractionDigits: Int, grouped: Bool = false) -> String {
+        withSymbol(displayedWeightNumber(value, maxFractionDigits: maxFractionDigits, grouped: grouped), weightSymbol)
+    }
+
+    /// « 82,5 kg », « 220,5 lb » (une décimale au plus en livres). Une valeur non finie donne « — ».
     public func weight(_ kilograms: Double, maxFractionDigits: Int, grouped: Bool = false) -> String {
         withSymbol(weightNumber(kilograms, maxFractionDigits: maxFractionDigits, grouped: grouped), weightSymbol)
     }
@@ -71,6 +121,16 @@ public struct PulseUnits: Sendable, Equatable {
     /// Des kilomètres (objectifs de course) en kilomètres ou en miles ; tels quels en kilomètres, sans aller-retour par les mètres.
     public func displayedDistance(kilometres: Double) -> Double {
         distanceUnit == .km ? kilometres : kilometres * 1_000 / Self.metersPerMile
+    }
+
+    /// Une saisie en kilomètres ou en miles, ramenée en kilomètres (objectifs de course) pour le stockage.
+    public func kilometres(displayed value: Double) -> Double {
+        distanceUnit == .km ? value : value * Self.metersPerMile / 1_000
+    }
+
+    /// La longueur d'un tronçon de course (un kilomètre ou un mile), en mètres.
+    public var splitMeters: Double {
+        distanceUnit == .km ? 1_000 : Self.metersPerMile
     }
 
     /// Une saisie en kilomètres ou en miles, ramenée en mètres pour le stockage.

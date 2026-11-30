@@ -219,7 +219,7 @@ struct PlateCalculatorSheet: View {
 
     /// « 25 kilos, 15 kilos et 1,25 kilo » ; `nil` pour la barre seule.
     private nonisolated static func spokenPlates(_ loading: PlateLoading) -> String? {
-        let plates = loading.perSide.map(PulseSpoken.kilos)
+        let plates = loading.perSide.map { PulseSpoken.kilos($0) }
         guard let last = plates.last else { return nil }
         guard plates.count > 1 else { return last }
         let head = plates.dropLast().joined(separator: ", ")

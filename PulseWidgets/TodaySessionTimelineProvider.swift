@@ -27,6 +27,7 @@ struct TodaySessionTimelineProvider: TimelineProvider {
         let calendar = Calendar.current
         let snapshot = WidgetSnapshotFile.appGroup()?.read()
         let theme = WidgetThemeStore.appGroup().read()
+        WidgetUnitsStore.appGroup().apply()
         return RecoveryWidgetTimeline.entryDates(now: now, calendar: calendar).map { date in
             TodaySessionEntry(date: date, content: .make(snapshot: snapshot, at: date, calendar: calendar), theme: theme)
         }

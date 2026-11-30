@@ -1280,6 +1280,26 @@
           }
         }
       }
+    },
+    "%@ livre": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ livre"
+          }
+        }
+      }
+    },
+    "%@ livres": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ livres"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

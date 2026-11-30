@@ -2710,6 +2710,26 @@
           }
         }
       }
+    },
+    "Unité de poids" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unité de poids"
+          }
+        }
+      }
+    },
+    "Les distances suivent la région de l'iPhone : kilomètres ou miles." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les distances suivent la région de l'iPhone : kilomètres ou miles."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

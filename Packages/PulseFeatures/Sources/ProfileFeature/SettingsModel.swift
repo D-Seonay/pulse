@@ -83,6 +83,14 @@ public final class SettingsModel {
         }
     }
 
+    /// L'unité de poids (kilos ou livres). Elle s'applique tout de suite à l'écran ; les barres, les disques et les incréments
+    /// encore aux valeurs par défaut prennent celles de la nouvelle unité (`WeightUnitDefaults`). Refusée, l'unité stockée revient.
+    public func setWeightUnit(_ unit: WeightUnit) async {
+        PulseUnits.setWeightUnit(unit)
+        await update { WeightUnitDefaults.switchUnit(of: &$0, to: unit) }
+        if let stored = profile?.weightUnit { PulseUnits.setWeightUnit(stored) }
+    }
+
     /// La taille tapée, en centimètres : « 178 » ou « 178,5 » ; un champ vide efface la taille, un texte illisible est refusé
     /// comme une taille hors limites.
     public func commitHeight(_ text: String) async {
