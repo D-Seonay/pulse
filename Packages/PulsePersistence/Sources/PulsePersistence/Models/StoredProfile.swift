@@ -24,6 +24,11 @@ public final class StoredProfile {
     public var lowerIncrementKg: Double = 5
     public var barWeightKg: Double = 20
     public var availablePlatesKg: Data?
+    public var womenBarWeightKg: Double = 15
+    public var ezBarWeightKg: Double = 10
+    public var trapBarWeightKg: Double = 25
+    public var trainingAge: String?
+    public var trainingAgeSetAt: Date?
     public var defaultRestSeconds: Int = 90
     public var autoWarmupEnabled: Bool = true
     public var theme: String = Theme.amber.rawValue
@@ -70,6 +75,11 @@ public final class StoredProfile {
         upperIncrementKg = profile.upperIncrementKg
         lowerIncrementKg = profile.lowerIncrementKg
         barWeightKg = profile.barWeightKg
+        womenBarWeightKg = profile.womenBarWeightKg
+        ezBarWeightKg = profile.ezBarWeightKg
+        trapBarWeightKg = profile.trapBarWeightKg
+        trainingAge = profile.trainingAge?.rawValue
+        trainingAgeSetAt = profile.trainingAgeSetAt
         availablePlatesKg = CodableColumn.encode(profile.availablePlatesKg)
         defaultRestSeconds = profile.defaultRestSeconds
         autoWarmupEnabled = profile.autoWarmupEnabled
@@ -95,6 +105,7 @@ public final class StoredProfile {
             id: id, firstName: firstName, sex: .stored(sex, default: .unspecified), birthDate: birthDate, heightCm: heightCm,
             weightKg: weightKg,
             strengthLevel: .stored(strengthLevel, default: .beginner), runningLevel: .stored(runningLevel, default: .beginner),
+            trainingAge: trainingAge.flatMap(TrainingAge.init(rawValue:)), trainingAgeSetAt: trainingAgeSetAt,
             focus: focus, trainingDaysPerWeek: trainingDaysPerWeek,
             restWeekdays: CodableColumn.decode([Weekday].self, from: restWeekdays, default: []),
             equipmentAccess: .stored(equipmentAccess, default: .fullGym),
@@ -103,6 +114,7 @@ public final class StoredProfile {
             antiInterferenceRulesDisabled: CodableColumn.decode([AntiInterferenceRule].self, from: antiInterferenceRulesDisabled,
                                                                 default: []),
             upperIncrementKg: upperIncrementKg, lowerIncrementKg: lowerIncrementKg, barWeightKg: barWeightKg,
+            womenBarWeightKg: womenBarWeightKg, ezBarWeightKg: ezBarWeightKg, trapBarWeightKg: trapBarWeightKg,
             availablePlatesKg: CodableColumn.decode([Double].self, from: availablePlatesKg, default: []),
             defaultRestSeconds: defaultRestSeconds, autoWarmupEnabled: autoWarmupEnabled, theme: .stored(theme, default: .amber),
             morningScoreNotification: morningScoreNotification, morningScoreDeadlineMinutes: morningScoreDeadlineMinutes,

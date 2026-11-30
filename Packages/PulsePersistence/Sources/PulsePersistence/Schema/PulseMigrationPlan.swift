@@ -4,7 +4,8 @@ import SwiftData
 public enum PulseMigrationPlan: SchemaMigrationPlan {
     public static var schemas: [any VersionedSchema.Type] {
         [PulseSchemaV1.self, PulseSchemaV2.self, PulseSchemaV3.self, PulseSchemaV4.self, PulseSchemaV5.self, PulseSchemaV6.self,
-         PulseSchemaV7.self, PulseSchemaV8.self, PulseSchemaV9.self, PulseSchemaV10.self]
+         PulseSchemaV7.self, PulseSchemaV8.self, PulseSchemaV9.self, PulseSchemaV10.self,
+         PulseSchemaV11.self]
     }
     public static var stages: [MigrationStage] {
         [.lightweight(fromVersion: PulseSchemaV1.self, toVersion: PulseSchemaV2.self),
@@ -15,6 +16,7 @@ public enum PulseMigrationPlan: SchemaMigrationPlan {
          .lightweight(fromVersion: PulseSchemaV6.self, toVersion: PulseSchemaV7.self),
          .lightweight(fromVersion: PulseSchemaV7.self, toVersion: PulseSchemaV8.self),
          .lightweight(fromVersion: PulseSchemaV8.self, toVersion: PulseSchemaV9.self),
-         .lightweight(fromVersion: PulseSchemaV9.self, toVersion: PulseSchemaV10.self)]
+         .lightweight(fromVersion: PulseSchemaV9.self, toVersion: PulseSchemaV10.self),
+         .lightweight(fromVersion: PulseSchemaV10.self, toVersion: PulseSchemaV11.self)]
     }
 }
