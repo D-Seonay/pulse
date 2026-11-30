@@ -29,7 +29,8 @@ struct SessionBlockSection: View {
     }
 }
 
-/// Une série : « 70 × 5 », son type s'il n'est pas « de travail », son RPE et la mention de record.
+/// Une série : « 70 × 5 », son type s'il n'est pas « de travail », l'objectif du jour (✓ atteint, ou « obj. 80 × 10 »
+/// discret quand il est manqué), son RPE et la mention de record.
 private struct SetRow: View {
     let set: SessionSetLine
 
@@ -40,6 +41,21 @@ private struct SetRow: View {
                 .foregroundStyle(set.type == .warmup ? PulsePalette.text2 : PulsePalette.text)
             if let label = typeLabel {
                 Badge(text: label, color: PulsePalette.text2)
+            }
+            switch set.goal {
+            case .reached:
+                Image(systemName: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(PulsePalette.ok)
+                    .accessibilityHidden(true)
+            case .missed(let target, _):
+                Text(String(localized: "· obj. \(target)", bundle: .module))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(PulsePalette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            case nil:
+                EmptyView()
             }
             Spacer(minLength: 0)
             if let rpe = set.rpe {

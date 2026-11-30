@@ -1,6 +1,56 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "objectif atteint" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectif atteint"
+          }
+        }
+      }
+    },
+    "Objectifs atteints : %lld/%lld exercice" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs atteints : %lld/%lld exercice"
+          }
+        }
+      }
+    },
+    "Objectifs atteints : %lld/%lld exercices" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs atteints : %lld/%lld exercices"
+          }
+        }
+      }
+    },
+    "Objectifs atteints : %lld exercice sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs atteints : %lld exercice sur %lld"
+          }
+        }
+      }
+    },
+    "Objectifs atteints : %lld exercices sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs atteints : %lld exercices sur %lld"
+          }
+        }
+      }
+    },
     "%@ × %lld" : {
       "localizations" : {
         "fr" : {

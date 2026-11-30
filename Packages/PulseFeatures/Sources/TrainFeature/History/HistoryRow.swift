@@ -2,7 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Une séance de l'historique : titre et marques (« Hevy », « Abandonnée »), date et durée, séries, tonnage et records.
+/// Une séance de l'historique : titre et marques (« Hevy », « Abandonnée »), date et durée, séries, tonnage et records, puis
+/// les objectifs atteints quand la séance en avait.
 struct HistoryRow: View {
     let line: HistoryLine
     let dateText: String
@@ -19,6 +20,11 @@ struct HistoryRow: View {
             Text(TrainText.historyVolume(line))
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.text2)
+            if let goals = TrainText.goals(line.goals) {
+                Label(goals, systemImage: "target")
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+            }
         }
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())

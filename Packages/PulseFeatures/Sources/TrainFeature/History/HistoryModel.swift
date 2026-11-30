@@ -17,9 +17,11 @@ public struct HistoryLine: Identifiable, Equatable, Sendable {
     /// Vrai pour une séance importée de Hevy.
     public var isImported: Bool
     public var isAbandoned: Bool
+    /// Les exercices qui ont atteint leur objectif du jour sur ceux qui en avaient un.
+    public var goals: GoalTally
 
     public init(id: UUID, title: String, date: Date, durationMinutes: Int?, workingSets: Int, tonnageKg: Double, recordCount: Int,
-                isImported: Bool, isAbandoned: Bool) {
+                isImported: Bool, isAbandoned: Bool, goals: GoalTally = GoalTally()) {
         self.id = id
         self.title = title
         self.date = date
@@ -29,6 +31,7 @@ public struct HistoryLine: Identifiable, Equatable, Sendable {
         self.recordCount = recordCount
         self.isImported = isImported
         self.isAbandoned = isAbandoned
+        self.goals = goals
     }
 }
 
@@ -107,7 +110,7 @@ public final class HistoryModel {
             id: session.id, title: session.title, date: session.startedAt, durationMinutes: Self.durationMinutes(of: session),
             workingSets: working.count, tonnageKg: SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:)),
             recordCount: working.filter(\.isPersonalRecord).count, isImported: session.source == .hevy,
-            isAbandoned: session.status == .abandoned)
+            isAbandoned: session.status == .abandoned, goals: SessionGoals.tally(of: session.sets, loadKind: directory.loadKind(of:)))
     }
 
     static func durationMinutes(of session: WorkoutSession) -> Int? {

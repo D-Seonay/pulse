@@ -47,6 +47,10 @@ public struct SessionRecap: Sendable, Equatable {
     public var suggestedRPE: Int
     /// Les exercices de la séance sur un plateau que cette séance confirme (elle compte et ne fait pas mieux).
     public var plateaus: [PlateauNotice] = []
+    /// Les exercices qui ont atteint leur objectif du jour sur ceux qui en avaient un : « Objectifs atteints : 4/5 exercices ».
+    /// Lus sur la séance telle qu'elle s'enregistre, comme l'historique : un exercice tenu n'y a pas d'objectif, sa durée visée
+    /// n'étant pas enregistrée.
+    public var goals = GoalTally()
     let load: LoadHistory
 
     static let defaultRPE = 7
@@ -69,7 +73,8 @@ public struct SessionRecap: Sendable, Equatable {
             && lhs.durationMinutes == rhs.durationMinutes && lhs.tonnageKg == rhs.tonnageKg && lhs.workingSets == rhs.workingSets
             && lhs.beatenRecords == rhs.beatenRecords && lhs.muscleWeights == rhs.muscleWeights
             && lhs.setsPerGroup.elementsEqual(rhs.setsPerGroup, by: { $0.0 == $1.0 && $0.1 == $1.1 })
-            && lhs.suggestedRPE == rhs.suggestedRPE && lhs.plateaus == rhs.plateaus && lhs.load == rhs.load
+            && lhs.suggestedRPE == rhs.suggestedRPE && lhs.plateaus == rhs.plateaus && lhs.goals == rhs.goals
+            && lhs.load == rhs.load
     }
 }
 
@@ -124,6 +129,7 @@ extension SessionRecap {
             suggestedRPE: min(10, max(1, suggested)),
             plateaus: plateaus(of: draft, history: history, directory: directory, loadKind: loadKind, profile: profile, load: load,
                                skipping: Set(beaten.map(\.exercise))),
+            goals: SessionGoals.tally(of: draft.sets, loadKind: loadKind),
             load: load)
     }
 
