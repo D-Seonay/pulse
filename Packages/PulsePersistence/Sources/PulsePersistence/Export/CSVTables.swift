@@ -106,11 +106,13 @@ public enum CSVTables {
     }
 
     private static let descriptions: [StoreTable: String] = [
-        .profile: "profil et préférences", .programs: "programmes de l'utilisateur", .routineDays: "jours de chaque programme",
+        .profile: "profil et préférences", .programs: "programmes de l'utilisateur",
+        .routineDays: "jours de chaque programme (fractionné guidé en JSON)",
         .routineExercises: "exercices de chaque jour", .userExercises: "exercices créés par l'utilisateur",
         .exerciseSettings: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme)",
         .workoutSessions: "séances (musculation Pulse, courses et vélos importés)", .workoutSets: "séries de chaque séance",
-        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, nombre de points",
+        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, temps et distance de "
+            + "chaque effort d'un fractionné guidé (joints par |), nombre de points",
         .sessionPhotos: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
         .scheduledDays: "semaine datée : séances placées, déplacées, validées", .dailyRecoveries: "score de récupération par jour",
         .checkIns: "check-ins du matin",

@@ -18,11 +18,14 @@ public struct RunDraft: Sendable, Equatable, Codable {
     /// Vrai si HealthKit a gardé l'entraînement pour l'écrire au déverrouillage : il n'est jamais écrit une seconde fois.
     /// Faux pour les brouillons plus anciens.
     public var healthWriteDeferred: Bool
+    /// Les temps en mouvement (s) où le coureur est passé au bloc suivant du fractionné avant sa fin : le bloc en cours se
+    /// recalcule ainsi après un crash. Vide pour les brouillons plus anciens.
+    public var intervalSkips: [Double]
     public var updatedAt: Date
 
     public init(sessionID: UUID, launch: RunLaunch, startedAt: Date, pauses: [RunPause] = [],
                 points: [RunTrackPoint] = [], heartRates: [Double] = [], locationDenied: Bool = false,
-                healthKitUUID: UUID? = nil, healthWriteDeferred: Bool = false, updatedAt: Date) {
+                healthKitUUID: UUID? = nil, healthWriteDeferred: Bool = false, intervalSkips: [Double] = [], updatedAt: Date) {
         self.sessionID = sessionID
         self.launch = launch
         self.startedAt = startedAt
@@ -32,14 +35,16 @@ public struct RunDraft: Sendable, Equatable, Codable {
         self.locationDenied = locationDenied
         self.healthKitUUID = healthKitUUID
         self.healthWriteDeferred = healthWriteDeferred
+        self.intervalSkips = intervalSkips
         self.updatedAt = updatedAt
     }
 
     private enum CodingKeys: String, CodingKey {
-        case sessionID, launch, startedAt, pauses, points, heartRates, locationDenied, healthKitUUID, healthWriteDeferred, updatedAt
+        case sessionID, launch, startedAt, pauses, points, heartRates, locationDenied, healthKitUUID, healthWriteDeferred, intervalSkips,
+             updatedAt
     }
 
-    /// Un brouillon écrit avant l'ajout de `healthWriteDeferred` se relit sans lui.
+    /// Un brouillon écrit avant l'ajout de `healthWriteDeferred` ou de `intervalSkips` se relit sans eux.
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         sessionID = try container.decode(UUID.self, forKey: .sessionID)
@@ -51,6 +56,7 @@ public struct RunDraft: Sendable, Equatable, Codable {
         locationDenied = try container.decode(Bool.self, forKey: .locationDenied)
         healthKitUUID = try container.decodeIfPresent(UUID.self, forKey: .healthKitUUID)
         healthWriteDeferred = try container.decodeIfPresent(Bool.self, forKey: .healthWriteDeferred) ?? false
+        intervalSkips = try container.decodeIfPresent([Double].self, forKey: .intervalSkips) ?? []
         updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 }

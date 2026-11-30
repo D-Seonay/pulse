@@ -285,9 +285,12 @@ public struct RunActivityState: Sendable, Equatable, Codable {
     public var distanceMeters: Double?
     public var averagePaceSecondsPerKm: Int?
     public var isPaused: Bool
+    /// Le bloc en cours d'un fractionné guidé ; `nil` pour une course libre ou un fractionné terminé.
+    public var interval: RunActivityInterval?
 
     public init(sessionID: UUID, title: String, timerStart: Date? = nil, frozenElapsedSeconds: Int = 0,
-                distanceMeters: Double? = nil, averagePaceSecondsPerKm: Int? = nil, isPaused: Bool = false) {
+                distanceMeters: Double? = nil, averagePaceSecondsPerKm: Int? = nil, isPaused: Bool = false,
+                interval: RunActivityInterval? = nil) {
         self.sessionID = sessionID
         self.title = title
         self.timerStart = timerStart
@@ -295,6 +298,22 @@ public struct RunActivityState: Sendable, Equatable, Codable {
         self.distanceMeters = distanceMeters
         self.averagePaceSecondsPerKm = averagePaceSecondsPerKm
         self.isPaused = isPaused
+        self.interval = interval
+    }
+}
+
+/// Le bloc de fractionné que montre la Live Activity : le bloc, le nombre d'efforts et, pour un bloc en temps hors pause, sa fin
+/// prévue (compte à rebours du système).
+public struct RunActivityInterval: Sendable, Equatable, Codable {
+    public var block: IntervalBlock
+    public var repetitions: Int
+    /// `nil` en pause ou pour un bloc en distance.
+    public var endsAt: Date?
+
+    public init(block: IntervalBlock, repetitions: Int, endsAt: Date? = nil) {
+        self.block = block
+        self.repetitions = repetitions
+        self.endsAt = endsAt
     }
 }
 

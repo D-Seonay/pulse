@@ -50,6 +50,11 @@ enum WhyChanges {
                                          bundle: .module))
         case .swapIntervalsForEasy:
             return Change(pill: "→", title: title, detail: nil)
+        case .lighterIntervals:
+            let removed = PulseFormat.integer(abs(adjustment.value ?? 1), unit: nil)
+            return Change(pill: "\u{2212}\(removed)", title: title,
+                          detail: String(localized: "Même échauffement, même effort, même récupération : seulement moins de répétitions.",
+                                         bundle: .module))
         case .suggestRest:
             return Change(pill: "0", title: title, detail: nil)
         case .load:

@@ -181,6 +181,18 @@ struct WhyChangesTests {
         #expect(content.restoreTitle == "Rétablir la séance d'origine")
     }
 
+    @Test func guidedIntervalsLoseRepetitionsOnFatigue() throws {
+        guard case .run(var day) = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00") else {
+            Issue.record("Une course était attendue")
+            return
+        }
+        day.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400), recoverySeconds: 90,
+                                           cooldownMinutes: 10)
+        let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: .run(day))
+        #expect(content.changes == [Change(pill: "\u{2212}2", title: "Fractionné allégé : 6 répétitions au lieu de 8",
+                                           detail: "Même échauffement, même effort, même récupération : seulement moins de répétitions.")])
+    }
+
     @Test func overreachedRunSuggestsRest() throws {
         let run = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00")
         let content = try WhyFixture.content(WhyFixture.recovery(score: 30), plannedDay: run)

@@ -140,6 +140,48 @@ struct SessionAdjusterTests {
         ])
     }
 
+    @Test func guidedIntervalsLoseRepetitionsUnderModerateFatigue() throws {
+        var day = runDay(.intervals)
+        day.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400), recoverySeconds: 90,
+                                           cooldownMinutes: 10)
+        let adjusted = SessionAdjuster.adjust(day, category: .moderateFatigue)
+        #expect(adjusted.adjustments == [
+            SessionAdjustment(kind: .lighterIntervals, reason: "Fractionné allégé : 6 répétitions au lieu de 8", value: -2)
+        ])
+        let intervals = try #require(adjusted.day.runIntervals)
+        #expect(intervals.repetitions == 6)
+        #expect(intervals.effort == .meters(400) && intervals.recoverySeconds == 90)
+        #expect(adjusted.day.runType == .intervals)
+        #expect(adjusted.removedSets == 0)
+    }
+
+    @Test func guidedIntervalsAlwaysLoseAtLeastOneRepetition() {
+        let cases = [(2, 1), (3, 2), (5, 4), (6, 5), (10, 8)]
+        for (before, after) in cases {
+            var day = runDay(.intervals)
+            day.runIntervals = IntervalWorkout(warmupMinutes: 0, repetitions: before, effort: .seconds(60), recoverySeconds: 60,
+                                               cooldownMinutes: 0)
+            #expect(SessionAdjuster.adjust(day, category: .moderateFatigue).day.runIntervals?.repetitions == after)
+        }
+    }
+
+    @Test func singleRepetitionOrUnguidedIntervalsAreSwappedForEasy() {
+        var single = runDay(.intervals)
+        single.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .seconds(1_200), recoverySeconds: 0,
+                                              cooldownMinutes: 10)
+        #expect(SessionAdjuster.adjust(single, category: .moderateFatigue).adjustments.map(\.kind) == [.swapIntervalsForEasy])
+        #expect(SessionAdjuster.adjust(runDay(.intervals), category: .moderateFatigue).adjustments.map(\.kind)
+            == [.swapIntervalsForEasy])
+    }
+
+    @Test func guidedIntervalsStayIntactOutsideModerateFatigue() {
+        var day = runDay(.intervals)
+        day.runIntervals = .standard
+        #expect(SessionAdjuster.adjust(day, category: .normal).day == day)
+        #expect(SessionAdjuster.adjust(day, category: .optimal).adjustments.isEmpty)
+        #expect(SessionAdjuster.adjust(day, category: .overreached).adjustments.map(\.kind) == [.suggestRest])
+    }
+
     @Test func runDays() {
         let intervals = runDay(.intervals)
         let swapped = SessionAdjuster.adjust(intervals, category: .moderateFatigue)

@@ -53,6 +53,16 @@
     "Effort plafonné à RPE 7,5" : {
 
     },
+    "Fractionné allégé : %lld répétitions au lieu de %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fractionné allégé : %1$lld répétitions au lieu de %2$lld"
+          }
+        }
+      }
+    },
     "Fractionné remplacé par une sortie facile" : {
 
     },

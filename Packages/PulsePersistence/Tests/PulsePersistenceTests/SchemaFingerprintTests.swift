@@ -167,6 +167,23 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v12SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV12.self), against: "schema-v12")
+}
+
+/// La V12 n'ajoute que le fractionné guidé du jour de course et les efforts du tracé, synchronisés : optionnels, sans contrainte
+/// d'unicité (CloudKit les refuse).
+@Test func v12OnlyAddsGuidedIntervals() {
+    let v11 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV11.self)))
+    let v12 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV12.self)))
+    #expect(v11.subtracting(v12).isEmpty)
+    let added = v12.subtracting(v11)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredRoutineDay.runIntervals", "StoredRunTrack.intervalEfforts"])
+    #expect(added.allSatisfy { $0.contains("Optional<Data>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

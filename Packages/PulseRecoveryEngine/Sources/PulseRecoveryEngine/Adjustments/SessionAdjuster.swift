@@ -60,6 +60,7 @@ public enum SessionAdjuster {
     private static func adjustRun(_ day: RoutineDay, category: RecoveryCategory) -> AdjustedSession {
         switch category {
         case .moderateFatigue where day.runType == .intervals:
+            if let lighter = lighterIntervals(day) { return lighter }
             let reason = String(localized: "Fractionné remplacé par une sortie facile", bundle: .module)
             return AdjustedSession(day: day, adjustments: [SessionAdjustment(kind: .swapIntervalsForEasy, reason: reason)])
         case .overreached:
@@ -68,6 +69,20 @@ public enum SessionAdjuster {
         default:
             return AdjustedSession(day: day)
         }
+    }
+
+    /// Un fractionné guidé d'au moins deux répétitions en perd 20 %, arrondi, et au moins une : 8 → 6, 6 → 5, 2 → 1. Le reste
+    /// du fractionné ne change pas. `nil` sans fractionné guidé ou avec une seule répétition : il est alors échangé.
+    private static func lighterIntervals(_ day: RoutineDay) -> AdjustedSession? {
+        guard var intervals = day.runIntervals?.clamped, intervals.repetitions >= 2 else { return nil }
+        let before = intervals.repetitions
+        let removed = max(1, Int((Double(before) * volumeReduction).rounded()))
+        intervals.repetitions = before - removed
+        var adjusted = day
+        adjusted.runIntervals = intervals
+        let reason = String(localized: "Fractionné allégé : \(intervals.repetitions) répétitions au lieu de \(before)", bundle: .module)
+        return AdjustedSession(day: adjusted, adjustments: [SessionAdjustment(kind: .lighterIntervals, reason: reason,
+                                                                             value: Double(-removed))])
     }
 
     private static func addingRest(_ seconds: Int, to exercise: RoutineExercise) -> RoutineExercise {
