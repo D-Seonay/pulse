@@ -63,6 +63,28 @@ import Testing
     #expect(profile.trainingAge == nil && profile.trainingAgeSetAt == nil)
 }
 
+/// Une seule question, l'ancienneté : le niveau en musculation s'en déduit. Moins d'un an → débutant, 1 à 2 ans →
+/// intermédiaire, 2 ans et plus → confirmé (les 2 à 5 ans comptent 42 mois forfaitaires, au-delà de 3 ans).
+@Test func trainingAgeGivesTheStrengthLevel() {
+    #expect(TrainingAge.allCases.map(\.strengthLevel)
+            == [.beginner, .beginner, .beginner, .intermediate, .advanced, .advanced])
+}
+
+@Test func settingTheTrainingAgeSetsTheStrengthLevel() {
+    var profile = UserProfile(strengthLevel: .intermediate)
+    let day = Date(timeIntervalSince1970: 1_800_000_000)
+    profile.setTrainingAge(.overFiveYears, at: day)
+    #expect(profile.strengthLevel == .advanced)
+    profile.setTrainingAge(.underSixMonths, at: day)
+    #expect(profile.strengthLevel == .beginner)
+    // Effacer l'ancienneté garde le niveau : un profil sans ancienneté garde celui qu'il avait.
+    profile.setTrainingAge(nil, at: day)
+    #expect(profile.strengthLevel == .beginner)
+    var existing = UserProfile(strengthLevel: .advanced)
+    existing.setTrainingAge(nil, at: day)
+    #expect(existing.strengthLevel == .advanced && existing.trainingAge == nil)
+}
+
 @Test func exerciseSettingsDefaultToRPEAndProgressionOn() throws {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let settings = ExerciseSettings(exercise: .content(id: "back-squat"), createdAt: now, updatedAt: now)

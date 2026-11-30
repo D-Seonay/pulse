@@ -42,16 +42,19 @@ struct OnboardingModelTests {
         #expect(try await fixture.profiles.load()?.firstName == "Noé")
     }
 
-    /// L'ancienneté est facultative : elle part avec le brouillon, datée du moment où elle est choisie (issue #150).
+    /// L'ancienneté est facultative : elle part avec le brouillon, datée du moment où elle est choisie (issue #150). C'est la
+    /// seule question de niveau : « 2 à 5 ans » donne le niveau confirmé et ses incréments fins.
     @Test func trainingAgeIsOptionalAndDated() async throws {
         let fixture = OnboardingFixture()
         let model = fixture.makeModel()
         await model.start()
         #expect(model.profile.trainingAge == nil)
-        model.setTrainingAge(.oneToTwoYears)
-        #expect(model.profile.trainingAge == .oneToTwoYears && model.profile.trainingAgeSetAt == now)
+        model.setTrainingAge(.twoToFiveYears)
+        #expect(model.profile.trainingAge == .twoToFiveYears && model.profile.trainingAgeSetAt == now)
         await model.continueFromProfile()
-        #expect(try await fixture.profiles.load()?.trainingAge == .oneToTwoYears)
+        #expect(model.profile.upperIncrementKg == 1.25 && model.profile.lowerIncrementKg == 2.5)
+        let saved = try await fixture.profiles.load()
+        #expect(saved?.trainingAge == .twoToFiveYears && saved?.strengthLevel == .advanced)
     }
 
     @Test func allowHealthPrefillsOnlyEmptyFields() async {
@@ -145,6 +148,7 @@ struct OnboardingModelTests {
         #expect(baseline.nightsAnalyzed == 0)
     }
 
+    /// Sans ancienneté, le niveau déjà enregistré décide des incréments, comme avant.
     @Test func profileLevelSetsIncrements() async {
         let model = OnboardingFixture().makeModel()
         await model.start()

@@ -29,14 +29,6 @@ struct ProfileStepView: View {
                 } second: {
                     weightField
                 }
-                levelField(
-                    title: String(localized: "Expérience en musculation", bundle: .module),
-                    selection: model.optionalBinding(\.strengthLevel),
-                    labels: [
-                        String(localized: "Moins d'un an", bundle: .module),
-                        String(localized: "1 à 3 ans", bundle: .module),
-                        String(localized: "Plus de 3 ans", bundle: .module)
-                    ])
                 trainingAgeField
                 levelField(
                     title: String(localized: "Expérience en course à pied", bundle: .module),
@@ -171,7 +163,8 @@ struct ProfileStepView: View {
         .onboardingInput()
     }
 
-    /// L'ancienneté en musculation, facultative : elle rend la tendance projetée du 1RM plus juste.
+    /// L'ancienneté en musculation, facultative et seule question de niveau en musculation : le niveau (et les incréments
+    /// proposés) s'en déduit, et elle rend la tendance projetée du 1RM plus juste.
     private var trainingAgeField: some View {
         let title = String(localized: "Depuis quand fais-tu de la musculation ?", bundle: .module)
         return OnboardingField(title: title) {

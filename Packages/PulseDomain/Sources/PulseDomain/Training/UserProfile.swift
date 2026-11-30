@@ -227,9 +227,11 @@ extension UserProfile {
         }
     }
 
-    /// Renseigne l'ancienneté et note quand ; `nil` l'efface avec sa date.
+    /// Renseigne l'ancienneté, note quand, et en déduit le niveau en musculation ; `nil` l'efface avec sa date et garde le
+    /// niveau, celui d'un profil qui n'a jamais eu d'ancienneté.
     public mutating func setTrainingAge(_ age: TrainingAge?, at date: Date) {
         trainingAge = age
         trainingAgeSetAt = age == nil ? nil : date
+        if let age { strengthLevel = age.strengthLevel }
     }
 }
