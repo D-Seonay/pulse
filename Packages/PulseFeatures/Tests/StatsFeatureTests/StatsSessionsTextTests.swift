@@ -28,13 +28,32 @@ private enum Texts {
 /// Les textes de la vue Séances : écarts, catégories et objectifs.
 struct StatsSessionsTextTests {
     @Test func rpeDeltaIsInPoints() {
-        #expect(StatsText.rpeDelta(StatsComparison(value: 8.2, previous: 7.8), days: 30)
+        #expect(StatsText.rpeDelta(StatsComparison(value: 8.2, previous: 7.8), days: 30, previousSessions: 3)
             == "+0,4 par rapport aux 30 jours précédents")
-        #expect(StatsText.rpeDelta(StatsComparison(value: 7, previous: 8.2), days: 365)
+        #expect(StatsText.rpeDelta(StatsComparison(value: 7, previous: 8.2), days: 365, previousSessions: 3)
             == "\u{2212}1,2 par rapport à l'année précédente")
-        #expect(StatsText.rpeDelta(StatsComparison(value: 7, previous: nil), days: 30) == "pas de période précédente")
-        #expect(StatsText.rpeDeltaSpoken(StatsComparison(value: 8.2, previous: 7.8), days: 30)
+        #expect(StatsText.rpeDelta(StatsComparison(value: 7, previous: nil), days: 30, previousSessions: 0)
+            == "pas de période précédente")
+        #expect(StatsText.rpeDeltaSpoken(StatsComparison(value: 8.2, previous: 7.8), days: 30, previousSessions: 3)
             == "plus 0,4 par rapport aux 30 jours précédents")
+    }
+
+    @Test func aPreviousPeriodWithoutARatedSetIsNamed() {
+        // Des séances la période d'avant, mais aucune série notée : la période existe.
+        let comparison = StatsComparison(value: 7, previous: nil)
+        #expect(StatsText.rpeDelta(comparison, days: 30, previousSessions: 2)
+            == "aucune série notée sur la période précédente")
+        #expect(StatsText.rpeDeltaSpoken(comparison, days: 30, previousSessions: 2)
+            == "aucune série notée sur la période précédente")
+    }
+
+    @Test func theGoalsRateIsRoundedDown() {
+        // 249/250 n'est pas 100 % : seul un compte plein l'est.
+        #expect(StatsText.goalsRate(GoalTally(reached: 249, total: 250)) == "99 %")
+        #expect(StatsText.goalsRate(GoalTally(reached: 250, total: 250)) == "100 %")
+        #expect(StatsText.goalsRate(GoalTally(reached: 29, total: 100)) == "29 %")
+        #expect(StatsText.goalsRate(GoalTally(reached: 2, total: 3)) == "66 %")
+        #expect(StatsText.goalsRate(GoalTally()) == nil)
     }
 
     @Test func minutesDeltaIsInMinutes() {
@@ -116,6 +135,11 @@ struct StatsRecentRecordsTextTests {
             """)
         let new = RecentRecordLine(exercise: .content(id: "pull-up"), name: "Tractions", sessionID: UUID(), date: today,
                                    loadKind: .bodyweight, main: Texts.beaten(.repsAtWeight(10), 8), pills: [])
-        #expect(StatsText.recentRecordSpoken(new) == "Tractions : 8 répétitions avec un lest de 10 kilos, nouveau record.")
+        #expect(StatsText.recentRecordSpoken(new) == "Tractions : 8 répétitions avec un lest de 10 kilos, premier record.")
+    }
+
+    @Test func aCriterionWithoutAFormerBestIsAFirstNotANew() {
+        // « nouveau », en pied de la vue Records, marque ce qui a été battu dans la période : la carte dit « premier ».
+        #expect(StatsText.firstRecordMark == "premier")
     }
 }

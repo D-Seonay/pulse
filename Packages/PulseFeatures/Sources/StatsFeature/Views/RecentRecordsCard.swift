@@ -8,7 +8,7 @@ import SwiftUI
 
 /// Les 10 derniers records battus, une ligne par exercice et par séance, groupées sous « Aujourd'hui », « Hier », « Il y a N j »
 /// ou la date. Chaque ligne donne le critère principal, sa valeur et le gain sur le meilleur résultat d'avant la séance (ou
-/// « nouveau »), puis les autres critères battus en pastilles ; elle ouvre la fiche de l'exercice.
+/// « 🏆 premier »), puis les autres critères battus en pastilles ; elle ouvre la fiche de l'exercice.
 struct RecentRecordsCard: View {
     let days: [RecentRecordDay]
     let window: StatsWindow
@@ -93,14 +93,14 @@ private struct RecentRecordRow: View {
         .accessibilityAddTraits(.isButton)
     }
 
-    /// « +2,5 kg » ; « 🏆 nouveau » sans résultat d'avant sur ce critère.
+    /// « +2,5 kg » ; « 🏆 premier » sans résultat d'avant sur ce critère.
     @ViewBuilder private var gain: some View {
         if let gain = StatsText.gainText(line.main) {
             Text(gain)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PulsePalette.gold)
         } else {
-            Label(RecordsSection.newMark, systemImage: "trophy.fill")
+            Label(StatsText.firstRecordMark, systemImage: "trophy.fill")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PulsePalette.gold)
                 .labelStyle(.titleAndIcon)
@@ -126,7 +126,8 @@ private struct PillsFlow: View {
     }
 }
 
-/// Une disposition en lignes : les éléments se suivent et passent à la ligne au bord.
+/// Une disposition en lignes : les éléments se suivent et passent à la ligne au bord. Un élément plus large que la ligne
+/// (grandes tailles de texte) est remesuré à sa largeur : son texte passe à la ligne au lieu d'être tronqué.
 private struct PillsLayout: Layout {
     let spacing: CGFloat
 
@@ -142,10 +143,9 @@ private struct PillsLayout: Layout {
         for row in rows(for: subviews, width: bounds.width) {
             var x = bounds.minX
             for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(width: min(size.width, bounds.width),
-                                                                                         height: size.height))
-                x += min(size.width, bounds.width) + spacing
+                let size = size(of: subviews[index], width: bounds.width)
+                subviews[index].place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+                x += size.width + spacing
             }
             y += row.height + spacing
         }
@@ -161,8 +161,8 @@ private struct PillsLayout: Layout {
         var rows: [Row] = []
         var current = Row()
         for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
-            let itemWidth = min(size.width, width)
+            let size = size(of: subviews[index], width: width)
+            let itemWidth = size.width
             let needed = current.indices.isEmpty ? itemWidth : current.width + spacing + itemWidth
             if needed > width, !current.indices.isEmpty {
                 rows.append(current)
@@ -174,5 +174,13 @@ private struct PillsLayout: Layout {
         }
         if !current.indices.isEmpty { rows.append(current) }
         return rows
+    }
+
+    /// La taille idéale de l'élément ; s'il dépasse `width`, celle qu'il prend à cette largeur, plus haute.
+    private func size(of subview: LayoutSubview, width: CGFloat) -> CGSize {
+        let ideal = subview.sizeThatFits(.unspecified)
+        guard ideal.width > width, width.isFinite else { return ideal }
+        let wrapped = subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(width: min(wrapped.width, width), height: wrapped.height)
     }
 }

@@ -165,9 +165,9 @@ public enum RecordBook {
     // MARK: - Records séance par séance
 
     /// Les critères qu'une séance bat sur un exercice déjà fait avant : charge max, 1RM estimé, paliers de répétitions (charge
-    /// externe), puis répétitions à une charge déjà faite. Chaque critère garde la meilleure valeur de la séance et le meilleur
-    /// résultat d'avant la séance, même s'il a été battu plusieurs fois dans la séance. Égaler n'est pas battre. `found` : les
-    /// records de la séance, déjà calculés.
+    /// externe ; pas le palier 1 quand la charge max est battue à la même valeur), puis répétitions à une charge déjà faite.
+    /// Chaque critère garde la meilleure valeur de la séance et le meilleur résultat d'avant la séance, même s'il a été battu
+    /// plusieurs fois dans la séance. Égaler n'est pas battre. `found` : les records de la séance, déjà calculés.
     private static func beatenCriteria(_ found: [Finding], in sets: [WorkoutSet], kind: LoadKind,
                                        prior: History) -> [BeatenCriterion] {
         var beaten: [BeatenCriterion] = []
@@ -179,8 +179,11 @@ public enum RecordBook {
         }
         if kind == .external {
             let tiers = bestWeightByTier(in: sets)
+            let maxWeight = beaten.first { $0.criterion == .maxWeight }?.value
             for tier in repTiers {
                 guard let best = tiers[tier], best.value > (prior.weightAtReps[tier] ?? 0) else { continue }
+                // « À 1 rep » répète la charge max battue à la même valeur : une seule ligne suffit.
+                if tier == 1, best.value == maxWeight { continue }
                 beaten.append(criterion(.weightAtReps(tier), best, previous: prior.weightAtReps[tier]))
             }
         }

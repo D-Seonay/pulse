@@ -9,17 +9,23 @@ import PulseServices
 extension StatsText {
     // MARK: Écarts
 
-    /// « +0,4 par rapport aux 30 jours précédents » : l'écart du RPE moyen, en points ; « pas de période précédente » sans
-    /// séance notée dans la fenêtre d'avant.
-    static func rpeDelta(_ comparison: StatsComparison, days: Int) -> String {
-        guard let previous = comparison.previous else { return noPreviousPeriod }
+    /// « +0,4 par rapport aux 30 jours précédents » : l'écart du RPE moyen, en points. Sans série notée dans la fenêtre
+    /// d'avant : « pas de période précédente » sans séance dedans (`previousSessions`), sinon « aucune série notée sur la
+    /// période précédente ».
+    static func rpeDelta(_ comparison: StatsComparison, days: Int, previousSessions: Int) -> String {
+        guard let previous = comparison.previous else { return noPreviousRPE(previousSessions: previousSessions) }
         return delta(signedDecimal(comparison.value - previous), days: days)
     }
 
     /// « plus 0,4 par rapport aux 30 jours précédents ».
-    static func rpeDeltaSpoken(_ comparison: StatsComparison, days: Int) -> String {
-        guard let previous = comparison.previous else { return noPreviousPeriod }
+    static func rpeDeltaSpoken(_ comparison: StatsComparison, days: Int, previousSessions: Int) -> String {
+        guard let previous = comparison.previous else { return noPreviousRPE(previousSessions: previousSessions) }
         return delta(spokenSigned(signedDecimal(comparison.value - previous)), days: days)
+    }
+
+    private static func noPreviousRPE(previousSessions: Int) -> String {
+        previousSessions == 0 ? noPreviousPeriod
+            : String(localized: "aucune série notée sur la période précédente", bundle: .module)
     }
 
     /// « +4 min par rapport aux 30 jours précédents » ; « pas de période précédente ».
@@ -117,6 +123,13 @@ extension StatsText {
     }
 
     // MARK: Objectifs
+
+    /// « 99 % » : la part des exercices atteints, arrondie à l'inférieur pour que seul un compte plein fasse 100 % (249/250
+    /// fait 99 %). `nil` sans exercice qui ait un objectif.
+    static func goalsRate(_ tally: GoalTally) -> String? {
+        guard tally.total > 0 else { return nil }
+        return PulseFormat.integer(Double(tally.reached * 100 / tally.total), unit: "%")
+    }
 
     /// « 32/40 exercices », « 1/1 exercice ».
     static func goalsDetail(_ tally: GoalTally) -> String {

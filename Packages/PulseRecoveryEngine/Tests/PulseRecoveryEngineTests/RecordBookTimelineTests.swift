@@ -38,12 +38,15 @@ struct RecordBookTimelineTests {
         let entries = timeline([session(on: day1, [(90, 5)]), session(on: day2, [(100, 6)])])
         let second = entries.first { $0.date == day2 }
         #expect(RecordBook.repTiers == [1, 3, 5, 8, 10, 12])
-        for reps in [1, 3, 5] {
+        for reps in [3, 5] {
             #expect(beaten(second, .weightAtReps(reps))?.value == 100)
             #expect(beaten(second, .weightAtReps(reps))?.previous == 90)
             #expect(beaten(second, .weightAtReps(reps))?.gain == 10)
         }
         #expect(beaten(second, .weightAtReps(8)) == nil)
+        // La charge max battue à 100 kg dit déjà « à 1 rep » : pas de palier 1 en double.
+        #expect(beaten(second, .maxWeight)?.value == 100)
+        #expect(beaten(second, .weightAtReps(1)) == nil)
     }
 
     @Test func aFirstPassageAtATierIsNew() {
@@ -61,7 +64,7 @@ struct RecordBookTimelineTests {
     @Test func criteriaComeInTheirOrderWithTheMainOneFirst() {
         let entries = timeline([session(on: day1, [(90, 5)]), session(on: day2, [(100, 6)])])
         let criteria = entries.first { $0.date == day2 }?.beaten.map(\.criterion)
-        #expect(criteria == [.maxWeight, .estimatedOneRepMax, .weightAtReps(1), .weightAtReps(3), .weightAtReps(5)])
+        #expect(criteria == [.maxWeight, .estimatedOneRepMax, .weightAtReps(3), .weightAtReps(5)])
     }
 
     @Test func theGainIsMeasuredAgainstTheBestBeforeTheSession() {

@@ -411,12 +411,32 @@
         }
       }
     },
-    "nouveau record": {
+    "premier record": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "nouveau record"
+            "value": "premier record"
+          }
+        }
+      }
+    },
+    "premier": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "premier"
+          }
+        }
+      }
+    },
+    "aucune série notée sur la période précédente": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "aucune série notée sur la période précédente"
           }
         }
       }

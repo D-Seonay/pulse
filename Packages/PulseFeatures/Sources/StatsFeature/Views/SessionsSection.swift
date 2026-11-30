@@ -26,11 +26,15 @@ struct SessionsSection: View {
         return StatsTileContent(
             title: String(localized: "RPE moyen", bundle: .module),
             value: sessions.averageRPE.map { PulseFormat.decimal($0.value, maxFractionDigits: 1) },
-            details: sessions.averageRPE.map { [StatsText.rpeDelta($0, days: days)] } ?? [],
+            details: sessions.averageRPE.map {
+                [StatsText.rpeDelta($0, days: days, previousSessions: sessions.sessionsInPreviousPeriod)]
+            } ?? [],
             emptyReason: sessions.sessionsInPeriod == 0
                 ? Self.noSession : String(localized: "aucune série notée sur la période", bundle: .module),
             spokenTitle: String(localized: "Effort moyen ressenti", bundle: .module),
-            spokenDetails: sessions.averageRPE.map { [StatsText.rpeDeltaSpoken($0, days: days)] })
+            spokenDetails: sessions.averageRPE.map {
+                [StatsText.rpeDeltaSpoken($0, days: days, previousSessions: sessions.sessionsInPreviousPeriod)]
+            })
     }
 
     private var durationTile: StatsTileContent {
@@ -50,7 +54,7 @@ struct SessionsSection: View {
         let goals = sessions.goals
         return StatsTileContent(
             title: String(localized: "Objectifs atteints", bundle: .module),
-            value: goals.rate.map { PulseFormat.integer($0 * 100, unit: "%") },
+            value: StatsText.goalsRate(goals),
             details: goals.isEmpty ? [] : [StatsText.goalsDetail(goals)],
             emptyReason: String(localized: "aucun exercice avec un objectif proposé sur la période", bundle: .module),
             spokenDetails: goals.isEmpty ? nil : [StatsText.goalsDetailSpoken(goals)])

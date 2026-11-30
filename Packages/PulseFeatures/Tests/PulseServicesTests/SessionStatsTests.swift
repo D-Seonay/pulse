@@ -94,6 +94,14 @@ struct SessionStatsTests {
         let result = stats([session(daysAgo: 1, minutes: 50, sets: [set(100, 5, rpe: 8)])])
         #expect(result.averageMinutes?.previous == nil)
         #expect(result.averageRPE?.previous == nil)
+        #expect(result.sessionsInPreviousPeriod == 0)
+    }
+
+    @Test func thePreviousPeriodCountsItsSessionsEvenWithoutARatedSet() {
+        let result = stats([session(daysAgo: 1, sets: [set(100, 5, rpe: 8)]), session(daysAgo: 35, sets: [set(95, 5)]),
+                            session(daysAgo: 36, status: .abandoned)])
+        #expect(result.averageRPE == StatsComparison(value: 8, previous: nil))
+        #expect(result.sessionsInPreviousPeriod == 1)
     }
 
     @Test func onlyCompletedStrengthSessionsCount() {

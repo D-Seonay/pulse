@@ -55,10 +55,10 @@ struct RecentRecordsTests {
         #expect(line.main.value == 100)
         #expect(line.main.gain == 10)
         #expect(line.loadKind == .external)
-        // 1RM estimé, puis 1, 3 et 5 reps à 100 kg en une seule pastille.
+        // 1RM estimé, puis 3 et 5 reps à 100 kg en une seule pastille ; « à 1 rep » redirait la charge max.
         #expect(line.pills.count == 2)
         #expect(line.pills.first?.criterion?.criterion == .estimatedOneRepMax)
-        #expect(line.pills.last == .tiers([1, 3, 5], weightKg: 100))
+        #expect(line.pills.last == .tiers([3, 5], weightKg: 100))
     }
 
     @Test func tiersBeatenWithDifferentWeightsStaySeparate() {

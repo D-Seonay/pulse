@@ -71,7 +71,11 @@ extension StatsText {
         return PulseUnits.current.weight(beaten.value, maxFractionDigits: 1)
     }
 
-    /// « +2,5 kg », « +2 reps » ; `nil` sans résultat d'avant (« nouveau »).
+    /// « premier » : un critère sans résultat d'avant. Pas « nouveau », qui marque en pied de la vue Records ce qui a été battu
+    /// dans la période.
+    static var firstRecordMark: String { String(localized: "premier", bundle: .module) }
+
+    /// « +2,5 kg », « +2 reps » ; `nil` sans résultat d'avant (« premier »).
     static func gainText(_ beaten: BeatenCriterion) -> String? {
         guard let gain = beaten.gain, gain > 0 else { return nil }
         if case .repsAtWeight = beaten.criterion {
@@ -106,7 +110,7 @@ extension StatsText {
         if let gain = gainSpoken(line.main) {
             text += ", " + gain
         } else {
-            text += ", " + String(localized: "nouveau record", bundle: .module)
+            text += ", " + String(localized: "premier record", bundle: .module)
         }
         text += "."
         guard !line.pills.isEmpty else { return text }

@@ -73,6 +73,9 @@ public struct SessionStats: Sendable, Equatable {
     public static let maximumRoutines = 5
 
     public var sessionsInPeriod: Int
+    /// Les séances comptées sur la période précédente : sans série notée dedans, le RPE n'a pas d'écart, mais la période
+    /// existe.
+    public var sessionsInPreviousPeriod: Int
     /// Toujours trois zones, dans l'ordre de `RepZone.allCases`.
     public var repZones: [RepZoneCount]
     /// Toujours quatre types : normale, échauffement, dégressive, échec.
@@ -90,8 +93,9 @@ public struct SessionStats: Sendable, Equatable {
     public var showsRepZones: Bool { sessionsInPeriod >= Self.minimumSessionsForZones }
 
     public init(sessionsInPeriod: Int, repZones: [RepZoneCount], setTypes: [SetTypeCount], averageRPE: StatsComparison?,
-                averageMinutes: StatsComparison?, routines: [RoutineCount], goals: GoalTally) {
+                averageMinutes: StatsComparison?, routines: [RoutineCount], goals: GoalTally, sessionsInPreviousPeriod: Int = 0) {
         self.sessionsInPeriod = sessionsInPeriod
+        self.sessionsInPreviousPeriod = sessionsInPreviousPeriod
         self.repZones = repZones
         self.setTypes = setTypes
         self.averageRPE = averageRPE
@@ -115,7 +119,8 @@ public struct SessionStats: Sendable, Equatable {
             averageRPE: comparison(averageRPE(of: current), averageRPE(of: previous)),
             averageMinutes: comparison(averageMinutes(of: current), averageMinutes(of: previous)),
             routines: routines(of: current),
-            goals: goals)
+            goals: goals,
+            sessionsInPreviousPeriod: previous.count)
     }
 
     private static func within(_ interval: DateInterval, _ sessions: [WorkoutSession]) -> [WorkoutSession] {
