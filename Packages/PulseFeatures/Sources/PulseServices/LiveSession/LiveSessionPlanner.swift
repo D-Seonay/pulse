@@ -117,16 +117,7 @@ public enum LiveSessionPlanner {
                                    loadFactor: context.loadFactor)
         // Une baisse remplace la hausse : ni la raison de la hausse, ni « Même charge ».
         let loadAdjustment = dropped.drop == nil ? proposal.loadAdjustment : nil
-        let working = dropped.sets.enumerated().map { index, proposed in
-            let before = index < lastSets.count ? lastSets[index] : nil
-            var set = LiveSet(proposed: proposed,
-                              previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
-                              previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
-                                                                             tracksDuration: tracksDuration))
-            // L'objectif du jour se fige ici ; aucun au premier passage sur l'exercice (Overload, `SPEC.md` §7.10).
-            set.goal = lastSets.isEmpty ? nil : proposed
-            return set
-        }
+        let working = workingSets(dropped.sets, lastSets: lastSets, loadKind: loadKind, tracksDuration: tracksDuration)
         var loadDrop = dropped.drop
         loadDrop?.setIDs = working.map(\.id)
         let warmupPlan = warmupPlan(info: info, settings: settings, rounding: rounding, context: context,
@@ -148,6 +139,21 @@ public enum LiveSessionPlanner {
             note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop, barType: barType,
             rpeEnabled: rpeEnabled ? nil : false)
         return (exercise, loadAdjustment)
+    }
+
+    /// Les séries de travail du jour, chacune avec sa série de la dernière fois et son objectif figé.
+    private static func workingSets(_ proposed: [ProposedSet], lastSets: [WorkoutSet], loadKind: LoadKind,
+                                    tracksDuration: Bool) -> [LiveSet] {
+        proposed.enumerated().map { index, proposed in
+            let before = index < lastSets.count ? lastSets[index] : nil
+            var set = LiveSet(proposed: proposed,
+                              previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
+                              previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
+                                                                             tracksDuration: tracksDuration))
+            // L'objectif du jour se fige ici ; aucun au premier passage sur l'exercice (Overload, `SPEC.md` §7.10).
+            set.goal = lastSets.isEmpty ? nil : proposed
+            return set
+        }
     }
 
     /// L'échauffement automatique d'un exercice à charge externe compté en répétitions, s'il y a lieu (spec M4 §8.3).
