@@ -1,6 +1,26 @@
 {
   "sourceLanguage": "fr",
   "strings": {
+    " et ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " et "
+          }
+        }
+      }
+    },
+    "%@ %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %lld"
+          }
+        }
+      }
+    },
     "%@ (copie)": {
       "localizations": {
         "fr": {
@@ -131,6 +151,26 @@
         }
       }
     },
+    "%@ : ton 1RM estimé est de %@, le %@ (formule de Brzycki).": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : ton 1RM estimé est de %@, le %@ (formule de Brzycki)."
+          }
+        }
+      }
+    },
+    "%@ cette semaine.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ cette semaine."
+          }
+        }
+      }
+    },
     "%@ de retard sur 7 nuits : vise tes %@ cette nuit.": {
       "localizations": {
         "fr": {
@@ -231,6 +271,46 @@
         }
       }
     },
+    "%@, %lld répétitions à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %lld répétitions à %@"
+          }
+        }
+      }
+    },
+    "%@, 1 répétition à %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, 1 répétition à %@"
+          }
+        }
+      }
+    },
+    "%@, 1RM estimé %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, 1RM estimé %@"
+          }
+        }
+      }
+    },
+    "%@, charge max %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, charge max %@"
+          }
+        }
+      }
+    },
     "%@, séance allégée": {
       "localizations": {
         "fr": {
@@ -267,6 +347,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@, volume allégé"
+          }
+        }
+      }
+    },
+    "%lld courses": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld courses"
+          }
+        }
+      }
+    },
+    "%lld de musculation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld de musculation"
           }
         }
       }
@@ -321,6 +421,36 @@
         }
       }
     },
+    "%lld minutes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes"
+          }
+        }
+      }
+    },
+    "%lld records ce mois-ci : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld records ce mois-ci : %@."
+          }
+        }
+      }
+    },
+    "%lld records ce mois-ci, dont %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld records ce mois-ci, dont %@."
+          }
+        }
+      }
+    },
     "%lld rép.": {
       "localizations": {
         "fr": {
@@ -351,16 +481,6 @@
         }
       }
     },
-    "%lld s": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld s"
-          }
-        }
-      }
-    },
     "%lld seconde": {
       "localizations": {
         "fr": {
@@ -387,6 +507,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld semaines"
+          }
+        }
+      }
+    },
+    "%lld sorties vélo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld sorties vélo"
+          }
+        }
+      }
+    },
+    "%lld séances cette semaine : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld séances cette semaine : %@."
+          }
+        }
+      }
+    },
+    "%lld séances de musculation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld séances de musculation"
           }
         }
       }
@@ -451,12 +601,62 @@
         }
       }
     },
+    "1 course": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 course"
+          }
+        }
+      }
+    },
+    "1 minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 minute"
+          }
+        }
+      }
+    },
+    "1 record ce mois-ci : %@.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 record ce mois-ci : %@."
+          }
+        }
+      }
+    },
     "1 semaine": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "1 semaine"
+          }
+        }
+      }
+    },
+    "1 sortie vélo": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 sortie vélo"
+          }
+        }
+      }
+    },
+    "1 séance de musculation": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 séance de musculation"
           }
         }
       }
@@ -481,52 +681,12 @@
         }
       }
     },
-    "1 à 2 ans": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 à 2 ans"
-          }
-        }
-      }
-    },
     "Au lit avant %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Au lit avant %@"
-          }
-        }
-      }
-    },
-    "barre EZ": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "barre EZ"
-          }
-        }
-      }
-    },
-    "barre femme": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "barre femme"
-          }
-        }
-      }
-    },
-    "barre olympique": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "barre olympique"
           }
         }
       }
@@ -547,6 +707,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce complément n'est plus dans Pulse."
+          }
+        }
+      }
+    },
+    "Cet exercice n'est plus dans Pulse.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet exercice n'est plus dans Pulse."
           }
         }
       }
@@ -641,16 +811,6 @@
         }
       }
     },
-    "Je débute": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je débute"
-          }
-        }
-      }
-    },
     "La prise de %@ est déjà cochée aujourd'hui.": {
       "localizations": {
         "fr": {
@@ -677,16 +837,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le remplacer quelques semaines par une variante, comme %@."
-          }
-        }
-      }
-    },
-    "Moins de 6 mois": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moins de 6 mois"
           }
         }
       }
@@ -731,22 +881,32 @@
         }
       }
     },
-    "Olympique": {
+    "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Olympique"
+            "value": "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge."
           }
         }
       }
     },
-    "Plus de 5 ans": {
+    "Pas encore de record ce mois-ci.": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Plus de 5 ans"
+            "value": "Pas encore de record ce mois-ci."
+          }
+        }
+      }
+    },
+    "Pas encore de séance cette semaine.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas encore de séance cette semaine."
           }
         }
       }
@@ -881,26 +1041,6 @@
         }
       }
     },
-    "2 à 5 ans": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2 à 5 ans"
-          }
-        }
-      }
-    },
-    "6 mois à 1 an": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "6 mois à 1 an"
-          }
-        }
-      }
-    },
     "assistance de %@": {
       "localizations": {
         "fr": {
@@ -911,32 +1051,12 @@
         }
       }
     },
-    "EZ": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EZ"
-          }
-        }
-      }
-    },
     "fatigue modérée": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "fatigue modérée"
-          }
-        }
-      }
-    },
-    "Femme": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Femme"
           }
         }
       }
@@ -1011,6 +1131,136 @@
         }
       }
     },
+    "une série en moins": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "une série en moins"
+          }
+        }
+      }
+    },
+    "1 à 2 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 à 2 ans"
+          }
+        }
+      }
+    },
+    "barre EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre EZ"
+          }
+        }
+      }
+    },
+    "barre femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre femme"
+          }
+        }
+      }
+    },
+    "barre olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre olympique"
+          }
+        }
+      }
+    },
+    "Je débute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je débute"
+          }
+        }
+      }
+    },
+    "Moins de 6 mois": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins de 6 mois"
+          }
+        }
+      }
+    },
+    "Olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olympique"
+          }
+        }
+      }
+    },
+    "Plus de 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de 5 ans"
+          }
+        }
+      }
+    },
+    "2 à 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 à 5 ans"
+          }
+        }
+      }
+    },
+    "6 mois à 1 an": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 mois à 1 an"
+          }
+        }
+      }
+    },
+    "EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EZ"
+          }
+        }
+      }
+    },
+    "Femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Femme"
+          }
+        }
+      }
+    },
     "Trap bar": {
       "localizations": {
         "fr": {
@@ -1027,16 +1277,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "trap bar"
-          }
-        }
-      }
-    },
-    "une série en moins": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "une série en moins"
           }
         }
       }

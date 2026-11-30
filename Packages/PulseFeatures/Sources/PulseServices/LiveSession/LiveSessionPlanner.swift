@@ -22,19 +22,22 @@ public enum LiveSessionPlanner {
         /// Le début de la séance, d'où se compte la pause depuis la dernière fois, en jours de `calendar`.
         var start: Date
         var calendar: Calendar
+        /// Les exercices en plateau (`PlateauDetector`) : leurs charges baissent de 10 % (`LoadDropRule`).
+        var plateaus: Set<ExerciseReference> = []
     }
 
     // swiftlint:disable function_parameter_count
     /// `recent` : les dernières séances de chaque exercice (`WorkoutRepository.recentSessions`), d'où se lisent la baisse des
-    /// charges après une pause ou des échecs répétés (`LoadDropRule`) et la note reprise de la dernière fois. La pause se
-    /// compte en jours de `calendar`.
+    /// charges après une pause ou des échecs répétés (`LoadDropRule`), la séance d'avant « la dernière fois » (un maximum à un
+    /// RPE dur déjà confirmé) et la note reprise de la dernière fois. La pause se compte en jours de `calendar`. `plateaus` :
+    /// les exercices en plateau (`PlateauDetector.plateaus`), dont les charges baissent.
     public static func session(for launch: SessionLaunch, directory: ExerciseDirectory,
                                history: [ExerciseReference: [WorkoutSet]], settings: [ExerciseReference: ExerciseSettings],
                                profile: UserProfile?, now: Date,
                                recent: [ExerciseReference: [RecentExerciseSession]] = [:],
-                               calendar: Calendar = .current) -> LiveSession {
+                               calendar: Calendar = .current, plateaus: Set<ExerciseReference> = []) -> LiveSession {
         let context = Context(directory: directory, profile: profile, policy: launch.policy, loadFactor: launch.loadFactor,
-                              start: launch.past?.start ?? now, calendar: calendar)
+                              start: launch.past?.start ?? now, calendar: calendar, plateaus: plateaus)
         let planned = Dictionary((launch.plannedDay?.exercises ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var applied = launch.applied
         var exercises: [LiveExercise] = []
@@ -62,12 +65,13 @@ public enum LiveSessionPlanner {
     /// l'exercice, sinon à celui du profil. `workedMuscles` : les muscles principaux des exercices déjà dans la séance.
     /// `routineExercise` remplace ces séries par défaut (le remplacement reprend celles de l'exercice remplacé). `loadFactor`
     /// baisse les charges externes proposées comme au lancement : 0,9 dans une séance lancée en décharge. `recent` et `now`
-    /// donnent la baisse après une pause ou des échecs répétés, et la note reprise, comme au lancement.
+    /// donnent la baisse après une pause ou des échecs répétés, et la note reprise, comme au lancement ; `plateau`, la baisse
+    /// d'un exercice en plateau.
     public static func exercise(_ reference: ExerciseReference, directory: ExerciseDirectory, history: [WorkoutSet],
                                 settings: ExerciseSettings?, profile: UserProfile?, policy: ProgressionPolicy,
                                 workedMuscles: Set<Muscle> = [], routineExercise: RoutineExercise? = nil,
                                 loadFactor: Double = 1, recent: [RecentExerciseSession] = [],
-                                now: Date = Date(), calendar: Calendar = .current) -> LiveExercise {
+                                now: Date = Date(), calendar: Calendar = .current, plateau: Bool = false) -> LiveExercise {
         let info = directory.info(reference)
         let range = info?.tracksDuration == true ? addedHoldRange : addedRepRange
         let restSeconds = info?.defaultRestSeconds ?? profile?.defaultRestSeconds ?? fallbackRestSeconds
@@ -75,7 +79,7 @@ public enum LiveSessionPlanner {
             order: 0, exercise: reference, sets: addedSetCount, repsMin: range.lowerBound, repsMax: range.upperBound,
             targetRPE: addedTargetRPE, restSeconds: restSeconds)
         let context = Context(directory: directory, profile: profile, policy: policy, loadFactor: loadFactor, start: now,
-                              calendar: calendar)
+                              calendar: calendar, plateaus: plateau ? [reference] : [])
         return build(routineExercise, planned: nil, lastSets: history, recent: recent, settings: settings, context: context,
                      workedMuscles: workedMuscles).exercise
     }
@@ -97,26 +101,23 @@ public enum LiveSessionPlanner {
         let rounding = rounding(for: info, profile: context.profile, settings: settings)
         let rpeEnabled = settings?.rpeEnabled ?? true
         let progressionEnabled = settings?.progressionEnabled ?? true
+        let recall = Recall(recent: recent, start: context.start, calendar: context.calendar)
         let proposal = proposal(for: routineExercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
-                                lastSets: lastSets, settings: settings, incrementKg: incrementKg, rounding: rounding,
-                                policy: context.policy)
+                                lastSets: lastSets, previousSets: recall.sets(before: lastSets), settings: settings,
+                                incrementKg: incrementKg, rounding: rounding, policy: context.policy)
         let scaledSets = loadKind == .external ? scaled(proposal.sets, by: context.loadFactor, increment: incrementKg,
                                                          rounding: rounding) : proposal.sets
-        let recall = Recall(recent: recent, start: context.start, calendar: context.calendar)
-        let drop = progressionEnabled ? recall.drop(for: routineExercise, tracksDuration: tracksDuration) : nil
+        let drop = progressionEnabled
+            ? recall.drop(for: routineExercise, tracksDuration: tracksDuration,
+                          plateau: context.plateaus.contains(routineExercise.exercise))
+            : nil
         let dropped = applyingDrop(drop, to: scaledSets,
                                    routineExercise: routineExercise, lastSets: lastSets, loadKind: loadKind,
                                    tracksDuration: tracksDuration, incrementKg: incrementKg, rounding: rounding,
                                    loadFactor: context.loadFactor)
         // Une baisse remplace la hausse : ni la raison de la hausse, ni « Même charge ».
         let loadAdjustment = dropped.drop == nil ? proposal.loadAdjustment : nil
-        let working = dropped.sets.enumerated().map { index, proposed in
-            let before = index < lastSets.count ? lastSets[index] : nil
-            return LiveSet(proposed: proposed,
-                           previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
-                           previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
-                                                                          tracksDuration: tracksDuration))
-        }
+        let working = workingSets(dropped.sets, lastSets: lastSets, loadKind: loadKind, tracksDuration: tracksDuration)
         var loadDrop = dropped.drop
         loadDrop?.setIDs = working.map(\.id)
         let warmupPlan = warmupPlan(info: info, settings: settings, rounding: rounding, context: context,
@@ -138,6 +139,18 @@ public enum LiveSessionPlanner {
             note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop, barType: barType,
             rpeEnabled: rpeEnabled ? nil : false)
         return (exercise, loadAdjustment)
+    }
+
+    /// Les séries de travail du jour, chacune avec sa série de la dernière fois.
+    private static func workingSets(_ proposed: [ProposedSet], lastSets: [WorkoutSet], loadKind: LoadKind,
+                                    tracksDuration: Bool) -> [LiveSet] {
+        proposed.enumerated().map { index, proposed in
+            let before = index < lastSets.count ? lastSets[index] : nil
+            return LiveSet(proposed: proposed,
+                           previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
+                           previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
+                                                                          tracksDuration: tracksDuration))
+        }
     }
 
     /// L'échauffement automatique d'un exercice à charge externe compté en répétitions, s'il y a lieu (spec M4 §8.3).
@@ -185,14 +198,17 @@ public enum LiveSessionPlanner {
     /// La proposition du jour. RPE coupé (issue #153) : la progression l'ignore. Progression coupée : la dernière fois, sans
     /// hausse.
     private static func proposal(for routineExercise: RoutineExercise, name: String, loadKind: LoadKind, tracksDuration: Bool,
-                                 lastSets: [WorkoutSet], settings: ExerciseSettings?, incrementKg: Double,
-                                 rounding: WeightRounding, policy: ProgressionPolicy) -> ExerciseProposal {
+                                 lastSets: [WorkoutSet], previousSets: [WorkoutSet], settings: ExerciseSettings?,
+                                 incrementKg: Double, rounding: WeightRounding, policy: ProgressionPolicy) -> ExerciseProposal {
         guard settings?.progressionEnabled ?? true else {
             return ExerciseProposal(sets: heldSets(routineExercise, lastSets: lastSets, tracksDuration: tracksDuration))
         }
-        let progressionSets = settings?.rpeEnabled ?? true ? lastSets : lastSets.map(withoutRPE)
+        let keepsRPE = settings?.rpeEnabled ?? true
+        let progressionSets = keepsRPE ? lastSets : lastSets.map(withoutRPE)
+        let earlierSets = keepsRPE ? previousSets : previousSets.map(withoutRPE)
         return LoadProgression.propose(exercise: routineExercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
-                                       lastSets: progressionSets, incrementKg: incrementKg, rounding: rounding, policy: policy)
+                                       lastSets: progressionSets, incrementKg: incrementKg, rounding: rounding, policy: policy,
+                                       previousSets: earlierSets)
     }
     // swiftlint:enable function_parameter_count
 

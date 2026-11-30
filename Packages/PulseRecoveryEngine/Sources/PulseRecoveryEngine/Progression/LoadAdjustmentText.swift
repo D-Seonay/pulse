@@ -1,7 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// L'ajustement nommé d'un exercice : « <Nom> : +2,5 kg sur 2 séries, 12 répétitions atteintes la dernière fois ».
+/// L'ajustement nommé d'un exercice : « <Nom> : +2,5 kg sur 2 séries, 12 répétitions atteintes la dernière fois ». Une seule
+/// raison par exercice, dans cet ordre : la hausse (avec l'effort facile qui l'a doublée), l'assistance à 0, la charge gardée
+/// pour confirmer un maximum fait à un RPE dur, puis les deux répétitions de plus d'un effort facile.
 enum LoadAdjustmentText {
     static func adjustment(name: String, outcomes: [LoadProgression.Outcome], context: LoadProgression.Context) -> SessionAdjustment? {
         let increases = outcomes.compactMap { outcome -> (deltaKg: Double, reached: Int)? in
@@ -11,16 +13,60 @@ enum LoadAdjustmentText {
         if let first = increases.first {
             let isAssisted = context.loadKind == .assisted
             let delta = increases.map(\.deltaKg).max() ?? first.deltaKg
-            let reason = reason(name: name, deltaKg: delta, sets: increases.count, reached: first.reached, context: context)
+            var reason = reason(name: name, deltaKg: delta, sets: increases.count, reached: first.reached, context: context)
+            if let easy = context.easyRPE {
+                reason += String(localized: ", effort facile (RPE \(decimal(easy)))", bundle: .module)
+            }
             return SessionAdjustment(kind: .load, reason: reason, value: isAssisted ? -delta : delta)
         }
-        guard let atZero = outcomes.compactMap({ outcome -> Int? in
+        if let atZero = outcomes.compactMap({ outcome -> Int? in
             if case .assistanceAtZero(let reached) = outcome { return reached }
             return nil
-        }).first else { return nil }
-        let reached = reachedText(atZero, context: context)
-        let reason = String(localized: "\(name) : assistance à 0, \(reached) ; passe au poids du corps pour lester", bundle: .module)
+        }).first {
+            let reached = reachedText(atZero, context: context)
+            let reason = String(localized: "\(name) : assistance à 0, \(reached) ; passe au poids du corps pour lester", bundle: .module)
+            return SessionAdjustment(kind: .load, reason: reason, value: 0)
+        }
+        if let confirming = confirmation(in: outcomes, name: name, context: context) { return confirming }
+        guard let easy = context.easyRPE, outcomes.contains(.easyReps) else { return nil }
+        let reason = String(localized: "\(name) : +2 répétitions par série, effort facile (RPE \(decimal(easy)))", bundle: .module)
         return SessionAdjustment(kind: .load, reason: reason, value: 0)
+    }
+
+    /// « <Nom> : 12 répétitions à RPE 10 la dernière fois, même charge pour confirmer » : la première série gardée pour
+    /// confirmer, `nil` sans elle.
+    private static func confirmation(in outcomes: [LoadProgression.Outcome], name: String,
+                                     context: LoadProgression.Context) -> SessionAdjustment? {
+        for case .confirming(let reachedValue, let effort, let weightKg) in outcomes {
+            let reached = context.tracksDuration
+                ? String(localized: "\(reachedValue) secondes", bundle: .module)
+                : String(localized: "\(reachedValue) répétitions", bundle: .module)
+            let rpe = decimal(effort)
+            let reason = switch kept(weightKg: weightKg, context: context) {
+            case .duration:
+                String(localized: "\(name) : \(reached) à RPE \(rpe) la dernière fois, même durée pour confirmer", bundle: .module)
+            case .assistance:
+                String(localized: "\(name) : \(reached) à RPE \(rpe) la dernière fois, même assistance pour confirmer",
+                       bundle: .module)
+            case .reps:
+                String(localized: "\(name) : \(reached) à RPE \(rpe) la dernière fois, mêmes répétitions pour confirmer",
+                       bundle: .module)
+            case .load:
+                String(localized: "\(name) : \(reached) à RPE \(rpe) la dernière fois, même charge pour confirmer", bundle: .module)
+            }
+            return SessionAdjustment(kind: .load, reason: reason, value: 0)
+        }
+        return nil
+    }
+
+    /// Ce qu'une série gardée pour confirmer garde : sa durée pour un exercice tenu, ses répétitions sans charge (poids du
+    /// corps sans lest, assistance à 0), son assistance, sa charge sinon (lest compris).
+    private enum Kept { case duration, reps, assistance, load }
+
+    private static func kept(weightKg: Double?, context: LoadProgression.Context) -> Kept {
+        if context.tracksDuration { return .duration }
+        if context.loadKind != .external, (weightKg ?? 0) <= 0 { return .reps }
+        return context.loadKind == .assisted ? .assistance : .load
     }
 
     private static func reason(name: String, deltaKg: Double, sets: Int, reached: Int, context: LoadProgression.Context) -> String {
@@ -42,6 +88,11 @@ enum LoadAdjustmentText {
 
     /// 2,5 ; 5 ; 1,25 : à la française, sans « ,0 ».
     private static func kilograms(_ value: Double) -> String {
+        decimal(value)
+    }
+
+    /// 6,5 ; 10 : à la française, sans « ,0 ».
+    private static func decimal(_ value: Double) -> String {
         value.formatted(.number.locale(Locale(identifier: "fr_FR")).precision(.fractionLength(0...2)))
     }
 }

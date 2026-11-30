@@ -11,6 +11,26 @@
         }
       }
     },
+    "Combien de séances cette semaine dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de séances cette semaine dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Combien de séances j'ai faites cette semaine avec ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de séances j'ai faites cette semaine avec ${applicationName}"
+          }
+        }
+      }
+    },
     "Comment je récupère selon ${applicationName}" : {
       "localizations" : {
         "fr" : {
@@ -111,6 +131,56 @@
         }
       }
     },
+    "Mes records ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes records ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mes records du mois dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes records du mois dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mes séances de la semaine dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mes séances de la semaine dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mon 1RM au ${exercise} dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon 1RM au ${exercise} dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Mon 1RM estimé dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon 1RM estimé dans ${applicationName}"
+          }
+        }
+      }
+    },
     "Mon score de récupération ${applicationName}" : {
       "localizations" : {
         "fr" : {
@@ -121,12 +191,42 @@
         }
       }
     },
+    "Quel est mon 1RM au ${exercise} dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel est mon 1RM au ${exercise} dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Quel est mon 1RM dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quel est mon 1RM dans ${applicationName}"
+          }
+        }
+      }
+    },
     "Quel est mon score de récupération dans ${applicationName}" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quel est mon score de récupération dans ${applicationName}"
+          }
+        }
+      }
+    },
+    "Quels sont mes records du mois dans ${applicationName}" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quels sont mes records du mois dans ${applicationName}"
           }
         }
       }

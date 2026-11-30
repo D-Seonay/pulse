@@ -126,7 +126,7 @@ extension NumericKeypad {
         let fieldName = switch field {
         case .weight: LiveSetRow.weightColumnTitle(for: loadKind)
         case .reps: String(localized: "Répétitions", bundle: .module)
-        case .duration: String(localized: "Secondes", bundle: .module)
+        case .duration: String(localized: "Durée", bundle: .module)
         }
         return String(localized: "\(exercise) · Série \(setIndex + 1) · \(fieldName)", bundle: .module)
     }
@@ -159,7 +159,7 @@ extension NumericKeypad {
             case .assisted: String(localized: "assistance en kilos", bundle: .module)
             }
         case .reps: String(localized: "répétitions", bundle: .module)
-        case .duration: String(localized: "secondes", bundle: .module)
+        case .duration: String(localized: "durée", bundle: .module)
         }
         return String(localized: "\(exercise), série \(setIndex + 1), \(fieldName)", bundle: .module)
     }
@@ -171,12 +171,11 @@ extension NumericKeypad {
         if text.hasSuffix(",") {
             return String(localized: "\(String(text.dropLast())) virgule", bundle: .module)
         }
-        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
-        return switch field {
-        case .weight: LiveSetRow.kilos(value)
-        case .reps: PulseSpoken.repetitions(Int(value))
-        case .duration: LiveSetRow.seconds(Int(value))
+        if field == .duration {
+            return KeypadInput.durationSeconds(text).map(PulseSpoken.duration(seconds:)) ?? text
         }
+        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
+        return field == .weight ? LiveSetRow.kilos(value) : PulseSpoken.repetitions(Int(value))
     }
 
     /// Ce qu'une touche fait dire : la nouvelle valeur du champ ; `nil` pour « Suivant » (le titre change et s'annonce) ou une

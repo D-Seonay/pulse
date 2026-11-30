@@ -527,6 +527,16 @@
         }
       }
     },
+    "durée" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "durée"
+          }
+        }
+      }
+    },
     "durée à saisir" : {
       "localizations" : {
         "fr" : {
@@ -1173,26 +1183,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séance terminée"
-          }
-        }
-      }
-    },
-    "Sec" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sec"
-          }
-        }
-      }
-    },
-    "Secondes" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Secondes"
           }
         }
       }

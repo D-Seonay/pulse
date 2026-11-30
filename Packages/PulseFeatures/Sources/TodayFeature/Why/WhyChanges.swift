@@ -5,7 +5,8 @@ import PulseRecoveryEngine
 import PulseServices
 
 /// Une ligne par ajustement du moteur, avec ce qu'il change en pratique ; ou la raison pour laquelle il n'y en a pas. Les jours
-/// optimaux et normaux, les hausses de charge du jour suivent ; un jour de fatigue, les charges restent celles de la dernière fois.
+/// optimaux et normaux, les hausses de charge du jour suivent ; un jour de fatigue, les charges restent celles de la dernière fois,
+/// sauf une baisse du jour, qui se dit toujours.
 enum WhyChanges {
     typealias Change = WhyContent.Change
 
@@ -92,7 +93,9 @@ enum WhyChanges {
     // MARK: - Charges
 
     /// Les jours optimaux et normaux de musculation disent les hausses du jour, ou pourquoi il n'y en a pas ; sans calcul des
-    /// charges (hausse bloquée par un score estimé), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi.
+    /// charges (hausse bloquée par un score estimé), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi. Une
+    /// baisse du jour (reprise, plateau, échecs répétés) se dit toujours, même hausse fermée : elle remplace « Charges
+    /// inchangées », qui serait faux pour l'exercice baissé.
     private static func loadChanges(_ category: RecoveryCategory, plannedDay: PlannedDay,
                                     adjustments: [SessionAdjustment]?) -> [Change] {
         guard case .strength = plannedDay else { return [] }
@@ -101,7 +104,9 @@ enum WhyChanges {
             guard let adjustments else { return category == .normal ? [unchangedLoads] : [] }
             return adjustments.isEmpty ? [noIncrease] : adjustments.map(loadChange)
         case .moderateFatigue:
-            return [unchangedLoads]
+            // Seules les baisses : un jour de fatigue ne monte rien, même si on lui donnait une hausse.
+            let drops = (adjustments ?? []).filter { ($0.value ?? 0) < 0 }
+            return drops.isEmpty ? [unchangedLoads] : drops.map(loadChange)
         case .overreached:
             return []
         }

@@ -2,6 +2,31 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
+/// Une durée de série en minutes et secondes, telle qu'elle se tape au clavier (issue #153) : 90 → « 1:30 », 5 → « 0:05 ». La
+/// cellule de la série, « Précédent », « Dernière fois », la notification et la Live Activity l'écrivent toutes ainsi.
+public enum SetDurationText {
+    /// 90 → « 1:30 », 5 → « 0:05 », 600 → « 10:00 ».
+    public static func clock(seconds: Int) -> String {
+        let total = max(0, seconds)
+        return "\(total / 60):\(total % 60 < 10 ? "0" : "")\(total % 60)"
+    }
+
+    /// La même durée dite en mots, comme VoiceOver la dit dans la cellule : « 45 secondes », « 1 minute », « 1 minute 30 »,
+    /// « 2 minutes 5 ». Les secondes qui suivent des minutes se disent sans unité.
+    static func spoken(seconds: Int) -> String {
+        let total = max(0, seconds)
+        let minutes = total / 60
+        let rest = total % 60
+        guard minutes > 0 else {
+            return rest <= 1 ? String(localized: "\(rest) seconde", bundle: .module)
+                : String(localized: "\(rest) secondes", bundle: .module)
+        }
+        let minutesText = minutes == 1 ? String(localized: "1 minute", bundle: .module)
+            : String(localized: "\(minutes) minutes", bundle: .module)
+        return rest == 0 ? minutesText : String(localized: "\(minutesText) \(rest)", bundle: .module)
+    }
+}
+
 /// Les textes d'un exercice en séance : « précédent » par série, « Dernière fois… » et la ligne qui dit ce que le jour a changé.
 /// `PulseFormat` (design system) n'est pas accessible d'ici : les durées et décimales sont formatées à la française sur place.
 enum LiveSessionText {
@@ -19,11 +44,10 @@ enum LiveSessionText {
 
     /// 105 → « 1:45 ».
     static func clock(seconds: Int) -> String {
-        let total = max(0, seconds)
-        return "\(total / 60):\(total % 60 < 10 ? "0" : "")\(total % 60)"
+        SetDurationText.clock(seconds: seconds)
     }
 
-    /// La charge et la valeur (répétitions ou secondes) d'une série d'avant ; `nil` sans valeur.
+    /// La charge et la valeur (répétitions, ou durée en minutes et secondes) d'une série d'avant ; `nil` sans valeur.
     private struct Parts {
         var weight: String?
         var value: String
@@ -38,7 +62,7 @@ enum LiveSessionText {
         }
         if tracksDuration {
             guard let seconds = set.durationSeconds else { return nil }
-            return Parts(weight: weight, value: String(localized: "\(seconds) s", bundle: .module))
+            return Parts(weight: weight, value: clock(seconds: seconds))
         }
         guard let reps = set.actualReps else { return nil }
         return Parts(weight: weight, value: "\(reps)")
@@ -75,7 +99,7 @@ enum LiveSessionText {
 
     // MARK: VoiceOver
 
-    /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « 45 secondes » : `previous` dit en mots ; `nil` sans
+    /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « 1 minute 30 » : `previous` dit en mots ; `nil` sans
     /// valeur.
     static func previousSpoken(_ set: WorkoutSet?, loadKind: LoadKind, tracksDuration: Bool) -> String? {
         guard let set, let parts = spokenParts(of: set, loadKind: loadKind, tracksDuration: tracksDuration) else { return nil }
@@ -112,8 +136,7 @@ enum LiveSessionText {
         }
         if tracksDuration {
             guard let seconds = set.durationSeconds else { return nil }
-            return Parts(weight: weight, value: seconds <= 1 ? String(localized: "\(seconds) seconde", bundle: .module)
-                            : String(localized: "\(seconds) secondes", bundle: .module))
+            return Parts(weight: weight, value: SetDurationText.spoken(seconds: seconds))
         }
         guard let reps = set.actualReps else { return nil }
         return Parts(weight: weight, value: repetitions(reps))
@@ -149,7 +172,7 @@ enum LiveSessionText {
     }
 
     /// Les valeurs prévues d'une série en séance, pour la notification et la Live Activity : « 70 kg × 5 », « +10 kg × 8 »,
-    /// « 8 rép. », « 30 s » ; `nil` sans valeur.
+    /// « 8 rép. », « 0:30 » ; `nil` sans valeur.
     static func planned(_ set: LiveSet, of exercise: LiveExercise) -> String? {
         let weightKg = set.weightKg ?? 0
         let weight: String? = switch exercise.loadKind {
@@ -159,7 +182,7 @@ enum LiveSessionText {
         }
         let load = weight.map { "\($0) \(PulseUnits.current.weightSymbol)" }
         let value: String? = exercise.tracksDuration
-            ? set.durationSeconds.map { String(localized: "\($0) s", bundle: .module) }
+            ? set.durationSeconds.map { clock(seconds: $0) }
             : set.reps.map { "\($0)" }
         switch (load, value) {
         case let (load?, value?): return String(localized: "\(load) × \(value)", bundle: .module)

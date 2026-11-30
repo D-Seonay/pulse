@@ -4,16 +4,40 @@
     "%@ : %@ %@, %@" : {
 
     },
+    "%@ : %@ à RPE %@ la dernière fois, même assistance pour confirmer" : {
+
+    },
+    "%@ : %@ à RPE %@ la dernière fois, même charge pour confirmer" : {
+
+    },
+    "%@ : %@ à RPE %@ la dernière fois, même durée pour confirmer" : {
+
+    },
+    "%@ : %@ à RPE %@ la dernière fois, mêmes répétitions pour confirmer" : {
+
+    },
+    "%@ : +2 répétitions par série, effort facile (RPE %@)" : {
+
+    },
     "%@ : assistance à 0, %@ ; passe au poids du corps pour lester" : {
 
     },
+    "%lld répétitions" : {
+
+    },
     "%lld répétitions atteintes la dernière fois" : {
+
+    },
+    "%lld secondes" : {
 
     },
     "%lld secondes atteintes la dernière fois" : {
 
     },
     "+%@ kg" : {
+
+    },
+    ", effort facile (RPE %@)" : {
 
     },
     "Deux séances sous la fourchette : −%lld %%" : {
@@ -32,6 +56,16 @@
     "Fractionné remplacé par une sortie facile" : {
 
     },
+    "Plateau : on repart un peu plus léger, −%lld %%" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plateau : on repart un peu plus léger, −%lld %%"
+          }
+        }
+      }
+    },
     "Repos conseillé plutôt que la course" : {
 
     },
@@ -44,6 +78,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprise après %lld semaines : −%lld %%"
+          }
+        }
+      }
+    },
+    "Reprise après plus de 4 semaines : −%lld %%" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise après plus de 4 semaines : −%lld %%"
           }
         }
       }
