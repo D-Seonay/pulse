@@ -70,6 +70,33 @@ private func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .complete
     #expect(model.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
 }
 
+/// Deux lignes de réglages pour le développé couché (restauration iCloud) : la plus récente l'emporte, comme sur la fiche.
+@MainActor @Test func detailFollowsTheLatestSettingsRow() async throws {
+    let date = TrainClock.date(month: 10, day: 13, hour: 8)
+    let off = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date.addingTimeInterval(60))
+    let on = ExerciseSettings(exercise: bench, rpeEnabled: true, createdAt: date, updatedAt: date)
+    let hidden = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(rows: [off, on]))
+    let hiddenModel = SessionDetailModel(environment: hidden.environment, sessionID: try await hevyPush(hidden).id)
+    await hiddenModel.load()
+    #expect(hiddenModel.blocks.first?.sets.map(\.rpe) == [nil, nil, nil])
+
+    var newerOn = on
+    newerOn.updatedAt = date.addingTimeInterval(120)
+    let shown = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(rows: [off, newerOn]))
+    let shownModel = SessionDetailModel(environment: shown.environment, sessionID: try await hevyPush(shown).id)
+    await shownModel.load()
+    #expect(shownModel.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
+}
+
+/// Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+@MainActor @Test func unreadableSettingsDoNotFailTheDetail() async throws {
+    let fixture = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(isFailing: true))
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: try await hevyPush(fixture).id)
+    await model.load()
+    #expect(model.errorMessage == nil)
+    #expect(model.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
+}
+
 @MainActor @Test func detailLabelsTheMembersOfATriSet() async throws {
     let fixture = TrainFixture()
     let date = TrainClock.date(month: 10, day: 12, hour: 18)

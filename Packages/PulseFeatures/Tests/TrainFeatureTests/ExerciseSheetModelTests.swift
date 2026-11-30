@@ -315,3 +315,23 @@ private func benchFixture() async throws -> TrainFixture {
     await other.load()
     #expect(other.plateau == nil && other.plateauVariant == nil)
 }
+
+/// RPE coupé sur la fiche (Overload, `SPEC.md` §7.8) : « Dernières séances » ne montre plus le RPE de l'exercice, ni à l'écran
+/// ni à VoiceOver, sans l'effacer ; le réactiver le fait réapparaître.
+@MainActor @Test func sheetHidesTheRPEOfTheRecentSessionsWhenItIsTurnedOff() async throws {
+    let fixture = TrainFixture()
+    try await fixture.log(on: TrainClock.date(month: 10, day: 26, hour: 18), sets: [LoggedSet(weightKg: 70, reps: 5, rpe: 8.5)])
+    let date = TrainClock.date(month: 10, day: 27, hour: 8)
+    try await fixture.environment.exerciseSettings.save(ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date,
+                                                                         updatedAt: date))
+    let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
+    await model.load()
+    let line = try #require(model.recentSessions.first)
+    #expect(line.maxRPE == nil)
+    #expect(!TrainText.spokenHistoryLine(line, dateText: "26 octobre").contains("RPE"))
+
+    await model.setRPEEnabled(true)
+    #expect(model.recentSessions.first?.maxRPE == 8.5)
+    await model.setRPEEnabled(false)
+    #expect(model.recentSessions.first?.maxRPE == nil)
+}

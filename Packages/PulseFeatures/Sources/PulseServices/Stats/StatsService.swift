@@ -77,7 +77,8 @@ public struct StatsService: Sendable {
         // Les exercices archivés restent connus : une ancienne séance peut encore les nommer.
         let directory = ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
 
-        let rpeHidden = Set(try await exerciseSettings?.all().filter { !$0.rpeEnabled }.map(\.exercise) ?? [])
+        // Le masquage n'est pas essentiel : des réglages illisibles laissent l'écran s'afficher, tous les RPE comptés.
+        let rpeHidden = ((try? await exerciseSettings?.all()) ?? []).rpeDisabledExercises
         let efforts = await runEfforts?.all() ?? [:]
         let extraLoad = await activities?.loadSessions(from: .distantPast, to: end, excluding: sessions) ?? []
         let activityStarts = await activities?.starts(from: .distantPast, to: end) ?? []

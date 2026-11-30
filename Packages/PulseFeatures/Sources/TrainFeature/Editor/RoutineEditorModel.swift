@@ -70,8 +70,7 @@ public final class RoutineEditorModel {
         directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
         profile = try await environment.profiles.load()
         // Deux réglages du même exercice (restauration iCloud) : le plus récent, comme `settings(for:)`.
-        settings = Dictionary(try await environment.exerciseSettings.all().map { ($0.exercise, $0) },
-                              uniquingKeysWith: { lhs, rhs in rhs.updatedAt > lhs.updatedAt ? rhs : lhs })
+        settings = try await environment.exerciseSettings.all().latestByExercise
     }
 
     /// La bibliothèque en choix multiple, sur le même environnement que l'éditeur.

@@ -119,3 +119,18 @@ import Testing
     #expect(!goal.isReached(setType: .warmup, weightKg: 100, reps: 5))
     #expect(!goal.isReached(setType: .drop, weightKg: 100, reps: 5))
 }
+
+/// Deux lignes de réglages pour un même exercice, comme après une restauration iCloud : la plus récente par `updatedAt`
+/// l'emporte partout, comme `ExerciseSettingsRepository.settings(for:)` et la fiche.
+@Test func theLatestSettingsRowWinsForEachExercise() {
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    let pullUp = ExerciseReference.content(id: "pull-up")
+    let date = Date(timeIntervalSince1970: 1_800_000_000)
+    let newerOff = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date.addingTimeInterval(60))
+    let olderOn = ExerciseSettings(exercise: bench, rpeEnabled: true, createdAt: date, updatedAt: date)
+    let olderOff = ExerciseSettings(exercise: pullUp, rpeEnabled: false, createdAt: date, updatedAt: date)
+    let newerOn = ExerciseSettings(exercise: pullUp, rpeEnabled: true, createdAt: date, updatedAt: date.addingTimeInterval(60))
+    let rows = [newerOff, olderOn, olderOff, newerOn]
+    #expect(rows.latestByExercise == [bench: newerOff, pullUp: newerOn])
+    #expect(rows.rpeDisabledExercises == [bench])
+}

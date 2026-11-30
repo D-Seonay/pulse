@@ -1,6 +1,7 @@
 import Foundation
 import PulseDomain
 import PulseServices
+import PulseTestSupport
 import Testing
 
 struct StatsServiceTests {
@@ -53,6 +54,42 @@ struct StatsServiceTests {
         settings.rpeEnabled = true
         try await repositories.exerciseSettings.save(settings)
         #expect(try await repositories.service().snapshot(for: .month).sessions.averageRPE?.value == 7)
+    }
+
+    /// Deux lignes de réglages pour le tractions (restauration iCloud) : la plus récente, qui coupe le RPE, l'emporte comme sur
+    /// la fiche. L'inverse (la plus récente le réactive) le laisse compter.
+    @Test func theAverageRPEFollowsTheLatestSettingsRow() async throws {
+        let repositories = StatsRepositories()
+        let (pullUp, start) = try await saveBenchAndPullUp(in: repositories)
+        let on = ExerciseSettings(exercise: pullUp, rpeEnabled: true, createdAt: start, updatedAt: start)
+        let off = ExerciseSettings(exercise: pullUp, rpeEnabled: false, createdAt: start, updatedAt: start.addingTimeInterval(60))
+        let newerOff = ListedExerciseSettingsRepository(rows: [off, on])
+        #expect(try await repositories.service(settings: newerOff).snapshot(for: .month).sessions.averageRPE?.value == 8)
+        var newerOn = on
+        newerOn.updatedAt = start.addingTimeInterval(120)
+        let reactivated = ListedExerciseSettingsRepository(rows: [off, newerOn])
+        #expect(try await repositories.service(settings: reactivated).snapshot(for: .month).sessions.averageRPE?.value == 7)
+    }
+
+    /// Le masquage n'est pas essentiel : des réglages illisibles laissent l'écran s'afficher, tous les RPE comptés.
+    @Test func unreadableSettingsDoNotFailTheSnapshot() async throws {
+        let repositories = StatsRepositories()
+        _ = try await saveBenchAndPullUp(in: repositories)
+        let failing = ListedExerciseSettingsRepository(isFailing: true)
+        #expect(try await repositories.service(settings: failing).snapshot(for: .month).sessions.averageRPE?.value == 7)
+    }
+
+    /// Une séance d'il y a trois jours : développé couché RPE 8, tractions RPE 6.
+    private func saveBenchAndPullUp(in repositories: StatsRepositories) async throws -> (ExerciseReference, Date) {
+        let bench = ExerciseReference.content(id: "bench-press-barbell")
+        let pullUp = ExerciseReference.content(id: "pull-up")
+        let start = StatsFixtures.now.addingTimeInterval(-3 * 86_400)
+        let sets = [WorkoutSet(order: 0, exercise: bench, exerciseName: "Développé couché", setType: .working,
+                               actualWeightKg: 100, actualReps: 5, rpe: 8),
+                    WorkoutSet(order: 1, exercise: pullUp, exerciseName: "Tractions", setType: .working, actualReps: 8, rpe: 6)]
+        try await repositories.workouts.save(WorkoutSession(startedAt: start, kind: .strength, source: .pulse, status: .completed,
+                                                            title: "Séance", sets: sets, createdAt: start, updatedAt: start))
+        return (pullUp, start)
     }
 
     @Test func emptyHistoryGivesEmptyViews() async throws {

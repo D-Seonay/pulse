@@ -100,7 +100,8 @@ public final class SessionDetailModel {
         do {
             let userExercises = try await environment.userExercises.all(includeArchived: true)
             directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
-            rpeHidden = Set(try await environment.exerciseSettings.all().filter { !$0.rpeEnabled }.map(\.exercise))
+            // Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+            rpeHidden = ((try? await environment.exerciseSettings.all()) ?? []).rpeDisabledExercises
             session = try await environment.workouts.session(id: sessionID)
             isMissing = session == nil
             photos = makePhotos(for: session)

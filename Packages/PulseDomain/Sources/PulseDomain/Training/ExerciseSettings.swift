@@ -32,3 +32,16 @@ public struct ExerciseSettings: Sendable, Equatable, Codable, Identifiable {
         self.updatedAt = updatedAt
     }
 }
+
+extension Sequence where Element == ExerciseSettings {
+    /// Une ligne de réglages par exercice : la plus récente par `updatedAt` quand il y en a plusieurs (restauration iCloud),
+    /// comme `ExerciseSettingsRepository.settings(for:)` et la fiche.
+    public var latestByExercise: [ExerciseReference: ExerciseSettings] {
+        Dictionary(map { ($0.exercise, $0) }, uniquingKeysWith: { lhs, rhs in rhs.updatedAt > lhs.updatedAt ? rhs : lhs })
+    }
+
+    /// Les exercices dont la ligne de réglages la plus récente coupe le RPE (Overload, `SPEC.md` §7.8).
+    public var rpeDisabledExercises: Set<ExerciseReference> {
+        Set(latestByExercise.values.filter { !$0.rpeEnabled }.map(\.exercise))
+    }
+}
