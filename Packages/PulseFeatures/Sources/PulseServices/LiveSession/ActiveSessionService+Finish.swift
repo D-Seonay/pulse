@@ -37,8 +37,11 @@ extension ActiveSessionService {
             let profile = try? await self.profiles.load()
             let load = LoadHistory(sessions: history, onboardingCompletedAt: profile?.onboardingCompletedAt,
                                    endedAt: endedAt, calendar: self.calendar)
+            let goals = Dictionary(session.exercises.compactMap { exercise in exercise.longTermGoal.map { (exercise.exercise, $0) } },
+                                   uniquingKeysWith: { first, _ in first })
             return SessionRecap.make(draft: draft, history: history, directory: directory,
-                                     loadKind: { loadKinds[$0] ?? directory.loadKind(of: $0) }, load: load, profile: profile)
+                                     loadKind: { loadKinds[$0] ?? directory.loadKind(of: $0) }, load: load, profile: profile,
+                                     longTermGoals: goals)
         }
     }
 

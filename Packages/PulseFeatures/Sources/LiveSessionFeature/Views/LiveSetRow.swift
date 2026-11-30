@@ -72,7 +72,13 @@ struct LiveSetRow: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Self.accessibilityText(for: set, index: index, loadKind: exercise.loadKind,
                                                    tracksDuration: exercise.tracksDuration,
-                                                   reachesGoal: exercise.reachesGoal(set)))
+                                                   reachesGoal: exercise.reachesGoal(set),
+                                                   reachesLongTermGoal: reachesLongTermGoal))
+    }
+
+    /// Vrai pour la série qui atteint pour la première fois l'objectif à long terme de l'exercice (issue #150).
+    private var reachesLongTermGoal: Bool {
+        exercise.longTermGoal != nil && model.session.longTermGoalSetIDs.contains(set.id)
     }
 
     /// Une cellule et son titre visible, au-dessus, quand la ligne passe sur deux lignes. Le titre est muet : la cellule le dit.
@@ -135,6 +141,11 @@ struct LiveSetRow: View {
                 .overlay(alignment: .topTrailing) {
                     if exercise.reachesGoal(set) { goalMark }
                 }
+                // L'objectif à long terme atteint pour la première fois : un drapeau d'arrivée dans l'autre coin, lui aussi
+                // posé par-dessus.
+                .overlay(alignment: .bottomTrailing) {
+                    if reachesLongTermGoal { longTermGoalMark }
+                }
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(String(localized: "Type de la série \(index + 1)", bundle: .module))
@@ -149,6 +160,19 @@ struct LiveSetRow: View {
             .padding(2)
             .background(PulsePalette.liveBackground, in: Circle())
             .offset(x: -2, y: 6)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
+    }
+
+    /// 🏁 : la série atteint l'objectif à long terme de la fiche, pour la première fois. Un drapeau d'arrivée doré, en bas, pour
+    /// ne pas le confondre avec la cible de l'objectif du jour, en haut. Dit par l'étiquette de la ligne, pas ici.
+    private var longTermGoalMark: some View {
+        Image(systemName: "flag.checkered")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(PulsePalette.gold)
+            .padding(2)
+            .background(PulsePalette.liveBackground, in: Circle())
+            .offset(x: -2, y: -6)
             .transition(.scale.combined(with: .opacity))
             .accessibilityHidden(true)
     }

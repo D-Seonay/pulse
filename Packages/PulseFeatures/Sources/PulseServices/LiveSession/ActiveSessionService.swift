@@ -105,9 +105,10 @@ public final class ActiveSessionService: Sendable {
             }
             let start = launch.past?.start ?? self.now()
             let plateaus = try await self.plateaus(of: Array(history.keys), before: start, directory: directory)
-            let session = LiveSessionPlanner.session(for: launch, directory: directory, history: history,
+            var session = LiveSessionPlanner.session(for: launch, directory: directory, history: history,
                                                      settings: settingsByExercise, profile: profile, now: self.now(),
                                                      recent: recent, calendar: self.calendar, plateaus: plateaus)
+            session.exercises = try await self.freezingLongTermGoals(of: session.exercises, start: session.startedAt)
             try await self.save(session, at: session.lastActionAt)
             if !session.isPastEntry { await self.activity.start(Self.activityState(for: session)) }
             return session
@@ -136,7 +137,26 @@ public final class ActiveSessionService: Sendable {
                     now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference)))
                 worked.formUnion(directory.info(reference)?.primaryMuscles ?? [])
             }
-            return added
+            return try await self.freezingLongTermGoals(of: added, start: session.startedAt)
+        }
+    }
+
+    /// `exercises` avec l'objectif à long terme de leur fiche, figé s'il n'était pas encore atteint au début de la séance
+    /// (`LiveExercise.pendingLongTermGoal`). Les séances sont lues depuis la veille de la fixation la plus ancienne : une série
+    /// validée après la fixation peut appartenir à une séance commencée juste avant.
+    func freezingLongTermGoals(of exercises: [LiveExercise], start: Date) async throws -> [LiveExercise] {
+        var goals: [ExerciseReference: LongTermGoal] = [:]
+        for reference in Set(exercises.map(\.exercise)) {
+            goals[reference] = try await settings.settings(for: reference)?.longTermGoal
+        }
+        guard let earliest = goals.values.map(\.setAt).min() else { return exercises }
+        let from = calendar.date(byAdding: .day, value: -1, to: earliest) ?? earliest
+        let history = try await workouts.sessions(from: from, to: start)
+        return exercises.map { exercise in
+            var frozen = exercise
+            frozen.longTermGoal = LiveExercise.pendingLongTermGoal(goals[exercise.exercise], for: exercise, history: history,
+                                                                   start: start)
+            return frozen
         }
     }
 

@@ -51,10 +51,13 @@ extension ActiveSessionService {
     private func plannedReplacement(of exercise: LiveExercise, with reference: ExerciseReference, reason: ReplacementReason,
                                     session: LiveSession, directory: ExerciseDirectory,
                                     profile: UserProfile?) async throws -> LiveExercise? {
-        ReplacementPlanner.replacement(of: exercise, with: reference, reason: reason, directory: directory,
-                                       history: try await workouts.lastSets(for: reference,
-                                                                            startedBefore: session.proposalHistoryLimit),
-                                       settings: try await settings.settings(for: reference), profile: profile,
-                                       policy: session.policy, loadFactor: session.addedLoadFactor)
+        let replacement = ReplacementPlanner.replacement(
+            of: exercise, with: reference, reason: reason, directory: directory,
+            history: try await workouts.lastSets(for: reference, startedBefore: session.proposalHistoryLimit),
+            settings: try await settings.settings(for: reference), profile: profile, policy: session.policy,
+            loadFactor: session.addedLoadFactor)
+        guard let replacement else { return nil }
+        // Le remplaçant porte son propre objectif à long terme, pas celui de l'exercice remplacé.
+        return try await freezingLongTermGoals(of: [replacement], start: session.startedAt).first
     }
 }

@@ -105,3 +105,17 @@ import Testing
     #expect(!LongTermGoal(weightKg: 100, reps: 13, setAt: now).isValid)
     #expect(!LongTermGoal(weightKg: 0, reps: 5, setAt: now).isValid)
 }
+
+/// « Atteint » suit la règle « à au moins N reps » : charge au moins visée et répétitions au moins visées, sur une série de
+/// travail normale ou à l'échec. Échauffement et dégressive ne comptent pas.
+@Test func longTermGoalIsReachedAtLeastAtItsLoadAndReps() {
+    let goal = LongTermGoal(weightKg: 100, reps: 5, setAt: Date(timeIntervalSince1970: 1_800_000_000))
+    #expect(goal.isReached(setType: .working, weightKg: 100, reps: 5))
+    #expect(goal.isReached(setType: .failure, weightKg: 102.5, reps: 6))
+    #expect(!goal.isReached(setType: .working, weightKg: 97.5, reps: 8))
+    #expect(!goal.isReached(setType: .working, weightKg: 100, reps: 4))
+    #expect(!goal.isReached(setType: .working, weightKg: nil, reps: 5))
+    #expect(!goal.isReached(setType: .working, weightKg: 100, reps: nil))
+    #expect(!goal.isReached(setType: .warmup, weightKg: 100, reps: 5))
+    #expect(!goal.isReached(setType: .drop, weightKg: 100, reps: 5))
+}
