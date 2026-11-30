@@ -49,12 +49,13 @@ public enum RecordBook {
             for (exercise, sets) in groupedByExercise(session.sets) {
                 let kind = loadKind(exercise)
                 let prior = histories[exercise]
-                for finding in findings(in: sets, kind: kind, prior: prior) {
+                let found = findings(in: sets, kind: kind, prior: prior)
+                for finding in found {
                     result.records.append(record(for: finding, in: session, now: now))
                     if prior != nil { result.recordSetIDs.insert(finding.set.id) }
                 }
                 if let prior {
-                    let beaten = beatenCriteria(in: sets, kind: kind, prior: prior)
+                    let beaten = beatenCriteria(found, in: sets, kind: kind, prior: prior)
                     if !beaten.isEmpty {
                         result.sessionRecords.append(SessionRecords(
                             sessionID: session.id, date: session.startedAt, exercise: exercise,
@@ -165,34 +166,39 @@ public enum RecordBook {
 
     /// Les critères qu'une séance bat sur un exercice déjà fait avant : charge max, 1RM estimé, paliers de répétitions (charge
     /// externe), puis répétitions à une charge déjà faite. Chaque critère garde la meilleure valeur de la séance et le meilleur
-    /// résultat d'avant la séance, même s'il a été battu plusieurs fois dans la séance. Égaler n'est pas battre.
-    private static func beatenCriteria(in sets: [WorkoutSet], kind: LoadKind, prior: History) -> [BeatenCriterion] {
+    /// résultat d'avant la séance, même s'il a été battu plusieurs fois dans la séance. Égaler n'est pas battre. `found` : les
+    /// records de la séance, déjà calculés.
+    private static func beatenCriteria(_ found: [Finding], in sets: [WorkoutSet], kind: LoadKind,
+                                       prior: History) -> [BeatenCriterion] {
         var beaten: [BeatenCriterion] = []
+        if let best = found.first(where: { $0.kind == .maxWeight }) {
+            beaten.append(criterion(.maxWeight, best, previous: prior.maxWeight))
+        }
+        if let best = found.first(where: { $0.kind == .estimatedOneRepMax }) {
+            beaten.append(criterion(.estimatedOneRepMax, best, previous: prior.oneRepMax))
+        }
         if kind == .external {
-            if let best = maxWeightFinding(in: sets, prior: prior).first {
-                beaten.append(criterion(.maxWeight, best, previous: prior.maxWeight))
-            }
-            if let best = oneRepMaxFinding(in: sets, prior: prior).first {
-                beaten.append(criterion(.estimatedOneRepMax, best, previous: prior.oneRepMax))
-            }
+            let tiers = bestWeightByTier(in: sets)
             for tier in repTiers {
-                guard let best = bestWeight(in: sets, atLeast: tier), best.value > (prior.weightAtReps[tier] ?? 0) else { continue }
+                guard let best = tiers[tier], best.value > (prior.weightAtReps[tier] ?? 0) else { continue }
                 beaten.append(criterion(.weightAtReps(tier), best, previous: prior.weightAtReps[tier]))
             }
         }
-        for finding in repsAtWeightFindings(in: sets, kind: kind, prior: prior) {
+        for finding in found where finding.kind == .repsAtWeight {
             beaten.append(criterion(.repsAtWeight(finding.weightKg), finding,
                                     previous: prior.repsAtWeight[finding.weightKg].map(Double.init)))
         }
         return beaten
     }
 
-    /// La série la plus lourde à au moins `reps` répétitions ; à égalité, la première.
-    private static func bestWeight(in sets: [WorkoutSet], atLeast reps: Int) -> Finding? {
-        var best: Finding?
-        for set in sets where (set.actualReps ?? 0) >= reps {
-            guard let weight = weight(of: set, kind: .external), weight > (best?.value ?? 0) else { continue }
-            best = Finding(kind: .maxWeight, value: weight, weightKg: weight, set: set)
+    /// Par palier, la série la plus lourde à au moins ce nombre de répétitions ; à égalité, la première.
+    private static func bestWeightByTier(in sets: [WorkoutSet]) -> [Int: Finding] {
+        var best: [Int: Finding] = [:]
+        for set in sets {
+            guard let weight = weight(of: set, kind: .external), let reps = set.actualReps else { continue }
+            for tier in repTiers where reps >= tier && weight > (best[tier]?.value ?? 0) {
+                best[tier] = Finding(kind: .maxWeight, value: weight, weightKg: weight, set: set)
+            }
         }
         return best
     }
