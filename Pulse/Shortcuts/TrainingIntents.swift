@@ -71,12 +71,13 @@ struct OneRepMaxIntent: AppIntent {
         let records = try await dependencies.personalRecords.records(for: nil)
         let reply = ExerciseReference(shortcutID: exercise.id).map {
             TrainingShortcut.oneRepMax(of: $0, name: exercise.name, records: records, calendar: dependencies.calendar)
-        } ?? String(localized: "Cet exercice n'est plus dans Pulse.")
+        } ?? TrainingShortcut.unknownExercise
         return .result(dialog: IntentDialog("\(reply)"))
     }
 }
 
-/// « Mes records du mois » : compte les records battus depuis le début du mois et nomme les plus récents.
+/// « Mes records du mois » : compte les records battus depuis le début du mois et nomme les plus récents. Les records sont
+/// recalculés sur tout l'historique, comme le récap de fin de séance : un premier essai n'en bat aucun.
 struct MonthRecordsIntent: AppIntent {
     static let title: LocalizedStringResource = "Records du mois"
     static let description = IntentDescription("Dit les records battus ce mois-ci dans Pulse.")
@@ -85,8 +86,12 @@ struct MonthRecordsIntent: AppIntent {
     @Dependency private var dependencies: AppDependencies
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        let records = try await dependencies.personalRecords.records(for: nil)
-        let reply = TrainingShortcut.monthRecords(records, now: dependencies.now(), calendar: dependencies.calendar)
+        let now = dependencies.now()
+        let sessions = try await dependencies.workouts.sessions(from: .distantPast, to: now)
+        let directory = ExerciseDirectory(library: dependencies.content,
+                                          userExercises: try await dependencies.userExercises.all(includeArchived: true))
+        let reply = TrainingShortcut.monthRecords(sessions: sessions, loadKind: directory.loadKind(of:), now: now,
+                                                  calendar: dependencies.calendar)
         return .result(dialog: IntentDialog("\(reply)"))
     }
 }

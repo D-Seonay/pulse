@@ -691,6 +691,16 @@
         }
       }
     },
+    "Cet exercice n'est plus dans Pulse.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet exercice n'est plus dans Pulse."
+          }
+        }
+      }
+    },
     "Changer de schéma de séries, par exemple de 5 × 5 à 4 × 8.": {
       "localizations": {
         "fr": {

@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 import Testing
 
@@ -14,6 +15,21 @@ struct TrainingShortcutTests {
                         on day: String) -> PersonalRecord {
         let date = TestClock.date(day)
         return PersonalRecord(exercise: exercise, exerciseName: name, kind: kind, value: value, weightKg: weightKg, date: date,
+                              setID: UUID(), createdAt: date, updatedAt: date)
+    }
+
+    /// Des records tous battus (aucun premier essai), comme les rend `RecordBook`.
+    private func beaten(_ records: [PersonalRecord]) -> RecordBook.Result {
+        RecordBook.Result(records: records, recordSetIDs: Set(records.compactMap(\.setID)))
+    }
+
+    /// Une séance de musculation terminée avec une série de travail de `exercise`, `weightKg` × `reps`.
+    private func lifting(_ day: String, _ exercise: ExerciseReference, _ name: String, _ weightKg: Double,
+                         _ reps: Int) -> WorkoutSession {
+        let date = TestClock.date(day)
+        let set = WorkoutSet(order: 0, exercise: exercise, exerciseName: name, setType: .working, actualWeightKg: weightKg,
+                             actualReps: reps)
+        return WorkoutSession(startedAt: date, kind: .strength, source: .pulse, status: .completed, title: "Séance", sets: [set],
                               createdAt: date, updatedAt: date)
     }
 
@@ -76,7 +92,7 @@ struct TrainingShortcutTests {
                        record(bench, "Développé couché", .repsAtWeight, 8, weightKg: 80, on: "2026-11-20T18:00"),
                        record(squat, "Squat", .maxWeight, 120, on: "2026-11-03T18:00"),
                        record(squat, "Squat", .maxWeight, 110, on: "2026-10-30T18:00")]
-        #expect(TrainingShortcut.monthRecords(records, now: now, calendar: TestClock.calendar)
+        #expect(TrainingShortcut.monthRecords(beaten(records), now: now, calendar: TestClock.calendar)
                 == """
                 3 records ce mois-ci : Développé couché, 1RM estimé 92,5 kg ; Développé couché, 8 répétitions à 80 kg ; Squat, \
                 charge max 120 kg.
@@ -85,15 +101,41 @@ struct TrainingShortcutTests {
 
     @Test func manyRecordsNameTheThreeLatest() {
         let records = (1...5).map { record(bench, "Exercice \($0)", .maxWeight, Double(50 + $0), on: "2026-11-1\($0)T18:00") }
-        #expect(TrainingShortcut.monthRecords(records, now: now, calendar: TestClock.calendar)
+        #expect(TrainingShortcut.monthRecords(beaten(records), now: now, calendar: TestClock.calendar)
                 == "5 records ce mois-ci, dont Exercice 5, charge max 55 kg ; Exercice 4, charge max 54 kg ; Exercice 3, charge max 53 kg.")
     }
 
     @Test func oneOrNoRecordIsSaidPlainly() {
         let one = [record(bench, "Développé couché", .maxWeight, 85, on: "2026-11-20T18:00")]
-        #expect(TrainingShortcut.monthRecords(one, now: now, calendar: TestClock.calendar)
+        #expect(TrainingShortcut.monthRecords(beaten(one), now: now, calendar: TestClock.calendar)
                 == "1 record ce mois-ci : Développé couché, charge max 85 kg.")
-        #expect(TrainingShortcut.monthRecords([], now: now, calendar: TestClock.calendar) == "Pas encore de record ce mois-ci.")
+        #expect(TrainingShortcut.monthRecords(beaten([]), now: now, calendar: TestClock.calendar) == "Pas encore de record ce mois-ci.")
+    }
+
+    @Test func firstTimesAreNotRecordsOfTheMonth() {
+        // Cinq exercices faits pour la première fois ce mois-ci : leurs premières valeurs fondent les records (charge max, 1RM)
+        // sans en battre aucun. Le récap de fin de séance n'en annonce pas, Siri non plus.
+        let firsts = (1...5).map { index in
+            lifting("2026-11-0\(index)T18:00", .content(id: "exercise-\(index)"), "Exercice \(index)", 50, 8)
+        }
+        let external: (ExerciseReference) -> LoadKind = { _ in .external }
+        #expect(TrainingShortcut.monthRecords(sessions: firsts, loadKind: external, now: now, calendar: TestClock.calendar)
+                == "Pas encore de record ce mois-ci.")
+        // Le développé couché, déjà fait en octobre, monte à 85 kg : la série bat la charge max et le 1RM estimé, deux records
+        // comme dans le récap.
+        let bench = [lifting("2026-10-20T18:00", self.bench, "Développé couché", 80, 5),
+                     lifting("2026-11-20T18:00", self.bench, "Développé couché", 85, 5)]
+        let reply = TrainingShortcut.monthRecords(sessions: firsts + bench, loadKind: external, now: now,
+                                                  calendar: TestClock.calendar)
+        #expect(reply.hasPrefix("2 records ce mois-ci : "))
+        #expect(reply.contains("Développé couché, charge max 85 kg") && reply.contains("Développé couché, 1RM estimé"))
+        #expect(!reply.contains("Exercice"))
+    }
+
+    // MARK: - Exercice inconnu
+
+    @Test func aRemovedExerciseIsSaidPlainly() {
+        #expect(TrainingShortcut.unknownExercise == "Cet exercice n'est plus dans Pulse.")
     }
 
     // MARK: - Séances de la semaine

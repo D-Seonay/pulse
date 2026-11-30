@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseRecoveryEngine
 
 /// Ce que Siri et l'app Raccourcis répondent sur l'entraînement (issue #153), sans ouvrir l'app : le 1RM estimé d'un exercice,
 /// les records du mois et les séances de la semaine. Pur : les records et les séances sont lus avant l'appel. Le 1RM est celui
@@ -51,11 +52,24 @@ public enum TrainingShortcut {
         return String(localized: "\(name) : ton 1RM estimé est de \(weight), le \(date) (formule de Brzycki).", bundle: .module)
     }
 
-    /// « 3 records ce mois-ci : Développé couché, 1RM estimé 92,5 kg ; Squat, charge max 120 kg. » : les records datés du mois
-    /// de `now`, les trois plus récents nommés.
-    public static func monthRecords(_ records: [PersonalRecord], now: Date, calendar: Calendar) -> String {
+    /// Les records du mois de `now`, recalculés sur `sessions` (tout l'historique) comme le récap de fin de séance : voir
+    /// `monthRecords(_:now:calendar:)`.
+    public static func monthRecords(sessions: [WorkoutSession], loadKind: (ExerciseReference) -> LoadKind, now: Date,
+                                    calendar: Calendar) -> String {
+        let book = RecordBook.compute(sessions: sessions.filter { $0.startedAt <= now }, loadKind: loadKind, now: now)
+        return monthRecords(book, now: now, calendar: calendar)
+    }
+
+    /// « 3 records ce mois-ci : Développé couché, 1RM estimé 92,5 kg ; Squat, charge max 120 kg. » : les records battus
+    /// pendant le mois de `now`, les trois plus récents nommés. Comme le récap de fin de séance, seules comptent les séries qui
+    /// battent un record déjà établi (`RecordBook.Result.recordSetIDs`) : la première séance d'un exercice fonde ses records
+    /// (charge max, 1RM estimé) sans en battre aucun. Une série qui bat la charge max et le 1RM compte deux records, comme
+    /// dans le récap.
+    public static func monthRecords(_ book: RecordBook.Result, now: Date, calendar: Calendar) -> String {
         guard let month = calendar.dateInterval(of: .month, for: now) else { return noRecord }
-        let recent = records.filter { month.contains($0.date) && $0.date <= now }
+        let recent = book.records
+            .filter { record in record.setID.map(book.recordSetIDs.contains) == true }
+            .filter { month.contains($0.date) && $0.date <= now }
             .sorted { ($0.date, $0.exerciseName) > ($1.date, $1.exerciseName) }
         guard !recent.isEmpty else { return noRecord }
         let named = recent.prefix(namedRecords).map(recordText).joined(separator: " ; ")
@@ -78,6 +92,11 @@ public enum TrainingShortcut {
         let parts = counts.map { part($0.0, count: $0.1) }
         let list = parts.dropLast().joined(separator: ", ") + String(localized: " et ", bundle: .module) + (parts.last ?? "")
         return String(localized: "\(done.count) séances cette semaine : \(list).", bundle: .module)
+    }
+
+    /// La réponse quand l'exercice d'un raccourci n'existe plus : supprimé, ou un identifiant illisible.
+    public static var unknownExercise: String {
+        String(localized: "Cet exercice n'est plus dans Pulse.", bundle: .module)
     }
 
     // MARK: - Morceaux
