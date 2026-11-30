@@ -13,11 +13,12 @@ struct StatsRepositories: Sendable {
     let records = InMemoryPersonalRecordRepository()
     let userExercises = InMemoryUserExerciseRepository()
     let runEfforts = InMemoryRunBestEffortStore()
+    let exerciseSettings = InMemoryExerciseSettingsRepository()
 
     func service(now: Date = StatsFixtures.now) -> StatsService {
         StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries, records: records,
                      userExercises: userExercises, library: .bundled, calendar: TestClock.calendar, now: { now },
-                     runEfforts: runEfforts)
+                     runEfforts: runEfforts, exerciseSettings: exerciseSettings)
     }
 }
 

@@ -35,6 +35,26 @@ struct StatsServiceTests {
         #expect(summary.runs[0].seconds == 1_350)
     }
 
+    /// RPE coupé sur la fiche d'un exercice : ses RPE sont masqués du RPE moyen, puis reviennent quand on le réactive.
+    @Test func theAverageRPEHidesAnExerciseWhoseRPEIsTurnedOff() async throws {
+        let repositories = StatsRepositories()
+        let bench = ExerciseReference.content(id: "bench-press-barbell")
+        let pullUp = ExerciseReference.content(id: "pull-up")
+        let start = StatsFixtures.now.addingTimeInterval(-3 * 86_400)
+        let sets = [WorkoutSet(order: 0, exercise: bench, exerciseName: "Développé couché", setType: .working,
+                               actualWeightKg: 100, actualReps: 5, rpe: 8),
+                    WorkoutSet(order: 1, exercise: pullUp, exerciseName: "Tractions", setType: .working, actualReps: 8, rpe: 6)]
+        try await repositories.workouts.save(WorkoutSession(startedAt: start, kind: .strength, source: .pulse, status: .completed,
+                                                            title: "Séance", sets: sets, createdAt: start, updatedAt: start))
+        var settings = ExerciseSettings(exercise: pullUp, rpeEnabled: false, createdAt: start, updatedAt: start)
+        try await repositories.exerciseSettings.save(settings)
+        #expect(try await repositories.service().snapshot(for: .month).sessions.averageRPE?.value == 8)
+
+        settings.rpeEnabled = true
+        try await repositories.exerciseSettings.save(settings)
+        #expect(try await repositories.service().snapshot(for: .month).sessions.averageRPE?.value == 7)
+    }
+
     @Test func emptyHistoryGivesEmptyViews() async throws {
         let snapshot = try await StatsRepositories().service().snapshot(for: .month)
 

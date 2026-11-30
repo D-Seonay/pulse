@@ -49,6 +49,27 @@ private func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .complete
     #expect(model.blocks[1].sets.map(\.text) == ["15 × 12"])
 }
 
+/// RPE coupé sur la fiche d'un exercice (Overload, `SPEC.md` §7.8) : ses RPE sont masqués du détail, pas effacés de la séance,
+/// et reviennent quand on le réactive.
+@MainActor @Test func detailHidesTheRPEOfAnExerciseWhoseRPEIsTurnedOff() async throws {
+    let fixture = TrainFixture()
+    let session = try await hevyPush(fixture)
+    let date = TrainClock.date(month: 10, day: 13, hour: 8)
+    var settings = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date)
+    try await fixture.environment.exerciseSettings.save(settings)
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: session.id)
+    await model.load()
+    let hidden = try #require(model.blocks.first)
+    #expect(hidden.sets.map(\.rpe) == [nil, nil, nil])
+    #expect(!hidden.sets.contains { TrainText.sessionSetSpoken($0).contains("RPE") })
+    #expect(model.session?.sets.compactMap(\.rpe) == [8, 9.5])
+
+    settings.rpeEnabled = true
+    try await fixture.environment.exerciseSettings.save(settings)
+    await model.load()
+    #expect(model.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
+}
+
 @MainActor @Test func detailLabelsTheMembersOfATriSet() async throws {
     let fixture = TrainFixture()
     let date = TrainClock.date(month: 10, day: 12, hour: 18)
