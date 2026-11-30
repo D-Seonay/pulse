@@ -66,4 +66,16 @@ struct RunActivityTextTests {
         #expect(RunActivityText.accessibilityLabel(paused)
                 == "Course Sortie facile, en pause, 10 minutes, 4,4 kilomètres, 5 minutes 32 par kilomètre")
     }
+
+    @Test func intervalBlockIsShownAndSpoken() {
+        var running = state()
+        running.title = "Fractionné"
+        running.interval = RunActivityInterval(block: IntervalBlock(kind: .effort, repetition: 3, length: .meters(400)),
+                                               repetitions: 8)
+        #expect(RunActivityText.block(running.interval ?? RunActivityInterval(block: .init(kind: .warmup, repetition: 0,
+                                                                                            length: .seconds(60)), repetitions: 1))
+            == "Effort 3/8 · 400 m")
+        #expect(RunActivityText.accessibilityLabel(running)
+            == "Course Fractionné, Effort 3 sur 8, 400 mètres, 4,4 kilomètres, 5 minutes 32 par kilomètre")
+    }
 }

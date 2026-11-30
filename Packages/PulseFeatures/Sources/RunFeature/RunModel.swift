@@ -143,6 +143,19 @@ public final class RunModel {
         announcesKilometres ? nil : RunText.kilometerPassed(from: previous, to: current)
     }
 
+    /// Le bloc où vient d'entrer le fractionné, à dire à VoiceOver ; `nil` quand les annonces vocales le disent déjà.
+    func intervalAnnouncement() -> String? {
+        guard !announcesKilometres, let progress = snapshot?.interval else { return nil }
+        return RunText.spokenText(for: .interval(progress))
+    }
+
+    /// « Bloc suivant » : termine le bloc en cours du fractionné et passe au suivant.
+    public func skipIntervalBlock() async {
+        guard phase == .running else { return }
+        await environment.service.skipIntervalBlock()
+        coordinator?.update(await environment.service.current())
+    }
+
     public func pause() async {
         guard phase == .running else { return }
         await environment.service.pause()

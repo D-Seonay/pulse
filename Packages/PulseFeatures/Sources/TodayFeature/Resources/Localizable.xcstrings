@@ -166,12 +166,32 @@
         }
       }
     },
+    "Fatigue modérée : %lld répétitions au lieu de %lld, même effort et même récupération." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatigue modérée : %1$lld répétitions au lieu de %2$lld, même effort et même récupération."
+          }
+        }
+      }
+    },
     "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits."
+          }
+        }
+      }
+    },
+    "Même échauffement, même effort, même récupération : seulement moins de répétitions." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Même échauffement, même effort, même récupération : seulement moins de répétitions."
           }
         }
       }

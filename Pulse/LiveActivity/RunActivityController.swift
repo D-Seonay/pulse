@@ -39,9 +39,19 @@ struct RunActivityController: RunActivityControlling {
     }
 
     static func contentState(for state: RunActivityState) -> PulseRunAttributes.ContentState {
-        PulseRunAttributes.ContentState(
+        let block = state.interval?.block
+        var seconds: Int?
+        var meters: Int?
+        switch block?.length {
+        case .seconds(let value)?: seconds = value
+        case .meters(let value)?: meters = value
+        case nil: break
+        }
+        return PulseRunAttributes.ContentState(
             title: state.title, timerStart: state.timerStart, frozenElapsedSeconds: state.frozenElapsedSeconds,
-            distanceMeters: state.distanceMeters, averagePaceSecondsPerKm: state.averagePaceSecondsPerKm, isPaused: state.isPaused)
+            distanceMeters: state.distanceMeters, averagePaceSecondsPerKm: state.averagePaceSecondsPerKm, isPaused: state.isPaused,
+            intervalKind: block?.kind.rawValue, intervalRepetition: block?.repetition, intervalRepetitions: state.interval?.repetitions,
+            intervalSeconds: seconds, intervalMeters: meters, intervalEndsAt: state.interval?.endsAt)
     }
 
     private static func content(for state: RunActivityState) -> ActivityContent<PulseRunAttributes.ContentState> {

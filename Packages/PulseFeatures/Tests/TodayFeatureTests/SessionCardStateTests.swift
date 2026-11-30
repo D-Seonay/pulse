@@ -110,6 +110,29 @@ struct SessionCardStateTests {
         #expect(card.suggestion == "Fatigue modérée : remplace le fractionné par une sortie facile de même durée.")
     }
 
+    /// Un fractionné guidé en fatigue modérée : la carte montre le fractionné allégé, et la course part avec lui.
+    @Test func guidedIntervalsUnderFatigueLoseRepetitions() throws {
+        guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
+            Issue.record("Une course était attendue")
+            return
+        }
+        day = RunDayEditor.setIntervals(IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400),
+                                                        recoverySeconds: 90, cooldownMinutes: 10), in: day)
+        let scored = recovery(50)
+        let session = TodaySession(plannedDay: .run(day), recovery: scored)
+        let card = try #require(run(SessionCardState.make(session: session, score: .scored(scored), directory: directory)))
+        #expect(card.target == "10 min + 6 × 400 m, récup 1 min 30 + 10 min")
+        #expect(card.targetSpoken == "Échauffement 10 minutes, 6 fois 400 mètres, récupération 1 minute 30, retour au calme 10 minutes")
+        #expect(card.suggestion == "Fatigue modérée : 6 répétitions au lieu de 8, même effort et même récupération.")
+        #expect(card.launch.runType == .intervals && card.launch.intervals?.repetitions == 6)
+        #expect(card.launch.adjustmentNote == "6 répétitions au lieu de 8")
+        // En forme, le fractionné part tel que décrit.
+        let fresh = recovery(90)
+        let full = try #require(run(SessionCardState.make(session: TodaySession(plannedDay: .run(day), recovery: fresh),
+                                                          score: .scored(fresh), directory: directory)))
+        #expect(full.launch.intervals?.repetitions == 8 && full.suggestion == nil)
+    }
+
     @Test func overreachedRunSuggestsRest() throws {
         let card = try #require(run(try card("runner-strength", on: "2026-11-05T08:00", score: 30)))
         #expect(card.title == "Fractionné" && card.target == "30 min")

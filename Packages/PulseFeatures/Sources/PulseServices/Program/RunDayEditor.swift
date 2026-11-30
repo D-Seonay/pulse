@@ -71,12 +71,32 @@ public enum RunDayEditor {
         return .none
     }
 
-    /// Change le type. Le jour prend le nom du nouveau type : une course n'a pas d'autre nom à l'écran. L'objectif reste.
+    /// Change le type. Le jour prend le nom du nouveau type : une course n'a pas d'autre nom à l'écran. L'objectif reste, sauf
+    /// pour un fractionné, qui devient guidé (`IntervalWorkout.standard`, sans objectif) ; quitter le fractionné retire ses blocs
+    /// et rend l'objectif du nouveau type s'il n'en restait pas.
     public static func setType(_ type: RunType, in day: RoutineDay) -> RoutineDay {
         guard day.runType != type else { return day }
         var result = day
         result.runType = type
         result.name = type.localizedName
+        if type == .intervals {
+            return setIntervals(day.runIntervals ?? .standard, in: result)
+        }
+        if result.runIntervals != nil { return setIntervals(nil, in: result) }
+        return result
+    }
+
+    /// Guide la course par les blocs d'un fractionné, ramenés dans leurs bornes : ils remplacent l'objectif. `nil` retire les
+    /// blocs et rend l'objectif du type, pour que la course reste guidée par quelque chose.
+    public static func setIntervals(_ intervals: IntervalWorkout?, in day: RoutineDay) -> RoutineDay {
+        guard let intervals else {
+            var result = day
+            result.runIntervals = nil
+            guard goal(of: result) == .none else { return result }
+            return setGoal(RunDayRules.defaultGoal(for: result.runType ?? RunDayRules.defaultType), in: result)
+        }
+        var result = setGoal(.none, in: day)
+        result.runIntervals = intervals.clamped
         return result
     }
 
@@ -93,11 +113,17 @@ public enum RunDayEditor {
         return result
     }
 
-    /// Le jour de course remis d'aplomb : un type, un seul objectif dans ses bornes, aucun exercice.
+    /// Le jour de course remis d'aplomb : un type, un seul objectif dans ses bornes, aucun exercice ; des blocs dans leurs bornes
+    /// pour un fractionné guidé, qui n'a alors pas d'objectif, et aucun bloc pour un autre type.
     static func normalized(_ day: RoutineDay) -> RoutineDay {
         var result = setGoal(goal(of: day), in: day)
         result.runType = day.runType ?? RunDayRules.defaultType
         result.exercises = []
+        if result.runType == .intervals, let intervals = day.runIntervals {
+            result = setIntervals(intervals, in: result)
+        } else {
+            result.runIntervals = nil
+        }
         return result
     }
 }

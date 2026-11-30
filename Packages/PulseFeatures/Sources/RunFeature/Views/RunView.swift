@@ -41,6 +41,10 @@ struct RunView: View {
             // Le passage d'un km est dit à VoiceOver sans couper la parole en cours, seulement sans annonces vocales.
             if let text = model.kilometerAnnouncement(from: previous, to: current) { PulseAnnouncement.post(text, priority: .low) }
         }
+        .onChange(of: model.snapshot?.interval.map { $0.spans.count * 2 + ($0.isFinished ? 1 : 0) }) { previous, current in
+            // Le changement de bloc est dit à VoiceOver, seulement sans annonces vocales.
+            if previous != nil, previous != current, let text = model.intervalAnnouncement() { PulseAnnouncement.post(text) }
+        }
         .confirmationDialog(String(localized: "Terminer la course ?", bundle: .module), isPresented: $confirmsFinish,
                             titleVisibility: .visible) {
             Button(String(localized: "Terminer", bundle: .module)) { Task { await model.finish() } }
@@ -52,6 +56,9 @@ struct RunView: View {
         ScrollView {
             VStack(spacing: 20) {
                 header(snapshot)
+                if let progress = snapshot.interval {
+                    RunIntervalCard(snapshot: snapshot, progress: progress) { Task { await model.skipIntervalBlock() } }
+                }
                 RunLiveMetrics(snapshot: snapshot)
                 notices(snapshot)
                 RunAnnouncesToggle(model: model)

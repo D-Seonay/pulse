@@ -39,5 +39,6 @@ public enum TrainIdentifiers {
     public static let runDayPrefix = "program.run."
     public static let runDayType = "run.type"
     public static let runDayGoal = "run.goal"
+    public static let runDayGuided = "run.guided"
     public static let runDaySave = "run.save"
 }

@@ -28,6 +28,8 @@ struct StrengthCard: Equatable {
 struct RunCard: Equatable {
     var title: String
     var target: String?
+    /// La cible dite par VoiceOver, quand elle diffère de l'affichage (les blocs d'un fractionné guidé).
+    var targetSpoken: String?
     var suggestion: String?
     var launch: RunLaunch
     /// Une course est déjà terminée aujourd'hui : ni consigne ni « Démarrer la course ».
@@ -89,7 +91,10 @@ enum SessionCardState: Equatable {
             let suggestion = status == .adjusted ? session.adjusted.flatMap(runSuggestion) : nil
             // L'ajustement ne part avec la course que tant qu'il tient : « Séance d'origine » rétablie, la course reste telle que prévue.
             let launch = RunLaunch.planned(day, programID: programID, adjusted: status == .adjusted ? session.adjusted : nil)
-            return .run(RunCard(title: day.runType?.localizedName ?? day.name, target: runTarget(day), suggestion: suggestion,
+            // Un fractionné guidé montre ses blocs tels qu'ils partiront, allégés en fatigue modérée.
+            return .run(RunCard(title: day.runType?.localizedName ?? day.name,
+                                target: launch.intervals.map(PulseIntervalText.summary) ?? runTarget(day),
+                                targetSpoken: launch.intervals.map(PulseIntervalText.summarySpoken), suggestion: suggestion,
                                 launch: launch))
         case .strength(let day):
             return strength(day, session: session, status: status, directory: directory)
@@ -130,6 +135,12 @@ enum SessionCardState: Equatable {
         }
         if kinds.contains(.swapIntervalsForEasy) {
             return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de même durée.", bundle: .module)
+        }
+        if let lighter = adjusted.adjustments.first(where: { $0.kind == .lighterIntervals }),
+           let after = adjusted.day.runIntervals?.repetitions {
+            let before = after + Int(abs(lighter.value ?? 0))
+            return String(localized: "Fatigue modérée : \(after) répétitions au lieu de \(before), même effort et même récupération.",
+                          bundle: .module)
         }
         return nil
     }

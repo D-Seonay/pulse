@@ -27,6 +27,11 @@ public final class RunDayEditorModel {
     /// La dernière durée et la dernière distance réglées : passer d'un objectif à l'autre puis revenir ne perd pas la valeur.
     @ObservationIgnored private var lastMinutes = RunDayRules.defaultMinutes
     @ObservationIgnored private var lastKilometres = RunDayRules.defaultKilometres
+    /// Le dernier fractionné décrit et les dernières longueurs d'effort : couper le guidage, ou passer de la durée à la distance,
+    /// puis revenir ne perd rien.
+    @ObservationIgnored private var lastIntervals: IntervalWorkout?
+    @ObservationIgnored private var lastEffortSeconds = 60
+    @ObservationIgnored private var lastEffortMeters = 400
 
     public init(environment: TrainEnvironment, programID: UUID, dayID: UUID) {
         self.environment = environment
@@ -75,6 +80,19 @@ public final class RunDayEditorModel {
         day != saved
     }
 
+    /// Le fractionné guidé ; `nil` pour une course libre, guidée par son objectif.
+    public var intervals: IntervalWorkout? {
+        day.runIntervals
+    }
+
+    /// La forme de l'effort du fractionné : une durée ou une distance.
+    public var effortKind: RunGoalKind {
+        switch day.runIntervals?.effort {
+        case .seconds?: .duration
+        case .meters?, nil: .distance
+        }
+    }
+
     // MARK: - Brouillon
 
     /// Change le type : la course prend le nom du nouveau type.
@@ -100,6 +118,35 @@ public final class RunDayEditorModel {
     public func setKilometres(_ kilometres: Double) {
         day = RunDayEditor.setGoal(.kilometres(kilometres), in: day)
         remember(goal)
+    }
+
+    /// Guide le fractionné par ses blocs (le dernier décrit, sinon celui proposé par défaut), ou revient à un objectif.
+    public func setGuided(_ guided: Bool) {
+        guard guided != (intervals != nil) else { return }
+        if !guided { lastIntervals = intervals }
+        day = RunDayEditor.setIntervals(guided ? lastIntervals ?? .standard : nil, in: day)
+    }
+
+    /// Modifie le fractionné guidé ; sans effet pour une course libre. Les valeurs sont ramenées dans leurs bornes.
+    public func updateIntervals(_ change: (inout IntervalWorkout) -> Void) {
+        guard var workout = intervals else { return }
+        change(&workout)
+        day = RunDayEditor.setIntervals(workout, in: day)
+        switch workout.clamped.effort {
+        case .seconds(let seconds): lastEffortSeconds = seconds
+        case .meters(let meters): lastEffortMeters = meters
+        }
+    }
+
+    /// Passe l'effort à une durée ou à une distance, en reprenant la dernière valeur réglée pour cette forme. Sans objectif,
+    /// rien ne change : un effort a toujours une longueur.
+    public func setEffortKind(_ kind: RunGoalKind) {
+        guard kind != effortKind else { return }
+        switch kind {
+        case .none: return
+        case .duration: updateIntervals { $0.effort = .seconds(lastEffortSeconds) }
+        case .distance: updateIntervals { $0.effort = .meters(lastEffortMeters) }
+        }
     }
 
     // MARK: - Enregistrement

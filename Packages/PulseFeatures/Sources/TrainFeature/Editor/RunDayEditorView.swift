@@ -5,8 +5,9 @@ import PulseServices
 import SwiftUI
 
 /// L'éditeur d'une course du programme : son type (sortie facile, fractionné, sortie longue) et son objectif, une durée, une
-/// distance ou rien. Comme l'éditeur d'une routine, il travaille sur un brouillon, enregistré par « Enregistrer » et abandonné,
-/// après confirmation, à la sortie. À présenter dans une pile de navigation : l'écran fournit « Annuler » et « Enregistrer ».
+/// distance ou rien ; pour un fractionné, ses blocs (échauffement, répétitions d'effort et de récupération, retour au calme).
+/// Comme l'éditeur d'une routine, il travaille sur un brouillon, enregistré par « Enregistrer » et abandonné, après
+/// confirmation, à la sortie. À présenter dans une pile de navigation : l'écran fournit « Annuler » et « Enregistrer ».
 public struct RunDayEditorView: View {
     @State private var model: RunDayEditorModel
     @State private var confirmsDiscard = false
@@ -102,6 +103,18 @@ public struct RunDayEditorView: View {
                 Text(String(localized: "Type de course", bundle: .module))
             }
             .listRowBackground(PulsePalette.surface)
+            if model.type == .intervals {
+                RunIntervalsSection(model: model)
+                    .listRowBackground(PulsePalette.surface)
+            }
+            if model.intervals == nil {
+                goalSection
+            }
+        }
+        .scrollContentBackground(.hidden)
+    }
+
+    private var goalSection: some View {
             Section {
                 Picker(selection: Binding(get: { model.goalKind }, set: { model.setGoalKind($0) })) {
                     ForEach(RunGoalKind.allCases, id: \.self) { kind in
@@ -121,8 +134,6 @@ public struct RunDayEditorView: View {
                             bundle: .module))
             }
             .listRowBackground(PulsePalette.surface)
-        }
-        .scrollContentBackground(.hidden)
     }
 
     /// Le pas à pas de la durée ou de la distance ; rien sans objectif.

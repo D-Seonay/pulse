@@ -87,6 +87,9 @@ struct RunSessionFixture {
         case .kilometer(let kilometer, let moving, let split): "km \(kilometer) \(moving) \(split)"
         case .halfTarget: "mi-objectif"
         case .targetReached: "objectif atteint"
+        case let .intervalBlock(block, repetitions, pace):
+            "\(block.kind.rawValue) \(block.repetition)/\(repetitions)" + (pace.map { " allure \($0)" } ?? "")
+        case .intervalsFinished(let pace): "fractionné terminé" + (pace.map { " allure \($0)" } ?? "")
         }
     }
 

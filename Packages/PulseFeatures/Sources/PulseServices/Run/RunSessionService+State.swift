@@ -19,6 +19,9 @@ struct ActiveRun {
     var progress: Double?
     /// Avance à chaque pause et reprise : les effets calculés avant ne s'appliquent plus.
     var generation = 0
+    /// Le rang du bloc de fractionné déjà annoncé (le nombre de blocs une fois terminé) ; `nil` pour une course libre. Calculé
+    /// à la création : une course reprise après un crash ne répète pas le bloc en cours.
+    var intervalIndex: Int?
 
     init(draft: RunDraft, builder: RunTrackBuilder? = nil, recordsHealth: Bool, at date: Date) {
         self.draft = draft
@@ -31,6 +34,7 @@ struct ActiveRun {
         let moving = RunClock.movingSeconds(from: draft.startedAt, pauses: draft.pauses, at: date)
         progress = draft.launch.targetProgress(movingSeconds: moving, distanceMeters: distance)
         reminderReference = movementReference
+        intervalIndex = intervalProgress(at: date).map { Self.index(of: $0) }
     }
 
     var sessionID: UUID { draft.sessionID }
@@ -52,6 +56,29 @@ struct ActiveRun {
     /// qu'à son départ.
     var watchesForgetting: Bool {
         !draft.locationDenied && !builder.accepted.isEmpty
+    }
+
+    /// Où en est le fractionné à `date` ; `nil` pour une course libre. Sans localisation, les blocs en distance attendent
+    /// « Bloc suivant ».
+    func intervalProgress(at date: Date) -> IntervalProgress? {
+        guard let workout = draft.launch.intervals else { return nil }
+        let moving = RunClock.movingSeconds(from: draft.startedAt, pauses: draft.pauses, at: date)
+        let samples = draft.locationDenied ? [] : builder.segmentSamples(pauses: draft.pauses)
+        return IntervalTimeline.progress(of: workout, samples: samples, skips: draft.intervalSkips, movingSeconds: moving)
+    }
+
+    /// L'annonce due si le fractionné a changé de bloc depuis la dernière fois ; vide sinon. Quand plusieurs blocs ont passé
+    /// d'un coup, seul le dernier est dit.
+    mutating func intervalEvents(at date: Date) -> [RunAnnouncementEvent] {
+        guard let progress = intervalProgress(at: date) else { return [] }
+        let index = Self.index(of: progress)
+        guard index != intervalIndex else { return [] }
+        intervalIndex = index
+        return [.interval(progress)]
+    }
+
+    private static func index(of progress: IntervalProgress) -> Int {
+        progress.current?.index ?? progress.blockCount
     }
 
     /// Le brouillon est écrit maintenant : il est daté et le repère de la cadence revient à `date`.
@@ -86,7 +113,7 @@ extension RunSessionService {
             averagePace: distance == nil ? nil : active.builder.averagePace(pauses: pauses, at: date),
             heartRate: active.heartRate,
             targetProgress: active.draft.launch.targetProgress(movingSeconds: moving, distanceMeters: distance), gps: active.gps,
-            locationDenied: active.draft.locationDenied)
+            locationDenied: active.draft.locationDenied, interval: active.intervalProgress(at: date))
     }
 
     /// En mouvement, le chronomètre système part de `date − temps en mouvement` ; en pause, le temps est figé.
@@ -98,7 +125,15 @@ extension RunSessionService {
             timerStart: active.isPaused ? nil : date.addingTimeInterval(-moving), frozenElapsedSeconds: Int(moving),
             distanceMeters: active.distance,
             averagePaceSecondsPerKm: active.distance == nil ? nil : active.builder.averagePace(pauses: pauses, at: date),
-            isPaused: active.isPaused)
+            isPaused: active.isPaused, interval: activityInterval(of: active, moving: moving, at: date))
+    }
+
+    /// Le bloc en cours pour la Live Activity, avec sa fin prévue hors pause s'il se mesure en temps ; `nil` pour une course libre
+    /// ou un fractionné terminé.
+    private func activityInterval(of active: ActiveRun, moving: Double, at date: Date) -> RunActivityInterval? {
+        guard let progress = active.intervalProgress(at: date), let current = progress.current else { return nil }
+        let endsAt = active.isPaused ? nil : progress.remainingSeconds(at: moving).map { date.addingTimeInterval($0) }
+        return RunActivityInterval(block: current.block, repetitions: progress.repetitions, endsAt: endsAt)
     }
 }
 
