@@ -123,14 +123,16 @@ public enum LiveSessionPlanner {
                                     workedMuscles: workedMuscles)
         let sets = LiveSessionPlanner.warmupSets(firstWorkingKg: working.first?.proposed.weightKg, plan: warmupPlan,
                                                  incrementKg: incrementKg) + working
-        let lowered = planned.map { routineExercise.targetRPE < $0.targetRPE } ?? false
+        // RPE coupé (issue #153) : ni plafond de RPE, ni « RPE 7 max » dans la note du jour.
+        let lowered = rpeEnabled && (planned.map { routineExercise.targetRPE < $0.targetRPE } ?? false)
         let exercise = LiveExercise(
             exercise: routineExercise.exercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
             isBarbell: barType != nil, incrementKg: incrementKg, supersetGroup: routineExercise.supersetGroup,
             restSeconds: routineExercise.restSeconds, rpeCap: lowered ? routineExercise.targetRPE : nil,
             dayNote: LiveSessionText.dayNote(loadAdjustment: loadAdjustment,
                                              hasHistory: !lastSets.isEmpty && dropped.drop == nil && progressionEnabled,
-                                             policy: context.policy, planned: planned, adjusted: routineExercise),
+                                             policy: context.policy, planned: planned, adjusted: routineExercise,
+                                             asksRPE: rpeEnabled),
             lastTimeText: LiveSessionText.lastTime(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
             lastTimeSpoken: LiveSessionText.lastTimeSpoken(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
             note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop, barType: barType,

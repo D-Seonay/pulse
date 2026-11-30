@@ -59,6 +59,33 @@ struct ReplacementTests {
         #expect(replacement.dayNote == "Remplace Développé couché à la barre · charge estimée, à ajuster")
     }
 
+    /// La charge équivalente s'arrondit sur la barre retenue pour l'exercice remplaçant, pas sur la barre devinée (issue #153).
+    @Test func theEquivalentLoadRoundsOnTheChosenBarOfTheReplacement() throws {
+        let press = ExerciseReference.content(id: "overhead-press-barbell")
+        let session = benchSession()
+        var profile = Fix.profile()
+        profile.womenBarWeightKg = 16
+        let chosen = ExerciseSettings(exercise: press, barType: .women, createdAt: .t0, updatedAt: .t0)
+        let replacement = try #require(ReplacementPlanner.replacement(
+            of: session.exercises[0], with: press, reason: .other, directory: Fix.directory, history: [],
+            settings: chosen, profile: profile, policy: session.policy))
+        let load = try #require(replacement.sets.first { $0.setType == .working }?.proposed.weightKg)
+        // Barre de 16 kg et disques de 1,25 kg : 16 + 2,5 × n, ce que la barre olympique de 20 kg ne donne jamais.
+        #expect((load - 16).truncatingRemainder(dividingBy: 2.5) == 0)
+    }
+
+    /// Un remplaçant dont le RPE est coupé ne reprend pas le plafond de RPE de l'exercice remplacé.
+    @Test func aReplacementWithoutRPEHasNoRPECap() throws {
+        let day = Fix.day([Fix.exercise(Fix.bench, rpe: 8, rest: 120)])
+        let session = Fix.session(Fix.launch(day, .moderateFatigue), history: [Fix.bench: flatBench])
+        #expect(session.exercises[0].rpeCap == 7.5)
+        let off = ExerciseSettings(exercise: dumbbellBench, rpeEnabled: false, createdAt: .t0, updatedAt: .t0)
+        let replacement = try #require(ReplacementPlanner.replacement(
+            of: session.exercises[0], with: dumbbellBench, reason: .other, directory: Fix.directory, history: [],
+            settings: off, profile: Fix.profile(), policy: session.policy))
+        #expect(replacement.rpeCap == nil && !replacement.asksRPE)
+    }
+
     @Test func withHistoryTheReplacementUsesItsOwnValues() throws {
         let session = benchSession()
         let history = [Fix.done(chestPress, 50, 9), Fix.done(chestPress, 50, 9)]
