@@ -44,7 +44,9 @@ struct LiveSetRow: View {
                     HStack(alignment: .bottom, spacing: 8) {
                         titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
                         titled(Self.cellTitle(for: valueKind, loadKind: exercise.loadKind)) { valueCell }
-                        titled(String(localized: "RPE", bundle: .module)) { rpeCell }
+                        if exercise.asksRPE {
+                            titled(String(localized: "RPE", bundle: .module)) { rpeCell }
+                        }
                     }
                 }
             } else {
@@ -53,7 +55,7 @@ struct LiveSetRow: View {
                     previous
                     weightCell
                     valueCell
-                    rpeCell
+                    if exercise.asksRPE { rpeCell }
                     checkButton
                 }
             }
@@ -191,11 +193,14 @@ struct LiveSetRow: View {
     private var valueCell: some View {
         let kind = valueKind
         let saved = exercise.tracksDuration ? set.durationSeconds : set.reps
+        // Une durée s'affiche en minutes et secondes, comme elle se tape : « 1:30 ».
+        let savedText = exercise.tracksDuration ? saved.map(KeypadInput.durationText(seconds:)) : saved.map(String.init)
+        let shown = text(for: kind, saved: savedText ?? "\u{2013}")
         return ValueCell(
-            text: text(for: kind, saved: saved.map(String.init) ?? "\u{2013}"), isEmpty: saved == nil,
+            text: shown, isEmpty: saved == nil,
+            spokenText: exercise.tracksDuration ? KeypadInput.durationSeconds(shown).map(PulseSpoken.duration(seconds:)) : nil,
             isProposed: !isDone && Self.isProposed(kind, in: set), isFocused: model.focus == field(kind), width: width(valueWidth),
-            label: exercise.tracksDuration ? String(localized: "Secondes", bundle: .module)
-                : String(localized: "Répétitions", bundle: .module), hint: keypadHint,
+            label: Self.valueLabel(tracksDuration: exercise.tracksDuration), hint: keypadHint,
             identifier: LiveSessionIdentifiers.reps(exercise: exerciseIndex, set: index)
         ) { model.focus(field(kind)); rpeSet = nil }
     }
@@ -279,6 +284,8 @@ struct LiveSetRow: View {
 private struct ValueCell: View {
     let text: String
     let isEmpty: Bool
+    /// Ce que VoiceOver dit à la place du texte : « 1 minute 30 » pour « 1:30 ».
+    var spokenText: String?
     let isProposed: Bool
     let isFocused: Bool
     let width: CGFloat?
@@ -308,7 +315,7 @@ private struct ValueCell: View {
         .buttonStyle(LivePressStyle())
         .pulseAnimation(.snappy(duration: 0.18), value: isFocused)
         .accessibilityLabel(label)
-        .accessibilityValue(LiveSetRow.cellSpokenValue(text: text, isEmpty: isEmpty, isProposed: isProposed))
+        .accessibilityValue(LiveSetRow.cellSpokenValue(text: spokenText ?? text, isEmpty: isEmpty, isProposed: isProposed))
         .accessibilityHint(hint)
         .accessibilityAddTraits(isFocused ? .isSelected : [])
         .accessibilityIdentifier(identifier)

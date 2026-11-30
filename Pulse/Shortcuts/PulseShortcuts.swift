@@ -42,5 +42,33 @@ struct PulseShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "Lancer une course",
             systemImageName: "figure.run")
+        AppShortcut(
+            intent: OneRepMaxIntent(),
+            phrases: [
+                "Quel est mon 1RM au \(\.$exercise) dans \(.applicationName)",
+                "Mon 1RM au \(\.$exercise) dans \(.applicationName)",
+                "Quel est mon 1RM dans \(.applicationName)",
+                "Mon 1RM estimé dans \(.applicationName)"
+            ],
+            shortTitle: "1RM estimé",
+            systemImageName: "scalemass")
+        AppShortcut(
+            intent: MonthRecordsIntent(),
+            phrases: [
+                "Mes records du mois dans \(.applicationName)",
+                "Quels sont mes records du mois dans \(.applicationName)",
+                "Mes records \(.applicationName)"
+            ],
+            shortTitle: "Records du mois",
+            systemImageName: "trophy")
+        AppShortcut(
+            intent: WeekSessionsIntent(),
+            phrases: [
+                "Combien de séances cette semaine dans \(.applicationName)",
+                "Mes séances de la semaine dans \(.applicationName)",
+                "Combien de séances j'ai faites cette semaine avec \(.applicationName)"
+            ],
+            shortTitle: "Séances de la semaine",
+            systemImageName: "calendar")
     }
 }

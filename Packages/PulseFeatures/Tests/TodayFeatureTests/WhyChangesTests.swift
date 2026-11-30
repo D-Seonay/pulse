@@ -90,6 +90,16 @@ struct WhyChangesTests {
         #expect(!pills(content).contains("+2,5"))
     }
 
+    @Test func fatigueDaySaysTheDropsOfTheDay() throws {
+        // Une reprise baisse le développé couché même un jour de fatigue : la ligne le dit, « Charges inchangées » serait faux.
+        let drop = SessionAdjustment(kind: .load, reason: "Développé couché — Reprise après 9 semaines : −10 %", value: -7.5)
+        let content = try WhyFixture.content(WhyFixture.recovery(), loadAdjustments: [benchIncrease, drop])
+        #expect(content.changes.last == Change(pill: "\u{2212}7,5", title: "Développé couché — Reprise après 9 semaines : −10 %",
+                                               detail: nil))
+        #expect(!content.changes.contains { $0.title == "Charges inchangées" })
+        #expect(!pills(content).contains("+2,5"))
+    }
+
     /// Sans calcul des charges (score estimé, calibration en cours : la hausse est bloquée), la ligne d'origine reste.
     @Test func normalDayWithoutLoadsKeepsTheUnchangedLine() throws {
         let content = try WhyFixture.content(WhyFixture.recovery(score: 75))

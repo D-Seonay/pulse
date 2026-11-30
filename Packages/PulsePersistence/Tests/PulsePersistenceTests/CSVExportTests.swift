@@ -46,6 +46,8 @@ import Testing
     #expect(profile.hasPrefix("id,first_name,"))
     #expect(profile.contains("rest_timer_notification_enabled,sleep_goal_minutes,weekday_wake_minutes,weekend_wake_minutes,"
         + "bedtime_reminder_enabled,bedtime_reminder_lead_minutes,"))
+    #expect(profile.contains("bar_weight_kg,women_bar_weight_kg,ez_bar_weight_kg,trap_bar_weight_kg,available_plates_kg,"))
+    #expect(profile.contains("running_level,training_age,training_age_set_at,focus,"))
     let recoveries = try String(contentsOf: folder.appendingPathComponent("daily_recoveries.csv"), encoding: .utf8)
     #expect(recoveries.contains("frozen_at,original_session_chosen"))
 }
@@ -59,6 +61,7 @@ import Testing
     let tables = CSVTables.tables(from: document, timeZone: Fixed.calendar.timeZone)
     let settings = try #require(tables[.exerciseSettings])
     #expect(settings.header == ["id", "content_exercise_id", "user_exercise_id", "increment_kg", "warmup_set_count",
+                                "bar_type", "rpe_enabled", "progression_enabled", "goal_weight_kg", "goal_reps", "goal_set_at",
                                 "created_at", "updated_at"])
     #expect(settings.rows.count == 1)
     #expect(try #require(tables[.workoutSessions]).header.contains("exercise_notes"))
@@ -70,7 +73,8 @@ import Testing
         == ["deep_minutes", "core_minutes", "rem_minutes", "unspecified_minutes", "awake_minutes"])
     let userHeader = try #require(tables[.userExercises]).header
     #expect(["load_kind", "is_compound", "tracks_duration"].allSatisfy(userHeader.contains))
-    #expect(CSVTables.readme(for: document).contains("exercise_settings.csv : réglages par exercice (incrément, échauffement)"))
+    #expect(CSVTables.readme(for: document).contains(
+        "exercise_settings.csv : réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme)"))
 }
 
 @Test func csvIncludesLocalHealthValues() async throws {

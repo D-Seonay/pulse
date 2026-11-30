@@ -18,7 +18,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(url.lastPathComponent.hasPrefix("Pulse-") && url.pathExtension == "json")
     let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
     let snapshot = try await ExportSnapshotLoader(modelContainer: box.container).snapshot()
-    #expect(doc.format == "pulse-export" && doc.formatVersion == 1 && doc.schemaVersion == 3 && doc.contentVersion == "1.0.0")
+    #expect(doc.format == "pulse-export" && doc.formatVersion == 1 && doc.contentVersion == "1.0.0")
     #expect(doc.appVersion == "1.0 (1)" && doc.units.weight == "kg")
     #expect(doc.workoutSessions.count == 1 && doc.workoutSessions[0].sets.count == 9)
     // Le format est à la seconde près : on compare au document attendu passé par le même encodage.
@@ -77,6 +77,15 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).count == 1)
 }
 
+/// L'export annonce la version courante du schéma, la dernière du plan de migration, sans constante à tenir à jour.
+@Test func exportAnnouncesTheCurrentSchemaVersion() async throws {
+    let box = try ModelContainerBox()
+    let url = try await makeExporter(box).exportJSON()
+    let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
+    #expect(doc.schemaVersion == 11)
+    #expect(doc.schemaVersion == Int(PulseMigrationPlan.currentSchema.versionIdentifier.major))
+}
+
 @Test func exportCarriesExerciseSettingsAndTheV3Fields() async throws {
     let box = try ModelContainerBox()
     try await SampleDataSeeder(container: box.container, calendar: Fixed.calendar).seed(now: Fixed.t0)
@@ -86,7 +95,6 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     try await SwiftDataWorkoutRepository(modelContainer: box.container).save(session)
     let url = try await makeExporter(box).exportJSON()
     let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
-    #expect(doc.schemaVersion == 3)
     #expect(doc.exerciseSettings.count == 1)
     #expect(doc.workoutSessions.flatMap(\.sets).contains { $0.durationSeconds == 45 })
     #expect(doc.workoutSessions.flatMap(\.exerciseNotes).map(\.text) == ["Coudes serrés"])

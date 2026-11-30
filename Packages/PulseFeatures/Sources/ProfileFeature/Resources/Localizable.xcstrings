@@ -381,6 +381,16 @@
         }
       }
     },
+    "Ancienneté en musculation" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ancienneté en musculation"
+          }
+        }
+      }
+    },
     "Annonces vocales pendant la course" : {
       "localizations" : {
         "fr" : {
@@ -1227,6 +1237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non précisé"
+          }
+        }
+      }
+    },
+    "Non renseignée" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non renseignée"
           }
         }
       }

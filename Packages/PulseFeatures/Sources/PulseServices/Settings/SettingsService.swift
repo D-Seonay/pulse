@@ -73,7 +73,7 @@ public struct SettingsService: Sendable {
         }
     }
 
-    /// Prénom rogné (vide : absent), disques positifs triés du plus lourd au plus léger, comme `ActiveSessionService.saveBarAndPlates`.
+    /// Prénom rogné (vide : absent), disques positifs triés du plus lourd au plus léger, comme `ActiveSessionService.savePlates`.
     private static func normalize(_ profile: inout UserProfile) {
         if let name = profile.firstName?.trimmingCharacters(in: .whitespacesAndNewlines) {
             profile.firstName = name.isEmpty ? nil : name
@@ -96,8 +96,9 @@ public struct SettingsService: Sendable {
             throw SettingsError.invalidDeadline
         }
         try validateSleep(profile, against: old)
-        if profile.barWeightKg != old.barWeightKg || profile.availablePlatesKg != old.availablePlatesKg {
-            guard profile.barWeightKg > 0, !profile.availablePlatesKg.isEmpty else { throw SettingsError.invalidPlates }
+        let bars = BarType.allCases.map(profile.barWeightKg(for:))
+        if bars != BarType.allCases.map(old.barWeightKg(for:)) || profile.availablePlatesKg != old.availablePlatesKg {
+            guard bars.allSatisfy({ $0 > 0 }), !profile.availablePlatesKg.isEmpty else { throw SettingsError.invalidPlates }
         }
     }
 

@@ -50,9 +50,10 @@ enum LiveFixtures {
     /// séries d'échauffement ont leurs propres tests.
     static func session(_ launch: SessionLaunch, history: [ExerciseReference: [WorkoutSet]] = [:], warmups: Bool = false,
                         settings: [ExerciseReference: ExerciseSettings] = [:],
-                        recent: [ExerciseReference: [RecentExerciseSession]] = [:]) -> LiveSession {
+                        recent: [ExerciseReference: [RecentExerciseSession]] = [:],
+                        plateaus: Set<ExerciseReference> = []) -> LiveSession {
         LiveSessionPlanner.session(for: launch, directory: directory, history: history, settings: settings,
-                                   profile: profile(warmups: warmups), now: .t0, recent: recent)
+                                   profile: profile(warmups: warmups), now: .t0, recent: recent, plateaus: plateaus)
     }
 
     static func profile(warmups: Bool = false) -> UserProfile {

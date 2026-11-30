@@ -16,8 +16,8 @@ public enum ActiveSessionError: Error, Equatable {
 /// après une relance passent par lui. Tous ses appels passent l'un après l'autre par une même file ; chaque changement est
 /// enregistré dans le snapshot avant de rendre la main, puis le repos, sa notification et la Live Activity suivent.
 public final class ActiveSessionService: Sendable {
-    /// Les dernières séances lues par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au cas où
-    /// la plus récente serait une décharge.
+    /// Les dernières séances lues au moins par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au
+    /// cas où la plus récente serait une décharge. `WorkoutRepository.planningSessions` lit plus loin quand il le faut.
     public static let recentSessionCount = 3
 
     let store: any ActiveSessionStore
@@ -100,12 +100,14 @@ public final class ActiveSessionService: Sendable {
                 history[reference] = try await self.workouts.lastSets(for: reference, startedBefore: historyLimit)
                 settingsByExercise[reference] = try await self.settings.settings(for: reference)
                 // La pause et la note se lisent sur toutes les séances d'avant, décharge en cours comprise.
-                recent[reference] = try await self.workouts.recentSessions(
-                    for: reference, startedBefore: launch.past?.start ?? .distantFuture, limit: Self.recentSessionCount)
+                recent[reference] = try await self.workouts.planningSessions(
+                    for: reference, startedBefore: launch.past?.start ?? .distantFuture, lastSets: history[reference] ?? [])
             }
+            let start = launch.past?.start ?? self.now()
+            let plateaus = try await self.plateaus(of: Array(history.keys), before: start, directory: directory)
             let session = LiveSessionPlanner.session(for: launch, directory: directory, history: history,
                                                      settings: settingsByExercise, profile: profile, now: self.now(),
-                                                     recent: recent, calendar: self.calendar)
+                                                     recent: recent, calendar: self.calendar, plateaus: plateaus)
             try await self.save(session, at: session.lastActionAt)
             if !session.isPastEntry { await self.activity.start(Self.activityState(for: session)) }
             return session
@@ -122,19 +124,30 @@ public final class ActiveSessionService: Sendable {
             var added: [LiveExercise] = []
             // Un muscle déjà travaillé dans la séance n'est pas échauffé une seconde fois (spec M4 §8.3).
             var worked = Set(session.exercises.flatMap { directory.info($0.exercise)?.primaryMuscles ?? [] })
+            let plateaus = try await self.plateaus(of: references, before: session.startedAt, directory: directory)
             for reference in references {
+                let history = try await self.workouts.lastSets(for: reference, startedBefore: session.proposalHistoryLimit)
                 added.append(LiveSessionPlanner.exercise(
-                    reference, directory: directory,
-                    history: try await self.workouts.lastSets(for: reference, startedBefore: session.proposalHistoryLimit),
+                    reference, directory: directory, history: history,
                     settings: try await self.settings.settings(for: reference), profile: profile, policy: session.policy,
                     workedMuscles: worked, loadFactor: session.addedLoadFactor,
-                    recent: try await self.workouts.recentSessions(for: reference, startedBefore: session.historyLimit,
-                                                                   limit: Self.recentSessionCount),
-                    now: session.startedAt, calendar: self.calendar))
+                    recent: try await self.workouts.planningSessions(for: reference, startedBefore: session.historyLimit,
+                                                                     lastSets: history),
+                    now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference)))
                 worked.formUnion(directory.info(reference)?.primaryMuscles ?? [])
             }
             return added
         }
+    }
+
+    /// Les exercices de `references` en plateau au début d'une séance commencée à `start`, lus sur les séances des
+    /// `PlateauDetector.planningHistoryDays` jours d'avant : leurs charges baissent (`LoadDropRule`).
+    private func plateaus(of references: [ExerciseReference], before start: Date,
+                          directory: ExerciseDirectory) async throws -> Set<ExerciseReference> {
+        guard !references.isEmpty else { return [] }
+        let from = calendar.date(byAdding: .day, value: -PlateauDetector.planningHistoryDays, to: start) ?? .distantPast
+        let sessions = try await workouts.sessions(from: from, to: start)
+        return PlateauDetector.plateaus(of: references, in: sessions, directory: directory, now: start, calendar: calendar)
     }
 
     /// Enregistre le nombre de séries d'échauffement de l'exercice dans ses réglages, pour toutes les routines ; `nil` revient
@@ -164,20 +177,45 @@ public final class ActiveSessionService: Sendable {
         }
     }
 
-    /// La barre et les disques du profil, ou ceux d'une salle courante sans profil (barre de 20 kg, disques de 25 à 1,25 kg).
-    public func barAndPlates() async throws -> (barKg: Double, platesKg: [Double]) {
+    /// La barre d'un exercice (retenue, sinon devinée d'après l'annuaire, sinon l'olympique), le poids de chaque barre et les
+    /// disques du profil ; sans profil, ceux d'une salle courante (barres usuelles, disques de 25 à 1,25 kg).
+    public func barSetup(for reference: ExerciseReference) async throws -> BarSetup {
         let profile = try await profiles.load() ?? UserProfile(createdAt: now(), updatedAt: now())
-        return (profile.barWeightKg, profile.availablePlatesKg)
+        let chosen = try await settings.settings(for: reference)?.barType
+        let guessed = try await guessedBar(for: reference)
+        let weights = Dictionary(uniqueKeysWithValues: BarType.allCases.map { ($0, profile.barWeightKg(for: $0)) })
+        return BarSetup(bar: chosen ?? guessed, barWeightsKg: weights, platesKg: profile.availablePlatesKg)
     }
 
-    /// Enregistre la barre et les disques disponibles dans le profil (spec M4 §8.3 : le calculateur les règle, l'écran
-    /// Paramètres arrive en M7). Sans profil, rien n'est enregistré.
-    public func saveBarAndPlates(barKg: Double, platesKg: [Double]) async throws {
+    /// Retient la barre choisie dans le calculateur pour l'exercice ; la barre devinée efface le choix, pour que l'exercice suive
+    /// de nouveau la détection. La barre devinée se lit dans l'annuaire : la barre d'une séance lancée est déjà la barre résolue,
+    /// choix inclus, et la prendre pour la barre devinée effacerait le choix à la séance suivante. Les autres réglages de
+    /// l'exercice sont gardés.
+    public func saveBarType(_ bar: BarType, for reference: ExerciseReference) async throws {
+        try await queue.run {
+            let now = self.now()
+            let remembered: BarType? = try await bar == self.guessedBar(for: reference) ? nil : bar
+            let current = try await self.settings.settings(for: reference)
+            guard current?.barType != remembered else { return }
+            var settings = current ?? ExerciseSettings(exercise: reference, createdAt: now, updatedAt: now)
+            settings.barType = remembered
+            settings.updatedAt = now
+            try await self.settings.save(settings)
+        }
+    }
+
+    /// La barre que l'exercice laisse deviner (matériel, nom), sans choix retenu ; l'olympique sans barre devinée.
+    private func guessedBar(for reference: ExerciseReference) async throws -> BarType {
+        try await directory().info(reference)?.guessedBarType ?? .olympic
+    }
+
+    /// Enregistre les disques disponibles dans le profil, positifs et du plus lourd au plus léger. Sans profil, rien n'est
+    /// enregistré. Le poids des barres se règle dans les Paramètres.
+    public func savePlates(_ platesKg: [Double]) async throws {
         try await queue.run {
             let now = self.now()
             let plates = platesKg.filter { $0 > 0 }.sorted(by: >)
             try await self.profiles.update { profile in
-                profile.barWeightKg = barKg
                 profile.availablePlatesKg = plates
                 profile.updatedAt = now
             }

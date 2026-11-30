@@ -15,7 +15,8 @@ public enum PulseSchemaV7: VersionedSchema {
         PulseSchemaV7.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
         StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
         PulseSchemaV8.StoredDailyRecovery.self, PulseSchemaV8.StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
-        StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self, StoredSessionPhoto.self
+        StoredBodyMeasurement.self, StoredPersonalRecord.self, PulseSchemaV10.StoredExerciseSettings.self, StoredRunTrack.self,
+        StoredSessionPhoto.self
     ]
 
     public static var models: [any PersistentModel.Type] {
