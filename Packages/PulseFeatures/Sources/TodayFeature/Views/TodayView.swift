@@ -26,6 +26,8 @@ public struct TodayView: View {
     @State private var localShowsSupplements = false
     /// Le modèle de l'écran Nuit, créé au toucher de la tuile Sommeil : il garde la nuit affichée tant que l'écran reste poussé.
     @State private var nightModel: NightModel?
+    /// Le carnet, créé au toucher du lien de la carte « Hier soir » : il garde ses pages tant qu'il reste poussé.
+    @State private var carnetModel: CarnetModel?
 
     public init(model: TodayModel, supplements: SupplementsModel? = nil, showsSupplements: Binding<Bool>? = nil,
                 onOpenProfile: @escaping () -> Void, onStartSession: @escaping (SessionLaunch) -> Void,
@@ -63,6 +65,9 @@ public struct TodayView: View {
                 }
                 .navigationDestination(isPresented: $model.isShowingNight) {
                     if let nightModel { NightScreen(model: nightModel) }
+                }
+                .navigationDestination(isPresented: $model.isShowingCarnet) {
+                    if let carnetModel { CarnetView(model: carnetModel) }
                 }
         }
         .sheet(item: $model.sheet) { sheet in
@@ -102,6 +107,9 @@ public struct TodayView: View {
                 if let supplements {
                     SupplementsCard(model: supplements) { isShowingSupplements.wrappedValue = true }
                 }
+                if let journal = model.journal {
+                    JournalCard(model: journal, onOpenCarnet: openCarnet)
+                }
                 PulseSectionHeader(String(localized: "Tendances", bundle: .module))
                 LoadCard(content: model.load)
                 TrendTilesView(tiles: model.trends, onOpenSleep: openNightAction)
@@ -126,6 +134,12 @@ public struct TodayView: View {
         let environment = model.environment
         nightModel = NightModel(service: environment.nights, initialDay: environment.now(), calendar: environment.calendar)
         model.isShowingNight = true
+    }
+
+    /// Pousse le carnet, sur une lecture neuve.
+    private func openCarnet() {
+        carnetModel = model.makeCarnet()
+        model.isShowingCarnet = carnetModel != nil
     }
 
     private var isShowingSupplements: Binding<Bool> {

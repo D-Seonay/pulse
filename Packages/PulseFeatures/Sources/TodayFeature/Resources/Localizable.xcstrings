@@ -1927,6 +1927,606 @@
           }
         }
       }
+    },
+    "" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ""
+          }
+        }
+      }
+    },
+    "%@ kg" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ kg"
+          }
+        }
+      }
+    },
+    "%@ km" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        }
+      }
+    },
+    "%@ soirées" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ soirées"
+          }
+        }
+      }
+    },
+    "1 soirée" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 soirée"
+          }
+        }
+      }
+    },
+    "Afficher le journal d'hier soir" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher le journal d'hier soir"
+          }
+        }
+      }
+    },
+    "Alcool" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alcool"
+          }
+        }
+      }
+    },
+    "Caféine tardive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caféine tardive"
+          }
+        }
+      }
+    },
+    "Carnet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carnet"
+          }
+        }
+      }
+    },
+    "Ce qui a marqué la soirée" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui a marqué la soirée"
+          }
+        }
+      }
+    },
+    "Ce qui pèse sur ta récup" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui pèse sur ta récup"
+          }
+        }
+      }
+    },
+    "Ce soir-là" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce soir-là"
+          }
+        }
+      }
+    },
+    "Chargement du carnet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement du carnet"
+          }
+        }
+      }
+    },
+    "Courbatures" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbatures"
+          }
+        }
+      }
+    },
+    "En moyenne le lendemain : %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En moyenne le lendemain : %@."
+          }
+        }
+      }
+    },
+    "FC %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC %@"
+          }
+        }
+      }
+    },
+    "FC au repos %@ plus basse" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos %@ plus basse"
+          }
+        }
+      }
+    },
+    "FC au repos %@ plus haute" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos %@ plus haute"
+          }
+        }
+      }
+    },
+    "FC au repos à peu près égale" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos à peu près égale"
+          }
+        }
+      }
+    },
+    "Hier soir" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier soir"
+          }
+        }
+      }
+    },
+    "Jour par jour" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour par jour"
+          }
+        }
+      }
+    },
+    "Lecture…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lecture…"
+          }
+        }
+      }
+    },
+    "Malade" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Malade"
+          }
+        }
+      }
+    },
+    "Masquer le journal d'hier soir" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le journal d'hier soir"
+          }
+        }
+      }
+    },
+    "Moyennes sur les 90 derniers jours, comparées aux autres matins mesurés. Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyennes sur les 90 derniers jours, comparées aux autres matins mesurés. Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances."
+          }
+        }
+      }
+    },
+    "Nuit dérangée" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit dérangée"
+          }
+        }
+      }
+    },
+    "Ouvrir le carnet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir le carnet"
+          }
+        }
+      }
+    },
+    "Pas encore assez d'autres matins pour comparer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore assez d'autres matins pour comparer."
+          }
+        }
+      }
+    },
+    "Pas encore assez de soirées pour comparer (%@)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore assez de soirées pour comparer (%@)."
+          }
+        }
+      }
+    },
+    "Peu d'effet visible sur tes lendemains." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peu d'effet visible sur tes lendemains."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ton journal." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ton journal."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire ton carnet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu lire ton carnet."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire ton journal." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu lire ton journal."
+          }
+        }
+      }
+    },
+    "RPE %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE %@"
+          }
+        }
+      }
+    },
+    "Repas tardif" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repas tardif"
+          }
+        }
+      }
+    },
+    "Ressenti : sommeil %@, douleur %@, motivation %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti : sommeil %@, douleur %@, motivation %@"
+          }
+        }
+      }
+    },
+    "Rien sur les 30 derniers jours. Tes scores, tes séances et ton journal du soir s'afficheront ici." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien sur les 30 derniers jours. Tes scores, tes séances et ton journal du soir s'afficheront ici."
+          }
+        }
+      }
+    },
+    "Score %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score %@"
+          }
+        }
+      }
+    },
+    "Score %@ plus bas" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score %@ plus bas"
+          }
+        }
+      }
+    },
+    "Score %@ plus haut" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score %@ plus haut"
+          }
+        }
+      }
+    },
+    "Score %@, estimé" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score %@, estimé"
+          }
+        }
+      }
+    },
+    "Score à peu près égal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Score à peu près égal"
+          }
+        }
+      }
+    },
+    "Sert au carnet et à repérer ce qui pèse sur tes nuits. Ne change pas ton score." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sert au carnet et à repérer ce qui pèse sur tes nuits. Ne change pas ton score."
+          }
+        }
+      }
+    },
+    "Sieste" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sieste"
+          }
+        }
+      }
+    },
+    "Soirée : %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soirée : %@"
+          }
+        }
+      }
+    },
+    "Sommeil %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil %@"
+          }
+        }
+      }
+    },
+    "Sommeil %@ plus court" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil %@ plus court"
+          }
+        }
+      }
+    },
+    "Sommeil %@ plus long" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil %@ plus long"
+          }
+        }
+      }
+    },
+    "Sommeil à peu près égal" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil à peu près égal"
+          }
+        }
+      }
+    },
+    "Stress" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stress"
+          }
+        }
+      }
+    },
+    "Séances" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances"
+          }
+        }
+      }
+    },
+    "Tague tes soirées depuis l'accueil : après 5 soirées avec un même tag, Pulse compare tes lendemains aux autres matins." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tague tes soirées depuis l'accueil : après 5 soirées avec un même tag, Pulse compare tes lendemains aux autres matins."
+          }
+        }
+      }
+    },
+    "Un mot sur la soirée (facultatif)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un mot sur la soirée (facultatif)"
+          }
+        }
+      }
+    },
+    "VFC %@ ms" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC %@ ms"
+          }
+        }
+      }
+    },
+    "VFC %@ plus basse" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC %@ plus basse"
+          }
+        }
+      }
+    },
+    "VFC %@ plus haute" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC %@ plus haute"
+          }
+        }
+      }
+    },
+    "VFC à peu près égale" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VFC à peu près égale"
+          }
+        }
+      }
+    },
+    "Voir les 30 jours d'avant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les 30 jours d'avant"
+          }
+        }
+      }
+    },
+    "Voyage, décalage" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voyage, décalage"
+          }
+        }
+      }
+    },
+    "Écrans tard" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Écrans tard"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -1,0 +1,90 @@
+import Foundation
+import Observation
+import PulseDomain
+import PulseServices
+
+/// Les tags et la note d'un soir, enregistrés à chaque changement : la carte « Hier soir » de l'accueil et la fiche d'un jour
+/// du carnet (issue #139). Les enregistrements rapprochés se suivent : le dernier état gagne.
+@MainActor
+@Observable
+final class JournalEditorModel {
+    /// Minuit du soir édité.
+    private(set) var day: Date
+    private(set) var tags: Set<JournalTag> = []
+    /// Le texte du champ ; enregistré par `commitNote`.
+    var note = ""
+    private(set) var hasLoaded = false
+    private(set) var errorMessage: String?
+
+    @ObservationIgnored private let service: JournalService
+    /// Appelé après chaque enregistrement réussi : le carnet relit ses jours.
+    @ObservationIgnored var onSaved: (() -> Void)?
+    @ObservationIgnored private var savedNote = ""
+    @ObservationIgnored private var isSaving = false
+    @ObservationIgnored private var needsSave = false
+
+    init(service: JournalService, day: Date) {
+        self.service = service
+        self.day = day
+    }
+
+    /// Relit l'entrée de `day` ; un autre soir que celui affiché repart de zéro.
+    func load(day newDay: Date? = nil) async {
+        if let newDay, newDay != day {
+            day = newDay
+            tags = []
+            note = ""
+            savedNote = ""
+            hasLoaded = false
+        }
+        do {
+            let entry = try await service.entry(for: day)
+            // Une saisie arrivée pendant la lecture garde la main, comme une note en cours d'écriture.
+            guard !isSaving, !needsSave else { return }
+            tags = Set(entry?.tags ?? [])
+            let isTyping = note != savedNote
+            savedNote = entry?.note ?? ""
+            if !isTyping { note = savedNote }
+            errorMessage = nil
+        } catch {
+            errorMessage = String(localized: "Pulse n'a pas pu lire ton journal.", bundle: .module)
+        }
+        hasLoaded = true
+    }
+
+    /// Les tags dans l'ordre du catalogue.
+    var orderedTags: [JournalTag] {
+        JournalTag.allCases.filter(tags.contains)
+    }
+
+    func setTags(_ newTags: Set<JournalTag>) async {
+        guard newTags != tags else { return }
+        tags = newTags
+        await save()
+    }
+
+    /// Enregistre la note si elle a changé (fin de saisie, champ quitté).
+    func commitNote() async {
+        guard JournalEntry.cleanedNote(note) != JournalEntry.cleanedNote(savedNote) else { return }
+        await save()
+    }
+
+    private func save() async {
+        needsSave = true
+        guard !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
+        while needsSave {
+            needsSave = false
+            let currentNote = note
+            do {
+                try await service.save(day: day, tags: orderedTags, note: currentNote)
+                savedNote = currentNote
+                errorMessage = nil
+                onSaved?()
+            } catch {
+                errorMessage = String(localized: "Pulse n'a pas pu enregistrer ton journal.", bundle: .module)
+            }
+        }
+    }
+}

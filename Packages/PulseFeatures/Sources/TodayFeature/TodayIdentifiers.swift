@@ -14,4 +14,11 @@ public enum TodayIdentifiers {
     public static let deloadAccept = "today.deload.accept"
     public static let deloadDecline = "today.deload.decline"
     public static let sleepTile = "today.trends.sleep"
+    public static let journalCard = "today.journal"
+    public static let journalTags = "today.journal.tags"
+    public static let journalNote = "today.journal.note"
+    public static let journalCarnet = "today.journal.carnet"
+    public static let carnetScreen = "carnet.screen"
+    public static let carnetImpacts = "carnet.impacts"
+    public static let carnetMore = "carnet.more"
 }

@@ -32,6 +32,8 @@ public struct ExportDocument: Sendable, Equatable, Codable {
     public var scheduledDays: [ScheduledDay]
     public var dailyRecoveries: [DailyRecovery]
     public var checkIns: [CheckIn]
+    /// Les tags et la note du soir, une entrée par jour civil (issue #139).
+    public var journalEntries: [JournalEntry]
     public var supplements: [Supplement]
     public var supplementIntakes: [SupplementIntake]
     public var bodyMeasurements: [BodyMeasurement]
@@ -43,9 +45,9 @@ public struct ExportDocument: Sendable, Equatable, Codable {
                 profile: UserProfile?, programs: [Program], userExercises: [UserExercise],
                 exerciseSettings: [ExerciseSettings] = [], workoutSessions: [WorkoutSession], runTracks: [RunTrack] = [],
                 sessionPhotos: [SessionPhoto] = [],
-                scheduledDays: [ScheduledDay], dailyRecoveries: [DailyRecovery], checkIns: [CheckIn], supplements: [Supplement],
-                supplementIntakes: [SupplementIntake], bodyMeasurements: [BodyMeasurement], personalRecords: [PersonalRecord],
-                contentExercises: [String: String]) {
+                scheduledDays: [ScheduledDay], dailyRecoveries: [DailyRecovery], checkIns: [CheckIn],
+                journalEntries: [JournalEntry] = [], supplements: [Supplement], supplementIntakes: [SupplementIntake],
+                bodyMeasurements: [BodyMeasurement], personalRecords: [PersonalRecord], contentExercises: [String: String]) {
         self.schemaVersion = schemaVersion
         self.contentVersion = contentVersion
         self.appVersion = appVersion
@@ -61,6 +63,7 @@ public struct ExportDocument: Sendable, Equatable, Codable {
         self.scheduledDays = scheduledDays
         self.dailyRecoveries = dailyRecoveries
         self.checkIns = checkIns
+        self.journalEntries = journalEntries
         self.supplements = supplements
         self.supplementIntakes = supplementIntakes
         self.bodyMeasurements = bodyMeasurements
@@ -73,7 +76,8 @@ public struct ExportDocument: Sendable, Equatable, Codable {
                              locale: String) -> ExportDocument {
         ExportDocument(schemaVersion: schemaVersion, contentVersion: contentVersion, appVersion: appVersion, exportedAt: exportedAt,
                        locale: locale, profile: nil, programs: [], userExercises: [], exerciseSettings: [], workoutSessions: [],
-                       runTracks: [], sessionPhotos: [], scheduledDays: [], dailyRecoveries: [], checkIns: [], supplements: [],
+                       runTracks: [], sessionPhotos: [], scheduledDays: [], dailyRecoveries: [], checkIns: [], journalEntries: [],
+                       supplements: [],
                        supplementIntakes: [], bodyMeasurements: [], personalRecords: [], contentExercises: [:])
     }
 }

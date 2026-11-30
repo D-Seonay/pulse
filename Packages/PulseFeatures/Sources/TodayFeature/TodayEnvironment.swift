@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 
 /// Tout ce dont l'accueil a besoin du dehors : le rafraîchisseur du jour (profil, programme, nuits, score), les séances enregistrées,
-/// les exercices et les réglages de l'utilisateur, la séance en cours, le contenu et l'horloge.
+/// les exercices et les réglages de l'utilisateur, la séance en cours, le journal, le contenu et l'horloge.
 public struct TodayEnvironment: Sendable {
     public var refresher: DayRefresher
     public var workouts: any WorkoutRepository
@@ -24,12 +24,14 @@ public struct TodayEnvironment: Sendable {
     public var activities: HealthActivities?
     /// Le rappel de check-in, replanifié après un check-in : celui du jour ne part plus. `nil` : pas de rappel.
     public var checkInReminders: CheckInReminderService?
+    /// Le journal du soir : la carte « Hier soir » et le carnet. `nil` : ni carte ni carnet.
+    public var journal: JournalService?
 
     public init(refresher: DayRefresher, workouts: any WorkoutRepository, userExercises: any UserExerciseRepository,
                 exerciseSettings: any ExerciseSettingsRepository, activeSession: ActiveSessionService, library: ContentLibrary,
                 calendar: Calendar, now: @escaping @Sendable () -> Date, nights: NightDetailService,
                 healthAccess: HealthAccess? = nil, activities: HealthActivities? = nil,
-                checkInReminders: CheckInReminderService? = nil) {
+                checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -42,5 +44,6 @@ public struct TodayEnvironment: Sendable {
         self.healthAccess = healthAccess
         self.activities = activities
         self.checkInReminders = checkInReminders
+        self.journal = journal
     }
 }
