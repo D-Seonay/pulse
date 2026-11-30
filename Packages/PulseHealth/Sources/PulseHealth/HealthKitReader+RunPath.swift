@@ -9,9 +9,10 @@ extension HealthKitReader: HealthRunPathSource {
     /// Moins d'échantillons que cela ne dessine pas une course : le tracé est lu à la place.
     static let minimumDistanceSamples = 2
 
-    /// Les types lus pour le parcours, ajoutés après la première demande d'accès de certaines installations.
+    /// Les types lus pour le parcours, ajoutés après la première demande d'accès de certaines installations. Le tracé ne va
+    /// jamais sans l'entraînement auquel il se rattache : sans lui, Apple Santé lève une exception qui fait planter l'app.
     static var runPathTypes: Set<HKObjectType> {
-        [HKQuantityType(.distanceWalkingRunning), HKSeriesType.workoutRoute()]
+        [HKWorkoutType.workoutType(), HKQuantityType(.distanceWalkingRunning), HKSeriesType.workoutRoute()]
     }
 
     /// Tant que la lecture de la distance et du tracé n'a jamais été demandée, Apple Santé rendrait un parcours vide : la lecture
