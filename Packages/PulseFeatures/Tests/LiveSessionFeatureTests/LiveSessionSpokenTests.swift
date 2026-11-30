@@ -117,7 +117,7 @@ import Testing
         #expect(NumericKeypad.spokenTitle(exercise: "Dips", setIndex: 0, field: .reps, loadKind: .bodyweight)
                 == "Dips, série 1, répétitions")
         #expect(NumericKeypad.spokenTitle(exercise: "Gainage", setIndex: 2, field: .duration, loadKind: .bodyweight)
-                == "Gainage, série 3, secondes")
+                == "Gainage, série 3, durée")
         #expect(RPEPicker.spokenTitle(exercise: "Squat", setIndex: 2) == "Squat, série 3, RPE")
     }
 

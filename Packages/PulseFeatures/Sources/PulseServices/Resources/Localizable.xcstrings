@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %lld"
+          }
+        }
+      }
+    },
     "%@ (copie)": {
       "localizations": {
         "fr": {
@@ -411,6 +421,16 @@
         }
       }
     },
+    "%lld minutes": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld minutes"
+          }
+        }
+      }
+    },
     "%lld records ce mois-ci : %@.": {
       "localizations": {
         "fr": {
@@ -457,16 +477,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld répétitions"
-          }
-        }
-      }
-    },
-    "%lld s": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld s"
           }
         }
       }
@@ -597,6 +607,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 course"
+          }
+        }
+      }
+    },
+    "1 minute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 minute"
           }
         }
       }

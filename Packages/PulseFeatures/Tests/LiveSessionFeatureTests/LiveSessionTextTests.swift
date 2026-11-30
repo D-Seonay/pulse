@@ -141,7 +141,7 @@ import Testing
         live.exercises[0].sets[0].completedAt = LiveClock.date("2026-11-02T08:10")
         #expect(RestBanner.nextSetText(in: live) == "Développé couché, série 2 : 72,5 kg × 5")
         live.exercises[0].sets[1].completedAt = LiveClock.date("2026-11-02T08:15")
-        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 1 : 45 s")
+        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 1 : 0:45")
         live.exercises[1].sets[0].completedAt = LiveClock.date("2026-11-02T08:20")
         #expect(RestBanner.nextSetText(in: live) == nil)
     }
@@ -152,7 +152,7 @@ import Testing
         // Bench 2 sauté, gainage 1 validé : la suite est le gainage 2, puis le bench 2 laissé de côté.
         live.exercises[0].sets[0].completedAt = LiveClock.date("2026-11-02T08:10")
         live.exercises[1].sets[0].completedAt = LiveClock.date("2026-11-02T08:15")
-        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 2 : 60 s")
+        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 2 : 1:00")
         live.exercises[1].sets[1].completedAt = LiveClock.date("2026-11-02T08:20")
         #expect(RestBanner.nextSetText(in: live) == "Développé couché, série 2 : 72,5 kg × 5")
     }
@@ -187,6 +187,11 @@ import Testing
     @Test func keypadTitleAndStepsFollowTheField() {
         #expect(NumericKeypad.title(exercise: "Dips", setIndex: 1, field: .weight, loadKind: .bodyweight) == "Dips · Série 2 · +kg")
         #expect(NumericKeypad.title(exercise: "Dips", setIndex: 0, field: .reps, loadKind: .bodyweight) == "Dips · Série 1 · Répétitions")
+        // Une durée se tape en minutes et secondes : le clavier dit « Durée », comme la colonne.
+        #expect(NumericKeypad.title(exercise: "Gainage", setIndex: 2, field: .duration, loadKind: .bodyweight)
+                == "Gainage · Série 3 · Durée")
+        #expect(LiveSetRow.valueLabel(tracksDuration: true) == "Durée")
+        #expect(LiveSetRow.valueLabel(tracksDuration: false) == "Répétitions")
         #expect(NumericKeypad.stepText(for: .weight, increment: 2.5, sign: 1) == "+2,5")
         #expect(NumericKeypad.stepText(for: .reps, increment: 2.5, sign: -1) == "\u{2212}1")
         #expect(NumericKeypad.stepText(for: .duration, increment: 2.5, sign: 1) == "+5")

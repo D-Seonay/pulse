@@ -1,4 +1,5 @@
 import Foundation
+import PulseServices
 
 /// La saisie du clavier numérique intégré (spec M4 §14.4) : un tampon texte à la française, sans clavier système. Une machine
 /// pure : chaque touche rend la valeur du tampon, `nil` quand il est vide.
@@ -67,10 +68,10 @@ public struct KeypadInput: Sendable, Equatable {
         return text.isEmpty ? nil : Double(text.replacingOccurrences(of: ",", with: "."))
     }
 
-    /// « 1:30 » pour 90 secondes, « 0:05 » pour 5 : minutes, puis secondes sur deux chiffres.
+    /// « 1:30 » pour 90 secondes, « 0:05 » pour 5 : minutes, puis secondes sur deux chiffres, comme « Précédent » et
+    /// « Dernière fois » (`SetDurationText`).
     public static func durationText(seconds: Int) -> String {
-        let total = max(0, seconds)
-        return "\(total / 60):" + String(format: "%02d", total % 60)
+        SetDurationText.clock(seconds: seconds)
     }
 
     /// Les secondes d'une durée tapée : « 1:30 » et « 0:90 » font 90, « 45 » fait 45 ; `nil` vide ou illisible.

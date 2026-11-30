@@ -181,8 +181,7 @@ struct LiveSetRow: View {
             text: shown, isEmpty: saved == nil,
             spokenText: exercise.tracksDuration ? KeypadInput.durationSeconds(shown).map(PulseSpoken.duration(seconds:)) : nil,
             isProposed: !isDone && Self.isProposed(kind, in: set), isFocused: model.focus == field(kind), width: width(valueWidth),
-            label: exercise.tracksDuration ? String(localized: "Secondes", bundle: .module)
-                : String(localized: "Répétitions", bundle: .module), hint: keypadHint,
+            label: Self.valueLabel(tracksDuration: exercise.tracksDuration), hint: keypadHint,
             identifier: LiveSessionIdentifiers.reps(exercise: exerciseIndex, set: index)
         ) { model.focus(field(kind)); rpeSet = nil }
     }

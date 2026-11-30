@@ -47,6 +47,11 @@ extension LiveSetRow {
         size >= .xLarge
     }
 
+    /// Ce que VoiceOver dit de la cellule de valeur : « Durée » (en minutes et secondes) ou « Répétitions ».
+    nonisolated static func valueLabel(tracksDuration: Bool) -> String {
+        tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Répétitions", bundle: .module)
+    }
+
     /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Reps », « Durée ».
     nonisolated static func cellTitle(for kind: KeypadField.Kind, loadKind: LoadKind) -> String {
         switch kind {

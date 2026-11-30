@@ -152,7 +152,7 @@ struct LiveSessionPlannerTests {
         let history = [
             Fix.pullUp: [Fix.done(Fix.pullUp, 10, 8), Fix.done(Fix.pullUp, 10, 7), Fix.done(Fix.pullUp, nil, 6)],
             Fix.assistedPullUp: [Fix.done(Fix.assistedPullUp, 20, 8)],
-            Fix.plank: [Fix.done(Fix.plank, nil, nil, seconds: 45)]
+            Fix.plank: [Fix.done(Fix.plank, nil, nil, seconds: 90)]
         ]
         let day = Fix.day([Fix.exercise(Fix.pullUp, order: 0), Fix.exercise(Fix.assistedPullUp, order: 1, sets: 1),
                           Fix.exercise(Fix.plank, order: 2, sets: 1, reps: 30...60)])
@@ -160,15 +160,16 @@ struct LiveSessionPlannerTests {
         #expect(session.exercises[0].sets.map(\.previous) == ["+10 × 8", "+10 × 7", "6"])
         #expect(session.exercises[0].lastTimeText == "Dernière fois +10 × 8 · 7 · 0 × 6")
         #expect(session.exercises[1].sets.map(\.previous) == ["−20 × 8"])
-        #expect(session.exercises[2].sets.map(\.previous) == ["45 s"])
-        #expect(session.exercises[2].lastTimeText == "Dernière fois 45 s")
+        // Une durée s'écrit comme la cellule et le clavier : minutes et secondes.
+        #expect(session.exercises[2].sets.map(\.previous) == ["1:30"])
+        #expect(session.exercises[2].lastTimeText == "Dernière fois 1:30")
     }
 
     @Test func spokenPreviousTextsSayTheUnits() {
         let history = [
             Fix.pullUp: [Fix.done(Fix.pullUp, 10, 8), Fix.done(Fix.pullUp, 10, 7), Fix.done(Fix.pullUp, nil, 6)],
             Fix.assistedPullUp: [Fix.done(Fix.assistedPullUp, 20, 1)],
-            Fix.plank: [Fix.done(Fix.plank, nil, nil, seconds: 45)],
+            Fix.plank: [Fix.done(Fix.plank, nil, nil, seconds: 90)],
             Fix.pecDeck: [Fix.done(Fix.pecDeck, 1.5, 10)]
         ]
         let day = Fix.day([Fix.exercise(Fix.pullUp, order: 0), Fix.exercise(Fix.assistedPullUp, order: 1, sets: 1),
@@ -179,8 +180,8 @@ struct LiveSessionPlannerTests {
         #expect(session.exercises[0].lastTimeSpoken
                 == "Dernière fois : lest de 10 kilos, 8 répétitions, puis 7 répétitions, puis sans lest, 6 répétitions")
         #expect(session.exercises[1].sets.map(\.previousSpoken) == ["assistance de 20 kilos, 1 répétition"])
-        #expect(session.exercises[2].sets.map(\.previousSpoken) == ["45 secondes"])
-        #expect(session.exercises[2].lastTimeSpoken == "Dernière fois : 45 secondes")
+        #expect(session.exercises[2].sets.map(\.previousSpoken) == ["1 minute 30"])
+        #expect(session.exercises[2].lastTimeSpoken == "Dernière fois : 1 minute 30")
         #expect(session.exercises[3].lastTimeSpoken == "Dernière fois : 1,5 kilo, 10 répétitions")
     }
 

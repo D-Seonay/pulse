@@ -126,7 +126,7 @@ extension NumericKeypad {
         let fieldName = switch field {
         case .weight: LiveSetRow.weightColumnTitle(for: loadKind)
         case .reps: String(localized: "Répétitions", bundle: .module)
-        case .duration: String(localized: "Secondes", bundle: .module)
+        case .duration: String(localized: "Durée", bundle: .module)
         }
         return String(localized: "\(exercise) · Série \(setIndex + 1) · \(fieldName)", bundle: .module)
     }
@@ -159,7 +159,7 @@ extension NumericKeypad {
             case .assisted: String(localized: "assistance en kilos", bundle: .module)
             }
         case .reps: String(localized: "répétitions", bundle: .module)
-        case .duration: String(localized: "secondes", bundle: .module)
+        case .duration: String(localized: "durée", bundle: .module)
         }
         return String(localized: "\(exercise), série \(setIndex + 1), \(fieldName)", bundle: .module)
     }
