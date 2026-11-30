@@ -65,6 +65,8 @@ public final class TodayModel {
     let journal: JournalEditorModel?
     /// Vrai quand le carnet est poussé depuis la carte « Hier soir ».
     var isShowingCarnet = false
+    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Ta soirée d'hier » de « Pourquoi ».
+    var lastEveningImpacts: [TagImpact] = []
     var isSubmittingFeeling = false
     var feelingError: String?
 
@@ -93,6 +95,10 @@ public final class TodayModel {
         journal = environment.journal.map { JournalEditorModel(service: $0, day: $0.lastEvening()) }
         greeting = Self.greeting(firstName: nil)
         dateText = Self.dateText(environment.now(), calendar: environment.calendar)
+        // La carte « Hier soir » modifiée : la section de « Pourquoi » suit.
+        journal?.onSaved = { [weak self] in
+            Task { await self?.refreshLastEveningImpacts() }
+        }
     }
 
     /// Demande l'écran Nuit : un rappel de coucher touché. La vue le pousse seulement quand une nuit du cache a de quoi

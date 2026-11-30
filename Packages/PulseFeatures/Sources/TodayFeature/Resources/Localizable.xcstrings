@@ -2168,16 +2168,6 @@
         }
       }
     },
-    "Moyennes sur les 90 derniers jours, comparées aux autres matins mesurés. Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moyennes sur les 90 derniers jours, comparées aux autres matins mesurés. Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances."
-          }
-        }
-      }
-    },
     "Nuit dérangée" : {
       "localizations" : {
         "fr" : {
@@ -2438,16 +2428,6 @@
         }
       }
     },
-    "Tague tes soirées depuis l'accueil : après 5 soirées avec un même tag, Pulse compare tes lendemains aux autres matins." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tague tes soirées depuis l'accueil : après 5 soirées avec un même tag, Pulse compare tes lendemains aux autres matins."
-          }
-        }
-      }
-    },
     "Un mot sur la soirée (facultatif)" : {
       "localizations" : {
         "fr" : {
@@ -2524,6 +2504,116 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Écrans tard"
+          }
+        }
+      }
+    },
+    "%@, détecté" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, détecté"
+          }
+        }
+      }
+    },
+    "En moyenne le lendemain, face à tous les autres matins : %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En moyenne le lendemain, face à tous les autres matins : %@."
+          }
+        }
+      }
+    },
+    "Grosse séance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grosse séance"
+          }
+        }
+      }
+    },
+    "Hier soir : %@. En moyenne le lendemain : %@ (%@)." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier soir : %@. En moyenne le lendemain : %@ (%@)."
+          }
+        }
+      }
+    },
+    "Longue course" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Longue course"
+          }
+        }
+      }
+    },
+    "Moyennes sur les 90 derniers jours, comparées aux soirées notées sans ce tag (« Rien de particulier » compris), ou à défaut aux autres matins mesurés. Les tags « détectés » viennent de tes séances. Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyennes sur les 90 derniers jours, comparées aux soirées notées sans ce tag (« Rien de particulier » compris), ou à défaut aux autres matins mesurés. Les tags « détectés » viennent de tes séances. Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances."
+          }
+        }
+      }
+    },
+    "Rien de particulier" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien de particulier"
+          }
+        }
+      }
+    },
+    "Séance tardive" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance tardive"
+          }
+        }
+      }
+    },
+    "Ta soirée d'hier" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta soirée d'hier"
+          }
+        }
+      }
+    },
+    "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après 5 soirées avec un même tag, Pulse compare tes lendemains." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après 5 soirées avec un même tag, Pulse compare tes lendemains."
+          }
+        }
+      }
+    },
+    "Une moyenne sur tes 90 derniers jours, pas une cause. Elle ne change pas ton score." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une moyenne sur tes 90 derniers jours, pas une cause. Elle ne change pas ton score."
           }
         }
       }

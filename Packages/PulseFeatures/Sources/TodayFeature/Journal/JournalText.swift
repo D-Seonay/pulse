@@ -7,18 +7,54 @@ import PulseServices
 /// Les textes du journal, du carnet et des écarts tags ↔ biométrie. Des fonctions pures.
 enum JournalText {
     static func title(_ tag: JournalTag) -> String {
+        habitTitle(tag) ?? stateTitle(tag)
+    }
+
+    /// Les habitudes du soir : alcool, stress, repas, caféine, écrans.
+    private static func habitTitle(_ tag: JournalTag) -> String? {
         switch tag {
         case .alcohol: String(localized: "Alcool", bundle: .module)
         case .stress: String(localized: "Stress", bundle: .module)
         case .lateMeal: String(localized: "Repas tardif", bundle: .module)
         case .lateCaffeine: String(localized: "Caféine tardive", bundle: .module)
         case .lateScreen: String(localized: "Écrans tard", bundle: .module)
+        default: nil
+        }
+    }
+
+    /// L'état et le contexte : malade, voyage, sieste, courbatures, nuit dérangée, rien de particulier.
+    private static func stateTitle(_ tag: JournalTag) -> String {
+        switch tag {
         case .sick: String(localized: "Malade", bundle: .module)
         case .travel: String(localized: "Voyage, décalage", bundle: .module)
         case .nap: String(localized: "Sieste", bundle: .module)
         case .soreness: String(localized: "Courbatures", bundle: .module)
         case .disturbedNight: String(localized: "Nuit dérangée", bundle: .module)
+        case .nothing: String(localized: "Rien de particulier", bundle: .module)
+        // Jamais atteint : déjà nommés par `habitTitle`.
+        case .alcohol, .stress, .lateMeal, .lateCaffeine, .lateScreen: habitTitle(tag) ?? ""
         }
+    }
+
+    static func title(_ tag: DetectedTag) -> String {
+        switch tag {
+        case .lateWorkout: String(localized: "Séance tardive", bundle: .module)
+        case .hardSession: String(localized: "Grosse séance", bundle: .module)
+        case .longRun: String(localized: "Longue course", bundle: .module)
+        }
+    }
+
+    static func title(_ factor: ImpactFactor) -> String {
+        switch factor {
+        case .journal(let tag): title(tag)
+        case .detected(let tag): title(tag)
+        }
+    }
+
+    /// « 8 soirées », suivi de « détecté » pour un tag déduit des séances.
+    static func count(_ impact: TagImpact) -> String {
+        guard case .detected = impact.factor else { return evenings(impact.taggedCount) }
+        return String(localized: "\(evenings(impact.taggedCount)), détecté", bundle: .module)
     }
 
     /// « Alcool, Stress » ; `nil` sans tag.
@@ -80,7 +116,19 @@ enum JournalText {
             return String(localized: "Peu d'effet visible sur tes lendemains.", bundle: .module)
         }
         let joined = notable.joined(separator: ", ")
-        return String(localized: "En moyenne le lendemain : \(joined).", bundle: .module)
+        switch impact.comparison {
+        case .loggedEvenings: return String(localized: "En moyenne le lendemain : \(joined).", bundle: .module)
+        case .allMornings:
+            return String(localized: "En moyenne le lendemain, face à tous les autres matins : \(joined).", bundle: .module)
+        }
+    }
+
+    /// « Hier soir : alcool. En moyenne le lendemain : VFC 14 % plus basse (8 soirées). » : la ligne de l'écran « Pourquoi ».
+    static func lastEvening(_ impact: TagImpact) -> String {
+        let name = title(impact.factor).lowercasedFirst
+        let effects = impact.notableEffects.prefix(2).map(effect).joined(separator: ", ")
+        let count = evenings(impact.taggedCount)
+        return String(localized: "Hier soir : \(name). En moyenne le lendemain : \(effects) (\(count)).", bundle: .module)
     }
 
     /// « jeudi 19 novembre ».
@@ -159,5 +207,10 @@ extension String {
     /// La première lettre en capitale : « Jeudi 19 novembre ».
     var capitalizedFirst: String {
         prefix(1).uppercased() + dropFirst()
+    }
+
+    /// La première lettre en minuscule : « alcool » dans une phrase.
+    var lowercasedFirst: String {
+        prefix(1).lowercased() + dropFirst()
     }
 }

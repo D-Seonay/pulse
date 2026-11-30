@@ -21,4 +21,5 @@ public enum TodayIdentifiers {
     public static let carnetScreen = "carnet.screen"
     public static let carnetImpacts = "carnet.impacts"
     public static let carnetMore = "carnet.more"
+    public static let whyEvening = "today.why.evening"
 }

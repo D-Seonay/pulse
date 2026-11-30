@@ -35,3 +35,11 @@ private let t0 = Date(timeIntervalSince1970: 1_794_726_753)
     let back = try ExportCoding.decoder().decode(ExportDocument.self, from: ExportCoding.encoder().encode(doc))
     #expect(back == doc)
 }
+
+@Test func nothingIsExclusiveOfTheOtherTags() {
+    #expect(JournalTag.exclusive([.alcohol, .nothing], previous: [.alcohol]) == [.nothing])
+    #expect(JournalTag.exclusive([.nothing, .stress], previous: [.nothing]) == [.stress])
+    #expect(JournalTag.exclusive([.nothing], previous: []) == [.nothing])
+    #expect(JournalTag.exclusive([.stress, .nap], previous: [.stress]) == [.stress, .nap])
+    #expect(!JournalTag.notable.contains(.nothing) && JournalTag.notable.count == JournalTag.allCases.count - 1)
+}
