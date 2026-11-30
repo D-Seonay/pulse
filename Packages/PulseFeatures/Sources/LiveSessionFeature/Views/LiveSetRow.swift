@@ -71,7 +71,8 @@ struct LiveSetRow: View {
         // Le rotor « Conteneurs » annonce la série en entier ; à l'intérieur, chaque cellule dit sa valeur.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Self.accessibilityText(for: set, index: index, loadKind: exercise.loadKind,
-                                                   tracksDuration: exercise.tracksDuration))
+                                                   tracksDuration: exercise.tracksDuration,
+                                                   reachesGoal: exercise.reachesGoal(set)))
     }
 
     /// Une cellule et son titre visible, au-dessus, quand la ligne passe sur deux lignes. Le titre est muet : la cellule le dit.
@@ -130,10 +131,26 @@ struct LiveSetRow: View {
                 .frame(minWidth: 30, minHeight: 30)
                 .background(PulsePalette.text.opacity(isUpcoming ? 1 : 0), in: Capsule())
                 .frame(width: Self.badgeWidth, height: Self.targetHeight)
+                // L'objectif du jour atteint : une pastille en coin, posée par-dessus, qui ne change pas la hauteur de la ligne.
+                .overlay(alignment: .topTrailing) {
+                    if exercise.reachesGoal(set) { goalMark }
+                }
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(String(localized: "Type de la série \(index + 1)", bundle: .module))
         .accessibilityValue(Self.typeName(set.setType) ?? String(localized: "normale", bundle: .module))
+    }
+
+    /// 🎯 : la série validée atteint son objectif du jour. Dite par l'étiquette de la ligne, pas ici.
+    private var goalMark: some View {
+        Image(systemName: "target")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(PulsePalette.ok)
+            .padding(2)
+            .background(PulsePalette.liveBackground, in: Circle())
+            .offset(x: -2, y: 6)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
     }
 
     private var typeBinding: Binding<SetType> {

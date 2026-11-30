@@ -2,6 +2,7 @@ import Foundation
 import PulseContent
 import PulseDesignSystem
 import PulseDomain
+import PulseRecoveryEngine
 
 /// Les textes de l'onglet Séance qui se disent et se comptent : les pluriels (affichés et lus), les séries dites en mots, les
 /// résumés de routine et d'exercice de routine. Des fonctions pures, pour les tester ; rien n'est composé dans une vue.
@@ -111,6 +112,12 @@ enum TrainText {
         }
         if let rpe = line.rpe { parts.append(String(localized: "RPE \(PulseFormat.decimal(rpe, maxFractionDigits: 1))", bundle: .module)) }
         if line.isRecord { parts.append(String(localized: "record", bundle: .module)) }
+        switch line.goal {
+        case .reached: parts.append(String(localized: "objectif atteint", bundle: .module))
+        case .missed(_, let spokenTarget):
+            parts.append(String(localized: "objectif manqué : \(spokenTarget)", bundle: .module))
+        case nil: break
+        }
         return parts.joined(separator: ", ")
     }
 
@@ -178,7 +185,26 @@ enum TrainText {
         parts.append(sets(line.workingSets))
         parts.append(tonnage(line.tonnageKg))
         if line.recordCount > 0 { parts.append(records(line.recordCount)) }
+        if let goals = goalsSpoken(line.goals) { parts.append(goals) }
         return parts.joined(separator: ", ")
+    }
+
+    // MARK: - Objectifs
+
+    /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice » ; `nil` sans exercice qui ait un objectif.
+    static func goals(_ tally: GoalTally) -> String? {
+        guard !tally.isEmpty else { return nil }
+        return tally.total <= 1
+            ? String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercice", bundle: .module)
+            : String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercices", bundle: .module)
+    }
+
+    /// « objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 » : le singulier va jusqu'à 1.
+    static func goalsSpoken(_ tally: GoalTally) -> String? {
+        guard !tally.isEmpty else { return nil }
+        return tally.reached <= 1
+            ? String(localized: "objectifs atteints : \(tally.reached) exercice sur \(tally.total)", bundle: .module)
+            : String(localized: "objectifs atteints : \(tally.reached) exercices sur \(tally.total)", bundle: .module)
     }
 
     // MARK: - Import Hevy

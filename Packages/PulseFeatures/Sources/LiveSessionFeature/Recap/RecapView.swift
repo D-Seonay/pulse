@@ -32,6 +32,7 @@ public struct RecapView: View {
                 if let recap = model.recap {
                     header(recap)
                     stats(recap)
+                    if let goals = Self.goalsText(recap.goals) { goalsLine(goals, spoken: Self.goalsSpoken(recap.goals)) }
                     if !recap.beatenRecords.isEmpty { records(recap.beatenRecords) }
                     if !recap.setsPerGroup.isEmpty { muscles(recap) }
                     if !recap.plateaus.isEmpty { plateaus(recap.plateaus) }
@@ -149,6 +150,20 @@ public struct RecapView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken.name)
         .accessibilityValue(spoken.value)
+    }
+
+    /// « Objectifs atteints : 4/5 exercices » : les exercices qui ont atteint l'objectif du jour sur chacune de leurs séries.
+    private func goalsLine(_ text: String, spoken: String?) -> some View {
+        Label {
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(PulsePalette.text)
+        } icon: {
+            Image(systemName: "target").foregroundStyle(PulsePalette.ok).accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken ?? text)
     }
 
     private func records(_ records: [BeatenRecord]) -> some View {

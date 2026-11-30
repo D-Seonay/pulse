@@ -2,22 +2,24 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Les cinq vues Stats d'une période, construites depuis une seule lecture des dépôts.
+/// Les six vues Stats d'une période, construites depuis une seule lecture des dépôts.
 public struct StatsSnapshot: Sendable, Equatable {
     public var period: StatsPeriod
     public var load: LoadStats
     public var biometry: BiometryStats
     public var muscles: MuscleStats
     public var attendance: AttendanceStats
+    public var sessions: SessionStats
     public var records: RecordStats
 
     public init(period: StatsPeriod, load: LoadStats, biometry: BiometryStats, muscles: MuscleStats, attendance: AttendanceStats,
-                records: RecordStats) {
+                sessions: SessionStats, records: RecordStats) {
         self.period = period
         self.load = load
         self.biometry = biometry
         self.muscles = muscles
         self.attendance = attendance
+        self.sessions = sessions
         self.records = records
     }
 }
@@ -89,6 +91,7 @@ public struct StatsService: Sendable {
                                    now: now, calendar: calendar),
             attendance: AttendanceStats.make(sessions: sessions, activities: activityStarts, target: target,
                                              historyStart: historyStart, period: period, now: now, calendar: calendar),
+            sessions: SessionStats.make(sessions: sessions, directory: directory, period: period, now: now, calendar: calendar),
             records: RecordStats.make(records: personalRecords, sessions: sessions, directory: directory, period: period,
                                       now: now, calendar: calendar, runEfforts: efforts))
     }

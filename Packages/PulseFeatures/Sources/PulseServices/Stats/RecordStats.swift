@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseRecoveryEngine
 
 /// La ligne de force d'un exercice : son record actuel et la série qui l'a donné.
 public struct StrengthRecordLine: Sendable, Equatable, Identifiable {
@@ -70,10 +71,14 @@ public struct RecordStats: Sendable, Equatable {
     public var strength: [StrengthRecordLine]
     /// Toujours trois lignes, une par distance, dans l'ordre de `RunDistance.allCases`.
     public var runs: [RunBest]
+    /// Les records battus récemment, 10 lignes au plus, groupées par jour, du plus récent au plus ancien (paliers de
+    /// répétitions compris).
+    public var recent: [RecentRecordDay]
 
-    public init(strength: [StrengthRecordLine], runs: [RunBest]) {
+    public init(strength: [StrengthRecordLine], runs: [RunBest], recent: [RecentRecordDay] = []) {
         self.strength = strength
         self.runs = runs
+        self.recent = recent
     }
 
     // swiftlint:disable:next function_parameter_count
@@ -82,9 +87,12 @@ public struct RecordStats: Sendable, Equatable {
                             runEfforts: [UUID: RunBestEfforts] = [:]) -> RecordStats {
         // `runEfforts` : les meilleurs segments déjà calculés des courses (cache rempli au passage du jour), par séance.
         let interval = period.interval(now: now, calendar: calendar)
+        let timeline = RecordBook.compute(sessions: sessions.filter { $0.kind == .strength }, loadKind: directory.loadKind(of:),
+                                          now: now).sessionRecords
         return RecordStats(
             strength: strengthLines(records: records, sessions: sessions, directory: directory, interval: interval),
-            runs: runBests(sessions: sessions, efforts: runEfforts, interval: interval))
+            runs: runBests(sessions: sessions, efforts: runEfforts, interval: interval),
+            recent: RecentRecords.days(from: timeline, directory: directory, calendar: calendar))
     }
 
     // MARK: - Force

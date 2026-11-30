@@ -14,6 +14,13 @@ public enum SessionDetailError: Error, Equatable, Sendable {
     case nothingToSave
 }
 
+/// L'objectif du jour d'une série enregistrée : atteint (✓), ou manqué avec ce qui était visé.
+public enum SessionSetGoal: Equatable, Sendable {
+    case reached
+    /// `target` : « 80 × 10 », écrit comme la série ; `spokenTarget` : « 80 kilos, 10 répétitions ».
+    case missed(target: String, spokenTarget: String)
+}
+
 /// Une série du détail d'une séance.
 public struct SessionSetLine: Identifiable, Equatable, Sendable {
     public var id: UUID
@@ -24,14 +31,18 @@ public struct SessionSetLine: Identifiable, Equatable, Sendable {
     public var isRecord: Bool
     /// La même série dite en mots : « 70 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 45 secondes ».
     public var spokenText: String
+    /// `nil` sans objectif : échauffement, dégressive, premier passage, série tenue ou séance importée.
+    public var goal: SessionSetGoal?
 
-    public init(id: UUID, text: String, spokenText: String? = nil, type: SetType, rpe: Double?, isRecord: Bool) {
+    public init(id: UUID, text: String, spokenText: String? = nil, type: SetType, rpe: Double?, isRecord: Bool,
+                goal: SessionSetGoal? = nil) {
         self.id = id
         self.text = text
         self.spokenText = spokenText ?? text
         self.type = type
         self.rpe = rpe
         self.isRecord = isRecord
+        self.goal = goal
     }
 }
 
@@ -74,7 +85,7 @@ public final class SessionDetailModel {
 
     @ObservationIgnored private let environment: TrainEnvironment
     @ObservationIgnored private let sessionID: UUID
-    @ObservationIgnored private var directory: ExerciseDirectory
+    @ObservationIgnored private(set) var directory: ExerciseDirectory
 
     public init(environment: TrainEnvironment, sessionID: UUID) {
         self.environment = environment
@@ -188,13 +199,15 @@ public final class SessionDetailModel {
         summary(spoken: true)
     }
 
-    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit.
+    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit
+    /// et les objectifs atteints.
     public var headerSpokenText: String {
         guard let session else { return "" }
         var parts = [dateText]
         if session.source == .hevy { parts.append(String(localized: "importée de Hevy", bundle: .module)) }
         if session.status == .abandoned { parts.append(String(localized: "abandonnée", bundle: .module)) }
         parts.append(summarySpokenText)
+        if let goals = TrainText.goalsSpoken(goalTally) { parts.append(goals) }
         return parts.joined(separator: ", ")
     }
 
@@ -330,9 +343,10 @@ public final class SessionDetailModel {
     }
 
     private func line(for set: WorkoutSet) -> SessionSetLine {
-        SessionSetLine(id: set.id, text: Self.text(of: set),
-                       spokenText: TrainText.spokenSet(of: set, loadKind: directory.loadKind(of: set.exercise)), type: set.setType,
-                       rpe: set.rpe, isRecord: set.isPersonalRecord)
+        let loadKind = directory.loadKind(of: set.exercise)
+        return SessionSetLine(id: set.id, text: Self.text(of: set), spokenText: TrainText.spokenSet(of: set, loadKind: loadKind),
+                              type: set.setType, rpe: set.rpe, isRecord: set.isPersonalRecord,
+                              goal: Self.goal(of: set, loadKind: loadKind))
     }
 
     /// « 70 × 5 » ; sans charge « 8 » ; une série tenue « 45 s » ; « — » sans rien de saisi.

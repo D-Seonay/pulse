@@ -1,6 +1,76 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "· obj. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· obj. %@"
+          }
+        }
+      }
+    },
+    "objectif atteint" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectif atteint"
+          }
+        }
+      }
+    },
+    "objectif manqué : %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectif manqué : %@"
+          }
+        }
+      }
+    },
+    "Objectifs atteints : %lld/%lld exercice" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs atteints : %lld/%lld exercice"
+          }
+        }
+      }
+    },
+    "Objectifs atteints : %lld/%lld exercices" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectifs atteints : %lld/%lld exercices"
+          }
+        }
+      }
+    },
+    "objectifs atteints : %lld exercice sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectifs atteints : %lld exercice sur %lld"
+          }
+        }
+      }
+    },
+    "objectifs atteints : %lld exercices sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "objectifs atteints : %lld exercices sur %lld"
+          }
+        }
+      }
+    },
     "%@ soulevés" : {
       "localizations" : {
         "fr" : {

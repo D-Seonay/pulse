@@ -9,10 +9,12 @@ enum FinishFixtures {
     static let start = TestClock.date("2026-11-02T08:00")
 
     /// Une série aux valeurs données, validée à `time` si elle est donnée ; sa proposition vaut ses valeurs sauf `proposed`.
+    /// Hors échauffement, la proposition est aussi l'objectif figé au lancement (un exercice déjà fait), sauf `hasGoal: false`.
     static func set(_ weightKg: Double?, _ reps: Int?, type: SetType = .working, at time: String? = nil, rpe: Double? = nil,
-                    proposed: ProposedSet? = nil) -> LiveSet {
-        LiveSet(setType: type, proposed: proposed ?? ProposedSet(weightKg: weightKg, reps: reps), weightKg: weightKg, reps: reps,
-                rpe: rpe, isEdited: proposed != nil, completedAt: time.map(TestClock.date))
+                    proposed: ProposedSet? = nil, hasGoal: Bool = true) -> LiveSet {
+        let proposal = proposed ?? ProposedSet(weightKg: weightKg, reps: reps)
+        return LiveSet(setType: type, proposed: proposal, weightKg: weightKg, reps: reps, rpe: rpe, isEdited: proposed != nil,
+                       completedAt: time.map(TestClock.date), goal: type == .warmup || !hasGoal ? nil : proposal)
     }
 
     /// Échauffement 20 × 10 (8:10), 60 × 12 (8:20) et 72,5 × 5 (8:40, proposé 70 × 5) validés, puis 72,5 × 5 non validée.

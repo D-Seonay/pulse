@@ -1,6 +1,7 @@
 import Foundation
 @testable import LiveSessionFeature
 import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 import Testing
 
@@ -23,6 +24,14 @@ import Testing
         let other = BeatenRecord(exerciseName: "Tractions", kind: .repsAtWeight, text: "Tractions", spokenText: "Tractions")
         #expect(RecapView.recordsAnnouncement([record, other, other])
             == "3 nouveaux records ! Développé couché : 72,5 kilos, nouveau record de charge")
+    }
+
+    @Test func goalsAreWrittenAndSpokenWithTheRightNumber() {
+        #expect(RecapView.goalsText(GoalTally()) == nil)
+        #expect(RecapView.goalsText(GoalTally(reached: 4, total: 5)) == "Objectifs atteints : 4/5 exercices")
+        #expect(RecapView.goalsText(GoalTally(reached: 1, total: 1)) == "Objectifs atteints : 1/1 exercice")
+        #expect(RecapView.goalsSpoken(GoalTally(reached: 4, total: 5)) == "Objectifs atteints : 4 exercices sur 5")
+        #expect(RecapView.goalsSpoken(GoalTally(reached: 0, total: 2)) == "Objectifs atteints : 0 exercice sur 2")
     }
 
     @Test func durationIsSaidInMinutes() {

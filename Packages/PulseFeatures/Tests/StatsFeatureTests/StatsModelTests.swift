@@ -159,7 +159,7 @@ struct StatsModelTests {
     }
 
     @Test func viewTitlesAreFrench() {
-        #expect(StatsView.allCases.map(\.title) == ["Charge", "Biométrie", "Muscles", "Assiduité", "Records"])
+        #expect(StatsView.allCases.map(\.title) == ["Charge", "Biométrie", "Muscles", "Assiduité", "Séances", "Records"])
     }
 }
 

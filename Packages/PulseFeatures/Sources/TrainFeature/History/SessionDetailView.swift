@@ -131,6 +131,11 @@ public struct SessionDetailView: View {
                 Text(model.summaryText)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.text)
+                if let goals = model.goalsText {
+                    Label(goals, systemImage: "target")
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .accessibilityElement(children: .ignore)
