@@ -22,36 +22,92 @@ struct LiveSessionLoadDropTests {
     }
 
     private func benchSession(history: [WorkoutSet]? = nil, recent: [RecentExerciseSession], warmups: Bool = false,
-                              deload: DeloadStatus = .none) -> LiveSession {
+                              deload: DeloadStatus = .none, plateau: Bool = false) -> LiveSession {
         let launch = SessionLaunch.routine(Fix.day([Fix.exercise(Fix.bench)]), programID: nil, recovery: nil, originalChosen: false,
                                            profile: Fix.profile(), deload: deload)
-        return Fix.session(launch, history: [Fix.bench: history ?? flat], warmups: warmups, recent: [Fix.bench: recent])
+        return Fix.session(launch, history: [Fix.bench: history ?? flat], warmups: warmups, recent: [Fix.bench: recent],
+                           plateaus: plateau ? [Fix.bench] : [])
     }
 
     @Test func aLayoffLowersTheLoadsToTheBottomOfTheRangeAndSaysWhy() throws {
-        let bench = benchSession(recent: [recent(36)]).exercises[0]
+        let bench = benchSession(recent: [recent(100)]).exercises[0]
         #expect(bench.sets.map(\.proposed.weightKg) == [85, 85, 85])
         #expect(bench.sets.map(\.proposed.reps) == [8, 8, 8])
         #expect(bench.sets.map(\.weightKg) == [85, 85, 85])
         let drop = try #require(bench.loadDrop)
-        #expect(drop.text == "Reprise après 5 semaines : −15 %")
+        #expect(drop.text == "Reprise après 14 semaines : −15 %")
         #expect(drop.originalWeightKg == 100 && drop.originalSets.map(\.reps) == [11, 11, 11])
         #expect(bench.dayNote == nil)
     }
 
     @Test func thePauseIsCountedInCalendarDaysLikeThePlateau() {
-        // Lundi 19 h, puis deux lundis plus tard à 18 h 30 : deux semaines de calendrier, une reprise, comme pour le plateau.
-        let last = RecentExerciseSession(startedAt: TestClock.date("2026-11-02T19:00"), sets: flat)
+        // Lundi 19 h, puis 29 jours plus tard à 18 h 30 : plus de quatre semaines de calendrier, une reprise, comme pour le
+        // plateau ; la veille, non.
+        let last = RecentExerciseSession(startedAt: TestClock.date("2026-10-05T19:00"), sets: flat)
         let launch = Fix.launch(Fix.day([Fix.exercise(Fix.bench)]), nil)
-        let session = LiveSessionPlanner.session(for: launch, directory: Fix.directory, history: [Fix.bench: flat], settings: [:],
-                                                 profile: Fix.profile(), now: TestClock.date("2026-11-16T18:30"),
-                                                 recent: [Fix.bench: [last]], calendar: TestClock.calendar)
-        #expect(session.exercises[0].loadDrop?.text == "Reprise après 2 semaines : −5 %")
+        func drop(on day: String) -> String? {
+            LiveSessionPlanner.session(for: launch, directory: Fix.directory, history: [Fix.bench: flat], settings: [:],
+                                       profile: Fix.profile(), now: TestClock.date(day), recent: [Fix.bench: [last]],
+                                       calendar: TestClock.calendar).exercises[0].loadDrop?.text
+        }
+        #expect(drop(on: "2026-11-03T18:30") == "Reprise après plus de 4 semaines : −5 %")
+        #expect(drop(on: "2026-11-02T18:30") == nil)
+    }
+
+    @Test func aShortBreakNoLongerLowersTheLoads() {
+        // Trois semaines sans l'exercice : la force se garde, la progression reprend où elle était.
+        let bench = benchSession(recent: [recent(21)]).exercises[0]
+        #expect(bench.loadDrop == nil)
+        #expect(bench.sets.map(\.proposed.weightKg) == [100, 100, 100])
+    }
+
+    // MARK: - Plateau
+
+    @Test func aPlateauLowersTheLoadsByTenPercentAndSaysWhy() throws {
+        let bench = benchSession(recent: [recent(3)], plateau: true).exercises[0]
+        #expect(bench.sets.map(\.proposed.weightKg) == [90, 90, 90])
+        #expect(bench.sets.map(\.proposed.reps) == [8, 8, 8])
+        let drop = try #require(bench.loadDrop)
+        #expect(drop.text == "Plateau : on repart un peu plus léger, −10 %")
+        #expect(drop.originalWeightKg == 100)
+    }
+
+    @Test func aLayoffWinsOverAPlateau() {
+        let bench = benchSession(recent: [recent(100)], plateau: true).exercises[0]
+        #expect(bench.loadDrop?.text == "Reprise après 14 semaines : −15 %")
+    }
+
+    @Test func anAddedExerciseInAPlateauGetsTheDropToo() {
+        let added = LiveSessionPlanner.exercise(Fix.bench, directory: Fix.directory, history: flat, settings: nil,
+                                                profile: Fix.profile(), policy: ProgressionPolicy(allowsIncrease: true),
+                                                recent: [recent(3)], now: .t0, plateau: true)
+        #expect(added.loadDrop?.text == "Plateau : on repart un peu plus léger, −10 %")
+    }
+
+    // MARK: - Effort ressenti
+
+    @Test func aMaximumAtRPETenIsConfirmedAgainstTheSessionBefore() {
+        // La dernière fois, 100 × 12 à RPE 10 ; la fois d'avant, 100 × 10 : on garde 100 kg pour confirmer.
+        let hard = [Fix.done(Fix.bench, 100, 12), Fix.done(Fix.bench, 100, 12), rpe(Fix.done(Fix.bench, 100, 12), 10)]
+        let before = bench([10, 10, 10], planned: 10)
+        let confirming = benchSession(history: hard, recent: [recent(3, sets: hard), recent(6, sets: before)]).exercises[0]
+        #expect(confirming.sets.map(\.proposed.weightKg) == [100, 100, 100])
+        #expect(confirming.dayNote?.contains("même charge pour confirmer") == true)
+        // La fois d'avant déjà à 100 × 12 : la charge monte.
+        let topped = bench([12, 12, 12], planned: 12)
+        let confirmed = benchSession(history: hard, recent: [recent(3, sets: hard), recent(6, sets: topped)]).exercises[0]
+        #expect(confirmed.sets.map(\.proposed.weightKg) == [102.5, 102.5, 102.5])
+    }
+
+    private func rpe(_ set: WorkoutSet, _ value: Double) -> WorkoutSet {
+        var set = set
+        set.rpe = value
+        return set
     }
 
     @Test func aLayoffReplacesTheIncrease() {
         let topped = [Fix.done(Fix.bench, 100, 12), Fix.done(Fix.bench, 100, 12), Fix.done(Fix.bench, 100, 12)]
-        let session = benchSession(history: topped, recent: [recent(50, sets: topped)])
+        let session = benchSession(history: topped, recent: [recent(120, sets: topped)])
         let bench = session.exercises[0]
         #expect(bench.sets.map(\.proposed.weightKg) == [80, 80, 80])
         #expect(bench.sets.allSatisfy { !$0.proposed.isIncrease })
@@ -101,17 +157,17 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func duringADeloadWeekRestoringGivesLastTimesLoadsDeloaded() {
-        // Une reprise après sept semaines (−20 %) baisse plus que la décharge (−10 %, deux séries) : « Remettre » rend la charge
+        // Une reprise après dix-sept semaines (−20 %) baisse plus que la décharge (−10 %, deux séries) : « Remettre » rend la charge
         // de la dernière fois décharge comprise, 100 × 0,9, pas la hausse déchargée (102,5 × 0,9 ≈ 92,5).
         let topped = bench([12, 12, 12], planned: 10)
-        let bench = benchSession(history: topped, recent: [recent(50, sets: topped)],
+        let bench = benchSession(history: topped, recent: [recent(120, sets: topped)],
                                  deload: .active(since: .distantPast, until: .distantFuture)).exercises[0]
         #expect(bench.sets.map(\.proposed.weightKg) == [80, 80])
         #expect(bench.loadDrop?.originalSets.map(\.weightKg) == [90, 90])
     }
 
     @Test func restoringPutsTheOldLoadsBackOnTheSetsStillToDo() throws {
-        var session = benchSession(recent: [recent(36)])
+        var session = benchSession(recent: [recent(100)])
         let bench = session.exercises[0]
         session.applyStructure(.validate(exercise: bench.id, set: bench.sets[0].id), now: .t0)
         session.applyStructure(.edit(exercise: bench.id, set: bench.sets[2].id, weightKg: 90), now: .t0)
@@ -138,9 +194,9 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func restoringAHigherLoadAddsBackTheWarmupsItNeeds() {
-        // 40 kg la dernière fois, −20 % après sept semaines : 32,5 kg s'échauffe en deux séries, 40 kg en trois.
+        // 40 kg la dernière fois, −20 % après dix-sept semaines : 32,5 kg s'échauffe en deux séries, 40 kg en trois.
         let light = [Fix.done(Fix.bench, 40, 10), Fix.done(Fix.bench, 40, 10), Fix.done(Fix.bench, 40, 10)]
-        var session = benchSession(history: light, recent: [recent(50, sets: light)], warmups: true)
+        var session = benchSession(history: light, recent: [recent(120, sets: light)], warmups: true)
         let bench = session.exercises[0]
         let lowWarmups = bench.sets.filter { $0.setType == .warmup }.map(\.weightKg)
         session.applyStructure(.restoreLoads(exercise: bench.id), now: .t0)
@@ -151,7 +207,7 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func restoringRecomputesTheWarmups() throws {
-        var session = benchSession(recent: [recent(36)], warmups: true)
+        var session = benchSession(recent: [recent(100)], warmups: true)
         let bench = session.exercises[0]
         let lowWarmups = bench.sets.filter { $0.setType == .warmup }.map(\.weightKg)
         #expect(!lowWarmups.isEmpty)
@@ -172,8 +228,8 @@ struct LiveSessionLoadDropTests {
     @Test func anAddedExerciseGetsTheDropAndTheNoteToo() {
         let added = LiveSessionPlanner.exercise(Fix.bench, directory: Fix.directory, history: flat, settings: nil,
                                                 profile: Fix.profile(), policy: ProgressionPolicy(allowsIncrease: true),
-                                                recent: [recent(36, note: "Prise serrée")], now: .t0)
-        #expect(added.loadDrop?.text == "Reprise après 5 semaines : −15 %")
+                                                recent: [recent(100, note: "Prise serrée")], now: .t0)
+        #expect(added.loadDrop?.text == "Reprise après 14 semaines : −15 %")
         #expect(added.note == "Prise serrée")
     }
 }

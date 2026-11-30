@@ -190,7 +190,7 @@ struct ActiveSessionRestTests {
         _ = try await service.start(.free(policy: ProgressionPolicy(allowsIncrease: true)))
         let added = try await service.newExercises([Fix.plank, Fix.pullUp])
         let session = try await service.apply(.addExercises(added))
-        #expect(await fixture.activity.states.last?.nextSet == "Planche · série 1 · 30 s")
+        #expect(await fixture.activity.states.last?.nextSet == "Planche · série 1 · 0:30")
         _ = try await service.apply(.removeExercise(session.exercises[0].id))
         #expect(await fixture.activity.states.last?.nextSet == "Tractions · série 1 · 8 rép.")
         let pullUp = session.exercises[1]

@@ -36,9 +36,12 @@ public struct ExercisePlateau: Sendable, Equatable {
 /// Pour chaque séance terminée ou abandonnée (comme la courbe et les records de la fiche), la meilleure série de l'exercice
 /// donne un 1RM estimé (Brzycki, charge externe, 1 à 12 répétitions). Les séances faites en fatigue modérée, en surmenage ou
 /// pendant une décharge ne comptent pas : une séance ne garde pas sa catégorie de récupération, mais elle garde les ajustements
-/// du jour, appliqués ou refusés, qui la trahissent (voir `counts(_:)`). Une séance de reprise, deux semaines au moins après
-/// la précédente avec l'exercice, ne compte pas non plus : ses charges sont baissées exprès (`LoadDropRule`), et le calcul
-/// repart d'elle, sans les séances d'avant la pause. Il y a plateau quand les quatre dernières séances
+/// du jour, appliqués ou refusés, qui la trahissent (voir `counts(_:)`). Une séance de reprise, plus de quatre semaines après
+/// la précédente avec l'exercice (`LoadDropRule.layoffDays`), ne compte pas non plus : ses charges sont baissées exprès, et le
+/// calcul repart d'elle, sans les séances d'avant la pause. Une séance faite après deux à quatre semaines d'arrêt avec des
+/// charges prévues plus basses (une reprise de l'ancien barème) non plus. Il en va de même d'une séance qui a gardé la baisse
+/// proposée sur un plateau (`LoadDropRule`, issue #149) : sans cela, la séance plus légère ne battrait jamais l'ancien
+/// meilleur, et le plateau se proposerait encore. Il y a plateau quand les quatre dernières séances
 /// comptées ne dépassent pas le meilleur 1RM des séances comptées des 90 jours d'avant, que la plus récente ne bat pas les trois
 /// autres (une remontée en cours n'est pas un plateau), et qu'au moins 21 jours séparent la première fois où ce meilleur 1RM a
 /// été atteint de la dernière séance comptée.
@@ -70,10 +73,17 @@ public enum PlateauDetector {
         let visits = sessions
             .filter { ($0.status == .completed || $0.status == .abandoned) && contains(exercise, $0) }
             .sorted { $0.startedAt < $1.startedAt }
-        let returnDate = lastReturn(in: visits.map(\.startedAt), calendar: calendar)
-        let points = visits.filter { $0.startedAt >= returnDate ?? .distantPast }.compactMap { session in
+        let restart = lastRestart(of: exercise, in: visits, calendar: calendar)
+        return detect(exercise, in: visits[(restart ?? 0)...], restarted: restart != nil, now: now, calendar: calendar)
+    }
+
+    /// Le plateau de `visits`, les séances de l'exercice triées depuis la dernière reprise : celle-ci (`restarted`) ne compte pas.
+    private static func detect(_ exercise: ExerciseReference, in visits: ArraySlice<WorkoutSession>, restarted: Bool, now: Date,
+                               calendar: Calendar) -> ExercisePlateau? {
+        let restartID = restarted ? visits.first?.id : nil
+        let points = visits.compactMap { session in
             bestEstimate(of: exercise, in: session).map {
-                Point(date: session.startedAt, estimate: $0, counts: counts(session) && session.startedAt != returnDate)
+                Point(date: session.startedAt, estimate: $0, counts: counts(session) && session.id != restartID)
             }
         }
         let counted = points.filter(\.counts)
@@ -93,14 +103,48 @@ public enum PlateauDetector {
                                sessionCount: since.count, lastDate: last.date, excludedCount: excluded)
     }
 
-    /// La date de la dernière reprise, `nil` sans pause : une séance qui suit la précédente séance de l'exercice d'au moins
-    /// `LoadDropRule.layoffDays` jours. `dates` : toutes les séances avec l'exercice, triées, même sans 1RM estimé (trois
-    /// semaines en 15 répétitions ne sont pas une pause). Ses charges sont baissées exprès : elle ne compte pas, et les séances
-    /// d'avant la pause ne servent plus de référence (un meilleur 1RM d'avant la pause ne fait pas un plateau pendant la remontée).
-    private static func lastReturn(in dates: [Date], calendar: Calendar) -> Date? {
-        dates.indices.dropFirst().last { index in
-            LoadDropRule.calendarDays(from: dates[index - 1], to: dates[index], calendar: calendar) >= LoadDropRule.layoffDays
-        }.map { dates[$0] }
+    /// Une pause d'au moins 14 jours était une reprise avant l'issue #149 (barème de #116) : les séances enregistrées alors ont
+    /// pu recevoir une baisse, qui se reconnaît à leurs charges prévues.
+    static let legacyLayoffDays = 14
+
+    /// L'indice de la dernière reprise dans `visits` (toutes les séances avec l'exercice, triées, même sans 1RM estimé : cinq
+    /// semaines en 15 répétitions ne sont pas une pause), `nil` sans reprise. Une reprise est une séance dont les charges ont été
+    /// baissées exprès : elle ne compte pas, et les séances d'avant ne servent plus de référence (un meilleur 1RM d'avant ne fait
+    /// pas un plateau pendant la remontée). C'est :
+    /// - une séance qui suit la précédente séance de l'exercice d'au moins `LoadDropRule.layoffDays` jours ;
+    /// - une séance qui suit la précédente d'au moins `legacyLayoffDays` jours et dont les charges prévues sont sous celles de
+    ///   la fois d'avant : une reprise de l'ancien barème, qui avait baissé les charges dès deux semaines ;
+    /// - une séance hors décharge qui a gardé la baisse d'un plateau : un plateau se voyait à son début, et ses charges prévues
+    ///   sont sous celles faites la fois d'avant. Une baisse remise d'un geste (« Remettre ») n'est pas une reprise.
+    /// « La fois d'avant » est la dernière séance hors décharge, celle d'où partent les charges proposées
+    /// (`WorkoutRepository.lastSets`) : après une semaine de décharge, la baisse du plateau part de la séance d'avant la décharge.
+    private static func lastRestart(of exercise: ExerciseReference, in visits: [WorkoutSession], calendar: Calendar) -> Int? {
+        var restart: Int?
+        var reference: WorkoutSession?
+        for index in visits.indices {
+            let session = visits[index]
+            defer { if !session.isDeloaded { reference = session } }
+            guard index > 0 else { continue }
+            let pause = LoadDropRule.calendarDays(from: visits[index - 1].startedAt, to: session.startedAt, calendar: calendar)
+            let lowered = reference.map { isLowered(session, after: $0, exercise: exercise) } ?? false
+            if pause >= LoadDropRule.layoffDays || (pause >= legacyLayoffDays && lowered) {
+                restart = index
+            } else if !session.isDeloaded, lowered,
+                      detect(exercise, in: visits[(restart ?? 0)..<index], restarted: restart != nil, now: session.startedAt,
+                             calendar: calendar) != nil {
+                restart = index
+            }
+        }
+        return restart
+    }
+
+    /// Vrai quand la plus lourde charge prévue de l'exercice dans `session` est sous la plus lourde faite dans `previous`, la
+    /// dernière séance hors décharge d'avant.
+    private static func isLowered(_ session: WorkoutSession, after previous: WorkoutSession, exercise: ExerciseReference) -> Bool {
+        let working = { (session: WorkoutSession) in session.sets.filter { $0.exercise == exercise && $0.setType != .warmup } }
+        guard let planned = working(session).compactMap(\.plannedWeightKg).max(),
+              let done = working(previous).compactMap(\.actualWeightKg).max() else { return false }
+        return planned < done - 0.01
     }
 
     /// Vrai quand la séance a au moins une série de l'exercice hors échauffement.
@@ -145,6 +189,24 @@ public enum PlateauDetector {
             .filter { $0.exercise == exercise && $0.setType != .warmup }
             .compactMap { set in set.actualReps.flatMap { OneRepMax.brzycki(weightKg: set.actualWeightKg ?? 0, reps: $0) } }
             .max()
+    }
+}
+
+// MARK: - Séance à venir
+
+extension PlateauDetector {
+    /// Les jours d'historique lus avant une séance pour y chercher les plateaux : les 90 jours où se cherche la dernière
+    /// progression, les séances comptées depuis, et de quoi retrouver la dernière reprise.
+    public static let planningHistoryDays = 240
+
+    /// Les exercices de `references` en plateau au début d'une séance (`now`) : ceux dont les charges baissent de 10 %
+    /// (`LoadDropRule`). `sessions` : les séances d'avant, sur `planningHistoryDays` jours au moins.
+    public static func plateaus(of references: [ExerciseReference], in sessions: [WorkoutSession], directory: ExerciseDirectory,
+                                now: Date, calendar: Calendar) -> Set<ExerciseReference> {
+        let earlier = sessions.filter { $0.startedAt < now }
+        return Set(references.filter { reference in
+            plateau(for: reference, in: earlier, loadKind: directory.loadKind(of: reference), now: now, calendar: calendar) != nil
+        })
     }
 }
 
