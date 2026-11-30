@@ -228,6 +228,11 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
     /// sans.
     public var previousSpoken: String?
     public var proposed: ProposedSet
+    /// L'objectif du jour, figé au lancement de la séance (Overload, `SPEC.md` §7.10) : la proposition de Pulse pour une série
+    /// de travail d'un exercice déjà fait. `nil` au premier passage sur l'exercice, pour une série ajoutée en séance et pour un
+    /// échauffement. Il ne suit ni la proposition qui change en séance (charge reportée, série suivante préremplie), ni le
+    /// type de la série. Optionnel : une séance en cours enregistrée avant se relit sans objectif.
+    public var goal: ProposedSet?
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
@@ -238,7 +243,7 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
 
     public init(id: UUID = UUID(), setType: SetType = .working, previous: String? = nil, previousSpoken: String? = nil,
                 proposed: ProposedSet, weightKg: Double? = nil, reps: Int? = nil, durationSeconds: Int? = nil,
-                rpe: Double? = nil, isEdited: Bool = false, completedAt: Date? = nil) {
+                rpe: Double? = nil, isEdited: Bool = false, completedAt: Date? = nil, goal: ProposedSet? = nil) {
         self.id = id
         self.setType = setType
         self.previous = previous
@@ -250,6 +255,7 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
         self.rpe = rpe
         self.isEdited = isEdited
         self.completedAt = completedAt
+        self.goal = goal
     }
 
     /// Une série qui prend les valeurs de sa proposition.

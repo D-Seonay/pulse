@@ -5,8 +5,11 @@ import PulseDomain
 /// objectif manqué se déduit de ce qui a été saisi : il n'y a rien à saisir en plus.
 ///
 /// Seules les séries de travail (normales et à l'échec) en ont un : ni l'échauffement ni la série dégressive. Il faut des
-/// répétitions ou une durée visées ; en charge externe, une charge aussi (sans charge proposée, c'est un premier passage sur
-/// l'exercice : Pulse ne propose que la fourchette de la routine).
+/// répétitions ou une durée visées. Un premier passage sur l'exercice n'a pas d'objectif, quel que soit le genre de charge
+/// (Overload, `SPEC.md` §7.10, « Premier essai ») : la séance n'en fige pas et n'enregistre donc rien de prévu. Les séances
+/// enregistrées avant portent encore la proposition du premier passage ; elle se reconnaît à une charge absente en charge
+/// externe et en assisté (avec un historique, Pulse propose toujours une charge ou une assistance, 0 compris), pas au poids
+/// du corps.
 public struct SetGoal: Sendable, Equatable {
     /// La charge, le lest ou l'assistance visés ; `nil` vaut 0 au poids du corps et en assisté.
     public var weightKg: Double?
@@ -21,7 +24,11 @@ public struct SetGoal: Sendable, Equatable {
         let reps = reps.flatMap { $0 > 0 ? $0 : nil }
         let duration = durationSeconds.flatMap { $0 > 0 ? $0 : nil }
         guard reps != nil || duration != nil else { return nil }
-        if loadKind == .external, (weightKg ?? 0) <= 0 { return nil }
+        switch loadKind {
+        case .external: guard (weightKg ?? 0) > 0 else { return nil }
+        case .assisted: guard weightKg != nil else { return nil }
+        case .bodyweight: break
+        }
         self.weightKg = weightKg
         self.reps = reps
         self.durationSeconds = duration

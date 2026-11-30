@@ -144,8 +144,9 @@ extension LiveSession {
     }
 
     /// La séance telle qu'elle s'enregistre : séries validées seulement, numérotées de 0 à n − 1 dans l'ordre de la séance,
-    /// avec la proposition pour prévu et la saisie pour réalisé ; durée arrondie à la minute. Les séries d'une séance passée,
-    /// validées au moment de la saisie, prennent des heures réparties sur la séance, dans l'ordre de leur validation.
+    /// avec l'objectif figé au lancement pour prévu (rien au premier passage, sur une série ajoutée ni sur un échauffement)
+    /// et la saisie pour réalisé ; durée arrondie à la minute. Les séries d'une séance passée, validées au moment de la
+    /// saisie, prennent des heures réparties sur la séance, dans l'ordre de leur validation.
     func workoutSession(status: SessionStatus, endedAt: Date, overallRPE: Int?, note: String?, savedAt: Date) -> WorkoutSession {
         let completedAt = isPastEntry ? spreadCompletions(until: endedAt) : [:]
         var sets: [WorkoutSet] = []
@@ -153,7 +154,7 @@ extension LiveSession {
             for set in exercise.sets where set.completedAt != nil {
                 sets.append(WorkoutSet(
                     id: set.id, order: sets.count, exercise: exercise.exercise, exerciseName: exercise.name, setType: set.setType,
-                    supersetGroup: exercise.supersetGroup, plannedWeightKg: set.proposed.weightKg, plannedReps: set.proposed.reps,
+                    supersetGroup: exercise.supersetGroup, plannedWeightKg: set.goal?.weightKg, plannedReps: set.goal?.reps,
                     actualWeightKg: set.weightKg, actualReps: set.reps, durationSeconds: set.durationSeconds, rpe: set.rpe,
                     restSeconds: exercise.restSeconds, completedAt: completedAt[set.id] ?? set.completedAt,
                     replacedExercise: exercise.replacedExercise,

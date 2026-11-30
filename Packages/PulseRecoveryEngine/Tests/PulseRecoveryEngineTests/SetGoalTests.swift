@@ -26,6 +26,13 @@ struct SetGoalTests {
         #expect(!goal.isReached(weightKg: nil, reps: 10, durationSeconds: nil, loadKind: .external))
     }
 
+    @Test func assistedWithoutPlannedHelpHasNoGoal() {
+        // Premier passage en assisté : Pulse propose le bas de la fourchette sans assistance. Ce n'est pas « 0 kg d'aide × 8 ».
+        #expect(SetGoal(setType: .working, weightKg: nil, reps: 8, durationSeconds: nil, loadKind: .assisted) == nil)
+        // Avec un historique, l'assistance proposée est toujours écrite, 0 compris (« sans assistance »).
+        #expect(SetGoal(setType: .working, weightKg: 0, reps: 8, durationSeconds: nil, loadKind: .assisted) != nil)
+    }
+
     @Test func externalLoadWithoutPlannedWeightHasNoGoal() {
         // Premier passage sur l'exercice : Pulse ne propose que la fourchette, sans charge. Ce n'est pas un objectif.
         #expect(SetGoal(setType: .working, weightKg: nil, reps: 8, durationSeconds: nil, loadKind: .external) == nil)

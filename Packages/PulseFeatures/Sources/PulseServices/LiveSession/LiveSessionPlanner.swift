@@ -108,10 +108,13 @@ public enum LiveSessionPlanner {
         let loadAdjustment = dropped.drop == nil ? proposal.loadAdjustment : nil
         let working = dropped.sets.enumerated().map { index, proposed in
             let before = index < lastSets.count ? lastSets[index] : nil
-            return LiveSet(proposed: proposed,
-                           previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
-                           previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
-                                                                          tracksDuration: tracksDuration))
+            var set = LiveSet(proposed: proposed,
+                              previous: LiveSessionText.previous(before, loadKind: loadKind, tracksDuration: tracksDuration),
+                              previousSpoken: LiveSessionText.previousSpoken(before, loadKind: loadKind,
+                                                                             tracksDuration: tracksDuration))
+            // L'objectif du jour se fige ici ; aucun au premier passage sur l'exercice (Overload, `SPEC.md` §7.10).
+            set.goal = lastSets.isEmpty ? nil : proposed
+            return set
         }
         var loadDrop = dropped.drop
         loadDrop?.setIDs = working.map(\.id)
