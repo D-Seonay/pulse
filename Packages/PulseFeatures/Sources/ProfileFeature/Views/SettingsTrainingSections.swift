@@ -51,10 +51,12 @@ struct AdaptationSettingsSection: View {
 
 // MARK: - Séance
 
-/// L'échauffement automatique, le repos par défaut, la barre et les disques disponibles.
+/// L'échauffement automatique, le repos par défaut, le poids de chaque barre et les disques disponibles.
 struct SessionSettingsSection: View {
-    /// Les barres et les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger.
-    static let barChoices: [Double] = [10, 15, 20]
+    /// Le poids d'une barre, de 2 à 40 kg par pas de 0,5 kg.
+    static let barRange = 2.0...40.0
+    static let barStep = 0.5
+    /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger.
     static let plateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
 
     let model: SettingsModel
@@ -77,10 +79,8 @@ struct SessionSettingsSection: View {
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            pills(String(localized: "Barre (kg)", bundle: .module), spoken: String(localized: "Barre", bundle: .module)) { group in
-                ChoicePills(options: Self.barChoices.map { ($0, Self.kilos($0)) },
-                            selection: model.selection(profile.barWeightKg) { $0.barWeightKg = $1 },
-                            groupLabel: group, spokenLabel: { ProfileText.plateSpoken($0) })
+            ForEach(BarType.allCases, id: \.self) { bar in
+                barStepper(bar)
             }
             pills(String(localized: "Disques disponibles (kg)", bundle: .module),
                   spoken: String(localized: "Disques disponibles", bundle: .module)) { group in
@@ -91,6 +91,26 @@ struct SessionSettingsSection: View {
             Text(String(localized: "Séance", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
+    }
+
+    /// Le poids d'une barre du calculateur : « Barre EZ » et « 10 kg ». La barre de chaque exercice se choisit dans le
+    /// calculateur, elle est devinée d'après son matériel ou son nom.
+    private func barStepper(_ bar: BarType) -> some View {
+        let title = bar.spokenName.prefix(1).uppercased() + bar.spokenName.dropFirst()
+        let value = model.binding(profile.barWeightKg(for: bar)) { $0.setBarWeightKg($1, for: bar) }
+        return Stepper(value: value, in: Self.barRange, step: Self.barStep) {
+            AdaptiveRow { isLarge in
+                Text(title)
+                    .foregroundStyle(PulsePalette.text)
+                if !isLarge { Spacer(minLength: 8) }
+                Text(ProfileText.weight(value.wrappedValue))
+                    .font(PulseFont.value(.body))
+                    .foregroundStyle(PulsePalette.text)
+            }
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(ProfileText.weightSpoken(value.wrappedValue))
+        .frame(minHeight: 44)
     }
 
     /// Le titre visible et les pastilles ; VoiceOver lit `spoken` une fois, comme nom du groupe, et chaque pastille avec son unité.

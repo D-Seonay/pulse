@@ -346,3 +346,50 @@ private func writeV8Store(in directory: URL) throws -> RunDraft {
     let nextDay = try #require(Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1, to: day))
     #expect(try await journal.entries(from: day, to: nextDay).map(\.tags) == [[.alcohol]])
 }
+
+/// Un magasin V10 avec un profil (barre de 17,5 kg) et les réglages d'un exercice : à l'ouverture en V11, les données restent,
+/// les nouveaux champs prennent leur valeur par défaut, puis acceptent la barre, l'ancienneté et l'objectif à long terme.
+@Test func v10StoreOpensAsV11KeepingDataAndAcceptsNewSettings() async throws {
+    let directory = try makeStoreDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let profileID = UUID()
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    do {
+        let container = try makeFrozenContainer(PulseSchemaV10.self, synced: PulseSchemaV10.syncedModels,
+                                                local: PulseSchemaV10.localModels, in: directory)
+        let context = ModelContext(container)
+        let profile = PulseSchemaV10.StoredProfile()
+        profile.id = profileID
+        profile.barWeightKg = 17.5
+        context.insert(profile)
+        let settings = PulseSchemaV10.StoredExerciseSettings()
+        settings.contentExerciseID = bench.contentID
+        settings.incrementKg = 1.25
+        context.insert(settings)
+        try context.save()
+    }
+
+    let container = try PersistenceStack.makeContainer(directory: directory)
+    let profiles = SwiftDataProfileRepository(modelContainer: container)
+    var profile = try #require(try await profiles.load())
+    #expect(profile.id == profileID && profile.barWeightKg == 17.5)
+    #expect(profile.womenBarWeightKg == 15 && profile.ezBarWeightKg == 10 && profile.trapBarWeightKg == 25)
+    #expect(profile.trainingAge == nil && profile.trainingAgeSetAt == nil)
+    let repository = SwiftDataExerciseSettingsRepository(modelContainer: container)
+    var settings = try #require(try await repository.settings(for: bench))
+    #expect(settings.incrementKg == 1.25 && settings.barType == nil && settings.longTermGoal == nil)
+    #expect(settings.rpeEnabled && settings.progressionEnabled)
+
+    profile.setTrainingAge(.twoToFiveYears, at: Fixed.t1)
+    profile.setBarWeightKg(12, for: .ez)
+    try await profiles.save(profile)
+    settings.barType = .women
+    settings.rpeEnabled = false
+    settings.longTermGoal = LongTermGoal(weightKg: 100, reps: 5, setAt: Fixed.t1)
+    try await repository.save(settings)
+    let saved = try #require(try await profiles.load())
+    #expect(saved.trainingAge == .twoToFiveYears && saved.trainingAgeSetAt == Fixed.t1 && saved.ezBarWeightKg == 12)
+    let savedSettings = try #require(try await repository.settings(for: bench))
+    #expect(savedSettings.barType == .women && !savedSettings.rpeEnabled && savedSettings.progressionEnabled)
+    #expect(savedSettings.longTermGoal == LongTermGoal(weightKg: 100, reps: 5, setAt: Fixed.t1))
+}

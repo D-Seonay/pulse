@@ -1,5 +1,6 @@
 import PulseDesignSystem
 import PulseDomain
+import PulseServices
 import SwiftUI
 
 /// Écran 3, `profil-init` : prénom, morphologie, unités et niveaux. Rien n'est obligatoire, « Continuer » n'est jamais bloqué.
@@ -28,14 +29,7 @@ struct ProfileStepView: View {
                 } second: {
                     weightField
                 }
-                levelField(
-                    title: String(localized: "Expérience en musculation", bundle: .module),
-                    selection: model.optionalBinding(\.strengthLevel),
-                    labels: [
-                        String(localized: "Moins d'un an", bundle: .module),
-                        String(localized: "1 à 3 ans", bundle: .module),
-                        String(localized: "Plus de 3 ans", bundle: .module)
-                    ])
+                trainingAgeField
                 levelField(
                     title: String(localized: "Expérience en course à pied", bundle: .module),
                     selection: model.optionalBinding(\.runningLevel),
@@ -167,6 +161,25 @@ struct ProfileStepView: View {
                 .accessibilityHidden(true)
         }
         .onboardingInput()
+    }
+
+    /// L'ancienneté en musculation, facultative et seule question de niveau en musculation : le niveau (et les incréments
+    /// proposés) s'en déduit, et elle rend la tendance projetée du 1RM plus juste.
+    private var trainingAgeField: some View {
+        let title = String(localized: "Depuis quand fais-tu de la musculation ?", bundle: .module)
+        return OnboardingField(title: title) {
+            VStack(alignment: .leading, spacing: 8) {
+                ChoicePills(
+                    options: TrainingAge.allCases.map { (value: $0, label: $0.localizedName) },
+                    selection: Binding(get: { model.profile.trainingAge }, set: { model.setTrainingAge($0) }),
+                    groupLabel: title)
+                Text(String(localized: "Facultatif. Sert à projeter ta progression de force ; modifiable dans les Paramètres.",
+                            bundle: .module))
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private func levelField(title: String, selection: Binding<TrainingLevel?>, labels: [String]) -> some View {

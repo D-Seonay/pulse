@@ -148,6 +148,25 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v11SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV11.self), against: "schema-v11")
+}
+
+/// La V11 n'ajoute que des champs au profil et aux réglages par exercice, synchronisés : optionnels ou avec valeur par défaut,
+/// sans contrainte d'unicité (CloudKit les refuse).
+@Test func v11OnlyAddsBarsTrainingAgeAndExerciseSettings() {
+    let v10 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV10.self)))
+    let v11 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV11.self)))
+    #expect(v10.subtracting(v11).isEmpty)
+    let added = v11.subtracting(v10)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredExerciseSettings.barType", "StoredExerciseSettings.goalReps", "StoredExerciseSettings.goalSetAt",
+            "StoredExerciseSettings.goalWeightKg", "StoredExerciseSettings.progressionEnabled", "StoredExerciseSettings.rpeEnabled",
+            "StoredProfile.ezBarWeightKg", "StoredProfile.trainingAge", "StoredProfile.trainingAgeSetAt",
+            "StoredProfile.trapBarWeightKg", "StoredProfile.womenBarWeightKg"])
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

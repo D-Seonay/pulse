@@ -65,7 +65,9 @@ struct SettingsServiceTests {
             ({ $0.morningScoreDeadlineMinutes = 13 * 60 }, .invalidDeadline),
             ({ $0.availablePlatesKg = [] }, .invalidPlates),
             ({ $0.availablePlatesKg = [0, -5] }, .invalidPlates),
-            ({ $0.barWeightKg = 0 }, .invalidPlates)
+            ({ $0.barWeightKg = 0 }, .invalidPlates),
+            ({ $0.setBarWeightKg(0, for: .ez) }, .invalidPlates),
+            ({ $0.trapBarWeightKg = -5 }, .invalidPlates)
         ]
 
         for (change, error) in cases {

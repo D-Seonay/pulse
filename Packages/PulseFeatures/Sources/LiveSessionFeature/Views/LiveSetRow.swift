@@ -44,7 +44,9 @@ struct LiveSetRow: View {
                     HStack(alignment: .bottom, spacing: 8) {
                         titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
                         titled(Self.cellTitle(for: valueKind, loadKind: exercise.loadKind)) { valueCell }
-                        titled(String(localized: "RPE", bundle: .module)) { rpeCell }
+                        if exercise.asksRPE {
+                            titled(String(localized: "RPE", bundle: .module)) { rpeCell }
+                        }
                     }
                 }
             } else {
@@ -53,7 +55,7 @@ struct LiveSetRow: View {
                     previous
                     weightCell
                     valueCell
-                    rpeCell
+                    if exercise.asksRPE { rpeCell }
                     checkButton
                 }
             }

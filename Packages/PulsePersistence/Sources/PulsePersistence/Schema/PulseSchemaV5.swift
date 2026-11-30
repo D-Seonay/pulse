@@ -14,7 +14,7 @@ public enum PulseSchemaV5: VersionedSchema {
         StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV8.StoredDailyRecovery.self,
         PulseSchemaV8.StoredCheckIn.self,
         StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
-        StoredExerciseSettings.self, StoredRunTrack.self
+        PulseSchemaV10.StoredExerciseSettings.self, StoredRunTrack.self
     ]
 
     /// Les 8 modèles locaux, figés en V2b : aucun modèle local n'est ajouté en V6.

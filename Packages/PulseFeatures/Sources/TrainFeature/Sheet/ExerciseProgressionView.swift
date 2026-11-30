@@ -3,8 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'onglet « Progression » : 1RM estimé et meilleure série, le plateau s'il y en a un, courbe sur 90 jours, incrément de
-/// l'exercice, dernières séances. `onOpen` ouvre la fiche d'un autre exercice (la variante du plateau).
+/// L'onglet « Progression » : 1RM estimé et meilleure série, le plateau s'il y en a un, courbe sur 90 jours et tendance
+/// projetée, objectif à long terme, incrément et réglages de l'exercice, dernières séances. `onOpen` ouvre la fiche d'un autre
+/// exercice (la variante du plateau).
 struct ProgressionPane: View {
     let model: ExerciseSheetModel
     let onOpen: (ExerciseReference) -> Void
@@ -21,7 +22,11 @@ struct ProgressionPane: View {
                 }
             }
             chartCard
+            if model.trendState != .unavailable {
+                LongTermGoalCard(model: model)
+            }
             IncrementCard(model: model)
+            ExerciseOptionsCard(model: model)
             sessions
         }
     }
@@ -88,15 +93,36 @@ struct ProgressionPane: View {
                         .foregroundStyle(PulsePalette.muted)
                 }
                 if let summary = model.chartSummary, let descriptor = model.chartDescriptor {
-                    ExerciseProgressionChart(points: model.chart, summary: summary, descriptor: descriptor,
-                                             spokenPoint: { model.pointSpoken($0) })
+                    ExerciseProgressionChart(points: model.chart, projection: model.projection, summary: summary,
+                                             descriptor: descriptor, spokenPoint: { model.pointSpoken($0) })
                 } else {
                     Text(String(localized: "Aucune séance de charge sur 90 jours : la courbe apparaîtra avec la prochaine.",
                                 bundle: .module))
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text2)
                 }
+                trend
             }
+        }
+    }
+
+    /// « Rythme actuel : +1,8 kg de 1RM estimé par mois », et l'invitation à renseigner l'ancienneté quand la projection part
+    /// de la première séance.
+    @ViewBuilder
+    private var trend: some View {
+        if let text = model.trendText {
+            Text(text)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(model.trendState == .notEnoughData ? PulsePalette.text2 : PulsePalette.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(model.trendSpokenText ?? text)
+        }
+        if model.asksTrainingAge {
+            Text(String(localized: "Renseigne ton ancienneté en musculation (Paramètres) pour une projection plus juste.",
+                        bundle: .module))
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

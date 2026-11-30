@@ -89,16 +89,6 @@
         }
       }
     },
-    "1 à 3 ans" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 à 3 ans"
-          }
-        }
-      }
-    },
     "Adopter ce programme" : {
       "localizations" : {
         "fr" : {
@@ -260,6 +250,16 @@
         }
       }
     },
+    "Depuis quand fais-tu de la musculation ?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis quand fais-tu de la musculation ?"
+          }
+        }
+      }
+    },
     "Des séances qui s'adaptent" : {
       "localizations" : {
         "fr" : {
@@ -412,22 +412,22 @@
         }
       }
     },
-    "Expérience en musculation" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expérience en musculation"
-          }
-        }
-      }
-    },
     "Facultatif" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Facultatif"
+          }
+        }
+      }
+    },
+    "Facultatif. Sert à projeter ta progression de force ; modifiable dans les Paramètres." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Sert à projeter ta progression de force ; modifiable dans les Paramètres."
           }
         }
       }
@@ -735,16 +735,6 @@
         }
       }
     },
-    "Moins d'un an" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moins d'un an"
-          }
-        }
-      }
-    },
     "Muscu et course réconciliées" : {
       "localizations" : {
         "fr" : {
@@ -801,16 +791,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Phases de sommeil"
-          }
-        }
-      }
-    },
-    "Plus de 3 ans" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus de 3 ans"
           }
         }
       }

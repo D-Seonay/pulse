@@ -141,6 +141,16 @@
         }
       }
     },
+    "%lld répétitions" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld répétitions"
+          }
+        }
+      }
+    },
     "%lld séances de cardio seul non importées" : {
       "localizations" : {
         "fr" : {
@@ -773,12 +783,52 @@
         }
       }
     },
+    "Convertie en 1RM estimé (Brzycki), elle se compare à la tendance projetée." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Convertie en 1RM estimé (Brzycki), elle se compare à la tendance projetée."
+          }
+        }
+      }
+    },
     "Correspondances sûres" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Correspondances sûres"
+          }
+        }
+      }
+    },
+    "Coupé : la séance ne demande pas le RPE de cet exercice et la progression l'ignore." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupé : la séance ne demande pas le RPE de cet exercice et la progression l'ignore."
+          }
+        }
+      }
+    },
+    "Coupée : aucune hausse n'est proposée, les séries reprennent la dernière fois. Records et historique ne changent pas." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupée : aucune hausse n'est proposée, les séries reprennent la dernière fois. Records et historique ne changent pas."
+          }
+        }
+      }
+    },
+    "Courbe" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbe"
           }
         }
       }
@@ -1373,12 +1423,32 @@
         }
       }
     },
+    "La date estimée viendra avec la tendance." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La date estimée viendra avec la tendance."
+          }
+        }
+      }
+    },
     "La ligne %@ du fichier est illisible." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "La ligne %@ du fichier est illisible."
+          }
+        }
+      }
+    },
+    "La tendance apparaîtra après 6 semaines de séances réparties sur 8 semaines." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tendance apparaîtra après 6 semaines de séances réparties sur 8 semaines."
           }
         }
       }
@@ -1529,6 +1599,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier l'exercice"
+          }
+        }
+      }
+    },
+    "Modifier l'objectif à long terme" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier l'objectif à long terme"
           }
         }
       }
@@ -1713,6 +1793,16 @@
         }
       }
     },
+    "Noter l'effort (RPE)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noter l'effort (RPE)"
+          }
+        }
+      }
+    },
     "Nouveau programme" : {
       "localizations" : {
         "fr" : {
@@ -1739,6 +1829,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle routine"
+          }
+        }
+      }
+    },
+    "Objectif : %@. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif : %@. %@"
+          }
+        }
+      }
+    },
+    "Objectif à long terme" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif à long terme"
           }
         }
       }
@@ -1873,6 +1983,16 @@
         }
       }
     },
+    "Progression proposée" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progression proposée"
+          }
+        }
+      }
+    },
     "Pulse lit l'export de tes séances Hevy et les ajoute à ton historique, avec tes records." : {
       "localizations" : {
         "fr" : {
@@ -1899,6 +2019,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu créer la routine."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ce réglage." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ce réglage."
           }
         }
       }
@@ -2039,6 +2169,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu lire toute la bibliothèque."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu retirer l'objectif." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu retirer l'objectif."
           }
         }
       }
@@ -2193,6 +2333,16 @@
         }
       }
     },
+    "Renseigne ton ancienneté en musculation (Paramètres) pour une projection plus juste." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renseigne ton ancienneté en musculation (Paramètres) pour une projection plus juste."
+          }
+        }
+      }
+    },
     "Replie les réglages" : {
       "localizations" : {
         "fr" : {
@@ -2273,6 +2423,16 @@
         }
       }
     },
+    "Retirer l'objectif" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer l'objectif"
+          }
+        }
+      }
+    },
     "Retour au résumé" : {
       "localizations" : {
         "fr" : {
@@ -2299,6 +2459,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Routine"
+          }
+        }
+      }
+    },
+    "Rythme actuel : +%@ de 1RM estimé par mois" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rythme actuel : +%@ de 1RM estimé par mois"
+          }
+        }
+      }
+    },
+    "Rythme actuel : plus %@ de maximum estimé par mois" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rythme actuel : plus %@ de maximum estimé par mois"
           }
         }
       }
@@ -2403,6 +2583,16 @@
         }
       }
     },
+    "Stable sur la période" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stable sur la période"
+          }
+        }
+      }
+    },
     "Super set avec l'exercice suivant" : {
       "localizations" : {
         "fr" : {
@@ -2483,6 +2673,16 @@
         }
       }
     },
+    "Séances" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances"
+          }
+        }
+      }
+    },
     "Séances déjà présentes" : {
       "localizations" : {
         "fr" : {
@@ -2539,6 +2739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Technique"
+          }
+        }
+      }
+    },
+    "Tendance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tendance"
           }
         }
       }
@@ -2673,6 +2883,16 @@
         }
       }
     },
+    "Une performance visée, par exemple 100 kg × 5 : Pulse estime le mois où tu l'atteindras." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une performance visée, par exemple 100 kg × 5 : Pulse estime le mois où tu l'atteindras."
+          }
+        }
+      }
+    },
     "Une séance est déjà en cours" : {
       "localizations" : {
         "fr" : {
@@ -2689,6 +2909,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unilatéral"
+          }
+        }
+      }
+    },
+    "Vers %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vers %@"
           }
         }
       }
@@ -2749,6 +2979,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "du %@ au %@"
+          }
+        }
+      }
+    },
+    "Fixer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixer"
+          }
+        }
+      }
+    },
+    "Fixer un objectif à long terme" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fixer un objectif à long terme"
           }
         }
       }
@@ -2839,6 +3089,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mercredi"
+          }
+        }
+      }
+    },
+    "Plus d'un an au rythme actuel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d'un an au rythme actuel"
           }
         }
       }
@@ -3483,12 +3743,32 @@
         }
       }
     },
+    "Atteint le %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atteint le %@"
+          }
+        }
+      }
+    },
     "Aucun" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun"
+          }
+        }
+      }
+    },
+    "Charge, en %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge, en %@"
           }
         }
       }
@@ -3763,6 +4043,16 @@
         }
       }
     },
+    "Pulse n'a pas pu enregistrer l'objectif." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer l'objectif."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu enregistrer la course." : {
       "localizations" : {
         "fr" : {
@@ -3849,6 +4139,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Routines et courses"
+          }
+        }
+      }
+    },
+    "Un objectif se fixe avec une charge et 1 à 12 répétitions." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un objectif se fixe avec une charge et 1 à 12 répétitions."
           }
         }
       }

@@ -118,6 +118,12 @@ public final class OnboardingModel {
         await advance(to: .profile)
     }
 
+    /// Choisit l'ancienneté en musculation, facultative, datée de maintenant : la tendance projetée compte depuis elle, et le
+    /// niveau en musculation (donc les incréments proposés) s'en déduit. Sans elle, le niveau du profil reste celui qu'il était.
+    public func setTrainingAge(_ age: TrainingAge?) {
+        profile.setTrainingAge(age, at: environment.now())
+    }
+
     public func continueFromProfile() async {
         errorMessage = nil
         let increments = profile.strengthLevel.defaultIncrementsKg

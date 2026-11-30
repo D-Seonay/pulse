@@ -481,12 +481,52 @@
         }
       }
     },
+    "1 à 2 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 à 2 ans"
+          }
+        }
+      }
+    },
     "Au lit avant %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Au lit avant %@"
+          }
+        }
+      }
+    },
+    "barre EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre EZ"
+          }
+        }
+      }
+    },
+    "barre femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre femme"
+          }
+        }
+      }
+    },
+    "barre olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre olympique"
           }
         }
       }
@@ -601,6 +641,16 @@
         }
       }
     },
+    "Je débute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je débute"
+          }
+        }
+      }
+    },
     "La prise de %@ est déjà cochée aujourd'hui.": {
       "localizations": {
         "fr": {
@@ -627,6 +677,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le remplacer quelques semaines par une variante, comme %@."
+          }
+        }
+      }
+    },
+    "Moins de 6 mois": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins de 6 mois"
           }
         }
       }
@@ -667,6 +727,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nuit courte hier (%@) et séance %@ demain : vise tes %@."
+          }
+        }
+      }
+    },
+    "Olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olympique"
+          }
+        }
+      }
+    },
+    "Plus de 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de 5 ans"
           }
         }
       }
@@ -801,6 +881,26 @@
         }
       }
     },
+    "2 à 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 à 5 ans"
+          }
+        }
+      }
+    },
+    "6 mois à 1 an": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 mois à 1 an"
+          }
+        }
+      }
+    },
     "assistance de %@": {
       "localizations": {
         "fr": {
@@ -811,12 +911,32 @@
         }
       }
     },
+    "EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EZ"
+          }
+        }
+      }
+    },
     "fatigue modérée": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "fatigue modérée"
+          }
+        }
+      }
+    },
+    "Femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Femme"
           }
         }
       }
@@ -887,6 +1007,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "surmenage"
+          }
+        }
+      }
+    },
+    "Trap bar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trap bar"
+          }
+        }
+      }
+    },
+    "trap bar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "trap bar"
           }
         }
       }
