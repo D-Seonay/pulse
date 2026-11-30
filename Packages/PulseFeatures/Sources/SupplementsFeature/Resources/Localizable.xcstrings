@@ -191,6 +191,16 @@
         }
       }
     },
+    "Archive d'un appui long": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Archive d'un appui long"
+          }
+        }
+      }
+    },
     "Archiver": {
       "localizations": {
         "fr": {
@@ -397,6 +407,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Forme"
+          }
+        }
+      }
+    },
+    "Garde le doigt sur un complément pour l'archiver : il quitte la liste, son historique reste.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Garde le doigt sur un complément pour l'archiver : il quitte la liste, son historique reste."
           }
         }
       }

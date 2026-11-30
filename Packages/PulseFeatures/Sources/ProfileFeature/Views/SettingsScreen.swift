@@ -66,6 +66,9 @@ struct SettingsScreen: View {
                 SessionSettingsSection(model: model, profile: profile)
                 RunSettingsSection(model: model)
                 DisplaySettingsSection(model: model, profile: profile)
+                if let reviewTips = screens.reviewTips {
+                    TipsSettingsSection(review: reviewTips)
+                }
                 SleepSettingsSection(model: model, profile: profile)
                 NotificationSettingsSection(model: model, profile: profile)
             } else if !model.hasLoaded {
@@ -96,6 +99,49 @@ struct DisplaySettingsSection: View {
             Text(String(localized: "Affichage", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
+    }
+}
+
+// MARK: - Astuces
+
+/// « Revoir les astuces » : les astuces des gestes cachés, vues ou fermées, reviennent une à la fois, au bon moment
+/// (issue #100). Rien ne se montre ici : chaque astuce attend son écran.
+struct TipsSettingsSection: View {
+    let review: @MainActor () async -> Void
+    @State private var isReviewed = false
+
+    var body: some View {
+        Section {
+            Button {
+                Task {
+                    await review()
+                    isReviewed = true
+                    PulseAnnouncement.post(Self.reviewedText)
+                }
+            } label: {
+                Label(String(localized: "Revoir les astuces", bundle: .module), systemImage: "lightbulb")
+                    .foregroundStyle(isReviewed ? PulsePalette.text2 : PulsePalette.text)
+            }
+            .frame(minHeight: 44)
+            .disabled(isReviewed)
+            .accessibilityIdentifier(ProfileIdentifiers.reviewTips)
+        } header: {
+            Text(String(localized: "Astuces", bundle: .module))
+        } footer: {
+            Text(isReviewed ? Self.reviewedText : Self.footerText)
+        }
+        .listRowBackground(PulsePalette.surface)
+    }
+
+    /// Ce que la ligne fait, sous la section.
+    static var footerText: String {
+        String(localized: "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois.",
+               bundle: .module)
+    }
+
+    /// Dit sous la ligne et à VoiceOver une fois les astuces remises en jeu.
+    static var reviewedText: String {
+        String(localized: "Les astuces reviendront, une à la fois, au bon moment.", bundle: .module)
     }
 }
 

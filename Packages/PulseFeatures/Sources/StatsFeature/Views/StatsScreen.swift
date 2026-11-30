@@ -71,6 +71,11 @@ public struct StatsScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let snapshot = model.snapshot {
+                    // Une astuce au plus par ouverture : celle de la vue choisie, si elle n'a pas déjà été vue (issue #100).
+                    PulseTipView(.firstAvailable) {
+                        ChartSelectionTip()
+                        RecordsTip()
+                    }
                     section(snapshot)
                 } else if !model.hasLoaded {
                     ProgressView()
@@ -81,8 +86,20 @@ public struct StatsScreen: View {
             .padding(PulseMetrics.spacing)
         }
         .refreshable { await model.load() }
+        .onChange(of: tipEligibility, initial: true) {
+            ChartSelectionTip.isEligible = tipEligibility.chart
+            RecordsTip.isEligible = tipEligibility.records
+        }
         // Sur le conteneur, toujours présent : l'erreur est annoncée à chaque échec, même au texte identique.
         .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
+    }
+
+    /// Les astuces que la vue affichée rend éligibles : le doigt sur un graphique, ou les records à toucher.
+    private var tipEligibility: StatsTipEligibility {
+        guard let snapshot = model.snapshot else { return StatsTipEligibility(chart: false, records: false) }
+        return StatsTipEligibility(
+            chart: StatsTipRules.chartSelection(view: model.view, longestSeries: StatsTipRules.longestSeries(snapshot, view: model.view)),
+            records: StatsTipRules.records(view: model.view, rows: StatsTipRules.recordRows(snapshot.records)))
     }
 
     private var header: some View {

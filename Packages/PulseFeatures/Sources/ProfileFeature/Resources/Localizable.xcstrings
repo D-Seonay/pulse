@@ -441,6 +441,16 @@
         }
       }
     },
+    "Astuces" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Astuces"
+          }
+        }
+      }
+    },
     "Au réveil" : {
       "localizations" : {
         "fr" : {
@@ -507,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autres entraînements"
+          }
+        }
+      }
+    },
+    "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois."
           }
         }
       }
@@ -1117,6 +1137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lecture d'Apple Santé terminée"
+          }
+        }
+      }
+    },
+    "Les astuces reviendront, une à la fois, au bon moment." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les astuces reviendront, une à la fois, au bon moment."
           }
         }
       }
@@ -1817,6 +1847,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repos par défaut"
+          }
+        }
+      }
+    },
+    "Revoir les astuces" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoir les astuces"
           }
         }
       }

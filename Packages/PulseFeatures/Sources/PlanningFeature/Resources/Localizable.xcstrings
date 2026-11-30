@@ -821,12 +821,32 @@
         }
       }
     },
+    "Touche une case": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche une case"
+          }
+        }
+      }
+    },
     "Tracé": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Tracé"
+          }
+        }
+      }
+    },
+    "Un jour fait ouvre sa séance ; un jour prévu cette semaine te ramène à lui dans le planning.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un jour fait ouvre sa séance ; un jour prévu cette semaine te ramène à lui dans le planning."
           }
         }
       }

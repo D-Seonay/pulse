@@ -71,6 +71,11 @@ public final class MonthModel {
         return .showInWeek(day.date)
     }
 
+    /// Vrai quand une case du mois affiché ouvre quelque chose : l'astuce « Touche une case » attend ce moment (issue #100).
+    public var hasSelectableDay: Bool {
+        (grid?.weeks ?? []).joined().contains { $0.isInMonth && action(for: $0) != nil }
+    }
+
     /// « Ouvre la séance », « Ouvre l'activité », « Montre ce jour dans la semaine » : l'indice VoiceOver d'une case touchable.
     public func accessibilityHint(of action: MonthDayAction) -> String {
         switch action {

@@ -25,6 +25,7 @@ struct MonthView: View {
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.bad)
                 }
+                PulseTipView { MonthDayTip() }
                 calendar
                 legend
             }
@@ -35,6 +36,7 @@ struct MonthView: View {
         .pulseInlineTitle()
         .pulseAnnounceError(model.errorMessage)
         .task { await model.load() }
+        .onChange(of: model.hasSelectableDay, initial: true) { MonthDayTip.isEligible = model.hasSelectableDay }
     }
 
     private var calendar: some View {
