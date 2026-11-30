@@ -7,21 +7,21 @@ import PulseServices
 /// une hausse, une charge gardée pour confirmer, un effort facile, ou une baisse (reprise, plateau, échecs répétés).
 enum LoadPreview {
     // swiftlint:disable function_parameter_count
-    /// Les ajustements de charge du jour ; vide si aucun exercice ne change. `nil` quand l'écran ne dit
-    /// rien des hausses : un autre jour qu'optimal ou normal, une journée sans musculation, ou une hausse bloquée (score estimé,
-    /// calibration en cours).
+    /// Les ajustements de charge du jour ; vide si aucun exercice ne change. Quand la hausse est fermée (fatigue modérée,
+    /// score estimé, calibration en cours), seulement les baisses, qui ont lieu quand même : une reprise, un plateau, des échecs
+    /// répétés. `nil` quand l'écran n'a rien à dire des charges : une journée sans musculation, un jour de surmenage (séance
+    /// remplacée), ou une hausse fermée sans aucune baisse.
     static func adjustments(session: TodaySession, recovery: DailyRecovery, profile: UserProfile?, reading: LiveReading,
                             directory: ExerciseDirectory, now: Date, calendar: Calendar) -> [SessionAdjustment]? {
-        guard recovery.category == .optimal || recovery.category == .normal, case .strength(let day) = session.plannedDay else {
-            return nil
-        }
+        guard recovery.category != .overreached, case .strength(let day) = session.plannedDay else { return nil }
         let launch = SessionLaunch.routine(day, programID: nil, recovery: recovery, originalChosen: false, profile: profile,
                                            deload: session.isDeload ? .active(since: now, until: now) : .none)
-        guard launch.policy.allowsIncrease else { return nil }
         let planned = LiveSessionPlanner.session(for: launch, directory: directory, history: reading.history,
                                                  settings: reading.settings, profile: profile, now: now, recent: reading.recent,
                                                  calendar: calendar, plateaus: reading.plateaus)
-        return planned.appliedAdjustments.filter { $0.kind == .load } + planned.exercises.compactMap(drop(of:))
+        let drops = planned.exercises.compactMap(drop(of:))
+        guard launch.policy.allowsIncrease else { return drops.isEmpty ? nil : drops }
+        return planned.appliedAdjustments.filter { $0.kind == .load } + drops
     }
 
     /// La baisse d'un exercice dite comme un ajustement : « Développé couché — Plateau : on repart un peu plus léger, −10 % »,
