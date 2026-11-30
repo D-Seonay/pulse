@@ -90,33 +90,27 @@ public struct IntervalProgress: Sendable, Equatable {
 }
 
 /// Fait avancer un fractionné bloc par bloc. Pur calcul : le bloc en cours ne dépend que du fractionné, des points (temps en
-/// mouvement et distance cumulée), des gestes « Bloc suivant » et du temps en mouvement. Il se recalcule donc à l'identique
-/// après un crash, depuis le brouillon, et une pause le fige, puisque ni le temps en mouvement ni la distance n'avancent.
+/// mouvement et distance cumulée), des gestes « Bloc suivant » (chacun avec son bloc) et du temps en mouvement. Il se recalcule
+/// donc à l'identique après un crash, depuis le brouillon, et une pause le fige, puisque ni le temps en mouvement ni la distance
+/// n'avancent.
 public enum IntervalTimeline {
     /// Un bloc en temps se termine à sa durée ; un bloc en distance quand la distance cumulée atteint son début plus sa longueur
-    /// (instant interpolé entre deux points) ; l'un comme l'autre au premier geste « Bloc suivant » fait après son début. Un
-    /// bloc se termine à l'instant où sa fin est atteinte : le suivant commence là.
-    public static func progress(of workout: IntervalWorkout, samples: [RunSegmentSample], skips: [Double],
+    /// (instant interpolé entre deux points) ; l'un comme l'autre au premier geste « Bloc suivant » qui le vise, fait après son
+    /// début et avant sa fin. Un bloc se termine à l'instant où sa fin est atteinte : le suivant commence là.
+    public static func progress(of workout: IntervalWorkout, samples: [RunSegmentSample], skips: [RunIntervalSkip],
                                 movingSeconds: Double) -> IntervalProgress {
         let blocks = workout.blocks
         let distance = DistanceTimeline(samples: samples)
-        let pending = skips.sorted()
-        var skipIndex = 0
         var spans: [IntervalSpan] = []
         var start = 0.0
         for (index, block) in blocks.enumerated() {
             let startMeters = distance.meters(at: start)
-            var end: Double? = switch block.length {
+            let natural: Double? = switch block.length {
             case .seconds(let seconds): start + Double(seconds)
             case .meters(let meters): distance.seconds(reaching: startMeters + Double(meters))
             }
-            // Les gestes faits au début du bloc ou avant n'ont rien à passer ici.
-            while skipIndex < pending.count, pending[skipIndex] <= start { skipIndex += 1 }
-            if skipIndex < pending.count, pending[skipIndex] <= movingSeconds, pending[skipIndex] < (end ?? .infinity) {
-                end = pending[skipIndex]
-                skipIndex += 1
-            }
-            guard let finished = end, finished <= movingSeconds else {
+            let skipped = skipEnd(of: index, start: start, natural: natural, skips: skips, movingSeconds: movingSeconds)
+            guard let finished = skipped ?? natural, finished <= movingSeconds else {
                 spans.append(IntervalSpan(index: index, block: block, startSeconds: start, startMeters: startMeters))
                 break
             }
@@ -127,6 +121,18 @@ public enum IntervalTimeline {
         return IntervalProgress(blocks: blocks, repetitions: workout.clamped.repetitions, spans: spans,
                                 distanceMeters: distance.meters(at: movingSeconds), hasDistance: !samples.isEmpty,
                                 lastSeconds: movingSeconds)
+    }
+
+    /// L'instant du premier geste qui termine le bloc `index`, commencé à `start` et fini de lui-même à `natural` (`nil` tant que
+    /// sa distance n'est pas couverte) ; `nil` sans geste pour lui. Un geste ne compte que fait après le début du bloc et avant
+    /// sa fin : touché juste après la fin d'un bloc (écran en retard d'une seconde, point GPS horodaté avant le geste), il ne
+    /// termine pas le bloc suivant. Un geste sans bloc, d'un ancien brouillon, vise le bloc en cours à son instant.
+    private static func skipEnd(of index: Int, start: Double, natural: Double?, skips: [RunIntervalSkip],
+                                movingSeconds: Double) -> Double? {
+        skips.filter { skip in
+            (skip.blockIndex ?? index) == index && skip.seconds > start && skip.seconds <= movingSeconds
+                && skip.seconds < (natural ?? .infinity)
+        }.map(\.seconds).min()
     }
 }
 

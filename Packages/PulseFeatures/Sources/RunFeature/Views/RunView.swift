@@ -45,6 +45,10 @@ struct RunView: View {
             // Le changement de bloc est dit à VoiceOver, seulement sans annonces vocales.
             if previous != nil, previous != current, let text = model.intervalAnnouncement() { PulseAnnouncement.post(text) }
         }
+        .task {
+            // Le premier bloc d'un fractionné guidé est dit au départ, comme par la voix, seulement sans annonces vocales.
+            if let text = model.takeStartAnnouncement() { PulseAnnouncement.post(text) }
+        }
         .confirmationDialog(String(localized: "Terminer la course ?", bundle: .module), isPresented: $confirmsFinish,
                             titleVisibility: .visible) {
             Button(String(localized: "Terminer", bundle: .module)) { Task { await model.finish() } }
@@ -57,7 +61,9 @@ struct RunView: View {
             VStack(spacing: 20) {
                 header(snapshot)
                 if let progress = snapshot.interval {
-                    RunIntervalCard(snapshot: snapshot, progress: progress) { Task { await model.skipIntervalBlock() } }
+                    RunIntervalCard(snapshot: snapshot, progress: progress) { index in
+                        Task { await model.skipIntervalBlock(index: index) }
+                    }
                 }
                 RunLiveMetrics(snapshot: snapshot)
                 notices(snapshot)

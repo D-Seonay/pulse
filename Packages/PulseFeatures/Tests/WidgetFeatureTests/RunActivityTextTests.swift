@@ -78,4 +78,25 @@ struct RunActivityTextTests {
         #expect(RunActivityText.accessibilityLabel(running)
             == "Course Fractionné, Effort 3 sur 8, 400 mètres, 4,4 kilomètres, 5 minutes 32 par kilomètre")
     }
+
+    /// Le bloc en cours passe à plat dans `PulseRunAttributes.ContentState` (côté app) puis se relit (côté widget) : rien ne se
+    /// perd, sauf la fin prévue en pause.
+    @Test func intervalSurvivesTheFlatActivityFields() {
+        let endsAt = Date(timeIntervalSince1970: 1_000)
+        let timed = RunActivityInterval(block: IntervalBlock(kind: .recovery, repetition: 3, length: .seconds(90)), repetitions: 8,
+                                        endsAt: endsAt)
+        let fields = RunActivityIntervalFields(timed)
+        #expect(fields == RunActivityIntervalFields(kind: "recovery", repetition: 3, repetitions: 8, seconds: 90, meters: nil,
+                                                    endsAt: endsAt))
+        #expect(fields.interval(isPaused: false) == timed)
+        #expect(fields.interval(isPaused: true)?.endsAt == nil)
+        let distance = RunActivityInterval(block: IntervalBlock(kind: .effort, repetition: 4, length: .meters(400)), repetitions: 8,
+                                           endsAt: nil)
+        #expect(RunActivityIntervalFields(distance).interval(isPaused: false) == distance)
+        let free = RunActivityIntervalFields(nil)
+        #expect(free == RunActivityIntervalFields(kind: nil, repetition: nil, repetitions: nil, seconds: nil, meters: nil, endsAt: nil))
+        #expect(free.interval(isPaused: false) == nil)
+        #expect(RunActivityIntervalFields(kind: "inconnu", repetition: 1, repetitions: 2, seconds: 60, meters: nil, endsAt: nil)
+            .interval(isPaused: false) == nil)
+    }
 }

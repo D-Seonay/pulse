@@ -9,7 +9,8 @@ import SwiftUI
 struct RunIntervalCard: View {
     let snapshot: RunSnapshot
     let progress: IntervalProgress
-    let skip: () -> Void
+    /// « Bloc suivant », avec le rang du bloc affiché : le service ignore le geste si ce bloc vient de finir.
+    let skip: (Int) -> Void
 
     var body: some View {
         ObsidianCard {
@@ -39,7 +40,9 @@ struct RunIntervalCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(RunText.intervalNextSpoken(next, repetitions: progress.repetitions))
             }
-            Button(action: skip) {
+            Button {
+                skip(current.index)
+            } label: {
                 Label(String(localized: "Bloc suivant", bundle: .module), systemImage: "forward.end.fill")
             }
             .buttonStyle(SecondaryButtonStyle())

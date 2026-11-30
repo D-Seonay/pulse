@@ -29,20 +29,12 @@ struct RunActivityModel {
                          averagePaceSecondsPerKm: content.averagePaceSecondsPerKm, isPaused: isPaused, interval: interval)
     }
 
-    /// Le bloc en cours d'un fractionné guidé, relu depuis les champs à plat de `ContentState` ; `nil` pour une course libre.
+    /// Le bloc en cours d'un fractionné guidé, relu depuis les champs à plat de `ContentState` comme l'app les a écrits ; `nil`
+    /// pour une course libre.
     var interval: RunActivityInterval? {
-        guard let kind = content.intervalKind.flatMap(IntervalBlockKind.init(rawValue:)),
-              let repetitions = content.intervalRepetitions else { return nil }
-        let length: IntervalLength
-        if let seconds = content.intervalSeconds {
-            length = .seconds(seconds)
-        } else if let meters = content.intervalMeters {
-            length = .meters(meters)
-        } else {
-            return nil
-        }
-        return RunActivityInterval(block: IntervalBlock(kind: kind, repetition: content.intervalRepetition ?? 0, length: length),
-                                   repetitions: repetitions, endsAt: isPaused ? nil : content.intervalEndsAt)
+        RunActivityIntervalFields(kind: content.intervalKind, repetition: content.intervalRepetition,
+                                  repetitions: content.intervalRepetitions, seconds: content.intervalSeconds,
+                                  meters: content.intervalMeters, endsAt: content.intervalEndsAt).interval(isPaused: isPaused)
     }
 
     /// « Effort 3/8 · 400 m » ; le titre de la course sans fractionné guidé.

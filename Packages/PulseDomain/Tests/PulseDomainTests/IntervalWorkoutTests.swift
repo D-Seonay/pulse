@@ -72,8 +72,8 @@ struct IntervalWorkoutTests {
         let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard)
         #expect(day.runIntervals == .standard)
         let launch = RunLaunch(title: "Fractionné", runType: .intervals, intervals: .standard)
-        let draft = RunDraft(sessionID: UUID(), launch: launch, startedAt: Date(timeIntervalSince1970: 1_000), intervalSkips: [120],
-                             updatedAt: Date(timeIntervalSince1970: 1_200))
+        let draft = RunDraft(sessionID: UUID(), launch: launch, startedAt: Date(timeIntervalSince1970: 1_000),
+                             intervalSkips: [RunIntervalSkip(blockIndex: 1, seconds: 120)], updatedAt: Date(timeIntervalSince1970: 1_200))
         #expect(try JSONDecoder().decode(RunDraft.self, from: JSONEncoder().encode(draft)) == draft)
         let track = RunTrack(id: UUID(), points: [], splits: [], intervalEfforts: [RunIntervalEffort(repetition: 1, seconds: 90,
                                                                                                      distanceMeters: 400)],
@@ -93,5 +93,31 @@ struct IntervalWorkoutTests {
         let decoded = try JSONDecoder().decode(RunDraft.self, from: JSONSerialization.data(withJSONObject: object))
         #expect(decoded == draft)
         #expect(decoded.intervalSkips.isEmpty && decoded.launch.intervals == nil)
+    }
+
+    @Test("un geste « Bloc suivant » s'écrit avec son bloc ; ceux des premiers brouillons, sans bloc, se relisent")
+    func skipsKeepTheirBlock() throws {
+        let skip = RunIntervalSkip(blockIndex: 3, seconds: 95.5)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = .sortedKeys
+        #expect(String(bytes: try encoder.encode(skip), encoding: .utf8) == #"{"block":3,"seconds":95.5}"#)
+        #expect(try JSONDecoder().decode(RunIntervalSkip.self, from: Data(#"{"block":3,"seconds":95.5}"#.utf8)) == skip)
+        let draft = RunDraft(sessionID: UUID(), launch: RunLaunch(title: "Fractionné", intervals: .standard),
+                             startedAt: Date(timeIntervalSince1970: 1_000), updatedAt: Date(timeIntervalSince1970: 1_010))
+        var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(draft)) as? [String: Any])
+        object["intervalSkips"] = [20, 75.5]
+        let decoded = try JSONDecoder().decode(RunDraft.self, from: JSONSerialization.data(withJSONObject: object))
+        #expect(decoded.intervalSkips == [RunIntervalSkip(blockIndex: nil, seconds: 20), RunIntervalSkip(blockIndex: nil, seconds: 75.5)])
+    }
+
+    @Test("la durée estimée : échauffement, efforts, récupérations et retour au calme ; un effort en distance à 6 min/km")
+    func estimatedDuration() {
+        // 600 + 6 × 144 (400 m à 6 min/km) + 5 × 90 + 600 = 2 514 s, soit 42 min.
+        #expect(IntervalWorkout.standard.estimatedSeconds() == 2_514)
+        #expect(IntervalWorkout.standard.estimatedMinutes() == 42)
+        #expect(IntervalWorkout.standard.estimatedSeconds(paceSecondsPerKm: 300) == 2_514 - 6 * 24)
+        let timed = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .seconds(1_200), recoverySeconds: 0, cooldownMinutes: 10)
+        #expect(timed.estimatedMinutes() == 40)
+        #expect(IntervalWorkout.referencePaceSecondsPerKm == 360)
     }
 }

@@ -17,8 +17,20 @@ extension RunSessionService {
             }
         }
         // Sans point ni FC (localisation refusée, pas de signal), le brouillon reste daté au fil du temps : une course
-        // interrompue garde ainsi sa durée. Un fractionné guidé reçoit un top par seconde, pour changer de bloc à l'heure.
-        let ticks = keepAliveTicks(run?.draft.launch.intervals == nil ? Self.draftInterval : Self.intervalTick)
+        // interrompue garde ainsi sa durée.
+        keepAliveInterval = nil
+        refreshKeepAlive()
+    }
+
+    /// Un top par seconde tant qu'un fractionné guidé n'est pas terminé, pour changer de bloc à l'heure ; toutes les 10 s sinon.
+    /// La tâche de maintien ne repart que si la cadence change.
+    func refreshKeepAlive() {
+        guard let active = run else { return }
+        let interval = active.isRunningIntervals ? Self.intervalTick : Self.draftInterval
+        guard interval != keepAliveInterval else { return }
+        keepAliveTask?.cancel()
+        keepAliveInterval = interval
+        let ticks = keepAliveTicks(interval)
         keepAliveTask = Task { [weak self] in
             for await _ in ticks { await self?.handleTick() }
         }
@@ -31,6 +43,7 @@ extension RunSessionService {
         heartRateTask = nil
         keepAliveTask?.cancel()
         keepAliveTask = nil
+        keepAliveInterval = nil
     }
 
     func handle(_ point: RunTrackPoint) async {
@@ -46,6 +59,7 @@ extension RunSessionService {
         active.gps = RunGPSQuality(accuracy: point.horizontalAccuracy)
         let wasWatching = active.watchesForgetting
         let kilometer = active.builder.add(point, isPaused: active.isPaused)
+        active.refreshSamples()
         var effects = RunEffects(generation: active.generation)
         if !active.isPaused {
             // Le changement de bloc passe avant le km : c'est lui qui dit quoi faire maintenant.
@@ -70,6 +84,7 @@ extension RunSessionService {
             effects.updatesActivity = true
         }
         run = active
+        refreshKeepAlive()
         await apply(effects, for: active.sessionID)
         publish()
     }
@@ -113,6 +128,7 @@ extension RunSessionService {
         }
         guard effects.savesDraft || effects.updatesActivity else { return }
         run = active
+        if !events.isEmpty { refreshKeepAlive() }
         await apply(effects, for: active.sessionID)
         if !events.isEmpty { publish() }
     }

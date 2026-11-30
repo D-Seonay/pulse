@@ -67,13 +67,65 @@ struct RunSessionIntervalTests {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(Self.launch)
         await fixture.tick(after: 20)
-        await fixture.service.skipIntervalBlock()
+        await fixture.service.skipIntervalBlock(index: 0)
         #expect(await fixture.announcer.announcements == ["warmup 0/2", "effort 1/2"])
-        #expect(try await fixture.drafts.load()?.intervalSkips == [20])
+        #expect(try await fixture.drafts.load()?.intervalSkips == [RunIntervalSkip(blockIndex: 0, seconds: 20)])
         // En pause, le geste ne fait rien.
         await fixture.service.pause()
-        await fixture.service.skipIntervalBlock()
-        #expect(try await fixture.drafts.load()?.intervalSkips == [20])
+        await fixture.service.skipIntervalBlock(index: 1)
+        #expect(try await fixture.drafts.load()?.intervalSkips == [RunIntervalSkip(blockIndex: 0, seconds: 20)])
+    }
+
+    @Test func nextBlockTouchedJustAfterATimedBlockEndsDoesNotSkipTheNextOne() async throws {
+        let fixture = RunSessionFixture()
+        _ = try await fixture.service.start(Self.launch)
+        await fixture.tick(after: 59)
+        // L'écran montre encore l'échauffement (« 0:01 ») : le geste arrive 0,4 s après sa fin, avant le top suivant.
+        fixture.clock.set(date: fixture.start.addingTimeInterval(60.4))
+        await fixture.service.skipIntervalBlock(index: 0)
+        #expect(try await fixture.drafts.load()?.intervalSkips == [])
+        let progress = try #require(await fixture.service.current()?.interval)
+        #expect(progress.current?.index == 1 && progress.current?.startSeconds == 60)
+        await fixture.tick(after: 0.6)
+        #expect(await fixture.announcer.announcements == ["warmup 0/2", "effort 1/2"])
+    }
+
+    @Test func ticksEverySecondDuringTheWorkoutThenEveryTenSeconds() async throws {
+        let fixture = RunSessionFixture()
+        _ = try await fixture.service.start(Self.launch)
+        #expect(fixture.ticks.intervals == [RunSessionService.intervalTick])
+        await fixture.tick(after: 60)
+        await fixture.tick(after: 5)
+        await fixture.service.skipIntervalBlock(index: 1)
+        await fixture.tick(after: 30)
+        #expect(fixture.ticks.intervals == [RunSessionService.intervalTick], "Une seconde tant que le fractionné dure")
+        await fixture.tick(after: 5)
+        await fixture.service.skipIntervalBlock(index: 3)
+        #expect(await fixture.service.current()?.interval?.isFinished == true)
+        #expect(fixture.ticks.intervals == [RunSessionService.intervalTick, RunSessionService.draftInterval])
+        // Les tops suivants arrivent sur le nouveau flux.
+        await fixture.tick(after: 10)
+        #expect(try await fixture.drafts.load()?.updatedAt == fixture.clock.now)
+    }
+
+    @Test func freeRunTicksEveryTenSeconds() async throws {
+        let fixture = RunSessionFixture()
+        _ = try await fixture.service.start(.free())
+        #expect(fixture.ticks.intervals == [RunSessionService.draftInterval])
+    }
+
+    @Test func movingTimeOfThePointsIsKeptAcrossTicksAndPauses() async throws {
+        let fixture = RunSessionFixture()
+        _ = try await fixture.service.start(Self.launch)
+        await fixture.push(RunTraceFactory.clean(meters: 120, speed: 3, start: fixture.start.addingTimeInterval(1)))
+        await fixture.service.pause()
+        fixture.advance(minutes: 1)
+        await fixture.service.resume()
+        let resumeAt = fixture.clock.now
+        await fixture.push(RunTraceFactory.clean(meters: 60, speed: 3, start: resumeAt.addingTimeInterval(1)))
+        let active = try #require(await fixture.service.run)
+        #expect(!active.samples.isEmpty)
+        #expect(active.samples == active.builder.segmentSamples(pauses: active.draft.pauses))
     }
 
     @Test func announcementsFollowTheExistingSwitch() async throws {
@@ -89,16 +141,32 @@ struct RunSessionIntervalTests {
         let fixture = RunSessionFixture()
         let started = try await fixture.service.start(Self.launch)
         await fixture.tick(after: 15)
-        await fixture.service.skipIntervalBlock()
+        await fixture.service.skipIntervalBlock(index: 0)
         await fixture.tick(after: 10)
 
         // Le processus meurt ; au lancement suivant, la séance HealthKit tourne encore et la course est rattachée.
         let recorder = StubRunWorkoutRecorder(recoverable: true)
-        let relaunched = fixture.relaunched(recorder: recorder)
+        let announcer = StubRunAnnouncer()
+        let relaunched = fixture.relaunched(recorder: recorder, announcer: announcer)
         let snapshot = try #require(await relaunched.reattach())
         #expect(snapshot.sessionID == started.sessionID)
         let current = try #require(snapshot.interval?.current)
         #expect(current.block.kind == .effort && current.startSeconds == 15)
+        #expect(await announcer.announcements.isEmpty)
+    }
+
+    @Test func reattachAnnouncesABlockThatChangedWhileTheAppWasDead() async throws {
+        let fixture = RunSessionFixture()
+        _ = try await fixture.service.start(Self.launch)
+        await fixture.tick(after: 50)
+        #expect(try await fixture.drafts.load()?.updatedAt == fixture.start.addingTimeInterval(50))
+        // L'app meurt pendant l'échauffement, qui finit à 60 s ; elle revient à 80 s, pendant l'effort.
+        fixture.clock.set(date: fixture.start.addingTimeInterval(80))
+        let announcer = StubRunAnnouncer()
+        let relaunched = fixture.relaunched(recorder: StubRunWorkoutRecorder(recoverable: true), announcer: announcer)
+        let snapshot = try #require(await relaunched.reattach())
+        #expect(snapshot.interval?.current?.index == 1)
+        #expect(await announcer.announcements == ["effort 1/2"])
     }
 
     @Test func finishStoresThePaceOfEachEffort() async throws {

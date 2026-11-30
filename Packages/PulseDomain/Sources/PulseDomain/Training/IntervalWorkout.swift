@@ -77,6 +77,25 @@ public struct IntervalWorkout: Sendable, Equatable, Codable {
         return blocks
     }
 
+    /// L'allure de référence d'une durée estimée (s/km), 6 min/km : le profil ne connaît pas l'allure facile du coureur.
+    public static let referencePaceSecondsPerKm = 360
+
+    /// La durée estimée du fractionné (s) : échauffement, efforts, récupérations et retour au calme. Un effort en distance compte
+    /// à `paceSecondsPerKm`, par défaut l'allure de référence de 6 min/km.
+    public func estimatedSeconds(paceSecondsPerKm: Int = referencePaceSecondsPerKm) -> Int {
+        blocks.reduce(0) { total, block in
+            switch block.length {
+            case .seconds(let seconds): total + seconds
+            case .meters(let meters): total + Int((Double(meters) * Double(paceSecondsPerKm) / 1_000).rounded())
+            }
+        }
+    }
+
+    /// La durée estimée du fractionné, arrondie à la minute (voir `estimatedSeconds`).
+    public func estimatedMinutes(paceSecondsPerKm: Int = referencePaceSecondsPerKm) -> Int {
+        Int((Double(estimatedSeconds(paceSecondsPerKm: paceSecondsPerKm)) / 60).rounded())
+    }
+
     /// Le fractionné ramené dans ses bornes : une saisie hors bornes ne fait jamais planter la course.
     public var clamped: IntervalWorkout {
         let effort: IntervalLength = switch self.effort {

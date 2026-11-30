@@ -67,7 +67,9 @@ struct IntervalTimelineTests {
 
     @Test("« Bloc suivant » termine le bloc en cours à l'instant du geste, une fois")
     func skipEndsTheCurrentBlock() throws {
-        let progress = IntervalTimeline.progress(of: workout, samples: [], skips: [30, 200], movingSeconds: 250)
+        let progress = IntervalTimeline.progress(
+            of: workout, samples: [], skips: [RunIntervalSkip(blockIndex: 0, seconds: 30), RunIntervalSkip(blockIndex: 1, seconds: 200)],
+            movingSeconds: 250)
         // L'échauffement s'arrête à 30 s ; l'effort, sans distance, à 200 s ; la récupération court depuis 200 s.
         #expect(progress.spans.map(\.endSeconds) == [30, 200, nil])
         let current = try #require(progress.current)
@@ -75,11 +77,41 @@ struct IntervalTimelineTests {
         #expect(progress.remainingSeconds(at: 250) == 10)
     }
 
-    @Test("un geste fait pendant un bloc déjà fini par sa durée ne saute pas le suivant")
-    func staleSkipIsIgnored() {
+    @Test("un geste d'un ancien brouillon, sans bloc, termine le bloc en cours à son instant, une fois")
+    func legacySkipEndsTheBlockInProgress() {
         // Un geste à 10 s : l'échauffement finit là. Le second, au même instant, tombe au début de l'effort : il n'a rien à passer.
-        let progress = IntervalTimeline.progress(of: workout, samples: [], skips: [10, 10], movingSeconds: 20)
+        let skips = [RunIntervalSkip(blockIndex: nil, seconds: 10), RunIntervalSkip(blockIndex: nil, seconds: 10)]
+        let progress = IntervalTimeline.progress(of: workout, samples: [], skips: skips, movingSeconds: 20)
         #expect(progress.current?.index == 1)
+    }
+
+    @Test("un geste fait juste après la fin d'un bloc en temps ne termine pas le bloc suivant")
+    func skipJustAfterATimedBlockEndsIsIgnored() throws {
+        // Effort 1 (0 à 90 s), récupération (90 à 180 s), effort 2 : le geste vise la récupération, finie à 180 s, 0,4 s trop tard.
+        let timed = IntervalWorkout(warmupMinutes: 0, repetitions: 2, effort: .seconds(90), recoverySeconds: 90, cooldownMinutes: 0)
+        let progress = IntervalTimeline.progress(of: timed, samples: [], skips: [RunIntervalSkip(blockIndex: 1, seconds: 180.4)],
+                                                 movingSeconds: 200)
+        let current = try #require(progress.current)
+        #expect(current.index == 2 && current.block.kind == .effort && current.startSeconds == 180)
+        #expect(progress.spans.map(\.endSeconds) == [90, 180, nil])
+    }
+
+    @Test("un point GPS en retard qui finit le bloc avant le geste : le geste ne termine pas le bloc suivant")
+    func skipAfterALateDistanceEndIsIgnored() throws {
+        // L'effort de 400 m finit à 220 s (880 m) d'après les points ; le geste, à 221 s, visait cet effort.
+        let progress = IntervalTimeline.progress(of: workout, samples: samples(seconds: 230),
+                                                 skips: [RunIntervalSkip(blockIndex: 1, seconds: 221)], movingSeconds: 230)
+        let current = try #require(progress.current)
+        #expect(current.block.kind == .recovery && current.startSeconds == 220)
+        #expect(progress.remainingSeconds(at: 230) == 50)
+    }
+
+    @Test("un geste ne termine que le bloc qu'il vise")
+    func skipOnlyEndsItsBlock() {
+        // Un geste visant l'effort (rang 1) fait pendant l'échauffement ne termine ni l'échauffement ni l'effort avant son début.
+        let progress = IntervalTimeline.progress(of: workout, samples: [], skips: [RunIntervalSkip(blockIndex: 1, seconds: 30)],
+                                                 movingSeconds: 200)
+        #expect(progress.current?.index == 1 && progress.current?.startSeconds == 120)
     }
 
     @Test("le fractionné se termine après le dernier bloc")

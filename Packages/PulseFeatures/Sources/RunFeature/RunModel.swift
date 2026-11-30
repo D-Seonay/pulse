@@ -35,6 +35,9 @@ public final class RunModel {
         didSet { environment.preferences.setAnnouncesKilometres(announcesKilometres) }
     }
 
+    /// Le premier bloc d'un fractionné guidé, à dire à VoiceOver à l'arrivée sur l'écran de course quand les annonces vocales
+    /// sont coupées ; lu une seule fois par `takeStartAnnouncement()`.
+    @ObservationIgnored private var startAnnouncement: String?
     /// Le flux du signal s'est terminé sans valeur : la localisation est refusée.
     private var previewDenied = false
     /// Parti avant « Prêt » : la distance ne compte qu'à partir des premiers points précis, et le récap le dit.
@@ -124,6 +127,10 @@ public final class RunModel {
         do {
             let snapshot = try await environment.service.start(launch)
             errorMessage = nil
+            // La voix dit le premier bloc dès le départ ; sans elle, VoiceOver le dit.
+            if !announcesKilometres, let progress = snapshot.interval {
+                startAnnouncement = RunText.spokenText(for: .interval(progress))
+            }
             coordinator?.showRunning(snapshot)
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu démarrer la course.", bundle: .module)
@@ -149,10 +156,18 @@ public final class RunModel {
         return RunText.spokenText(for: .interval(progress))
     }
 
-    /// « Bloc suivant » : termine le bloc en cours du fractionné et passe au suivant.
-    public func skipIntervalBlock() async {
+    /// Le premier bloc à dire à VoiceOver au départ, une seule fois ; `nil` ensuite, pour une course libre ou quand les annonces
+    /// vocales le disent déjà.
+    func takeStartAnnouncement() -> String? {
+        defer { startAnnouncement = nil }
+        return startAnnouncement
+    }
+
+    /// « Bloc suivant » : termine le bloc `index` du fractionné, celui affiché, et passe au suivant. Sans effet si ce bloc vient
+    /// de finir de lui-même : l'écran pouvait avoir une seconde de retard.
+    public func skipIntervalBlock(index: Int) async {
         guard phase == .running else { return }
-        await environment.service.skipIntervalBlock()
+        await environment.service.skipIntervalBlock(index: index)
         coordinator?.update(await environment.service.current())
     }
 

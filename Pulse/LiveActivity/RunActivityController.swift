@@ -2,6 +2,7 @@ import ActivityKit
 import Foundation
 import PulseDomain
 import PulseLiveActivity
+import WidgetFeature
 
 /// La Live Activity de la course au-dessus d'ActivityKit. Elle ne garde rien : les activités en cours sont relues dans
 /// `Activity.activities`, qui survit à un arrêt forcé de l'app. Un refus du système (Live Activities désactivées) laisse la course
@@ -38,20 +39,14 @@ struct RunActivityController: RunActivityControlling {
         PulseRunAttributes(sessionID: state.sessionID)
     }
 
+    /// Le bloc en cours passe à plat par `RunActivityIntervalFields`, que le widget relit de la même façon.
     static func contentState(for state: RunActivityState) -> PulseRunAttributes.ContentState {
-        let block = state.interval?.block
-        var seconds: Int?
-        var meters: Int?
-        switch block?.length {
-        case .seconds(let value)?: seconds = value
-        case .meters(let value)?: meters = value
-        case nil: break
-        }
+        let interval = RunActivityIntervalFields(state.interval)
         return PulseRunAttributes.ContentState(
             title: state.title, timerStart: state.timerStart, frozenElapsedSeconds: state.frozenElapsedSeconds,
             distanceMeters: state.distanceMeters, averagePaceSecondsPerKm: state.averagePaceSecondsPerKm, isPaused: state.isPaused,
-            intervalKind: block?.kind.rawValue, intervalRepetition: block?.repetition, intervalRepetitions: state.interval?.repetitions,
-            intervalSeconds: seconds, intervalMeters: meters, intervalEndsAt: state.interval?.endsAt)
+            intervalKind: interval.kind, intervalRepetition: interval.repetition, intervalRepetitions: interval.repetitions,
+            intervalSeconds: interval.seconds, intervalMeters: interval.meters, intervalEndsAt: interval.endsAt)
     }
 
     private static func content(for state: RunActivityState) -> ActivityContent<PulseRunAttributes.ContentState> {
