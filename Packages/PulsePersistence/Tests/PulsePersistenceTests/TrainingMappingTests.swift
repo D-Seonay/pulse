@@ -126,3 +126,57 @@ import Testing
     #expect(sets.count == 3 && sets.allSatisfy { $0.updatedAt == later })
     #expect(sets.filter { $0.createdAt == later }.count == 1)
 }
+
+/// Une version plus récente peut écrire un ajustement que celle-ci ne connaît pas : il est sauté, les autres restent.
+@Test func unknownAdjustmentKindsAreSkippedNotTheWholeList() throws {
+    let json = Data(#"""
+    [{"kind":"rest","reason":"Repos rallongés de 45 secondes","value":45},
+     {"kind":"futureKind","reason":"Inconnu"},
+     {"kind":"lighterIntervals","reason":"Fractionné allégé : 6 répétitions au lieu de 8","value":-2}]
+    """#.utf8)
+    let expected = [SessionAdjustment(kind: .rest, reason: "Repos rallongés de 45 secondes", value: 45),
+                    SessionAdjustment(kind: .lighterIntervals, reason: "Fractionné allégé : 6 répétitions au lieu de 8", value: -2)]
+    let recovery = StoredDailyRecovery(Sample.recovery())
+    recovery.adjustments = json
+    #expect(recovery.toDomain().adjustments == expected)
+    let session = StoredWorkoutSession(Sample.session())
+    session.appliedAdjustments = json
+    session.refusedAdjustments = json
+    #expect(session.toDomain().appliedAdjustments == expected && session.toDomain().refusedAdjustments == expected)
+    #expect(CodableColumn.decodeList(SessionAdjustment.self, from: Data("pas du JSON".utf8)) == [])
+    #expect(CodableColumn.decodeList(SessionAdjustment.self, from: nil) == [])
+}
+
+/// Le fractionné n'est réécrit que s'il change : une version qui ne sait pas lire la colonne (un futur cas d'effort) ne l'efface
+/// pas en réenregistrant le jour.
+@Test func routineDayKeepsAnIntervalColumnItCannotRead() throws {
+    let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals)
+    let stored = StoredRoutineDay(day, updatedAt: Fixed.t0)
+    let future = Data(#"{"warmupMinutes":10,"repetitions":6,"effort":{"strides":12},"recoverySeconds":90,"cooldownMinutes":10}"#.utf8)
+    stored.runIntervals = future
+    #expect(stored.toDomain().runIntervals == nil)
+    stored.apply(stored.toDomain(), updatedAt: Fixed.t1)
+    #expect(stored.runIntervals == future)
+    // Un fractionné choisi ici remplace la colonne illisible.
+    stored.apply(RoutineDay(id: day.id, order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard),
+                 updatedAt: Fixed.t2)
+    #expect(stored.toDomain().runIntervals == .standard)
+}
+
+@Test func routineDayRewritesTheIntervalColumnOnlyWhenItChanges() throws {
+    let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard)
+    let stored = StoredRoutineDay(day, updatedAt: Fixed.t0)
+    // Le même fractionné, écrit avec un champ en plus par une version plus récente : la colonne reste telle quelle.
+    let richer = Data(
+        #"{"cooldownMinutes":10,"effort":{"meters":400},"recoverySeconds":90,"repetitions":6,"warmupMinutes":10,"note":"x"}"#.utf8)
+    stored.runIntervals = richer
+    stored.apply(stored.toDomain(), updatedAt: Fixed.t1)
+    #expect(stored.runIntervals == richer)
+    var changed = day
+    changed.runIntervals?.repetitions = 8
+    stored.apply(changed, updatedAt: Fixed.t2)
+    #expect(stored.toDomain().runIntervals?.repetitions == 8)
+    changed.runIntervals = nil
+    stored.apply(changed, updatedAt: Fixed.t2)
+    #expect(stored.runIntervals == nil)
+}

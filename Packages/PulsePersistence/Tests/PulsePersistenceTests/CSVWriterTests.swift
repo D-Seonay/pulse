@@ -30,9 +30,9 @@ import Testing
     doc.runTracks = [track]
     let tables = CSVTables.tables(from: doc, timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
     let runTracks = try #require(tables[.runTracks])
-    #expect(runTracks.header == ["session_id", "split_seconds", "elevation_gain_meters", "interval_effort_seconds",
-                                 "interval_effort_meters", "point_count"])
-    #expect(runTracks.rows == [[track.id.uuidString, "330|172.5", "12", "", "", "4"]])
+    #expect(runTracks.header == ["session_id", "split_seconds", "elevation_gain_meters", "interval_effort_repetitions",
+                                 "interval_effort_seconds", "interval_effort_meters", "point_count"])
+    #expect(runTracks.rows == [[track.id.uuidString, "330|172.5", "12", "", "", "", "4"]])
     #expect(CSVTables.readme(for: doc).contains("run_tracks.csv : tracé des courses Pulse : temps par km (secondes, joints par |)"))
 }
 
@@ -40,14 +40,17 @@ import Testing
     var doc = ExportDocument.empty(exportedAt: Fixed.t0, appVersion: "1.0 (1)", schemaVersion: 12, contentVersion: "1.0.0", locale: "fr_FR")
     var track = Sample.runTrack()
     track.intervalEfforts = [RunIntervalEffort(repetition: 1, seconds: 92, distanceMeters: 400),
-                             RunIntervalEffort(repetition: 2, seconds: 95.5, distanceMeters: 401)]
+                             RunIntervalEffort(repetition: 2, seconds: 95.5, distanceMeters: nil),
+                             RunIntervalEffort(repetition: 3, seconds: 90, distanceMeters: 401)]
     doc.runTracks = [track]
     let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard)
     doc.programs = [Program(name: "Course", sessionsPerWeek: 1, weekLayout: [day.id, nil, nil, nil, nil, nil, nil], days: [day],
                             createdAt: Fixed.t0, updatedAt: Fixed.t0)]
     let tables = CSVTables.tables(from: doc, timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
     let runTracks = try #require(tables[.runTracks])
-    #expect(runTracks.rows.first?[3] == "92|95.5" && runTracks.rows.first?[4] == "400|401")
+    // Une distance absente reste une case vide : chaque valeur garde le rang de son effort.
+    #expect(runTracks.rows.first?[3] == "1|2|3" && runTracks.rows.first?[4] == "92|95.5|90"
+        && runTracks.rows.first?[5] == "400||401")
     let days = try #require(tables[.routineDays])
     let column = try #require(days.header.firstIndex(of: "run_intervals"))
     #expect(days.rows.first?[column]

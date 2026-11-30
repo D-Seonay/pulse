@@ -33,6 +33,8 @@ struct CSVFormat: @unchecked Sendable {
     func raw<E: RawRepresentable>(_ value: E?) -> String? where E.RawValue == String { value?.rawValue }
     func list<E: RawRepresentable>(_ values: [E]) -> String where E.RawValue == String { values.map(\.rawValue).joined(separator: "|") }
     func doubles(_ values: [Double]) -> String { values.map(Self.plain).joined(separator: "|") }
+    /// Une valeur absente reste une case vide : « 400||401 ».
+    func doubles(_ values: [Double?]) -> String { values.map { $0.map(Self.plain) ?? "" }.joined(separator: "|") }
 
     private static func plain(_ value: Double) -> String {
         value == value.rounded() && abs(value) < 1e15 ? String(Int(value)) : String(value)
@@ -111,8 +113,8 @@ public enum CSVTables {
         .routineExercises: "exercices de chaque jour", .userExercises: "exercices créés par l'utilisateur",
         .exerciseSettings: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme)",
         .workoutSessions: "séances (musculation Pulse, courses et vélos importés)", .workoutSets: "séries de chaque séance",
-        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, temps et distance de "
-            + "chaque effort d'un fractionné guidé (joints par |), nombre de points",
+        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance "
+            + "de chaque effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points",
         .sessionPhotos: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
         .scheduledDays: "semaine datée : séances placées, déplacées, validées", .dailyRecoveries: "score de récupération par jour",
         .checkIns: "check-ins du matin",

@@ -116,13 +116,15 @@ enum CSVColumns {
     ]
 
     /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km, le dénivelé et, pour un fractionné
-    /// guidé, le temps et la distance de chaque effort y figurent.
+    /// guidé, le rang, le temps et la distance de chaque effort y figurent. Une distance absente reste une case vide entre deux
+    /// `|`, pour que chaque valeur garde le rang de son effort.
     static let runTracks: [CSVColumn<RunTrack>] = [
         .init(name: "session_id") { $1.uuid($0.id) },
         .init(name: "split_seconds") { $1.doubles($0.splits.map(\.seconds)) },
         .init(name: "elevation_gain_meters") { $1.num($0.elevationGainMeters) },
+        .init(name: "interval_effort_repetitions") { $1.doubles($0.intervalEfforts.map { Double($0.repetition) }) },
         .init(name: "interval_effort_seconds") { $1.doubles($0.intervalEfforts.map(\.seconds)) },
-        .init(name: "interval_effort_meters") { $1.doubles($0.intervalEfforts.compactMap(\.distanceMeters)) },
+        .init(name: "interval_effort_meters") { $1.doubles($0.intervalEfforts.map(\.distanceMeters)) },
         .init(name: "point_count") { $1.int($0.points.count) }
     ]
 
