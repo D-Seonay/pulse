@@ -103,9 +103,11 @@ public final class ActiveSessionService: Sendable {
                 recent[reference] = try await self.workouts.recentSessions(
                     for: reference, startedBefore: launch.past?.start ?? .distantFuture, limit: Self.recentSessionCount)
             }
+            let start = launch.past?.start ?? self.now()
+            let plateaus = try await self.plateaus(of: Array(history.keys), before: start, directory: directory)
             let session = LiveSessionPlanner.session(for: launch, directory: directory, history: history,
                                                      settings: settingsByExercise, profile: profile, now: self.now(),
-                                                     recent: recent, calendar: self.calendar)
+                                                     recent: recent, calendar: self.calendar, plateaus: plateaus)
             try await self.save(session, at: session.lastActionAt)
             if !session.isPastEntry { await self.activity.start(Self.activityState(for: session)) }
             return session
@@ -122,6 +124,7 @@ public final class ActiveSessionService: Sendable {
             var added: [LiveExercise] = []
             // Un muscle déjà travaillé dans la séance n'est pas échauffé une seconde fois (spec M4 §8.3).
             var worked = Set(session.exercises.flatMap { directory.info($0.exercise)?.primaryMuscles ?? [] })
+            let plateaus = try await self.plateaus(of: references, before: session.startedAt, directory: directory)
             for reference in references {
                 added.append(LiveSessionPlanner.exercise(
                     reference, directory: directory,
@@ -130,11 +133,21 @@ public final class ActiveSessionService: Sendable {
                     workedMuscles: worked, loadFactor: session.addedLoadFactor,
                     recent: try await self.workouts.recentSessions(for: reference, startedBefore: session.historyLimit,
                                                                    limit: Self.recentSessionCount),
-                    now: session.startedAt, calendar: self.calendar))
+                    now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference)))
                 worked.formUnion(directory.info(reference)?.primaryMuscles ?? [])
             }
             return added
         }
+    }
+
+    /// Les exercices de `references` en plateau au début d'une séance commencée à `start`, lus sur les séances des
+    /// `PlateauDetector.planningHistoryDays` jours d'avant : leurs charges baissent (`LoadDropRule`).
+    private func plateaus(of references: [ExerciseReference], before start: Date,
+                          directory: ExerciseDirectory) async throws -> Set<ExerciseReference> {
+        guard !references.isEmpty else { return [] }
+        let from = calendar.date(byAdding: .day, value: -PlateauDetector.planningHistoryDays, to: start) ?? .distantPast
+        let sessions = try await workouts.sessions(from: from, to: start)
+        return PlateauDetector.plateaus(of: references, in: sessions, directory: directory, now: start, calendar: calendar)
     }
 
     /// Enregistre le nombre de séries d'échauffement de l'exercice dans ses réglages, pour toutes les routines ; `nil` revient

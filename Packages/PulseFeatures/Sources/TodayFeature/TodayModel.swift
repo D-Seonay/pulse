@@ -135,7 +135,7 @@ public final class TodayModel {
         await refreshDirectory()
         await refreshJournal()
         profile = day.profile
-        live = await environment.readLive(plannedDay: day.plannedDay, previous: live)
+        live = await environment.readLive(plannedDay: day.plannedDay, previous: live, directory: directory)
         greeting = Self.greeting(firstName: day.profile?.firstName)
         if let readAt = day.readAt {
             lastSync = readAt

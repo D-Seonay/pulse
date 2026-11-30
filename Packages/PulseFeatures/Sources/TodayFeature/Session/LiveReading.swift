@@ -13,12 +13,14 @@ struct LiveReading {
     var settings: [ExerciseReference: ExerciseSettings] = [:]
     /// Les dernières séances de chaque exercice du jour : une reprise ou des échecs répétés remplacent la hausse.
     var recent: [ExerciseReference: [RecentExerciseSession]] = [:]
+    /// Les exercices du jour en plateau (`PlateauDetector`) : leurs charges baissent de 10 %.
+    var plateaus: Set<ExerciseReference> = []
 }
 
 extension TodayEnvironment {
-    /// Relit la séance en cours, le bilan du jour et l'historique des exercices de `plannedDay`. Une lecture qui échoue garde
-    /// la valeur de `previous`.
-    func readLive(plannedDay: PlannedDay, previous: LiveReading) async -> LiveReading {
+    /// Relit la séance en cours, le bilan du jour et l'historique des exercices de `plannedDay`, avec leurs plateaux lus dans
+    /// `directory`. Une lecture qui échoue garde la valeur de `previous`.
+    func readLive(plannedDay: PlannedDay, previous: LiveReading, directory: ExerciseDirectory) async -> LiveReading {
         var reading = previous
         reading.inProgressTitle = await activeSession.current()?.title
         let start = calendar.startOfDay(for: now())
@@ -30,7 +32,14 @@ extension TodayEnvironment {
         reading.history = [:]
         reading.settings = [:]
         reading.recent = [:]
-        for reference in plannedDay.routineDay?.exercises.map(\.exercise) ?? [] {
+        let references = plannedDay.routineDay?.exercises.map(\.exercise) ?? []
+        let now = now()
+        let from = calendar.date(byAdding: .day, value: -PlateauDetector.planningHistoryDays, to: now) ?? .distantPast
+        if let sessions = try? await workouts.sessions(from: from, to: now) {
+            reading.plateaus = PlateauDetector.plateaus(of: references, in: sessions, directory: directory, now: now,
+                                                        calendar: calendar)
+        }
+        for reference in references {
             reading.history[reference] = (try? await workouts.lastSets(for: reference)) ?? previous.history[reference]
             reading.settings[reference] = (try? await exerciseSettings.settings(for: reference)) ?? previous.settings[reference]
             reading.recent[reference] = (try? await workouts.recentSessions(

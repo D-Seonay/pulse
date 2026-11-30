@@ -18,15 +18,18 @@ struct LoadDropRuleTests {
                    actualWeightKg: weight, actualReps: reps, durationSeconds: seconds)
     }
 
-    private func drop(days: Int?, recent: [[WorkoutSet]] = [], range: ClosedRange<Int> = 8...12) -> LoadDrop? {
-        LoadDropRule.drop(daysSinceLast: days, recentSets: recent, exercise: routine(range: range), tracksDuration: false)
+    private func drop(days: Int?, recent: [[WorkoutSet]] = [], range: ClosedRange<Int> = 8...12,
+                      plateau: Bool = false) -> LoadDrop? {
+        LoadDropRule.drop(daysSinceLast: days, recentSets: recent, exercise: routine(range: range), tracksDuration: false,
+                          plateau: plateau)
     }
 
     // MARK: - Reprise
 
     @Test func theLayoffCurveStepsUpWithTheWeeksOff() {
-        let days = [0, 13, 14, 20, 21, 34, 35, 41, 42, 120]
-        #expect(days.map(LoadDropRule.layoffPercent(daysSinceLast:)) == [nil, nil, 5, 5, 10, 10, 15, 15, 20, 20])
+        // Overload (§7.10, Bosquet 2013) : rien jusqu'à quatre semaines, puis −5 % (4–8), −10 % (8–12), −15 % (12–16), −20 %.
+        let days = [0, 14, 28, 29, 56, 57, 84, 85, 112, 113, 300]
+        #expect(days.map(LoadDropRule.layoffPercent(daysSinceLast:)) == [nil, nil, nil, 5, 5, 10, 10, 15, 15, 20, 20])
     }
 
     @Test func thePauseIsCountedInCalendarDays() throws {
@@ -43,16 +46,39 @@ struct LoadDropRuleTests {
     }
 
     @Test func aLayoffNamesTheWeeksAndThePercent() throws {
-        let layoff = try #require(drop(days: 37))
-        #expect(layoff.reason == .layoff(weeks: 5) && layoff.percent == 15)
-        #expect(abs(layoff.factor - 0.85) < 1e-9)
-        #expect(layoff.text == "Reprise après 5 semaines : −15 %")
-        #expect(drop(days: 10) == nil && drop(days: nil) == nil)
+        let layoff = try #require(drop(days: 44))
+        #expect(layoff.reason == .layoff(weeks: 6) && layoff.percent == 5)
+        #expect(abs(layoff.factor - 0.95) < 1e-9)
+        #expect(layoff.text == "Reprise après 6 semaines : −5 %")
+        #expect(drop(days: 28) == nil && drop(days: nil) == nil)
     }
 
     @Test func aLayoffWinsOverOldMisses() {
         let missed = [[done(60, 6)], [done(60, 6)]]
         #expect(drop(days: 50, recent: missed)?.reason == .layoff(weeks: 7))
+    }
+
+    // MARK: - Plateau
+
+    @Test func aPlateauDropsTenPercentAndSaysWhy() throws {
+        let plateau = try #require(drop(days: 3, plateau: true))
+        #expect(plateau.reason == .plateau && plateau.percent == 10)
+        #expect(plateau.text == "Plateau : on repart un peu plus léger, −10 %")
+    }
+
+    @Test func aLayoffWinsOverAPlateauAndAPlateauOverMisses() {
+        let missed = [[done(60, 6)], [done(60, 6)]]
+        #expect(drop(days: 50, recent: missed, plateau: true)?.reason == .layoff(weeks: 7))
+        #expect(drop(days: 3, recent: missed, plateau: true)?.reason == .plateau)
+    }
+
+    @Test func aPlateauLowersTheLoadsToTheBottomOfTheRange() throws {
+        let plateau = try #require(drop(days: 3, plateau: true))
+        let last = [done(100, 9), done(100, 8)]
+        let proposed = [ProposedSet(weightKg: 100, reps: 10), ProposedSet(weightKg: 100, reps: 9)]
+        let lowered = try #require(LoadDropRule.lowered(proposed, lastSets: last, exercise: routine(sets: 2), tracksDuration: false,
+                                                        drop: plateau, incrementKg: 2.5, rounding: bar))
+        #expect(lowered == [ProposedSet(weightKg: 90, reps: 8), ProposedSet(weightKg: 90, reps: 8)])
     }
 
     // MARK: - Échecs répétés
@@ -133,13 +159,13 @@ struct LoadDropRuleTests {
     }
 
     @Test func aSmallLoadThatCannotDropGivesNoLoweredSets() throws {
-        let layoff = try #require(drop(days: 20))
+        let layoff = try #require(drop(days: 30))
         #expect(LoadDropRule.lowered([ProposedSet(weightKg: 4, reps: 10)], lastSets: [done(4, 10)], exercise: routine(sets: 1),
                                      tracksDuration: false, drop: layoff, incrementKg: 2, rounding: .increment) == nil)
     }
 
     @Test func theLoweredSetsStartFromLastTimeAtTheBottomOfTheRange() throws {
-        let layoff = try #require(drop(days: 45))
+        let layoff = try #require(drop(days: 130))
         let last = [done(100, 12), done(100, 10)]
         let proposed = [ProposedSet(weightKg: 102.5, reps: 8, isIncrease: true), ProposedSet(weightKg: 100, reps: 11)]
         let lowered = try #require(LoadDropRule.lowered(proposed, lastSets: last, exercise: routine(sets: 2), tracksDuration: false,

@@ -35,8 +35,9 @@ public struct LiveLoadDrop: Sendable, Equatable, Codable {
 }
 
 extension LiveSessionPlanner {
-    /// Ce que le planificateur lit des dernières séances d'un exercice : la pause depuis la dernière fois, les échecs répétés
-    /// et la note à reprendre. `recent` va de la plus récente à la plus ancienne, décharges comprises.
+    /// Ce que le planificateur lit des dernières séances d'un exercice : la pause depuis la dernière fois, les échecs répétés,
+    /// la séance d'avant la dernière fois et la note à reprendre. `recent` va de la plus récente à la plus ancienne, décharges
+    /// comprises.
     struct Recall {
         var recent: [RecentExerciseSession]
         var start: Date
@@ -50,9 +51,18 @@ extension LiveSessionPlanner {
         /// La note de la dernière séance avec l'exercice : la séance suivante la reprend, modifiable.
         var pinnedNote: String? { recent.first?.note }
 
-        func drop(for exercise: RoutineExercise, tracksDuration: Bool) -> LoadDrop? {
+        func drop(for exercise: RoutineExercise, tracksDuration: Bool, plateau: Bool) -> LoadDrop? {
             LoadDropRule.drop(daysSinceLast: daysSinceLast, recentSets: recent.filter { !$0.isDeloaded }.map(\.sets),
-                              exercise: exercise, tracksDuration: tracksDuration)
+                              exercise: exercise, tracksDuration: tracksDuration, plateau: plateau)
+        }
+
+        /// Les séries de la séance hors décharge d'avant celle de `lastSets` (« la dernière fois », retrouvée par ses séries),
+        /// vides sans elle : elles disent si un maximum fait à un RPE dur a déjà été confirmé (`LoadProgression`).
+        func sets(before lastSets: [WorkoutSet]) -> [WorkoutSet] {
+            let undeloaded = recent.filter { !$0.isDeloaded }
+            guard !lastSets.isEmpty, let index = undeloaded.firstIndex(where: { $0.sets.map(\.id) == lastSets.map(\.id) }),
+                  undeloaded.indices.contains(index + 1) else { return [] }
+            return undeloaded[index + 1].sets
         }
     }
 

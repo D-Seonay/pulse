@@ -31,6 +31,16 @@
         }
       }
     },
+    "%@ — %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ — %@"
+          }
+        }
+      }
+    },
     "%@, aucune donnée" : {
       "localizations" : {
         "fr" : {

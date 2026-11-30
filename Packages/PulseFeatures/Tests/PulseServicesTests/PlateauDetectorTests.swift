@@ -15,14 +15,16 @@ struct PlateauDetectorTests {
     }
 
     /// Une séance de bench il y a `daysAgo` jours : un échauffement, puis les séries `(charge, répétitions)`.
+    /// `planned` : la charge proposée ce jour-là sur chaque série de travail.
     private func session(_ daysAgo: Int, _ sets: [(Double, Int)], status: SessionStatus = .completed,
-                         applied: [SessionAdjustment] = [], refused: [SessionAdjustment] = []) -> WorkoutSession {
+                         applied: [SessionAdjustment] = [], refused: [SessionAdjustment] = [],
+                         planned: Double? = nil) -> WorkoutSession {
         let start = day(daysAgo)
         let warmup = WorkoutSet(order: 0, exercise: bench, exerciseName: "Bench", setType: .warmup, actualWeightKg: 120,
                                 actualReps: 5)
         let working = sets.enumerated().map { index, set in
-            WorkoutSet(order: index + 1, exercise: bench, exerciseName: "Bench", setType: .working, actualWeightKg: set.0,
-                       actualReps: set.1)
+            WorkoutSet(order: index + 1, exercise: bench, exerciseName: "Bench", setType: .working, plannedWeightKg: planned,
+                       actualWeightKg: set.0, actualReps: set.1)
         }
         return WorkoutSession(startedAt: start, kind: .strength, source: .pulse, status: status, title: "Push",
                               appliedAdjustments: applied, refusedAdjustments: refused, sets: [warmup] + working,
@@ -75,9 +77,9 @@ struct PlateauDetectorTests {
     }
 
     @Test func aReturnAfterAPauseRestartsTheCount() throws {
-        // Trois semaines sans bench entre 63 et 42 jours. La séance de reprise, aux charges baissées, ne compte pas, et le
+        // Cinq semaines sans bench entre 77 et 42 jours. La séance de reprise, aux charges baissées, ne compte pas, et le
         // meilleur d'avant la pause (85 × 5) n'est plus une référence.
-        let resumed = [session(70, [(77.5, 5)]), session(63, [(85, 5)]), session(42, [(72.5, 5)]), session(35, [(80, 5)]),
+        let resumed = [session(84, [(77.5, 5)]), session(77, [(85, 5)]), session(42, [(72.5, 5)]), session(35, [(80, 5)]),
                        session(28, [(80, 4)]), session(21, [(77.5, 6)]), session(14, [(80, 5)])]
         #expect(plateau(resumed) == nil)
         let found = try #require(plateau(resumed + [session(7, [(80, 4)])]))
@@ -85,15 +87,54 @@ struct PlateauDetectorTests {
         #expect(found.sessionCount == 4 && found.excludedCount == 0)
     }
 
+    @Test func threeWeeksOffAreNotAReturnAnyMore() throws {
+        // Trois semaines sans bench (issue #149 : la reprise commence au-delà de quatre semaines) : la séance de 42 jours
+        // compte, et le meilleur d'avant (85 × 5) reste la référence.
+        let worked = [session(70, [(77.5, 5)]), session(63, [(85, 5)]), session(42, [(72.5, 5)]), session(35, [(80, 5)]),
+                      session(28, [(80, 4)]), session(21, [(77.5, 6)]), session(14, [(80, 5)])]
+        let found = try #require(plateau(worked))
+        #expect(found.bestDate == day(63))
+    }
+
     @Test func sessionsWithoutAnEstimateStillBridgeThePause() throws {
-        // Deux séances en 15 répétitions (pas de 1RM estimé) entre 63 et 42 jours : le bench n'a jamais quitté la semaine, la
+        // Deux séances en 15 répétitions (pas de 1RM estimé) entre 77 et 42 jours : le bench n'a jamais quitté la semaine, la
         // séance de 42 jours n'est pas une reprise et le meilleur d'avant (85 × 5) reste la référence.
-        let highReps = [session(56, [(60, 15)]), session(49, [(60, 15)])]
-        let worked = [session(70, [(77.5, 5)]), session(63, [(85, 5)])] + highReps
+        let highReps = [session(70, [(60, 15)]), session(63, [(60, 15)]), session(56, [(60, 15)]), session(49, [(60, 15)])]
+        let worked = [session(84, [(77.5, 5)]), session(77, [(85, 5)])] + highReps
             + [session(42, [(72.5, 5)]), session(35, [(80, 5)]), session(28, [(80, 4)]), session(21, [(77.5, 6)]),
                session(14, [(80, 5)]), session(7, [(80, 4)])]
         let found = try #require(plateau(worked))
-        #expect(found.bestDate == day(63) && found.excludedCount == 0)
+        #expect(found.bestDate == day(77) && found.excludedCount == 0)
+    }
+
+    // MARK: - Baisse proposée sur un plateau
+
+    /// Le plateau de `stalled`, une semaine plus tôt : il se voit au début d'une séance il y a 2 jours.
+    private var stalledUntilLastWeek: [WorkoutSession] {
+        [session(44, [(77.5, 5)]), session(37, [(80, 5), (80, 4)]), session(30, [(80, 5)]), session(23, [(77.5, 6)]),
+         session(16, [(80, 4)]), session(9, [(80, 5)])]
+    }
+
+    @Test func aSessionThatKeptThePlateauDropRestartsTheCount() {
+        // −10 % proposés et gardés (72,5 kg prévus après 80 kg) : la séance plus légère ne compte pas, et le plateau ne se
+        // propose plus tant que quatre séances et trois semaines n'ont pas passé.
+        let lowered = stalledUntilLastWeek + [session(2, [(72.5, 8)], planned: 72.5)]
+        #expect(plateau(lowered) == nil)
+        #expect(PlateauDetector.plateaus(of: [bench], in: lowered, directory: LiveFixtures.directory,
+                                         now: now, calendar: TestClock.calendar).isEmpty)
+    }
+
+    @Test func aPlateauDropPutBackIsNotARestart() throws {
+        // « Remettre » : la séance a gardé 80 kg prévus. Le plateau reste, et la baisse se propose encore.
+        let restored = stalledUntilLastWeek + [session(2, [(80, 5)], planned: 80)]
+        #expect(try #require(plateau(restored)).lastDate == day(2))
+    }
+
+    @Test func aLowerLoadWithoutAPlateauIsNotARestart() throws {
+        // Une séance plus légère avant que le plateau ne se voie (trois séances seulement) : elle compte comme les autres.
+        let early = [session(30, [(80, 5)]), session(23, [(80, 5)]), session(16, [(72.5, 6)], planned: 72.5),
+                     session(9, [(80, 5)]), session(2, [(80, 4)])]
+        #expect(try #require(plateau(early)).sessionCount == 4)
     }
 
     @Test func refusedFatigueAdjustmentsStillMarkAFatigueDay() {

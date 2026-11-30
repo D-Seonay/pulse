@@ -35,7 +35,7 @@ struct LiveSessionPlannerTests {
         let session = Fix.session(Fix.launch(day, .normal), history: history)
         let bench = session.exercises[0]
         #expect(bench.sets.map(\.proposed.weightKg) == [62.5, 62.5, 60])
-        #expect(bench.sets.map(\.proposed.reps) == [8, 8, 11])
+        #expect(bench.sets.map(\.proposed.reps) == [10, 10, 11])   // 60 × 12 → 62,5 × 10 (Marzagao)
         #expect(bench.sets.map(\.proposed.isIncrease) == [true, true, false])
         #expect(session.appliedAdjustments.map(\.kind) == [.rest, .load])
         let reason = "Développé couché à la barre : +2,5 kg sur 2 séries, 12 répétitions atteintes la dernière fois"
