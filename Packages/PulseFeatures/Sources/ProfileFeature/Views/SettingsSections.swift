@@ -31,6 +31,7 @@ struct ProfileSettingsSection: View {
             .pickerStyle(.menu)
             .tint(PulsePalette.text2)
             .frame(minHeight: 44)
+            trainingAge
             SettingsTextField(title: String(localized: "Taille", bundle: .module), spokenTitle: ProfileText.heightFieldLabel,
                               prompt: String(localized: "Facultatif", bundle: .module), stored: Self.height(profile.heightCm),
                               unit: String(localized: "cm", bundle: .module), isNumeric: true) { [model] text in
@@ -125,6 +126,24 @@ struct ProfileSettingsSection: View {
 
     private var sex: Binding<Sex> {
         Binding(get: { profile.sex }, set: { value in Task { await model.update { $0.sex = value } } })
+    }
+
+    /// L'ancienneté en musculation (issue #150), modifiable à tout moment : elle date le début de l'entraînement de la tendance
+    /// projetée. « Non renseignée » l'efface.
+    private var trainingAge: some View {
+        Picker(selection: Binding(get: { profile.trainingAge }, set: { [model] value in
+            let now = model.environment.now()
+            Task { await model.update { $0.setTrainingAge(value, at: now) } }
+        })) {
+            Text(String(localized: "Non renseignée", bundle: .module)).tag(TrainingAge?.none)
+            ForEach(TrainingAge.allCases, id: \.self) { Text($0.localizedName).tag(TrainingAge?.some($0)) }
+        } label: {
+            Text(String(localized: "Ancienneté en musculation", bundle: .module))
+                .foregroundStyle(PulsePalette.text)
+        }
+        .pickerStyle(.menu)
+        .tint(PulsePalette.text2)
+        .frame(minHeight: 44)
     }
 
     /// « 178 », « 178,5 » ; vide sans taille.

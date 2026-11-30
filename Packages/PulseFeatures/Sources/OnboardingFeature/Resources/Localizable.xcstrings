@@ -260,6 +260,16 @@
         }
       }
     },
+    "Depuis quand fais-tu de la musculation ?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis quand fais-tu de la musculation ?"
+          }
+        }
+      }
+    },
     "Des séances qui s'adaptent" : {
       "localizations" : {
         "fr" : {
@@ -428,6 +438,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Facultatif"
+          }
+        }
+      }
+    },
+    "Facultatif. Sert à projeter ta progression de force ; modifiable dans les Paramètres." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif. Sert à projeter ta progression de force ; modifiable dans les Paramètres."
           }
         }
       }

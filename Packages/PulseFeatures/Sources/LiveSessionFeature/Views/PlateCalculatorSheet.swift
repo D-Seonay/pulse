@@ -1,19 +1,21 @@
 import PulseDesignSystem
+import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
 /// Le calculateur de disques (spec M4 §19.2) : la charge de la série en cours, la barre chargée et les disques par côté. Sur une
 /// charge impossible, les deux charges faisables les plus proches, qu'un toucher applique. ±2,5 kg change les séries de travail
-/// restantes de l'exercice. La barre et les disques disponibles se règlent en bas et s'enregistrent dans le profil.
+/// restantes de l'exercice. En bas, des puces changent la barre de l'exercice (retenue pour lui, issue #153) et les disques
+/// disponibles s'enregistrent dans le profil ; le poids de chaque barre se règle dans les Paramètres.
 struct PlateCalculatorSheet: View {
-    static let barChoices: [Double] = [10, 15, 20]
     static let plateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
     static let step = 2.5
 
     let model: LiveSessionModel
     let exerciseID: UUID
-    @State private var barKg: Double?
+    @State private var bar: BarType?
+    @State private var setup: BarSetup?
     @State private var plates: Set<Double> = []
     @State private var hasLoaded = false
     @State private var saveFailed = false
@@ -75,7 +77,13 @@ struct PlateCalculatorSheet: View {
     }
 
     private func result(for load: Double) -> PlateResult {
-        PlateCalculator.load(targetKg: load, barKg: barKg ?? 20, availablePlatesKg: Array(plates))
+        PlateCalculator.load(targetKg: load, barKg: barKg, availablePlatesKg: Array(plates))
+    }
+
+    /// Le poids de la barre choisie ; 20 kg tant que rien n'est lu.
+    private var barKg: Double {
+        guard let setup else { return BarType.olympic.defaultWeightKg }
+        return setup.weight(of: bar ?? setup.bar)
     }
 
     /// Applique une charge aux séries restantes, puis dit la nouvelle charge et ses disques.
@@ -224,8 +232,13 @@ struct PlateCalculatorSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             PulseSectionHeader(String(localized: "Barre et disques", bundle: .module))
             Text(String(localized: "Barre", bundle: .module)).pulseEyebrow()
-            ChoicePills(options: Self.barChoices.map { ($0, Self.kilos($0)) }, selection: $barKg,
-                        groupLabel: String(localized: "Barre", bundle: .module), spokenLabel: { Self.plateSpokenText($0) })
+            ChoicePills(options: BarType.allCases.map { ($0, Self.barLabel($0, setup: setup)) }, selection: $bar,
+                        groupLabel: String(localized: "Barre", bundle: .module), spokenLabel: { Self.barSpokenLabel($0, setup: setup) })
+            Text(String(localized: "Retenue pour cet exercice. Le poids de chaque barre se règle dans les Paramètres.",
+                        bundle: .module))
+                .font(.caption)
+                .foregroundStyle(PulsePalette.muted)
+                .fixedSize(horizontal: false, vertical: true)
             Text(String(localized: "Disques disponibles", bundle: .module)).pulseEyebrow()
             MultiChoicePills(options: Self.plateChoices.map { ($0, Self.kilos($0)) }, selection: $plates,
                              groupLabel: String(localized: "Disques disponibles", bundle: .module),
@@ -237,8 +250,8 @@ struct PlateCalculatorSheet: View {
             }
         }
         .pulseAnnounceError(saveFailureMessage)
-        .onChange(of: barKg) { save() }
-        .onChange(of: plates) { save() }
+        .onChange(of: bar) { saveBar() }
+        .onChange(of: plates) { savePlates() }
     }
 
     private var saveFailureMessage: String? {
@@ -250,21 +263,55 @@ struct PlateCalculatorSheet: View {
     }
 
     private func load() async {
-        guard !hasLoaded, let current = try? await model.environment.service.barAndPlates() else { return }
-        barKg = current.barKg
+        guard !hasLoaded, let exercise,
+              let current = try? await model.environment.service.barSetup(for: exercise.exercise, guessed: exercise.barType) else {
+            return
+        }
+        setup = current
+        bar = current.bar
         plates = Set(current.platesKg)
         hasLoaded = true
     }
 
-    private func save() {
-        guard hasLoaded, let barKg else { return }
+    private func saveBar() {
+        guard hasLoaded, let bar, let exercise else { return }
+        let reference = exercise.exercise
+        let guessed = exercise.barType
         Task {
             do {
-                try await model.environment.service.saveBarAndPlates(barKg: barKg, platesKg: Array(plates))
+                try await model.environment.service.saveBarType(bar, for: reference, guessed: guessed)
                 saveFailed = false
             } catch {
                 saveFailed = true
             }
         }
+    }
+
+    private func savePlates() {
+        guard hasLoaded else { return }
+        let plates = Array(plates)
+        Task {
+            do {
+                try await model.environment.service.savePlates(plates)
+                saveFailed = false
+            } catch {
+                saveFailed = true
+            }
+        }
+    }
+}
+
+extension PlateCalculatorSheet {
+    /// « EZ · 10 kg » : une puce de barre, à son poids réglé.
+    static func barLabel(_ type: BarType, setup: BarSetup?) -> String {
+        let weight = setup?.weight(of: type) ?? type.defaultWeightKg
+        return String(localized: "\(type.localizedName) · \(PulseFormat.decimal(weight, maxFractionDigits: 2)) kg", bundle: .module)
+    }
+
+    /// « Barre EZ, 10 kilos ».
+    static func barSpokenLabel(_ type: BarType, setup: BarSetup?) -> String {
+        let weight = setup?.weight(of: type) ?? type.defaultWeightKg
+        let name = type.spokenName.prefix(1).uppercased() + type.spokenName.dropFirst()
+        return String(localized: "\(name), \(PulseSpoken.kilos(weight))", bundle: .module)
     }
 }

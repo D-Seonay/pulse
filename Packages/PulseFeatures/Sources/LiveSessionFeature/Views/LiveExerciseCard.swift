@@ -30,7 +30,7 @@ struct LiveExerciseCard: View {
             header
                 .listRowBackground(Self.background(top: true))
             if !LiveSetRow.usesStackedLayout(typeSize) {
-                LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration)
+                LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration, asksRPE: exercise.asksRPE)
                     .listRowBackground(Self.background())
             }
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { position, set in
@@ -279,6 +279,8 @@ extension LiveExerciseCard {
 private struct LiveColumnsHeader: View {
     let loadKind: LoadKind
     let tracksDuration: Bool
+    /// Faux quand l'exercice ne demande pas le RPE : la colonne disparaît, comme sa case.
+    var asksRPE = true
     @ScaledMetric(relativeTo: .title2) private var weightWidth = LiveSetRow.weightWidth
     @ScaledMetric(relativeTo: .title2) private var valueWidth = LiveSetRow.valueWidth
     @ScaledMetric(relativeTo: .title2) private var rpeWidth = LiveSetRow.rpeWidth
@@ -290,7 +292,9 @@ private struct LiveColumnsHeader: View {
             Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
             Text(tracksDuration ? String(localized: "Sec", bundle: .module) : String(localized: "Reps", bundle: .module))
                 .frame(width: valueWidth)
-            Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
+            if asksRPE {
+                Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
+            }
             Color.clear.frame(width: LiveSetRow.targetHeight, height: 1)
         }
         .font(.caption2.weight(.semibold))

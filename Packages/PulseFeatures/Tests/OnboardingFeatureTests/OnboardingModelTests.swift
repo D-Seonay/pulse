@@ -42,6 +42,18 @@ struct OnboardingModelTests {
         #expect(try await fixture.profiles.load()?.firstName == "Noé")
     }
 
+    /// L'ancienneté est facultative : elle part avec le brouillon, datée du moment où elle est choisie (issue #150).
+    @Test func trainingAgeIsOptionalAndDated() async throws {
+        let fixture = OnboardingFixture()
+        let model = fixture.makeModel()
+        await model.start()
+        #expect(model.profile.trainingAge == nil)
+        model.setTrainingAge(.oneToTwoYears)
+        #expect(model.profile.trainingAge == .oneToTwoYears && model.profile.trainingAgeSetAt == now)
+        await model.continueFromProfile()
+        #expect(try await fixture.profiles.load()?.trainingAge == .oneToTwoYears)
+    }
+
     @Test func allowHealthPrefillsOnlyEmptyFields() async {
         let model = OnboardingFixture().makeModel()
         await model.start()

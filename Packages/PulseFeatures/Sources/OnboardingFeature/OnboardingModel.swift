@@ -118,6 +118,11 @@ public final class OnboardingModel {
         await advance(to: .profile)
     }
 
+    /// Choisit l'ancienneté en musculation, facultative, datée de maintenant : la tendance projetée compte depuis elle.
+    public func setTrainingAge(_ age: TrainingAge?) {
+        profile.setTrainingAge(age, at: environment.now())
+    }
+
     public func continueFromProfile() async {
         errorMessage = nil
         let increments = profile.strengthLevel.defaultIncrementsKg
