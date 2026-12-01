@@ -203,6 +203,16 @@
         }
       }
     },
+    "objectif à long terme atteint": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "objectif à long terme atteint"
+          }
+        }
+      }
+    },
     "Pas possible exactement avec tes disques. Les charges les plus proches :": {
       "localizations": {
         "fr": {

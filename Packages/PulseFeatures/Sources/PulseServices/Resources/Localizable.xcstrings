@@ -881,6 +881,26 @@
         }
       }
     },
+    "Objectif à long terme atteint : %@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif à long terme atteint : %@, %@"
+          }
+        }
+      }
+    },
+    "Objectif à long terme atteint : %@, %@ × %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif à long terme atteint : %@, %@ × %lld"
+          }
+        }
+      }
+    },
     "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge.": {
       "localizations": {
         "fr": {

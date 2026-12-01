@@ -85,7 +85,8 @@ struct LiveExerciseCard: View {
         .pulseAnimation(.snappy(duration: 0.25), value: exercise.isDone)
         .padding(.horizontal, 12)
         .padding(.top, 4)
-        .sheet(isPresented: $isShowingSheet) { exerciseSheet }
+        // La fiche peut fixer, changer ou retirer l'objectif à long terme : la séance le relit à la fermeture.
+        .sheet(isPresented: $isShowingSheet, onDismiss: refreshLongTermGoals, content: { exerciseSheet })
         .sheet(isPresented: $isReplacing) {
             ReplaceExerciseSheet(model: model, exercise: exercise)
         }
@@ -198,6 +199,10 @@ struct LiveExerciseCard: View {
     private var incrementBinding: Binding<Double> {
         Binding(get: { exercise.incrementKg },
                 set: { value in Task { await model.setIncrement(value, exercise: exercise.id) } })
+    }
+
+    private func refreshLongTermGoals() {
+        Task { await model.refreshLongTermGoals() }
     }
 
     private var exerciseSheet: some View {

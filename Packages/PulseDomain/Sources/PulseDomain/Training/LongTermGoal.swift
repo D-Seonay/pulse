@@ -19,4 +19,11 @@ public struct LongTermGoal: Sendable, Equatable, Codable {
     public var isValid: Bool {
         weightKg > 0 && Self.repsRange.contains(reps)
     }
+
+    /// Vrai pour une série de travail (normale ou à l'échec) à au moins la charge et les répétitions visées, comme les records
+    /// (« à au moins N reps »). Échauffements et séries dégressives ne comptent pas, comme dans la tendance.
+    public func isReached(setType: SetType, weightKg: Double?, reps: Int?) -> Bool {
+        guard setType == .working || setType == .failure else { return false }
+        return (weightKg ?? 0) >= self.weightKg - 1e-9 && (reps ?? 0) >= self.reps
+    }
 }

@@ -105,3 +105,32 @@ import Testing
     #expect(!LongTermGoal(weightKg: 100, reps: 13, setAt: now).isValid)
     #expect(!LongTermGoal(weightKg: 0, reps: 5, setAt: now).isValid)
 }
+
+/// « Atteint » suit la règle « à au moins N reps » : charge au moins visée et répétitions au moins visées, sur une série de
+/// travail normale ou à l'échec. Échauffement et dégressive ne comptent pas.
+@Test func longTermGoalIsReachedAtLeastAtItsLoadAndReps() {
+    let goal = LongTermGoal(weightKg: 100, reps: 5, setAt: Date(timeIntervalSince1970: 1_800_000_000))
+    #expect(goal.isReached(setType: .working, weightKg: 100, reps: 5))
+    #expect(goal.isReached(setType: .failure, weightKg: 102.5, reps: 6))
+    #expect(!goal.isReached(setType: .working, weightKg: 97.5, reps: 8))
+    #expect(!goal.isReached(setType: .working, weightKg: 100, reps: 4))
+    #expect(!goal.isReached(setType: .working, weightKg: nil, reps: 5))
+    #expect(!goal.isReached(setType: .working, weightKg: 100, reps: nil))
+    #expect(!goal.isReached(setType: .warmup, weightKg: 100, reps: 5))
+    #expect(!goal.isReached(setType: .drop, weightKg: 100, reps: 5))
+}
+
+/// Deux lignes de réglages pour un même exercice, comme après une restauration iCloud : la plus récente par `updatedAt`
+/// l'emporte partout, comme `ExerciseSettingsRepository.settings(for:)` et la fiche.
+@Test func theLatestSettingsRowWinsForEachExercise() {
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    let pullUp = ExerciseReference.content(id: "pull-up")
+    let date = Date(timeIntervalSince1970: 1_800_000_000)
+    let newerOff = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date.addingTimeInterval(60))
+    let olderOn = ExerciseSettings(exercise: bench, rpeEnabled: true, createdAt: date, updatedAt: date)
+    let olderOff = ExerciseSettings(exercise: pullUp, rpeEnabled: false, createdAt: date, updatedAt: date)
+    let newerOn = ExerciseSettings(exercise: pullUp, rpeEnabled: true, createdAt: date, updatedAt: date.addingTimeInterval(60))
+    let rows = [newerOff, olderOn, olderOff, newerOn]
+    #expect(rows.latestByExercise == [bench: newerOff, pullUp: newerOn])
+    #expect(rows.rpeDisabledExercises == [bench])
+}

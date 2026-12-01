@@ -55,6 +55,12 @@ struct DataDebugView: View {
             if let url = model.shareURL {
                 ShareLink(item: url) { Label(url.lastPathComponent, systemImage: "square.and.arrow.up") }
             }
+            Button(String(localized: "Créer le schéma CloudKit (développement)")) {
+                Task { await model.initializeCloudKitSchema() }
+            }
+            if let result = model.cloudKitSchemaResult {
+                Text(result).foregroundStyle(.secondary)
+            }
             Button(String(localized: "Tout supprimer"), role: .destructive) { showsErase = true }
             if model.didErase {
                 Text(String(localized: "Toutes les données ont été supprimées")).foregroundStyle(.secondary)
