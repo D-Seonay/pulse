@@ -10,11 +10,12 @@ public enum PulseSchemaV5: VersionedSchema {
     /// Les 16 modèles synchronisés, figés en V2b : `StoredSessionPhoto`, ajouté en V6, n'en fait pas partie ; `StoredProfile`,
     /// qui gagne les réglages de sommeil en V8, par sa copie figée.
     static let syncedModels: [any PersistentModel.Type] = [
-        PulseSchemaV7.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
+        PulseSchemaV7.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
+        PulseSchemaV11.StoredRoutineExercise.self, StoredUserExercise.self,
         StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV8.StoredDailyRecovery.self,
         PulseSchemaV8.StoredCheckIn.self,
         StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
-        PulseSchemaV10.StoredExerciseSettings.self, StoredRunTrack.self
+        PulseSchemaV10.StoredExerciseSettings.self, PulseSchemaV11.StoredRunTrack.self
     ]
 
     /// Les 8 modèles locaux, figés en V2b : aucun modèle local n'est ajouté en V6.

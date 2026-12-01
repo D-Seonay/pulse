@@ -98,10 +98,11 @@ public final class LiveSessionCoordinator {
     /// « Abandonner » du bandeau : garde les séries validées. Une séance laissée ouverte plus de 3 h se clôt à l'heure proposée
     /// (spec M4 §16), sinon à maintenant.
     public func abandonFromBanner() async {
-        guard current != nil else { return }
+        guard let session = current else { return }
         let endedAt = await environment.service.suggestedEnd() ?? environment.now()
         do {
             let abandoned = try await environment.service.abandon(endedAt: endedAt)
+            LiveSessionTips.sessionSaved(abandoned, isPastEntry: session.isPastEntry)
             await liveModel?.discardPhotosIfUnsaved(after: abandoned)
             didFinish()
             errorMessage = nil

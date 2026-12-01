@@ -33,6 +33,7 @@ public struct RecapView: View {
                     header(recap)
                     stats(recap)
                     if let goals = Self.goalsText(recap.goals) { goalsLine(goals, spoken: Self.goalsSpoken(recap.goals)) }
+                    ForEach(Array(recap.longTermGoals.enumerated()), id: \.offset) { _, reached in RecapLongTermGoalLine(reached: reached) }
                     if !recap.beatenRecords.isEmpty { records(recap.beatenRecords) }
                     if !recap.setsPerGroup.isEmpty { muscles(recap) }
                     if !recap.plateaus.isEmpty { plateaus(recap.plateaus) }
@@ -360,5 +361,23 @@ extension RecapView {
     nonisolated static func musclesLabel(_ setsPerGroup: [(MuscleGroup, Int)]) -> String {
         let groups = setsPerGroup.map { "\($0.0.localizedName) \(setsText($0.1))" }.joined(separator: ", ")
         return String(localized: "Muscles travaillés : \(groups)", bundle: .module)
+    }
+}
+
+/// « Objectif à long terme atteint : Développé couché à la barre, 100 kg × 5 », avec le drapeau d'arrivée de la ligne de série.
+private struct RecapLongTermGoalLine: View {
+    let reached: ReachedLongTermGoal
+
+    var body: some View {
+        Label {
+            Text(reached.text).font(.subheadline.weight(.semibold)).foregroundStyle(PulsePalette.text)
+        } icon: {
+            Image(systemName: "flag.checkered").foregroundStyle(PulsePalette.gold).accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(reached.spokenText)
     }
 }

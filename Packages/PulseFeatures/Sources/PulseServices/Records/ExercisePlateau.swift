@@ -174,7 +174,7 @@ public enum PlateauDetector {
 
     private static func isFatigueMark(_ adjustment: SessionAdjustment) -> Bool {
         switch adjustment.kind {
-        case .volume, .rpeCap, .replaceWithMobility, .suggestRest, .swapIntervalsForEasy:
+        case .volume, .rpeCap, .replaceWithMobility, .suggestRest, .swapIntervalsForEasy, .lighterIntervals:
             true
         case .rest:
             (adjustment.value ?? 0) >= Double(SessionAdjuster.fatigueExtraRestSeconds)

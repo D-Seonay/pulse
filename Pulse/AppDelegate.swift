@@ -1,6 +1,7 @@
 import AppIntents
 import HealthKit
 import HealthKitUI
+import PulseDesignSystem
 import PulseServices
 import UIKit
 import UserNotifications
@@ -29,6 +30,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             UserNotificationScheduler.supplementCategories.union(UserNotificationScheduler.checkInCategories))
         self.notificationRouter = notificationRouter
         sessionIntents.install()
+        PulseTips.configure(hidesAll: Self.hidesTips)
         metricKitReports.start()
         installShortcuts()
         let dependencies = dependencies
@@ -77,6 +79,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         AppDependencyManager.shared.add(dependency: { dependencies })
         AppDependencyManager.shared.add(dependency: { router })
         PulseShortcuts.updateAppShortcutParameters()
+    }
+
+    /// Les tests d'interface (`-PulseStore`) et les tests hébergés par l'app ne voient aucune astuce TipKit (issue #100).
+    private static var hidesTips: Bool {
+        #if DEBUG
+        let processInfo = ProcessInfo.processInfo
+        return LaunchOptions.parse(processInfo.arguments).hidesTips || processInfo.environment["XCTestConfigurationFilePath"] != nil
+        #else
+        return false
+        #endif
     }
 
     private static func isInBackground() -> Bool {

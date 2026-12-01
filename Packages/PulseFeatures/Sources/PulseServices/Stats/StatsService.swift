@@ -41,13 +41,17 @@ public struct StatsService: Sendable {
     let runEfforts: (any RunBestEffortStore)?
     /// Les autres entraînements d'Apple Santé, comptés dans le ratio de charge ; sans eux, seules les séances comptent.
     let activities: HealthActivities?
+    /// Les réglages par exercice : un RPE coupé sur la fiche est masqué du RPE moyen. Sans eux, tous les RPE comptent.
+    let exerciseSettings: (any ExerciseSettingsRepository)?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, workouts: any WorkoutRepository,
                 recoveries: any RecoveryRepository, records: any PersonalRecordRepository, userExercises: any UserExerciseRepository,
                 library: ContentLibrary, calendar: Calendar, now: @escaping @Sendable () -> Date,
-                runEfforts: (any RunBestEffortStore)? = nil, activities: HealthActivities? = nil) {
+                runEfforts: (any RunBestEffortStore)? = nil, activities: HealthActivities? = nil,
+                exerciseSettings: (any ExerciseSettingsRepository)? = nil) {
         self.runEfforts = runEfforts
         self.activities = activities
+        self.exerciseSettings = exerciseSettings
         self.profiles = profiles
         self.programs = programs
         self.workouts = workouts
@@ -73,6 +77,8 @@ public struct StatsService: Sendable {
         // Les exercices archivés restent connus : une ancienne séance peut encore les nommer.
         let directory = ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
 
+        // Le masquage n'est pas essentiel : des réglages illisibles laissent l'écran s'afficher, tous les RPE comptés.
+        let rpeHidden = ((try? await exerciseSettings?.all()) ?? []).rpeDisabledExercises
         let efforts = await runEfforts?.all() ?? [:]
         let extraLoad = await activities?.loadSessions(from: .distantPast, to: end, excluding: sessions) ?? []
         let activityStarts = await activities?.starts(from: .distantPast, to: end) ?? []
@@ -91,7 +97,8 @@ public struct StatsService: Sendable {
                                    now: now, calendar: calendar),
             attendance: AttendanceStats.make(sessions: sessions, activities: activityStarts, target: target,
                                              historyStart: historyStart, period: period, now: now, calendar: calendar),
-            sessions: SessionStats.make(sessions: sessions, directory: directory, period: period, now: now, calendar: calendar),
+            sessions: SessionStats.make(sessions: sessions, directory: directory, period: period, now: now, calendar: calendar,
+                                        rpeHidden: rpeHidden),
             records: RecordStats.make(records: personalRecords, sessions: sessions, directory: directory, period: period,
                                       now: now, calendar: calendar, runEfforts: efforts))
     }

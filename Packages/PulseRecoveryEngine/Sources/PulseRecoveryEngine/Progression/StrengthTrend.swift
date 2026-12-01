@@ -143,12 +143,10 @@ public enum StrengthTrend {
     public static func goalReachingSet(_ goal: LongTermGoal, sessions: [WorkoutSession], exercise: ExerciseReference) -> GoalHit? {
         let done = sessions.filter { $0.status == .completed || $0.status == .abandoned }.sorted { $0.startedAt < $1.startedAt }
         for session in done {
-            let sets = session.sets.filter { $0.exercise == exercise && ($0.setType == .working || $0.setType == .failure) }
-                .sorted { $0.order < $1.order }
-            for set in sets where (set.completedAt ?? session.startedAt) >= goal.setAt {
-                if (set.actualWeightKg ?? 0) >= goal.weightKg - 1e-9, (set.actualReps ?? 0) >= goal.reps {
-                    return GoalHit(sessionID: session.id, setID: set.id, date: set.completedAt ?? session.startedAt)
-                }
+            let sets = session.sets.filter { $0.exercise == exercise }.sorted { $0.order < $1.order }
+            for set in sets where (set.completedAt ?? session.startedAt) >= goal.setAt
+                && goal.isReached(setType: set.setType, weightKg: set.actualWeightKg, reps: set.actualReps) {
+                return GoalHit(sessionID: session.id, setID: set.id, date: set.completedAt ?? session.startedAt)
             }
         }
         return nil

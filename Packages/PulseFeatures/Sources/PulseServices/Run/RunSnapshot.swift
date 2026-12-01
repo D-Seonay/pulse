@@ -30,10 +30,12 @@ public struct RunSnapshot: Sendable, Equatable {
     public var targetProgress: Double?
     public var gps: RunGPSQuality
     public var locationDenied: Bool
+    /// Où en est le fractionné guidé ; `nil` pour une course libre.
+    public var interval: IntervalProgress?
 
     public init(sessionID: UUID, launch: RunLaunch, startedAt: Date, pauses: [RunPause], isPaused: Bool, movingSeconds: Double,
                 distanceMeters: Double?, currentKilometerPace: Int?, averagePace: Int?, heartRate: Double?,
-                targetProgress: Double?, gps: RunGPSQuality, locationDenied: Bool) {
+                targetProgress: Double?, gps: RunGPSQuality, locationDenied: Bool, interval: IntervalProgress? = nil) {
         self.sessionID = sessionID
         self.launch = launch
         self.startedAt = startedAt
@@ -47,6 +49,7 @@ public struct RunSnapshot: Sendable, Equatable {
         self.targetProgress = targetProgress
         self.gps = gps
         self.locationDenied = locationDenied
+        self.interval = interval
     }
 }
 

@@ -110,8 +110,10 @@ public struct RunTrackBuilder: Sendable, Equatable {
 
     /// Le temps en mouvement et la distance cumulée à chaque point retenu, pour chercher les meilleurs segments : les pauses ne
     /// comptent ni en temps ni en distance.
-    public func segmentSamples(pauses: [RunPause]) -> [RunSegmentSample] {
-        zip(accepted, cumulative).map { point, meters in
+    /// `from` : le rang du premier point converti, pour ne convertir que les points arrivés depuis.
+    public func segmentSamples(pauses: [RunPause], from first: Int = 0) -> [RunSegmentSample] {
+        guard first < accepted.count else { return [] }
+        return zip(accepted[first...], cumulative[first...]).map { point, meters in
             RunSegmentSample(seconds: RunClock.movingSeconds(from: startedAt, pauses: pauses, at: point.timestamp), meters: meters)
         }
     }

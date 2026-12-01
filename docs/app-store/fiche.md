@@ -59,7 +59,7 @@ Autres cases :
 
 ## 4. Notes pour la revue
 
-À coller dans « Notes » de la section Informations de revue. Laisser « Connexion requise » décoché : il n'y a pas de compte. Le bloc anglais fait 3 288 caractères (limite d'App Store Connect : 4 000) ; garder cette marge en le modifiant.
+À coller dans « Notes » de la section Informations de revue. Laisser « Connexion requise » décoché : il n'y a pas de compte. Le bloc anglais est celui collé pour la 1.0.5 (12), soumise à la revue le 30 novembre 2026 ; il fait 3 402 caractères (limite d'App Store Connect : 4 000). Garder cette marge en le modifiant.
 
 ### English (pasted in App Review notes)
 
@@ -76,10 +76,10 @@ CAMERA, PHOTOS AND FACE ID
 Camera on demand only; imports use the system photo picker. A workout photo is saved to Photos only via "Save Image" in the share sheet. Body photos stay on the device, locked by Face ID or the passcode. Metadata, including location, is removed from every image.
 
 PRIVACY (guideline 5.1.3)
-Values read from Apple Health stay in an on-device store and are never written to iCloud. The user's private iCloud database only holds what the user types and what Pulse computes (workouts, runs and their simplified route, supplements, program, check-ins, scores, workout photos). Body photos never leave the iPhone. No analytics, no advertising, no third-party SDK, nothing sent to the developer. Details: https://pulserecovery.app/confidentialite. Support: https://pulserecovery.app/support. Export and full erase: Profile > Mes données.
+Values read from Apple Health stay in an on-device store and are never written to iCloud. The user's private iCloud database only holds what the user types and what Pulse computes (workouts, runs and their simplified route, supplements, program, check-ins, evening journal, scores, workout photos). Body photos never leave the iPhone. No analytics, no advertising, no third-party SDK, nothing sent to the developer. Details: https://pulserecovery.app/confidentialite. Support: https://pulserecovery.app/support. Export and full erase: Profile > Mes données.
 
 NOTIFICATIONS, SIRI AND RATINGS
-All notifications are optional (rest timer, morning score, check-in reminder, supplement, bedtime and body photo reminders). Siri shortcuts give the score, start a workout or a run and log a supplement; the score and the supplement intake require the device to be unlocked. Pulse asks for a rating at most once per version, after the 5th workout or a new record, never during a workout or a run.
+All notifications are optional (rest timer, morning score, check-in reminder, supplement, bedtime and body photo reminders). Siri shortcuts give the score, an exercise's estimated 1RM, this month's records and this week's workouts, start a workout or a run and log a supplement; the score, the training answers and the supplement intake require the device to be unlocked. Pulse asks for a rating at most once per version, after the 5th workout or a new record, never during a workout or a run.
 
 THE REVIEW DEVICE HAS NO HEALTH DATA, WHICH IS EXPECTED
 The recovery score needs several nights of sleep, HRV and resting heart rate from an Apple Watch or similar. Without them, Today shows a calibration or check-in state (three questions) instead of a measured score. This is normal, not an error.
@@ -109,10 +109,10 @@ CAMÉRA, PHOTOS ET FACE ID
 Caméra seulement à la demande ; l'import passe par le sélecteur de photos du système. Une photo de séance n'est enregistrée dans Photos que par « Enregistrer l'image » dans la feuille de partage. Les photos de corps restent sur l'appareil, verrouillées par Face ID ou le code. Les métadonnées, dont la position, sont retirées de chaque image.
 
 CONFIDENTIALITÉ (règle 5.1.3)
-Les valeurs lues dans Apple Santé restent dans un stockage local et ne sont jamais écrites dans iCloud. La base iCloud privée de l'utilisateur ne contient que ce qu'il saisit et ce que Pulse calcule (séances, courses et leur tracé simplifié, compléments, programme, check-ins, scores, photos de séance). Les photos de corps ne quittent jamais l'iPhone. Aucune mesure d'audience, aucune publicité, aucun SDK tiers, rien n'est envoyé au développeur. Détails : https://pulserecovery.app/confidentialite. Assistance : https://pulserecovery.app/support. Export et effacement complet : Profil > Mes données.
+Les valeurs lues dans Apple Santé restent dans un stockage local et ne sont jamais écrites dans iCloud. La base iCloud privée de l'utilisateur ne contient que ce qu'il saisit et ce que Pulse calcule (séances, courses et leur tracé simplifié, compléments, programme, check-ins, journal du soir, scores, photos de séance). Les photos de corps ne quittent jamais l'iPhone. Aucune mesure d'audience, aucune publicité, aucun SDK tiers, rien n'est envoyé au développeur. Détails : https://pulserecovery.app/confidentialite. Assistance : https://pulserecovery.app/support. Export et effacement complet : Profil > Mes données.
 
 NOTIFICATIONS, SIRI ET NOTES
-Toutes les notifications sont facultatives (fin de repos, score du matin, rappel de check-in, rappels de compléments, du coucher et des photos de corps). Les raccourcis Siri donnent le score, lancent une séance ou une course et enregistrent une prise de complément ; le score et la prise demandent un appareil déverrouillé. Pulse demande une note au plus une fois par version, après la 5e séance ou un nouveau record, jamais pendant une séance ou une course.
+Toutes les notifications sont facultatives (fin de repos, score du matin, rappel de check-in, rappels de compléments, du coucher et des photos de corps). Les raccourcis Siri donnent le score, le 1RM estimé d'un exercice, les records du mois et les séances de la semaine, lancent une séance ou une course et enregistrent une prise de complément ; le score, les réponses sur l'entraînement et la prise demandent un appareil déverrouillé. Pulse demande une note au plus une fois par version, après la 5e séance ou un nouveau record, jamais pendant une séance ou une course.
 
 L'APPAREIL DE REVUE N'A PAS DE DONNÉES DE SANTÉ, C'EST NORMAL
 Le score de récupération demande plusieurs nuits de sommeil, de VFC et de FC au repos venant d'une Apple Watch ou équivalent. Sans elles, Aujourd'hui affiche un état de calibration ou de check-in (trois questions) au lieu d'un score mesuré. C'est normal, pas une erreur.
@@ -197,19 +197,24 @@ Points à contrôler avant de coller : chaque fonction citée existe dans le bui
 
 ### Nouveautés de la version 1.0.5
 
-À coller pour la 1.0.5. La 1.0.4 soumise est le build (3) du 24 novembre : le partage rapide, le bouton « Valider » de la Live Activity et les autres changements arrivés après ce build sont donc annoncés ici. Si la 1.0.4 a été resoumise avec un build plus récent (1.0.4 (7)), retire de cette liste ce que ses nouveautés annonçaient déjà.
+Le texte collé dans App Store Connect avec le build 1.0.5 (12), soumis à la revue le 30 novembre 2026.
 
 ```
 Nouveautés de la 1.0.5
 
-• Objectif de sommeil : choisis ton objectif et ton heure de réveil. Pulse en déduit ton heure de coucher, peut te la rappeler chaque soir, et en tient compte dans ton score. L'écran Nuit montre l'écart à ton objectif et la régularité de ton coucher.
-• Partage rapide : ta séance, ta course, ta nuit ou tes records en image pour une story ou une publication, ou en sticker sans fond à coller dans Instagram.
-• Raccourcis Siri : demande ton score, démarre ta séance du jour, note ta créatine ou lance ta course.
-• Plateau : Pulse signale un exercice qui ne progresse plus et te propose une variante.
-• Course : exporte ton tracé en GPX, et tes records gardent ton meilleur segment sur 5 km, 10 km et semi-marathon. Crée et modifie tes jours de course dans ton programme.
-• Photos de corps : un rappel toutes les deux semaines ou tous les mois. Les compléments du coucher peuvent suivre l'heure de tes nuits.
-• Séance : une charge changée se reporte sur les séries suivantes, l'incrément choisi est gardé, et la Live Activity permet de valider ta série.
-• Apple Santé se connecte plus tard depuis les paramètres si tu l'avais passé à l'accueil.
+• Journal du soir : note ta soirée en quelques tags, retrouve chaque journée dans le Carnet, et vois ce qui pèse vraiment sur ta récupération.
+• Objectif de sommeil : choisis ton objectif et ton heure de réveil. Pulse en déduit ton heure de coucher, peut te la rappeler chaque soir, et en tient compte dans ton score.
+• Progression plus fine : après une hausse de charge, Pulse garde des répétitions équivalentes, accélère quand l'effort était facile (RPE 7 ou moins), allège après plus de 4 semaines d'arrêt et te propose de repartir un peu plus léger sur un plateau.
+• Objectifs : une cible sur chaque série qui atteint l'objectif du jour, et « Objectifs atteints » dans le récap et l'historique.
+• Records : ta meilleure charge à 1, 3, 5, 8, 10 et 12 répétitions, et tes records récents avec le gain.
+• Fiche exercice : la tendance de ton 1RM projetée sur 12 semaines et un objectif à long terme daté.
+• Barres olympique, femme, EZ et trap bar dans le calculateur de disques. RPE et progression se coupent exercice par exercice.
+• Statistiques : nouvel onglet Séances avec tes zones de répétitions, ton RPE moyen et tes routines les plus faites.
+• Partage rapide : ta séance, ta course, ta nuit ou tes records en image pour une story, ou en sticker sans fond.
+• Raccourcis Siri : demande ton score, ton 1RM, tes records du mois ou tes séances de la semaine, démarre ta séance, note ta créatine ou lance ta course.
+• Course : exporte ton tracé en GPX, et tes records gardent ton meilleur segment sur 5 km, 10 km et semi-marathon.
+• Séance : une durée se saisit comme un minuteur (1:30), une charge changée se reporte sur les séries suivantes, et la Live Activity permet de valider ta série.
+• Photos de corps : un rappel toutes les deux semaines ou tous les mois.
 • Statistiques plus précises au toucher, calendrier cliquable, et de nombreuses corrections.
 ```
 
@@ -237,6 +242,13 @@ Les captures de la fiche datent de la 1.0.3 (thème argentique, 22 et 23 novembr
 - **Live Activity et Dynamic Island** : anneau des séries « 4/15 » et bouton « Valider ».
 - **Aujourd'hui** : la bannière du check-in propose « Connecter Apple Santé » ; à reprendre seulement si la capture montre l'état sans montre.
 - **Profil › Paramètres** : section Sommeil, Diagnostic dans À propos, « Noter Pulse ».
+- **Séance en direct, objectifs** : la cible en coin du numéro d'une série qui atteint l'objectif du jour (1.0.5).
+- **Stats › Records** : la carte « Records récents », avec ses gains et ses pastilles (1.0.5).
+- **Stats › Séances** : le nouvel onglet, avec le RPE moyen, la durée moyenne, les objectifs atteints et les zones de répétitions (1.0.5).
+- **Fiche exercice › Progression** : la tendance du 1RM prolongée en pointillés et l'objectif à long terme daté (1.0.5).
+- **Calculateur de disques** : les barres olympique, femme, EZ et trap bar en puces (1.0.5).
+- **Journal du soir** : la feuille de tags du soir (1.0.5).
+- **Carnet** : une journée du Carnet avec son journal (1.0.5).
 
 À ajouter si la place le permet : une capture du partage (feuille de partage avec l'aperçu de la story).
 
@@ -245,6 +257,8 @@ Les captures de la fiche datent de la 1.0.3 (thème argentique, 22 et 23 novembr
 ```
 VFC,HRV,sommeil,coucher,score,entraînement,séance,compléments,charge,programme,muscu,course,GPX
 ```
+
+Collés tels quels dans App Store Connect pour la 1.0.5 (12), le 30 novembre 2026.
 
 Les mots déjà présents dans le nom, le sous-titre ou la catégorie (« récupération », « musculation », « forme ») ne sont pas répétés : Apple les indexe déjà.
 
@@ -262,6 +276,8 @@ Les mots déjà présents dans le nom, le sous-titre ou la catégorie (« récup
 | URL marketing | facultative, laisse vide |
 
 Vérifié le 28 novembre 2026 : les deux adresses répondent (HTTP 200) après redirection vers `https://d-seonay.github.io/pulse/confidentialite/` et `https://d-seonay.github.io/pulse/support/`, et ce sont celles de `PulsePrivacyPolicyURL` (`Pulse/Info.plist`) et de l'app (lien « Politique de confidentialité » de Mes données).
+
+Le 30 novembre 2026, l'URL d'assistance saisie dans App Store Connect était encore `https://d-seonay.github.io/kairos/support/`, une page 404. Elle a été corrigée ce jour-là en `https://pulserecovery.app/support`, avant la soumission de la 1.0.5 (12).
 
 Contact de la revue : le contact public est la page des issues du dépôt, `https://github.com/D-Seonay/pulse/issues`. App Store Connect demande un nom, un téléphone et un e-mail pour la revue elle-même (non publiés sur la fiche) : ce sont les tiens, ils ne sont pas dans ce dépôt.
 
@@ -392,5 +408,12 @@ Nouveautés de la 1.0.6
 - [ ] Les captures d'écran sont prises (iPhone) et chargées.
 - [ ] Statut d'opérateur DSA renseigné si l'app est proposée dans l'Union européenne.
 - [ ] Tarif et pays de disponibilité choisis.
+- [ ] Schéma CloudKit déployé en production. Le 30 novembre 2026, la console de `iCloud.fr.seonay.pulse` ne montre que le type `Users`, en développement comme en production. Sans ce déploiement, la synchro iCloud ne marche pas pour les builds TestFlight et App Store. Un simple build Debug ne suffit pas : il ne crée en développement que les types et les champs qui ont déjà reçu une valeur sur l'iPhone, et les autres manqueraient en production. Dans l'ordre :
+  1. Lancer un build **Debug** depuis Xcode sur l'iPhone (un build TestFlight synchronise avec la production, où le schéma ne se crée pas).
+  2. Profil › Mes données › Outils de développement › Données (debug) › « Créer le schéma CloudKit (développement) ». Attendre « Schéma CloudKit créé en développement : 18 types. ». Une erreur s'affiche dans la section Stockage du même écran.
+  3. CloudKit Console › `iCloud.fr.seonay.pulse` › environnement **Development** › Schema › Record Types : vérifier les 18 types et leurs champs (`CD_` + nom de la propriété, par exemple `CD_rpeEnabled`, `CD_goalWeightKg`, `CD_goalReps` et `CD_goalSetAt` sur `CD_StoredExerciseSettings`) :
+     `CD_StoredProfile`, `CD_StoredProgram`, `CD_StoredRoutineDay`, `CD_StoredRoutineExercise`, `CD_StoredUserExercise`, `CD_StoredWorkoutSession`, `CD_StoredWorkoutSet`, `CD_StoredScheduledDay`, `CD_StoredDailyRecovery`, `CD_StoredCheckIn`, `CD_StoredSupplement`, `CD_StoredSupplementIntake`, `CD_StoredBodyMeasurement`, `CD_StoredPersonalRecord`, `CD_StoredExerciseSettings`, `CD_StoredRunTrack`, `CD_StoredSessionPhoto`, `CD_StoredJournalEntry`. Ce sont les modèles synchronisés de `PersistenceStack.syncedModels` ; les données locales (caches Apple Santé, séance en cours, brouillons de course) n'y sont pas, c'est normal.
+  4. « Deploy Schema Changes… » vers la production, puis vérifier les mêmes types dans l'environnement **Production**.
+  5. Attention : ce déploiement est définitif. Un type ou un champ déployé en production ne peut plus être supprimé ; une prochaine version du schéma (le fractionné, #94) ne pourra qu'en ajouter. Refaire les étapes 1 à 4 après chaque changement de schéma.
 - [ ] Un build TestFlight récent est sélectionné pour la soumission, puis soumission à la revue.
 - [ ] Si la revue rejette l'app faute de données de santé de test : plan B, un mode démo (hors périmètre de M8).

@@ -65,6 +65,54 @@
         }
       }
     },
+    "%@ · Repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Rest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Repos"
+          }
+        }
+      }
+    },
+    "%@ · Repos (conseillé)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Rest (recommended)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · Repos (conseillé)"
+          }
+        }
+      }
+    },
+    "%@ · remplace %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · replaces %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · remplace %@"
+          }
+        }
+      }
+    },
     "%@ à %@" : {
       "localizations" : {
         "en" : {
@@ -297,22 +345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd'hui, %@ %@"
-          }
-        }
-      }
-    },
-    "autre entraînement" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "other workout"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "autre entraînement"
           }
         }
       }
@@ -733,6 +765,22 @@
         }
       }
     },
+    "La séance passe sur le jour choisi ; le jour manqué devient « Rattrapée »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The workout moves to the day you pick; the missed day becomes “Made up”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La séance passe sur le jour choisi ; le jour manqué devient « Rattrapée »."
+          }
+        }
+      }
+    },
     "Lancer la séance" : {
       "localizations" : {
         "en" : {
@@ -1101,6 +1149,22 @@
         }
       }
     },
+    "Pulse n'a pas pu rattraper cette séance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't make up this workout."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu rattraper cette séance."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu rétablir la semaine." : {
       "localizations" : {
         "en" : {
@@ -1145,6 +1209,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "RPE ressenti"
+          }
+        }
+      }
+    },
+    "Rattrapage de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make-up for %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattrapage de %@"
+          }
+        }
+      }
+    },
+    "Rattraper" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattraper"
+          }
+        }
+      }
+    },
+    "Rattraper « %@ »" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make up “%@”"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattraper « %@ »"
+          }
+        }
+      }
+    },
+    "Rattraper…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make up…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattraper…"
+          }
+        }
+      }
+    },
+    "Rattrapée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattrapée"
+          }
+        }
+      }
+    },
+    "Rattrapée %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made up %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rattrapée %@"
           }
         }
       }
@@ -1325,6 +1485,38 @@
         }
       }
     },
+    "Touche longue sur un jour à venir pour le déplacer, sur un jour manqué pour le rattraper." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-press an upcoming day to move it, or a missed day to make it up."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche longue sur un jour à venir pour le déplacer, sur un jour manqué pour le rattraper."
+          }
+        }
+      }
+    },
+    "Touche une case" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touche une case"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day"
+          }
+        }
+      }
+    },
     "Tracé" : {
       "localizations" : {
         "en" : {
@@ -1337,6 +1529,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tracé"
+          }
+        }
+      }
+    },
+    "Un jour fait ouvre sa séance ; un jour prévu cette semaine te ramène à lui dans le planning." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un jour fait ouvre sa séance ; un jour prévu cette semaine te ramène à lui dans le planning."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A completed day opens its workout; a day planned this week takes you to it in Planning."
           }
         }
       }
@@ -1417,6 +1625,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aujourd'hui"
+          }
+        }
+      }
+    },
+    "autre entraînement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "other workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "autre entraînement"
           }
         }
       }
@@ -1657,198 +1881,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "—"
-          }
-        }
-      }
-    },
-    "Rattraper…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make up…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattraper…"
-          }
-        }
-      }
-    },
-    "Rattraper" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make up"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattraper"
-          }
-        }
-      }
-    },
-    "Rattrapée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Made up"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattrapée"
-          }
-        }
-      }
-    },
-    "Rattrapée %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Made up %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattrapée %@"
-          }
-        }
-      }
-    },
-    "Rattrapage de %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make-up for %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattrapage de %@"
-          }
-        }
-      }
-    },
-    "%@ · remplace %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · replaces %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · remplace %@"
-          }
-        }
-      }
-    },
-    "%@ · Repos (conseillé)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Rest (recommended)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Repos (conseillé)"
-          }
-        }
-      }
-    },
-    "%@ · Repos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Rest"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ · Repos"
-          }
-        }
-      }
-    },
-    "Pulse n'a pas pu rattraper cette séance." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse couldn't make up this workout."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse n'a pas pu rattraper cette séance."
-          }
-        }
-      }
-    },
-    "Rattraper « %@ »" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make up “%@”"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rattraper « %@ »"
-          }
-        }
-      }
-    },
-    "La séance passe sur le jour choisi ; le jour manqué devient « Rattrapée »." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The workout moves to the day you pick; the missed day becomes “Made up”."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La séance passe sur le jour choisi ; le jour manqué devient « Rattrapée »."
-          }
-        }
-      }
-    },
-    "Touche longue sur un jour à venir pour le déplacer, sur un jour manqué pour le rattraper." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Long-press an upcoming day to move it, or a missed day to make it up."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Touche longue sur un jour à venir pour le déplacer, sur un jour manqué pour le rattraper."
           }
         }
       }

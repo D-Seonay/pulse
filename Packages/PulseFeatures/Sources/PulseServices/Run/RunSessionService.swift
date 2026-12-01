@@ -13,6 +13,9 @@ public actor RunSessionService {
     public static let draftInterval: TimeInterval = 10
     /// Écart minimal entre deux mises à jour de la Live Activity au fil des points, hors passage d'un km.
     public static let activityInterval: TimeInterval = 15
+    /// La cadence des tops pendant un fractionné guidé : un bloc en temps se termine à la seconde près, même sans point GPS. Une
+    /// fois le fractionné terminé, les tops reviennent à `draftInterval`.
+    public static let intervalTick: TimeInterval = 1
     /// Le rappel d'oubli n'est reprogrammé que si le dernier déplacement a avancé de plus que cela.
     static let reminderStep: TimeInterval = 60
 
@@ -40,6 +43,8 @@ public actor RunSessionService {
     var pointTask: Task<Void, Never>?
     var heartRateTask: Task<Void, Never>?
     var keepAliveTask: Task<Void, Never>?
+    /// La cadence de la tâche de maintien en cours ; `nil` sans course.
+    var keepAliveInterval: TimeInterval?
     var previewTask: Task<Void, Never>?
     var previewContinuation: AsyncStream<RunGPSQuality>.Continuation?
     /// Avance à chaque arrêt de l'aperçu : un aperçu qui attendait le démarrage de la localisation sait qu'il a été arrêté.
@@ -185,6 +190,10 @@ public actor RunSessionService {
         try? await drafts.save(draft)
         // Pas de rappel d'oubli au départ : il attend le premier point retenu (voir `ActiveRun.watchesForgetting`).
         publish()
+        // Le premier bloc d'un fractionné guidé est dit dès le départ.
+        if preferences.announcesKilometres, let progress = active.intervalProgress(at: startedAt) {
+            await announcer.announce(spokenText(.interval(progress)))
+        }
         return current() ?? snapshot(of: active, at: startedAt)
     }
 
@@ -195,6 +204,7 @@ public actor RunSessionService {
         let date = now()
         active.draft.pauses.append(RunPause(start: date))
         active.builder.breakSegment()
+        active.refreshSamples()
         active.generation += 1
         active.markDraftWritten(at: date)
         active.lastActivityUpdate = date
@@ -210,6 +220,7 @@ public actor RunSessionService {
         let date = now()
         active.draft.pauses[last].end = date
         active.builder.breakSegment()
+        active.refreshSamples()
         active.generation += 1
         // Le déplacement repart de la reprise : l'oubli ne se déclenche jamais juste après.
         active.lastResumeAt = date
@@ -221,6 +232,29 @@ public actor RunSessionService {
         let reminder: ReminderChange? = active.watchesForgetting ? .schedule(date.addingTimeInterval(Self.forgottenAfter)) : nil
         await apply(RunEffects(generation: active.generation, savesDraft: true, updatesActivity: true, reminder: reminder),
                     for: active.sessionID)
+        publish()
+    }
+
+    // MARK: Fractionné
+
+    /// « Bloc suivant » : termine maintenant le bloc `index` du fractionné, celui que l'écran affiche, et annonce le suivant. Le
+    /// geste est gardé dans le brouillon avec son bloc, pour que le bloc en cours survive à un crash. Sans effet si ce bloc est
+    /// déjà fini (l'écran avait une seconde de retard), en pause, pour une course libre ou à l'instant même où le bloc commence.
+    public func skipIntervalBlock(index: Int) async {
+        let date = now()
+        guard var active = run, !active.isPaused, let current = active.intervalProgress(at: date)?.current,
+              current.index == index else { return }
+        let moving = RunClock.movingSeconds(from: active.draft.startedAt, pauses: active.draft.pauses, at: date)
+        guard moving > current.startSeconds else { return }
+        active.draft.intervalSkips.append(RunIntervalSkip(blockIndex: index, seconds: moving))
+        let events = active.intervalEvents(at: date)
+        active.markDraftWritten(at: date)
+        active.lastActivityUpdate = date
+        run = active
+        refreshKeepAlive()
+        var effects = RunEffects(generation: active.generation, savesDraft: true, updatesActivity: true)
+        if preferences.announcesKilometres { effects.texts = events.map(spokenText) }
+        await apply(effects, for: active.sessionID)
         publish()
     }
 

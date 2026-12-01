@@ -33,9 +33,12 @@ private struct StatsChartSelectionModifier: ViewModifier {
                 .accessibilityHidden(true)
             }
             .sensoryFeedback(.selection, trigger: current?.date) { _, new in new != nil }
-            .onChange(of: current?.date) {
+            .onChange(of: current?.date) { previous, _ in
+                guard let current else { return }
+                // Un premier point choisi : le geste est connu, l'astuce du graphique ne se montre plus (issue #100).
+                if previous == nil { StatsTips.performed(.selectChart) }
                 // Glisser sous VoiceOver (double touche maintenue) dit la marque atteinte.
-                guard voiceOverEnabled, let current else { return }
+                guard voiceOverEnabled else { return }
                 PulseAnnouncement.post(current.spoken)
             }
     }

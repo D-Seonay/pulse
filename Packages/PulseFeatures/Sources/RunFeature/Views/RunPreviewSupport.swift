@@ -51,6 +51,12 @@ enum RunPreviewSupport {
             gps: locationDenied ? .searching : .ready, locationDenied: locationDenied)
     }
 
+    static let intervalEfforts: [RunIntervalEffort] = [
+        RunIntervalEffort(repetition: 1, seconds: 92, distanceMeters: 400),
+        RunIntervalEffort(repetition: 2, seconds: 90, distanceMeters: 402),
+        RunIntervalEffort(repetition: 3, seconds: 95, distanceMeters: 398)
+    ]
+
     static let splits: [RunSplit] = [
         RunSplit(kilometer: 1, seconds: 341, distanceMeters: 1_000),
         RunSplit(kilometer: 2, seconds: 335, distanceMeters: 1_000),

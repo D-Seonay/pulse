@@ -305,6 +305,22 @@
         }
       }
     },
+    "Archive d'un appui long" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive d'un appui long"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive with a long press"
+          }
+        }
+      }
+    },
     "Archiver" : {
       "localizations" : {
         "en" : {
@@ -637,6 +653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forme"
+          }
+        }
+      }
+    },
+    "Garde le doigt sur un complément pour l'archiver depuis le menu : il quitte la liste, son historique reste." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde le doigt sur un complément pour l'archiver depuis le menu : il quitte la liste, son historique reste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press and hold a supplement to archive it from the menu: it leaves the list, its history stays."
           }
         }
       }

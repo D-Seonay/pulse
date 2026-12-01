@@ -11,6 +11,8 @@ public final class StoredRunTrack {
     @Attribute(.externalStorage) public var points: Data?
     public var splits: Data?
     public var elevationGainMeters: Double?
+    /// Les efforts d'un fractionné guidé (`[RunIntervalEffort]` en JSON), pour leur allure ; `nil` pour une course libre (V12).
+    public var intervalEfforts: Data?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
@@ -25,6 +27,7 @@ public final class StoredRunTrack {
         points = CodableColumn.encode(track.points)
         splits = CodableColumn.encode(track.splits)
         elevationGainMeters = track.elevationGainMeters
+        intervalEfforts = track.intervalEfforts.isEmpty ? nil : CodableColumn.encode(track.intervalEfforts)
         updatedAt = track.updatedAt
     }
 
@@ -33,6 +36,7 @@ public final class StoredRunTrack {
         points = nil
         splits = nil
         elevationGainMeters = nil
+        intervalEfforts = nil
         deletedAt = date
         updatedAt = date
     }
@@ -40,6 +44,8 @@ public final class StoredRunTrack {
     public func toDomain() -> RunTrack {
         RunTrack(id: id, points: CodableColumn.decode([RunTrackPoint].self, from: points, default: []),
                  splits: CodableColumn.decode([RunSplit].self, from: splits, default: []),
-                 elevationGainMeters: elevationGainMeters, createdAt: createdAt, updatedAt: updatedAt)
+                 elevationGainMeters: elevationGainMeters,
+                 intervalEfforts: CodableColumn.decode([RunIntervalEffort].self, from: intervalEfforts, default: []),
+                 createdAt: createdAt, updatedAt: updatedAt)
     }
 }

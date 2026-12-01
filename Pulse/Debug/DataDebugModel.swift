@@ -20,6 +20,8 @@ final class DataDebugModel {
     private(set) var isBusy = false
     private(set) var shareURL: URL?
     private(set) var didErase = false
+    /// Le résultat de la dernière création du schéma CloudKit de développement ; l'erreur va dans `lastError`.
+    private(set) var cloudKitSchemaResult: String?
 
     private let dependencies: AppDependencies
 
@@ -81,6 +83,18 @@ final class DataDebugModel {
             counts = try await dependencies.inspector.counts()
         }
     }
+
+    #if DEBUG
+    /// Crée tout le schéma CloudKit des données synchronisées dans l'environnement de développement
+    /// (`CloudKitSchemaInitializer`), hors du fil principal.
+    func initializeCloudKitSchema() async {
+        cloudKitSchemaResult = nil
+        await run {
+            let count = try await Task.detached(priority: .userInitiated) { try CloudKitSchemaInitializer.run() }.value
+            cloudKitSchemaResult = String(localized: "Schéma CloudKit créé en développement : \(count) types.")
+        }
+    }
+    #endif
 
     /// Toute erreur devient un texte français dans `lastError` ; rien ne plante.
     private func run(_ work: () async throws -> Void) async {

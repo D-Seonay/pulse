@@ -37,8 +37,11 @@ extension ActiveSessionService {
             let profile = try? await self.profiles.load()
             let load = LoadHistory(sessions: history, onboardingCompletedAt: profile?.onboardingCompletedAt,
                                    endedAt: endedAt, calendar: self.calendar)
+            let goals = Dictionary(session.exercises.compactMap { exercise in exercise.longTermGoal.map { (exercise.exercise, $0) } },
+                                   uniquingKeysWith: { first, _ in first })
             return SessionRecap.make(draft: draft, history: history, directory: directory,
-                                     loadKind: { loadKinds[$0] ?? directory.loadKind(of: $0) }, load: load, profile: profile)
+                                     loadKind: { loadKinds[$0] ?? directory.loadKind(of: $0) }, load: load, profile: profile,
+                                     longTermGoals: goals)
         }
     }
 
@@ -176,7 +179,7 @@ extension LiveSession {
     }
 
     /// Les heures des séries validées, réparties à intervalles égaux entre le début et `endedAt` : la dernière finit la séance.
-    private func spreadCompletions(until endedAt: Date) -> [UUID: Date] {
+    func spreadCompletions(until endedAt: Date) -> [UUID: Date] {
         let validated = exercises.flatMap(\.sets).compactMap { set in set.completedAt.map { (id: set.id, at: $0) } }
             .sorted { $0.at < $1.at }
         let step = max(0, endedAt.timeIntervalSince(startedAt)) / Double(max(1, validated.count))

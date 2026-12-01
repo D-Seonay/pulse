@@ -97,6 +97,7 @@ struct SessionCard: View {
         SessionCardHeader(title: card.title, runIcon: true)
         if let target = card.target {
             detail(target)
+                .accessibilityLabel(card.targetSpoken ?? target)
         }
         if let suggestion = card.suggestion {
             Text(suggestion)

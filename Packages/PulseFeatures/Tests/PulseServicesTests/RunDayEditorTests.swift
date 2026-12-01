@@ -87,6 +87,46 @@ struct RunDayEditorTests {
         #expect(removed.weekLayout == [push, nil, nil, nil, nil, nil, nil] && removed.sessionsPerWeek == 1)
     }
 
+    @Test func switchingToIntervalsProposesAGuidedWorkoutWithoutGoal() {
+        let easy = RunDayEditor.make(type: .easy, order: 0)
+        let intervals = RunDayEditor.setType(.intervals, in: easy)
+        #expect(intervals.runIntervals == .standard)
+        #expect(intervals.runTargetMinutes == nil && intervals.runTargetKm == nil)
+        // Revenir à une sortie facile retire les blocs et rend l'objectif du type.
+        let back = RunDayEditor.setType(.easy, in: intervals)
+        #expect(back.runIntervals == nil && back.runTargetMinutes == RunDayRules.defaultMinutes)
+    }
+
+    @Test func guidedIntervalsReplaceTheGoalAndComeBackOnDemand() {
+        let unguided = RunDayEditor.make(type: .intervals, goal: .minutes(40), order: 0)
+        #expect(unguided.runIntervals == nil && unguided.runTargetMinutes == 40)
+        let custom = IntervalWorkout(warmupMinutes: 15, repetitions: 40, effort: .seconds(5), recoverySeconds: 60, cooldownMinutes: 5)
+        let guided = RunDayEditor.setIntervals(custom, in: unguided)
+        #expect(guided.runIntervals == custom.clamped && guided.runIntervals?.repetitions == 30)
+        #expect(guided.runTargetMinutes == nil && guided.runTargetKm == nil)
+        let free = RunDayEditor.setIntervals(nil, in: guided)
+        #expect(free.runIntervals == nil && free.runTargetMinutes == RunDayRules.defaultMinutes)
+    }
+
+    @Test func replacingARunDayKeepsGuidedIntervalsOnlyForIntervals() throws {
+        let (base, _) = program()
+        let (added, runID) = ProgramEditor.addRunDay(to: base, now: .t1)
+        var edited = try #require(added.days.first { $0.id == runID })
+        edited.runIntervals = .standard
+        let easy = try #require(ProgramEditor.replaceDay(edited, in: added, now: .t2).days.first { $0.id == runID })
+        #expect(easy.runIntervals == nil)
+        edited.runType = .intervals
+        edited.runTargetMinutes = 30
+        let guided = try #require(ProgramEditor.replaceDay(edited, in: added, now: .t2).days.first { $0.id == runID })
+        #expect(guided.runIntervals == .standard && guided.runTargetMinutes == nil)
+    }
+
+    @Test func aGuidedIntervalsDayLaunchesWithItsBlocks() {
+        let day = RunDayEditor.setType(.intervals, in: RunDayEditor.make(order: 0))
+        let launch = RunLaunch.planned(day, programID: nil, adjusted: nil)
+        #expect(launch.intervals == .standard && launch.targetMinutes == nil && launch.targetKm == nil)
+    }
+
     @Test func replacingARunDayKeepsOneGoalAndNoExercise() throws {
         let (base, _) = program()
         let (added, runID) = ProgramEditor.addRunDay(to: base, now: .t1)

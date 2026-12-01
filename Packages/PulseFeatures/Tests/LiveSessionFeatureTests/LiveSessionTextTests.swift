@@ -66,6 +66,16 @@ import Testing
         #expect(text == "Série 1, 70 kilos, 5 répétitions, validée, objectif atteint")
     }
 
+    @Test func aSetThatReachesTheLongTermGoalSaysSo() {
+        var done = set(weight: 100, reps: 5)
+        done.completedAt = LiveClock.date("2026-11-02T08:30")
+        let text = LiveSetRow.accessibilityText(for: done, index: 1, loadKind: .external, reachesLongTermGoal: true)
+        #expect(text == "Série 2, 100 kilos, 5 répétitions, validée, objectif à long terme atteint")
+        let both = LiveSetRow.accessibilityText(for: done, index: 1, loadKind: .external, reachesGoal: true,
+                                                reachesLongTermGoal: true)
+        #expect(both == "Série 2, 100 kilos, 5 répétitions, validée, objectif atteint, objectif à long terme atteint")
+    }
+
     @Test func singularsAndTypes() {
         let text = LiveSetRow.accessibilityText(for: set(weight: 1, reps: 1, type: .warmup), index: 0, loadKind: .external)
         #expect(text == "Série 1, échauffement, proposé 1 kilo, 1 répétition, non validée")

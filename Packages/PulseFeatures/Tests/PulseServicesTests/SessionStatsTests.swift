@@ -84,6 +84,24 @@ struct SessionStatsTests {
         #expect(result.averageRPE == nil)
     }
 
+    /// RPE coupé sur un exercice (Overload, `SPEC.md` §7.8) : ses RPE enregistrés sont masqués de la moyenne, sur la période
+    /// comme sur celle d'avant, sans être effacés des séances.
+    @Test func averageRPEHidesTheExercisesWhoseRPEIsTurnedOff() {
+        let current = session(daysAgo: 1, sets: [set(100, 5, rpe: 8), set(0, 8, on: pullUp, rpe: 6)])
+        let previous = session(daysAgo: 35, sets: [set(0, 8, on: pullUp, rpe: 7)])
+        let hidden = SessionStats.make(sessions: [current, previous], directory: directory, period: .month, now: now,
+                                       calendar: calendar, rpeHidden: [pullUp])
+        #expect(hidden.averageRPE == StatsComparison(value: 8, previous: nil))
+        #expect(current.sets[1].rpe == 6)
+        #expect(stats([current, previous]).averageRPE == StatsComparison(value: 7, previous: 7))
+    }
+
+    @Test func averageRPEIsMissingWhenOnlyHiddenExercisesAreRated() {
+        let result = SessionStats.make(sessions: [session(daysAgo: 1, sets: [set(100, 5, rpe: 8)])], directory: directory,
+                                       period: .month, now: now, calendar: calendar, rpeHidden: [bench])
+        #expect(result.averageRPE == nil)
+    }
+
     @Test func averageDurationComparesWithThePreviousPeriod() {
         let result = stats([session(daysAgo: 1, minutes: 50), session(daysAgo: 2, minutes: 70), session(daysAgo: 3, minutes: nil),
                             session(daysAgo: 40, minutes: 45)])

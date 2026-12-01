@@ -49,7 +49,8 @@ enum CSVColumns {
         .init(name: "id") { $1.uuid($0.1.id) }, .init(name: "program_id") { $1.uuid($0.0) },
         .init(name: "order") { $1.int($0.1.order) }, .init(name: "name") { item, _ in item.1.name },
         .init(name: "kind") { $1.raw($0.1.kind) }, .init(name: "run_type") { $1.raw($0.1.runType) },
-        .init(name: "run_target_minutes") { $1.int($0.1.runTargetMinutes) }, .init(name: "run_target_km") { $1.num($0.1.runTargetKm) }
+        .init(name: "run_target_minutes") { $1.int($0.1.runTargetMinutes) }, .init(name: "run_target_km") { $1.num($0.1.runTargetKm) },
+        .init(name: "run_intervals") { item, format in item.1.runIntervals.flatMap { format.json($0) } }
     ]
 
     static let routineExercises: [CSVColumn<(UUID, RoutineExercise)>] = [
@@ -114,11 +115,16 @@ enum CSVColumns {
         .init(name: "duration_seconds") { $1.int($0.1.durationSeconds) }
     ]
 
-    /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km et le dénivelé y figurent.
+    /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km, le dénivelé et, pour un fractionné
+    /// guidé, le rang, le temps et la distance de chaque effort y figurent. Une distance absente reste une case vide entre deux
+    /// `|`, pour que chaque valeur garde le rang de son effort.
     static let runTracks: [CSVColumn<RunTrack>] = [
         .init(name: "session_id") { $1.uuid($0.id) },
         .init(name: "split_seconds") { $1.doubles($0.splits.map(\.seconds)) },
         .init(name: "elevation_gain_meters") { $1.num($0.elevationGainMeters) },
+        .init(name: "interval_effort_repetitions") { $1.doubles($0.intervalEfforts.map { Double($0.repetition) }) },
+        .init(name: "interval_effort_seconds") { $1.doubles($0.intervalEfforts.map(\.seconds)) },
+        .init(name: "interval_effort_meters") { $1.doubles($0.intervalEfforts.map(\.distanceMeters)) },
         .init(name: "point_count") { $1.int($0.points.count) }
     ]
 

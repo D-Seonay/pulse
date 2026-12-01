@@ -287,6 +287,32 @@
         }
       }
     },
+    "Fatigue modérée : %lld répétitions au lieu de %lld, même effort et même récupération." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fatigue modérée : %1$lld répétitions au lieu de %2$lld, même effort et même récupération."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate fatigue: %lld reps instead of %lld, same effort and same recovery."
+          }
+        }
+      }
+    },
+    "Fatigue modérée : remplace le fractionné par une sortie facile de %lld min." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate fatigue: replace the intervals with an easy %lld-min run."
+          }
+        }
+      }
+    },
     "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits." : {
       "localizations" : {
         "en" : {
@@ -299,6 +325,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits."
+          }
+        }
+      }
+    },
+    "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated duration: warm-up, efforts, recoveries and cool-down, with distance efforts at 6 min/km."
+          }
+        }
+      }
+    },
+    "Même échauffement, même effort, même récupération : seulement moins de répétitions." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Même échauffement, même effort, même récupération : seulement moins de répétitions."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same warm-up, same effort, same recovery: just fewer reps."
           }
         }
       }

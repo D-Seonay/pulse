@@ -146,7 +146,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
     /// Vrai pour une séance faite en décharge appliquée, lue sur la colonne des ajustements sans charger la séance.
     private static func isDeloaded(_ session: StoredWorkoutSession) -> Bool {
         WorkoutSession.isDeloaded(
-            applied: CodableColumn.decode([SessionAdjustment].self, from: session.appliedAdjustments, default: []))
+            applied: CodableColumn.decodeList(SessionAdjustment.self, from: session.appliedAdjustments))
     }
 
     private static func isEarlier(_ lhs: StoredWorkoutSession, _ rhs: StoredWorkoutSession) -> Bool {

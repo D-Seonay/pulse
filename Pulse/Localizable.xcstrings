@@ -21,6 +21,36 @@
         }
       }
     },
+    "Créer le schéma CloudKit (développement)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create CloudKit Schema (Development)"
+          }
+        }
+      }
+    },
+    "Le modèle Core Data des données synchronisées n'a pas pu être construit." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The Core Data model for synced data couldn't be built."
+          }
+        }
+      }
+    },
+    "Schéma CloudKit créé en développement : %lld types." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CloudKit schema created in development: %lld types."
+          }
+        }
+      }
+    },
     "%@ · %@ × %@ à %@" : {
       "localizations" : {
         "en" : {

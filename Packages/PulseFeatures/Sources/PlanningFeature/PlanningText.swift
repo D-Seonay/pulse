@@ -115,10 +115,13 @@ enum PlanningText {
         }
     }
 
-    /// « Sortie facile · 45 min », « Fractionné · 8 km », « Course » ; dit « Sortie facile, 45 minutes ».
+    /// « Sortie facile · 45 min », « Fractionné · 8 km », « Course » ; dit « Sortie facile, 45 minutes ». Un fractionné guidé
+    /// montre ses blocs : « Fractionné · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
     static func run(_ day: RoutineDay, spoken: Bool = false) -> String {
         var parts = [day.runType?.localizedName ?? String(localized: "Course", bundle: .module)]
-        if let minutes = day.runTargetMinutes {
+        if day.runType == .intervals, let intervals = day.runIntervals {
+            parts.append(spoken ? PulseIntervalText.summarySpoken(intervals) : PulseIntervalText.summary(intervals))
+        } else if let minutes = day.runTargetMinutes {
             parts.append(spoken
                 ? PulseSpoken.duration(seconds: minutes * 60)
                 : String(localized: "\(minutes) min", bundle: .module))
