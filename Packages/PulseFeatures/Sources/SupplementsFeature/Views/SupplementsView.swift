@@ -49,6 +49,7 @@ public struct SupplementsView: View {
             .padding(PulseMetrics.spacing)
         }
         .refreshable { await model.load(announcesFailure: true) }
+        .archiveTip(isEligible: archiveTipEligible, archiving: archiving?.id)
         .pulseScreenBackground(aura: 0.5)
         .navigationTitle(String(localized: "Compléments", bundle: .module))
         .pulseInlineTitle()
@@ -72,9 +73,16 @@ public struct SupplementsView: View {
         .task { await model.load(announcesFailure: true) }
     }
 
+    /// L'astuce de l'appui long, dès qu'un complément est à l'écran (issue #100).
+    private var archiveTipEligible: Bool {
+        SupplementsTipRules.archive(dueToday: model.moments.reduce(0) { $0 + $1.items.count },
+                                    notDueToday: model.notDueToday.count)
+    }
+
     @ViewBuilder
     private var content: some View {
         SupplementSummaryCard(model: model)
+        PulseTipView { ArchiveSupplementTip() }
         ForEach(model.moments, id: \.moment) { entry in
             momentSection(entry.moment, items: entry.items)
         }

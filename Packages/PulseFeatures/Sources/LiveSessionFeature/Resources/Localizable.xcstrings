@@ -163,6 +163,26 @@
         }
       }
     },
+    "Balaie une série": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balaie une série"
+          }
+        }
+      }
+    },
+    "Change le type de la série, ou la supprime": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change le type de la série, ou la supprime"
+          }
+        }
+      }
+    },
     "Enregistrer sans noter": {
       "localizations": {
         "fr": {
@@ -279,6 +299,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réduire la séance"
+          }
+        }
+      }
+    },
+    "Sur l'écran verrouillé, « Valider » coche la série suivante et lance le repos.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sur l'écran verrouillé, « Valider » coche la série suivante et lance le repos."
+          }
+        }
+      }
+    },
+    "Valide sans ouvrir Pulse": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Valide sans ouvrir Pulse"
+          }
+        }
+      }
+    },
+    "Vers la droite pour la valider, vers la gauche pour la supprimer.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vers la droite pour la valider, vers la gauche pour la supprimer."
           }
         }
       }
