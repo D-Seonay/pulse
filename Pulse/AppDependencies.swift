@@ -336,7 +336,7 @@ extension AppDependencies {
     /// Les exports JSON et CSV, avec la version de l'app et celle du contenu.
     private static func makeExporter(container: ModelContainer, content: ContentLibrary) -> any DataExporter {
         SwiftDataExporter(container: container, appVersion: appVersion, contentVersion: content.contentVersion,
-                          exerciseNames: { content.exercise(id: $0)?.name.fr })
+                          exerciseNames: { content.exercise(id: $0)?.name.localized })
     }
 
     /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide, et l'import qui les lit :

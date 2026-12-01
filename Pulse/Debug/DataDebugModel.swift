@@ -40,7 +40,7 @@ final class DataDebugModel {
     }
 
     func exerciseName(for id: String) -> String? {
-        dependencies.content.exercise(id: id)?.name.fr
+        dependencies.content.exercise(id: id)?.name.localized
     }
 
     func refresh() async {

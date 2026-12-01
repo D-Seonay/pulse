@@ -6,7 +6,8 @@
     "en": "Full Body"
   },
   "summary": {
-    "fr": "Trois séances complètes par semaine, chaque muscle travaillé à chaque séance."
+    "fr": "Trois séances complètes par semaine, chaque muscle travaillé à chaque séance.",
+    "en": "Three full-body sessions a week, every muscle trained each session."
   },
   "recommendedFor": {
     "focus": "balanced",
@@ -19,7 +20,8 @@
     {
       "id": "full-a",
       "name": {
-        "fr": "Full Body A"
+        "fr": "Full Body A",
+        "en": "Full Body A"
       },
       "kind": "strength",
       "exercises": [
@@ -76,7 +78,8 @@
     {
       "id": "full-b",
       "name": {
-        "fr": "Full Body B"
+        "fr": "Full Body B",
+        "en": "Full Body B"
       },
       "kind": "strength",
       "exercises": [
@@ -133,7 +136,8 @@
     {
       "id": "full-c",
       "name": {
-        "fr": "Full Body C"
+        "fr": "Full Body C",
+        "en": "Full Body C"
       },
       "kind": "strength",
       "exercises": [

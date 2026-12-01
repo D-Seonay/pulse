@@ -6,7 +6,8 @@
     "en": "PPL 6 days"
   },
   "summary": {
-    "fr": "Le même cycle Push / Pull / Legs deux fois par semaine, avec des variantes sur la seconde passe."
+    "fr": "Le même cycle Push / Pull / Legs deux fois par semaine, avec des variantes sur la seconde passe.",
+    "en": "The same Push / Pull / Legs cycle twice a week, with variations on the second round."
   },
   "recommendedFor": {
     "focus": "strength",
@@ -19,7 +20,8 @@
     {
       "id": "push",
       "name": {
-        "fr": "Push"
+        "fr": "Push",
+        "en": "Push"
       },
       "kind": "strength",
       "exercises": [
@@ -78,7 +80,8 @@
     {
       "id": "pull",
       "name": {
-        "fr": "Pull"
+        "fr": "Pull",
+        "en": "Pull"
       },
       "kind": "strength",
       "exercises": [
@@ -127,7 +130,8 @@
     {
       "id": "legs",
       "name": {
-        "fr": "Legs"
+        "fr": "Legs",
+        "en": "Legs"
       },
       "kind": "strength",
       "exercises": [
@@ -184,7 +188,8 @@
     {
       "id": "push-2",
       "name": {
-        "fr": "Push 2"
+        "fr": "Push 2",
+        "en": "Push 2"
       },
       "kind": "strength",
       "exercises": [
@@ -241,7 +246,8 @@
     {
       "id": "pull-2",
       "name": {
-        "fr": "Pull 2"
+        "fr": "Pull 2",
+        "en": "Pull 2"
       },
       "kind": "strength",
       "exercises": [
@@ -290,7 +296,8 @@
     {
       "id": "legs-2",
       "name": {
-        "fr": "Legs 2"
+        "fr": "Legs 2",
+        "en": "Legs 2"
       },
       "kind": "strength",
       "exercises": [
