@@ -143,8 +143,11 @@ public struct RunDayEditorView: View {
             .accessibilityValue(spoken)
             .frame(minHeight: 44)
         case .kilometres(let kilometres):
-            Stepper(value: Binding(get: { kilometres }, set: { model.setKilometres($0) }), in: RunDayRules.kilometres,
-                    step: RunDayRules.kilometresStep) {
+            // Le réglage se fait en kilomètres ou en miles, selon la région ; l'objectif reste stocké en kilomètres.
+            let units = PulseUnits.current
+            Stepper(value: Binding(get: { TrainUnits.displayedDistance(kilometres: kilometres, units: units) },
+                                   set: { model.setKilometres(TrainUnits.storedKilometres(displayed: $0, units: units)) }),
+                    in: TrainUnits.distanceRange(units: units), step: TrainUnits.distanceStep) {
                 Text(String(localized: "Distance : \(value)", bundle: .module))
                     .foregroundStyle(PulsePalette.text)
             }

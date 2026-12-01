@@ -98,7 +98,8 @@ public final class ExerciseSheetModel {
         }
     }
 
-    /// Enregistre l'incrément de l'exercice, arrondi au quart de kilo entre 0,25 et 20 kg. Les autres réglages sont gardés.
+    /// Enregistre l'incrément de l'exercice, arrondi au quart de kilo entre 0,25 et 20 kg (au quart de livre en livres). Les
+    /// autres réglages sont gardés.
     public func setIncrement(_ kg: Double) async {
         let previous = increment
         let clamped = IncrementStore.clamped(kg)
@@ -132,17 +133,22 @@ public final class ExerciseSheetModel {
         return String(localized: "\(name), \(sessions) : \(start), puis \(pointText(last)).", bundle: .module)
     }
 
-    /// Le graphique audio de la courbe : axe des dates, axe du maximum estimé en kilos et une série ; `nil` sans point.
+    /// Le graphique audio de la courbe : axe des dates, axe du maximum estimé dans l'unité affichée (kilos ou livres) et une
+    /// série ; `nil` sans point.
     public var chartDescriptor: PulseChartDescriptor? {
         guard let summary = chartSummary else { return nil }
-        let values = chart.map(\.value)
+        let units = PulseUnits.current
+        let unitName = PulseSpoken.weightUnitName(units: units)
+        let values = chart.map { units.displayedWeight(kilograms: $0.value) }
         let (low, high) = (values.min() ?? 0, values.max() ?? 0)
         let name = Self.oneRepMaxName
         return PulseChartDescriptor(
             title: name, summary: summary, xAxis: .dates(title: String(localized: "Date", bundle: .module)),
-            yAxis: .init(title: String(localized: "\(name), en kilos", bundle: .module), unit: String(localized: "kilos", bundle: .module),
-                         range: low < high ? low...high : (low - 1)...(high + 1), valueText: { PulseSpoken.kilos(Self.rounded($0)) }),
-            series: [.init(name: name, points: chart.map { .init(date: $0.date, y: $0.value) })], calendar: environment.calendar)
+            yAxis: .init(title: String(localized: "\(name), en \(unitName)", bundle: .module), unit: unitName,
+                         range: low < high ? low...high : (low - 1)...(high + 1),
+                         valueText: { PulseSpoken.displayedWeight(Self.rounded($0), units: units) }),
+            series: [.init(name: name, points: chart.map { .init(date: $0.date, y: units.displayedWeight(kilograms: $0.value)) })],
+            calendar: environment.calendar)
     }
 
     /// Un point de la courbe dit en mots : la date « 26 octobre » et la valeur « 80 kilos ».

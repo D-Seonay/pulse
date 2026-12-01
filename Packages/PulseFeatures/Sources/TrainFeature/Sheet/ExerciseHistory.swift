@@ -144,9 +144,9 @@ struct ExerciseHistory {
         }
     }
 
-    /// « 72,5 », ou « −15 » pour une assistance.
-    static func weightText(_ weight: Double, isAssisted: Bool) -> String {
-        (isAssisted ? "\u{2212}" : "") + PulseFormat.decimal(weight, maxFractionDigits: 2)
+    /// « 72,5 », ou « −15 » pour une assistance, dans l'unité affichée.
+    static func weightText(_ weight: Double, isAssisted: Bool, units: PulseUnits = .current) -> String {
+        (isAssisted ? "\u{2212}" : "") + units.weightNumber(weight, maxFractionDigits: 2)
     }
 
     // MARK: - Interne

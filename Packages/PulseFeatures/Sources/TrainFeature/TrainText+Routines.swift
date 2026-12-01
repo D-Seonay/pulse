@@ -172,10 +172,12 @@ extension TrainText {
         case duration
     }
 
-    /// « Charge de la série 2, en kilos », « Répétitions de la série 2 », « Durée de la série 2, en secondes ».
-    static func correctionFieldLabel(_ field: CorrectionField, setNumber: Int) -> String {
+    /// « Charge de la série 2, en kilos » (« en livres » en livres), « Répétitions de la série 2 », « Durée de la série 2, en
+    /// secondes ».
+    static func correctionFieldLabel(_ field: CorrectionField, setNumber: Int, units: PulseUnits = .current) -> String {
         switch field {
-        case .weight: String(localized: "Charge de la série \(setNumber), en kilos", bundle: .module)
+        case .weight:
+            String(localized: "Charge de la série \(setNumber), en \(PulseSpoken.weightUnitName(units: units))", bundle: .module)
         case .reps: String(localized: "Répétitions de la série \(setNumber)", bundle: .module)
         case .duration: String(localized: "Durée de la série \(setNumber), en secondes", bundle: .module)
         }

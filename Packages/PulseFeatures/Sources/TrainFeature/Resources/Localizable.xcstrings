@@ -1453,12 +1453,12 @@
         }
       }
     },
-    "Incrément : %@ kg" : {
+    "Incrément : %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incrément : %@ kg"
+            "value" : "Incrément : %@"
           }
         }
       }
@@ -2953,12 +2953,12 @@
         }
       }
     },
-    "Une performance visée, par exemple 100 kg × 5 : Pulse estime le mois où tu l'atteindras." : {
+    "Une performance visée, par exemple %@ : Pulse estime le mois où tu l'atteindras." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une performance visée, par exemple 100 kg × 5 : Pulse estime le mois où tu l'atteindras."
+            "value" : "Une performance visée, par exemple %@ : Pulse estime le mois où tu l'atteindras."
           }
         }
       }
@@ -3703,12 +3703,12 @@
         }
       }
     },
-    "Charge de la série %lld, en kilos" : {
+    "Charge de la série %lld, en %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Charge de la série %lld, en kilos"
+            "value" : "Charge de la série %lld, en %@"
           }
         }
       }
@@ -3883,22 +3883,12 @@
         }
       }
     },
-    "%@, en kilos" : {
+    "%@, en %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@, en kilos"
-          }
-        }
-      }
-    },
-    "kilos" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kilos"
+            "value" : "%@, en %@"
           }
         }
       }
@@ -4053,12 +4043,12 @@
         }
       }
     },
-    "Maximum estimé en kilos" : {
+    "Maximum estimé en %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Maximum estimé en kilos"
+            "value" : "Maximum estimé en %@"
           }
         }
       }
