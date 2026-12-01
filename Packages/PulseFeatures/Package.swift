@@ -82,8 +82,8 @@ let package = Package(
         ),
         .target(
             name: "ProfileFeature",
-            dependencies: ["PulseServices", "StatsFeature", "SupplementsFeature", "TrainFeature", "PhotosFeature", designSystem, domain,
-                           recoveryEngine, content],
+            dependencies: ["PulseServices", "CheckInFeature", "StatsFeature", "SupplementsFeature", "TrainFeature", "PhotosFeature",
+                           designSystem, domain, recoveryEngine, content],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),

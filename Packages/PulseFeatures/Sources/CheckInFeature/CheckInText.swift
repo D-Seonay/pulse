@@ -30,6 +30,12 @@ public enum CheckInText {
                        bundle: .module))
     }
 
+    /// Vrai quand la bannière s'affiche : toujours, sauf si la personne a dit ne pas avoir de montre là où elle peut la masquer
+    /// (l'accueil). L'onboarding la garde : elle y explique pourquoi le check-in remplace le score mesuré.
+    public static func showsBanner(noWatch: Bool, canHideBanner: Bool) -> Bool {
+        !(noWatch && canHideBanner)
+    }
+
     /// Ce qu'on annonce quand l'estimation devient disponible ou change ; `nil` tant qu'il manque une réponse.
     public static func announcement(score: Double?, category: RecoveryCategory?) -> String? {
         guard let score, score.isFinite, category != nil else { return nil }
