@@ -65,7 +65,7 @@ struct NumericKeypad: View {
     }
 
     private var commaKey: some View {
-        KeypadKey(label: Text(","), spoken: String(localized: "Virgule", bundle: .module),
+        KeypadKey(label: Text(verbatim: KeypadInput.decimalSeparator), spoken: String(localized: "Virgule", bundle: .module),
                   identifier: Self.identifier(for: .comma)) { onKey(.comma) }
             .disabled(field != .weight)
     }

@@ -90,7 +90,7 @@ extension StatsText {
         case .tiers(let tiers, let weight):
             let reps = frenchList(tiers.map(String.init))
             let load = PulseUnits.current.weight(weight, maxFractionDigits: 1)
-            return tiers.count == 1 && tiers[0] <= 1
+            return tiers.count == 1 && PulseLocale.takesSingular(Double(tiers[0]))
                 ? String(localized: "à \(reps) rep \(load)", bundle: .module)
                 : String(localized: "à \(reps) reps \(load)", bundle: .module)
         case .criterion(let beaten):
@@ -136,7 +136,7 @@ extension StatsText {
         switch pill {
         case .tiers(let tiers, let weight):
             let reps = frenchList(tiers.map(String.init))
-            let word = tiers.count == 1 && tiers[0] <= 1 ? String(localized: "répétition", bundle: .module)
+            let word = tiers.count == 1 && PulseLocale.takesSingular(Double(tiers[0])) ? String(localized: "répétition", bundle: .module)
                 : String(localized: "répétitions", bundle: .module)
             return String(localized: "à \(reps) \(word) \(PulseSpoken.kilos(weight))", bundle: .module)
         case .criterion(let beaten):

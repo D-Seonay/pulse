@@ -61,11 +61,11 @@ enum WidgetPlanningText {
             return String(localized: "Demain", bundle: .module)
         }
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "EEEE"
-        return formatter.string(from: date).capitalized(with: Locale(identifier: "fr_FR"))
+        return formatter.string(from: date).capitalized(with: PulseLocale.current)
     }
 
     // MARK: - Textes lus par VoiceOver

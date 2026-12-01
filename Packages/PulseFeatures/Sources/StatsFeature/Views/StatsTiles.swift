@@ -1,6 +1,7 @@
 import Charts
 import Foundation
 import PulseDesignSystem
+import PulseDomain
 import PulseServices
 import SwiftUI
 
@@ -224,7 +225,7 @@ extension View {
                 AxisValueLabel().foregroundStyle(PulsePalette.muted)
             }
         }
-        .environment(\.locale, Locale(identifier: "fr_FR"))
+        .environment(\.locale, PulseLocale.current)
         .environment(\.calendar, calendar)
         .environment(\.timeZone, calendar.timeZone)
     }
@@ -246,7 +247,7 @@ extension View {
                 .foregroundStyle(PulsePalette.muted)
             }
         }
-        .environment(\.locale, Locale(identifier: "fr_FR"))
+        .environment(\.locale, PulseLocale.current)
         .environment(\.calendar, calendar)
         .environment(\.timeZone, calendar.timeZone)
     }

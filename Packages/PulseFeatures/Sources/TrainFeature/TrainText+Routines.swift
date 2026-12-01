@@ -196,11 +196,13 @@ extension TrainText {
     // MARK: - Interne
 
     private static func repetitionsUnit(_ count: Int) -> String {
-        count <= 1 ? String(localized: "répétition", bundle: .module) : String(localized: "répétitions", bundle: .module)
+        PulseLocale.takesSingular(Double(count))
+            ? String(localized: "répétition", bundle: .module) : String(localized: "répétitions", bundle: .module)
     }
 
     private static func secondsUnit(_ count: Int) -> String {
-        count <= 1 ? String(localized: "seconde", bundle: .module) : String(localized: "secondes", bundle: .module)
+        PulseLocale.takesSingular(Double(count))
+            ? String(localized: "seconde", bundle: .module) : String(localized: "secondes", bundle: .module)
     }
 
     /// Le type puis l'objectif d'une course ; le type est omis quand le jour porte déjà son nom, et « Course » tient lieu de

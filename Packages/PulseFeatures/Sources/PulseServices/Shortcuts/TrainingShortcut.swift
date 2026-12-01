@@ -6,7 +6,7 @@ import PulseRecoveryEngine
 /// les records du mois et les séances de la semaine. Pur : les records et les séances sont lus avant l'appel. Le 1RM est celui
 /// de l'app, estimé par Brzycki.
 public enum TrainingShortcut {
-    private static let french = Locale(identifier: "fr_FR")
+    private static var appLocale: Locale { PulseLocale.current }
     /// Les records du mois nommés un à un, les plus récents d'abord.
     static let namedRecords = 3
 
@@ -145,12 +145,12 @@ public enum TrainingShortcut {
 
     /// « 20 novembre ».
     private static func dateText(_ date: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: french, calendar: calendar, timeZone: calendar.timeZone)
+        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: appLocale, calendar: calendar, timeZone: calendar.timeZone)
         return date.formatted(style.day().month(.wide))
     }
 
     private static func fold(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: french)
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: appLocale)
             .trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }

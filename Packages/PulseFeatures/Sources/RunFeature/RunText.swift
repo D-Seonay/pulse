@@ -126,7 +126,7 @@ public enum RunText {
     static func liveDistance(_ meters: Double?) -> String {
         guard let meters, meters.isFinite else { return dash }
         let style = FloatingPointFormatStyle<Double>.number
-            .locale(Locale(identifier: "fr_FR"))
+            .locale(PulseLocale.current)
             .precision(.fractionLength(2))
             .grouping(.never)
         let units = PulseUnits.current
@@ -152,15 +152,14 @@ public enum RunText {
         return PulseSpoken.pace(secondsPerKilometer: secondsPerKm)
     }
 
-    /// « 5'32" » : minutes et secondes d'un temps par km.
+    /// « 5'32" » : minutes et secondes d'un temps par km ; « 5:32 » en anglais.
     static func splitTime(_ seconds: Double) -> String {
-        let total = max(0, Int(seconds.rounded()))
-        return "\(total / 60)'\(padded(total % 60))\""
+        PulseUnits.current.paceClock(seconds: max(0, Int(seconds.rounded())))
     }
 
-    /// « 81 % ».
+    /// « 81 % » ; « 81% » en anglais.
     static func percent(_ progress: Double) -> String {
-        "\(PulseFormat.integer(min(max(progress, 0), 9.99) * 100, unit: nil)) %"
+        PulseFormat.percent(PulseFormat.integer(min(max(progress, 0), 9.99) * 100, unit: nil))
     }
 
     /// « 152 bpm ».

@@ -91,8 +91,8 @@ enum LoadAdjustmentText {
         PulseUnits.current.weight(kilograms, maxFractionDigits: 2)
     }
 
-    /// 6,5 ; 10 : à la française, sans « ,0 ».
+    /// 6,5 ; 10 : sans « ,0 », à la française en français (« 6.5 » en anglais).
     private static func decimal(_ value: Double) -> String {
-        value.formatted(.number.locale(Locale(identifier: "fr_FR")).precision(.fractionLength(0...2)))
+        value.formatted(.number.locale(PulseLocale.current).precision(.fractionLength(0...2)))
     }
 }

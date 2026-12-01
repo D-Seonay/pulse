@@ -135,7 +135,7 @@ struct BodyPhotoAddSheet: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityHidden(true)
                 DatePicker(PhotoText.date, selection: $takenAt, in: ...model.today, displayedComponents: .date)
-                    .environment(\.locale, Locale(identifier: "fr_FR"))
+                    .environment(\.locale, PulseLocale.current)
                     .environment(\.calendar, model.calendar)
                     .environment(\.timeZone, model.calendar.timeZone)
                     .frame(minHeight: 44)

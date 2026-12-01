@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
@@ -88,9 +89,8 @@ public final class MonthModel {
 
     /// « L M M J V S D ».
     public var weekdaySymbols: [String] {
-        [String(localized: "L", bundle: .module), String(localized: "M", bundle: .module), String(localized: "M", bundle: .module),
-         String(localized: "J", bundle: .module), String(localized: "V", bundle: .module), String(localized: "S", bundle: .module),
-         String(localized: "D", bundle: .module)]
+        // Les initiales du calendrier de la langue de l'app : « L M M J V S D », « M T W T F S S » en anglais.
+        [Weekday.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday].map { $0.localizedInitial() }
     }
 
     /// « 18 ».

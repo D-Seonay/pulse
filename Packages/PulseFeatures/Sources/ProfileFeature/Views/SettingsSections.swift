@@ -58,7 +58,7 @@ struct ProfileSettingsSection: View {
             }
             .accessibilityLabel(String(localized: "Date de naissance", bundle: .module))
             .accessibilityHint(ProfileText.birthDateHint)
-            .environment(\.locale, Locale(identifier: "fr_FR"))
+            .environment(\.locale, PulseLocale.current)
             .environment(\.calendar, calendar)
             .environment(\.timeZone, calendar.timeZone)
             .frame(minHeight: 44)
@@ -88,7 +88,7 @@ struct ProfileSettingsSection: View {
             Form {
                 DatePicker(String(localized: "Date de naissance", bundle: .module), selection: $pendingBirthDate, in: ...today,
                            displayedComponents: .date)
-                    .environment(\.locale, Locale(identifier: "fr_FR"))
+                    .environment(\.locale, PulseLocale.current)
                     .environment(\.calendar, calendar)
                     .environment(\.timeZone, calendar.timeZone)
                     .frame(minHeight: 44)

@@ -340,7 +340,7 @@ extension RecapView {
 
     /// « Pectoraux et triceps · lundi 2 novembre ».
     nonisolated static func subtitle(title: String, endedAt: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar, timeZone: calendar.timeZone)
+        let style = Date.FormatStyle(locale: PulseLocale.current, calendar: calendar, timeZone: calendar.timeZone)
             .weekday(.wide).day().month(.wide)
         let date = endedAt.formatted(style)
         return title.isEmpty ? date : "\(title) · \(date)"

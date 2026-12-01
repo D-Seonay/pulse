@@ -7,10 +7,10 @@ public enum MuscleMapSummary {
     /// « Pectoraux, intensité forte. Triceps, intensité moyenne. » ; « Aucun muscle travaillé » sans muscle.
     public static func text(levels: [Muscle: MuscleIntensity]) -> String {
         guard !levels.isEmpty else { return String(localized: "Aucun muscle travaillé", bundle: .module) }
-        let french = Locale(identifier: "fr_FR")
+        let locale = PulseLocale.current
         let ordered = levels.map { (name: $0.key.spokenName, intensity: $0.value) }.sorted { lhs, rhs in
             if lhs.intensity != rhs.intensity { return lhs.intensity > rhs.intensity }
-            return lhs.name.compare(rhs.name, options: [.caseInsensitive, .diacriticInsensitive], locale: french) == .orderedAscending
+            return lhs.name.compare(rhs.name, options: [.caseInsensitive, .diacriticInsensitive], locale: locale) == .orderedAscending
         }
         return ordered.map { sentence(name: $0.name, intensity: $0.intensity) }.joined(separator: " ")
     }

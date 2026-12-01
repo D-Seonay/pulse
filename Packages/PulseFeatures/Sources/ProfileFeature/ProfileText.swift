@@ -9,7 +9,7 @@ enum ProfileText {
     /// Une valeur impossible à afficher (non finie) donne « — », comme `PulseFormat`.
     private static let dash = "\u{2014}"
     private static let minus = "\u{2212}"
-    private static let french = Locale(identifier: "fr_FR")
+    private static var appLocale: Locale { PulseLocale.current }
 
     /// « 12 séances · depuis mars 2026 », « 1 séance · depuis mars 2026 » ; « Aucune séance pour l'instant » sans séance.
     static func sessionsSince(_ count: Int, firstSession: Date?, calendar: Calendar) -> String {
@@ -30,7 +30,8 @@ enum ProfileText {
 
     /// « semaine » jusqu'à 1, « semaines » au-delà : l'unité sous le chiffre de la série.
     static func weeksUnit(_ weeks: Int) -> String {
-        weeks < 2 ? String(localized: "semaine", bundle: .module) : String(localized: "semaines", bundle: .module)
+        PulseLocale.takesSingular(Double(weeks))
+            ? String(localized: "semaine", bundle: .module) : String(localized: "semaines", bundle: .module)
     }
 
     /// La ligne sous les exports de Mes données : les photos de séance y sont, les photos de corps jamais.
@@ -59,7 +60,7 @@ enum ProfileText {
     /// « 17,5 % · 12 nov. ».
     static func bodyFat(_ reading: BodyFatReading, calendar: Calendar, today: Date) -> String {
         guard reading.percent.isFinite else { return dash }
-        let percent = "\(PulseFormat.decimal(reading.percent, maxFractionDigits: 1)) %"
+        let percent = PulseFormat.percent(PulseFormat.decimal(reading.percent, maxFractionDigits: 1))
         return [percent, shortDate(reading.date, calendar: calendar, today: today)].joined(separator: " · ")
     }
 
@@ -218,10 +219,10 @@ enum ProfileText {
         date.formatted(style(Date.FormatStyle.dateTime.day().month(.abbreviated).year().hour().minute(), calendar: calendar))
     }
 
-    /// Le format en français, dans le calendrier et le fuseau donnés.
+    /// Le format dans la langue de l'app (`PulseLocale`), dans le calendrier et le fuseau donnés.
     static func style(_ base: Date.FormatStyle, calendar: Calendar) -> Date.FormatStyle {
         var style = base
-        style.locale = french
+        style.locale = appLocale
         style.calendar = calendar
         style.timeZone = calendar.timeZone
         return style
