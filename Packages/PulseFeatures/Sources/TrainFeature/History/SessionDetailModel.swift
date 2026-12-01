@@ -347,19 +347,8 @@ public final class SessionDetailModel {
             return SessionExerciseBlock(
                 exercise: reference, name: directory.name(of: reference, fallback: sets.first?.exerciseName ?? ""),
                 note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)), supersetLabel: labels[position],
-                loadUnit: Self.loadUnit(of: sets))
+                loadUnit: SessionExerciseBlock.loadUnit(of: sets))
         }
-    }
-
-    /// « kg × rép. » dès qu'une série porte une charge et des répétitions, « kg » pour une charge tenue en secondes, `nil` sans
-    /// charge : les séries s'écrivent « 70 × 5 », l'unité est dite une fois par exercice (issue #165).
-    static func loadUnit(of sets: [WorkoutSet], units: PulseUnits = .current) -> String? {
-        let loaded = sets.filter { ($0.actualWeightKg ?? 0) > 0 }
-        guard !loaded.isEmpty else { return nil }
-        let symbol = units.weightSymbol
-        return loaded.contains { ($0.actualReps ?? 0) > 0 }
-            ? String(localized: "\(symbol) × rép.", bundle: .module)
-            : symbol
     }
 
     private func line(for set: WorkoutSet) -> SessionSetLine {

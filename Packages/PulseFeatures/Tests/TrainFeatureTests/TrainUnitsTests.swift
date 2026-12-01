@@ -68,9 +68,9 @@ import Testing
             WorkoutSet(order: 0, exercise: .content(id: "plank"), exerciseName: "Exercice", setType: .working,
                        actualWeightKg: weight, actualReps: reps, durationSeconds: seconds)
         }
-        #expect(SessionDetailModel.loadUnit(of: [set(20, reps: 14), set(nil, reps: 8)], units: kilos) == "kg × rép.")
-        #expect(SessionDetailModel.loadUnit(of: [set(20, reps: 14)], units: pounds) == "lb × rép.")
-        #expect(SessionDetailModel.loadUnit(of: [set(10, seconds: 45)], units: kilos) == "kg")
-        #expect(SessionDetailModel.loadUnit(of: [set(nil, reps: 12), set(0, reps: 10)], units: kilos) == nil)
+        #expect(SessionExerciseBlock.loadUnit(of: [set(20, reps: 14), set(nil, reps: 8)], units: kilos) == "kg × rép.")
+        #expect(SessionExerciseBlock.loadUnit(of: [set(20, reps: 14)], units: pounds) == "lb × rép.")
+        #expect(SessionExerciseBlock.loadUnit(of: [set(10, seconds: 45)], units: kilos) == "kg")
+        #expect(SessionExerciseBlock.loadUnit(of: [set(nil, reps: 12), set(0, reps: 10)], units: kilos) == nil)
     }
 }

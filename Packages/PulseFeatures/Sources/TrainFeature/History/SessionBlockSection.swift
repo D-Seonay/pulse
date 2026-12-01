@@ -2,6 +2,19 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
+extension SessionExerciseBlock {
+    /// « kg × rép. » dès qu'une série porte une charge et des répétitions, « kg » pour une charge tenue en secondes, `nil` sans
+    /// charge : les séries s'écrivent « 70 × 5 », l'unité est dite une fois par exercice (issue #165).
+    static func loadUnit(of sets: [WorkoutSet], units: PulseUnits = .current) -> String? {
+        let loaded = sets.filter { ($0.actualWeightKg ?? 0) > 0 }
+        guard !loaded.isEmpty else { return nil }
+        let symbol = units.weightSymbol
+        return loaded.contains { ($0.actualReps ?? 0) > 0 }
+            ? String(localized: "\(symbol) × rép.", bundle: .module)
+            : symbol
+    }
+}
+
 /// Un exercice de la séance, en lecture seule : son nom, sa note, puis ses séries.
 struct SessionBlockSection: View {
     let block: SessionExerciseBlock
