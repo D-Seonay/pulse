@@ -32,7 +32,7 @@ public struct ExerciseInfo: Sendable, Equatable, Identifiable {
 
     public init(content exercise: Exercise) {
         reference = .content(id: exercise.id)
-        name = exercise.name.fr
+        name = exercise.name.localized
         englishName = exercise.name.en
         primaryMuscles = exercise.primaryMuscles
         secondaryMuscles = exercise.secondaryMuscles

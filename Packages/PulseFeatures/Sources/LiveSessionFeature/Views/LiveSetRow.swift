@@ -268,7 +268,7 @@ struct LiveSetRow: View {
 
     /// Le champ que le clavier édite montre son tampon, virgule en attente comprise.
     private func text(for kind: KeypadField.Kind, saved: String) -> String {
-        model.focus == field(kind) && !model.keypad.text.isEmpty ? model.keypad.text : saved
+        model.focus == field(kind) && !model.keypad.text.isEmpty ? KeypadInput.displayed(model.keypad.text) : saved
     }
 
     // MARK: Coche

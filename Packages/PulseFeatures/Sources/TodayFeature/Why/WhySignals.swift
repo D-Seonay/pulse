@@ -1,5 +1,6 @@
 import CheckInFeature
 import Foundation
+import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
@@ -103,7 +104,7 @@ enum WhySignals {
 
     /// « Score = 50 % × 59 + 25 % × 58 + 25 % × 56 = 58 ».
     private static func formula(terms: [(weight: Int, score: Int)], result: Double) -> String {
-        let sum = terms.map { "\($0.weight) % × \($0.score)" }.joined(separator: " + ")
+        let sum = terms.map { "\(PulseFormat.percent("\($0.weight)")) × \($0.score)" }.joined(separator: " + ")
         let score = WhyContent.rounded(result)
         guard !sum.isEmpty else { return String(localized: "Score = \(score)", bundle: .module) }
         return String(localized: "Score = \(sum) = \(score)", bundle: .module)

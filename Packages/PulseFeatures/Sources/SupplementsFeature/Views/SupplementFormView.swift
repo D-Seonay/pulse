@@ -131,7 +131,7 @@ struct SupplementFormView: View {
     private var doseRow: some View {
         let title = String(localized: "Dose par prise", bundle: .module)
         // Le titre est lu par VoiceOver ; l'invite visible reste courte, pour ne pas être coupée dans la rangée.
-        let field = TextField(title, value: $draft.dose, format: .number.locale(Locale(identifier: "fr_FR")),
+        let field = TextField(title, value: $draft.dose, format: .number.locale(PulseLocale.current),
                               prompt: Text(String(localized: "Dose", bundle: .module)))
             .pulseNumericKeyboard()
             .accessibilityIdentifier(SupplementsIdentifiers.formDose)
@@ -256,7 +256,7 @@ struct SupplementFormView: View {
 extension SupplementFormView {
     /// Le titre est le nom du champ pour VoiceOver ; « — » n'est que l'indice visuel d'un champ vide.
     private func numberRow(_ title: String, value: Binding<Double?>) -> some View {
-        let field = TextField(title, value: value, format: .number.locale(Locale(identifier: "fr_FR")),
+        let field = TextField(title, value: value, format: .number.locale(PulseLocale.current),
                               prompt: Text(String(localized: "—", bundle: .module)))
             .pulseNumericKeyboard()
         return Group {

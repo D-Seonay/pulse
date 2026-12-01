@@ -194,7 +194,7 @@ enum TrainText {
     /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice » ; `nil` sans exercice qui ait un objectif.
     static func goals(_ tally: GoalTally) -> String? {
         guard !tally.isEmpty else { return nil }
-        return tally.total <= 1
+        return PulseLocale.takesSingular(Double(tally.total))
             ? String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercice", bundle: .module)
             : String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercices", bundle: .module)
     }
@@ -202,7 +202,7 @@ enum TrainText {
     /// « objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 » : le singulier va jusqu'à 1.
     static func goalsSpoken(_ tally: GoalTally) -> String? {
         guard !tally.isEmpty else { return nil }
-        return tally.reached <= 1
+        return PulseLocale.takesSingular(Double(tally.reached))
             ? String(localized: "objectifs atteints : \(tally.reached) exercice sur \(tally.total)", bundle: .module)
             : String(localized: "objectifs atteints : \(tally.reached) exercices sur \(tally.total)", bundle: .module)
     }

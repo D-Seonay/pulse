@@ -2,14 +2,14 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les textes des photos, affichés et parlés. Des fonctions pures, testées. Les dates sont en français (« 1er août 2026 »,
-/// « 18 h 42 »), dans le calendrier donné.
+/// Les textes des photos, affichés et parlés. Des fonctions pures, testées. Les dates suivent la langue de l'app (« 1er août 2026 »,
+/// « 18 h 42 » en français ; « August 1, 2026 », « 6:42 PM » en anglais), dans le calendrier donné.
 public enum PhotoText {
     // MARK: Libellés parlés
 
     /// « Photo 2 sur 4, ajoutée à 18 h 42 ». `index` est le rang de la photo à partir de 1, `count` leur nombre.
     static func sessionPhotoLabel(index: Int, count: Int, addedAt: Date, calendar: Calendar) -> String {
-        let time = formatted(addedAt, calendar: calendar, format: "H 'h' mm")
+        let time = PulseDateText.formatted(addedAt, calendar: calendar, french: "H 'h' mm", template: "jmm")
         return String(localized: "Photo \(index) sur \(count), ajoutée à \(time)", bundle: .module)
     }
 
@@ -93,6 +93,7 @@ public enum PhotoText {
 
     /// « 1er août 2026 », « 28 octobre 2026 » : le premier du mois est un ordinal.
     static func longDate(_ date: Date, calendar: Calendar) -> String {
+        guard PulseLocale.isFrench() else { return localized(date, calendar: calendar, template: "dMMMMyyyy") }
         let day = calendar.component(.day, from: date)
         let monthAndYear = formatted(date, calendar: calendar, format: "MMMM yyyy")
         return day == 1 ? "1er \(monthAndYear)" : "\(day) \(monthAndYear)"
@@ -100,6 +101,7 @@ public enum PhotoText {
 
     /// « 1er août », « 28 octobre » : le jour et le mois, sans l'année.
     static func dayMonth(_ date: Date, calendar: Calendar) -> String {
+        guard PulseLocale.isFrench() else { return localized(date, calendar: calendar, template: "dMMMM") }
         let day = calendar.component(.day, from: date)
         let month = formatted(date, calendar: calendar, format: "MMMM")
         return day == 1 ? "1er \(month)" : "\(day) \(month)"
@@ -112,9 +114,14 @@ public enum PhotoText {
             : longDate(day, calendar: calendar)
     }
 
+    /// Hors du français : le gabarit localisé de la région (« August 1, 2026 »).
+    private static func localized(_ date: Date, calendar: Calendar, template: String) -> String {
+        PulseDateText.formatted(date, calendar: calendar, french: template, template: template)
+    }
+
     private static func formatted(_ date: Date, calendar: Calendar, format: String) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = format

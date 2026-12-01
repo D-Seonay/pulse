@@ -26,7 +26,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PulseContentTests",
-            dependencies: ["PulseContent"],
+            dependencies: ["PulseContent", .product(name: "PulseLocaleTesting", package: "PulseDomain")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         )
     ]

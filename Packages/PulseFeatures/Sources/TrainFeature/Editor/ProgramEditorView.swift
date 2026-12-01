@@ -161,8 +161,8 @@ public struct ProgramEditorView: View {
     private var templates: some View {
         Section {
             ForEach(model.templates) { template in
-                Button { adoption = ProgramTemplateChoice(id: template.id, name: template.name.fr) } label: {
-                    LabeledRow(title: template.name.fr, detail: template.summary.fr, systemImage: "square.and.arrow.down")
+                Button { adoption = ProgramTemplateChoice(id: template.id, name: template.name.localized) } label: {
+                    LabeledRow(title: template.name.localized, detail: template.summary.localized, systemImage: "square.and.arrow.down")
                 }
                 .accessibilityHint(String(localized: "Adopte ce modèle comme programme actif", bundle: .module))
             }

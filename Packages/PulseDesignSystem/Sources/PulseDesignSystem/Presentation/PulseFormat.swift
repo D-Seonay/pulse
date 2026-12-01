@@ -1,6 +1,8 @@
 import Foundation
+import PulseDomain
 
-/// Formats de nombres et de durées de la maquette. Le signe moins est U+2212, les espaces sont ordinaires.
+/// Formats de nombres et de durées de la maquette. Le signe moins est U+2212, les espaces sont ordinaires. Les nombres suivent la
+/// locale de l'app (`PulseLocale`) : virgule décimale et espace fine en français, point et virgule des milliers en anglais.
 public enum PulseFormat {
     private static let minus = "\u{2212}"
     /// Le tiret cadratin « — » d'une valeur absente : le même partout, jauges, widgets et check-in.
@@ -36,33 +38,38 @@ public enum PulseFormat {
         return String(localized: "\(minutes) min \(padded)", bundle: .module)
     }
 
-    /// « 1,12 », « 7,5 », « 8 » : virgule décimale, aucune décimale superflue, pas de séparateur de milliers.
-    /// Une valeur non finie donne « — ».
-    public static func decimal(_ value: Double, maxFractionDigits: Int) -> String {
-        formatted(value, maxFractionDigits: maxFractionDigits, grouping: .never)
+    /// « 1,12 », « 7,5 », « 8 » : virgule décimale, aucune décimale superflue, pas de séparateur de milliers ; « 7.5 » en
+    /// anglais. Une valeur non finie donne « — ».
+    public static func decimal(_ value: Double, maxFractionDigits: Int, locale: Locale = PulseLocale.current) -> String {
+        formatted(value, maxFractionDigits: maxFractionDigits, grouping: .never, locale: locale)
     }
 
     /// « 12 450 », « 62,5 » : virgule décimale et espace fine insécable entre les milliers (`fr_FR`), aucune décimale
-    /// superflue. Une valeur non finie donne « — ».
-    public static func grouped(_ value: Double, maxFractionDigits: Int) -> String {
-        formatted(value, maxFractionDigits: maxFractionDigits, grouping: .automatic)
+    /// superflue ; « 12,450 », « 62.5 » en anglais (`en_US`). Une valeur non finie donne « — ».
+    public static func grouped(_ value: Double, maxFractionDigits: Int, locale: Locale = PulseLocale.current) -> String {
+        formatted(value, maxFractionDigits: maxFractionDigits, grouping: .automatic, locale: locale)
     }
 
     private static func formatted(
-        _ value: Double, maxFractionDigits: Int, grouping: NumberFormatStyleConfiguration.Grouping
+        _ value: Double, maxFractionDigits: Int, grouping: NumberFormatStyleConfiguration.Grouping, locale: Locale
     ) -> String {
         guard value.isFinite else { return dash }
         let style = FloatingPointFormatStyle<Double>.number
-            .locale(Locale(identifier: "fr_FR"))
+            .locale(locale)
             .precision(.fractionLength(0...max(0, maxFractionDigits)))
             .grouping(grouping)
         return value.formatted(style)
     }
 
-    /// « +3 % », « −18 % », « 0 % ».
+    /// « +3 % », « −18 % », « 0 % » ; « +3% » en anglais.
     public static func signedPercent(_ value: Double) -> String {
         guard let number = signed(value) else { return dash }
-        return "\(number) %"
+        return percent(number)
+    }
+
+    /// « 42 % » en français, « 42% » en anglais, d'un nombre déjà écrit.
+    public static func percent(_ number: String) -> String {
+        String(localized: "\(number) %", bundle: .module, comment: "Pourcentage : espace avant % en français, aucune en anglais")
     }
 
     /// « +5 bpm », « −3 bpm », « 0 bpm ».

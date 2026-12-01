@@ -3,6 +3,12 @@
   "strings" : {
     "%@ %% de masse grasse" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%% body fat"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13,6 +19,12 @@
     },
     "%@ %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23,6 +35,12 @@
     },
     "%@ : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33,6 +51,12 @@
     },
     "%@ : %@, le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@, on %3$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -43,6 +67,12 @@
     },
     "%@ : pas encore couru" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: not run yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -53,6 +83,12 @@
     },
     "%@ : pas encore de record" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no PR yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63,6 +99,12 @@
     },
     "%@ avant" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ before"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +115,12 @@
     },
     "%@ en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -83,6 +131,12 @@
     },
     "%@ %@ en 30 j" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ in 30d"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,6 +147,12 @@
     },
     "%@ pour cent de masse grasse" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ percent body fat"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -103,6 +163,12 @@
     },
     "%@ pour cent, le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ percent, on %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +179,12 @@
     },
     "%@ semaines" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ weeks"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +195,12 @@
     },
     "%@ séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +211,12 @@
     },
     "%@ · depuis %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · since %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +227,12 @@
     },
     "%@, aucune donnée lue" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, no data read"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +243,12 @@
     },
     "%@, depuis %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, since %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +259,12 @@
     },
     "%@, dernière donnée le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, last data on %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +275,12 @@
     },
     "%@, dernière mesure le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, last measured on %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +291,12 @@
     },
     "%@, estimé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, estimated"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +307,12 @@
     },
     "%@, obtenu le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, earned on %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +323,12 @@
     },
     "%@, pas encore obtenu, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, not earned yet, %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +339,12 @@
     },
     "%lld / %lld semaines" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld weeks"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +355,12 @@
     },
     "%lld / %lld séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -233,6 +371,24 @@
     },
     "%lld reps" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +399,24 @@
     },
     "%lld semaine" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +427,24 @@
     },
     "%lld semaines" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +455,24 @@
     },
     "%lld semaines d'affilée" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week in a row"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks in a row"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -273,6 +483,24 @@
     },
     "%lld séances" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workout"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workouts"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -283,6 +511,12 @@
     },
     "1 séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +527,12 @@
     },
     "10 kilomètres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 kilometers"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +543,12 @@
     },
     "10 km" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "10 km"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +559,12 @@
     },
     "1RM estimé : formule de Brzycki (1993)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated 1RM: Brzycki formula (1993)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +575,12 @@
     },
     "5 kilomètres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 kilometers"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -333,6 +591,12 @@
     },
     "5 km" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5 km"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +607,12 @@
     },
     "Affichage" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Display"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +623,12 @@
     },
     "Ajouter une pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add weigh-in"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -363,6 +639,12 @@
     },
     "Ajuster mes séances automatiquement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust my workouts automatically"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +655,12 @@
     },
     "Ambiance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -383,6 +671,12 @@
     },
     "Ancienneté en musculation" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lifting experience"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -393,6 +687,12 @@
     },
     "Annonces vocales pendant la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice announcements during runs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403,6 +703,12 @@
     },
     "Annuler" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -413,6 +719,12 @@
     },
     "Apple Santé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -423,6 +735,12 @@
     },
     "Apple Santé ne dit pas à Pulse si l'accès est refusé. Pour le vérifier : Santé → Partage → Apps → Pulse." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health doesn't tell Pulse if access is denied. To check: Health → Sharing → Apps → Pulse."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +751,12 @@
     },
     "Après l'heure plafond, Pulse n'annonce plus le score du matin." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After the cutoff time, Pulse no longer announces the morning score."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -448,11 +772,23 @@
             "state" : "translated",
             "value" : "Astuces"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
         }
       }
     },
     "Au réveil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At wake-up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -463,6 +799,12 @@
     },
     "Aucun compte iCloud : tes données restent sur ce téléphone." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No iCloud account: your data stays on this phone."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +815,12 @@
     },
     "Aucune donnée lue" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data read"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +831,12 @@
     },
     "Aucune pesée dans Apple Santé. Vérifie l'accès de Pulse dans Santé → Partage." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No weigh-ins in Apple Health. Check Pulse's access in Health → Sharing."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -493,6 +847,12 @@
     },
     "Aucune pesée sur 90 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No weigh-ins in 90 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -503,6 +863,12 @@
     },
     "Aucune séance pour l'instant" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workouts yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -513,6 +879,12 @@
     },
     "Autres entraînements" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -528,11 +900,23 @@
             "state" : "translated",
             "value" : "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle séance enregistrée."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiping a set, archiving with a long press, tapping the calendar: each tip shows only once. Reset, they come back right away or at the next launch; the Live Activity tip waits for a new saved workout."
+          }
         }
       }
     },
     "Barre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bar"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +927,12 @@
     },
     "Barre (kg)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bar (kg)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -553,6 +943,12 @@
     },
     "Carte musculaire" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle map"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +959,12 @@
     },
     "Charge, biométrie, muscles, assiduité et records" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load, biometrics, muscles, consistency and PRs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -573,6 +975,12 @@
     },
     "Chargement des pesées" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading weigh-ins"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +991,12 @@
     },
     "Chargement des réglages" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading settings"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +1007,12 @@
     },
     "Chargement du profil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading profile"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +1023,12 @@
     },
     "Choisis un repos de 60, 90, 120 ou 180 secondes." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a rest of 60, 90, 120 or 180 seconds."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +1039,12 @@
     },
     "Choisis une date passée." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a past date."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +1055,12 @@
     },
     "Choisis une heure de réveil pour obtenir un coucher conseillé." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a wake-up time to get a suggested bedtime."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,6 +1071,12 @@
     },
     "Choisis une heure entre 6 heures et 12 heures." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a time between 6 a.m. and noon."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +1087,12 @@
     },
     "Compléments" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplements"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +1103,12 @@
     },
     "Connecter Apple Santé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Apple Health"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +1119,12 @@
     },
     "Coucher conseillé : %@ en semaine, %@ le week-end." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested bedtime: %1$@ on weekdays, %2$@ on weekends."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -673,6 +1135,12 @@
     },
     "Coucher conseillé : %@ en semaine." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested bedtime: %@ on weekdays."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -683,6 +1151,12 @@
     },
     "Coucher conseillé : %@ le week-end." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested bedtime: %@ on weekends."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -693,6 +1167,12 @@
     },
     "Courbe" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +1183,12 @@
     },
     "Course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Running"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +1199,12 @@
     },
     "Courses" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +1215,12 @@
     },
     "Date" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -733,6 +1231,12 @@
     },
     "Date de naissance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date of birth"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +1247,12 @@
     },
     "Dernière donnée reçue : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last data received: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +1263,12 @@
     },
     "Dernière donnée reçue : %@ à %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last data received: %1$@ at %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -763,6 +1279,12 @@
     },
     "Dernière donnée reçue : jamais" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last data received: never"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +1295,12 @@
     },
     "Dernière synchronisation réussie %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last successful sync %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +1311,12 @@
     },
     "Diagnostic" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostics"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1327,12 @@
     },
     "Disques disponibles" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available plates"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +1343,12 @@
     },
     "Disques disponibles (%@)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Available plates (%@)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +1359,12 @@
     },
     "Données (debug)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data (debug)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -823,6 +1375,12 @@
     },
     "Développé couché" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bench press"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -833,6 +1391,12 @@
     },
     "Développé militaire" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overhead press"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1407,12 @@
     },
     "Enregistrer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -853,6 +1423,12 @@
     },
     "Entre un poids entre %@ et %@ %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight between %1$@ and %2$@ %3$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -863,6 +1439,12 @@
     },
     "Entre une taille entre 100 et 250 centimètres." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a height between 100 and 250 centimeters."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -873,6 +1455,12 @@
     },
     "Export en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporting"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +1471,12 @@
     },
     "Export prêt. Touche Partager l'export." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export ready. Tap Share export."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +1487,12 @@
     },
     "Exporter" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +1503,12 @@
     },
     "FC au repos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -913,6 +1519,12 @@
     },
     "FC max : formule de Tanaka (2001), 208 − 0,7 × âge" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Max HR: Tanaka formula (2001), 208 − 0.7 × age"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -923,6 +1535,12 @@
     },
     "Facultatif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +1551,12 @@
     },
     "Femme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Woman"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1567,12 @@
     },
     "Fin de repos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End of rest"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1583,12 @@
     },
     "Fréquence cardiaque au repos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting heart rate"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1599,12 @@
     },
     "Garde au moins un disque et une barre de plus de %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep at least one plate and one bar heavier than %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -973,6 +1615,12 @@
     },
     "Heure choisie" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -983,6 +1631,12 @@
     },
     "Heure de réveil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wake-up time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -993,6 +1647,12 @@
     },
     "Heure du rappel" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reminder time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1003,6 +1663,12 @@
     },
     "Heure plafond" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cutoff time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1679,12 @@
     },
     "Homme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Man"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1695,12 @@
     },
     "Importer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1033,6 +1711,12 @@
     },
     "Importer depuis Hevy" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from Hevy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1043,6 +1727,12 @@
     },
     "Incrément bas du corps" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lower body increment"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1053,6 +1743,12 @@
     },
     "Incrément haut du corps" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upper body increment"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1063,6 +1759,12 @@
     },
     "Jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Day"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1073,6 +1775,12 @@
     },
     "L'incrément doit être positif." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The increment must be positive."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1083,6 +1791,12 @@
     },
     "L'objectif compte dans le score de sommeil dès le prochain calcul." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The goal counts toward your sleep score from the next calculation."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1093,6 +1807,12 @@
     },
     "La synchronisation iCloud a échoué. Pulse réessaie tout seul ; si ça dure plus d'un jour, redémarre l'iPhone ou vérifie iCloud dans Réglages." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sync failed. Pulse retries on its own; if it lasts more than a day, restart your iPhone or check iCloud in Settings."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1103,6 +1823,12 @@
     },
     "La synchronisation iCloud échoue depuis plus d'un jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sync has been failing for more than a day"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1113,6 +1839,12 @@
     },
     "Le compte iCloud est restreint : la synchronisation est coupée." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The iCloud account is restricted: sync is turned off."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1123,6 +1855,12 @@
     },
     "Lecture d'Apple Santé en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading Apple Health"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1133,6 +1871,12 @@
     },
     "Lecture d'Apple Santé terminée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished reading Apple Health"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1148,11 +1892,23 @@
             "state" : "translated",
             "value" : "Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live Activity attend une nouvelle séance enregistrée."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips will come back one at a time, at the right moment: right away or at the next launch. The Live Activity tip waits for a new saved workout."
+          }
         }
       }
     },
     "Les notifications de Pulse sont coupées dans les réglages d'iOS." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse notifications are turned off in iOS Settings."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1163,6 +1919,12 @@
     },
     "Les photos de séance sont dans l'export CSV. Les photos de corps n'y sont jamais : exporte-les depuis leur écran." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout photos are in the CSV export. Body photos never are: export them from their own screen."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1173,6 +1935,12 @@
     },
     "Licences" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenses"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1183,6 +1951,12 @@
     },
     "Liens" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1193,6 +1967,12 @@
     },
     "Masse grasse" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body fat"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1203,6 +1983,12 @@
     },
     "Masse grasse %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body fat %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1213,6 +1999,12 @@
     },
     "Mes données" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My data"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1223,6 +2015,12 @@
     },
     "Mesures" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measurements"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1233,6 +2031,12 @@
     },
     "Modifier la pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit weigh-in"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1243,6 +2047,12 @@
     },
     "Mon profil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My profile"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1253,6 +2063,12 @@
     },
     "Moteur d'adaptation" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptation engine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1263,6 +2079,12 @@
     },
     "Non précisé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1273,6 +2095,12 @@
     },
     "Non renseignée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1283,6 +2111,12 @@
     },
     "Noter Pulse" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate Pulse"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1293,6 +2127,12 @@
     },
     "Notifications" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1303,6 +2143,12 @@
     },
     "Nouvelle pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New weigh-in"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1313,6 +2159,12 @@
     },
     "OK" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1323,6 +2175,12 @@
     },
     "Objectif de sommeil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1333,6 +2191,12 @@
     },
     "Outils de développement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Developer tools"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1343,6 +2207,12 @@
     },
     "Ouvre l'écran Poids" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Weight screen"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1353,6 +2223,12 @@
     },
     "Ouvre la demande d'accès d'Apple Santé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Apple Health access request"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1363,6 +2239,12 @@
     },
     "Ouvre la fiche de Pulse sur l'App Store pour écrire un avis" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Pulse's App Store page to write a review"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1373,6 +2255,12 @@
     },
     "Ouvre la progression de l'exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the exercise's progress"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1383,6 +2271,12 @@
     },
     "Ouvrir les réglages d'iOS" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open iOS Settings"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1393,6 +2287,12 @@
     },
     "Paramètres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1403,6 +2303,12 @@
     },
     "Partager l'export" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share export"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1413,6 +2319,12 @@
     },
     "Pas encore couru" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not run yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1423,6 +2335,12 @@
     },
     "Pas encore de pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No weigh-ins yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1433,6 +2351,12 @@
     },
     "Pas encore de record" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No PR yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1443,6 +2367,12 @@
     },
     "Pas encore de score aujourd'hui" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No score yet today"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1453,6 +2383,12 @@
     },
     "Pas encore de séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workouts yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1463,6 +2399,12 @@
     },
     "Pas encore lu" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not read yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1473,6 +2415,12 @@
     },
     "Pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-in"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1483,6 +2431,12 @@
     },
     "Pesées" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weigh-ins"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1493,6 +2447,12 @@
     },
     "Photos de corps" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body photos"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1503,6 +2463,12 @@
     },
     "Poids" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1513,6 +2479,12 @@
     },
     "Poids en %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight in %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1523,6 +2495,12 @@
     },
     "Poids et corps" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight and body"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1533,6 +2511,12 @@
     },
     "Poids sur 90 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight over 90 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1543,6 +2527,12 @@
     },
     "Poids sur 90 jours, %@ : %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight over 90 days, %1$@: %2$@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1553,6 +2543,12 @@
     },
     "Poids, en %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight, in %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1563,6 +2559,12 @@
     },
     "Polices : SF Pro et SF Mono, Apple" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fonts: SF Pro and SF Mono, Apple"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1573,6 +2575,12 @@
     },
     "Politique de confidentialité" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy policy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1583,6 +2591,12 @@
     },
     "Premier mois complet" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First full month"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1593,6 +2607,12 @@
     },
     "Prises du jour, stock et régularité" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's doses, stock and consistency"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1603,6 +2623,12 @@
     },
     "Privées, sur cet iPhone seulement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Private, on this iPhone only"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1613,6 +2639,12 @@
     },
     "Profil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1623,6 +2655,12 @@
     },
     "Profil, Apple Santé, séance et notifications" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile, Apple Health, workouts and notifications"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1633,6 +2671,12 @@
     },
     "Prénom" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "First name"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1643,6 +2687,12 @@
     },
     "Prévenir" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remind me"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1653,6 +2703,12 @@
     },
     "Pulse n'a pas encore demandé l'accès à Apple Santé. Connecte-le pour mesurer ta récupération chaque matin." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse hasn't asked for Apple Health access yet. Connect it to measure your recovery every morning."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1663,6 +2719,12 @@
     },
     "Pulse n'a pas pu accéder à Apple Santé." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't access Apple Health."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1673,6 +2735,12 @@
     },
     "Pulse n'a pas pu enregistrer ce réglage." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save this setting."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1683,6 +2751,12 @@
     },
     "Pulse n'a pas pu enregistrer ta pesée." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your weigh-in."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1693,6 +2767,12 @@
     },
     "Pulse n'a pas pu exporter tes données." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't export your data."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1703,6 +2783,12 @@
     },
     "Pulse n'a pas pu lire l'état d'Apple Santé." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read the Apple Health status."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1713,6 +2799,12 @@
     },
     "Pulse n'a pas pu lire tes données." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your data."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1723,6 +2815,12 @@
     },
     "Pulse n'a pas pu lire tes pesées." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your weigh-ins."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1733,6 +2831,12 @@
     },
     "Pulse n'a pas pu lire tes réglages." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your settings."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1743,6 +2847,12 @@
     },
     "Pulse n'a pas pu lire ton profil." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your profile."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1753,6 +2863,12 @@
     },
     "Pulse n'a pas pu supprimer la pesée." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't delete the weigh-in."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1763,6 +2879,12 @@
     },
     "Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse is not a medical device. The score and adjustments are training guides, not medical advice."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1773,6 +2895,12 @@
     },
     "Rappel de check-in" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in reminder"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1783,6 +2911,12 @@
     },
     "Rappel de coucher" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedtime reminder"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1793,6 +2927,12 @@
     },
     "Rappels de compléments" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supplement reminders"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1803,6 +2943,12 @@
     },
     "Records" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1813,6 +2959,12 @@
     },
     "Relire maintenant" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refresh now"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1823,6 +2975,12 @@
     },
     "Renseigner" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1833,6 +2991,12 @@
     },
     "Renseigner la date de naissance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add date of birth"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1843,6 +3007,12 @@
     },
     "Repos par défaut" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default rest"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1858,11 +3028,23 @@
             "state" : "translated",
             "value" : "Revoir les astuces"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Tips Again"
+          }
         }
       }
     },
     "Réveil en semaine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekday wake-up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1873,6 +3055,12 @@
     },
     "Réveil le week-end" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekend wake-up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1883,6 +3071,12 @@
     },
     "S'applique aux exercices sans repos conseillé. Les exercices de ton programme gardent leur propre repos." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Applies to exercises without a suggested rest. Exercises in your program keep their own rest."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1893,6 +3087,12 @@
     },
     "Saisie" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manual"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1903,6 +3103,12 @@
     },
     "Score du matin" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning score"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1913,6 +3119,12 @@
     },
     "Scores" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scores"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1923,6 +3135,12 @@
     },
     "Selon mes nuits" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on my sleep"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1933,6 +3151,12 @@
     },
     "Selon mes nuits (%@)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on my sleep (%@)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1943,6 +3167,12 @@
     },
     "Selon mes nuits, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on my sleep, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1953,6 +3183,12 @@
     },
     "Semi-marathon" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Half marathon"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1963,6 +3199,12 @@
     },
     "Sert à calculer la fréquence cardiaque maximale des courses" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to calculate your maximum heart rate on runs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1973,6 +3215,12 @@
     },
     "Seulement si ta montre n'a rien mesuré depuis 3 jours, et jamais une fois le check-in fait." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only if your watch hasn't measured anything for 3 days, and never once the check-in is done."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1983,6 +3231,12 @@
     },
     "Sexe" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sex"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1993,6 +3247,12 @@
     },
     "Sommeil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2003,6 +3263,12 @@
     },
     "Soulevé de terre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deadlift"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2013,6 +3279,12 @@
     },
     "Sources" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sources"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2023,6 +3295,12 @@
     },
     "Squat" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Squat"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2033,6 +3311,12 @@
     },
     "Statistiques" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistics"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2043,6 +3327,12 @@
     },
     "Stockage iCloud plein : tes dernières données ne sont plus sauvegardées. Libère de l'espace dans Réglages > ton nom > iCloud." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud storage full: your latest data is no longer backed up. Free up space in Settings > your name > iCloud."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2053,6 +3343,12 @@
     },
     "Stockage, export et suppression" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storage, export and deletion"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2063,6 +3359,12 @@
     },
     "Supprimer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2073,6 +3375,12 @@
     },
     "Sur ce téléphone" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this phone"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2083,6 +3391,12 @@
     },
     "Synchronisation iCloud en attente." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud sync pending."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2093,6 +3407,12 @@
     },
     "Synchronisé %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Synced %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2103,6 +3423,12 @@
     },
     "Séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2113,6 +3439,12 @@
     },
     "Séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2123,6 +3455,12 @@
     },
     "Série en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2133,6 +3471,12 @@
     },
     "Taille" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2143,6 +3487,12 @@
     },
     "Taille, en centimètres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Height, in centimeters"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2153,6 +3503,12 @@
     },
     "Tendance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2163,6 +3519,12 @@
     },
     "Tendance sur 7 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7-day trend"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2173,6 +3535,12 @@
     },
     "Tes séances, compléments et scores se synchronisent avec ton compte iCloud. Les données d'Apple Santé restent sur ce téléphone." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your workouts, supplements and scores sync with your iCloud account. Apple Health data stays on this phone."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2183,6 +3551,12 @@
     },
     "Ton historique de séances, depuis un export CSV de Hevy." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your workout history, from a Hevy CSV export."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2193,6 +3567,12 @@
     },
     "Ton profil" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2203,6 +3583,12 @@
     },
     "Ton profil est introuvable." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your profile can't be found."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2213,6 +3599,12 @@
     },
     "Touche pour modifier la pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edits the weigh-in"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2223,6 +3615,12 @@
     },
     "Tout en CSV (zip)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything as CSV (zip)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2233,6 +3631,12 @@
     },
     "Tout en JSON" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Everything as JSON"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2243,6 +3647,12 @@
     },
     "Tout supprimer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete everything"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2253,6 +3663,12 @@
     },
     "Tout voir" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See all"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2263,6 +3679,12 @@
     },
     "Une partie de tes données n'est pas passée dans iCloud. Pulse réessaie tout seul ; si ça dure, vérifie l'espace libre de ton stockage iCloud." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Some of your data didn't make it to iCloud. Pulse retries on its own; if it keeps happening, check the free space in your iCloud storage."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2273,6 +3695,12 @@
     },
     "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One sentence spoken at each kilometer: distance, time and pace."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2283,6 +3711,12 @@
     },
     "VFC" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2293,6 +3727,12 @@
     },
     "Variabilité de la fréquence cardiaque" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate variability"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2303,6 +3743,12 @@
     },
     "Version" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2313,6 +3759,12 @@
     },
     "Vitrine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Badges"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2323,6 +3775,12 @@
     },
     "Vélo" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cycling"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2333,6 +3791,12 @@
     },
     "ajoute une pesée ou autorise le poids dans Apple Santé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "add a weigh-in or allow weight in Apple Health"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2343,6 +3807,12 @@
     },
     "cm" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cm"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2353,6 +3823,12 @@
     },
     "de %@ à %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %1$@ to %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2363,6 +3839,12 @@
     },
     "dernière donnée le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last data on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2373,6 +3855,12 @@
     },
     "dernière mesure le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last measured on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2383,6 +3871,12 @@
     },
     "dernière pesée le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "last weigh-in on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2393,6 +3887,12 @@
     },
     "du %@ au %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %1$@ to %2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2403,6 +3903,12 @@
     },
     "iCloud est indisponible : vérifie que tu es connecté à ton compte dans Réglages. Tes données restent sur ce téléphone en attendant." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is unavailable: check that you're signed in to your account in Settings. Your data stays on this phone in the meantime."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2413,6 +3919,12 @@
     },
     "iCloud est injoignable pour l'instant : la synchronisation reprendra toute seule quand le réseau reviendra." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud can't be reached right now: sync will resume on its own when the network is back."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2423,6 +3935,12 @@
     },
     "iCloud est occupé pour l'instant. La synchronisation reprendra d'elle-même." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud is busy right now. Sync will resume on its own."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2433,6 +3951,12 @@
     },
     "il y a %lld h" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lldh ago"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2443,6 +3967,24 @@
     },
     "il y a %lld jours" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days ago"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2453,6 +3995,12 @@
     },
     "il y a %lld min" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min ago"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2463,6 +4011,12 @@
     },
     "il y a 1 jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 day ago"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2473,6 +4027,12 @@
     },
     "indisponible" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unavailable"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2483,6 +4043,12 @@
     },
     "le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2493,6 +4059,12 @@
     },
     "masse grasse %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "body fat %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2503,6 +4075,12 @@
     },
     "moins %@ en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minus %@ over 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2513,6 +4091,12 @@
     },
     "pas encore de pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no weigh-ins yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2523,6 +4107,12 @@
     },
     "pesée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weigh-in"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2533,6 +4123,12 @@
     },
     "pesées" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weigh-ins"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2543,6 +4139,12 @@
     },
     "plus %@ en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus %@ over 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2553,6 +4155,12 @@
     },
     "saisie manuelle" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "manual entry"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2563,6 +4171,12 @@
     },
     "seconde" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "second"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2573,6 +4187,12 @@
     },
     "secondes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seconds"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2583,6 +4203,12 @@
     },
     "semaine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "week"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2593,6 +4219,12 @@
     },
     "semaines" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weeks"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2603,6 +4235,12 @@
     },
     "sert à la FC max des courses" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "used for max HR on runs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2613,6 +4251,12 @@
     },
     "seule la masse grasse a été mesurée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "only body fat was measured"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2623,6 +4267,12 @@
     },
     "sur 100" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "out of 100"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2633,6 +4283,12 @@
     },
     "sur 100 · Estimé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "out of 100 · Estimated"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2643,6 +4299,12 @@
     },
     "séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2653,6 +4315,12 @@
     },
     "séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2663,6 +4331,12 @@
     },
     "tendance %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "trend %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2673,6 +4347,12 @@
     },
     "tendance sur 7 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7-day trend"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2683,6 +4363,12 @@
     },
     "À propos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2693,6 +4379,12 @@
     },
     "Échantillons Apple Santé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Health samples"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2703,6 +4395,12 @@
     },
     "Échauffement automatique" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic warm-up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2713,6 +4411,12 @@
     },
     "État iCloud inconnu." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iCloud status unknown."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2723,6 +4427,12 @@
     },
     "à %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "at %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2733,6 +4443,12 @@
     },
     "à l'instant" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "just now"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2743,6 +4459,12 @@
     },
     "Unité de poids" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight unit"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2753,10 +4475,32 @@
     },
     "Les distances suivent la région de l'iPhone : kilomètres ou miles." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distances follow your iPhone's region: kilometers or miles."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les distances suivent la région de l'iPhone : kilomètres ou miles."
+          }
+        }
+      }
+    },
+    "Fréquence cardiaque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fréquence cardiaque"
           }
         }
       }

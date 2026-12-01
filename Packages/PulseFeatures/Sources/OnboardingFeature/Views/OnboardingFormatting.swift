@@ -75,17 +75,8 @@ extension WeekPreviewDay.Kind {
 }
 
 extension Weekday {
-    var onboardingInitial: String {
-        switch self {
-        case .monday: String(localized: "L", bundle: .module, comment: "Initiale de lundi")
-        case .tuesday: String(localized: "M", bundle: .module, comment: "Initiale de mardi")
-        case .wednesday: String(localized: "M", bundle: .module, comment: "Initiale de mercredi")
-        case .thursday: String(localized: "J", bundle: .module, comment: "Initiale de jeudi")
-        case .friday: String(localized: "V", bundle: .module, comment: "Initiale de vendredi")
-        case .saturday: String(localized: "S", bundle: .module, comment: "Initiale de samedi")
-        case .sunday: String(localized: "D", bundle: .module, comment: "Initiale de dimanche")
-        }
-    }
+    /// L'initiale du jour dans la langue de l'app (« M » pour mardi comme pour mercredi en français, « T » et « W » en anglais).
+    var onboardingInitial: String { localizedInitial() }
 
     var onboardingName: String {
         switch self {

@@ -57,7 +57,7 @@ public enum RecordShareCard {
 
     /// « mardi 24 novembre ».
     static func day(_ date: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar, timeZone: calendar.timeZone)
+        let style = Date.FormatStyle(locale: PulseLocale.current, calendar: calendar, timeZone: calendar.timeZone)
             .weekday(.wide).day().month(.wide)
         return date.formatted(style)
     }

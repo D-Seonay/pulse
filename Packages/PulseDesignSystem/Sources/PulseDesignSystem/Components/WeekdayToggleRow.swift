@@ -74,17 +74,26 @@ private struct RestStrike: Shape {
 }
 
 extension Weekday {
-    /// L'initiale affichée sur le bouton (« M » pour mardi comme pour mercredi).
-    var initial: String {
-        switch self {
-        case .monday: String(localized: "L", bundle: .module, comment: "Initiale de lundi")
-        case .tuesday: String(localized: "M", bundle: .module, comment: "Initiale de mardi")
-        case .wednesday: String(localized: "M", bundle: .module, comment: "Initiale de mercredi")
-        case .thursday: String(localized: "J", bundle: .module, comment: "Initiale de jeudi")
-        case .friday: String(localized: "V", bundle: .module, comment: "Initiale de vendredi")
-        case .saturday: String(localized: "S", bundle: .module, comment: "Initiale de samedi")
-        case .sunday: String(localized: "D", bundle: .module, comment: "Initiale de dimanche")
+    /// L'initiale affichée sur le bouton, dans la langue de l'app : « L M M J V S D » en français (« M » pour mardi comme pour
+    /// mercredi), « M T W T F S S » en anglais. Elle vient du calendrier de la locale, qui distingue mardi et mercredi dans
+    /// chaque langue.
+    var initial: String { localizedInitial() }
+
+    /// L'initiale du jour dans la locale donnée (`veryShortStandaloneWeekdaySymbols`).
+    public func localizedInitial(locale: Locale = PulseLocale.current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = locale
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
+        let index: Int = switch self {
+        case .sunday: 0
+        case .monday: 1
+        case .tuesday: 2
+        case .wednesday: 3
+        case .thursday: 4
+        case .friday: 5
+        case .saturday: 6
         }
+        return symbols.indices.contains(index) ? symbols[index] : String(rawValue.prefix(1)).uppercased()
     }
 
     /// Le nom complet, lu par VoiceOver.

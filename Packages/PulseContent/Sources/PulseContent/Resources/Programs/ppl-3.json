@@ -6,7 +6,8 @@
     "en": "PPL 3 days"
   },
   "summary": {
-    "fr": "Pousser, tirer, jambes : un cycle par semaine, idéal pour trois séances."
+    "fr": "Pousser, tirer, jambes : un cycle par semaine, idéal pour trois séances.",
+    "en": "Push, pull, legs: one cycle a week, ideal for three sessions."
   },
   "recommendedFor": {
     "focus": "strength",
@@ -19,7 +20,8 @@
     {
       "id": "push",
       "name": {
-        "fr": "Push"
+        "fr": "Push",
+        "en": "Push"
       },
       "kind": "strength",
       "exercises": [
@@ -78,7 +80,8 @@
     {
       "id": "pull",
       "name": {
-        "fr": "Pull"
+        "fr": "Pull",
+        "en": "Pull"
       },
       "kind": "strength",
       "exercises": [
@@ -127,7 +130,8 @@
     {
       "id": "legs",
       "name": {
-        "fr": "Legs"
+        "fr": "Legs",
+        "en": "Legs"
       },
       "kind": "strength",
       "exercises": [

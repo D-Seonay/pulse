@@ -1,5 +1,7 @@
 import Foundation
 import Observation
+import PulseDesignSystem
+import PulseDomain
 import PulseServices
 import SupplementsFeature
 
@@ -209,12 +211,9 @@ public final class FinishFlowModel {
 // MARK: - Textes
 
 extension FinishFlowModel {
-    /// « 08:41 », en heure du calendrier de l'app.
+    /// « 08:41 », en heure du calendrier de l'app ; « 8:41 AM » aux États-Unis.
     nonisolated static func timeText(_ date: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar, timeZone: calendar.timeZone)
-            .hour(.twoDigits(amPM: .omitted))
-            .minute(.twoDigits)
-        return date.formatted(style)
+        PulseDateText.time(date, calendar: calendar)
     }
 
     /// « Il reste 1 série prévue », « Il reste 3 séries prévues ».

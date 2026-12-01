@@ -140,7 +140,7 @@ public final class HistoryModel {
         let formatter = DateFormatter()
         formatter.calendar = environment.calendar
         formatter.timeZone = environment.calendar.timeZone
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.setLocalizedDateFormatFromTemplate("LLLLyyyy")
         return formatter.string(from: date)
     }

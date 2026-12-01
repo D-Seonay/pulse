@@ -68,15 +68,17 @@ enum JournalText {
             : String(localized: "\(String(count)) soirées", bundle: .module)
     }
 
-    /// « 14 % » : la valeur absolue de l'écart relatif, arrondie au pour cent.
+    /// « 14 % » : la valeur absolue de l'écart relatif, arrondie au pour cent (espace fine insécable en français, « 14% » en
+    /// anglais).
     static func percent(_ relativeChange: Double) -> String {
-        "\(Int((abs(relativeChange) * 100).rounded()))\u{202F}%"
+        let value = Int((abs(relativeChange) * 100).rounded())
+        return PulseLocale.isFrench() ? "\(value)\u{202F}%" : "\(value)%"
     }
 
     /// « VFC 14 % plus basse », « Sommeil 6 % plus long » ; « VFC à peu près égale » sous 1 %.
     static func effect(_ effect: TagImpactEffect) -> String {
         let value = percent(effect.relativeChange)
-        guard value != "0\u{202F}%" else { return roughlyEqual(effect.metric) }
+        guard Int((abs(effect.relativeChange) * 100).rounded()) != 0 else { return roughlyEqual(effect.metric) }
         return directional(effect.metric, higher: effect.taggedMean > effect.otherMean, value: value)
     }
 
@@ -134,7 +136,7 @@ enum JournalText {
     /// « jeudi 19 novembre ».
     static func dayTitle(_ day: Date, calendar: Calendar) -> String {
         var style = Date.FormatStyle.dateTime.weekday(.wide).day().month(.wide)
-        style.locale = Locale(identifier: "fr_FR")
+        style.locale = PulseLocale.current
         style.calendar = calendar
         style.timeZone = calendar.timeZone
         return day.formatted(style).capitalizedFirst

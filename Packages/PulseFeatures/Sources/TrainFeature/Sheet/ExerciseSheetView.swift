@@ -114,8 +114,8 @@ private struct TechniquePane: View {
                 muscleCard(info)
                 facts(info)
                 if let content = info.content {
-                    cues(content.cues.fr)
-                    mistakes(content.mistakes.fr)
+                    cues(content.cues.localized)
+                    mistakes(content.mistakes.localized)
                 }
                 if let reminder = model.painReminder {
                     painCard(reminder)

@@ -26,7 +26,7 @@ public enum ExerciseBrowser {
 
     private static func matches(_ exercise: ExerciseInfo, words: [String]) -> Bool {
         guard !words.isEmpty else { return true }
-        let names = [exercise.name, exercise.englishName].compactMap { $0 }.map(SearchText.fold)
+        let names = [exercise.name, exercise.englishName, exercise.content?.name.fr].compactMap { $0 }.map(SearchText.fold)
         return words.allSatisfy { word in names.contains { $0.contains(word) } }
     }
 }

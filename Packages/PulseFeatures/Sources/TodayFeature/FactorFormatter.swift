@@ -54,7 +54,7 @@ public enum FactorFormatter {
         let detail: String
         let spokenDetail: String
         if let share = deepShare(minutes: minutes, deep: recovery.deepMinutes) {
-            let percent = "\(share) %"
+            let percent = PulseFormat.percent("\(share)")
             detail = String(localized: "profond \(percent)", bundle: .module)
             spokenDetail = String(localized: "sommeil profond \(percent)", bundle: .module)
         } else {
@@ -119,7 +119,7 @@ public enum FactorFormatter {
     /// « 18 % de moins que sur 14 jours », « 5 % de plus que sur 14 jours », « comme sur 14 jours ».
     private static func spokenHRVChange(_ percent: Double) -> String {
         let rounded = Int(exactly: percent.rounded()) ?? 0
-        let amount = "\(abs(rounded)) %"
+        let amount = PulseFormat.percent("\(abs(rounded))")
         if rounded > 0 { return String(localized: "\(amount) de plus que sur 14 jours", bundle: .module) }
         if rounded < 0 { return String(localized: "\(amount) de moins que sur 14 jours", bundle: .module) }
         return String(localized: "comme sur 14 jours", bundle: .module)

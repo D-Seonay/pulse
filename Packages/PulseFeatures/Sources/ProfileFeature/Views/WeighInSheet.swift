@@ -34,7 +34,7 @@ struct WeighInSheet: View {
             Section {
                 DatePicker(String(localized: "Date", bundle: .module), selection: date, in: ...now,
                            displayedComponents: [.date, .hourAndMinute])
-                    .environment(\.locale, Locale(identifier: "fr_FR"))
+                    .environment(\.locale, PulseLocale.current)
                     .environment(\.calendar, model.environment.calendar)
                     .environment(\.timeZone, model.environment.calendar.timeZone)
                     .frame(minHeight: 44)

@@ -9,8 +9,8 @@ public enum DistanceUnit: String, Sendable, CaseIterable {
 
 /// Les unités d'affichage (prérequis de la version anglaise, #95). Tout est stocké en kilos et en mètres ; seuls l'affichage et
 /// la saisie convertissent. Le poids suit `UserProfile.weightUnit`, la distance le système de mesure de la région
-/// (`Locale.current.measurementSystem`) : aucun champ de profil en plus. Les nombres gardent la virgule décimale française
-/// et aucune décimale superflue, comme `PulseFormat` : en français avec les réglages par défaut, rien ne change à l'écran.
+/// (`Locale.current.measurementSystem`) : aucun champ de profil en plus. Les nombres suivent la locale de l'app (`PulseLocale`),
+/// sans décimale superflue, comme `PulseFormat` : en français avec les réglages par défaut, rien ne change à l'écran.
 public struct PulseUnits: Sendable, Equatable {
     static let poundsPerKilogram = 2.204_622_621_848_776
     static let metersPerMile = 1_609.344
@@ -22,7 +22,7 @@ public struct PulseUnits: Sendable, Equatable {
     let locale: Locale
 
     public init(weightUnit: WeightUnit = .kg, measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem,
-                locale: Locale = Locale(identifier: "fr_FR")) {
+                locale: Locale = PulseLocale.current) {
         self.weightUnit = weightUnit
         distanceUnit = measurementSystem == .metric ? .km : .mi
         self.locale = locale
@@ -181,11 +181,16 @@ public struct PulseUnits: Sendable, Equatable {
         return Int(seconds.rounded())
     }
 
-    /// « 5'29"/km », « 8'49"/mi ».
+    /// « 5'29"/km », « 8'49"/mi » ; en anglais « 5:29/km », « 8:49/mi ».
     public func pace(secondsPerKilometer: Double) -> String {
-        let seconds = paceSeconds(secondsPerKilometer: secondsPerKilometer)
+        "\(paceClock(seconds: paceSeconds(secondsPerKilometer: secondsPerKilometer)))\(paceSuffix)"
+    }
+
+    /// « 5'29" » en français, « 5:29 » en anglais : des secondes par unité de distance, sans unité.
+    public func paceClock(seconds: Int) -> String {
         let rest = seconds % 60
-        return "\(seconds / 60)'\(rest < 10 ? "0" : "")\(rest)\"\(paceSuffix)"
+        let padded = "\(rest < 10 ? "0" : "")\(rest)"
+        return PulseLocale.isFrench(locale) ? "\(seconds / 60)'\(padded)\"" : "\(seconds / 60):\(padded)"
     }
 
     // MARK: - Nombres

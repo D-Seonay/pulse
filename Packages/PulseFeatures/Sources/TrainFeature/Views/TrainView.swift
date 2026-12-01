@@ -273,7 +273,9 @@ private struct TrainHeader: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(String(localized: "Ce que ton corps peut encaisser aujourd'hui", bundle: .module))
                 .pulseEyebrow(PulsePalette.text2)
-            Text(String(localized: "Séance", bundle: .module))
+            // Le titre de l'onglet, sa propre clé : « Séance » en français, « Train » en anglais comme la barre d'onglets, alors
+            // que « Séance » ailleurs se dit « Workout ».
+            Text(String(localized: "Séance (onglet)", defaultValue: "Séance", bundle: .module, comment: "Titre de l'onglet Séance"))
                 .font(PulseFont.title(.largeTitle, weight: .semibold))
                 .tracking(-0.6)
                 .foregroundStyle(PulsePalette.text)

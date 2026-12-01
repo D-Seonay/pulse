@@ -277,7 +277,7 @@ extension StatsText {
     static func setsText(_ sets: Double) -> String {
         let rounded = (sets * 10).rounded() / 10
         let number = PulseFormat.decimal(rounded, maxFractionDigits: 1)
-        return rounded < 2
+        return PulseLocale.takesSingular(rounded)
             ? String(localized: "\(number) série", bundle: .module)
             : String(localized: "\(number) séries", bundle: .module)
     }

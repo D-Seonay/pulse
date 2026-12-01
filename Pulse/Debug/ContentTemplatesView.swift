@@ -9,10 +9,10 @@ struct ContentTemplatesView: View {
     var body: some View {
         List {
             ForEach(model.templates) { template in
-                Section(template.name.fr) {
+                Section(template.name.localized) {
                     ForEach(template.days) { day in
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(day.name.fr).font(.headline)
+                            Text(day.name.localized).font(.headline)
                             if let run = day.run {
                                 Text(Self.runText(run)).font(.footnote).foregroundStyle(.secondary)
                             }
