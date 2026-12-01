@@ -172,7 +172,7 @@ public final class SettingsModel {
         case .invalidIncrement: String(localized: "L'incrément doit être positif.", bundle: .module)
         case .invalidRest: String(localized: "Choisis un repos de 60, 90, 120 ou 180 secondes.", bundle: .module)
         case .invalidDeadline: String(localized: "Choisis une heure entre 6 heures et 12 heures.", bundle: .module)
-        case .invalidPlates: String(localized: "Garde au moins un disque et une barre de plus de 0 kilo.", bundle: .module)
+        case .invalidPlates: ProfileUnits.invalidPlatesMessage(units: .current)
         case .noProfile: String(localized: "Ton profil est introuvable.", bundle: .module)
         case .invalidSleepGoal, .invalidWakeTime, .invalidBedtimeLead, nil:
             String(localized: "Pulse n'a pas pu enregistrer ce réglage.", bundle: .module)

@@ -781,12 +781,12 @@
         }
       }
     },
-    "Disques disponibles (kg)" : {
+    "Disques disponibles (%@)" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Disques disponibles (kg)"
+            "value" : "Disques disponibles (%@)"
           }
         }
       }
@@ -831,12 +831,12 @@
         }
       }
     },
-    "Entre un poids entre 20 et 400 kilos." : {
+    "Entre un poids entre %@ et %@ %@." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre un poids entre 20 et 400 kilos."
+            "value" : "Entre un poids entre %1$@ et %2$@ %3$@."
           }
         }
       }
@@ -941,12 +941,12 @@
         }
       }
     },
-    "Garde au moins un disque et une barre de plus de 0 kilo." : {
+    "Garde au moins un disque et une barre de plus de %@." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Garde au moins un disque et une barre de plus de 0 kilo."
+            "value" : "Garde au moins un disque et une barre de plus de %@."
           }
         }
       }
@@ -1481,12 +1481,12 @@
         }
       }
     },
-    "Poids en kilos" : {
+    "Poids en %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poids en kilos"
+            "value" : "Poids en %@"
           }
         }
       }
@@ -1521,12 +1521,12 @@
         }
       }
     },
-    "Poids, en kilos" : {
+    "Poids, en %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poids, en kilos"
+            "value" : "Poids, en %@"
           }
         }
       }
@@ -2231,12 +2231,12 @@
         }
       }
     },
-    "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure." : {
+    "Une phrase dite à chaque %@ : la distance, le temps et l'allure." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure."
+            "value" : "Une phrase dite à chaque %@ : la distance, le temps et l'allure."
           }
         }
       }
@@ -2437,16 +2437,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "indisponible"
-          }
-        }
-      }
-    },
-    "kg" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kg"
           }
         }
       }

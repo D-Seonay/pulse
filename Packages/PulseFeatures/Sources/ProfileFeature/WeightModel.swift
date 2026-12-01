@@ -19,12 +19,15 @@ public struct WeighInDraft: Identifiable, Equatable {
         self.date = date
     }
 
-    /// Le poids tapé en kilos : « 78,4 » ou « 78.4 », espaces autour ignorés ; `nil` vide ou illisible.
+    /// Le poids tapé dans l'unité de l'app, ramené en kilos : « 78,4 » ou « 78.4 », espaces autour ignorés ; `nil` vide ou
+    /// illisible.
     var weightKg: Double? {
-        let text = weightText.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ",", with: ".")
-        guard !text.isEmpty, text.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }),
-              let value = Double(text), value.isFinite else { return nil }
-        return value
+        weightKg(units: .current)
+    }
+
+    /// Le poids tapé dans l'unité `units`, ramené en kilos.
+    func weightKg(units: PulseUnits) -> Double? {
+        ProfileUnits.typedValue(weightText).map { units.kilograms(displayed: $0) }
     }
 }
 
@@ -54,9 +57,9 @@ public final class WeightModel {
         self.onChanged = onChanged
     }
 
-    /// « Entre un poids entre 20 et 400 kilos. »
+    /// « Entre un poids entre 20 et 400 kilos. », ou les bornes en livres quand l'app est en livres.
     static var invalidWeightMessage: String {
-        String(localized: "Entre un poids entre 20 et 400 kilos.", bundle: .module)
+        ProfileUnits.invalidWeightMessage(units: .current)
     }
 
     /// Relit les pesées. Une lecture qui échoue garde l'affichage précédent et le dit.
@@ -76,15 +79,16 @@ public final class WeightModel {
     public func startNew() {
         editorError = nil
         let last = overview?.measurements.lazy.compactMap(\.weightKg).first
-        editor = WeighInDraft(weightText: last.map { PulseFormat.decimal($0, maxFractionDigits: 2) } ?? "", date: environment.now())
+        editor = WeighInDraft(weightText: last.map { ProfileUnits.weightText(kilograms: $0, units: .current) } ?? "",
+                              date: environment.now())
     }
 
     /// Ouvre la feuille sur une saisie manuelle ; une mesure Apple Santé ne se modifie pas.
     public func edit(_ measurement: BodyMeasurement) {
         guard measurement.source == .manual, let weight = measurement.weightKg else { return }
         editorError = nil
-        editor = WeighInDraft(measurementID: measurement.id, weightText: PulseFormat.decimal(weight, maxFractionDigits: 2),
-                              date: measurement.date)
+        editor = WeighInDraft(measurementID: measurement.id,
+                              weightText: ProfileUnits.weightText(kilograms: weight, units: .current), date: measurement.date)
     }
 
     /// Ferme la feuille sans enregistrer ; son message part avec elle.
@@ -99,8 +103,8 @@ public final class WeightModel {
         if editor == nil { editorError = nil }
     }
 
-    /// Enregistre la feuille. Un poids hors de 20 à 400 kg (ou illisible), une date à venir ou une écriture ratée gardent la
-    /// feuille ouverte avec son message.
+    /// Enregistre la feuille. Un poids hors de 20 à 400 kg (tapé dans l'unité de l'app) ou illisible, une date à venir ou une
+    /// écriture ratée gardent la feuille ouverte avec son message.
     public func save() async {
         guard let draft = editor, !isSaving else { return }
         guard let weight = draft.weightKg, BodyService.weightRange.contains(weight) else {

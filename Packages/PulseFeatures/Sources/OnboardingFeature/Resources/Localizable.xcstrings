@@ -583,16 +583,6 @@
         }
       }
     },
-    "kg" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kg"
-          }
-        }
-      }
-    },
     "L" : {
       "comment" : "Initiale de lundi",
       "localizations" : {
@@ -1413,6 +1403,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld routines restent hors de la semaine : tu pourras les placer plus tard."
+          }
+        }
+      }
+    },
+    "livres" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "livres"
           }
         }
       }
