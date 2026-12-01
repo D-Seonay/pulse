@@ -43,12 +43,34 @@ struct RecoveryCard: View {
                     .accessibilityAddTraits(.isStaticText)
                     .accessibilityIdentifier(TodayIdentifiers.score)
                     .accessibilityAction(named: Text(String(localized: "Pourquoi ce score ?", bundle: .module)), onWhy)
-                FactorColumns(factors: factors)
+                if recovery.isEstimated {
+                    Text(Self.estimatedNote)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.opalMuted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                }
+                if Self.showsFactors(factors, isEstimated: recovery.isEstimated) {
+                    FactorColumns(factors: factors)
+                }
                 WhyLink(action: onWhy)
             }
         }
         .contentShape(RoundedRectangle(cornerRadius: PulseMetrics.radiusHero, style: .continuous))
         .onTapGesture(perform: onWhy)
+    }
+
+    /// D'où vient un score estimé, dans les mots de « Pourquoi » (issue #164) : sans elle, le chiffre côtoie trois facteurs
+    /// absents sans explication.
+    private static var estimatedNote: String {
+        String(localized: "Pas de données de nuit : ce score vient de ton check-in.", bundle: .module)
+    }
+
+    /// Les colonnes des facteurs, sauf pour un score estimé dont aucun facteur n'est mesuré : trois tirets n'y diraient rien de
+    /// plus que la note.
+    nonisolated static func showsFactors(_ factors: [FactorDisplay], isEstimated: Bool) -> Bool {
+        !isEstimated || factors.contains { !$0.isMissing }
     }
 
     // MARK: - Veille

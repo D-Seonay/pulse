@@ -118,6 +118,17 @@ struct FactorFormatterTests {
         #expect(displays.allSatisfy { $0.isMissing })
     }
 
+    /// Issue #164 : un score estimé sans aucun facteur mesuré n'affiche pas trois colonnes de tirets.
+    @Test func recoveryCardHidesFactorsOfAnEstimateWithoutMeasurement() {
+        let none = FactorFormatter.displays(for: recovery(
+            asleep: nil, deep: nil, sdnn: nil, rhr: nil, missing: Factor.allCases, isEstimated: true))
+        #expect(!RecoveryCard.showsFactors(none, isEstimated: true))
+        let sleepOnly = FactorFormatter.displays(for: recovery(
+            sdnn: nil, rhr: nil, missing: [.hrv, .restingHeartRate], isEstimated: true))
+        #expect(RecoveryCard.showsFactors(sleepOnly, isEstimated: true))
+        #expect(RecoveryCard.showsFactors(none, isEstimated: false))
+    }
+
     @Test func markers() {
         #expect(FactorFormatter.marker(for: recovery(calibration: .calibrating(nights: 9))) == "En calibration (9 nuits)")
         #expect(FactorFormatter.marker(for: recovery(calibration: .ready)) == nil)
