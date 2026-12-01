@@ -12,16 +12,17 @@ const PUBLIC = path.resolve(import.meta.dirname, "../../../public");
 const sentences = (text: string) => text.split(/(?<=[.!?…])\s+/);
 
 describe("FEATURES", () => {
-  it("has eight entries, indexed 01 to 08, with unique ids", () => {
-    expect(FEATURES).toHaveLength(8);
-    expect(FEATURES.map((feature) => feature.index)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08"]);
-    expect(new Set(FEATURES.map((feature) => feature.id)).size).toBe(8);
+  it("has nine entries, indexed 01 to 09, with unique ids", () => {
+    expect(FEATURES).toHaveLength(9);
+    expect(FEATURES.map((feature) => feature.index)).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09"]);
+    expect(new Set(FEATURES.map((feature) => feature.id)).size).toBe(9);
   });
 
-  it("follows the order of the spec, with the night after the score and the run after the session", () => {
+  it("follows the order of the spec, with the night and the evening journal after the score and the run after the session", () => {
     expect(FEATURES.map((feature) => feature.id)).toEqual([
       "score",
       "nuit",
+      "journal",
       "seance",
       "course",
       "programme",
@@ -39,9 +40,15 @@ describe("FEATURES", () => {
     }
   });
 
-  it("draws the night, the run, supplements and widgets instead of showing a capture", () => {
+  it("draws the night, the journal, the run, supplements and widgets instead of showing a capture", () => {
     const drawn = FEATURES.filter((feature) => feature.screen === null).map((feature) => feature.id);
-    expect(drawn).toEqual(["nuit", "course", "complements", "widgets"]);
+    expect(drawn).toEqual(["nuit", "journal", "course", "complements", "widgets"]);
+  });
+
+  it("says the evening journal leaves the score alone, as the app does", () => {
+    const journal = FEATURES.find((feature) => feature.id === "journal")!;
+    expect(journal.body).toMatch(/Ton score, lui, ne change pas\./);
+    expect(journal.body).toMatch(/cinq soirées/);
   });
 
   it("gives every entry an eyebrow, a title, a body and a description of its visual", () => {

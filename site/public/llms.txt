@@ -4,11 +4,14 @@
 
 ## Ce que fait l'app
 - Score de récupération chaque matin, comparé à la propre ligne de base de l'utilisateur (14 nuits pour une ligne de base complète, le facteur VFC entre dès 5 nuits). Sans montre, un check-in de trois questions donne un score estimé.
-- Écran Nuit : hypnogramme et répartition du sommeil en phases (profond, paradoxal, léger, éveil), quand la source les écrit dans Apple Santé.
-- Musculation : programme adapté au niveau, au matériel et aux douleurs ou limitations, séance live avec chrono de repos, séries, records et récap. La charge n'augmente que si la ligne de base le permet. Séance libre, saisie d'une séance passée, import depuis Hevy.
-- Course GPS avec le GPS de l'iPhone, sans montre : temps, distance, allure, annonce vocale à chaque kilomètre, Live Activity, tracé et temps au kilomètre. La course est écrite dans Apple Santé.
+- Écran Nuit : hypnogramme et répartition du sommeil en phases (profond, paradoxal, léger, éveil), quand la source les écrit dans Apple Santé. Objectif de sommeil : Pulse en déduit l'heure de coucher et peut la rappeler chaque soir.
+- Journal du soir : la soirée notée en quelques tags (alcool, stress, repas tardif, caféine tardive, écrans, sieste, courbatures, rien de particulier…) et un mot facultatif. Le Carnet reprend chaque journée (score, valeurs de la nuit, séances, soirée). Après 5 soirées avec un même tag, Pulse compare les lendemains sur 90 jours ; ces écarts ne changent ni le score ni les séances.
+- Musculation : programme adapté au niveau, au matériel et aux douleurs ou limitations, séance live avec chrono de repos, séries, records et récap. La charge n'augmente que si la ligne de base le permet ; la reprise s'allège après plus de 4 semaines d'arrêt et Pulse repère un exercice qui plafonne. Objectifs par série, records à 1, 3, 5, 8, 10 et 12 répétitions. Séance libre, saisie d'une séance passée, import depuis Hevy.
+- Course GPS avec le GPS de l'iPhone, sans montre : temps, distance, allure, annonce vocale à chaque kilomètre, Live Activity, tracé et temps au kilomètre. La course est écrite dans Apple Santé et s'exporte en GPX.
 - Photos de séance (6 au maximum par séance) et photos de corps (face, profil, dos) protégées par Face ID.
-- Planning, charge d'entraînement sur 28 jours, statistiques, compléments (vitamine D, magnésium, caféine, protéines) sans aucun conseil de dose, widgets.
+- Planning, charge d'entraînement sur 28 jours, statistiques, compléments (vitamine D, magnésium, caféine, protéines) sans aucun conseil de dose, widgets et Live Activity.
+- Partage d'une séance, d'une course, d'une nuit ou des records en image pour une story, ou en sticker sans fond.
+- Raccourcis Siri : score, 1RM, records, séances de la semaine, démarrer une séance ou une course.
 
 ## Données et confidentialité
 - Aucun serveur Pulse, aucune analytics, aucun SDK tiers.
