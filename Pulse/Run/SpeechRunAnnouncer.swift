@@ -42,7 +42,7 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     /// La voix de la langue de l'app, avec l'accent de la région quand iOS en a une (« en-GB », « fr-CA ») ; sinon la voix par
     /// défaut de la langue (« en-US » pour l'anglais, « fr-FR » pour le français).
     nonisolated static func voice(for locale: Locale) -> AVSpeechSynthesisVoice? {
-        let language = locale.language.languageCode?.identifier ?? "fr"
+        let language = locale.language.languageCode?.identifier ?? "en"
         if let region = locale.region?.identifier, let voice = AVSpeechSynthesisVoice(language: "\(language)-\(region)") {
             return voice
         }

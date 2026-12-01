@@ -283,9 +283,15 @@ Contact de la revue : le contact public est la page des issues du dépôt, `http
 
 ## 5 bis. Fiche en anglais (English (U.S.))
 
-À ajouter dans App Store Connect comme localisation « English (U.S.) » de la fiche (#95), à partir de la 1.0.6. La langue
-principale reste le français. Les réponses de confidentialité (§1), de classification (§2) et de chiffrement (§3) ne dépendent pas
-de la langue : rien à refaire. Les notes pour la revue sont déjà en anglais (§4).
+À ajouter dans App Store Connect comme localisation « English (U.S.) » de la fiche (#95), à partir de la 1.0.6. Les réponses de
+confidentialité (§1), de classification (§2) et de chiffrement (§3) ne dépendent pas de la langue : rien à refaire. Les notes
+pour la revue sont déjà en anglais (§4).
+
+**Langue principale de la fiche.** Depuis la 1.0.6, un iPhone dans une autre langue que le français ou l'anglais (allemand,
+espagnol…) affiche l'app en anglais. L'App Store, lui, montre la fiche de la langue principale dans un pays dont la langue n'a
+pas de fiche. Pour que la fiche suive l'app, passer la langue principale à « English (U.S.) » (Informations sur l'app ›
+Langue principale) et garder le français comme localisation. Tant qu'elle reste le français, un Allemand voit la fiche en
+français et l'app en anglais.
 
 À savoir avant de coller :
 - **Politique de confidentialité et assistance** : les pages `https://pulserecovery.app/confidentialite` et `/support` n'existent

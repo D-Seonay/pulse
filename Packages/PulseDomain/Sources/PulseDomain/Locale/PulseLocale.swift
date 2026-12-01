@@ -28,7 +28,7 @@ public enum PulseLocale {
         return Locale(components: components)
     }
 
-    /// La locale du système, avec la langue de l'interface quand elles diffèrent (un iPhone en allemand lit l'app dans sa langue
+    /// La locale du système, avec la langue de l'interface quand elles diffèrent (un iPhone en allemand lit l'app en anglais, sa langue
     /// de secours) : une date ou un nombre ne mélange jamais deux langues dans une même phrase. Sans traductions dans le paquet
     /// principal (outil de test), la locale du système telle quelle.
     static func resolved(system: Locale, interfaceLanguage: String?, hasLocalizations: Bool) -> Locale {
