@@ -129,9 +129,10 @@ struct ProfileStepView: View {
 
     private var weightField: some View {
         OnboardingField(title: String(localized: "Poids actuel", bundle: .module)) {
+            let units = PulseUnits.current
             measureInput(
-                title: String(localized: "Poids actuel", bundle: .module), value: $model.profile.weightKg,
-                unit: String(localized: "kg", bundle: .module), spokenUnit: .kilograms, field: .weight)
+                title: String(localized: "Poids actuel", bundle: .module), value: weightBinding(units: units),
+                unit: units.weightSymbol, spokenUnit: OnboardingCopy.MeasureUnit(weightIn: units), field: .weight)
         }
     }
 
@@ -191,6 +192,12 @@ struct ProfileStepView: View {
     }
 
     // MARK: - Liens
+
+    /// Le poids dans l'unité de l'app ; le profil le garde en kilos.
+    private func weightBinding(units: PulseUnits) -> Binding<Double?> {
+        Binding(get: { OnboardingCopy.displayedBodyWeight(model.profile.weightKg, units: units) },
+                set: { model.profile.weightKg = OnboardingCopy.storedBodyWeight($0, units: units) })
+    }
 
     /// Un prénom vide est l'absence de prénom.
     private var firstNameBinding: Binding<String> {

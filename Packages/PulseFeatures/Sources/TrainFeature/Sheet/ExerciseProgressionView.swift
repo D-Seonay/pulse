@@ -228,29 +228,36 @@ private struct SessionLineRow: View {
     }
 }
 
-/// Le réglage de l'incrément de charge de l'exercice : de 0,25 à 20 kg par pas de 0,25 kg.
+/// Le réglage de l'incrément de charge de l'exercice : de 0,25 à 20 kg par pas de 0,25 kg, ou de 0,5 à 44 lb par pas de 0,25 lb.
 private struct IncrementCard: View {
     let model: ExerciseSheetModel
 
     var body: some View {
         ObsidianCard {
-            Stepper(value: incrementBinding, in: 0.25...20, step: 0.25) {
+            Stepper(value: incrementBinding, in: TrainUnits.incrementRange(units: units), step: TrainUnits.incrementStep) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Incrément de charge", bundle: .module))
                         .font(.headline)
                         .foregroundStyle(PulsePalette.text)
-                    Text(verbatim: "\(PulseFormat.decimal(model.increment, maxFractionDigits: 2)) kg")
+                    Text(verbatim: TrainUnits.incrementText(model.increment, units: units))
                         .font(.subheadline)
                         .foregroundStyle(PulsePalette.text2)
                 }
             }
             .accessibilityLabel(String(localized: "Incrément de charge", bundle: .module))
-            .accessibilityValue(PulseSpoken.kilos(model.increment))
+            .accessibilityValue(TrainUnits.incrementSpoken(model.increment, units: units))
             .frame(minHeight: 44)
         }
     }
 
+    private var units: PulseUnits { .current }
+
+    /// L'incrément dans l'unité affichée ; une valeur affichée inchangée n'écrit rien.
     private var incrementBinding: Binding<Double> {
-        Binding(get: { model.increment }, set: { kg in Task { await model.setIncrement(kg) } })
+        let units = units
+        return Binding(get: { TrainUnits.displayedIncrement(model.increment, units: units) }, set: { value in
+            guard value != TrainUnits.displayedIncrement(model.increment, units: units) else { return }
+            Task { await model.setIncrement(units.kilograms(displayed: value)) }
+        })
     }
 }

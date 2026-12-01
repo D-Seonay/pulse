@@ -147,6 +147,18 @@ struct JournalTextTests {
             == "Jeudi 19 novembre. Score 72. VFC 52 ms, FC 54, Sommeil 7 h 30. Push, 8\u{202F}000 kg, RPE 8. "
             + "Soirée : Alcool, Repas tardif. Pot")
     }
+
+    @Test func sessionLineFollowsTheAppUnits() {
+        let lift = WorkoutSession(startedAt: now, kind: .strength, source: .pulse, status: .completed, title: "Push",
+                                  tonnageKg: 1_000, createdAt: now, updatedAt: now)
+        let run = WorkoutSession(startedAt: now, kind: .run, source: .pulse, status: .completed, title: "Course",
+                                 distanceMeters: 8_046.72, createdAt: now, updatedAt: now)
+        #expect(JournalText.session(run).hasPrefix("Course · 8 km"))
+        PulseUnits.$scoped.withValue(PulseUnits(weightUnit: .lb, measurementSystem: .us)) {
+            #expect(JournalText.session(lift) == "Push · 2\u{202F}205 lb")
+            #expect(JournalText.session(run).hasPrefix("Course · 5 mi"))
+        }
+    }
 }
 
 @MainActor

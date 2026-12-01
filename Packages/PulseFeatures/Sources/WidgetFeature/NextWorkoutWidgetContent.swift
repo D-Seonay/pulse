@@ -75,7 +75,7 @@ public struct NextWorkoutWidgetContent: Sendable, Equatable {
     public static func sample(at date: Date, calendar: Calendar) -> NextWorkoutWidgetContent {
         let timing = String(localized: "Demain · 8:00", bundle: .module)
         let title = String(localized: "Endurance 45 min", bundle: .module)
-        let zone = String(localized: "Zone 2 · 5:45 à 6:05 /km", bundle: .module)
+        let zone = String(localized: "Zone 2 · \(WidgetPlanningText.paceRange(fastest: 345, slowest: 365))", bundle: .module)
         let spoken = spokenLabel(
             timing: String(localized: "Demain, \(PulseSpoken.clock(hour: 8, minute: 0))", bundle: .module),
             title: String(localized: "Endurance 45 minutes", bundle: .module),

@@ -95,10 +95,29 @@ struct DisplaySettingsSection: View {
                         selection: model.selection(profile.theme) { $0.theme = $1 },
                         groupLabel: String(localized: "Ambiance", bundle: .module))
                 .padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Unité de poids", bundle: .module))
+                    .foregroundStyle(PulsePalette.text)
+                    .accessibilityHidden(true)
+                ChoicePills(options: WeightUnit.allCases.map { ($0, $0.rawValue) }, selection: unitBinding,
+                            groupLabel: String(localized: "Unité de poids", bundle: .module)) { unit in
+                    PulseSpoken.weightUnitName(units: PulseUnits(weightUnit: unit))
+                }
+            }
+            .padding(.vertical, 6)
         } header: {
             Text(String(localized: "Affichage", bundle: .module))
+        } footer: {
+            Text(String(localized: "Les distances suivent la région de l'iPhone : kilomètres ou miles.", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
+    }
+
+    private var unitBinding: Binding<WeightUnit?> {
+        Binding(get: { profile.weightUnit }, set: { unit in
+            guard let unit else { return }
+            Task { await model.setWeightUnit(unit) }
+        })
     }
 }
 

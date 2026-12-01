@@ -27,7 +27,8 @@ struct LongTermGoalCard: View {
                 if let goal = model.goalText {
                     goalLine(goal)
                 } else {
-                    Text(String(localized: "Une performance visée, par exemple 100 kg × 5 : Pulse estime le mois où tu l'atteindras.",
+                    let example = TrainUnits.goalExample(units: .current)
+                    Text(String(localized: "Une performance visée, par exemple \(example) : Pulse estime le mois où tu l'atteindras.",
                                 bundle: .module))
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text2)
@@ -77,7 +78,7 @@ private struct LongTermGoalSheet: View {
                         Text(String(localized: "Charge", bundle: .module))
                         Spacer(minLength: 12)
                         TextField(String(localized: "Charge", bundle: .module), value: $weight,
-                                  format: .number.precision(.fractionLength(0...2)))
+                                  format: TrainUnits.weightFormat(units: .current))
                             .multilineTextAlignment(.trailing)
                             .pulseNumericKeyboard()
                             .focused($isWeightFocused)
@@ -119,7 +120,7 @@ private struct LongTermGoalSheet: View {
         }
         .onAppear {
             if let goal = model.longTermGoal {
-                weight = PulseUnits.current.displayedWeight(kilograms: goal.weightKg)
+                weight = TrainUnits.displayedWeight(goal.weightKg, units: .current)
                 reps = goal.reps
             }
         }
@@ -127,7 +128,9 @@ private struct LongTermGoalSheet: View {
 
     private func save() {
         guard let weight, weight > 0 else { return }
-        let kilograms = PulseUnits.current.kilograms(displayed: weight)
+        // Une charge relue telle quelle garde sa valeur stockée : 100 kg relus « 220,5 » lb ne deviennent pas 100,02 kg.
+        let kilograms = TrainUnits.storedWeight(displayed: weight, previous: model.longTermGoal?.weightKg, units: .current)
+            ?? PulseUnits.current.kilograms(displayed: weight)
         Task {
             await model.setLongTermGoal(weightKg: kilograms, reps: reps)
             dismiss()

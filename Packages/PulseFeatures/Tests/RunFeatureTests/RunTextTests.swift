@@ -136,4 +136,16 @@ struct RunTextTests {
         #expect(RunText.recoveryMessage(timeOnly, calendar: RunTestClock.calendar)
             == "Course interrompue : l'enregistrer jusqu'à 7 h 05 ?")
     }
+
+    @Test func distancesAndPacesFollowAMilesRegion() {
+        PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: .us)) {
+            #expect(RunText.distance(1_609.344) == "1 mi")
+            #expect(RunText.pace(329) == "8'49\"/mi")
+            #expect(RunText.paceSpoken(329) == "8 minutes 49 par mile")
+            #expect(RunText.distanceSpoken(3_218.688) == "2 miles")
+            // Les temps sont pris à chaque kilomètre : le kilomètre partiel reste en kilomètres.
+            #expect(RunText.splitLabel(RunSplit(kilometer: 5, seconds: 130, distanceMeters: 420)) == "0,42 km")
+            #expect(RunText.splitLabel(RunSplit(kilometer: 3, seconds: 332, distanceMeters: 1_000)) == "Km 3")
+        }
+    }
 }

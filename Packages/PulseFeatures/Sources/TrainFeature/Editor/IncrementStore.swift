@@ -8,9 +8,13 @@ struct IncrementStore {
 
     let settings: any ExerciseSettingsRepository
 
-    /// `kg` arrondi au quart de kilo, entre 0,25 et 20 kg.
-    static func clamped(_ kg: Double) -> Double {
-        min(max((kg / step).rounded() * step, range.lowerBound), range.upperBound)
+    /// `kg` arrondi au quart de kilo, entre 0,25 et 20 kg. En livres, arrondi au quart de livre entre 0,5 et 44 lb, puis
+    /// converti exactement en kilos : 5 lb restent 5 lb.
+    static func clamped(_ kg: Double, units: PulseUnits = .current) -> Double {
+        guard units.weightUnit == .lb else { return min(max((kg / step).rounded() * step, range.lowerBound), range.upperBound) }
+        let bounds = TrainUnits.incrementRange(units: units)
+        let pounds = (units.displayedWeight(kilograms: kg) / TrainUnits.incrementStep).rounded() * TrainUnits.incrementStep
+        return units.kilograms(displayed: min(max(pounds, bounds.lowerBound), bounds.upperBound))
     }
 
     /// Enregistre l'incrément (déjà borné) en gardant les autres réglages de l'exercice ; rend le réglage enregistré.

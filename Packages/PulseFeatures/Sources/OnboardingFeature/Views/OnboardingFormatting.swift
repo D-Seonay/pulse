@@ -229,14 +229,31 @@ enum OnboardingCopy {
     enum MeasureUnit: Equatable {
         case centimeters
         case kilograms
+        case pounds
 
-        /// « centimètres », « kilos ».
+        /// L'unité du poids saisi : celle de l'app.
+        init(weightIn units: PulseUnits) {
+            self = units.weightUnit == .lb ? .pounds : .kilograms
+        }
+
+        /// « centimètres », « kilos », « livres ».
         var spokenName: String {
             switch self {
             case .centimeters: String(localized: "centimètres", bundle: .module)
             case .kilograms: String(localized: "kilos", bundle: .module)
+            case .pounds: String(localized: "livres", bundle: .module)
             }
         }
+    }
+
+    /// Le poids du profil (en kilos) tel que le champ le montre, dans l'unité de l'app ; `nil` sans poids.
+    static func displayedBodyWeight(_ kilograms: Double?, units: PulseUnits) -> Double? {
+        kilograms.map { units.editableWeight(kilograms: $0) }
+    }
+
+    /// Le poids tapé dans l'unité de l'app, ramené en kilos pour le profil ; `nil` efface le poids.
+    static func storedBodyWeight(_ displayed: Double?, units: PulseUnits) -> Double? {
+        displayed.map { units.kilograms(displayed: $0) }
     }
 
     /// « Ton score est prêt : 58 sur 100, fatigue modérée », suivi de « estimé » pour un score issu du check-in.

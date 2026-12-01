@@ -1060,12 +1060,12 @@
         }
       }
     },
-    "Zone 2 · 5:45 à 6:05 /km" : {
+    "Zone 2 · %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zone 2 · 5:45 à 6:05 /km"
+            "value" : "Zone 2 · %@"
           }
         }
       }
@@ -1076,6 +1076,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zone optimale"
+          }
+        }
+      }
+    },
+    "%@ à %@ par mile" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ à %@ par mile"
+          }
+        }
+      }
+    },
+    "%@ à %@ %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ à %@ %@"
           }
         }
       }

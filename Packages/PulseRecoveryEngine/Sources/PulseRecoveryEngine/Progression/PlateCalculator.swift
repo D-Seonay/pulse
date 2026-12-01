@@ -1,3 +1,5 @@
+import PulseDomain
+
 /// Un chargement de barre : la charge totale et les disques d'un côté, du plus lourd au plus léger.
 public struct PlateLoading: Sendable, Equatable {
     public let totalKg: Double
@@ -20,17 +22,39 @@ public enum PlateResult: Sendable, Equatable {
 /// disque disponible est supposé exister en autant de paires qu'il faut.
 public enum PlateCalculator {
     public static func load(targetKg: Double, barKg: Double, availablePlatesKg: [Double]) -> PlateResult {
-        let bar = PlateLoading(totalKg: PlateRounding.cents(barKg), perSide: [])
-        guard targetKg > barKg - 0.001 else { return .approximate(lower: nil, upper: bar) }
-        // En centièmes de kilo, pour compter juste avec 1,25 ou 0,5.
-        let plates = Array(Set(availablePlatesKg.filter { $0 > 0 }.map(units))).sorted(by: >)
-        let side = units((targetKg - barKg) / 2)
+        load(targetKg: targetKg, barKg: barKg, availablePlatesKg: availablePlatesKg,
+             units: PulseUnits(weightUnit: .kg, measurementSystem: .metric))
+    }
+
+    /// Le même calcul dans l'unité affichée : en livres, la cible, la barre et les disques sont convertis (et arrondis comme
+    /// à l'écran) avant le calcul, pour que des disques en livres tombent juste (45 + 2 × 45 = 135 lb). Le résultat revient en
+    /// kilos, conversion exacte des livres : 135 lb font 61,234 9 kg, qui se relisent « 135 ».
+    public static func load(targetKg: Double, barKg: Double, availablePlatesKg: [Double], units: PulseUnits) -> PlateResult {
+        let target = units.editableWeight(kilograms: targetKg)
+        let barWeight = units.editableWeight(kilograms: barKg)
+        let toKilograms = { (value: Double) in units.kilograms(displayed: value) }
+        func stored(_ loading: PlateLoading) -> PlateLoading {
+            PlateLoading(totalKg: toKilograms(loading.totalKg), perSide: loading.perSide.map(toKilograms))
+        }
+        switch load(target: target, bar: barWeight, plates: availablePlatesKg.map { units.displayedWeight(kilograms: $0) }) {
+        case .exact(let loading): return .exact(stored(loading))
+        case let .approximate(lower, upper): return .approximate(lower: lower.map(stored), upper: upper.map(stored))
+        }
+    }
+
+    /// Le calcul, dans une seule unité (kilos ou livres) : `PlateLoading.totalKg` y vaut la charge dans cette unité.
+    private static func load(target: Double, bar barWeight: Double, plates available: [Double]) -> PlateResult {
+        let bar = PlateLoading(totalKg: PlateRounding.cents(barWeight), perSide: [])
+        guard target > barWeight - 0.001 else { return .approximate(lower: nil, upper: bar) }
+        // En centièmes d'unité, pour compter juste avec 1,25 ou 0,5.
+        let plates = Array(Set(available.filter { $0 > 0 }.map(hundredths))).sorted(by: >)
+        let side = hundredths((target - barWeight) / 2)
         let limit = side + (plates.first ?? 0)
         let fewest = fewestPlates(upTo: limit, plates: plates)
 
         func loading(_ sum: Int) -> PlateLoading? {
             guard let perSide = fewest[sum] else { return nil }
-            return PlateLoading(totalKg: PlateRounding.cents(barKg + 2 * kilos(sum)), perSide: perSide.map(kilos))
+            return PlateLoading(totalKg: PlateRounding.cents(barWeight + 2 * value(sum)), perSide: perSide.map(value))
         }
 
         if let exact = loading(side) { return .exact(exact) }
@@ -55,6 +79,6 @@ public enum PlateCalculator {
         return best
     }
 
-    private static func units(_ kilos: Double) -> Int { Int((kilos * 100).rounded()) }
-    private static func kilos(_ units: Int) -> Double { Double(units) / 100 }
+    private static func hundredths(_ value: Double) -> Int { Int((value * 100).rounded()) }
+    private static func value(_ hundredths: Int) -> Double { Double(hundredths) / 100 }
 }

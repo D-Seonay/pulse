@@ -45,6 +45,23 @@ struct SettingsModelTests {
         CachedHealthSample(kind: kind, start: start, end: end, value: 1, fetchedAt: fetchedAt)
     }
 
+    /// Le chemin de `setWeightUnit(_:)` sans l'unité globale de l'app (que d'autres tests lisent en parallèle) : le profil
+    /// enregistré passe en livres, et ses barres, disques et incréments par défaut prennent les valeurs en livres.
+    @Test func switchingToPoundsSavesTheUnitAndSwapsTheDefaults() async throws {
+        _ = try await storeProfile()
+        var saved: [UserProfile] = []
+        let model = SettingsModel(environment: environment()) { saved.append($0) }
+        await model.load()
+        await model.update { WeightUnitDefaults.switchUnit(of: &$0, to: .lb) }
+        let stored = try #require(try await profiles.load())
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        let shown = { (kilograms: Double) in (pounds.displayedWeight(kilograms: kilograms) * 1_000).rounded() / 1_000 }
+        #expect(stored.weightUnit == .lb && model.profile?.weightUnit == .lb && saved.last?.weightUnit == .lb)
+        #expect(shown(stored.barWeightKg) == 45 && shown(stored.womenBarWeightKg) == 35)
+        #expect(stored.availablePlatesKg.map(shown) == [45, 35, 25, 10, 5, 2.5])
+        #expect(shown(stored.upperIncrementKg) == 5 && shown(stored.lowerIncrementKg) == 10)
+    }
+
     @Test func announcementsToggleWritesThePreference() async throws {
         _ = try await storeProfile()
         let store = InMemoryRunPreferencesStore(announcesKilometres: false)

@@ -3,7 +3,8 @@ import WidgetFeature
 import WidgetKit
 
 /// Écrit l'instantané du jour et l'ambiance choisie dans le groupe d'apps, et demande aux widgets de se recharger quand l'un des
-/// deux a changé. Le widget est un confort : une erreur d'écriture ou l'absence du groupe d'apps ne remonte jamais à l'app.
+/// deux a changé (l'unité de poids passe par `SharedWeightUnit`). Le widget est un confort : une erreur d'écriture ou l'absence
+/// du groupe d'apps ne remonte jamais à l'app.
 struct AppGroupWidgetPublisher: WidgetPublishing {
     private let file: WidgetSnapshotFile?
     private let theme: WidgetThemeStore
@@ -33,6 +34,9 @@ struct AppGroupWidgetPublisher: WidgetPublishing {
 
     func clear() async {
         theme.clear()
+        // Plus de profil : retour aux kilos, pour l'app comme pour les widgets.
+        WidgetUnitsStore.appGroup().clear()
+        PulseUnits.setWeightUnit(.kg)
         do {
             try file?.delete()
         } catch {

@@ -1974,26 +1974,6 @@
         }
       }
     },
-    "%@ kg" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ kg"
-          }
-        }
-      }
-    },
-    "%@ km" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ km"
-          }
-        }
-      }
-    },
     "%@ soirées" : {
       "localizations" : {
         "fr" : {

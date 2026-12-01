@@ -95,6 +95,10 @@ struct PlanningWidgetsContentTests {
     @Test func spokenPaceReadsTheRangeInWords() {
         #expect(WidgetPlanningText.spokenPace(fastest: 345, slowest: 365) == "5 minutes 45 à 6 minutes 5 par kilomètre")
         #expect(WidgetPlanningText.spokenPace(fastest: 300, slowest: 330) == "5 minutes à 5 minutes 30 par kilomètre")
+        let miles = PulseUnits(measurementSystem: .us)
+        #expect(WidgetPlanningText.spokenPace(fastest: 329, slowest: 329, units: miles) == "8 minutes 49 à 8 minutes 49 par mile")
+        #expect(WidgetPlanningText.paceRange(fastest: 345, slowest: 365) == "5:45 à 6:05 /km")
+        #expect(WidgetPlanningText.paceRange(fastest: 329, slowest: 329, units: miles) == "8:49 à 8:49 /mi")
     }
 
     @Test func spokenDetailReadsSeparatorsAndUnits() {
@@ -104,6 +108,8 @@ struct PlanningWidgetsContentTests {
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1 km") == "Sortie, 1 kilomètre")
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1,5 km") == "Sortie, 1,5 kilomètre")
         #expect(WidgetPlanningText.spokenDetail("Sortie · 2 km") == "Sortie, 2 kilomètres")
+        #expect(WidgetPlanningText.spokenDetail("Sortie longue · 7,8 mi") == "Sortie longue, 7,8 miles")
+        #expect(WidgetPlanningText.spokenDetail("Sortie · 1 mi") == "Sortie, 1 mile")
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1,9 km") == "Sortie, 1,9 kilomètre")
         // Dit d'après la valeur arrondie à une décimale : « 2 kilomètres », jamais « 2 kilomètre ».
         #expect(WidgetPlanningText.spokenDetail("Sortie · 1,99 km") == "Sortie, 2 kilomètres")
