@@ -11,8 +11,21 @@ public enum PulseLocale {
     /// d'avant l'anglais.
     public static var current: Locale {
         if let scoped { return scoped }
-        return resolved(system: .autoupdatingCurrent, interfaceLanguage: Bundle.main.preferredLocalizations.first,
-                        hasLocalizations: !Bundle.main.localizations.filter { $0 != "Base" }.isEmpty)
+        let locale = resolved(system: .autoupdatingCurrent, interfaceLanguage: Bundle.main.preferredLocalizations.first,
+                              hasLocalizations: !Bundle.main.localizations.filter { $0 != "Base" }.isEmpty)
+        return isFrench(locale) ? frenchStyled(locale) : locale
+    }
+
+    /// En français, l'écriture de France quelle que soit la région : virgule décimale, espace fine entre les milliers et heures
+    /// sur 24 h, comme les textes du catalogue (« RPE 7,5 », « 22:00 ») et la touche « Virgule » du clavier. La région garde son
+    /// système de mesure (miles aux États-Unis) et son premier jour de la semaine.
+    static func frenchStyled(_ locale: Locale) -> Locale {
+        var components = Locale.Components(locale: locale)
+        components.measurementSystem = locale.measurementSystem
+        components.firstDayOfWeek = locale.firstDayOfWeek
+        components.region = .france
+        components.hourCycle = .zeroToTwentyThree
+        return Locale(components: components)
     }
 
     /// La locale du système, avec la langue de l'interface quand elles diffèrent (un iPhone en allemand lit l'app dans sa langue

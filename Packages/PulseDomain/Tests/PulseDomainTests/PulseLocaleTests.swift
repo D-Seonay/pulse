@@ -74,4 +74,16 @@ struct PulseLocaleTests {
         #expect(PulseLocale.isFrench())
         #expect(PulseUnits(weightUnit: .kg, measurementSystem: .metric).weight(62.5, maxFractionDigits: 1) == "62,5 kg")
     }
+
+    @Test("en français, l'écriture de France quelle que soit la région, la mesure et la semaine de la région")
+    func frenchKeepsFrenchStyleInAnyRegion() {
+        let swiss = PulseLocale.frenchStyled(Locale(identifier: "fr_CH"))
+        #expect(12_450.5.formatted(.number.locale(swiss)) == 12_450.5.formatted(.number.locale(Locale(identifier: "fr_FR"))))
+        let american = PulseLocale.frenchStyled(Locale(identifier: "fr_US@hours=h12"))
+        #expect(american.measurementSystem == .us)
+        #expect(american.hourCycle == .zeroToTwentyThree)
+        #expect(62.5.formatted(.number.locale(american)) == "62,5")
+        let canadian = PulseLocale.frenchStyled(Locale(identifier: "fr_CA"))
+        #expect(canadian.firstDayOfWeek == Locale(identifier: "fr_CA").firstDayOfWeek)
+    }
 }
