@@ -213,7 +213,7 @@ extension PlateauDetector {
 // MARK: - Textes
 
 extension ExercisePlateau {
-    private static let french = Locale(identifier: "fr_FR")
+    private static var appLocale: Locale { PulseLocale.current }
 
     /// Le calcul dit en clair, dans l'esprit de l'écran Pourquoi : « Pulse estime ton 1RM avec la formule de Brzycki et garde
     /// la meilleure série de chaque séance. Ton meilleur 1RM estimé des 3 derniers mois : 100 kg le 2 novembre. Les 4 séances
@@ -263,7 +263,7 @@ extension ExercisePlateau {
 
     /// « 2 novembre ».
     private static func dateText(_ date: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: french, calendar: calendar, timeZone: calendar.timeZone)
+        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: appLocale, calendar: calendar, timeZone: calendar.timeZone)
         return date.formatted(style.day().month(.wide))
     }
 }

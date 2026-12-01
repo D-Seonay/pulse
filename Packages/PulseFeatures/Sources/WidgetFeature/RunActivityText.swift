@@ -19,19 +19,15 @@ public enum RunActivityText {
         guard let meters, meters.isFinite else { return dash }
         let units = PulseUnits.current
         let distance = units.displayedDistance(meters: meters).formatted(
-            .number.locale(Locale(identifier: "fr_FR")).precision(.fractionLength(2)).grouping(.never))
+            .number.locale(PulseLocale.current).precision(.fractionLength(2)).grouping(.never))
         return "\(distance) \(units.distanceSymbol)"
     }
 
-    /// « 5'32" /km » ; « — » sans allure.
+    /// « 5'32" /km » ; « 5:32 /km » en anglais ; « — » sans allure.
     public static func pace(_ secondsPerKm: Int?) -> String {
         guard let secondsPerKm, secondsPerKm > 0 else { return dash }
         let units = PulseUnits.current
-        let perUnit = units.paceSeconds(secondsPerKilometer: Double(secondsPerKm))
-        let minutes = perUnit / 60
-        let seconds = perUnit % 60
-        let padded = seconds < 10 ? "0\(seconds)" : "\(seconds)"
-        return "\(minutes)'\(padded)\" \(units.paceSuffix)"
+        return "\(units.paceClock(seconds: units.paceSeconds(secondsPerKilometer: Double(secondsPerKm)))) \(units.paceSuffix)"
     }
 
     /// « 12:34 », « 1:02:05 » : le temps en mouvement figé, affiché en pause. En marche, c'est le minuteur système qui l'affiche.

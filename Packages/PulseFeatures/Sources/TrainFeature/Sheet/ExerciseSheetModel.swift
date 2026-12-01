@@ -191,7 +191,7 @@ public final class ExerciseSheetModel {
 
     /// « 26 octobre », dans le calendrier de l'environnement.
     public func dateText(_ date: Date) -> String {
-        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: Locale(identifier: "fr_FR"),
+        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: PulseLocale.current,
                                      calendar: environment.calendar, timeZone: environment.calendar.timeZone)
         return date.formatted(style.day().month(.wide))
     }
@@ -232,7 +232,7 @@ public final class ExerciseSheetModel {
         let risks = Set(info?.content?.riskAreas ?? [])
         let areas = PainArea.allCases.filter { risks.contains($0) && (profile?.painAreas.contains($0) ?? false) }
         guard !areas.isEmpty else { return nil }
-        let names = areas.map(\.reminderName).formatted(.list(type: .and).locale(Locale(identifier: "fr_FR")))
+        let names = areas.map(\.reminderName).formatted(.list(type: .and).locale(PulseLocale.current))
         return String(localized: "Tu as signalé : \(names). Cet exercice peut les solliciter : ajuste la charge ou prends une alternative.",
                       bundle: .module)
     }

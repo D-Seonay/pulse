@@ -4,11 +4,11 @@ import PulseDomain
 /// Les textes des compléments : dose, heure, moment. `PulseFormat` (design system) n'est pas accessible d'ici : les nombres et
 /// les heures sont formatés à la française sur place.
 public enum SupplementText {
-    private static let french = Locale(identifier: "fr_FR")
+    private static var appLocale: Locale { PulseLocale.current }
 
     /// 1 000 ; 2,5 ; 5 : à la française, sans « ,0 ».
     public static func number(_ value: Double) -> String {
-        value.formatted(.number.locale(french).precision(.fractionLength(0...2)))
+        value.formatted(.number.locale(appLocale).precision(.fractionLength(0...2)))
     }
 
     /// « 5 g », « 1 000 UI », « 25 µg », « 2 doses ».

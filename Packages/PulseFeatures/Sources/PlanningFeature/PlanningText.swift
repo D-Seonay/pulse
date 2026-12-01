@@ -15,7 +15,7 @@ enum PlanningText {
     static func distance(meters: Double) -> String {
         let units = PulseUnits.current
         let distance = units.displayedDistance(meters: meters)
-            .formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "fr_FR")))
+            .formatted(.number.precision(.fractionLength(1)).locale(PulseLocale.current))
         return "\(distance) \(units.distanceSymbol)"
     }
 
@@ -68,7 +68,8 @@ enum PlanningText {
 
     /// « semaine d'affilée », « semaines d'affilée » : le mot sous le compteur de la série.
     static func weeksInARow(_ weeks: Int) -> String {
-        weeks <= 1 ? String(localized: "semaine d'affilée", bundle: .module) : String(localized: "semaines d'affilée", bundle: .module)
+        PulseLocale.takesSingular(Double(weeks))
+            ? String(localized: "semaine d'affilée", bundle: .module) : String(localized: "semaines d'affilée", bundle: .module)
     }
 
     private static func weeksText(_ weeks: Int) -> String {

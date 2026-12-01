@@ -83,7 +83,7 @@ struct ProgramTemplateCard: View {
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 10) {
                     header(palette)
-                    Text(template.summary.fr)
+                    Text(template.summary.localized)
                         .font(.subheadline)
                         .foregroundStyle(PulsePalette.text2)
                         .multilineTextAlignment(.leading)
@@ -109,7 +109,7 @@ struct ProgramTemplateCard: View {
     /// Le nom et le badge « Recommandé » sur une ligne ; le badge passe sous le nom aux tailles d'accessibilité.
     @ViewBuilder
     private func header(_ palette: AccentPalette) -> some View {
-        let name = Text(template.name.fr)
+        let name = Text(template.name.localized)
             .font(.headline)
             .foregroundStyle(PulsePalette.text)
         if dynamicTypeSize.isAccessibilitySize {

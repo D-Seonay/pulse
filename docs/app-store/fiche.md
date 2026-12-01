@@ -281,6 +281,118 @@ Le 30 novembre 2026, l'URL d'assistance saisie dans App Store Connect était enc
 
 Contact de la revue : le contact public est la page des issues du dépôt, `https://github.com/D-Seonay/pulse/issues`. App Store Connect demande un nom, un téléphone et un e-mail pour la revue elle-même (non publiés sur la fiche) : ce sont les tiens, ils ne sont pas dans ce dépôt.
 
+## 5 bis. Fiche en anglais (English (U.S.))
+
+À ajouter dans App Store Connect comme localisation « English (U.S.) » de la fiche (#95), à partir de la 1.0.6. La langue
+principale reste le français. Les réponses de confidentialité (§1), de classification (§2) et de chiffrement (§3) ne dépendent pas
+de la langue : rien à refaire. Les notes pour la revue sont déjà en anglais (§4).
+
+À savoir avant de coller :
+- **Politique de confidentialité et assistance** : les pages `https://pulserecovery.app/confidentialite` et `/support` n'existent
+  qu'en français (pages statiques de `docs/`, et le site `site/` n'a pas de mécanisme de traduction). La fiche anglaise pointe
+  sur les mêmes adresses. Une version anglaise de ces deux pages est un suivi, hors de cette version.
+- **Captures d'écran** : à prendre avec l'iPhone en anglais (Réglages › Général › Langue et région), mêmes écrans que la fiche
+  française (§5, « Captures d'écran à reprendre »).
+- **Unités** : la fiche anglaise parle de livres et de miles ; ils viennent de #132 (unités), livré avec la 1.0.6.
+
+### Name
+
+| Choice | Text | Characters (30 max) |
+| :--- | :--- | :--- |
+| 1 (preferred) | Pulse | 5 |
+| 2 | Pulse — Recovery & Training | 27 |
+
+### Subtitle (30 characters max)
+
+```
+Recovery & strength training
+```
+
+28 caractères.
+
+### Promotional text (170 characters max)
+
+```
+Now in English. A recovery score every morning, workouts adjusted to your night, GPS runs and sleep goals, with your Apple Health data kept on your iPhone.
+```
+
+155 caractères.
+
+### Description (4,000 characters max)
+
+```
+Pulse helps you decide how to train today, based on last night.
+
+RECOVERY SCORE
+Every morning, Pulse reads your sleep, heart rate variability (HRV) and resting heart rate from Apple Health, and compares them with your own baseline. You see a score, what explains it, and what's missing when a measurement is absent. No watch? A three-question check-in takes over. The Night screen breaks down your sleep stages (deep, REM, core and awake), the gap to your sleep goal and how regular your bedtime is.
+
+SLEEP GOAL
+Pick your goal (6 to 10 hours) and your wake-up time, on weekdays and weekends. Pulse works out your bedtime, can remind you every evening, and takes your goal into account in your score.
+
+STRENGTH WORKOUTS
+A program fitted to your level, your equipment and your pain or limitations, plus a live workout with a rest timer, sets, PRs and a recap. Pulse adjusts today's workout to your recovery, and only raises the weights when your baseline allows it. A weight changed mid-workout carries over to the next sets. When an exercise has stalled for several weeks, Pulse tells you and suggests a variation. You can also do a free workout, log a past workout or import your history from Hevy.
+
+PLANNING AND STATS
+Your weekly plan with your routines and run days, your training load over 28 days, your HRV and heart rate trends, the muscles you worked, your consistency and your PRs. Runs and rides from Apple Health count toward your load.
+
+GPS RUNS
+Start today's run from Pulse, with its goal adjusted to your recovery: distance, pace and splits, voice announcements along the way, lock screen tracking, then your route, your best 5K, 10K and half-marathon segments, and your run counted in your load. Export your route as GPX. Your location is only used for the run you start, and your route stays on your iPhone, in your private iCloud and in Apple Health.
+
+PRIVATE PROGRESS PHOTOS
+Add photos to your workouts and runs: they stay in your private iCloud, with the workout. Your body photos (front, side, back) never leave your iPhone: no iCloud, no backup. They lock with Face ID, and you compare two dates side by side or overlaid, with your weight change. A reminder every two weeks or every month prompts you to take a new one.
+
+SHARING
+Share your workout, run, night or PRs as an image ready for a story or a post, or as a transparent sticker to paste into Instagram.
+
+SUPPLEMENTS
+Track your vitamin D, magnesium, caffeine and protein, your stock and your consistency, with reminders. Pulse never recommends a dose.
+
+WIDGETS AND SIRI
+Your score and today's workout on the Home Screen and Lock Screen, and your ongoing workout or run as a Live Activity: follow and check off your sets right there. Ask Siri for your score, start today's workout, log your creatine or start a run with a shortcut.
+
+YOUR UNITS, YOUR LANGUAGE
+Pulse is available in English and French. Weights in kilograms or pounds, distances in kilometers or miles depending on your region.
+
+YOUR DATA
+No account, no server, no ads, no analytics. Pulse never writes the values it reads from Apple Health to iCloud: they stay on your iPhone (and in its backup, if you turned it on). What you enter and what Pulse calculates syncs to your private iCloud, which no one else can access. Your body photos stay on your iPhone only. Export everything as JSON or CSV, or delete everything, right from the app.
+
+Pulse is not a medical device. The score and adjustments are training guidance, not medical advice.
+```
+
+3478 caractères. Mêmes points à contrôler que la description française.
+
+### Keywords (100 characters max, comma-separated, no spaces)
+
+```
+HRV,sleep,bedtime,readiness,workout,gym,lifting,supplements,load,program,running,GPX,pounds
+```
+
+91 caractères. « recovery », « strength » et « training » sont dans le nom ou le sous-titre, et « fitness » dans la
+catégorie : Apple les indexe déjà.
+
+### What's New in 1.0.6
+
+À compléter avec les autres changements de la 1.0.6 au moment de la soumission.
+
+```
+What's new in 1.0.6
+
+• Pulse now speaks English: the whole app, Siri, widgets, voice announcements and the exercise library follow your iPhone's language.
+• Pounds or kilograms: choose your weight unit in Settings. Distances and paces follow your region, in kilometers or miles.
+• Numbers, dates and times follow your region's format.
+• Bug fixes and improvements.
+```
+
+### Nouveautés de la version 1.0.6 (fiche française)
+
+```
+Nouveautés de la 1.0.6
+
+• Livres ou kilos : choisis ton unité de poids dans les paramètres. Les distances et les allures suivent ta région, en kilomètres ou en miles.
+• Pulse existe maintenant en anglais.
+• Corrections et améliorations.
+```
+
 ## 6. Avant de soumettre
 
 À cocher par Mathéo (spec M8 §10).

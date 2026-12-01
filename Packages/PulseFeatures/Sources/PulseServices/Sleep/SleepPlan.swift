@@ -71,10 +71,15 @@ public struct SleepPlan: Sendable, Equatable {
         return reminder
     }
 
-    /// « 22:45 », « 00:45 », « 07:00 ».
-    public static func clockText(minutes: Int) -> String {
+    /// « 22:45 », « 00:45 », « 07:00 » ; l'heure de la région hors du français (« 10:45 PM » aux États-Unis).
+    public static func clockText(minutes: Int, locale: Locale = PulseLocale.current) -> String {
         let day = (minutes % dayMinutes + dayMinutes) % dayMinutes
-        return String(format: "%02d:%02d", day / 60, day % 60)
+        guard !PulseLocale.isFrench(locale) else { return String(format: "%02d:%02d", day / 60, day % 60) }
+        let formatter = DateFormatter()
+        formatter.locale = locale
+        formatter.timeZone = .gmt
+        formatter.setLocalizedDateFormatFromTemplate("jmm")
+        return formatter.string(from: Date(timeIntervalSince1970: TimeInterval(day * 60)))
     }
 
     /// Vrai quand l'un des cinq réglages du sommeil diffère : l'objectif, les deux réveils, le rappel et son avance.

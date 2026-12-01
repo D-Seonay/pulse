@@ -2,6 +2,7 @@ import CheckInFeature
 import Foundation
 import Observation
 import PulseContent
+import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
@@ -306,7 +307,7 @@ public final class TodayModel {
     /// « lundi 2 novembre », dans le fuseau du calendrier injecté.
     private static func dateText(_ date: Date, calendar: Calendar) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
@@ -314,11 +315,6 @@ public final class TodayModel {
     }
 
     private static func timeText(_ date: Date, calendar: Calendar) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: date)
+        PulseDateText.time(date, calendar: calendar)
     }
 }

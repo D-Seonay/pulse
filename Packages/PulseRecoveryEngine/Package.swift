@@ -20,7 +20,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PulseRecoveryEngineTests",
-            dependencies: ["PulseRecoveryEngine"],
+            dependencies: ["PulseRecoveryEngine", .product(name: "PulseLocaleTesting", package: "PulseDomain")],
             resources: [.copy("Fixtures")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         )

@@ -61,7 +61,7 @@ struct ExerciseProgressionChart: View {
                 AxisValueLabel().foregroundStyle(PulsePalette.muted)
             }
         }
-        .environment(\.locale, Locale(identifier: "fr_FR"))
+        .environment(\.locale, PulseLocale.current)
         .frame(height: 170)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(summary)

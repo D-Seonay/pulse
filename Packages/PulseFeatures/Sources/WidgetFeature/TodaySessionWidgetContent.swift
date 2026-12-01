@@ -121,7 +121,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
         let meta = String(localized: "14 séries · 55 min · RPE 7,5", bundle: .module)
         let sub = String(localized: "14 séries · allégée", bundle: .module)
         let detail = String(localized: "RPE max 7,5", bundle: .module)
-        let inline = "\(title) · 14 séries"
+        let inline = String(localized: "\(title) · 14 séries", bundle: .module)
         let spoken = String(
             localized: "Séance du jour : \(title), 14 séries, 55 minutes, RPE 7,5",
             bundle: .module

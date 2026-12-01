@@ -78,7 +78,7 @@ extension ExerciseSheetModel {
         case .reached(let date):
             return String(localized: "Atteint le \(dateText(date))", bundle: .module)
         case .expected(let date):
-            let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: Locale(identifier: "fr_FR"),
+            let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: PulseLocale.current,
                                          calendar: calendar, timeZone: calendar.timeZone)
             return String(localized: "Vers \(date.formatted(style.month(.wide).year()))", bundle: .module)
         case .beyondAYear:

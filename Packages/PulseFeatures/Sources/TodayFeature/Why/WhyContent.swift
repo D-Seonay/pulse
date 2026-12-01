@@ -137,7 +137,7 @@ struct WhyContent: Equatable, Sendable {
 
     /// « A », « A et B », « A, B et C ».
     static func list(_ items: [String]) -> String {
-        items.formatted(.list(type: .and).locale(Locale(identifier: "fr_FR")))
+        items.formatted(.list(type: .and).locale(PulseLocale.current))
     }
 
     /// L'entier le plus proche, comme l'affiche la jauge ; 0 pour une valeur non finie.

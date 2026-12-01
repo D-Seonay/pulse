@@ -133,14 +133,14 @@ extension StatsText {
 
     /// « 32/40 exercices », « 1/1 exercice ».
     static func goalsDetail(_ tally: GoalTally) -> String {
-        tally.total <= 1
+        PulseLocale.takesSingular(Double(tally.total))
             ? String(localized: "\(tally.reached)/\(tally.total) exercice", bundle: .module)
             : String(localized: "\(tally.reached)/\(tally.total) exercices", bundle: .module)
     }
 
     /// « 32 exercices sur 40 », « 1 exercice sur 1 ».
     static func goalsDetailSpoken(_ tally: GoalTally) -> String {
-        tally.reached <= 1
+        PulseLocale.takesSingular(Double(tally.reached))
             ? String(localized: "\(tally.reached) exercice sur \(tally.total)", bundle: .module)
             : String(localized: "\(tally.reached) exercices sur \(tally.total)", bundle: .module)
     }

@@ -1,19 +1,21 @@
 import Foundation
 import PulseDomain
 
-/// Les textes lus par VoiceOver, en français, avec les nombres dits naturellement : jamais « kg », « lb », « min », « tiret » ni
-/// d'abréviation de mois. Des fonctions pures ; chaque mot passe par le catalogue de chaînes, pour une version anglaise.
+/// Les textes lus par VoiceOver et par la voix des annonces, dans la langue de l'app, avec les nombres dits naturellement : jamais
+/// « kg », « lb », « min », « tiret » ni d'abréviation de mois. Des fonctions pures ; chaque mot passe par le catalogue de chaînes
+/// (« 135 pounds », « 5 minutes 29 per mile » en anglais), et le singulier suit la règle de la langue (`PulseLocale`).
 public enum PulseSpoken {
-    /// « 0 série », « 1 série », « 2 séries » : le singulier jusqu'à 1, le pluriel au-delà. Sert aussi à l'affichage visible.
+    /// « 0 série », « 1 série », « 2 séries » : le singulier jusqu'à 1, le pluriel au-delà ; en anglais, le singulier pour 1
+    /// seulement (« 0 sets »). Sert aussi à l'affichage visible.
     public static func count(_ n: Int, singular: String, plural: String) -> String {
         let number = PulseFormat.grouped(Double(n), maxFractionDigits: 0)
-        let word = abs(n) <= 1 ? singular : plural
+        let word = PulseLocale.takesSingular(Double(n)) ? singular : plural
         return String(localized: "\(number) \(word)", bundle: .module)
     }
 
     /// « 80 kilos », « 62,5 kilos », « 1 kilo », « 12 450 kilos » ; « 135 livres » quand l'app est en livres. La valeur est en
-    /// kilos et se dit dans l'unité de `units`. Le singulier s'applique sous 2, comme en français, d'après la valeur arrondie
-    /// telle qu'elle est dite : 1,996 donne « 2 kilos ».
+    /// kilos et se dit dans l'unité de `units`. Le singulier s'applique sous 2 en français (pour 1 seulement en anglais), d'après
+    /// la valeur arrondie telle qu'elle est dite : 1,996 donne « 2 kilos ».
     public static func kilos(_ kg: Double, units: PulseUnits = .current) -> String {
         displayedWeight(units.displayedWeight(kilograms: kg), units: units)
     }
@@ -25,7 +27,7 @@ public enum PulseSpoken {
         let digits = units.weightFractionDigits(2)
         let number = PulseFormat.grouped(value, maxFractionDigits: digits)
         let scale = pow(10, Double(digits))
-        let singular = abs((value * scale).rounded() / scale) < 2
+        let singular = PulseLocale.takesSingular((value * scale).rounded() / scale)
         switch units.weightUnit {
         case .kg:
             return singular ? String(localized: "\(number) kilo", bundle: .module)
@@ -47,13 +49,14 @@ public enum PulseSpoken {
     }
 
     /// « 8,2 kilomètres », « 1,5 kilomètre », « 1 kilomètre » ; « 5,1 miles » dans une région en miles. La valeur est en
-    /// kilomètres. Une décimale au plus ; le singulier s'applique sous 2, d'après la valeur arrondie telle qu'elle est dite :
+    /// kilomètres. Une décimale au plus ; le singulier s'applique sous 2 en français (pour 1 seulement en anglais), d'après la
+    /// valeur arrondie telle qu'elle est dite :
     /// 1,96 donne « 2 kilomètres ». L'arrondi au pair le plus proche est celui des formateurs qui affichent la distance :
     /// 1,45 km s'affiche « 1,4 km » et se dit « 1,4 kilomètre ».
     public static func kilometres(_ km: Double, units: PulseUnits = .current) -> String {
         let rounded = (units.displayedDistance(kilometres: km) * 10).rounded(.toNearestOrEven) / 10
         let number = PulseFormat.grouped(rounded, maxFractionDigits: 1)
-        let singular = abs(rounded) < 2
+        let singular = PulseLocale.takesSingular(rounded)
         switch units.distanceUnit {
         case .km:
             return singular ? String(localized: "\(number) kilomètre", bundle: .module)
@@ -105,16 +108,17 @@ public enum PulseSpoken {
         String(localized: "\(value) sur \(total)", bundle: .module)
     }
 
-    /// « 28 octobre » : le jour et le mois en toutes lettres.
+    /// « 28 octobre » : le jour et le mois en toutes lettres ; « October 28 » en anglais.
     public static func date(_ date: Date, calendar: Calendar) -> String {
-        formatted(date, calendar: calendar, format: "d MMMM")
+        formatted(date, calendar: calendar, template: "dMMMM")
     }
 
-    /// « lundi ».
+    /// « lundi » ; « Monday » en anglais.
     public static func weekday(_ date: Date, calendar: Calendar) -> String {
-        formatted(date, calendar: calendar, format: "EEEE")
+        formatted(date, calendar: calendar, template: "EEEE")
     }
 
+    // Le choix du singulier par `<= 1` est celui du français ; l'anglais choisit par les variantes de pluriel du catalogue.
     private static func hoursText(_ value: Int) -> String {
         value <= 1 ? String(localized: "\(value) heure", bundle: .module) : String(localized: "\(value) heures", bundle: .module)
     }
@@ -131,12 +135,12 @@ public enum PulseSpoken {
             : String(localized: "\(value) secondes", bundle: .module)
     }
 
-    private static func formatted(_ date: Date, calendar: Calendar, format: String) -> String {
+    private static func formatted(_ date: Date, calendar: Calendar, template: String) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = format
+        formatter.setLocalizedDateFormatFromTemplate(template)
         return formatter.string(from: date)
     }
 }

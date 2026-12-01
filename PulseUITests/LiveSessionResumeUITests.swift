@@ -16,7 +16,9 @@ final class LiveSessionResumeUITests: XCTestCase {
             "-PulseStore", "disk",
             "-PulseSeed", "onboardedPPL",
             "-PulseHealthScenario", "goodNight",
-            "-PulseNow", "2026-11-02T08:00:00+01:00"
+            "-PulseNow", "2026-11-02T08:00:00+01:00",
+            // Textes en français, quelle que soit la langue du simulateur (les catalogues ont aussi l'anglais, #95).
+            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
         ]
         app.launchArguments = arguments + ["-PulseResetStore", "YES"]
         app.launch()

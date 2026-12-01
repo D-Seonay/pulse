@@ -103,6 +103,12 @@
     },
     "· obj. %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "· goal %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +119,12 @@
     },
     "objectif atteint" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "goal reached"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +135,12 @@
     },
     "objectif manqué : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "goal missed: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +151,12 @@
     },
     "Objectifs atteints : %lld/%lld exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goals reached: %lld/%lld exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +167,12 @@
     },
     "Objectifs atteints : %lld/%lld exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goals reached: %lld/%lld exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -153,6 +183,12 @@
     },
     "objectifs atteints : %lld exercice sur %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "goals reached: %lld exercise out of %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -163,6 +199,12 @@
     },
     "objectifs atteints : %lld exercices sur %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "goals reached: %lld exercises out of %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -173,6 +215,12 @@
     },
     "%@ soulevés" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lifted"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +231,12 @@
     },
     "%@ : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +247,12 @@
     },
     "%@ · %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +263,12 @@
     },
     "%@ · RPE %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · RPE %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +279,12 @@
     },
     "%@ · RPE %@ · repos %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · RPE %@ · rest %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +295,12 @@
     },
     "%@ · aujourd'hui" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · today"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -233,6 +311,12 @@
     },
     "%@ · prévue %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +327,12 @@
     },
     "%@ · prévue demain" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · tomorrow"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +343,12 @@
     },
     "%@ à %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ at %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +359,12 @@
     },
     "%@%@ en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@%@ in 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -273,6 +375,12 @@
     },
     "%@, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -283,6 +391,12 @@
     },
     "%@, %@. Choix : %@%@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@. Match: %@%@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -293,6 +407,12 @@
     },
     "%@, super set %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, superset %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -303,6 +423,12 @@
     },
     "%lld min" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -313,6 +439,24 @@
     },
     "%lld répétitions" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +467,24 @@
     },
     "%lld séances de cardio seul non importées" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cardio-only workout not imported"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld cardio-only workouts not imported"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -333,6 +495,24 @@
     },
     "%lld séances sans exercice retenu non importées" : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workout not imported: no exercise kept"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld workouts not imported: no exercise kept"
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +523,12 @@
     },
     "%lld × %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +539,24 @@
     },
     "%lld à vérifier : Pulse a deviné leur type." : {
       "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to review: Pulse guessed its type."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld to review: Pulse guessed their type."
+                }
+              }
+            }
+          }
+        },
         "fr" : {
           "variations" : {
             "plural" : {
@@ -375,6 +579,12 @@
     },
     "+ Nouvelle" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+ New"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -385,6 +595,12 @@
     },
     ", à vérifier" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", to review"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -395,6 +611,12 @@
     },
     "1 séance sans exercice retenu non importée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 workout not imported: no exercise kept"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -405,6 +627,12 @@
     },
     "1 séance de cardio seul non importée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 cardio-only workout not imported"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -415,6 +643,12 @@
     },
     "1RM %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1RM %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -425,6 +659,12 @@
     },
     "1RM estimé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated 1RM"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -435,6 +675,12 @@
     },
     "1RM estimé, 90 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated 1RM, 90 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -445,6 +691,12 @@
     },
     "Abandonner" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -455,6 +707,12 @@
     },
     "Abandonner les modifications ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard changes?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -465,6 +723,12 @@
     },
     "Abandonnée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abandoned"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -475,6 +739,12 @@
     },
     "Activer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -485,6 +755,12 @@
     },
     "Activer « %@ » ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activate “%@”?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -495,6 +771,12 @@
     },
     "Adopte ce modèle comme programme actif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes this template your active program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -505,6 +787,12 @@
     },
     "Adopter" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -515,6 +803,12 @@
     },
     "Adopter « %@ » ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adopt “%@”?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -525,6 +819,12 @@
     },
     "Ajoute l'exercice au choix ou l'en retire" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds the exercise to the selection or removes it"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -535,6 +835,12 @@
     },
     "Ajoute les exercices de cette séance à ton programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds this workout's exercises to your program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -545,6 +851,12 @@
     },
     "Ajouter" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -555,6 +867,12 @@
     },
     "Ajouter (%lld)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add (%lld)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -565,6 +883,12 @@
     },
     "Ajouter des exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -575,6 +899,12 @@
     },
     "Ajouter une routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -585,6 +915,12 @@
     },
     "Alternatives" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alternatives"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -595,6 +931,12 @@
     },
     "Annuler" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -605,6 +947,12 @@
     },
     "Archiver" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -615,6 +963,12 @@
     },
     "Archiver ce programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive this program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -625,6 +979,12 @@
     },
     "Archiver ce programme ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive this program?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -635,6 +995,12 @@
     },
     "Archiver cet exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive this exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -645,6 +1011,12 @@
     },
     "Archiver cet exercice ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive this exercise?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -655,6 +1027,12 @@
     },
     "Archiver « %@ » ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archive “%@”?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -665,6 +1043,12 @@
     },
     "Associe tes exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Match your exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -675,6 +1059,12 @@
     },
     "Aucun exercice ne correspond à ta recherche." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise matches your search."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -685,6 +1075,12 @@
     },
     "Aucun programme actif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -695,6 +1091,12 @@
     },
     "Aucun programme actif pour l'instant." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active program yet."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -705,6 +1107,12 @@
     },
     "Aucun programme actif. Adopte un modèle ou crée un programme vide." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No active program. Adopt a template or create an empty program."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -715,6 +1123,12 @@
     },
     "Aucune alternative pour cet exercice." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No alternatives for this exercise."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -725,6 +1139,12 @@
     },
     "Aucune course au programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No run in your program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -735,6 +1155,12 @@
     },
     "Aucune séance de charge sur 90 jours : la courbe apparaîtra avec la prochaine." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No weighted workouts in 90 days: the chart will appear with the next one."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -745,6 +1171,12 @@
     },
     "Aucune séance enregistrée avec cet exercice." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workouts logged with this exercise."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -755,6 +1187,12 @@
     },
     "Aucune séance pour l'instant. Tes séances terminées apparaîtront ici." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workouts yet. Your finished workouts will show up here."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -765,6 +1203,12 @@
     },
     "Autres exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Other exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -775,6 +1219,12 @@
     },
     "Bibliothèque d'exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise library"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -785,6 +1235,12 @@
     },
     "Ce fichier n'est pas un export de séances Hevy." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file isn't a Hevy workout export."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -795,6 +1251,12 @@
     },
     "Ce fichier ne contient aucune séance de musculation à importer." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has no strength workouts to import."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -805,6 +1267,12 @@
     },
     "Ce fichier ne contient aucune séance." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This file has no workouts."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -815,6 +1283,12 @@
     },
     "Ce que ton corps peut encaisser aujourd'hui" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your body can handle today"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -825,6 +1299,12 @@
     },
     "Cet exercice est introuvable." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This exercise can't be found."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -835,6 +1315,12 @@
     },
     "Cette routine est introuvable ou ne peut pas être modifiée ici." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This routine can't be found or can't be edited here."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -845,6 +1331,12 @@
     },
     "Cette séance est introuvable. Elle a peut-être été supprimée." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This workout can't be found. It may have been deleted."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -855,6 +1347,12 @@
     },
     "Change l'exercice associé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the matched exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -865,6 +1363,12 @@
     },
     "Chaque exercice de Hevy a déjà un choix. Touche une ligne pour le changer." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each Hevy exercise already has a match. Tap a row to change it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -875,6 +1379,12 @@
     },
     "Charge" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -885,6 +1395,12 @@
     },
     "Choisir le fichier" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose file"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -895,6 +1411,12 @@
     },
     "Choisir un autre fichier" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose another file"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -905,6 +1427,12 @@
     },
     "Choisir un exercice Pulse" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a Pulse exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -915,6 +1443,12 @@
     },
     "Choisis « Exporter les données » et garde le format CSV." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose “Export data” and keep the CSV format."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -925,6 +1459,12 @@
     },
     "Consigne %lld : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue %lld: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -935,6 +1475,12 @@
     },
     "Consignes qui comptent" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cues that matter"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -945,6 +1491,12 @@
     },
     "Continuer à modifier" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep editing"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -955,6 +1507,12 @@
     },
     "Convertie en 1RM estimé (Brzycki), elle se compare à la tendance projetée." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Converted to an estimated 1RM (Brzycki), it's compared with the projected trend."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -965,6 +1523,12 @@
     },
     "Correspondances sûres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confident matches"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -975,6 +1539,12 @@
     },
     "Coupé : la séance ne demande pas le RPE de cet exercice et la progression l'ignore." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: the workout doesn't ask for this exercise's RPE and progression ignores it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -985,6 +1555,12 @@
     },
     "Coupée : aucune hausse n'est proposée, les séries reprennent la dernière fois. Records et historique ne changent pas." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off: no increase is suggested, sets repeat last time. PRs and history don't change."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -995,6 +1571,12 @@
     },
     "Courbe" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curve"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1005,6 +1587,12 @@
     },
     "Course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1015,6 +1603,12 @@
     },
     "Course : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1025,6 +1619,12 @@
     },
     "Course aujourd'hui" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run today"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1035,6 +1635,12 @@
     },
     "Course du jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1045,6 +1651,12 @@
     },
     "Créer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1055,6 +1667,12 @@
     },
     "Créer l'exercice %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create exercise %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1065,6 +1683,12 @@
     },
     "Créer un exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1075,6 +1699,12 @@
     },
     "Créer un exercice perso" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create custom exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1085,6 +1715,12 @@
     },
     "Créer un programme vide" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create empty program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1095,6 +1731,12 @@
     },
     "Créer « %@ »" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Create “%@”"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1105,6 +1747,12 @@
     },
     "Dans Hevy, ouvre ton profil puis les réglages." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Hevy, open your profile, then settings."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1115,6 +1763,12 @@
     },
     "Date" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1125,6 +1779,12 @@
     },
     "Il devient ton programme actif ; l'actuel reste dans tes programmes." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It becomes your active program; your current one stays in your programs."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1135,6 +1795,12 @@
     },
     "Il ne sera plus proposé, mais tes séances le gardent." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It won't be suggested anymore, but your workouts keep it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1145,6 +1811,12 @@
     },
     "Importe ton historique Hevy : la progression part de tes charges dès la première séance." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import your Hevy history: progression starts from your weights at the first workout."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1155,6 +1827,12 @@
     },
     "Lancer la course %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start run %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1165,6 +1843,12 @@
     },
     "Muscles travaillés" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscles worked"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1175,6 +1859,12 @@
     },
     "Muscles travaillés par la séance. %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscles worked in this workout. %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1185,6 +1875,12 @@
     },
     "Note" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1195,6 +1891,12 @@
     },
     "Note de la dernière séance : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note from last workout: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1205,6 +1907,12 @@
     },
     "Rechercher (ex. développé)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search (e.g. bench)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1215,6 +1923,12 @@
     },
     "Réordonner" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1225,6 +1939,12 @@
     },
     "demain" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tomorrow"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1235,6 +1955,12 @@
     },
     "Démarrer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1245,6 +1971,12 @@
     },
     "Démarrer la séance du jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today's workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,6 +1987,12 @@
     },
     "Depuis une séance passée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From a past workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1265,6 +2003,12 @@
     },
     "Dernières séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1275,6 +2019,12 @@
     },
     "Descendre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move down"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1285,6 +2035,12 @@
     },
     "Dupliquer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duplicate"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1295,6 +2051,12 @@
     },
     "Dégressive" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drop set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1305,6 +2067,12 @@
     },
     "Déplie les réglages" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expands the settings"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1315,6 +2083,12 @@
     },
     "Elle disparaît de ton historique et tes records sont recalculés." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's removed from your history and your PRs are recalculated."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1325,6 +2099,12 @@
     },
     "Elle sort aussi de la semaine. Tes anciennes séances la gardent." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It's also removed from the week. Your past workouts keep it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1335,6 +2115,12 @@
     },
     "Enregistre le fichier dans l'app Fichiers, puis choisis-le ici." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save the file to the Files app, then choose it here."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1345,6 +2131,12 @@
     },
     "Enregistrer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1355,6 +2147,12 @@
     },
     "Enregistrer comme routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save as routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1365,6 +2163,12 @@
     },
     "Entre 1 et 10 séries." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 1 and 10 sets."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1375,6 +2179,12 @@
     },
     "Entre 1 et 30 répétitions, le minimum sous le maximum." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 1 and 30 reps, minimum below maximum."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1385,6 +2195,12 @@
     },
     "Entre 5 et 600 secondes, le minimum sous le maximum." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Between 5 and 600 seconds, minimum below maximum."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1395,6 +2211,12 @@
     },
     "Exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1405,6 +2227,12 @@
     },
     "Exercice inconnu" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1415,6 +2243,12 @@
     },
     "Exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1425,6 +2259,12 @@
     },
     "Exercices créés" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercises created"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1435,6 +2275,12 @@
     },
     "Fiches, consignes et tes exercices perso" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guides, cues and your custom exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1445,6 +2291,12 @@
     },
     "Garde l'écran ouvert jusqu'à la fin." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the screen on until it's done."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1455,6 +2307,12 @@
     },
     "Hevy" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hevy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1465,6 +2323,12 @@
     },
     "Historique" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1475,6 +2339,12 @@
     },
     "Ignorer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignore"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1485,6 +2355,12 @@
     },
     "Ignoré" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignored"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1495,6 +2371,12 @@
     },
     "Ignorés" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignored"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1505,6 +2387,12 @@
     },
     "Il ne sera plus actif ni proposé, mais tes séances le gardent." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It won't be active or suggested anymore, but your workouts keep it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1515,6 +2403,12 @@
     },
     "Il ne sera plus proposé, mais tes anciennes séances le gardent." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It won't be suggested anymore, but your past workouts keep it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1525,6 +2419,12 @@
     },
     "Import en cours…" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importing…"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1535,6 +2435,12 @@
     },
     "Import terminé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import complete"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1545,6 +2451,12 @@
     },
     "Importer depuis Hevy" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import from Hevy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1555,6 +2467,12 @@
     },
     "Incrément : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Increment: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1565,6 +2483,12 @@
     },
     "Incrément de charge" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight increment"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1575,6 +2499,12 @@
     },
     "Jour de repos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest day"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1585,6 +2515,12 @@
     },
     "La date de la ligne %@ du fichier est illisible." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date on line %@ of the file can't be read."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1595,6 +2531,12 @@
     },
     "La date estimée viendra avec la tendance." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The estimated date will come with the trend."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1605,6 +2547,12 @@
     },
     "La ligne %@ du fichier est illisible." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line %@ of the file can't be read."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1615,6 +2563,12 @@
     },
     "La tendance apparaîtra après 6 semaines de séances réparties sur 8 semaines." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The trend will appear after 6 weeks of workouts spread over 8 weeks."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1625,6 +2579,12 @@
     },
     "Lancer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1635,6 +2595,12 @@
     },
     "Lancer %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1645,6 +2611,12 @@
     },
     "Le cardio est proposé en « Ignoré » à l'étape suivante, où tu peux le changer." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio is set to “Ignored” in the next step, where you can change it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1655,6 +2627,12 @@
     },
     "Le fichier est lu sur cet appareil : il n'est envoyé nulle part." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The file is read on this device: it isn't sent anywhere."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1665,6 +2643,12 @@
     },
     "Le modèle devient ton programme actif ; l'actuel reste dans tes programmes." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The template becomes your active program; your current one stays in your programs."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1675,6 +2659,12 @@
     },
     "Lecture du fichier…" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading file…"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1685,6 +2675,12 @@
     },
     "Lignes de cardio détectées" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio rows detected"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1695,6 +2691,12 @@
     },
     "Matériel" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipment"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1705,6 +2707,12 @@
     },
     "Maximum : %lld %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum: %lld %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1715,6 +2723,12 @@
     },
     "Meilleure série" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1725,6 +2739,12 @@
     },
     "Mes programmes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My programs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1735,6 +2755,12 @@
     },
     "Mes routines" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My routines"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1745,6 +2771,12 @@
     },
     "Minimum : %lld %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum: %lld %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1755,6 +2787,12 @@
     },
     "Modifier" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1765,6 +2803,12 @@
     },
     "Modifier l'exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1775,6 +2819,12 @@
     },
     "Modifier l'objectif à long terme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit long-term goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1785,6 +2835,12 @@
     },
     "Modèles" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Templates"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1795,6 +2851,12 @@
     },
     "Mon programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1805,6 +2867,12 @@
     },
     "Monter" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1815,6 +2883,12 @@
     },
     "Mouvement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1825,6 +2899,12 @@
     },
     "Muscle principal" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary muscle"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1835,6 +2915,12 @@
     },
     "Muscles" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscles"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1845,6 +2931,12 @@
     },
     "Muscles secondaires" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary muscles"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1855,6 +2947,12 @@
     },
     "Muscles sollicités. Principaux : %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscles worked. Primary: %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1865,6 +2963,12 @@
     },
     "Muscles sollicités. Principaux : %@. Secondaires : %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscles worked. Primary: %@. Secondary: %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1875,6 +2979,12 @@
     },
     "Musculation" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1885,6 +2995,12 @@
     },
     "Musculation : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1895,6 +3011,12 @@
     },
     "Nature de la charge" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load type"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1905,6 +3027,12 @@
     },
     "Nom" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1915,6 +3043,12 @@
     },
     "Nom de l'exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise name"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1925,6 +3059,12 @@
     },
     "Nom de la routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine name"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1935,6 +3075,12 @@
     },
     "Nom de la routine (ex. Push)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine name (e.g. Push)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1945,6 +3091,12 @@
     },
     "Nom du programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program name"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1955,6 +3107,12 @@
     },
     "Note : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1965,6 +3123,12 @@
     },
     "Noter l'effort (RPE)" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate effort (RPE)"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1975,6 +3139,12 @@
     },
     "Nouveau programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1985,6 +3155,12 @@
     },
     "Nouvel exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1995,6 +3171,12 @@
     },
     "Nouvelle routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2005,6 +3187,12 @@
     },
     "Objectif : %@. %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal: %@. %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2015,6 +3203,12 @@
     },
     "Objectif à long terme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-term goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2025,6 +3219,12 @@
     },
     "OK" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2035,6 +3235,12 @@
     },
     "Ouvre l'accueil, où démarrer la séance du jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Today, where you start today's workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2045,6 +3251,12 @@
     },
     "Ouvre l'historique : choisis une séance à enregistrer comme routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens History: choose a workout to save as a routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2055,6 +3267,12 @@
     },
     "Ouvre l'éditeur de la routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the routine editor"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2065,6 +3283,12 @@
     },
     "Ouvre la fiche de l'exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the exercise details"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2075,6 +3299,12 @@
     },
     "Par série" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2085,6 +3315,12 @@
     },
     "Par série · %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per set · %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2095,6 +3331,12 @@
     },
     "Plan de mouvement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement pattern"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2105,6 +3347,12 @@
     },
     "Polyarticulaire" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compound"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2115,6 +3363,12 @@
     },
     "Pour annuler un import raté." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To undo a failed import."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2125,6 +3379,12 @@
     },
     "Principaux : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2135,6 +3395,12 @@
     },
     "Programme actif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2145,6 +3411,12 @@
     },
     "Progression" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Progress"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2155,6 +3427,12 @@
     },
     "Progression proposée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested progression"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2165,6 +3443,12 @@
     },
     "Pulse lit l'export de tes séances Hevy et les ajoute à ton historique, avec tes records." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse reads your Hevy workout export and adds the workouts to your history, with your PRs."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2175,6 +3459,12 @@
     },
     "Pulse n'a pas pu archiver l'exercice." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't archive the exercise."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2185,6 +3475,12 @@
     },
     "Pulse n'a pas pu créer la routine." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't create the routine."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2195,6 +3491,12 @@
     },
     "Pulse n'a pas pu enregistrer ce réglage." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save this setting."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2205,6 +3507,12 @@
     },
     "Pulse n'a pas pu enregistrer cette modification." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save this change."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2215,6 +3523,12 @@
     },
     "Pulse n'a pas pu enregistrer cette routine." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save this routine."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2225,6 +3539,12 @@
     },
     "Pulse n'a pas pu enregistrer l'exercice." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the exercise."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2235,6 +3555,12 @@
     },
     "Pulse n'a pas pu enregistrer l'incrément." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the increment."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2245,6 +3571,12 @@
     },
     "Pulse n'a pas pu enregistrer la routine." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the routine."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2255,6 +3587,12 @@
     },
     "Pulse n'a pas pu importer les séances. Réessaie." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't import the workouts. Try again."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2265,6 +3603,12 @@
     },
     "Pulse n'a pas pu lire ce fichier." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read this file."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2275,6 +3619,12 @@
     },
     "Pulse n'a pas pu lire cette fiche." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load this exercise."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2285,6 +3635,12 @@
     },
     "Pulse n'a pas pu lire cette routine." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load this routine."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2295,6 +3651,12 @@
     },
     "Pulse n'a pas pu lire cette séance." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load this workout."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2305,6 +3667,12 @@
     },
     "Pulse n'a pas pu lire tes programmes." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load your programs."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2315,6 +3683,12 @@
     },
     "Pulse n'a pas pu lire ton historique." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load your history."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2325,6 +3699,12 @@
     },
     "Pulse n'a pas pu lire ton programme." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load your program."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2335,6 +3715,12 @@
     },
     "Pulse n'a pas pu lire toute la bibliothèque." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load the whole library."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2345,6 +3731,12 @@
     },
     "Pulse n'a pas pu retirer l'objectif." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't remove the goal."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2355,6 +3747,12 @@
     },
     "Pulse n'a pas pu supprimer cette séance." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't delete this workout."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2365,6 +3763,12 @@
     },
     "Pulse n'a pas pu supprimer les séances importées." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't delete the imported workouts."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2375,6 +3779,12 @@
     },
     "Période" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2385,6 +3795,12 @@
     },
     "Records établis" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2395,6 +3811,12 @@
     },
     "Repos · prochaine : %@, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest · next: %@, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2405,6 +3827,12 @@
     },
     "Reprendre la séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2415,6 +3843,12 @@
     },
     "Retirer %@ de la routine ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from the routine?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2425,6 +3859,12 @@
     },
     "Retirer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2435,6 +3875,12 @@
     },
     "RPE %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2445,6 +3891,12 @@
     },
     "RPE cible : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target RPE: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2455,6 +3907,12 @@
     },
     "RPE entre 6 et 10, par pas de 0,5." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE between 6 and 10, in steps of 0.5."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2465,6 +3923,12 @@
     },
     "Rend ce programme actif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Makes this program active"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2475,6 +3939,12 @@
     },
     "Renomme le programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renames the program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2485,6 +3955,12 @@
     },
     "Renommer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2495,6 +3971,12 @@
     },
     "Renommer le programme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rename program"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2505,6 +3987,12 @@
     },
     "Renseigne ton ancienneté en musculation (Paramètres) pour une projection plus juste." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your strength training experience (Settings) for a more accurate projection."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2515,6 +4003,12 @@
     },
     "Replie les réglages" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collapses the settings"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2525,6 +4019,12 @@
     },
     "Repos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2535,6 +4035,12 @@
     },
     "Repos : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2545,6 +4051,12 @@
     },
     "Repos aujourd'hui" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest today"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2555,6 +4067,12 @@
     },
     "Repos entre 0 et 5 min, par pas de 15 s." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest between 0 and 5 min, in steps of 15 s."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2565,6 +4083,12 @@
     },
     "Reprendre la proposition" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore the suggestion"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2575,6 +4099,12 @@
     },
     "Reprends ton historique" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bring your history over"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2585,6 +4115,12 @@
     },
     "Retirer de la routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove from routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2595,6 +4131,12 @@
     },
     "Retirer l'objectif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2605,6 +4147,12 @@
     },
     "Retour au résumé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to summary"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2615,6 +4163,12 @@
     },
     "Revenir aux correspondances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back to matches"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2625,6 +4179,12 @@
     },
     "Routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,6 +4195,12 @@
     },
     "Rythme actuel : +%@ de 1RM estimé par mois" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current pace: +%@ est. 1RM per month"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2645,6 +4211,12 @@
     },
     "Rythme actuel : plus %@ de maximum estimé par mois" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current pace: plus %@ of estimated max per month"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2655,6 +4227,12 @@
     },
     "Récents" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2665,6 +4243,12 @@
     },
     "Réessayer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2675,6 +4259,12 @@
     },
     "Région" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2685,6 +4275,12 @@
     },
     "Réglages" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2695,6 +4291,12 @@
     },
     "Sans routine : tu ajoutes les exercices au fil de la séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No routine: you add exercises as you go"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2705,6 +4307,12 @@
     },
     "Séance en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout in progress"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2715,6 +4323,12 @@
     },
     "Séance libre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Free workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2725,6 +4339,12 @@
     },
     "Secondaires : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2735,6 +4355,12 @@
     },
     "Sections de la fiche" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise sections"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2745,6 +4371,12 @@
     },
     "Semaine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2755,6 +4387,12 @@
     },
     "Stable sur la période" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steady over the period"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2765,6 +4403,12 @@
     },
     "Super set avec l'exercice suivant" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Superset with the next exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2775,6 +4419,12 @@
     },
     "Supprimer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2785,6 +4435,12 @@
     },
     "Supprimer cette séance ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this workout?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2795,6 +4451,12 @@
     },
     "Supprimer les séances importées de Hevy ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete workouts imported from Hevy?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2805,6 +4467,12 @@
     },
     "Supprimer toutes les séances importées de Hevy" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all workouts imported from Hevy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2815,6 +4483,12 @@
     },
     "Supprimer « %@ » ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete “%@”?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2825,6 +4499,12 @@
     },
     "Séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2835,6 +4515,12 @@
     },
     "Séance du jour" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2845,6 +4531,12 @@
     },
     "Séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2855,6 +4547,12 @@
     },
     "Séances déjà présentes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts already in Pulse"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2865,6 +4563,12 @@
     },
     "Séances importées" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2875,6 +4579,12 @@
     },
     "Séances à importer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts to import"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2885,6 +4595,12 @@
     },
     "Série %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2895,6 +4611,12 @@
     },
     "Séries : %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets: %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2905,6 +4627,12 @@
     },
     "Technique" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Technique"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2915,6 +4643,12 @@
     },
     "Tendance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trend"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2925,6 +4659,12 @@
     },
     "Tenu en secondes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Held for time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2935,6 +4675,12 @@
     },
     "Terminer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2945,6 +4691,12 @@
     },
     "Tes séances Pulse restent. Tes records sont recalculés." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Pulse workouts stay. Your PRs are recalculated."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2955,6 +4707,12 @@
     },
     "Tes séances passées et tes records" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your past workouts and PRs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2965,6 +4723,12 @@
     },
     "Ton historique, depuis un export CSV" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your history, from a CSV export"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2975,6 +4739,12 @@
     },
     "Tous" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2985,6 +4755,12 @@
     },
     "Tous les exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2995,6 +4771,12 @@
     },
     "Tout matériel" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All equipment"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3005,6 +4787,12 @@
     },
     "Tout supprimer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete all"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3015,6 +4803,12 @@
     },
     "Toutes les séances de ce fichier sont déjà dans Pulse : il n'y a rien à ajouter." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All workouts in this file are already in Pulse: there's nothing to add."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3025,6 +4819,12 @@
     },
     "Tu as signalé : %@. Cet exercice peut les solliciter : ajuste la charge ou prends une alternative." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You flagged: %@. This exercise may strain them: adjust the weight or pick an alternative."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3035,6 +4835,12 @@
     },
     "Tu viens d'une autre app ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coming from another app?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3045,6 +4851,12 @@
     },
     "Une fourchette par série, le minimum sous le maximum." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A range per set, minimum below maximum."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3055,6 +4867,12 @@
     },
     "Une performance visée, par exemple %@ : Pulse estime le mois où tu l'atteindras." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A target performance, for example %@: Pulse estimates the month you'll reach it."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3065,6 +4883,12 @@
     },
     "Une séance est déjà en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A workout is already in progress"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3075,6 +4899,12 @@
     },
     "Unilatéral" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unilateral"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3085,6 +4915,12 @@
     },
     "Vers %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Around %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3095,6 +4931,12 @@
     },
     "Voilà ce que contient ton export" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Here's what your export contains"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3105,6 +4947,12 @@
     },
     "Voir l'historique" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See history"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3115,6 +4963,12 @@
     },
     "Vérifier les correspondances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Review matches"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3125,6 +4979,12 @@
     },
     "abandonnée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "abandoned"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3135,6 +4995,12 @@
     },
     "dimanche" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sunday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3145,6 +5011,12 @@
     },
     "du %@ au %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "from %@ to %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3155,6 +5027,12 @@
     },
     "Fixer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3165,6 +5043,12 @@
     },
     "Fixer un objectif à long terme" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set a long-term goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3175,6 +5059,12 @@
     },
     "formule de Brzycki" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brzycki formula"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3185,6 +5075,12 @@
     },
     "genoux" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "knees"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3195,6 +5091,12 @@
     },
     "hors semaine type" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not in the weekly plan"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3205,6 +5107,12 @@
     },
     "importée de Hevy" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "imported from Hevy"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3215,6 +5123,12 @@
     },
     "jeudi" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Thursday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3225,6 +5139,12 @@
     },
     "lombaires" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lower back"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3235,6 +5155,12 @@
     },
     "lundi" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3245,6 +5171,12 @@
     },
     "mardi" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tuesday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3255,6 +5187,12 @@
     },
     "mercredi" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wednesday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3265,6 +5203,12 @@
     },
     "Plus d'un an au rythme actuel" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More than a year at the current pace"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3275,6 +5219,12 @@
     },
     "poignets" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wrists"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3285,6 +5235,12 @@
     },
     "record" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3295,6 +5251,12 @@
     },
     "reps" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reps"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3305,6 +5267,12 @@
     },
     "s" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "s"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3315,6 +5283,12 @@
     },
     "samedi" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3325,6 +5299,12 @@
     },
     "vendredi" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Friday"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3335,6 +5315,12 @@
     },
     "~ %lld min" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "~ %lld min"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3345,6 +5331,12 @@
     },
     "À choisir" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To choose"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3355,6 +5347,12 @@
     },
     "À l'échec" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To failure"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3365,6 +5363,12 @@
     },
     "À vérifier" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To review"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3375,6 +5379,12 @@
     },
     "À éviter" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avoid"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3385,6 +5395,12 @@
     },
     "Échauffement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3395,6 +5411,12 @@
     },
     "Étape %lld : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3405,6 +5427,12 @@
     },
     "épaules" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shoulders"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3415,6 +5443,12 @@
     },
     "« %@ » est en cours : reprends-la avant d'en lancer une autre." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” is in progress: resume it before starting another one."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3425,6 +5459,12 @@
     },
     "exercice" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3435,6 +5475,12 @@
     },
     "exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3445,6 +5491,12 @@
     },
     "série" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3455,6 +5507,12 @@
     },
     "séries" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sets"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3465,6 +5523,12 @@
     },
     "séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3475,6 +5539,12 @@
     },
     "séances" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "workouts"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3485,6 +5555,12 @@
     },
     "routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3495,6 +5571,12 @@
     },
     "routines" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "routines"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3505,6 +5587,12 @@
     },
     "records" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3515,6 +5603,12 @@
     },
     "répétition" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rep"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3525,6 +5619,12 @@
     },
     "répétitions" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reps"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3535,6 +5635,12 @@
     },
     "seconde" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "second"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3545,6 +5651,12 @@
     },
     "secondes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seconds"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3555,6 +5667,12 @@
     },
     "%@ séance importée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ workout imported"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3565,6 +5683,12 @@
     },
     "%@ séances importées" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ workouts imported"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3575,6 +5699,12 @@
     },
     "Importer %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3585,6 +5715,12 @@
     },
     "non renseignée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not entered"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3595,6 +5731,12 @@
     },
     " puis " : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " then "
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3605,6 +5747,12 @@
     },
     ", puis " : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", then "
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3615,6 +5763,12 @@
     },
     "échauffement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "warm-up"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3625,6 +5779,12 @@
     },
     "dégressive" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "drop set"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3635,6 +5795,12 @@
     },
     "à l'échec" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "to failure"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3645,6 +5811,12 @@
     },
     "%@ au total" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ total"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3655,6 +5827,12 @@
     },
     "maximum estimé %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "estimated max %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3665,6 +5843,12 @@
     },
     "Ajouter %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3675,6 +5859,12 @@
     },
     "environ %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "about %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3685,6 +5875,12 @@
     },
     "%@ par semaine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per week"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3695,6 +5891,12 @@
     },
     "%@ de %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3705,6 +5907,12 @@
     },
     "par série, de %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per set, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3715,6 +5923,12 @@
     },
     "repos %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rest %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3725,6 +5939,12 @@
     },
     "%@, à corriger" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, needs fixing"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3735,6 +5955,12 @@
     },
     "%lld %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3745,6 +5971,12 @@
     },
     "%lld à %lld %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld to %lld %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3755,6 +5987,12 @@
     },
     "Répétitions minimum" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum reps"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3765,6 +6003,12 @@
     },
     "Répétitions maximum" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum reps"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3775,6 +6019,12 @@
     },
     "Durée minimale" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimum duration"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3785,6 +6035,12 @@
     },
     "Durée maximale" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maximum duration"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3795,6 +6051,12 @@
     },
     "%@, série %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, set %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3805,6 +6067,12 @@
     },
     "Charge de la série %lld, en %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight for set %lld, in %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3815,6 +6083,12 @@
     },
     "Répétitions de la série %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps for set %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3825,6 +6099,12 @@
     },
     "Durée de la série %lld, en secondes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration of set %lld, in seconds"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3835,6 +6115,12 @@
     },
     "lest de %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ added weight"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3845,6 +6131,12 @@
     },
     "assistance de %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ assistance"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3855,6 +6147,12 @@
     },
     "Repos, prochaine : %@, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest, next: %@, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3865,6 +6163,12 @@
     },
     "ajustée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "adjusted"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3875,6 +6179,12 @@
     },
     "Filtrer par groupe musculaire" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by muscle group"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3885,6 +6195,12 @@
     },
     "Filtrer par matériel" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filter by equipment"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3895,6 +6211,12 @@
     },
     "Chargement de la séance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading workout"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3905,6 +6227,12 @@
     },
     "RPE de la série %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE for set %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3915,6 +6243,12 @@
     },
     "Atteint le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reached on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3925,6 +6259,12 @@
     },
     "Aucun" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3935,6 +6275,12 @@
     },
     "Charge, en %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight, in %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3945,6 +6291,12 @@
     },
     "Chargement de l'historique" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading history"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3955,6 +6307,12 @@
     },
     "Chargement de la fiche" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading exercise"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3965,6 +6323,12 @@
     },
     "%@, %@ : %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3975,6 +6339,12 @@
     },
     "%@, %@ : %@, puis %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@: %@, then %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3985,6 +6355,12 @@
     },
     "%@, en %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, in %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3995,6 +6371,12 @@
     },
     "Maximum estimé sur une répétition" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated one-rep max"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4005,6 +6387,12 @@
     },
     "aucune valeur" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no value"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4015,6 +6403,12 @@
     },
     "en hausse de %@ en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "up %@ in 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4025,6 +6419,12 @@
     },
     "en baisse de %@ en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "down %@ in 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4035,6 +6435,12 @@
     },
     "inchangé en 30 jours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unchanged in 30 days"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4045,6 +6451,12 @@
     },
     "aucune série" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no sets"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4055,6 +6467,12 @@
     },
     "%@ le %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ on %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4065,6 +6483,12 @@
     },
     "Import terminé : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import complete: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4075,6 +6499,12 @@
     },
     "Séries" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4085,6 +6515,12 @@
     },
     "RPE cible" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target RPE"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4095,6 +6531,12 @@
     },
     "Chargement de la routine" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading routine"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4105,6 +6547,12 @@
     },
     "Terminer le réordonnancement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finish reordering"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4115,6 +6563,12 @@
     },
     "Réordonner les exercices" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reorder exercises"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4125,6 +6579,12 @@
     },
     "Durée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4135,6 +6595,12 @@
     },
     "%@, %@, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4145,6 +6611,12 @@
     },
     "Maximum estimé en %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated max in %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4155,6 +6627,12 @@
     },
     "Plateau possible" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possible plateau"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4165,6 +6643,12 @@
     },
     "Pistes, une à la fois" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ideas, one at a time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4175,6 +6659,12 @@
     },
     "Piste %lld : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Idea %lld: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4185,6 +6675,12 @@
     },
     "Voir une variante : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See a variation: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4195,6 +6691,12 @@
     },
     "Variante possible : %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Possible variation: %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4205,6 +6707,12 @@
     },
     "Pulse n'a pas pu enregistrer l'objectif." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the goal."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4215,6 +6723,12 @@
     },
     "Pulse n'a pas pu enregistrer la course." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the run."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4225,6 +6739,12 @@
     },
     "Cette course est introuvable ou ne peut pas être modifiée ici." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This run can't be found or can't be edited here."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4235,6 +6755,12 @@
     },
     "Choisir une routine, une course ou le repos" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a routine, a run or rest"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4245,6 +6771,12 @@
     },
     "Chargement de la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4255,6 +6787,12 @@
     },
     "Ajouter une course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4265,6 +6803,12 @@
     },
     "Pulse n'a pas pu lire cette course." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't load this run."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4275,6 +6819,12 @@
     },
     "Ajoute une sortie facile de 30 minutes, à régler ensuite" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adds a 30-minute easy run you can adjust later"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4285,6 +6835,12 @@
     },
     "Objectif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4295,6 +6851,12 @@
     },
     "Routines et courses" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Routines and runs"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4305,6 +6867,12 @@
     },
     "Un objectif se fixe avec une charge et 1 à 12 répétitions." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A goal needs a weight and 1 to 12 reps."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4315,6 +6883,12 @@
     },
     "Une durée ou une distance, au choix. Sans objectif, tu cours comme tu le sens." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A duration or a distance, your choice. Without a goal, you run however you like."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4325,6 +6899,12 @@
     },
     "Type de course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run type"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4335,6 +6915,12 @@
     },
     "Ouvre l'éditeur de la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the run editor"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4345,6 +6931,12 @@
     },
     "Distance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4355,6 +6947,12 @@
     },
     "Durée : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duration: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4365,10 +6963,603 @@
     },
     "Distance : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distance : %@"
+          }
+        }
+      }
+    },
+    "Jambes lourdes, puis course intense" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy legs, then hard run"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jambes lourdes, puis course intense"
+          }
+        }
+      }
+    },
+    "Deux séances le même jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two workouts on the same day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deux séances le même jour"
+          }
+        }
+      }
+    },
+    "Un repos complet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A full rest day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un repos complet"
+          }
+        }
+      }
+    },
+    "Pas de fractionné ni de sortie longue dans les 36 h qui suivent une séance de jambes lourde." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No intervals or long run in the 36 h after a heavy leg workout."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de fractionné ni de sortie longue dans les 36 h qui suivent une séance de jambes lourde."
+          }
+        }
+      }
+    },
+    "Un rappel : au moins 6 h entre les deux, la plus technique le matin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A reminder: at least 6 h between them, the more technical one in the morning."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un rappel : au moins 6 h entre les deux, la plus technique le matin."
+          }
+        }
+      }
+    },
+    "Après 7 jours sans repos et un sommeil court, le prochain jour prévu devient un repos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 7 days without rest and short sleep, the next planned day becomes a rest day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après 7 jours sans repos et un sommeil court, le prochain jour prévu devient un repos."
+          }
+        }
+      }
+    },
+    "Règles anti-interférence" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anti-interference rules"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Règles anti-interférence"
+          }
+        }
+      }
+    },
+    "Pulse déplace une séance et te dit pourquoi dans le planning. Tu peux toujours garder le jour prévu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse moves a workout and tells you why in Planning. You can always keep the planned day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse déplace une séance et te dit pourquoi dans le planning. Tu peux toujours garder le jour prévu."
+          }
+        }
+      }
+    },
+    "%@ · prévue %@ prochain" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · next %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · prévue %@ prochain"
+          }
+        }
+      }
+    },
+    "Lancer la course du jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start today's run"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer la course du jour"
+          }
+        }
+      }
+    },
+    "Lancer une course libre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a free run"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer une course libre"
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer tes corrections." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your corrections."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer tes corrections."
+          }
+        }
+      }
+    },
+    "Modifier la séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier la séance"
+          }
+        }
+      }
+    },
+    "RPE de la séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout RPE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE de la séance"
+          }
+        }
+      }
+    },
+    "Ressenti" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Feeling"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ressenti"
+          }
+        }
+      }
+    },
+    "RPE" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RPE"
+          }
+        }
+      }
+    },
+    "—" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "—"
+          }
+        }
+      }
+    },
+    "Séance passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Past workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance passée"
+          }
+        }
+      }
+    },
+    "Quand" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand"
+          }
+        }
+      }
+    },
+    "Début" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début"
+          }
+        }
+      }
+    },
+    "Séance vide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empty workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance vide"
+          }
+        }
+      }
+    },
+    "Les charges proposées viennent de tes séances d'avant cette date. Pas de chrono ni de notification : tu coches ce que tu as fait." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested weights come from your workouts before this date. No timer or notifications: you check off what you did."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les charges proposées viennent de tes séances d'avant cette date. Pas de chrono ni de notification : tu coches ce que tu as fait."
+          }
+        }
+      }
+    },
+    "Saisir les séries" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log sets"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir les séries"
+          }
+        }
+      }
+    },
+    "L'heure de début doit être passée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The start time must be in the past."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'heure de début doit être passée."
+          }
+        }
+      }
+    },
+    "La séance doit être finie : avance l'heure de début ou réduis la durée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The workout must be over: move the start time earlier or shorten the duration."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La séance doit être finie : avance l'heure de début ou réduis la durée."
+          }
+        }
+      }
+    },
+    "Cette date n'existe pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This date doesn't exist."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette date n'existe pas."
+          }
+        }
+      }
+    },
+    "Records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records"
+          }
+        }
+      }
+    },
+    "Allure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allure"
+          }
+        }
+      }
+    },
+    "FC moyenne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avg HR"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC moyenne"
+          }
+        }
+      }
+    },
+    "Vélo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ride"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vélo"
+          }
+        }
+      }
+    },
+    "Nouvelle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle"
+          }
+        }
+      }
+    },
+    "Aller plus loin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go further"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aller plus loin"
+          }
+        }
+      }
+    },
+    "Courir" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courir"
+          }
+        }
+      }
+    },
+    "Ta course du jour, ou une course libre avec le GPS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's run, or a free run with GPS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta course du jour, ou une course libre avec le GPS"
+          }
+        }
+      }
+    },
+    "Saisir une séance passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log a past workout"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir une séance passée"
+          }
+        }
+      }
+    },
+    "Une séance faite sans Pulse, avec sa date et sa durée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A workout done without Pulse, with its date and duration"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une séance faite sans Pulse, avec sa date et sa durée"
+          }
+        }
+      }
+    },
+    "Séance (onglet)" : {
+      "comment" : "Titre de l'onglet Séance",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Train"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance"
           }
         }
       }

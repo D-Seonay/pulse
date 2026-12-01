@@ -37,7 +37,26 @@ enum ExerciseRules {
         if Set(exercise.riskAreas).count != exercise.riskAreas.count {
             add(.riskAreas, "zones à risque en double")
         }
+        issues += englishIssues(for: exercise)
         issues += alternativeIssues(for: exercise, in: library)
+        return issues
+    }
+
+    /// L'anglais (#95) est facultatif ; présent, il suit le français ligne à ligne, aux mêmes longueurs.
+    private static func englishIssues(for exercise: Exercise) -> [ContentIssue] {
+        func mismatch(_ list: LocalizedList) -> Bool {
+            guard let english = list.en else { return false }
+            return english.count != list.fr.count || english.contains { $0.count > ContentValidator.maxTextLength }
+        }
+        var issues: [ContentIssue] = []
+        if mismatch(exercise.cues) {
+            issues.append(ContentIssue(rule: .cues, subject: exercise.id,
+                                       message: "consignes anglaises : autant que les françaises, de 90 caractères au plus"))
+        }
+        if mismatch(exercise.mistakes) {
+            issues.append(ContentIssue(rule: .mistakes, subject: exercise.id,
+                                       message: "erreurs anglaises : autant que les françaises, de 90 caractères au plus"))
+        }
         return issues
     }
 

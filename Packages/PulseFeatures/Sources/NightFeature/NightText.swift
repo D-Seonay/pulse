@@ -27,10 +27,16 @@ struct BreakdownRow: Equatable, Identifiable {
 enum NightText {
     // MARK: - Affichés
 
-    /// « Nuit du 19 au 20 nov. », « Nuit du 31 oct. au 1 nov. » : du soir au jour de réveil.
+    /// « Nuit du 19 au 20 nov. », « Nuit du 31 oct. au 1 nov. » : du soir au jour de réveil. En anglais « Night of Nov 19–20 »,
+    /// « Night of Oct 31–Nov 1 ».
     static func title(_ night: NightSleep, calendar: Calendar) -> String {
         let evening = calendar.date(byAdding: .day, value: -1, to: night.day) ?? night.day
         let sameMonth = calendar.component(.month, from: evening) == calendar.component(.month, from: night.day)
+        guard PulseLocale.isFrench() else {
+            let start = PulseDateText.formatted(evening, calendar: calendar, french: "d MMM", template: "MMMd")
+            let end = PulseDateText.formatted(night.day, calendar: calendar, french: "d MMM", template: sameMonth ? "d" : "MMMd")
+            return String(localized: "Nuit du \(start) au \(end)", bundle: .module)
+        }
         let start = formatted(evening, calendar: calendar, format: sameMonth ? "d" : "d MMM")
         let end = formatted(night.day, calendar: calendar, format: "d MMM")
         return String(localized: "Nuit du \(start) au \(end)", bundle: .module)
@@ -38,8 +44,8 @@ enum NightText {
 
     /// « Endormi à 23:10 · Réveillé à 06:50 · 1 réveil ».
     static func times(_ night: NightSleep, calendar: Calendar) -> String {
-        let asleep = formatted(night.fellAsleep, calendar: calendar, format: "HH:mm")
-        let awake = formatted(night.wokeUp, calendar: calendar, format: "HH:mm")
+        let asleep = PulseDateText.time(night.fellAsleep, calendar: calendar)
+        let awake = PulseDateText.time(night.wokeUp, calendar: calendar)
         return String(localized: "Endormi à \(asleep) · Réveillé à \(awake) · \(awakenings(night.awakenings))", bundle: .module)
     }
 
@@ -100,8 +106,8 @@ enum NightText {
 
     /// « Aussi compté : 18:05–18:30, 25 min ».
     static func otherBlock(_ block: SleepBlock, calendar: Calendar) -> String {
-        let start = formatted(block.start, calendar: calendar, format: "HH:mm")
-        let end = formatted(block.end, calendar: calendar, format: "HH:mm")
+        let start = PulseDateText.time(block.start, calendar: calendar)
+        let end = PulseDateText.time(block.end, calendar: calendar)
         let duration = PulseFormat.duration(minutes: block.asleepMinutes)
         return String(localized: "Aussi compté : \(start)–\(end), \(duration)", bundle: .module)
     }
@@ -212,6 +218,10 @@ enum NightText {
     static func spokenTitle(_ night: NightSleep, calendar: Calendar) -> String {
         let evening = calendar.date(byAdding: .day, value: -1, to: night.day) ?? night.day
         let sameMonth = calendar.component(.month, from: evening) == calendar.component(.month, from: night.day)
+        guard PulseLocale.isFrench() else {
+            let end = sameMonth ? formatted(night.day, calendar: calendar, format: "d") : PulseSpoken.date(night.day, calendar: calendar)
+            return String(localized: "La nuit du \(PulseSpoken.date(evening, calendar: calendar)) au \(end)", bundle: .module)
+        }
         let start = sameMonth ? formatted(evening, calendar: calendar, format: "d") : PulseSpoken.date(evening, calendar: calendar)
         return String(localized: "La nuit du \(start) au \(PulseSpoken.date(night.day, calendar: calendar))", bundle: .module)
     }
@@ -238,7 +248,7 @@ enum NightText {
 
     private static func formatted(_ date: Date, calendar: Calendar, format: String) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = format

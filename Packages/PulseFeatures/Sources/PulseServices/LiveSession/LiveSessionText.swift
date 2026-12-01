@@ -30,11 +30,11 @@ public enum SetDurationText {
 /// Les textes d'un exercice en séance : « précédent » par série, « Dernière fois… » et la ligne qui dit ce que le jour a changé.
 /// `PulseFormat` (design system) n'est pas accessible d'ici : les durées et décimales sont formatées à la française sur place.
 enum LiveSessionText {
-    private static let french = Locale(identifier: "fr_FR")
+    private static var appLocale: Locale { PulseLocale.current }
 
     /// 2,5 ; 62,5 ; 60 : à la française, sans « ,0 ».
     static func decimal(_ value: Double) -> String {
-        value.formatted(.number.locale(french).grouping(.never).precision(.fractionLength(0...2)))
+        value.formatted(.number.locale(appLocale).grouping(.never).precision(.fractionLength(0...2)))
     }
 
     /// Un poids en kilos, écrit dans l'unité affichée, sans symbole : 72.5 → « 72,5 » (une décimale au plus en livres).
@@ -162,9 +162,9 @@ enum LiveSessionText {
     static func kilosSpoken(_ kg: Double, units: PulseUnits = .current) -> String {
         let digits = units.weightFractionDigits(2)
         let value = units.snappedWeight(displayed: units.displayedWeight(kilograms: kg))
-        let text = value.formatted(.number.locale(french).grouping(.automatic).precision(.fractionLength(0...digits)))
+        let text = value.formatted(.number.locale(appLocale).grouping(.automatic).precision(.fractionLength(0...digits)))
         let scale = pow(10, Double(digits))
-        let singular = abs((value * scale).rounded() / scale) < 2
+        let singular = PulseLocale.takesSingular((value * scale).rounded() / scale)
         switch units.weightUnit {
         case .kg:
             return singular ? String(localized: "\(text) kilo", bundle: .module) : String(localized: "\(text) kilos", bundle: .module)

@@ -40,7 +40,7 @@ public final class SupplementsModel {
 
     /// « vendredi 20 novembre ».
     public var dateText: String {
-        overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(Locale(identifier: "fr_FR")))
+        overview.day.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(PulseLocale.current))
     }
 
     /// Relit les compléments du jour. Une lecture qui échoue garde l'affichage précédent et le dit.
@@ -279,7 +279,7 @@ public final class SupplementsModel {
     /// « 85 % », ou « — » sans jour dû.
     public static func rateText(_ regularity: SupplementRegularity?) -> String {
         guard let rate = regularity?.rate else { return "—" }
-        return (rate).formatted(.percent.precision(.fractionLength(0)).locale(Locale(identifier: "fr_FR")))
+        return (rate).formatted(.percent.precision(.fractionLength(0)).locale(PulseLocale.current))
     }
 
     /// « 38 doses ».

@@ -2,7 +2,8 @@ import AVFoundation
 import Foundation
 import PulseDomain
 
-/// Les annonces vocales de la course (spec V2a) : une voix française, par-dessus la musique baissée ou un podcast mis en pause.
+/// Les annonces vocales de la course (spec V2a) : une voix dans la langue de l'app (française, ou anglaise avec l'accent de la
+/// région), par-dessus la musique baissée ou un podcast mis en pause.
 /// `announce` rend la main dès que la phrase est en file : la course n'attend pas la fin de la voix. La session audio est rendue
 /// aux autres apps quand la file est vide, ou au plus tard par le filet de sécurité si iOS perd un rappel de fin.
 final class SpeechRunAnnouncer: RunAnnouncing {
@@ -23,7 +24,7 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     private static let maximumSpeechDuration = Duration.seconds(30)
 
     private let synthesizer = AVSpeechSynthesizer()
-    private let voice = AVSpeechSynthesisVoice(language: "fr-FR")
+    private let voice = RunSpeaker.voice(for: PulseLocale.current)
     /// Les annonces en file ou en cours : la session audio n'est rendue qu'à zéro. `isSpeaking` ne suffit pas, il peut encore
     /// valoir vrai quand le délégué annonce la fin de la dernière phrase.
     private var pending = 0
@@ -36,6 +37,16 @@ private final class RunSpeaker: NSObject, AVSpeechSynthesizerDelegate {
     override private init() {
         super.init()
         synthesizer.delegate = self
+    }
+
+    /// La voix de la langue de l'app, avec l'accent de la région quand iOS en a une (« en-GB », « fr-CA ») ; sinon la voix par
+    /// défaut de la langue (« en-US » pour l'anglais, « fr-FR » pour le français).
+    nonisolated static func voice(for locale: Locale) -> AVSpeechSynthesisVoice? {
+        let language = locale.language.languageCode?.identifier ?? "fr"
+        if let region = locale.region?.identifier, let voice = AVSpeechSynthesisVoice(language: "\(language)-\(region)") {
+            return voice
+        }
+        return AVSpeechSynthesisVoice(language: language == "en" ? "en-US" : language == "fr" ? "fr-FR" : language)
     }
 
     func speak(_ text: String) {

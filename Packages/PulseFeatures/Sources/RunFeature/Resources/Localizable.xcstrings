@@ -3,6 +3,12 @@
   "strings" : {
     "%@ battements par minute" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ beats per minute"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13,6 +19,12 @@
     },
     "%@ de dénivelé positif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ of elevation gain"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33,6 +45,12 @@
     },
     "%@ · obj. %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · goal %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -63,6 +81,12 @@
     },
     "%@. %@. Allure %@." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@. %@. Pace %@."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,6 +97,12 @@
     },
     "%lld h %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld:%2$@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -113,6 +143,12 @@
     },
     "Allure du kilomètre en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current kilometer pace"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -123,6 +159,12 @@
     },
     "Allure moyenne" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average pace"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -133,6 +175,12 @@
     },
     "Annonces vocales" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice announcements"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -143,6 +191,12 @@
     },
     "Annuler" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -183,6 +237,12 @@
     },
     "Comment s'est passée la course ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How did the run go?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -193,6 +253,12 @@
     },
     "Course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -203,6 +269,12 @@
     },
     "Course en cours" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run in progress"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -213,6 +285,12 @@
     },
     "Course en pause" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run paused"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -223,6 +301,12 @@
     },
     "Course interrompue : enregistrer %@ jusqu'à %@ ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run interrupted: save %@ up to %@?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -233,6 +317,12 @@
     },
     "Course interrompue : l'enregistrer jusqu'à %@ ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run interrupted: save it up to %@?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -243,6 +333,12 @@
     },
     "Course terminée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run finished"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -253,6 +349,12 @@
     },
     "Course toujours en cours ? Pulse peut la terminer à %@, ton dernier déplacement." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still running? Pulse can end the run at %@, when you last moved."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -263,6 +365,12 @@
     },
     "Distance" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -273,6 +381,12 @@
     },
     "Distance, temps et allure à chaque kilomètre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance, time and pace at every kilometer"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -283,6 +397,12 @@
     },
     "Dénivelé" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elevation"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -323,6 +443,12 @@
     },
     "Effort global ressenti" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overall perceived effort"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -333,6 +459,12 @@
     },
     "En mouvement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -343,6 +475,12 @@
     },
     "En pause" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paused"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -353,6 +491,12 @@
     },
     "Enregistrer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -373,6 +517,12 @@
     },
     "FC moyenne" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avg HR"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -403,6 +553,12 @@
     },
     "Fréquence cardiaque" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -413,6 +569,12 @@
     },
     "GPS" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -423,6 +585,12 @@
     },
     "Indisponible" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unavailable"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -433,6 +601,12 @@
     },
     "Kilomètre %lld partiel, %@, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partial kilometer %lld, %@, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -443,6 +617,12 @@
     },
     "Kilomètre %lld, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilometer %lld, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -453,6 +633,12 @@
     },
     "Km %lld" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Km %lld"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -463,6 +649,12 @@
     },
     "La course continue en arrière-plan" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run continues in the background"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -473,6 +665,12 @@
     },
     "La course, son tracé et l'entraînement écrit dans Apple Santé sont supprimés." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The run, its route and the workout saved to Apple Health will be deleted."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -483,6 +681,12 @@
     },
     "La distance comptera dès le premier signal précis" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance will count from the first accurate signal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -493,6 +697,12 @@
     },
     "Localisation refusée : seul le temps est enregistré." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location denied: only time is recorded."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -503,6 +713,12 @@
     },
     "Mettre la course en pause" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -513,6 +729,12 @@
     },
     "Mi-objectif." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halfway to goal."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -523,6 +745,12 @@
     },
     "Note" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Note"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -533,6 +761,12 @@
     },
     "Note ton effort : sans note, Pulse l'estime" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate your effort: if you don't, Pulse estimates it"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -543,6 +777,12 @@
     },
     "Objectif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -553,6 +793,12 @@
     },
     "Objectif : %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal: %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -563,6 +809,12 @@
     },
     "Objectif atteint." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -573,6 +825,12 @@
     },
     "Parti avant le signal : la distance compte depuis le premier point GPS précis." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Started before the signal: distance counts from the first accurate GPS point."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -583,6 +841,12 @@
     },
     "Partir" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -593,6 +857,12 @@
     },
     "Pas noté" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not rated"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -603,6 +873,12 @@
     },
     "Pause" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -613,6 +889,12 @@
     },
     "Progression de l'objectif" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal progress"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -623,6 +905,12 @@
     },
     "Prêt" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -633,6 +921,12 @@
     },
     "Pulse n'a pas pu démarrer la course." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't start the run."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -643,6 +937,12 @@
     },
     "Pulse n'a pas pu enregistrer la course interrompue." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the interrupted run."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -653,6 +953,12 @@
     },
     "Pulse n'a pas pu enregistrer le récap." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the recap."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -663,6 +969,12 @@
     },
     "Pulse n'a pas pu supprimer la course." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't delete the run."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -673,6 +985,12 @@
     },
     "Pulse n'a pas pu terminer la course." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't end the run."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -683,6 +1001,12 @@
     },
     "Recherche du signal" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching for signal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -693,6 +1017,12 @@
     },
     "Reprendre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,6 +1033,12 @@
     },
     "Reprendre la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -713,6 +1049,12 @@
     },
     "Reprise de la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resuming run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -723,6 +1065,12 @@
     },
     "Récap" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recap"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -733,6 +1081,12 @@
     },
     "Réduire la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minimize run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -743,6 +1097,12 @@
     },
     "Réessayer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -753,6 +1113,12 @@
     },
     "Signal GPS" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -763,6 +1129,12 @@
     },
     "Signal GPS prêt" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal ready"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -773,6 +1145,12 @@
     },
     "Signal faible" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weak signal"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -783,6 +1161,12 @@
     },
     "Supprimer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -793,6 +1177,12 @@
     },
     "Supprimer la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -803,6 +1193,12 @@
     },
     "Supprimer la course ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete run?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -813,6 +1209,12 @@
     },
     "Temps en mouvement" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moving time"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -823,6 +1225,12 @@
     },
     "Temps par kilomètre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time per kilometer"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -843,6 +1251,12 @@
     },
     "Terminer" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -853,6 +1267,12 @@
     },
     "Terminer la course" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End run"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -863,6 +1283,12 @@
     },
     "Terminer la course ?" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End run?"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -873,6 +1299,12 @@
     },
     "Tracé de la course, %@" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Run route, %@"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -883,6 +1315,12 @@
     },
     "Une course interrompue attend : enregistre-la ou supprime-la d'abord." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An interrupted run is waiting: save or delete it first."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -893,6 +1331,12 @@
     },
     "Une séance de musculation est en cours." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A strength workout is in progress."
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -903,6 +1347,12 @@
     },
     "allure km" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "km pace"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -913,6 +1363,12 @@
     },
     "heure" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hour"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -923,6 +1379,12 @@
     },
     "heures" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hours"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -933,6 +1395,12 @@
     },
     "kilomètre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kilometer"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -943,6 +1411,12 @@
     },
     "kilomètres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kilometers"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -953,6 +1427,12 @@
     },
     "minute" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minute"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -963,6 +1443,12 @@
     },
     "minutes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -973,6 +1459,12 @@
     },
     "moyenne" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "average"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -983,6 +1475,12 @@
     },
     "mètre" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "meter"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -993,6 +1491,12 @@
     },
     "mètres" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "meters"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1003,6 +1507,12 @@
     },
     "non mesurée" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "not measured"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1013,6 +1523,12 @@
     },
     "pas encore d'allure" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no pace yet"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1033,6 +1549,12 @@
     },
     "seconde" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "second"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1043,10 +1565,96 @@
     },
     "secondes" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "seconds"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "secondes"
+          }
+        }
+      }
+    },
+    "Position précise désactivée : seul le temps est enregistré. Active « Position exacte » pour Pulse dans les réglages d'iOS pour mesurer la distance." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precise location is off: only time is recorded. Turn on “Precise Location” for Pulse in iOS Settings to measure distance."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position précise désactivée : seul le temps est enregistré. Active « Position exacte » pour Pulse dans les réglages d'iOS pour mesurer la distance."
+          }
+        }
+      }
+    },
+    "Position approximative" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approximate location"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position approximative"
+          }
+        }
+      }
+    },
+    "Allure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allure"
+          }
+        }
+      }
+    },
+    "Ouvrir les réglages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages"
+          }
+        }
+      }
+    },
+    "Ouvre les réglages de Pulse dans iOS, où activer la position exacte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Pulse's iOS Settings, where you can turn on precise location"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre les réglages de Pulse dans iOS, où activer la position exacte"
           }
         }
       }

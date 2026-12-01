@@ -39,7 +39,7 @@ extension TodayModel {
             return String(localized: "hier", bundle: .module)
         }
         // Un style de format, pas un `DateFormatter` coûteux recréé à chaque rendu de l'en-tête.
-        let style = Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar, timeZone: calendar.timeZone)
+        let style = Date.FormatStyle(locale: PulseLocale.current, calendar: calendar, timeZone: calendar.timeZone)
         return date.formatted(style.day().month(spoken ? .wide : .abbreviated))
     }
 

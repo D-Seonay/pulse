@@ -82,7 +82,7 @@ struct HypnogramChart: View {
         .chartYAxis(.hidden)
         // La zone de tracé fait exactement une rangée par phase, pour tomber en face de la colonne des noms.
         .chartPlotStyle { plot in plot.frame(height: CGFloat(rows.count) * rowHeight) }
-        .environment(\.locale, Locale(identifier: "fr_FR"))
+        .environment(\.locale, PulseLocale.current)
         .environment(\.calendar, calendar)
         .environment(\.timeZone, calendar.timeZone)
         .accessibilityElement(children: .ignore)

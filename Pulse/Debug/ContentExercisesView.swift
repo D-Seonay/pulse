@@ -13,7 +13,7 @@ struct ContentExercisesView: View {
                 Section("\(group.pattern.localizedName) · \(group.exercises.count)") {
                     ForEach(group.exercises) { exercise in
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(exercise.name.fr).font(.headline)
+                            Text(exercise.name.localized).font(.headline)
                             Text("\(exercise.equipment.localizedName) · \(exercise.primaryMuscles.first?.localizedName ?? "–")"
                                  + " · \(exercise.alternatives.count) alt.")
                                 .font(.footnote)

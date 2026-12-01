@@ -28,6 +28,11 @@
           "Omoplates serrées et abaissées sur le banc.",
           "Barre au niveau du bas des pectoraux, coudes à 45°.",
           "Pieds ancrés, pousser le sol pendant la montée."
+        ],
+        "en": [
+          "Shoulder blades pinched and down on the bench.",
+          "Bar to the lower chest, elbows at 45°.",
+          "Feet planted, drive through the floor on the way up."
         ]
       },
       "mistakes": {
@@ -35,6 +40,11 @@
           "Rebondir la barre sur la poitrine.",
           "Décoller les fesses du banc.",
           "Coudes écartés à 90°, épaules exposées."
+        ],
+        "en": [
+          "Bouncing the bar off your chest.",
+          "Lifting your glutes off the bench.",
+          "Elbows flared to 90°, shoulders exposed."
         ]
       },
       "alternatives": [
@@ -69,12 +79,21 @@
           "Haltères au niveau de la poitrine, poignets droits.",
           "Monter en légère convergence sans cogner les haltères.",
           "Omoplates serrées pendant toute la série."
+        ],
+        "en": [
+          "Dumbbells at chest level, wrists straight.",
+          "Press up and slightly in without clanking the dumbbells.",
+          "Shoulder blades pinched for the whole set."
         ]
       },
       "mistakes": {
         "fr": [
           "Descendre trop bas et tirer sur les épaules.",
           "Laisser les coudes partir à 90°."
+        ],
+        "en": [
+          "Going too deep and straining the shoulders.",
+          "Letting the elbows flare to 90°."
         ]
       },
       "alternatives": [
@@ -109,12 +128,21 @@
           "Banc incliné à 30° environ, pas plus.",
           "Descendre les haltères vers le haut des pectoraux.",
           "Garder le bas du dos en contact avec le banc."
+        ],
+        "en": [
+          "Bench at about 30°, no higher.",
+          "Lower the dumbbells toward the upper chest.",
+          "Keep your lower back against the bench."
         ]
       },
       "mistakes": {
         "fr": [
           "Incliner le banc à 45° et plus : les épaules prennent tout.",
           "Cambrer pour transformer le mouvement en développé plat."
+        ],
+        "en": [
+          "Setting the bench at 45° or more: the shoulders take over.",
+          "Arching hard and turning it into a flat press."
         ]
       },
       "alternatives": [
@@ -149,12 +177,21 @@
           "Régler le siège : poignées à hauteur des pectoraux.",
           "Pousser en serrant les pectoraux, sans verrouiller les coudes.",
           "Revenir lentement jusqu'à l'étirement, sans claquer les plaques."
+        ],
+        "en": [
+          "Set the seat so the handles are at chest height.",
+          "Press by squeezing your chest, without locking the elbows.",
+          "Return slowly to a full stretch without slamming the plates."
         ]
       },
       "mistakes": {
         "fr": [
           "Siège trop bas, poussée vers le haut.",
           "Décoller le dos du dossier pour pousser plus lourd."
+        ],
+        "en": [
+          "Seat too low, pressing upward.",
+          "Lifting your back off the pad to press heavier."
         ]
       },
       "alternatives": [
@@ -189,12 +226,21 @@
           "Dos et tête contre le dossier.",
           "Pousser vers le haut et l'avant en suivant les poignées.",
           "Contrôler le retour sur deux secondes."
+        ],
+        "en": [
+          "Back and head against the pad.",
+          "Press up and forward, following the handles.",
+          "Control the return over two seconds."
         ]
       },
       "mistakes": {
         "fr": [
           "Cambrer et pousser avec les lombaires.",
           "Amplitude courte sur les dernières répétitions."
+        ],
+        "en": [
+          "Arching and pressing with your lower back.",
+          "Cutting the range of motion on the last reps."
         ]
       },
       "alternatives": [
@@ -230,12 +276,21 @@
           "Corps gainé en ligne droite de la tête aux talons.",
           "Mains sous les épaules, coudes à 45°.",
           "Poitrine proche du sol à chaque répétition."
+        ],
+        "en": [
+          "Body braced in a straight line from head to heels.",
+          "Hands under the shoulders, elbows at 45°.",
+          "Chest close to the floor on every rep."
         ]
       },
       "mistakes": {
         "fr": [
           "Hanches qui s'affaissent ou qui montent.",
           "Demi-amplitude pour aller plus vite."
+        ],
+        "en": [
+          "Hips sagging or piking up.",
+          "Half reps to go faster."
         ]
       },
       "alternatives": [
@@ -272,12 +327,21 @@
           "Coudes légèrement fléchis, fixés pendant la série.",
           "Rapprocher les bras en serrant les pectoraux.",
           "Ouvrir jusqu'à l'étirement, sans forcer l'épaule."
+        ],
+        "en": [
+          "Elbows slightly bent and locked in place for the set.",
+          "Bring the arms together by squeezing your chest.",
+          "Open to a stretch without forcing the shoulder."
         ]
       },
       "mistakes": {
         "fr": [
           "Charger trop et plier les coudes pour pousser.",
           "Ouvrir trop loin derrière le plan des épaules."
+        ],
+        "en": [
+          "Loading too heavy and bending the elbows to push.",
+          "Opening too far behind the line of the shoulders."
         ]
       },
       "alternatives": [
@@ -311,12 +375,21 @@
           "Un pied devant, buste légèrement penché.",
           "Croiser les mains devant le bas des pectoraux.",
           "Contrôler le retour jusqu'à l'étirement."
+        ],
+        "en": [
+          "One foot forward, torso leaning slightly.",
+          "Cross your hands in front of the lower chest.",
+          "Control the return to a full stretch."
         ]
       },
       "mistakes": {
         "fr": [
           "Tirer avec les biceps en pliant les coudes.",
           "Balancer le buste pour lancer la charge."
+        ],
+        "en": [
+          "Pulling with the biceps by bending the elbows.",
+          "Swinging the torso to heave the weight."
         ]
       },
       "alternatives": [
@@ -350,12 +423,21 @@
           "Haltères au-dessus de la poitrine, coudes un peu fléchis.",
           "Ouvrir en arc de cercle jusqu'à l'étirement.",
           "Remonter en serrant les pectoraux, pas en poussant."
+        ],
+        "en": [
+          "Dumbbells over the chest, elbows slightly bent.",
+          "Open in a wide arc down to a stretch.",
+          "Come back up by squeezing the chest, not pressing."
         ]
       },
       "mistakes": {
         "fr": [
           "Descendre trop bas avec des charges lourdes.",
           "Transformer l'écarté en développé."
+        ],
+        "en": [
+          "Going too deep with heavy weights.",
+          "Turning the fly into a press."
         ]
       },
       "alternatives": [
@@ -392,12 +474,21 @@
           "Poulies en position basse, paumes vers l'avant.",
           "Monter les mains en arc vers la hauteur des yeux.",
           "Serrer le haut des pectoraux une seconde."
+        ],
+        "en": [
+          "Pulleys set low, palms facing forward.",
+          "Raise your hands in an arc up to eye level.",
+          "Squeeze the upper chest for one second."
         ]
       },
       "mistakes": {
         "fr": [
           "Hausser les épaules en montant.",
           "Coudes qui se plient pour tricher."
+        ],
+        "en": [
+          "Shrugging on the way up.",
+          "Bending the elbows to cheat."
         ]
       },
       "alternatives": [
@@ -434,12 +525,21 @@
           "Barre sur le haut des pectoraux, avant-bras verticaux.",
           "Serrer fessiers et abdos avant de pousser.",
           "Passer la tête sous la barre une fois celle-ci au-dessus du front."
+        ],
+        "en": [
+          "Bar on the upper chest, forearms vertical.",
+          "Squeeze glutes and abs before you press.",
+          "Push your head through once the bar clears your forehead."
         ]
       },
       "mistakes": {
         "fr": [
           "Cambrer les lombaires pour pousser.",
           "Barre qui part en avant, loin du visage."
+        ],
+        "en": [
+          "Arching the lower back to press.",
+          "Bar drifting forward, away from your face."
         ]
       },
       "alternatives": [
@@ -477,12 +577,21 @@
           "Dossier légèrement incliné, dos plaqué.",
           "Haltères à hauteur d'oreilles au départ.",
           "Pousser en légère convergence sans cogner."
+        ],
+        "en": [
+          "Backrest slightly reclined, back flat against it.",
+          "Start with the dumbbells at ear height.",
+          "Press up and slightly in without clanking."
         ]
       },
       "mistakes": {
         "fr": [
           "Descendre les haltères sous les oreilles avec des charges lourdes.",
           "Décoller le dos du dossier."
+        ],
+        "en": [
+          "Lowering the dumbbells below the ears with heavy weights.",
+          "Lifting your back off the pad."
         ]
       },
       "alternatives": [
@@ -520,12 +629,21 @@
           "Siège réglé : poignées au niveau des oreilles.",
           "Pousser sans verrouiller les coudes en haut.",
           "Redescendre jusqu'aux oreilles, pas plus bas."
+        ],
+        "en": [
+          "Set the seat so the handles are at ear level.",
+          "Press without locking the elbows at the top.",
+          "Lower back to ear level, no lower."
         ]
       },
       "mistakes": {
         "fr": [
           "Siège trop haut, amplitude réduite.",
           "Pousser avec les lombaires en se cambrant."
+        ],
+        "en": [
+          "Seat too high, shortened range of motion.",
+          "Arching and pressing with your lower back."
         ]
       },
       "alternatives": [
@@ -563,12 +681,21 @@
           "Départ paumes vers soi, haltères devant les épaules.",
           "Tourner les paumes vers l'avant en montant.",
           "Mouvement lent, sans à-coups aux épaules."
+        ],
+        "en": [
+          "Start palms facing you, dumbbells in front of the shoulders.",
+          "Rotate the palms forward as you press.",
+          "Move slowly, no jerking at the shoulders."
         ]
       },
       "mistakes": {
         "fr": [
           "Charges trop lourdes : la rotation devient dangereuse.",
           "Finir le mouvement avec les coudes verrouillés."
+        ],
+        "en": [
+          "Going too heavy: the rotation becomes dangerous.",
+          "Finishing with the elbows locked out."
         ]
       },
       "alternatives": [
@@ -605,12 +732,21 @@
           "Coussinets juste au-dessus des coudes.",
           "Monter jusqu'à l'horizontale, pas plus.",
           "Descendre sur deux secondes sans reposer la charge."
+        ],
+        "en": [
+          "Pads just above the elbows.",
+          "Raise to horizontal, no higher.",
+          "Lower over two seconds without resting the weight."
         ]
       },
       "mistakes": {
         "fr": [
           "Hausser les épaules en montant.",
           "Pousser avec les mains au lieu des coudes."
+        ],
+        "en": [
+          "Shrugging on the way up.",
+          "Pushing with the hands instead of the elbows."
         ]
       },
       "alternatives": [
@@ -644,12 +780,21 @@
           "Buste très légèrement penché, coudes un peu fléchis.",
           "Monter les coudes, pas les mains.",
           "Arrêter à hauteur d'épaule et freiner la descente."
+        ],
+        "en": [
+          "Torso leaning very slightly, elbows a little bent.",
+          "Lead with the elbows, not the hands.",
+          "Stop at shoulder height and slow the descent."
         ]
       },
       "mistakes": {
         "fr": [
           "Balancer le buste pour lancer les haltères.",
           "Monter au-dessus de l'horizontale."
+        ],
+        "en": [
+          "Swinging the torso to heave the dumbbells.",
+          "Raising above horizontal."
         ]
       },
       "alternatives": [
@@ -683,12 +828,21 @@
           "Poulie basse, câble passant devant le corps.",
           "Monter le coude vers l'extérieur jusqu'à l'horizontale.",
           "Tension constante : ne pas reposer la charge en bas."
+        ],
+        "en": [
+          "Low pulley, cable running in front of your body.",
+          "Raise the elbow out to the side up to horizontal.",
+          "Constant tension: don't let the weight rest at the bottom."
         ]
       },
       "mistakes": {
         "fr": [
           "Tourner le buste pour aider.",
           "Coude qui se plie à 90° en montant."
+        ],
+        "en": [
+          "Twisting the torso to help.",
+          "Elbow bending to 90° on the way up."
         ]
       },
       "alternatives": [
@@ -723,12 +877,21 @@
           "Poitrine contre le dossier, bras presque tendus.",
           "Ouvrir les bras en arrière en serrant les omoplates en fin de course seulement.",
           "Revenir lentement sans laisser les plaques se toucher."
+        ],
+        "en": [
+          "Chest against the pad, arms almost straight.",
+          "Open the arms back; pinch the shoulder blades only at the end.",
+          "Return slowly without letting the plates touch."
         ]
       },
       "mistakes": {
         "fr": [
           "Plier les coudes et tirer avec le dos.",
           "Charger trop et réduire l'amplitude."
+        ],
+        "en": [
+          "Bending the elbows and pulling with your back.",
+          "Loading too heavy and shortening the range of motion."
         ]
       },
       "alternatives": [
@@ -763,12 +926,21 @@
           "Corde à hauteur du visage, prise paumes vers l'intérieur.",
           "Tirer vers les oreilles en écartant les mains.",
           "Finir coudes hauts, omoplates serrées."
+        ],
+        "en": [
+          "Rope at face height, palms facing in.",
+          "Pull toward your ears while spreading your hands.",
+          "Finish with elbows high, shoulder blades pinched."
         ]
       },
       "mistakes": {
         "fr": [
           "Tirer vers la poitrine comme un rowing.",
           "Pencher le buste en arrière pour tirer lourd."
+        ],
+        "en": [
+          "Pulling to the chest like a row.",
+          "Leaning back to pull heavy."
         ]
       },
       "alternatives": [
@@ -803,12 +975,21 @@
           "Cuisses bloquées sous les coussinets.",
           "Tirer les coudes vers les hanches, poitrine haute.",
           "Remonter lentement jusqu'à l'étirement complet."
+        ],
+        "en": [
+          "Thighs locked under the pads.",
+          "Drive the elbows toward the hips, chest up.",
+          "Return slowly to a full stretch."
         ]
       },
       "mistakes": {
         "fr": [
           "Se pencher en arrière pour tirer plus lourd.",
           "Tirer avec les bras, épaules hautes."
+        ],
+        "en": [
+          "Leaning back to pull heavier.",
+          "Pulling with the arms, shoulders shrugged."
         ]
       },
       "alternatives": [
@@ -843,12 +1024,21 @@
           "Prise un peu plus large que les épaules.",
           "Amener la barre vers le haut de la poitrine.",
           "Épaules basses pendant toute la série."
+        ],
+        "en": [
+          "Grip slightly wider than shoulder width.",
+          "Pull the bar to the upper chest.",
+          "Shoulders down for the whole set."
         ]
       },
       "mistakes": {
         "fr": [
           "Tirer derrière la nuque.",
           "Balancer le buste à chaque répétition."
+        ],
+        "en": [
+          "Pulling behind the neck.",
+          "Swinging the torso on every rep."
         ]
       },
       "alternatives": [
@@ -884,12 +1074,21 @@
           "Départ bras tendus, épaules engagées.",
           "Tirer les coudes vers le bas jusqu'au menton au-dessus de la barre.",
           "Descendre en contrôle jusqu'à l'extension complète."
+        ],
+        "en": [
+          "Start from a dead hang, shoulders engaged.",
+          "Drive the elbows down until your chin clears the bar.",
+          "Lower under control to full extension."
         ]
       },
       "mistakes": {
         "fr": [
           "Balancer les jambes pour monter.",
           "S'arrêter à mi-hauteur sur les dernières répétitions."
+        ],
+        "en": [
+          "Kicking the legs to get up.",
+          "Stopping halfway on the last reps."
         ]
       },
       "alternatives": [
@@ -924,12 +1123,21 @@
           "Genoux sur la plateforme, bras tendus au départ.",
           "Tirer jusqu'au menton au niveau des poignées.",
           "Réduire l'assistance de 2,5 kg quand toutes les séries passent."
+        ],
+        "en": [
+          "Knees on the platform, arms straight to start.",
+          "Pull until your chin reaches the handles.",
+          "Drop the assistance by 2.5 kg once all sets are complete."
         ]
       },
       "mistakes": {
         "fr": [
           "Trop d'assistance : le mouvement ne travaille plus rien.",
           "Pousser sur la plateforme avec les jambes."
+        ],
+        "en": [
+          "Too much assistance: the movement stops working anything.",
+          "Pushing off the platform with your legs."
         ]
       },
       "alternatives": [
@@ -965,12 +1173,21 @@
           "Poitrine contre le support, pieds calés.",
           "Tirer les coudes en arrière le long du corps.",
           "Serrer les omoplates une seconde en fin de course."
+        ],
+        "en": [
+          "Chest against the pad, feet set.",
+          "Drive the elbows back along your sides.",
+          "Squeeze the shoulder blades for one second at the end."
         ]
       },
       "mistakes": {
         "fr": [
           "Décoller la poitrine du support pour tirer.",
           "Tirer avec les biceps, coudes qui s'écartent."
+        ],
+        "en": [
+          "Lifting your chest off the pad to pull.",
+          "Pulling with the biceps, elbows flaring."
         ]
       },
       "alternatives": [
@@ -1006,12 +1223,21 @@
           "Buste droit, genoux légèrement fléchis.",
           "Tirer la poignée vers le nombril, coudes près du corps.",
           "Laisser les omoplates s'écarter en avant sans arrondir le dos."
+        ],
+        "en": [
+          "Torso upright, knees slightly bent.",
+          "Pull the handle to your navel, elbows close to your body.",
+          "Let the shoulder blades reach forward without rounding your back."
         ]
       },
       "mistakes": {
         "fr": [
           "Se balancer d'avant en arrière à chaque répétition.",
           "Arrondir le bas du dos sur l'étirement."
+        ],
+        "en": [
+          "Rocking back and forth on every rep.",
+          "Rounding the lower back on the stretch."
         ]
       },
       "alternatives": [
@@ -1048,12 +1274,21 @@
           "Buste penché à 45°, dos plat, genoux fléchis.",
           "Tirer la barre vers le bas du ventre.",
           "Fixer la position du buste pendant toute la série."
+        ],
+        "en": [
+          "Torso hinged to 45°, back flat, knees bent.",
+          "Pull the bar to your lower belly.",
+          "Hold your torso angle for the whole set."
         ]
       },
       "mistakes": {
         "fr": [
           "Se redresser à chaque répétition pour tirer plus lourd.",
           "Arrondir le dos sous la charge."
+        ],
+        "en": [
+          "Standing up on every rep to pull heavier.",
+          "Rounding your back under the load."
         ]
       },
       "alternatives": [
@@ -1092,12 +1327,21 @@
           "Main et genou sur le banc, dos plat.",
           "Tirer le coude vers la hanche, pas vers l'épaule.",
           "Étirer le dos en bas sans tourner le buste."
+        ],
+        "en": [
+          "Hand and knee on the bench, back flat.",
+          "Pull the elbow toward the hip, not the shoulder.",
+          "Stretch the back at the bottom without twisting the torso."
         ]
       },
       "mistakes": {
         "fr": [
           "Tourner le buste pour monter l'haltère.",
           "Tirer avec le bras, coude qui s'écarte."
+        ],
+        "en": [
+          "Twisting the torso to lift the dumbbell.",
+          "Pulling with the arm, elbow flaring."
         ]
       },
       "alternatives": [
@@ -1133,12 +1377,21 @@
           "Poitrine collée au support, pieds stables.",
           "Tirer les coudes en arrière et vers le bas.",
           "Marquer un temps omoplates serrées."
+        ],
+        "en": [
+          "Chest glued to the pad, feet stable.",
+          "Drive the elbows back and down.",
+          "Pause with the shoulder blades pinched."
         ]
       },
       "mistakes": {
         "fr": [
           "Soulever la poitrine du support.",
           "Hausser les épaules en tirant."
+        ],
+        "en": [
+          "Lifting your chest off the pad.",
+          "Shrugging as you pull."
         ]
       },
       "alternatives": [
@@ -1172,12 +1425,21 @@
           "Aisselles calées sur le haut du pupitre.",
           "Monter sans décoller les coudes du coussin.",
           "Descendre lentement sans tendre complètement les coudes sous charge."
+        ],
+        "en": [
+          "Armpits snug against the top of the pad.",
+          "Curl up without lifting the elbows off the pad.",
+          "Lower slowly without fully straightening the elbows under load."
         ]
       },
       "mistakes": {
         "fr": [
           "Soulever les coudes du pupitre en haut du mouvement.",
           "Laisser tomber la charge en extension complète."
+        ],
+        "en": [
+          "Lifting the elbows off the pad at the top.",
+          "Letting the weight drop into full extension."
         ]
       },
       "alternatives": [
@@ -1210,12 +1472,21 @@
           "Paumes face à face pendant tout le mouvement.",
           "Coudes fixes le long du corps.",
           "Monter jusqu'à l'épaule, redescendre sur deux secondes."
+        ],
+        "en": [
+          "Palms facing each other throughout.",
+          "Elbows fixed at your sides.",
+          "Curl up to the shoulder, lower over two seconds."
         ]
       },
       "mistakes": {
         "fr": [
           "Balancer le buste pour monter les haltères.",
           "Avancer les coudes en fin de montée."
+        ],
+        "en": [
+          "Swinging the torso to lift the dumbbells.",
+          "Letting the elbows drift forward at the top."
         ]
       },
       "alternatives": [
@@ -1249,12 +1520,21 @@
           "Prise largeur épaules, coudes collés au buste.",
           "Monter la barre sans avancer les coudes.",
           "Contrôler la descente jusqu'aux bras presque tendus."
+        ],
+        "en": [
+          "Shoulder-width grip, elbows tight to your sides.",
+          "Curl the bar without moving the elbows forward.",
+          "Control the descent until the arms are almost straight."
         ]
       },
       "mistakes": {
         "fr": [
           "Se cambrer et lancer la barre avec les hanches.",
           "Rouler les poignets en haut du mouvement."
+        ],
+        "en": [
+          "Arching and swinging the bar up with the hips.",
+          "Curling the wrists at the top."
         ]
       },
       "alternatives": [
@@ -1291,12 +1571,21 @@
           "Triceps bien à plat sur le pupitre.",
           "Monter la barre jusqu'à la contraction complète.",
           "Descendre lentement, sans verrouiller les coudes en bas."
+        ],
+        "en": [
+          "Triceps flat on the pad.",
+          "Curl the bar up to a full contraction.",
+          "Lower slowly, without locking the elbows at the bottom."
         ]
       },
       "mistakes": {
         "fr": [
           "Prendre trop lourd et décoller les bras du pupitre.",
           "Extension brutale en bas : tendon du biceps en danger."
+        ],
+        "en": [
+          "Going too heavy and lifting your arms off the pad.",
+          "Dropping hard into extension: puts the biceps tendon at risk."
         ]
       },
       "alternatives": [
@@ -1330,12 +1619,21 @@
           "Poulie basse, un pas en arrière pour tendre le câble.",
           "Coudes fixes, monter jusqu'à la contraction.",
           "Tension constante : ne pas reposer la charge en bas."
+        ],
+        "en": [
+          "Low pulley, one step back to put tension on the cable.",
+          "Elbows fixed, curl up to a full contraction.",
+          "Constant tension: don't let the weight rest at the bottom."
         ]
       },
       "mistakes": {
         "fr": [
           "Reculer les coudes derrière le buste.",
           "Hausser les épaules pour aider."
+        ],
+        "en": [
+          "Pulling the elbows back behind the torso.",
+          "Shrugging to help."
         ]
       },
       "alternatives": [
@@ -1367,12 +1665,21 @@
           "Coudes collés aux flancs, buste légèrement penché.",
           "Pousser jusqu'à l'extension complète en serrant les triceps.",
           "Remonter jusqu'à l'angle droit, pas plus haut."
+        ],
+        "en": [
+          "Elbows tight to your sides, torso leaning slightly.",
+          "Push to full extension while squeezing the triceps.",
+          "Come back up to 90°, no higher."
         ]
       },
       "mistakes": {
         "fr": [
           "Écarter les coudes et pousser avec les épaules.",
           "Se pencher sur la charge pour la descendre."
+        ],
+        "en": [
+          "Flaring the elbows and pushing with the shoulders.",
+          "Leaning over the weight to push it down."
         ]
       },
       "alternatives": [
@@ -1404,12 +1711,21 @@
           "Dos à la poulie, corde derrière la tête.",
           "Coudes près des oreilles, tendre les bras vers l'avant.",
           "Revenir jusqu'à l'étirement complet du triceps."
+        ],
+        "en": [
+          "Back to the pulley, rope behind your head.",
+          "Elbows by your ears, extend the arms forward.",
+          "Return to a full triceps stretch."
         ]
       },
       "mistakes": {
         "fr": [
           "Écarter les coudes vers l'extérieur.",
           "Cambrer le dos pour compenser."
+        ],
+        "en": [
+          "Flaring the elbows out.",
+          "Arching your back to compensate."
         ]
       },
       "alternatives": [
@@ -1441,12 +1757,21 @@
           "Allongé, bras légèrement inclinés vers l'arrière.",
           "Descendre la barre vers le front ou derrière la tête.",
           "Tendre les bras sans bouger les coudes."
+        ],
+        "en": [
+          "Lying down, arms angled slightly back.",
+          "Lower the bar toward your forehead or behind your head.",
+          "Extend the arms without moving the elbows."
         ]
       },
       "mistakes": {
         "fr": [
           "Laisser les coudes s'écarter.",
           "Prendre trop lourd et transformer le mouvement en développé."
+        ],
+        "en": [
+          "Letting the elbows flare.",
+          "Going too heavy and turning it into a press."
         ]
       },
       "alternatives": [
@@ -1481,12 +1806,21 @@
           "Prise largeur épaules, pas plus serrée.",
           "Coudes près du corps pendant la descente.",
           "Pousser en verrouillant les coudes avec les triceps."
+        ],
+        "en": [
+          "Shoulder-width grip, no narrower.",
+          "Elbows close to your body on the way down.",
+          "Press and lock out the elbows with your triceps."
         ]
       },
       "mistakes": {
         "fr": [
           "Prise trop serrée, poignets en souffrance.",
           "Rebondir la barre sur la poitrine."
+        ],
+        "en": [
+          "Grip too narrow, wrists under strain.",
+          "Bouncing the bar off your chest."
         ]
       },
       "alternatives": [
@@ -1521,12 +1855,21 @@
           "Buste droit pour cibler les triceps.",
           "Descendre jusqu'à l'angle droit des coudes.",
           "Pousser en gardant les épaules basses."
+        ],
+        "en": [
+          "Torso upright to target the triceps.",
+          "Lower until the elbows reach 90°.",
+          "Press up while keeping the shoulders down."
         ]
       },
       "mistakes": {
         "fr": [
           "Descendre trop bas et tirer sur les épaules.",
           "Balancer les jambes pour remonter."
+        ],
+        "en": [
+          "Going too deep and straining the shoulders.",
+          "Swinging the legs to get back up."
         ]
       },
       "alternatives": [
@@ -1561,12 +1904,21 @@
           "Avant-bras appuyés, poignets dans le vide.",
           "Enrouler les poignets vers soi, lentement.",
           "Laisser la barre descendre jusqu'à l'ouverture des doigts."
+        ],
+        "en": [
+          "Forearms supported, wrists hanging off the edge.",
+          "Curl the wrists toward you, slowly.",
+          "Let the bar roll down until the fingers open."
         ]
       },
       "mistakes": {
         "fr": [
           "Bouger les coudes pour aider.",
           "Aller trop vite et perdre la tension."
+        ],
+        "en": [
+          "Moving the elbows to help.",
+          "Going too fast and losing tension."
         ]
       },
       "alternatives": [
@@ -1598,12 +1950,21 @@
           "Assis, avant-bras sur les cuisses, paumes vers le haut.",
           "Enrouler les poignets à fond.",
           "Descendre jusqu'à l'ouverture des doigts, en contrôle."
+        ],
+        "en": [
+          "Seated, forearms on your thighs, palms up.",
+          "Curl the wrists all the way up.",
+          "Lower under control until the fingers open."
         ]
       },
       "mistakes": {
         "fr": [
           "Décoller les avant-bras des cuisses.",
           "Charger trop et réduire l'amplitude."
+        ],
+        "en": [
+          "Lifting the forearms off your thighs.",
+          "Loading too heavy and shortening the range of motion."
         ]
       },
       "alternatives": [
@@ -1638,12 +1999,21 @@
           "Avant-bras appuyés, paumes vers le bas.",
           "Relever le dos de la main le plus haut possible.",
           "Charge légère : les extenseurs sont faibles."
+        ],
+        "en": [
+          "Forearms supported, palms down.",
+          "Raise the back of your hand as high as possible.",
+          "Light weight: the extensors are weak."
         ]
       },
       "mistakes": {
         "fr": [
           "Prendre la même charge que la flexion.",
           "Bouger les coudes pour relever la barre."
+        ],
+        "en": [
+          "Using the same weight as the wrist curl.",
+          "Moving the elbows to lift the bar."
         ]
       },
       "alternatives": [
@@ -1680,12 +2050,21 @@
           "Prise en pronation, poignets droits.",
           "Coudes fixes le long du corps.",
           "Monter jusqu'à l'épaule et freiner la descente."
+        ],
+        "en": [
+          "Overhand grip, wrists straight.",
+          "Elbows fixed at your sides.",
+          "Curl up to the shoulder and slow the descent."
         ]
       },
       "mistakes": {
         "fr": [
           "Casser les poignets vers le bas.",
           "Balancer le buste pour monter la barre."
+        ],
+        "en": [
+          "Letting the wrists bend down.",
+          "Swinging the torso to lift the bar."
         ]
       },
       "alternatives": [
@@ -1722,12 +2101,21 @@
           "Barre sur les trapèzes, pieds largeur épaules.",
           "Descendre genoux dans l'axe des pieds, dos neutre.",
           "Pousser le sol en remontant, poitrine haute."
+        ],
+        "en": [
+          "Bar on the traps, feet shoulder-width apart.",
+          "Knees tracking over the toes on the way down, back neutral.",
+          "Drive through the floor on the way up, chest up."
         ]
       },
       "mistakes": {
         "fr": [
           "Genoux qui rentrent vers l'intérieur.",
           "Talons qui décollent, poids sur l'avant du pied."
+        ],
+        "en": [
+          "Knees caving in.",
+          "Heels lifting, weight on the balls of the feet."
         ]
       },
       "alternatives": [
@@ -1766,12 +2154,21 @@
           "Barre sur les deltoïdes avant, coudes hauts.",
           "Descendre droit, buste vertical.",
           "Remonter en gardant les coudes hauts."
+        ],
+        "en": [
+          "Bar on the front delts, elbows high.",
+          "Sit straight down, torso upright.",
+          "Keep the elbows high on the way up."
         ]
       },
       "mistakes": {
         "fr": [
           "Coudes qui tombent, barre qui roule en avant.",
           "Arrondir le haut du dos sous la charge."
+        ],
+        "en": [
+          "Elbows dropping, bar rolling forward.",
+          "Rounding the upper back under the load."
         ]
       },
       "alternatives": [
@@ -1810,12 +2207,21 @@
           "Haltère tenu contre la poitrine, coudes rentrés.",
           "Descendre entre les genoux, buste droit.",
           "Pousser les genoux vers l'extérieur en remontant."
+        ],
+        "en": [
+          "Dumbbell held against your chest, elbows tucked.",
+          "Sit down between your knees, torso upright.",
+          "Push the knees out on the way up."
         ]
       },
       "mistakes": {
         "fr": [
           "Laisser l'haltère s'éloigner de la poitrine.",
           "Arrondir le dos en bas."
+        ],
+        "en": [
+          "Letting the dumbbell drift away from your chest.",
+          "Rounding your back at the bottom."
         ]
       },
       "alternatives": [
@@ -1849,12 +2255,21 @@
           "Dos et tête contre le dossier, pieds au milieu de la plateforme.",
           "Descendre jusqu'à la cuisse parallèle ou plus bas.",
           "Pousser sans verrouiller les genoux en haut."
+        ],
+        "en": [
+          "Back and head against the pad, feet mid-platform.",
+          "Lower until the thighs are parallel or deeper.",
+          "Press without locking the knees at the top."
         ]
       },
       "mistakes": {
         "fr": [
           "Décoller les fesses du dossier en bas.",
           "Pieds trop hauts, genoux qui ne plient pas."
+        ],
+        "en": [
+          "Glutes coming off the pad at the bottom.",
+          "Feet too high, knees barely bending."
         ]
       },
       "alternatives": [
@@ -1889,12 +2304,21 @@
           "Pieds largeur épaules, au milieu de la plateforme.",
           "Descendre jusqu'à l'angle droit sans décoller le bassin.",
           "Pousser avec les talons, genoux dans l'axe."
+        ],
+        "en": [
+          "Feet shoulder-width apart, mid-platform.",
+          "Lower to 90° without lifting your hips.",
+          "Press through the heels, knees in line."
         ]
       },
       "mistakes": {
         "fr": [
           "Verrouiller les genoux en haut.",
           "Descendre trop bas et arrondir le bas du dos."
+        ],
+        "en": [
+          "Locking the knees at the top.",
+          "Going too deep and rounding the lower back."
         ]
       },
       "alternatives": [
@@ -1930,12 +2354,21 @@
           "Grand pas, descendre le genou arrière vers le sol.",
           "Buste droit, regard devant.",
           "Pousser sur le talon avant pour enchaîner."
+        ],
+        "en": [
+          "Long stride, drop the back knee toward the floor.",
+          "Torso upright, eyes forward.",
+          "Drive through the front heel into the next step."
         ]
       },
       "mistakes": {
         "fr": [
           "Genou avant qui dépasse largement la pointe du pied.",
           "Pas trop court, équilibre précaire."
+        ],
+        "en": [
+          "Front knee traveling far past the toes.",
+          "Stride too short, shaky balance."
         ]
       },
       "alternatives": [
@@ -1974,12 +2407,21 @@
           "Pied arrière sur le banc, pied avant un grand pas devant.",
           "Descendre droit jusqu'à la cuisse parallèle.",
           "Pousser sur le talon avant, buste légèrement penché."
+        ],
+        "en": [
+          "Back foot on the bench, front foot a long stride ahead.",
+          "Lower straight down until the thigh is parallel.",
+          "Drive through the front heel, torso leaning slightly."
         ]
       },
       "mistakes": {
         "fr": [
           "Pied avant trop près du banc.",
           "Genou qui rentre vers l'intérieur."
+        ],
+        "en": [
+          "Front foot too close to the bench.",
+          "Knee caving in."
         ]
       },
       "alternatives": [
@@ -2017,12 +2459,21 @@
           "Reculer un pied, descendre le genou arrière vers le sol.",
           "Tibia avant vertical.",
           "Revenir en poussant sur le talon avant."
+        ],
+        "en": [
+          "Step one foot back, drop the back knee toward the floor.",
+          "Front shin vertical.",
+          "Drive through the front heel to return."
         ]
       },
       "mistakes": {
         "fr": [
           "Buste qui bascule en avant.",
           "Pas arrière trop court."
+        ],
+        "en": [
+          "Torso tipping forward.",
+          "Step back too short."
         ]
       },
       "alternatives": [
@@ -2061,12 +2512,21 @@
           "Banc à hauteur de genou environ.",
           "Pousser sur la jambe du dessus sans élan de la jambe au sol.",
           "Redescendre en contrôle, même jambe."
+        ],
+        "en": [
+          "Bench at about knee height.",
+          "Drive through the top leg without pushing off the bottom one.",
+          "Step down under control, same leg."
         ]
       },
       "mistakes": {
         "fr": [
           "Se propulser avec la jambe au sol.",
           "Banc trop haut, dos qui se penche."
+        ],
+        "en": [
+          "Launching off the bottom leg.",
+          "Bench too high, back leaning forward."
         ]
       },
       "alternatives": [
@@ -2104,12 +2564,21 @@
           "Barre contre les tibias, dos plat, bras tendus.",
           "Pousser le sol et garder la barre collée aux jambes.",
           "Verrouiller les hanches en haut sans se cambrer."
+        ],
+        "en": [
+          "Bar against the shins, back flat, arms straight.",
+          "Push the floor away and keep the bar against your legs.",
+          "Lock out the hips at the top without leaning back."
         ]
       },
       "mistakes": {
         "fr": [
           "Arrondir le dos au décollage.",
           "Tirer avec les bras et les lombaires avant les jambes."
+        ],
+        "en": [
+          "Rounding your back off the floor.",
+          "Pulling with the arms and lower back before the legs."
         ]
       },
       "alternatives": [
@@ -2148,12 +2617,21 @@
           "Genoux légèrement fléchis, fixes.",
           "Reculer les hanches, barre le long des cuisses.",
           "Descendre jusqu'à l'étirement des ischios, remonter avec les fessiers."
+        ],
+        "en": [
+          "Knees slightly bent and fixed.",
+          "Push the hips back, bar sliding down the thighs.",
+          "Lower to a hamstring stretch, come up with the glutes."
         ]
       },
       "mistakes": {
         "fr": [
           "Plier les genoux et transformer en squat.",
           "Arrondir le dos pour descendre plus bas."
+        ],
+        "en": [
+          "Bending the knees and turning it into a squat.",
+          "Rounding your back to go lower."
         ]
       },
       "alternatives": [
@@ -2192,12 +2670,21 @@
           "Haltères contre les cuisses, épaules en arrière.",
           "Pousser les hanches vers l'arrière, dos neutre.",
           "Remonter en serrant les fessiers."
+        ],
+        "en": [
+          "Dumbbells against the thighs, shoulders back.",
+          "Push the hips back, back neutral.",
+          "Come up squeezing the glutes."
         ]
       },
       "mistakes": {
         "fr": [
           "Laisser les haltères s'éloigner des jambes.",
           "Regarder en l'air et cambrer la nuque."
+        ],
+        "en": [
+          "Letting the dumbbells drift away from your legs.",
+          "Looking up and cranking the neck back."
         ]
       },
       "alternatives": [
@@ -2234,12 +2721,21 @@
           "Haltère dans la main opposée à la jambe d'appui.",
           "Basculer le buste en levant la jambe libre derrière.",
           "Hanches face au sol, bassin horizontal."
+        ],
+        "en": [
+          "Dumbbell in the hand opposite the standing leg.",
+          "Tip the torso forward as the free leg rises behind.",
+          "Hips square to the floor, pelvis level."
         ]
       },
       "mistakes": {
         "fr": [
           "Ouvrir la hanche de la jambe libre vers l'extérieur.",
           "Plier le genou d'appui pour compenser."
+        ],
+        "en": [
+          "Opening the free leg's hip out to the side.",
+          "Bending the standing knee to compensate."
         ]
       },
       "alternatives": [
@@ -2274,12 +2770,21 @@
           "Haut du dos sur le banc, barre sur les hanches.",
           "Pousser les hanches vers le haut jusqu'à l'alignement épaules-genoux.",
           "Menton rentré, serrer les fessiers une seconde en haut."
+        ],
+        "en": [
+          "Upper back on the bench, bar over the hips.",
+          "Drive the hips up until shoulders and knees line up.",
+          "Chin tucked, squeeze the glutes for one second at the top."
         ]
       },
       "mistakes": {
         "fr": [
           "Cambrer les lombaires en haut du mouvement.",
           "Pieds trop loin, les ischios prennent le relais."
+        ],
+        "en": [
+          "Arching the lower back at the top.",
+          "Feet too far out: the hamstrings take over."
         ]
       },
       "alternatives": [
@@ -2314,12 +2819,21 @@
           "Coussinet juste au-dessus des talons, hanches collées au banc.",
           "Ramener les talons vers les fessiers.",
           "Redescendre sur deux secondes sans laisser tomber."
+        ],
+        "en": [
+          "Pad just above the heels, hips pressed into the bench.",
+          "Curl the heels toward your glutes.",
+          "Lower over two seconds without dropping the weight."
         ]
       },
       "mistakes": {
         "fr": [
           "Décoller les hanches pour tricher.",
           "Amplitude courte sur les dernières répétitions."
+        ],
+        "en": [
+          "Lifting the hips to cheat.",
+          "Cutting the range of motion on the last reps."
         ]
       },
       "alternatives": [
@@ -2353,12 +2867,21 @@
           "Cuisses bloquées sous le coussinet, dos au dossier.",
           "Fléchir au maximum en serrant les ischios.",
           "Revenir lentement jusqu'à l'extension presque complète."
+        ],
+        "en": [
+          "Thighs locked under the pad, back against the seat.",
+          "Curl as far as you can, squeezing the hamstrings.",
+          "Return slowly to near-full extension."
         ]
       },
       "mistakes": {
         "fr": [
           "Se pencher en avant pour tirer plus lourd.",
           "Laisser les plaques claquer en haut."
+        ],
+        "en": [
+          "Leaning forward to pull heavier.",
+          "Letting the plates slam at the top."
         ]
       },
       "alternatives": [
@@ -2393,12 +2916,21 @@
           "Chevilles bloquées, corps droit des genoux à la tête.",
           "Descendre le plus lentement possible vers le sol.",
           "Se rattraper avec les mains, remonter en s'aidant si besoin."
+        ],
+        "en": [
+          "Ankles anchored, body straight from knees to head.",
+          "Lower toward the floor as slowly as possible.",
+          "Catch yourself with your hands, push back up if needed."
         ]
       },
       "mistakes": {
         "fr": [
           "Plier les hanches pour descendre plus vite.",
           "Faire trop de répétitions dès la première séance."
+        ],
+        "en": [
+          "Bending at the hips to drop faster.",
+          "Doing too many reps in the first session."
         ]
       },
       "alternatives": [
@@ -2433,12 +2965,21 @@
           "Allongé, talons sur le ballon, hanches levées.",
           "Ramener le ballon vers les fessiers sans baisser les hanches.",
           "Revenir en contrôle, hanches toujours hautes."
+        ],
+        "en": [
+          "Lying down, heels on the ball, hips up.",
+          "Roll the ball toward your glutes without dropping the hips.",
+          "Roll back under control, hips still high."
         ]
       },
       "mistakes": {
         "fr": [
           "Laisser les hanches tomber pendant le mouvement.",
           "Pousser avec les mains au sol."
+        ],
+        "en": [
+          "Letting the hips sag during the movement.",
+          "Pushing with your hands on the floor."
         ]
       },
       "alternatives": [
@@ -2470,12 +3011,21 @@
           "Genoux alignés avec l'axe de la machine.",
           "Tendre les jambes en serrant les quadriceps une seconde.",
           "Redescendre lentement sans reposer la charge."
+        ],
+        "en": [
+          "Knees lined up with the machine's pivot.",
+          "Straighten the legs and squeeze the quads for one second.",
+          "Lower slowly without resting the weight."
         ]
       },
       "mistakes": {
         "fr": [
           "Lancer la charge avec les hanches.",
           "Dossier trop reculé, genoux hors de l'axe."
+        ],
+        "en": [
+          "Swinging the weight up with the hips.",
+          "Backrest set too far back, knees off the pivot."
         ]
       },
       "alternatives": [
@@ -2510,12 +3060,21 @@
           "Une jambe à la fois, l'autre relâchée.",
           "Tendre complètement, marquer un temps en haut.",
           "Même nombre de répétitions des deux côtés."
+        ],
+        "en": [
+          "One leg at a time, the other relaxed.",
+          "Straighten fully and pause at the top.",
+          "Same number of reps on both sides."
         ]
       },
       "mistakes": {
         "fr": [
           "Charger comme à deux jambes.",
           "Tourner le bassin pour aider."
+        ],
+        "en": [
+          "Loading as much as with both legs.",
+          "Twisting the hips to help."
         ]
       },
       "alternatives": [
@@ -2552,12 +3111,21 @@
           "Talons levés, corps droit des genoux aux épaules.",
           "Pencher le corps en arrière en pliant les genoux.",
           "Remonter en poussant les genoux vers l'arrière."
+        ],
+        "en": [
+          "Heels up, body straight from knees to shoulders.",
+          "Lean back as you bend the knees.",
+          "Come back up by driving the knees back."
         ]
       },
       "mistakes": {
         "fr": [
           "Casser les hanches et faire un squat.",
           "Descendre trop bas sans contrôle."
+        ],
+        "en": [
+          "Bending at the hips and turning it into a squat.",
+          "Going too low without control."
         ]
       },
       "alternatives": [
@@ -2594,12 +3162,21 @@
           "Élastique derrière les genoux, ancré devant.",
           "S'asseoir en arrière, tibias verticaux.",
           "Buste droit, pousser dans l'élastique en remontant."
+        ],
+        "en": [
+          "Band behind the knees, anchored in front.",
+          "Sit back, shins vertical.",
+          "Torso upright, push into the band on the way up."
         ]
       },
       "mistakes": {
         "fr": [
           "Genoux qui avancent au-delà des pieds.",
           "Élastique trop lâche, aucune tension."
+        ],
+        "en": [
+          "Knees traveling past the toes.",
+          "Band too slack, no tension."
         ]
       },
       "alternatives": [
@@ -2632,12 +3209,21 @@
           "Dos au dossier, mains sur les poignées.",
           "Écarter les genoux en contrôle jusqu'à la butée.",
           "Revenir lentement sans laisser les plaques se toucher."
+        ],
+        "en": [
+          "Back against the pad, hands on the handles.",
+          "Push the knees apart under control to the end stop.",
+          "Return slowly without letting the plates touch."
         ]
       },
       "mistakes": {
         "fr": [
           "Se pencher en avant pour écarter plus.",
           "Mouvement saccadé, charge trop lourde."
+        ],
+        "en": [
+          "Leaning forward to push wider.",
+          "Jerky movement, weight too heavy."
         ]
       },
       "alternatives": [
@@ -2672,12 +3258,21 @@
           "Sangle à la cheville extérieure, main sur la machine.",
           "Lever la jambe sur le côté, buste immobile.",
           "Revenir en croisant légèrement devant la jambe d'appui."
+        ],
+        "en": [
+          "Strap on the outside ankle, hand on the machine.",
+          "Raise the leg out to the side, torso still.",
+          "Return by crossing slightly in front of the standing leg."
         ]
       },
       "mistakes": {
         "fr": [
           "Pencher le buste du côté opposé.",
           "Tourner le pied vers l'extérieur."
+        ],
+        "en": [
+          "Leaning the torso to the opposite side.",
+          "Turning the foot out."
         ]
       },
       "alternatives": [
@@ -2712,12 +3307,21 @@
           "Élastique au-dessus des genoux ou aux chevilles.",
           "Genoux fléchis, pas de côté sans rapprocher les pieds.",
           "Tension constante, buste droit."
+        ],
+        "en": [
+          "Band above the knees or around the ankles.",
+          "Knees bent, step sideways without bringing the feet together.",
+          "Constant tension, torso upright."
         ]
       },
       "mistakes": {
         "fr": [
           "Se redresser et perdre la tension.",
           "Pieds qui se touchent entre les pas."
+        ],
+        "en": [
+          "Standing up and losing tension.",
+          "Feet touching between steps."
         ]
       },
       "alternatives": [
@@ -2750,12 +3354,21 @@
           "Allongé sur le côté, corps en ligne droite.",
           "Lever la jambe du dessus sans basculer le bassin.",
           "Pointe de pied vers l'avant, mouvement lent."
+        ],
+        "en": [
+          "Lying on your side, body in a straight line.",
+          "Raise the top leg without rolling the hips.",
+          "Toes pointing forward, slow movement."
         ]
       },
       "mistakes": {
         "fr": [
           "Tourner le pied vers le plafond.",
           "Balancer la jambe sans contrôle."
+        ],
+        "en": [
+          "Turning the foot toward the ceiling.",
+          "Swinging the leg without control."
         ]
       },
       "alternatives": [
@@ -2787,12 +3400,21 @@
           "Régler l'ouverture à un étirement confortable.",
           "Serrer les genoux en contrôle.",
           "Rouvrir lentement jusqu'au point de départ."
+        ],
+        "en": [
+          "Set the opening to a comfortable stretch.",
+          "Squeeze the knees together under control.",
+          "Open slowly back to the starting point."
         ]
       },
       "mistakes": {
         "fr": [
           "Ouverture trop grande, adducteurs sur-étirés.",
           "Rebondir en fin de course."
+        ],
+        "en": [
+          "Opening too wide, adductors overstretched.",
+          "Bouncing at the end of the range."
         ]
       },
       "alternatives": [
@@ -2826,12 +3448,21 @@
           "Sangle à la cheville intérieure, poulie basse.",
           "Ramener la jambe devant l'autre en croisant.",
           "Buste droit, bassin immobile."
+        ],
+        "en": [
+          "Strap on the inside ankle, low pulley.",
+          "Sweep the leg across in front of the other.",
+          "Torso upright, hips still."
         ]
       },
       "mistakes": {
         "fr": [
           "Pencher le buste pour compenser.",
           "Balancer la jambe avec élan."
+        ],
+        "en": [
+          "Leaning the torso to compensate.",
+          "Swinging the leg with momentum."
         ]
       },
       "alternatives": [
@@ -2866,12 +3497,21 @@
           "Sur l'avant-bras, pied du dessus posé sur un banc.",
           "Lever les hanches, corps en ligne droite.",
           "Commencer genou sur le banc, puis progresser vers le pied."
+        ],
+        "en": [
+          "On your forearm, top foot resting on a bench.",
+          "Lift the hips, body in a straight line.",
+          "Start with the knee on the bench, then progress to the foot."
         ]
       },
       "mistakes": {
         "fr": [
           "Hanches qui s'affaissent vers le sol.",
           "Progresser trop vite : les adducteurs se blessent facilement."
+        ],
+        "en": [
+          "Hips sagging toward the floor.",
+          "Progressing too fast: the adductors strain easily."
         ]
       },
       "alternatives": [
@@ -2904,12 +3544,21 @@
           "Allongé sur le côté, jambe du dessus pliée devant.",
           "Lever la jambe du dessous, tendue.",
           "Monter lentement, redescendre sans poser."
+        ],
+        "en": [
+          "Lying on your side, top leg bent in front.",
+          "Raise the bottom leg, kept straight.",
+          "Lift slowly, lower without touching down."
         ]
       },
       "mistakes": {
         "fr": [
           "Tourner le bassin en arrière.",
           "Mouvement rapide sans contraction."
+        ],
+        "en": [
+          "Rolling the hips back.",
+          "Rushing the movement without squeezing."
         ]
       },
       "alternatives": [
@@ -2941,12 +3590,21 @@
           "Coussinets sur le bas des cuisses, avant des pieds sur la marche.",
           "Monter sur la pointe des pieds le plus haut possible.",
           "Descendre les talons sous la marche, étirement de deux secondes."
+        ],
+        "en": [
+          "Pads on the lower thighs, balls of the feet on the step.",
+          "Rise onto your toes as high as possible.",
+          "Drop the heels below the step, two-second stretch."
         ]
       },
       "mistakes": {
         "fr": [
           "Rebondir en bas du mouvement.",
           "Amplitude réduite avec trop de charge."
+        ],
+        "en": [
+          "Bouncing at the bottom.",
+          "Shortened range of motion with too much weight."
         ]
       },
       "alternatives": [
@@ -2978,12 +3636,21 @@
           "Épaules sous les coussinets, jambes tendues.",
           "Monter sur la pointe des pieds en marquant un temps.",
           "Descendre jusqu'à l'étirement complet."
+        ],
+        "en": [
+          "Shoulders under the pads, legs straight.",
+          "Rise onto your toes and pause.",
+          "Lower to a full stretch."
         ]
       },
       "mistakes": {
         "fr": [
           "Plier les genoux pour aider.",
           "Mouvement rapide sans pause en haut."
+        ],
+        "en": [
+          "Bending the knees to help.",
+          "Rushing reps with no pause at the top."
         ]
       },
       "alternatives": [
@@ -3015,12 +3682,21 @@
           "Avant des pieds sur le bord bas de la plateforme.",
           "Pousser avec les orteils sans plier les genoux.",
           "Laisser la plateforme revenir jusqu'à l'étirement."
+        ],
+        "en": [
+          "Balls of the feet on the bottom edge of the platform.",
+          "Push with your toes without bending the knees.",
+          "Let the platform come back to a full stretch."
         ]
       },
       "mistakes": {
         "fr": [
           "Plier les genoux pour tricher.",
           "Sécurités non enclenchées."
+        ],
+        "en": [
+          "Bending the knees to cheat.",
+          "Safety catches not engaged."
         ]
       },
       "alternatives": [
@@ -3052,12 +3728,21 @@
           "Avant du pied sur une marche, haltère du même côté.",
           "Monter sur la pointe, marquer un temps.",
           "Descendre le talon sous la marche en contrôle."
+        ],
+        "en": [
+          "Ball of the foot on a step, dumbbell on the same side.",
+          "Rise onto your toes and pause.",
+          "Lower the heel below the step under control."
         ]
       },
       "mistakes": {
         "fr": [
           "S'appuyer lourdement sur le support.",
           "Rebondir en bas."
+        ],
+        "en": [
+          "Leaning heavily on the support.",
+          "Bouncing at the bottom."
         ]
       },
       "alternatives": [
@@ -3091,12 +3776,21 @@
           "Dos au dossier, mains ou coudes sur les appuis.",
           "Enrouler le buste en rapprochant les côtes du bassin.",
           "Revenir lentement sans reposer la charge."
+        ],
+        "en": [
+          "Back against the pad, hands or elbows on the supports.",
+          "Curl the torso, bringing the ribs toward the pelvis.",
+          "Return slowly without resting the weight."
         ]
       },
       "mistakes": {
         "fr": [
           "Tirer avec les bras au lieu des abdominaux.",
           "Plier les hanches au lieu d'enrouler le buste."
+        ],
+        "en": [
+          "Pulling with the arms instead of the abs.",
+          "Bending at the hips instead of curling the torso."
         ]
       },
       "alternatives": [
@@ -3130,12 +3824,21 @@
           "À genoux, corde derrière la tête, hanches fixes.",
           "Enrouler le buste vers les genoux.",
           "Remonter en contrôle sans tirer avec les bras."
+        ],
+        "en": [
+          "Kneeling, rope behind your head, hips fixed.",
+          "Curl the torso toward your knees.",
+          "Come back up under control without pulling with the arms."
         ]
       },
       "mistakes": {
         "fr": [
           "Bouger les hanches d'avant en arrière.",
           "Tirer la corde avec les bras."
+        ],
+        "en": [
+          "Rocking the hips back and forth.",
+          "Pulling the rope with your arms."
         ]
       },
       "alternatives": [
@@ -3171,12 +3874,21 @@
           "Suspendu, épaules engagées, pas de balancement.",
           "Monter les genoux ou les jambes en enroulant le bassin.",
           "Redescendre lentement jusqu'à l'extension."
+        ],
+        "en": [
+          "Hanging, shoulders engaged, no swinging.",
+          "Raise the knees or legs by curling the pelvis up.",
+          "Lower slowly to full extension."
         ]
       },
       "mistakes": {
         "fr": [
           "Se balancer pour monter les jambes.",
           "Monter les jambes sans enrouler le bassin."
+        ],
+        "en": [
+          "Swinging to get the legs up.",
+          "Raising the legs without curling the pelvis."
         ]
       },
       "alternatives": [
@@ -3210,12 +3922,21 @@
           "Allongé, genoux pliés, mains au sol.",
           "Enrouler le bassin pour décoller les fesses.",
           "Redescendre en contrôle, lombaires au sol."
+        ],
+        "en": [
+          "Lying down, knees bent, hands on the floor.",
+          "Curl the pelvis to lift your glutes off the floor.",
+          "Lower under control, lower back on the floor."
         ]
       },
       "mistakes": {
         "fr": [
           "Pousser sur les mains pour lever le bassin.",
           "Balancer les jambes avec élan."
+        ],
+        "en": [
+          "Pushing off your hands to lift the hips.",
+          "Swinging the legs with momentum."
         ]
       },
       "alternatives": [
@@ -3251,12 +3972,21 @@
           "Avant-bras au sol, coudes sous les épaules.",
           "Corps en ligne droite, fessiers serrés.",
           "Respirer calmement, tenir le temps prévu."
+        ],
+        "en": [
+          "Forearms on the floor, elbows under the shoulders.",
+          "Body in a straight line, glutes squeezed.",
+          "Breathe calmly and hold for the planned time."
         ]
       },
       "mistakes": {
         "fr": [
           "Hanches qui montent ou qui tombent.",
           "Retenir sa respiration."
+        ],
+        "en": [
+          "Hips piking up or sagging.",
+          "Holding your breath."
         ]
       },
       "alternatives": [
@@ -3293,12 +4023,21 @@
           "Coude sous l'épaule, pieds superposés ou décalés.",
           "Lever les hanches, corps en ligne droite.",
           "Tenir le temps prévu de chaque côté."
+        ],
+        "en": [
+          "Elbow under the shoulder, feet stacked or staggered.",
+          "Lift the hips, body in a straight line.",
+          "Hold for the planned time on each side."
         ]
       },
       "mistakes": {
         "fr": [
           "Hanches qui s'affaissent.",
           "Buste qui tourne vers le sol."
+        ],
+        "en": [
+          "Hips sagging.",
+          "Torso rotating toward the floor."
         ]
       },
       "alternatives": [
@@ -3334,12 +4073,21 @@
           "Sur le dos, lombaires plaquées au sol.",
           "Tendre un bras et la jambe opposée sans décoller le dos.",
           "Revenir lentement et alterner."
+        ],
+        "en": [
+          "On your back, lower back pressed into the floor.",
+          "Extend one arm and the opposite leg without arching your back.",
+          "Return slowly and alternate."
         ]
       },
       "mistakes": {
         "fr": [
           "Cambrer le bas du dos en tendant la jambe.",
           "Aller trop vite."
+        ],
+        "en": [
+          "Arching the lower back as the leg extends.",
+          "Going too fast."
         ]
       },
       "alternatives": [
@@ -3374,12 +4122,21 @@
           "De profil à la poulie, poignée contre la poitrine.",
           "Tendre les bras devant sans laisser le buste tourner.",
           "Tenir deux secondes, revenir en contrôle."
+        ],
+        "en": [
+          "Side-on to the pulley, handle against your chest.",
+          "Press the arms straight out without letting the torso rotate.",
+          "Hold for two seconds, return under control."
         ]
       },
       "mistakes": {
         "fr": [
           "Laisser le câble tourner les épaules.",
           "Pieds trop serrés, équilibre instable."
+        ],
+        "en": [
+          "Letting the cable rotate your shoulders.",
+          "Feet too close together, unstable balance."
         ]
       },
       "alternatives": [
@@ -3414,12 +4171,21 @@
           "Genoux sur le support, buste légèrement penché vers l'avant.",
           "Descendre jusqu'à l'angle droit des coudes, épaules basses.",
           "Pousser jusqu'à l'extension sans verrouiller brutalement les coudes."
+        ],
+        "en": [
+          "Knees on the pad, torso leaning slightly forward.",
+          "Lower until the elbows reach 90°, shoulders down.",
+          "Press to extension without snapping the elbows into lockout."
         ]
       },
       "mistakes": {
         "fr": [
           "Descendre trop bas et tirer sur les épaules.",
           "Hausser les épaules vers les oreilles."
+        ],
+        "en": [
+          "Going too deep and straining the shoulders.",
+          "Shrugging the shoulders toward the ears."
         ]
       },
       "alternatives": [
@@ -3457,6 +4223,11 @@
           "Prise serrée neutre, poitrine sortie, légèrement en arrière.",
           "Tirer les coudes vers les côtés jusqu'en haut de la poitrine.",
           "Remonter la barre lentement, bras presque tendus."
+        ],
+        "en": [
+          "Close neutral grip, chest out, leaning back slightly.",
+          "Drive the elbows down to your sides until the bar hits your upper chest.",
+          "Let the bar rise slowly, arms almost straight."
         ]
       },
       "mistakes": {
@@ -3464,6 +4235,11 @@
           "Se balancer pour aider la traction.",
           "Tirer avec les bras sans engager les dorsaux.",
           "Casser les poignets en fin de mouvement."
+        ],
+        "en": [
+          "Swinging to help the pull.",
+          "Pulling with the arms without engaging the lats.",
+          "Bending the wrists at the end of the rep."
         ]
       },
       "alternatives": [
@@ -3497,12 +4273,21 @@
           "Coudes collés aux flancs, poignets droits.",
           "Monter jusqu'à la contraction en gardant les épaules basses.",
           "Descendre en 2 à 3 secondes, bras presque tendus."
+        ],
+        "en": [
+          "Elbows tight to your sides, wrists straight.",
+          "Curl up to a full contraction, shoulders down.",
+          "Lower over 2 to 3 seconds, arms almost straight."
         ]
       },
       "mistakes": {
         "fr": [
           "Balancer le buste pour monter la charge.",
           "Avancer les coudes pendant la montée."
+        ],
+        "en": [
+          "Swinging the torso to lift the weight.",
+          "Letting the elbows drift forward on the way up."
         ]
       },
       "alternatives": [
@@ -3534,12 +4319,21 @@
           "Coudes collés aux flancs, buste légèrement penché.",
           "Pousser jusqu'à l'extension en écartant la corde en bas.",
           "Remonter jusqu'à l'angle droit, sans lever les coudes."
+        ],
+        "en": [
+          "Elbows tight to your sides, torso leaning slightly.",
+          "Push to extension, spreading the rope at the bottom.",
+          "Come back up to 90° without lifting the elbows."
         ]
       },
       "mistakes": {
         "fr": [
           "Écarter les coudes et pousser avec les épaules.",
           "Se pencher sur la charge pour la descendre."
+        ],
+        "en": [
+          "Flaring the elbows and pushing with the shoulders.",
+          "Leaning over the weight to push it down."
         ]
       },
       "alternatives": [
@@ -3571,12 +4365,21 @@
           "Dos calé contre le dossier, coudes alignés sur l'axe de la machine.",
           "Pousser jusqu'à l'extension complète en serrant les triceps.",
           "Revenir lentement sans laisser la charge se poser."
+        ],
+        "en": [
+          "Back set against the pad, elbows lined up with the pivot.",
+          "Push to full extension while squeezing the triceps.",
+          "Return slowly without letting the weight rest."
         ]
       },
       "mistakes": {
         "fr": [
           "Décoller les épaules du dossier pour pousser.",
           "Rebondir en bas du mouvement."
+        ],
+        "en": [
+          "Lifting your shoulders off the pad to push.",
+          "Bouncing at the bottom."
         ]
       },
       "alternatives": [
@@ -3611,6 +4414,11 @@
           "Dos plaqué, poignées au bas des pectoraux, omoplates serrées.",
           "Pousser en gardant les épaules basses et les poignets droits.",
           "Revenir lentement jusqu'à l'étirement sans relâcher la tension."
+        ],
+        "en": [
+          "Back flat, handles at the lower chest, shoulder blades pinched.",
+          "Press with the shoulders down and wrists straight.",
+          "Return slowly to a stretch without losing tension."
         ]
       },
       "mistakes": {
@@ -3618,6 +4426,11 @@
           "Hausser les épaules pendant la poussée.",
           "Rebondir en bas du mouvement.",
           "Verrouiller brutalement les coudes en haut."
+        ],
+        "en": [
+          "Shrugging during the press.",
+          "Bouncing at the bottom.",
+          "Snapping the elbows into lockout at the top."
         ]
       },
       "alternatives": [
@@ -3652,12 +4465,21 @@
           "Hanches calées sur le support, pieds bien appuyés.",
           "Remonter en gardant le dos gainé, jusqu'à l'alignement du corps.",
           "Descendre lentement, sans arrondir le bas du dos."
+        ],
+        "en": [
+          "Hips set against the pad, feet firmly planted.",
+          "Come up with your core braced until your body is in line.",
+          "Lower slowly, without rounding the lower back."
         ]
       },
       "mistakes": {
         "fr": [
           "Se cambrer au-delà de l'alignement en haut.",
           "Prendre de l'élan avec le buste."
+        ],
+        "en": [
+          "Arching past neutral at the top.",
+          "Using momentum from the torso."
         ]
       },
       "alternatives": [
@@ -3695,12 +4517,21 @@
           "Hanches au bord du banc, disque tenu contre la poitrine.",
           "Charnière aux hanches, dos plat, jusqu'à l'alignement du corps.",
           "Serrer les fessiers en haut, descendre en contrôle."
+        ],
+        "en": [
+          "Hips at the edge of the pad, plate held against your chest.",
+          "Hinge at the hips, back flat, up until your body is in line.",
+          "Squeeze the glutes at the top, lower under control."
         ]
       },
       "mistakes": {
         "fr": [
           "Se cambrer en haut au lieu de s'arrêter à l'alignement.",
           "Descendre trop vite et rebondir en bas."
+        ],
+        "en": [
+          "Arching at the top instead of stopping in line.",
+          "Dropping too fast and bouncing at the bottom."
         ]
       },
       "alternatives": [
@@ -3735,12 +4566,21 @@
           "Avant-bras posés sur les cuisses, paumes vers le haut.",
           "Enrouler les poignets vers soi, sans bouger les avant-bras.",
           "Laisser l'haltère descendre jusqu'à l'ouverture des doigts."
+        ],
+        "en": [
+          "Forearms resting on your thighs, palms up.",
+          "Curl the wrists toward you without moving the forearms.",
+          "Let the dumbbell roll down until the fingers open."
         ]
       },
       "mistakes": {
         "fr": [
           "Soulever les avant-bras pour aider.",
           "Aller trop vite et perdre la tension."
+        ],
+        "en": [
+          "Lifting the forearms to help.",
+          "Going too fast and losing tension."
         ]
       },
       "alternatives": [

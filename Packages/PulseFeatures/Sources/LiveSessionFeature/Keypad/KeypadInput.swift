@@ -177,6 +177,17 @@ public struct KeypadInput: Sendable, Equatable {
         field == .duration ? Self.durationText(seconds: Int(value.rounded())) : Self.format(value)
     }
 
+    /// Le tampon tel qu'il s'affiche : la virgule du tampon devient le séparateur décimal de la langue de l'app (« 67.5 » en
+    /// anglais). Le tampon garde la virgule, quelle que soit la langue.
+    public static func displayed(_ text: String) -> String {
+        text.replacingOccurrences(of: ",", with: decimalSeparator)
+    }
+
+    /// Le séparateur décimal de la langue de l'app : « , » en français, « . » en anglais.
+    public static var decimalSeparator: String {
+        PulseLocale.current.decimalSeparator ?? ","
+    }
+
     /// « 67,5 », « 70 » : au plus deux décimales, sans zéros inutiles.
     private static func format(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100

@@ -69,7 +69,7 @@ enum WhyReading {
             return nil
         }
         let change = WhyContent.rounded((sdnn - baseline) / baseline * 100)
-        let percent = "\(abs(change)) %"
+        let percent = PulseFormat.percent("\(abs(change))")
         if change <= -hrvThresholdPercent {
             return String(localized: "ta variabilité cardiaque est \(percent) sous ta moyenne de 14 jours", bundle: .module)
         }
