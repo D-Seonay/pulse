@@ -45,6 +45,7 @@ private struct StrengthTile: View {
                             .font(.footnote)
                             .foregroundStyle(PulsePalette.opalMuted)
                             .fixedSize(horizontal: false, vertical: true)
+                            .opalClearing()
                     }
                     .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
                     .contentShape(Rectangle())

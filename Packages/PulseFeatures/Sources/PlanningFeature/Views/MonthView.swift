@@ -212,6 +212,7 @@ struct StreakCard: View {
                 Text(weekText)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.opalInk)
+                    .opalClearing()
                 HStack(spacing: 0) {
                     ForEach(streak.weeks) { week in
                         mark(week)
@@ -225,6 +226,7 @@ struct StreakCard: View {
                     .font(.caption)
                     .foregroundStyle(PulsePalette.opalMuted)
                     .fixedSize(horizontal: false, vertical: true)
+                    .opalClearing()
             }
         }
     }

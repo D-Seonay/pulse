@@ -61,4 +61,16 @@ import Testing
         #expect(SessionDetailModel.text(of: set, units: kilos) == "61,23 × 5")
         #expect(ExerciseHistory.weightText(61.23, isAssisted: true, units: pounds) == "\u{2212}135")
     }
+
+    /// #165 : l'unité des séries, une fois par exercice, seulement s'il a une série chargée.
+    @MainActor @Test func sessionBlockUnitSaysWhatTheNumbersAre() {
+        func set(kg: Double?, reps: Int? = nil, seconds: Int? = nil) -> WorkoutSet {
+            WorkoutSet(order: 0, exercise: .content(id: "bench-press-barbell"), exerciseName: "Exercice", setType: .working,
+                       actualWeightKg: kg, actualReps: reps, durationSeconds: seconds)
+        }
+        #expect(SessionDetailModel.unitText(of: [set(kg: 70, reps: 5)], units: kilos) == "kg × rép.")
+        #expect(SessionDetailModel.unitText(of: [set(kg: nil, reps: 8), set(kg: 20, reps: 14)], units: pounds) == "lb × rép.")
+        #expect(SessionDetailModel.unitText(of: [set(kg: 10, seconds: 45)], units: kilos) == "kg × durée")
+        #expect(SessionDetailModel.unitText(of: [set(kg: nil, reps: 8), set(kg: 0, seconds: 45)], units: kilos) == nil)
+    }
 }

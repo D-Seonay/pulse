@@ -149,6 +149,9 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let next = TrainModel(environment: sunday.environment)
     await next.refresh()
     #expect(next.strengthSubtitle == "Repos · prochaine : Push, demain")
+    // #168 : sous le titre « Repos » du Planning, la ligne ne répète pas « Repos ».
+    #expect(model.restSubtitle == "Prochaine séance : Push, lundi")
+    #expect(next.restSubtitle == "Prochaine séance : Push, demain")
 }
 
 @MainActor @Test func trainModelSummarisesTodaysStrengthSession() async throws {
@@ -158,6 +161,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     await model.refresh()
     #expect(model.strengthSubtitle == "Push · ~ 15 min")
     #expect(model.strengthSubtitleSpoken == "Push, environ 15 minutes")
+    #expect(model.restSubtitle == nil)
 }
 
 @MainActor @Test func trainModelAddsARoutineToTheActiveProgram() async throws {

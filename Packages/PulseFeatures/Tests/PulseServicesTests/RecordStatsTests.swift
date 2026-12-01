@@ -54,6 +54,26 @@ struct RecordStatsTests {
         #expect(result.strength.map(\.exercise) == [squat, bench, deadlift, curl])
     }
 
+    /// #170 : sans record aux levés de base, le mur prend les exercices les plus pratiqués qui en ont un.
+    @Test func wallFillsWithMostPracticedRecords() {
+        let records = [record(bench, 100), record(curl, 40, name: "Curl"), record(dips, 20, daysAgo: 1, name: "Dips")]
+        let sessions = lifting(curl, sessions: 7) + lifting(dips, sessions: 5)
+        let wall = RecordStats.wall(stats(records: records, sessions: sessions).strength, sessions: sessions)
+        #expect(wall.map(\.exercise) == [bench, curl, dips])
+
+        let full = [record(squat, 120), record(bench, 100), record(deadlift, 150), record(press, 60), record(curl, 40)]
+        let fullWall = RecordStats.wall(stats(records: full, sessions: lifting(curl, sessions: 9)).strength,
+                                        sessions: lifting(curl, sessions: 9))
+        #expect(fullWall.map(\.exercise) == [squat, bench, deadlift, press])
+    }
+
+    @Test func wallBreaksPracticeTiesByTheLatestRecord() {
+        let records = [record(curl, 40, daysAgo: 5, name: "Curl"), record(dips, 20, daysAgo: 1, name: "Dips")]
+        let sessions = lifting(curl, sessions: 5) + lifting(dips, sessions: 5)
+        let wall = RecordStats.wall(stats(records: records, sessions: sessions).strength, sessions: sessions)
+        #expect(wall.map(\.exercise) == [dips, curl])
+    }
+
     @Test func otherExercisesNeedFiveSessions() {
         let records = [record(curl, 40, name: "Curl")]
         #expect(stats(records: records, sessions: lifting(curl, sessions: 4)).strength.isEmpty)

@@ -4,7 +4,8 @@ import PulseServices
 import SwiftUI
 
 /// La dalle tramée de récupération, dont la lumière suit le score : catégorie, jauge, marqueur, les trois facteurs de la
-/// nuit et le lien « Pourquoi ce score » ; toucher la dalle ouvre aussi l'écran « Pourquoi ».
+/// nuit (masqués si aucun n'est mesuré), la source d'un score estimé et le lien « Pourquoi ce score » ; toucher la dalle
+/// ouvre aussi l'écran « Pourquoi ».
 /// Avant 4 h, elle montre le score de la veille. `.needsCheckIn` n'est pas une carte : l'accueil affiche alors le check-in.
 struct RecoveryCard: View {
     let score: TodayScore?
@@ -43,7 +44,20 @@ struct RecoveryCard: View {
                     .accessibilityAddTraits(.isStaticText)
                     .accessibilityIdentifier(TodayIdentifiers.score)
                     .accessibilityAction(named: Text(String(localized: "Pourquoi ce score ?", bundle: .module)), onWhy)
-                FactorColumns(factors: factors)
+                if let note = RecoveryCardText.estimatedNote(for: recovery) {
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.opalMuted)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .opalClearing()
+                }
+                if RecoveryCardText.showsFactors(factors) {
+                    // Les colonnes ne s'impriment pas sur la trame, même avec un bon score (#169).
+                    FactorColumns(factors: factors)
+                        .opalClearing()
+                }
                 WhyLink(action: onWhy)
             }
         }
@@ -63,6 +77,7 @@ struct RecoveryCard: View {
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.opalMuted)
                     .multilineTextAlignment(.center)
+                    .opalClearing()
                     .frame(maxWidth: .infinity)
             }
         }
@@ -142,6 +157,7 @@ private struct CardHeader: View {
         Text(title)
             .pulseEyebrow(PulsePalette.opalMuted)
             .accessibilityAddTraits(.isHeader)
+            .opalClearing()
     }
 
     @ViewBuilder

@@ -52,6 +52,21 @@ public enum Halftone {
         return path
     }
 
+    /// Ce qui reste de la trame en un point (en points) près de rectangles à dégager : 0 dans un rectangle élargi de `margin`, puis
+    /// une remontée douce jusqu'à 1 à `margin + feather` de son bord. Les points rapetissent jusqu'au texte au lieu de s'y arrêter net.
+    public static func clearance(at point: CGPoint, around rects: [CGRect], margin: CGFloat = 4, feather: CGFloat = 18) -> Double {
+        var clearance = 1.0
+        for rect in rects {
+            let dx = max(rect.minX - margin - point.x, 0, point.x - rect.maxX - margin)
+            let dy = max(rect.minY - margin - point.y, 0, point.y - rect.maxY - margin)
+            let distance = Double((dx * dx + dy * dy).squareRoot())
+            let ramp = feather > 0 ? min(distance / Double(feather), 1) : (distance > 0 ? 1 : 0)
+            clearance = min(clearance, ramp * ramp * (3 - 2 * ramp))
+            if clearance == 0 { return 0 }
+        }
+        return clearance
+    }
+
     /// Une source de lumière douce : 1 au centre, qui s'éteint en cloche sur `spread` (en part du rectangle).
     public static func glow(at point: CGPoint, center: CGPoint, spread: Double) -> Double {
         let dx = Double(point.x - center.x)

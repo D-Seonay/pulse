@@ -3,7 +3,8 @@ import SwiftUI
 
 /// La dalle tramée : la carte du score. Une trame de points s'y imprime : encre noire sur papier en clair, argent sur noir en
 /// sombre. `heat` (0…100, en général le score de récupération) règle son intensité : une trame presque effacée à 0, un grand
-/// halo de points à 100. Sans `heat`, la dalle prend une intensité moyenne.
+/// halo de points à 100. Sans `heat`, la dalle prend une intensité moyenne. La trame s'efface derrière les vues marquées
+/// `opalClearing()` (en-têtes, colonnes de petit texte) : elles restent lisibles quelle que soit la forme de la dalle.
 public struct OpalCard<Content: View>: View {
     private let heat: Double?
     private let content: Content
@@ -20,7 +21,14 @@ public struct OpalCard<Content: View>: View {
             .foregroundStyle(PulsePalette.opalInk)
             .padding(PulseMetrics.spacing + 4)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { HalftoneSlab(temperature: temperature, isDark: colorScheme == .dark) }
+            .backgroundPreferenceValue(OpalClearingKey.self) { anchors in
+                GeometryReader { proxy in
+                    HalftoneSlab(temperature: temperature, isDark: colorScheme == .dark, size: proxy.size,
+                                 clearings: anchors.map { proxy[$0] })
+                }
+            }
+            // Les zones dégagées ne valent que pour cette dalle.
+            .transformAnchorPreference(key: OpalClearingKey.self, value: .bounds) { value, _ in value = [] }
             .clipShape(shape)
             .overlay(shape.strokeBorder(LitEdge.gradient(strength: 1.6), lineWidth: 1))
             .shadow(color: PulsePalette.cardShadow, radius: 24, y: 10)
@@ -39,12 +47,32 @@ public struct OpalCard<Content: View>: View {
     }
 }
 
+/// Les cadres des vues à garder hors de la trame, dans la dalle qui les contient.
+struct OpalClearingKey: PreferenceKey {
+    static var defaultValue: [Anchor<CGRect>] { [] }
+
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+extension View {
+    /// Dégage la trame d'une `OpalCard` derrière cette vue : les points rapetissent jusqu'à disparaître autour d'elle. Pour le petit
+    /// texte gris (en-têtes en capitales, colonnes de facteurs) qu'une trame dense rendrait illisible (#169).
+    public func opalClearing() -> some View {
+        anchorPreference(key: OpalClearingKey.self, value: .bounds) { [$0] }
+    }
+}
+
 /// Le fond de la dalle : la lumière tombe du coin haut droit et s'étend avec le score, sans jamais entrer au centre où se lit
-/// le score ; un voile du fond de la dalle, en bas, garde les facteurs lisibles. En sombre, un reflet de lumière diffuse, très
-/// bas, adoucit la trame ; sur le papier, l'encre se suffit.
+/// le score ; un voile du fond de la dalle, en bas, garde les facteurs lisibles, et la trame s'efface derrière les vues marquées
+/// `opalClearing()`. En sombre, un reflet de lumière diffuse, très bas, adoucit la trame ; sur le papier, l'encre se suffit.
 private struct HalftoneSlab: View {
     let temperature: Double
     let isDark: Bool
+    let size: CGSize
+    /// Les cadres à dégager, en points dans la dalle.
+    let clearings: [CGRect]
 
     var body: some View {
         let strength = 0.3 + 0.7 * temperature
@@ -55,10 +83,11 @@ private struct HalftoneSlab: View {
                 RadialGradient(colors: [Color.white.opacity(0.14 * strength), .clear],
                                center: UnitPoint(x: 0.92, y: 0.04), startRadius: 0, endRadius: 360)
             }
-            HalftoneField(spacing: 6.5, maxRadius: 2.4, color: PulsePalette.ink.opacity(isDark ? 0.62 : 0.66)) { point in
+            HalftoneField(spacing: 6.5, maxRadius: 2.4, color: PulsePalette.ink.opacity(isDark ? 0.62 : 0.66)) { [size, clearings] point in
                 let light = strength * Halftone.glow(at: point, center: CGPoint(x: 0.97, y: 0.0), spread: spread)
                 let clearing = 1 - 0.95 * Halftone.glow(at: point, center: CGPoint(x: 0.5, y: 0.42), spread: 0.2)
-                return light * clearing - 0.04
+                let text = Halftone.clearance(at: CGPoint(x: point.x * size.width, y: point.y * size.height), around: clearings)
+                return light * clearing * text - 0.04
             }
             LinearGradient(colors: [.clear, PulsePalette.opal.opacity(0.7)], startPoint: .center, endPoint: .bottom)
         }

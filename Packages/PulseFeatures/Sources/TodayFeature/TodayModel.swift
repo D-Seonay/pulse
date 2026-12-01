@@ -19,6 +19,8 @@ public final class TodayModel {
     public private(set) var factors: [FactorDisplay] = []
     public private(set) var marker: String?
     public private(set) var session: TodaySession?
+    /// Le jour de la semaine d'aujourd'hui, pour dire « demain » de la prochaine séance un jour de repos.
+    var weekday: Weekday { Weekday(date: environment.now(), calendar: environment.calendar) }
     /// La carte de la séance du jour ; en lecture tant que la première actualisation n'a pas lu le programme.
     private(set) var card: SessionCardState = .loading
     /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.

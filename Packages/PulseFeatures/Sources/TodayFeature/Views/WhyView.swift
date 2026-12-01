@@ -51,6 +51,7 @@ private struct ReadingCard: View {
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.opalMuted)
                     .accessibilityAddTraits(.isHeader)
+                    .opalClearing()
                 Text(text)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(PulsePalette.opalInk)

@@ -67,6 +67,8 @@ public struct RecordStats: Sendable, Equatable {
     public static let mainLifts: [String] = ["back-squat-barbell", "bench-press-barbell", "deadlift-barbell", "overhead-press-barbell"]
     /// Un exercice hors des quatre levés de base apparaît à partir de ce nombre de séances terminées.
     public static let minimumSessions = 5
+    /// Le nombre de levés du mur du Profil.
+    public static let wallSize = 4
 
     public var strength: [StrengthRecordLine]
     /// Toujours trois lignes, une par distance, dans l'ordre de `RunDistance.allCases`.
@@ -142,6 +144,24 @@ public struct RecordStats: Sendable, Equatable {
     }
 
     /// Le nombre de séances terminées où l'exercice a au moins une série hors échauffement.
+    /// Les levés du mur du Profil (#170), au plus `wallSize` : les levés de base qui ont un record, dans leur ordre, puis les
+    /// exercices les plus pratiqués qui en ont un (en séances terminées ; à égalité, le record le plus récent). Quelqu'un qui fait ses
+    /// jambes à la presse y voit son record de presse plutôt qu'un squat vide.
+    public static func wall(_ strength: [StrengthRecordLine], sessions: [WorkoutSession]) -> [StrengthRecordLine] {
+        let main = mainLifts.compactMap { id in strength.first { $0.exercise == .content(id: id) } }
+        guard main.count < wallSize else { return Array(main.prefix(wallSize)) }
+        let counts = sessionCounts(sessions)
+        let others = strength
+            .filter { line in !main.contains { $0.exercise == line.exercise } }
+            .sorted { first, second in
+                let (firstCount, secondCount) = (counts[first.exercise] ?? 0, counts[second.exercise] ?? 0)
+                if firstCount != secondCount { return firstCount > secondCount }
+                if first.date != second.date { return first.date > second.date }
+                return first.name.localizedStandardCompare(second.name) == .orderedAscending
+            }
+        return main + others.prefix(wallSize - main.count)
+    }
+
     private static func sessionCounts(_ sessions: [WorkoutSession]) -> [ExerciseReference: Int] {
         var counts: [ExerciseReference: Int] = [:]
         for session in sessions where session.status == .completed {
