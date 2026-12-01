@@ -13,21 +13,22 @@ public struct ProfileSummary: Sendable, Equatable {
     public var morningScore: Double?
     /// Le score du jour est estimé d'après le questionnaire du matin, faute de mesures ; faux sans score.
     public var morningScoreIsEstimated: Bool
-    /// Les levés de base qui ont un record, dans l'ordre de `RecordStats.mainLifts`.
-    public var mainLifts: [StrengthRecordLine]
+    /// Les levés du mur des records (`RecordStats.wall`) : les levés de base qui ont un record, puis les exercices les plus
+    /// pratiqués qui en ont un, quatre au plus.
+    public var wallLifts: [StrengthRecordLine]
     /// Toujours trois lignes, une par distance.
     public var runs: [RunBest]
     public var badges: BadgeShelf
 
     public init(firstName: String?, sessionsTotal: Int, firstSession: Date?, streakWeeks: Int, morningScore: Double?,
-                morningScoreIsEstimated: Bool = false, mainLifts: [StrengthRecordLine], runs: [RunBest], badges: BadgeShelf) {
+                morningScoreIsEstimated: Bool = false, wallLifts: [StrengthRecordLine], runs: [RunBest], badges: BadgeShelf) {
         self.firstName = firstName
         self.sessionsTotal = sessionsTotal
         self.firstSession = firstSession
         self.streakWeeks = streakWeeks
         self.morningScore = morningScore
         self.morningScoreIsEstimated = morningScoreIsEstimated
-        self.mainLifts = mainLifts
+        self.wallLifts = wallLifts
         self.runs = runs
         self.badges = badges
     }
@@ -89,9 +90,7 @@ public struct ProfileService: Sendable {
                                             calendar: calendar).streak,
             morningScore: recovery?.score,
             morningScoreIsEstimated: recovery?.isEstimated ?? false,
-            mainLifts: recordStats.strength.filter { line in
-                RecordStats.mainLifts.contains { line.exercise == .content(id: $0) }
-            },
+            wallLifts: RecordStats.wall(recordStats.strength, sessions: sessions),
             runs: recordStats.runs,
             badges: Badges.make(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar))
     }

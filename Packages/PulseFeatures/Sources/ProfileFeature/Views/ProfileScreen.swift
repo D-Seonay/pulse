@@ -88,7 +88,7 @@ public struct ProfileScreen: View {
                     if model.environment.offersBodyPhotos {
                         BodyPhotosLink()
                     }
-                    RecordsWall(lifts: summary.mainLifts, runs: summary.runs, calendar: calendar, today: today,
+                    RecordsWall(lifts: summary.wallLifts, runs: summary.runs, calendar: calendar, today: today,
                                 opensLifts: model.environment.train != nil, onOpenRecords: onOpenRecords)
                     BadgeShelfSection(shelf: summary.badges, calendar: calendar, today: today)
                 } else if !model.hasLoaded {

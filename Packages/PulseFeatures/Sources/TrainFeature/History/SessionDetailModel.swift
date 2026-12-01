@@ -54,13 +54,17 @@ public struct SessionExerciseBlock: Identifiable, Equatable, Sendable {
     public var sets: [SessionSetLine]
     /// « A1 », « A2 », « A3 » : le repère de l'exercice dans son super set, `nil` hors groupe.
     public var supersetLabel: String?
+    /// « kg × rép. », « lb × rép. » : ce que disent les nombres des séries, une fois par exercice ; `nil` sans série chargée.
+    public var unitText: String?
 
-    public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine], supersetLabel: String? = nil) {
+    public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine], supersetLabel: String? = nil,
+                unitText: String? = nil) {
         self.exercise = exercise
         self.name = name
         self.note = note
         self.sets = sets
         self.supersetLabel = supersetLabel
+        self.unitText = unitText
     }
 
     public var id: ExerciseReference { exercise }
@@ -342,7 +346,8 @@ public final class SessionDetailModel {
             let note = session.exerciseNotes.first { $0.exercise == reference }?.text
             return SessionExerciseBlock(
                 exercise: reference, name: directory.name(of: reference, fallback: sets.first?.exerciseName ?? ""),
-                note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)), supersetLabel: labels[position])
+                note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)), supersetLabel: labels[position],
+                unitText: Self.unitText(of: sets))
         }
     }
 

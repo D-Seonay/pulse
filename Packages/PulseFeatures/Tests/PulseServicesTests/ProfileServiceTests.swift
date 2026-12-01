@@ -47,8 +47,8 @@ struct ProfileServiceTests {
         #expect(summary.firstSession == StatsFixtures.day(0, ofWeek: 18))
         #expect(summary.streakWeeks == 3)
         #expect(summary.morningScore == 82 && !summary.morningScoreIsEstimated)
-        #expect(summary.mainLifts.first?.exercise == .content(id: "back-squat-barbell"))
-        #expect(summary.mainLifts.map(\.exercise) == [
+        #expect(summary.wallLifts.first?.exercise == .content(id: "back-squat-barbell"))
+        #expect(summary.wallLifts.map(\.exercise) == [
             .content(id: "back-squat-barbell"), .content(id: "bench-press-barbell"),
             .content(id: "deadlift-barbell"), .content(id: "overhead-press-barbell")
         ])
@@ -75,7 +75,7 @@ struct ProfileServiceTests {
 
         #expect(summary.firstName == nil)
         #expect(summary.sessionsTotal == 0 && summary.firstSession == nil && summary.streakWeeks == 0)
-        #expect(summary.mainLifts.isEmpty)
+        #expect(summary.wallLifts.isEmpty)
         #expect(summary.runs.count == 3)
         #expect(summary.badges.earned.isEmpty && summary.badges.next.count == 3)
     }

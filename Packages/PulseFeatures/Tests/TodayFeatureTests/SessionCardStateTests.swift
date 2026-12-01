@@ -214,6 +214,18 @@ struct SessionCardStateTests {
         #expect(state(.needsCheckIn(missing: Factor.allCases)) == .rest(next: next, suggestsMobility: false))
     }
 
+    /// #168 : la carte d'un jour de repos dit « demain » quand la prochaine séance est le lendemain, comme l'onglet Séance.
+    @Test @MainActor func restDayNamesTomorrow() throws {
+        let rest = try plan("ppl-3", on: "2026-11-03T08:00")
+        guard case .rest(let found) = rest, let next = found else {
+            Issue.record("Un repos avec une prochaine séance était attendu, obtenu \(rest)")
+            return
+        }
+        #expect(SessionCard.nextSessionText(next, today: .tuesday) == "Prochaine séance : \(next.day.name), demain")
+        #expect(SessionCard.nextSessionText(next, today: .monday) == "Prochaine séance : \(next.day.name), mercredi")
+        #expect(SessionCard.nextSessionText(next, today: nil) == "Prochaine séance : \(next.day.name), mercredi")
+    }
+
     // MARK: - Séance faite ou en cours
 
     private let doneCard = DoneCard(title: "Push", durationMinutes: 55, setCount: 18, tonnageKg: 6_420, recordCount: 2)

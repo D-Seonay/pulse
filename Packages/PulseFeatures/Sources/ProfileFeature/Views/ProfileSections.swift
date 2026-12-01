@@ -17,17 +17,23 @@ private struct ProfileTileContent: Identifiable {
     var id: String { title }
 }
 
-/// Série en cours et score de ce matin, sur deux colonnes (une seule aux tailles d'accessibilité). Le poids n'a pas de tuile : la
-/// carte « Poids et corps », juste dessous, le donne déjà.
+/// Série en cours et score de ce matin, sur deux colonnes de même hauteur (une seule colonne aux tailles d'accessibilité), comme
+/// les tuiles de Stats. Le poids n'a pas de tuile : la carte « Poids et corps », juste dessous, le donne déjà.
 struct ProfileTiles: View {
     let summary: ProfileSummary
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top),
-                            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
-        LazyVGrid(columns: columns, spacing: 10) {
-            ForEach([streakTile, scoreTile]) { ProfileTile(content: $0) }
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
+                ForEach([streakTile, scoreTile]) { ProfileTile(content: $0) }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 10) {
+                ForEach([streakTile, scoreTile]) { ProfileTile(content: $0) }
+            }
+            // La rangée prend la hauteur de la plus haute tuile, que l'autre remplit (« sur 100 · Estimé » sur deux lignes).
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -69,12 +75,14 @@ private struct ProfileTile: View {
                     .pulseEyebrow()
                     .lineLimit(isLarge ? nil : 2)
                     .minimumScaleFactor(isLarge ? 1 : 0.8)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let value = content.value {
                     Text(value)
                         .font(PulseFont.score(size: valueSize))
                         .foregroundStyle(PulsePalette.text)
                         .lineLimit(isLarge ? nil : 1)
                         .minimumScaleFactor(isLarge ? 1 : 0.5)
+                        .fixedSize(horizontal: false, vertical: true)
                     if let unit = content.unit {
                         Text(unit)
                             .font(.caption)
@@ -89,7 +97,7 @@ private struct ProfileTile: View {
                         .padding(.top, 4)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)

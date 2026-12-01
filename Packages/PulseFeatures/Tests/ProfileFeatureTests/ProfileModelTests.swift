@@ -251,6 +251,19 @@ struct ProfileTextTests {
             == ["Squat", "Développé couché", "Soulevé de terre", "Développé militaire"])
     }
 
+    /// #170 : les levés de base sans record ne complètent le mur que jusqu'à quatre lignes.
+    @Test func emptyMainLiftsOnlyFillTheWall() {
+        func line(_ id: String) -> StrengthRecordLine {
+            StrengthRecordLine(exercise: .content(id: id), name: id, kind: .estimatedOneRepMax, value: 100, weightKg: nil, reps: nil,
+                               date: ProfileTestClock.now, gain: nil, isNew: false)
+        }
+        #expect(RecordsWall.emptyMainLifts(besides: []) == RecordStats.mainLifts)
+        #expect(RecordsWall.emptyMainLifts(besides: [line("bench-press-barbell"), line("leg-press-machine")])
+            == ["back-squat-barbell", "deadlift-barbell"])
+        let four = ["hack-squat-machine", "leg-press-machine", "dumbbell-press", "bench-press-barbell"].map(line)
+        #expect(RecordsWall.emptyMainLifts(besides: four).isEmpty)
+    }
+
     @Test func impossibleValuesShowADash() {
         #expect(ProfileText.weight(.nan) == "\u{2014}")
         #expect(ProfileText.weightChange(.infinity) == "\u{2014}")

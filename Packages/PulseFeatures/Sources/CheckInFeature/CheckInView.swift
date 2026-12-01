@@ -150,6 +150,7 @@ public struct CheckInView: View {
                 Text(String(localized: "Estimation", bundle: .module))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.opalMuted)
+                    .opalClearing()
                 Text(scoreText)
                     .font(PulseFont.score(size: scoreSize))
                     .lineLimit(1)
