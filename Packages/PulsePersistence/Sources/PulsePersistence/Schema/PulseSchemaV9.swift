@@ -12,10 +12,11 @@ public enum PulseSchemaV9: VersionedSchema {
     /// Les 17 modèles synchronisés, figés en V10 : `StoredJournalEntry`, ajouté en V10, n'en fait pas partie ; `StoredProfile`
     /// et `StoredExerciseSettings`, qui changent en V11, par leur copie figée en V10.
     static let syncedModels: [any PersistentModel.Type] = [
-        PulseSchemaV10.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
+        PulseSchemaV10.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
+        PulseSchemaV11.StoredRoutineExercise.self,
         StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self, StoredDailyRecovery.self,
         StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
-        PulseSchemaV10.StoredExerciseSettings.self, StoredRunTrack.self, StoredSessionPhoto.self
+        PulseSchemaV10.StoredExerciseSettings.self, PulseSchemaV11.StoredRunTrack.self, StoredSessionPhoto.self
     ]
 
     /// Les 9 modèles locaux, figés en V10.

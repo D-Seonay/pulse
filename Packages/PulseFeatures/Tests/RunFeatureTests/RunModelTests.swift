@@ -162,6 +162,28 @@ struct RunModelTests {
         #expect(model.kilometerAnnouncement(from: 1_010, to: 1_200) == nil)
     }
 
+    /// Annonces vocales coupées : VoiceOver dit le premier bloc d'un fractionné guidé au départ, une seule fois, comme la voix.
+    @Test func voiceOverSaysTheFirstBlockWhenAnnouncementsAreOff() async throws {
+        let fixture = RunFeatureFixture()
+        let coordinator = fixture.coordinator()
+        coordinator.prepare(RunLaunch(title: "Fractionné", runType: .intervals, intervals: .standard))
+        let model = coordinator.model()
+        model.announcesKilometres = false
+        await model.start()
+        let progress = try #require(model.snapshot?.interval)
+        #expect(model.takeStartAnnouncement() == RunText.spokenText(for: .interval(progress)))
+        #expect(model.takeStartAnnouncement() == nil, "Une seule fois")
+    }
+
+    @Test func voiceOverLeavesTheFirstBlockToTheVoice() async throws {
+        let fixture = RunFeatureFixture()
+        let coordinator = fixture.coordinator()
+        coordinator.prepare(RunLaunch(title: "Fractionné", runType: .intervals, intervals: .standard))
+        let model = coordinator.model()
+        await model.start()
+        #expect(model.takeStartAnnouncement() == nil)
+    }
+
     @Test func cancellingTheStartScreenCloses() async {
         let fixture = RunFeatureFixture()
         let coordinator = fixture.coordinator()

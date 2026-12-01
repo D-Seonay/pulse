@@ -61,6 +61,16 @@
         }
       }
     },
+    "%@ km" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
+        }
+      }
+    },
     "%@ par kilomètre" : {
       "localizations" : {
         "fr" : {
@@ -77,6 +87,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, intensité %@."
+          }
+        }
+      }
+    },
+    "%@, récup %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, récup %2$@"
+          }
+        }
+      }
+    },
+    "%lld fois %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld fois %2$@"
           }
         }
       }
@@ -117,6 +147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld heures"
+          }
+        }
+      }
+    },
+    "%lld m" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
           }
         }
       }
@@ -197,6 +237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld sur %lld"
+          }
+        }
+      }
+    },
+    "%lld × %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld × %2$@"
           }
         }
       }
@@ -352,12 +402,102 @@
         }
       }
     },
+    "Effort" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort"
+          }
+        }
+      }
+    },
+    "Effort %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %@"
+          }
+        }
+      }
+    },
+    "Effort %lld/%lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %1$lld/%2$lld"
+          }
+        }
+      }
+    },
     "Endurance" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Endurance"
+          }
+        }
+      }
+    },
+    "Retour au calme" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour au calme"
+          }
+        }
+      }
+    },
+    "Récupération" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récupération"
+          }
+        }
+      }
+    },
+    "mètre" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mètre"
+          }
+        }
+      }
+    },
+    "mètres" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mètres"
+          }
+        }
+      }
+    },
+    "retour au calme %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "retour au calme %@"
+          }
+        }
+      }
+    },
+    "récupération %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "récupération %@"
           }
         }
       }
@@ -378,6 +518,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "répétitions"
+          }
+        }
+      }
+    },
+    "Échauffement" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échauffement"
+          }
+        }
+      }
+    },
+    "Échauffement %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Échauffement %@"
           }
         }
       }

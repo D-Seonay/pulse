@@ -119,9 +119,10 @@ extension LiveSetRow {
 
     /// « Série 2, proposé 70 kilos, 5 répétitions, non validée ». `index` est la position de la série dans l'exercice, à partir
     /// de 0. « proposé » précède la première valeur tant que la série n'a ni été modifiée ni validée. Une série validée qui
-    /// atteint son objectif du jour finit par « objectif atteint ».
+    /// atteint son objectif du jour finit par « objectif atteint », celle qui atteint l'objectif à long terme par « objectif à
+    /// long terme atteint ».
     nonisolated static func accessibilityText(for set: LiveSet, index: Int, loadKind: LoadKind, tracksDuration: Bool = false,
-                                              reachesGoal: Bool = false) -> String {
+                                              reachesGoal: Bool = false, reachesLongTermGoal: Bool = false) -> String {
         var parts = [String(localized: "Série \(index + 1)", bundle: .module)]
         if let type = typeName(set.setType) { parts.append(type) }
         var values = spokenValues(of: set, loadKind: loadKind, tracksDuration: tracksDuration)
@@ -135,6 +136,7 @@ extension LiveSetRow {
         parts.append(set.completedAt == nil ? String(localized: "non validée", bundle: .module)
                         : String(localized: "validée", bundle: .module))
         if reachesGoal { parts.append(String(localized: "objectif atteint", bundle: .module)) }
+        if reachesLongTermGoal { parts.append(String(localized: "objectif à long terme atteint", bundle: .module)) }
         return parts.joined(separator: ", ")
     }
 
@@ -188,5 +190,11 @@ extension LiveSetRow {
     nonisolated static func seconds(_ count: Int) -> String {
         PulseSpoken.count(count, singular: String(localized: "seconde", bundle: .module),
                           plural: String(localized: "secondes", bundle: .module))
+    }
+
+    /// L'indice du menu du numéro : il change le type de la série et la supprime. C'est l'équivalent VoiceOver du balayage
+    /// vers la gauche (issue #100).
+    nonisolated static var typeMenuHint: String {
+        String(localized: "Change le type de la série, ou la supprime", bundle: .module)
     }
 }

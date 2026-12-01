@@ -181,6 +181,26 @@
         }
       }
     },
+    "%@ livre": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ livre"
+          }
+        }
+      }
+    },
+    "%@ livres": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ livres"
+          }
+        }
+      }
+    },
     "%@ · %@": {
       "localizations": {
         "fr": {
@@ -441,6 +461,16 @@
         }
       }
     },
+    "%lld répétitions au lieu de %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld répétitions au lieu de %2$lld"
+          }
+        }
+      }
+    },
     "%lld seconde": {
       "localizations": {
         "fr": {
@@ -641,6 +671,36 @@
         }
       }
     },
+    "1 à 2 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 à 2 ans"
+          }
+        }
+      }
+    },
+    "2 à 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 à 5 ans"
+          }
+        }
+      }
+    },
+    "6 mois à 1 an": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "6 mois à 1 an"
+          }
+        }
+      }
+    },
     "Au lit avant %@": {
       "localizations": {
         "fr": {
@@ -741,6 +801,16 @@
         }
       }
     },
+    "EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EZ"
+          }
+        }
+      }
+    },
     "En forme": {
       "localizations": {
         "fr": {
@@ -771,6 +841,26 @@
         }
       }
     },
+    "Femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Femme"
+          }
+        }
+      }
+    },
+    "Je débute": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je débute"
+          }
+        }
+      }
+    },
     "La prise de %@ est déjà cochée aujourd'hui.": {
       "localizations": {
         "fr": {
@@ -797,6 +887,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le remplacer quelques semaines par une variante, comme %@."
+          }
+        }
+      }
+    },
+    "Moins de 6 mois": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins de 6 mois"
           }
         }
       }
@@ -841,6 +941,36 @@
         }
       }
     },
+    "Objectif à long terme atteint : %@, %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif à long terme atteint : %@, %@"
+          }
+        }
+      }
+    },
+    "Objectif à long terme atteint : %@, %@ × %lld": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Objectif à long terme atteint : %@, %@ × %lld"
+          }
+        }
+      }
+    },
+    "Olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olympique"
+          }
+        }
+      }
+    },
     "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge.": {
       "localizations": {
         "fr": {
@@ -867,6 +997,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pas encore de séance cette semaine."
+          }
+        }
+      }
+    },
+    "Plus de 5 ans": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus de 5 ans"
           }
         }
       }
@@ -1001,12 +1141,52 @@
         }
       }
     },
+    "Trap bar": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trap bar"
+          }
+        }
+      }
+    },
     "assistance de %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "assistance de %@"
+          }
+        }
+      }
+    },
+    "barre EZ": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre EZ"
+          }
+        }
+      }
+    },
+    "barre femme": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre femme"
+          }
+        }
+      }
+    },
+    "barre olympique": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "barre olympique"
           }
         }
       }
@@ -1091,146 +1271,6 @@
         }
       }
     },
-    "une série en moins": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "une série en moins"
-          }
-        }
-      }
-    },
-    "1 à 2 ans": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1 à 2 ans"
-          }
-        }
-      }
-    },
-    "barre EZ": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "barre EZ"
-          }
-        }
-      }
-    },
-    "barre femme": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "barre femme"
-          }
-        }
-      }
-    },
-    "barre olympique": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "barre olympique"
-          }
-        }
-      }
-    },
-    "Je débute": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je débute"
-          }
-        }
-      }
-    },
-    "Moins de 6 mois": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Moins de 6 mois"
-          }
-        }
-      }
-    },
-    "Olympique": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Olympique"
-          }
-        }
-      }
-    },
-    "Plus de 5 ans": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Plus de 5 ans"
-          }
-        }
-      }
-    },
-    "2 à 5 ans": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2 à 5 ans"
-          }
-        }
-      }
-    },
-    "6 mois à 1 an": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "6 mois à 1 an"
-          }
-        }
-      }
-    },
-    "EZ": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "EZ"
-          }
-        }
-      }
-    },
-    "Femme": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Femme"
-          }
-        }
-      }
-    },
-    "Trap bar": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trap bar"
-          }
-        }
-      }
-    },
     "trap bar": {
       "localizations": {
         "fr": {
@@ -1241,22 +1281,12 @@
         }
       }
     },
-    "%@ livre": {
+    "une série en moins": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ livre"
-          }
-        }
-      }
-    },
-    "%@ livres": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ livres"
+            "value": "une série en moins"
           }
         }
       }

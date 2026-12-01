@@ -131,14 +131,16 @@ struct ExerciseHistory {
         return best?.set
     }
 
-    func lines(limit: Int) -> [ExerciseHistoryLine] {
+    /// Les `limit` dernières séances. Sans `showsRPE` (RPE coupé sur la fiche, Overload `SPEC.md` §7.8), aucune ne montre de
+    /// RPE : ils restent enregistrés et reviennent quand on le réactive.
+    func lines(limit: Int, showsRPE: Bool = true) -> [ExerciseHistoryLine] {
         let loadKind = self.loadKind
         return performances.prefix(limit).map { performance in
             ExerciseHistoryLine(
                 id: performance.session.id, date: performance.session.startedAt,
                 setsText: Self.setsText(performance.sets, isAssisted: loadKind == .assisted),
                 spokenSetsText: TrainText.spokenSets(performance.sets, loadKind: loadKind),
-                maxRPE: performance.sets.compactMap(\.rpe).max(),
+                maxRPE: showsRPE ? performance.sets.compactMap(\.rpe).max() : nil,
                 tonnageKg: SessionTonnage.kilograms(of: performance.sets) { _ in loadKind },
                 hasRecord: performance.sets.contains(where: \.isPersonalRecord))
         }

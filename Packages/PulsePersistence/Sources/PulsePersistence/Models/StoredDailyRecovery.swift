@@ -73,7 +73,7 @@ public final class StoredDailyRecovery {
                       asleepMinutes: asleepMinutes, deepMinutes: deepMinutes,
                       missingFactors: CodableColumn.decode([Factor].self, from: missingFactors, default: []),
                       calibration: CodableColumn.decode(CalibrationState.self, from: calibration, default: .ready),
-                      adjustments: CodableColumn.decode([SessionAdjustment].self, from: adjustments, default: []),
+                      adjustments: CodableColumn.decodeList(SessionAdjustment.self, from: adjustments),
                       frozenAt: frozenAt, originalSessionChosen: originalSessionChosen, createdAt: createdAt, updatedAt: updatedAt)
     }
 }

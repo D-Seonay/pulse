@@ -181,6 +181,9 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     public var barType: BarType?
     /// Faux quand l'exercice ne demande pas le RPE (issue #153) ; `nil` le demande, comme une séance enregistrée avant.
     public var rpeEnabled: Bool?
+    /// L'objectif à long terme de la fiche (issue #150), figé au lancement s'il n'était pas encore atteint : la série qui
+    /// l'atteint porte sa marque. Optionnel : une séance enregistrée avant se relit sans.
+    public var longTermGoal: LongTermGoal?
 
     /// Vrai quand la ligne de série montre la case du RPE.
     public var asksRPE: Bool {
@@ -193,7 +196,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
                 sets: [LiveSet],
                 warmupPlan: LiveWarmupPlan? = nil, replacedExercise: ExerciseReference? = nil,
                 replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil, barType: BarType? = nil,
-                rpeEnabled: Bool? = nil) {
+                rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil) {
         self.id = id
         self.exercise = exercise
         self.name = name
@@ -215,6 +218,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         self.loadDrop = loadDrop
         self.barType = barType
         self.rpeEnabled = rpeEnabled
+        self.longTermGoal = longTermGoal
     }
 }
 

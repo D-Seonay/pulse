@@ -38,16 +38,19 @@ public final class RecapModel {
     @ObservationIgnored private let service: ActiveSessionService
     @ObservationIgnored private let reviewPrompt: ReviewPrompt?
     @ObservationIgnored private let endedAt: Date
+    /// Une séance saisie après coup : elle n'a pas eu de Live Activity, et ne compte pas pour son astuce.
+    @ObservationIgnored private let isPastEntry: Bool
     @ObservationIgnored private var isSaved = false
     /// Le RPE à enregistrer une fois l'écran d'explication passé.
     @ObservationIgnored private var pendingRPE: Int?
 
     /// `reviewPrompt` : la demande de note après l'enregistrement ; `nil` pour ne jamais en faire (saisie après coup, tests).
     public init(service: ActiveSessionService, endedAt: Date, supplements: SupplementsModel? = nil,
-                photos: SessionPhotosModel? = nil, reviewPrompt: ReviewPrompt? = nil) {
+                photos: SessionPhotosModel? = nil, reviewPrompt: ReviewPrompt? = nil, isPastEntry: Bool = false) {
         self.service = service
         self.reviewPrompt = reviewPrompt
         self.endedAt = endedAt
+        self.isPastEntry = isPastEntry
         self.supplements = supplements
         self.photos = photos
         rpe = Self.initialRPE
@@ -123,8 +126,10 @@ public final class RecapModel {
         isSaving = true
         defer { isSaving = false }
         do {
-            _ = try await service.finish(overallRPE: overallRPE, note: note, endedAt: endedAt)
+            let saved = try await service.finish(overallRPE: overallRPE, note: note, endedAt: endedAt)
             isSaved = true
+            // Toutes les fins par le récap passent ici, une fois : la séance compte pour l'astuce de la Live Activity (#100).
+            LiveSessionTips.sessionSaved(saved, isPastEntry: isPastEntry)
             errorMessage = nil
             await claimReview()
             return true

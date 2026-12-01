@@ -104,8 +104,10 @@ public struct SessionStats: Sendable, Equatable {
         self.goals = goals
     }
 
+    /// `rpeHidden` : les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8). Leurs RPE enregistrés sont masqués
+    /// du RPE moyen, pas effacés : réactivés, ils y reviennent.
     public static func make(sessions: [WorkoutSession], directory: ExerciseDirectory, period: StatsPeriod, now: Date,
-                            calendar: Calendar) -> SessionStats {
+                            calendar: Calendar, rpeHidden: Set<ExerciseReference> = []) -> SessionStats {
         let counted = sessions.filter { $0.kind == .strength && $0.status == .completed }
         let current = within(period.interval(now: now, calendar: calendar), counted)
         let previous = within(period.previousInterval(now: now, calendar: calendar), counted)
@@ -116,7 +118,7 @@ public struct SessionStats: Sendable, Equatable {
             sessionsInPeriod: current.count,
             repZones: repZones(of: current, loadKind: loadKind),
             setTypes: setTypes(of: current),
-            averageRPE: comparison(averageRPE(of: current), averageRPE(of: previous)),
+            averageRPE: comparison(averageRPE(of: current, hiding: rpeHidden), averageRPE(of: previous, hiding: rpeHidden)),
             averageMinutes: comparison(averageMinutes(of: current), averageMinutes(of: previous)),
             routines: routines(of: current),
             goals: goals,
@@ -149,8 +151,8 @@ public struct SessionStats: Sendable, Equatable {
         }
     }
 
-    private static func averageRPE(of sessions: [WorkoutSession]) -> Double? {
-        let rpes = sessions.flatMap(\.sets).filter { $0.setType != .warmup }.compactMap(\.rpe)
+    private static func averageRPE(of sessions: [WorkoutSession], hiding hidden: Set<ExerciseReference>) -> Double? {
+        let rpes = sessions.flatMap(\.sets).filter { $0.setType != .warmup && !hidden.contains($0.exercise) }.compactMap(\.rpe)
         return rpes.isEmpty ? nil : rpes.reduce(0, +) / Double(rpes.count)
     }
 

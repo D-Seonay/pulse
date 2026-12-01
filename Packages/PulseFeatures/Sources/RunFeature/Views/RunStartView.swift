@@ -173,7 +173,10 @@ struct RunAnnouncesToggle: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(String(localized: "Annonces vocales", bundle: .module))
                     .font(.headline)
-                Text(String(localized: "Distance, temps et allure à chaque kilomètre", bundle: .module))
+                Text(model.launch?.intervals == nil
+                     ? String(localized: "Distance, temps et allure à chaque kilomètre", bundle: .module)
+                     : String(localized: "Chaque bloc du fractionné, puis distance, temps et allure à chaque kilomètre",
+                              bundle: .module))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)

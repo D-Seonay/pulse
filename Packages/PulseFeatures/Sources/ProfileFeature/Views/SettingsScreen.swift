@@ -66,6 +66,9 @@ struct SettingsScreen: View {
                 SessionSettingsSection(model: model, profile: profile)
                 RunSettingsSection(model: model)
                 DisplaySettingsSection(model: model, profile: profile)
+                if let reviewTips = screens.reviewTips {
+                    TipsSettingsSection(review: reviewTips)
+                }
                 SleepSettingsSection(model: model, profile: profile)
                 NotificationSettingsSection(model: model, profile: profile)
             } else if !model.hasLoaded {
@@ -115,6 +118,55 @@ struct DisplaySettingsSection: View {
             guard let unit else { return }
             Task { await model.setWeightUnit(unit) }
         })
+    }
+}
+
+// MARK: - Astuces
+
+/// « Revoir les astuces » : les astuces des gestes cachés, vues ou fermées, reviennent une à la fois, au bon moment
+/// (issue #100). Rien ne se montre ici : chaque astuce attend son écran.
+struct TipsSettingsSection: View {
+    let review: @MainActor () async -> Void
+    @State private var isReviewed = false
+
+    var body: some View {
+        Section {
+            Button {
+                Task {
+                    await review()
+                    isReviewed = true
+                    PulseAnnouncement.post(Self.reviewedText)
+                }
+            } label: {
+                Label(String(localized: "Revoir les astuces", bundle: .module), systemImage: "lightbulb")
+                    .foregroundStyle(isReviewed ? PulsePalette.text2 : PulsePalette.text)
+            }
+            .frame(minHeight: 44)
+            .disabled(isReviewed)
+            .accessibilityIdentifier(ProfileIdentifiers.reviewTips)
+        } header: {
+            Text(String(localized: "Astuces", bundle: .module))
+        } footer: {
+            Text(isReviewed ? Self.reviewedText : Self.footerText)
+        }
+        .listRowBackground(PulsePalette.surface)
+    }
+
+    /// Ce que la ligne fait, sous la section : quand les astuces reviennent, et pourquoi celle de la Live Activity tarde.
+    static var footerText: String {
+        String(localized: """
+            Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. \
+            Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle \
+            séance enregistrée.
+            """, bundle: .module)
+    }
+
+    /// Dit sous la ligne et à VoiceOver une fois les astuces remises en jeu.
+    static var reviewedText: String {
+        String(localized: """
+            Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live \
+            Activity attend une nouvelle séance enregistrée.
+            """, bundle: .module)
     }
 }
 

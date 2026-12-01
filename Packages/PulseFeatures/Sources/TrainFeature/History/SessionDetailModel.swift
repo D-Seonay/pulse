@@ -86,6 +86,8 @@ public final class SessionDetailModel {
     @ObservationIgnored private let environment: TrainEnvironment
     @ObservationIgnored private let sessionID: UUID
     @ObservationIgnored private(set) var directory: ExerciseDirectory
+    /// Les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8) : leurs RPE sont masqués des lignes, pas effacés.
+    @ObservationIgnored private var rpeHidden: Set<ExerciseReference> = []
 
     public init(environment: TrainEnvironment, sessionID: UUID) {
         self.environment = environment
@@ -98,6 +100,8 @@ public final class SessionDetailModel {
         do {
             let userExercises = try await environment.userExercises.all(includeArchived: true)
             directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
+            // Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+            rpeHidden = ((try? await environment.exerciseSettings.all()) ?? []).rpeDisabledExercises
             session = try await environment.workouts.session(id: sessionID)
             isMissing = session == nil
             photos = makePhotos(for: session)
@@ -345,7 +349,8 @@ public final class SessionDetailModel {
     private func line(for set: WorkoutSet) -> SessionSetLine {
         let loadKind = directory.loadKind(of: set.exercise)
         return SessionSetLine(id: set.id, text: Self.text(of: set), spokenText: TrainText.spokenSet(of: set, loadKind: loadKind),
-                              type: set.setType, rpe: set.rpe, isRecord: set.isPersonalRecord,
+                              type: set.setType, rpe: rpeHidden.contains(set.exercise) ? nil : set.rpe,
+                              isRecord: set.isPersonalRecord,
                               goal: Self.goal(of: set, loadKind: loadKind))
     }
 

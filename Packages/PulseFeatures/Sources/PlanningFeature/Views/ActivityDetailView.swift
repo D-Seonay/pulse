@@ -17,7 +17,8 @@ struct ActivityDetailView: View {
         _model = State(initialValue: model)
     }
 
-    /// La carte du tracé, puis les temps par kilomètre ; chacun n'apparaît que s'il y a de quoi le montrer.
+    /// La carte du tracé, l'allure de chaque effort d'un fractionné guidé, puis les temps par kilomètre ; chacun n'apparaît que
+    /// s'il y a de quoi le montrer.
     private func routeSection(_ track: RunTrack) -> some View {
         Section {
             if !track.points.isEmpty {
@@ -25,6 +26,9 @@ struct ActivityDetailView: View {
                     .frame(height: 240)
                     .clipShape(RoundedRectangle(cornerRadius: PulseMetrics.radius, style: .continuous))
                     .listRowInsets(EdgeInsets())
+            }
+            if !track.intervalEfforts.isEmpty {
+                RunIntervalEffortsList(efforts: track.intervalEfforts)
             }
             if !track.splits.isEmpty {
                 RunSplitsList(splits: track.splits)

@@ -16,6 +16,12 @@ public struct StatsScreen: View {
     @State private var showsNights = false
     /// Le modèle de l'écran Nuit, créé au toucher du lien : il garde la nuit affichée tant que l'écran reste poussé.
     @State private var nightModel: NightModel?
+    /// Une astuce au plus par ouverture : celle de la vue choisie, si elle n'a pas déjà été vue (issue #100). L'onglet reste en
+    /// mémoire : la place se rouvre chaque fois qu'il redevient visible, par exemple après « Revoir les astuces ».
+    @State private var tipPlace = PulseTipPlace(.firstAvailable) {
+        ChartSelectionTip()
+        RecordsTip()
+    }
 
     public init(model: StatsModel) {
         self.model = model
@@ -33,8 +39,21 @@ public struct StatsScreen: View {
                     if let nightModel { NightScreen(model: nightModel) }
                 }
         }
-        .onAppear(perform: applyStoredPeriod)
+        .onAppear {
+            applyStoredPeriod()
+            tipPlace.reset()
+            updateTipEligibility()
+        }
         .onChange(of: storedPeriod) { applyStoredPeriod() }
+        // Les paramètres des astuces gardent leur valeur tout le lancement : l'onglet quitté, aucune ne reste éligible.
+        .onDisappear {
+            ChartSelectionTip.isEligible = false
+            RecordsTip.isEligible = false
+        }
+        // Un record ouvert : le geste est connu, l'astuce des records ne se montre plus.
+        .onChange(of: openedExercise) { _, opened in
+            if opened != nil { StatsTips.performed(.openRecord) }
+        }
         .task {
             if !model.hasLoaded { await model.load() }
         }
@@ -71,6 +90,7 @@ public struct StatsScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let snapshot = model.snapshot {
+                    PulseTipView(place: tipPlace)
                     section(snapshot)
                 } else if !model.hasLoaded {
                     ProgressView()
@@ -81,8 +101,22 @@ public struct StatsScreen: View {
             .padding(PulseMetrics.spacing)
         }
         .refreshable { await model.load() }
+        .onChange(of: tipEligibility) { updateTipEligibility() }
         // Sur le conteneur, toujours présent : l'erreur est annoncée à chaque échec, même au texte identique.
         .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
+    }
+
+    private func updateTipEligibility() {
+        ChartSelectionTip.isEligible = tipEligibility.chart
+        RecordsTip.isEligible = tipEligibility.records
+    }
+
+    /// Les astuces que la vue affichée rend éligibles : le doigt sur un graphique, ou les records à toucher.
+    private var tipEligibility: StatsTipEligibility {
+        guard let snapshot = model.snapshot else { return StatsTipEligibility(chart: false, records: false) }
+        return StatsTipEligibility(
+            chart: StatsTipRules.chartSelection(view: model.view, longestSeries: StatsTipRules.longestSeries(snapshot, view: model.view)),
+            records: StatsTipRules.records(view: model.view, rows: StatsTipRules.recordRows(snapshot.records)))
     }
 
     private var header: some View {

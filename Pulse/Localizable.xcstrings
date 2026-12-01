@@ -7,6 +7,15 @@
     "%@" : {
 
     },
+    "Créer le schéma CloudKit (développement)" : {
+
+    },
+    "Le modèle Core Data des données synchronisées n'a pas pu être construit." : {
+
+    },
+    "Schéma CloudKit créé en développement : %lld types." : {
+
+    },
     "%@ · %@ × %@ à %@" : {
       "localizations" : {
         "fr" : {

@@ -82,8 +82,8 @@ public final class ExerciseSheetModel {
             painReminder = painReminder(for: info, profile: profile)
             increment = info.map { IncrementResolver.increment(for: $0, settings: settings, profile: profile) } ?? increment
             currentOneRepMax = records.filter { $0.kind == .estimatedOneRepMax }.map(\.value).max()
-            applyHistory(of: sessions)
             exerciseSettings = settings
+            applyHistory(of: sessions)
             history = sessions
             applyTrend(profile: profile)
             pinnedNote = sessions.filter { $0.status != .inProgress }.sorted { $0.startedAt > $1.startedAt }
@@ -211,11 +211,12 @@ public final class ExerciseSheetModel {
 
     // MARK: - Interne
 
-    private func applyHistory(of sessions: [WorkoutSession]) {
+    /// La courbe, les dernières séances (sans RPE s'il est coupé sur la fiche), la meilleure série et l'écart sur 30 jours.
+    func applyHistory(of sessions: [WorkoutSession]) {
         let now = environment.now()
         let history = ExerciseHistory(sessions: sessions, exercise: reference, loadKind: info?.loadKind ?? .external)
         chart = day(offset: -Self.chartDays, from: now).map(history.chart(since:)) ?? []
-        recentSessions = history.lines(limit: Self.recentSessionCount)
+        recentSessions = history.lines(limit: Self.recentSessionCount, showsRPE: rpeEnabled)
         bestSet = history.bestSet
         oneRepMaxChange30Days = day(offset: -Self.changeDays, from: now)
             .flatMap(history.bestEstimate(before:))

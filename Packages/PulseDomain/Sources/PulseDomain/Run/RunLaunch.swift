@@ -10,9 +10,12 @@ public struct RunLaunch: Sendable, Equatable, Codable {
     public var targetKm: Double?
     /// Ajustement du moteur à rappeler pendant la course, en français.
     public var adjustmentNote: String?
+    /// Le fractionné à guider, bloc par bloc, après l'ajustement du moteur ; `nil` pour une course libre. Absent des brouillons
+    /// plus anciens.
+    public var intervals: IntervalWorkout?
 
     public init(title: String, programID: UUID? = nil, routineDayID: UUID? = nil, runType: RunType? = nil,
-                targetMinutes: Int? = nil, targetKm: Double? = nil, adjustmentNote: String? = nil) {
+                targetMinutes: Int? = nil, targetKm: Double? = nil, adjustmentNote: String? = nil, intervals: IntervalWorkout? = nil) {
         self.title = title
         self.programID = programID
         self.routineDayID = routineDayID
@@ -20,6 +23,7 @@ public struct RunLaunch: Sendable, Equatable, Codable {
         self.targetMinutes = targetMinutes
         self.targetKm = targetKm
         self.adjustmentNote = adjustmentNote
+        self.intervals = intervals
     }
 
     /// Progression 0…1 vers l'objectif ; `nil` sans objectif, ou sans distance quand l'objectif en est une.
