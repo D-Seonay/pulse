@@ -67,6 +67,10 @@ struct TodayModelTests {
         }
         #expect(next?.weekday == .wednesday)
         #expect(!suggestsMobility)
+        // Issue #168 : « demain » le lendemain, comme le Planning ; le jour de la semaine au-delà.
+        let shown = try #require(next)
+        #expect(SessionCard.nextSessionText(shown, today: .tuesday) == "Prochaine séance : \(shown.day.name), demain")
+        #expect(SessionCard.nextSessionText(shown, today: .monday) == "Prochaine séance : \(shown.day.name), mercredi")
     }
 
     @Test func refreshFillsLoadAndTrends() async {

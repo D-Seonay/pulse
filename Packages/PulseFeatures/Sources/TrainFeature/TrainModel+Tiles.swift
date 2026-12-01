@@ -44,6 +44,15 @@ extension TrainModel {
         }
     }
 
+    /// Sous un titre « Repos » (carte du jour du Planning) : « Prochaine séance : Push, demain », sans répéter « Repos »
+    /// (issue #168) ; « Aucune autre séance prévue cette semaine. » sans prochaine séance. `nil` un jour qui n'est pas un repos.
+    public var restSubtitle: String? {
+        guard case .rest(let next) = today?.plannedDay else { return nil }
+        guard let next else { return String(localized: "Aucune autre séance prévue cette semaine.", bundle: .module) }
+        let when = daysUntil(next.weekday) == 1 ? String(localized: "demain", bundle: .module) : next.weekday.trainName
+        return String(localized: "Prochaine séance : \(next.day.name), \(when)", bundle: .module)
+    }
+
     /// La tuile Course : « Sortie facile · aujourd'hui », « Fractionné · prévue demain », « Sortie longue · prévue samedi », et
     /// « prévue mercredi prochain » pour la course du même jour la semaine suivante. « Course du jour » avant la première lecture,
     /// comme « Séance du jour » sur la tuile Musculation.

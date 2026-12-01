@@ -120,7 +120,9 @@ struct SessionCard: View {
     @ViewBuilder
     private func rest(_ next: NextSession?, suggestsMobility: Bool) -> some View {
         SessionCardHeader(title: String(localized: "Repos", bundle: .module))
-        detail(next.map(Self.nextSessionText) ?? String(localized: "Aucune autre séance prévue cette semaine.", bundle: .module))
+        let today = Weekday(date: model.environment.now(), calendar: model.environment.calendar)
+        detail(next.map { Self.nextSessionText($0, today: today) }
+            ?? String(localized: "Aucune autre séance prévue cette semaine.", bundle: .module))
         if suggestsMobility {
             detail(String(localized: "Score sous 65 : 20 min de mobilité t'aideront à récupérer.", bundle: .module))
             Button(String(localized: "20 min de mobilité", bundle: .module), action: model.startMobility)
@@ -129,9 +131,13 @@ struct SessionCard: View {
         }
     }
 
-    /// « Prochaine séance : Pull, mercredi ».
-    static func nextSessionText(_ next: NextSession) -> String {
-        String(localized: "Prochaine séance : \(next.day.name), \(next.weekday.todayName)", bundle: .module)
+    /// « Prochaine séance : Pull, mercredi », « Prochaine séance : Push, demain » le lendemain, comme le Planning et l'onglet
+    /// Séance (issue #168).
+    nonisolated static func nextSessionText(_ next: NextSession, today: Weekday) -> String {
+        let count = Weekday.allCases.count
+        let isTomorrow = (next.weekday.index - today.index + count) % count == 1
+        let when = isTomorrow ? String(localized: "demain", bundle: .module) : next.weekday.todayName
+        return String(localized: "Prochaine séance : \(next.day.name), \(when)", bundle: .module)
     }
 
     // MARK: - Sans programme

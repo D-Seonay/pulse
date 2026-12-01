@@ -121,6 +121,8 @@ struct TodayPlanCard: View {
     private var subtitle: String {
         if day.state == .done || day.scheduled.map(AntiInterference.isRule) == true { return model.detail(of: day) }
         if let routine = day.routine, routine.kind == .run { return PlanningText.run(routine) }
+        // Sous le titre « Repos », la prochaine séance seule : « Repos · prochaine : … » le dirait deux fois (issue #168).
+        if day.routine == nil, let rest = train.restSubtitle { return rest }
         return train.strengthSubtitle
     }
 
