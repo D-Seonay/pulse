@@ -1,5 +1,6 @@
 import Foundation
 import PulseDesignSystem
+import PulseDomain
 
 /// Les textes de la Live Activity de la séance (spec M4 §15.3), sans ActivityKit : ils ne viennent que du titre, des dates, de la
 /// série suivante et du compte des séries déjà présents dans l'état de l'activité (spec M4 §15.4).
@@ -70,11 +71,13 @@ public enum SessionActivityText {
         return spoken.contains(nil) ? text : spoken.compactMap { $0 }.joined(separator: ", ")
     }
 
-    /// « 70 kg » donne « 70 kilos », « +10 kg » « plus 10 kilos », « −20 kg » « moins 20 kilos ».
+    /// « 70 kg » donne « 70 kilos », « +10 kg » « plus 10 kilos », « −20 kg » « moins 20 kilos », « 135 lb » « 135 livres ».
+    /// L'unité dite est celle du texte, écrit par l'app.
     private static func spokenLoad(_ text: String) -> String? {
-        guard let match = text.wholeMatch(of: /([+−])?(\d+(?:[.,]\d+)?) kg/),
-              let value = Double(match.2.replacing(",", with: ".")) else { return nil }
-        let kilos = PulseSpoken.kilos(value)
+        guard let match = text.wholeMatch(of: /([+−])?(\d+(?:[.,]\d+)?) (kg|lb)/),
+              let value = Double(match.2.replacing(",", with: ".")),
+              let unit = WeightUnit(rawValue: String(match.3)) else { return nil }
+        let kilos = PulseSpoken.displayedWeight(value, units: PulseUnits(weightUnit: unit))
         switch match.1 {
         case "+": return String(localized: "plus \(kilos)", bundle: .module)
         case "−": return String(localized: "moins \(kilos)", bundle: .module)

@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 
 /// Les textes de la course, affichés et parlés. À l'oral, les unités en toutes lettres via `PulseSpoken` ; à l'écran, les valeurs
-/// via `PulseFormat`. Des fonctions pures, testées.
+/// via `PulseUnits` (kilomètres ou miles selon la région). Des fonctions pures, testées.
 public enum RunText {
     private static let dash = "—"
     /// Rayon moyen de la Terre, en mètres, pour la distance du tracé.
@@ -13,7 +13,8 @@ public enum RunText {
     // MARK: Annonces vocales
 
     /// Ce que la course dit à voix haute : « 3 kilomètres. 16 minutes 40. Allure 5 minutes 32 par kilomètre. », « Mi-objectif. »,
-    /// « Objectif atteint. ». Passée telle quelle au service comme `spokenText`.
+    /// « Objectif atteint. ». Passée telle quelle au service comme `spokenText`. Les passages restent ceux des kilomètres (les
+    /// temps par kilomètre sont enregistrés avec le tracé) ; dans une région en miles, l'allure se dit par mile.
     @Sendable public static func spokenText(for event: RunAnnouncementEvent) -> String {
         switch event {
         case let .kilometer(kilometer, movingSeconds, splitSeconds):
@@ -185,10 +186,11 @@ public enum RunText {
         return String(localized: "Kilomètre \(split.kilometer) partiel, \(meters), \(time)", bundle: .module)
     }
 
-    /// « Km 3 », ou « 0,42 km » pour le dernier kilomètre partiel.
+    /// « Km 3 », ou « 0,42 km » pour le dernier kilomètre partiel. Les temps sont pris à chaque kilomètre, tels qu'enregistrés
+    /// avec le tracé, même dans une région en miles : le kilomètre partiel s'écrit donc toujours en kilomètres.
     static func splitLabel(_ split: RunSplit) -> String {
         guard split.distanceMeters < 999.5 else { return String(localized: "Km \(split.kilometer)", bundle: .module) }
-        return distance(split.distanceMeters)
+        return PulseUnits(measurementSystem: .metric).distance(meters: split.distanceMeters, maxFractionDigits: 2)
     }
 
     /// « 5 minutes 32 secondes », « 1 heure 2 minutes 5 secondes » : l'unité est dite à chaque nombre.

@@ -160,13 +160,13 @@ enum JournalText {
             : String(localized: "Score \(value)", bundle: .module)
     }
 
-    /// « Push · 8 000 kg · RPE 8 », « Course · 8,2 km · 45 min ».
+    /// « Push · 8 000 kg · RPE 8 », « Course · 8,2 km · 45 min » ; en livres et en miles selon les unités de l'app.
     static func session(_ session: WorkoutSession) -> String {
         var parts = [session.title]
         if let meters = session.distanceMeters, meters > 0 {
-            parts.append(String(localized: "\(PulseFormat.decimal(meters / 1_000, maxFractionDigits: 1)) km", bundle: .module))
+            parts.append(PulseUnits.current.distance(meters: meters, maxFractionDigits: 1))
         } else if session.tonnageKg > 0 {
-            parts.append(String(localized: "\(PulseFormat.grouped(session.tonnageKg, maxFractionDigits: 0)) kg", bundle: .module))
+            parts.append(PulseUnits.current.weight(session.tonnageKg, maxFractionDigits: 0, grouped: true))
         }
         if let minutes = session.durationMinutes, minutes > 0, session.kind != .strength {
             parts.append(PulseFormat.duration(minutes: Int(minutes.rounded())))

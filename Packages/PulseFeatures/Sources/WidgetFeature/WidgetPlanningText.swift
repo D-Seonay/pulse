@@ -104,22 +104,38 @@ enum WidgetPlanningText {
         return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: monday) }
     }
 
-    /// « 5 minutes 45 à 6 minutes 5 par kilomètre » : la fourchette d'allure, en secondes par kilomètre.
-    static func spokenPace(fastest: Int, slowest: Int) -> String {
-        let from = PulseSpoken.duration(seconds: fastest)
-        let to = PulseSpoken.duration(seconds: slowest)
-        return String(localized: "\(from) à \(to) par kilomètre", bundle: .module)
+    /// « 5 minutes 45 à 6 minutes 5 par kilomètre » : la fourchette d'allure, en secondes par kilomètre ; « par mile » dans une
+    /// région en miles.
+    static func spokenPace(fastest: Int, slowest: Int, units: PulseUnits = .current) -> String {
+        let from = PulseSpoken.duration(seconds: units.paceSeconds(secondsPerKilometer: Double(fastest)))
+        let to = PulseSpoken.duration(seconds: units.paceSeconds(secondsPerKilometer: Double(slowest)))
+        return units.distanceUnit == .km ? String(localized: "\(from) à \(to) par kilomètre", bundle: .module)
+            : String(localized: "\(from) à \(to) par mile", bundle: .module)
     }
 
-    /// Le détail d'une séance dit en toutes lettres : « Sortie facile · 45 min » donne « Sortie facile, 45 minutes », et
-    /// « 12,5 km » donne « 12,5 kilomètres ».
+    /// « 5:45 à 6:05 /km » : la fourchette d'allure affichée, en secondes par kilomètre ; « /mi » dans une région en miles.
+    static func paceRange(fastest: Int, slowest: Int, units: PulseUnits = .current) -> String {
+        func clock(_ secondsPerKilometer: Int) -> String {
+            let seconds = units.paceSeconds(secondsPerKilometer: Double(secondsPerKilometer))
+            return "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)"
+        }
+        return String(localized: "\(clock(fastest)) à \(clock(slowest)) \(units.paceSuffix)", bundle: .module)
+    }
+
+    /// Le détail d'une séance dit en toutes lettres : « Sortie facile · 45 min » donne « Sortie facile, 45 minutes », « 12,5 km »
+    /// donne « 12,5 kilomètres » et « 7,8 mi » « 7,8 miles ». L'unité dite est celle du texte, écrit par l'app.
     static func spokenDetail(_ detail: String) -> String {
         var spoken = detail.replacing(" · ", with: ", ")
         spoken = spoken.replacing(/(\d+) min\b/) { match in
             PulseSpoken.duration(seconds: (Int(match.1) ?? 0) * 60)
         }
+        let metric = PulseUnits(measurementSystem: .metric)
         spoken = spoken.replacing(/(\d+(?:[.,]\d+)?) km\b/) { match in
-            PulseSpoken.kilometres(Double(match.1.replacing(",", with: ".")) ?? 0)
+            PulseSpoken.kilometres(Double(match.1.replacing(",", with: ".")) ?? 0, units: metric)
+        }
+        let imperial = PulseUnits(measurementSystem: .us)
+        spoken = spoken.replacing(/(\d+(?:[.,]\d+)?) mi\b/) { match in
+            PulseSpoken.kilometres(imperial.kilometres(displayed: Double(match.1.replacing(",", with: ".")) ?? 0), units: imperial)
         }
         return spoken
     }
