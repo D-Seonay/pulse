@@ -101,18 +101,23 @@ struct PulseUnitsTests {
         #expect(PulseUnits.current.weightUnit == .kg)
     }
 
-    @Test("livres : une décimale au plus, une charge saisie en livres se relit ronde")
+    @Test("livres : au quart ou au dixième de livre, une charge saisie en livres se relit ronde")
     func poundsRounding() {
         // 135 lb stockées en kilos, puis arrondies au centième de kilo par le moteur : 134,99 lb.
         let stored = pounds.kilograms(displayed: 135)
         #expect(pounds.weight(stored, maxFractionDigits: 2) == "135 lb")
         #expect(pounds.weight(61.23, maxFractionDigits: 2) == "135 lb")
         #expect(pounds.weightNumber(61.23, maxFractionDigits: 2) == "135")
-        #expect(pounds.weight(1.25, maxFractionDigits: 2) == "2,8 lb")
+        #expect(pounds.weight(1.25, maxFractionDigits: 2) == "2,75 lb")
+        // Une charge entrée en kilos se lit au dixième de livre, même avec deux décimales permises.
+        #expect(pounds.weight(100, maxFractionDigits: 2) == "220,5 lb")
+        // Un micro-disque de 1,25 lb garde ses deux décimales.
+        #expect(pounds.weight(pounds.kilograms(displayed: 1.25), maxFractionDigits: 2) == "1,25 lb")
+        #expect(pounds.editableWeight(kilograms: pounds.kilograms(displayed: 1.25)) == 1.25)
         #expect(pounds.editableWeight(kilograms: 61.23) == 135)
         #expect(metric.editableWeight(kilograms: 62.5) == 62.5)
         #expect(pounds.displayedWeightText(137.5, maxFractionDigits: 2) == "137,5 lb")
-        #expect(metric.weightFractionDigits(2) == 2 && pounds.weightFractionDigits(2) == 1)
+        #expect(metric.weightFractionDigits(2) == 2 && pounds.weightFractionDigits(2) == 2)
     }
 
     @Test("allers-retours de saisie : livres ↔ kilos, miles ↔ mètres")

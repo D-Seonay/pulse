@@ -27,7 +27,7 @@ enum TrainUnits {
                 set: { kilograms.wrappedValue = storedWeight(displayed: $0, previous: kilograms.wrappedValue, units: units) })
     }
 
-    /// Le format d'un champ de charge : deux décimales au plus en kilos, une en livres.
+    /// Le format d'un champ de charge : deux décimales au plus.
     static func weightFormat(units: PulseUnits) -> FloatingPointFormatStyle<Double> {
         .number.precision(.fractionLength(0...units.weightFractionDigits(2)))
     }

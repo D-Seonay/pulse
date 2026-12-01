@@ -262,7 +262,7 @@ extension SettingsModel {
         })
     }
 
-    /// Le lien d'un pas de poids : il montre la valeur stockée (en kilos) dans l'unité affichée, une décimale en livres, et
+    /// Le lien d'un pas de poids : il montre la valeur stockée (en kilos) dans l’unité affichée (au quart ou au dixième de livre), et
     /// écrit la valeur choisie ramenée en kilos.
     func weightBinding(_ kilograms: Double, units: PulseUnits,
                        apply: @escaping @Sendable (inout UserProfile, Double) -> Void) -> Binding<Double> {

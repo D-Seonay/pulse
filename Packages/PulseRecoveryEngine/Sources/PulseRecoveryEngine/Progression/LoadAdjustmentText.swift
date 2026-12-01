@@ -86,7 +86,7 @@ enum LoadAdjustmentText {
             : String(localized: "\(reached) répétitions atteintes la dernière fois", bundle: .module)
     }
 
-    /// « 2,5 kg », « 1,25 kg » : à la française, sans « ,0 », dans l'unité de l'app (« 5 lb », une décimale au plus en livres).
+    /// « 2,5 kg », « 1,25 kg » : à la française, sans « ,0 », dans l'unité de l'app (« 5 lb », au quart ou au dixième de livre).
     private static func weight(_ kilograms: Double) -> String {
         PulseUnits.current.weight(kilograms, maxFractionDigits: 2)
     }

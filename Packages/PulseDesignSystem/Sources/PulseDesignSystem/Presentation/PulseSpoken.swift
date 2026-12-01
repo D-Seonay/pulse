@@ -19,8 +19,9 @@ public enum PulseSpoken {
     }
 
     /// « 62,5 kilos », « 135 livres » : une valeur déjà dans l'unité affichée (tampon du clavier, disque en livres). Deux décimales
-    /// au plus en kilos, une en livres.
-    public static func displayedWeight(_ value: Double, units: PulseUnits = .current) -> String {
+    /// au plus, au quart ou au dixième en livres (1,25 livre reste « 1,25 »).
+    public static func displayedWeight(_ shown: Double, units: PulseUnits = .current) -> String {
+        let value = units.snappedWeight(displayed: shown)
         let digits = units.weightFractionDigits(2)
         let number = PulseFormat.grouped(value, maxFractionDigits: digits)
         let scale = pow(10, Double(digits))

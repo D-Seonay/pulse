@@ -161,7 +161,7 @@ enum LiveSessionText {
     /// espace fine insécable.
     static func kilosSpoken(_ kg: Double, units: PulseUnits = .current) -> String {
         let digits = units.weightFractionDigits(2)
-        let value = units.displayedWeight(kilograms: kg)
+        let value = units.snappedWeight(displayed: units.displayedWeight(kilograms: kg))
         let text = value.formatted(.number.locale(french).grouping(.automatic).precision(.fractionLength(0...digits)))
         let scale = pow(10, Double(digits))
         let singular = abs((value * scale).rounded() / scale) < 2

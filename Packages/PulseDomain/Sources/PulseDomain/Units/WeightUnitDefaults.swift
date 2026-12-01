@@ -31,6 +31,16 @@ public enum WeightUnitDefaults {
         }
     }
 
+    /// L'incrément par défaut d'un exercice du catalogue (en kilos) pour l'unité donnée, en kilos. En livres, le pas rond
+    /// équivalent, comme pour les réglages du profil : 1,25 kg → 2,5 lb, 2,5 kg → 5 lb, 5 kg → 10 lb (deux livres par kilo),
+    /// converti exactement en kilos. Sans cela, un pas de 2,5 kg se lirait « +5,5 lb ».
+    public static func catalogIncrementKg(_ kilograms: Double, in unit: WeightUnit) -> Double {
+        switch unit {
+        case .kg: kilograms
+        case .lb: PulseUnits(weightUnit: .lb).kilograms(displayed: kilograms * 2)
+        }
+    }
+
     /// Les couples d'incréments par défaut (haut, bas du corps) que proposent les niveaux, dans l'unité donnée : débutant et
     /// intermédiaire, puis avancé.
     public static func incrementPairs(in unit: WeightUnit) -> [(upper: Double, lower: Double)] {
