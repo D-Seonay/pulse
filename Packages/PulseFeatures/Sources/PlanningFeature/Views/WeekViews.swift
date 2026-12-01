@@ -5,7 +5,8 @@ import SwiftUI
 import TrainFeature
 
 /// La bande des 7 jours (maquette `planning`) : aujourd'hui en plein, un point plein pour un jour validé, creux pour un jour
-/// prévu. Elle double la liste « Cette semaine » : l'appelant la plafonne à `...xxxLarge`, sept colonnes ne tiennent pas plus.
+/// prévu, un trait pour un jour manqué (issue #167), rien pour un repos. Elle double la liste « Cette semaine » : l'appelant la
+/// plafonne à `...xxxLarge`, sept colonnes ne tiennent pas plus.
 struct WeekStrip: View {
     let model: PlanningModel
     let onSelect: (PlanningDay) -> Void
@@ -45,7 +46,9 @@ struct WeekStrip: View {
             Circle().fill(color).frame(width: 6, height: 6)
         case .planned:
             Circle().strokeBorder(color, lineWidth: 1).frame(width: 6, height: 6)
-        case .missed, .caughtUp, .rest, .mandatoryRest:
+        case .missed:
+            Capsule().fill(color).frame(width: 8, height: 2).frame(height: 6)
+        case .caughtUp, .rest, .mandatoryRest:
             Color.clear.frame(width: 6, height: 6)
         }
     }
@@ -264,10 +267,26 @@ struct WeekDayRow: View {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(PulsePalette.ink).accessibilityHidden(true)
         } else if day.state == .caughtUp {
             Image(systemName: "arrow.uturn.forward").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
+        } else if day.state == .missed {
+            missedTrailing
         } else if day.movedFrom != nil {
             Image(systemName: "arrow.left.arrow.right").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
         } else if day.scheduled.map(AntiInterference.isRule) == true {
             Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
+        }
+    }
+
+    /// Un jour manqué : « Rattraper » en clair quand un jour de la semaine peut l'accueillir (issue #167), plutôt que caché
+    /// derrière l'appui long ; sinon une marque de jour manqué. VoiceOver garde l'action nommée « Rattraper » de la ligne.
+    @ViewBuilder
+    private var missedTrailing: some View {
+        if model.canCatchUp(day) {
+            Button(String(localized: "Rattraper", bundle: .module)) { model.catchingUp = day }
+                .buttonStyle(PillButtonStyle())
+                .fixedSize()
+                .accessibilityHidden(true)
+        } else {
+            Image(systemName: "minus.circle").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
         }
     }
 }
