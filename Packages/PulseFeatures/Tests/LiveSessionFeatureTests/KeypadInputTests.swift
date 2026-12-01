@@ -216,8 +216,9 @@ private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
 }
 
 @Test func inPoundsTheStepIsTheIncrementInPounds() {
-    // 2,5 kg d'incrément font un pas de 5 lb.
-    var input = KeypadInput(field: .weight, increment: 2.5, units: pounds)
+    // Un incrément de 5 lb fait un pas de 5 lb ; un incrément resté à 2,5 kg, un pas de 5,5 lb (ce que le moteur ajoute).
+    #expect(KeypadInput(field: .weight, increment: 2.5, units: pounds).displayedStep == 5.5)
+    var input = KeypadInput(field: .weight, increment: pounds.kilograms(displayed: 5), units: pounds)
     #expect(input.displayedStep == 5)
     input.start(with: pounds.kilograms(displayed: 135))
     let stepped = input.apply(.plus)

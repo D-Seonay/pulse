@@ -74,12 +74,17 @@ enum ProfileUnits {
 
     /// Les disques proposés, en kilos stockés : un disque disponible proche (à l'arrondi des conversions) garde sa valeur
     /// stockée, pour que la puce le reconnaisse et le retire exactement.
+    /// Un disque disponible qui n'est pas dans la liste (réglé dans l'autre unité, 25 kg ≈ 55,1 lb) s'y ajoute, à sa place, pour
+    /// rester visible et pouvoir être retiré.
     static func plateOptions(units: PulseUnits, available: [Double]) -> [(kilograms: Double, label: String)] {
-        plateChoices(units: units).map { value in
+        let listed = plateChoices(units: units).map { value in
             let converted = units.kilograms(displayed: value)
-            let stored = available.first { abs($0 - converted) < 0.000_5 } ?? converted
+            return available.first { abs($0 - converted) < 0.000_5 } ?? converted
+        }
+        let extra = available.filter { stored in !listed.contains { abs($0 - stored) < 0.000_5 } }
+        return (listed + extra).sorted(by: >).map { kilograms in
             // Deux décimales même en livres : le disque de 1,25 lb ne s'arrondit pas.
-            return (stored, PulseFormat.decimal(value, maxFractionDigits: 2))
+            (kilograms, PulseFormat.decimal(units.editableWeight(kilograms: kilograms), maxFractionDigits: 2))
         }
     }
 
@@ -99,9 +104,9 @@ enum ProfileUnits {
                bundle: .module)
     }
 
-    /// « Une phrase dite à chaque kilomètre : la distance, le temps et l'allure. », « … à chaque mile … ».
-    static func runAnnouncementsFooter(units: PulseUnits) -> String {
-        let unit = PulseSpoken.distanceUnitName(units: units)
-        return String(localized: "Une phrase dite à chaque \(unit) : la distance, le temps et l'allure.", bundle: .module)
+    /// « Une phrase dite à chaque kilomètre : la distance, le temps et l'allure. » Les annonces restent au kilomètre, même en
+    /// miles : les temps par kilomètre sont stockés avec la course.
+    static var runAnnouncementsFooter: String {
+        String(localized: "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure.", bundle: .module)
     }
 }

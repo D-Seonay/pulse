@@ -59,4 +59,18 @@ struct WeightUnitDefaultsTests {
         WeightUnitDefaults.switchUnit(of: &profile, to: .kg)
         #expect(profile == before)
     }
+
+    @Test("un profil déjà en livres avec le matériel en kilos prend une fois celui en livres")
+    func legacyPoundProfileAdoptsPoundDefaultsOnce() {
+        var profile = UserProfile(weightUnit: .lb)
+        #expect(WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&profile))
+        #expect(lb(profile.barWeightKg) == 45)
+        #expect(profile.availablePlatesKg.map(lb) == [45, 35, 25, 10, 5, 2.5])
+        #expect(lb(profile.upperIncrementKg) == 5 && lb(profile.lowerIncrementKg) == 10)
+        #expect(!WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&profile))
+        var kilos = UserProfile()
+        let before = kilos
+        #expect(!WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&kilos))
+        #expect(kilos == before)
+    }
 }

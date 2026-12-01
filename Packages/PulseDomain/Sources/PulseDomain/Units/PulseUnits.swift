@@ -90,13 +90,13 @@ public struct PulseUnits: Sendable, Equatable {
         return (displayed * 100).rounded() / 100
     }
 
-    /// Un pas de charge (incrément) dans l'unité affichée. En livres, il tombe sur un multiple de 1,25 lb (le plus petit disque
-    /// courant) dès 2,5 lb, sur un quart de livre en dessous : 2,5 kg font 5 lb, 1,25 kg font 2,5 lb.
+    /// Un pas de charge (incrément) dans l'unité affichée. En livres, au quart de livre près, sans descendre sous 0,25 lb : un pas
+    /// réglé en livres (5 lb) se relit tel quel, et un pas resté en kilos se lit tel que le moteur l'ajoute (2,5 kg font 5,5 lb),
+    /// jamais arrondi à une valeur ronde que la progression ne suivrait pas.
     public func displayedIncrement(kilograms: Double) -> Double {
         guard weightUnit == .lb else { return kilograms }
         let pounds = displayedWeight(kilograms: kilograms)
-        let step = pounds >= 2.5 ? 1.25 : 0.25
-        return max(step, (pounds / step).rounded() * step)
+        return max(0.25, (pounds / 0.25).rounded() * 0.25)
     }
 
     /// « 62,5 », « 12 450 » (groupé), dans l'unité affichée, sans symbole.

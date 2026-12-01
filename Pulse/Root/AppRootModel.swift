@@ -215,11 +215,22 @@ final class AppRootModel {
             loaded = .failure(error)
         }
         profile = try? loaded.get()
+        await adoptPoundDefaultsIfNeeded()
         switch LaunchDestination.resolve(storeOpened: dependencies.storeError == nil, profile: loaded) {
         case .main: show(.main)
         case .onboarding: show(.onboarding)
         case .storageUnavailable: show(.storageUnavailable)
         }
+    }
+
+    /// Un profil resté en livres depuis l'ancien onboarding, avec le matériel par défaut en kilos (barre de 44,1 lb, disques de
+    /// 55,1 lb) : il prend une fois le matériel par défaut en livres (`WeightUnitDefaults`).
+    private func adoptPoundDefaultsIfNeeded() async {
+        guard var copy = profile, WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&copy) else { return }
+        let update = try? await dependencies.profiles.update { stored in
+            if WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&stored) { stored.updatedAt = .now }
+        }
+        if let after = update?.after { profile = after }
     }
 
     private func reloadProfile() async {

@@ -2231,12 +2231,12 @@
         }
       }
     },
-    "Une phrase dite à chaque %@ : la distance, le temps et l'allure." : {
+    "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Une phrase dite à chaque %@ : la distance, le temps et l'allure."
+            "value" : "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure."
           }
         }
       }

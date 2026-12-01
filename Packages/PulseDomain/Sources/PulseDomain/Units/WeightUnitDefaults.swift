@@ -57,6 +57,21 @@ public enum WeightUnitDefaults {
         let old = profile.weightUnit
         profile.weightUnit = unit
         guard old != unit else { return }
+        swapDefaults(of: &profile, from: old, to: unit)
+    }
+
+    /// Un profil déjà en livres (l'ancien choix kg / lb de l'onboarding, novembre 2026) dont le matériel est resté aux valeurs
+    /// par défaut en kilos : il prend celles en livres, comme s'il venait de changer d'unité. Sans effet en kilos, ou une fois
+    /// fait (le matériel ne vaut plus les valeurs en kilos). Rend vrai si le profil a changé.
+    @discardableResult
+    public static func adoptPoundDefaultsIfNeeded(_ profile: inout UserProfile) -> Bool {
+        guard profile.weightUnit == .lb else { return false }
+        let before = profile
+        swapDefaults(of: &profile, from: .kg, to: .lb)
+        return profile != before
+    }
+
+    private static func swapDefaults(of profile: inout UserProfile, from old: WeightUnit, to unit: WeightUnit) {
         for bar in BarType.allCases where matches(profile.barWeightKg(for: bar), barWeight(bar, in: old), unit: old) {
             profile.setBarWeightKg(kilograms(barWeight(bar, in: unit), unit: unit), for: bar)
         }

@@ -128,7 +128,9 @@ private struct LongTermGoalSheet: View {
 
     private func save() {
         guard let weight, weight > 0 else { return }
-        let kilograms = PulseUnits.current.kilograms(displayed: weight)
+        // Une charge relue telle quelle garde sa valeur stockée : 100 kg relus « 220,5 » lb ne deviennent pas 100,02 kg.
+        let kilograms = TrainUnits.storedWeight(displayed: weight, previous: model.longTermGoal?.weightKg, units: .current)
+            ?? PulseUnits.current.kilograms(displayed: weight)
         Task {
             await model.setLongTermGoal(weightKg: kilograms, reps: reps)
             dismiss()

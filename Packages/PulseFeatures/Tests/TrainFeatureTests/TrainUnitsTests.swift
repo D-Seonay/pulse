@@ -1,6 +1,7 @@
 import Foundation
 import PulseDomain
 import PulseServices
+import SwiftUI
 import Testing
 @testable import TrainFeature
 
@@ -22,9 +23,18 @@ import Testing
     }
 
     @Test func incrementsAreSetInPounds() {
-        #expect(TrainUnits.incrementText(2.5, units: pounds) == "5 lb")
+        #expect(TrainUnits.incrementText(pounds.kilograms(displayed: 5), units: pounds) == "5 lb")
+        #expect(TrainUnits.incrementText(2.5, units: pounds) == "5,5 lb")
         #expect(TrainUnits.incrementText(2.5, units: kilos) == "2,5 kg")
-        #expect(TrainUnits.incrementSpoken(2.5, units: pounds) == "5 livres")
+        #expect(TrainUnits.incrementSpoken(pounds.kilograms(displayed: 5), units: pounds) == "5 livres")
+        // Le stepper avance d'un pas dans les deux sens : 5 lb → 5,25 lb → 5 lb, sans rester bloqué ni réécrire la valeur.
+        var stored = pounds.kilograms(displayed: 5)
+        let binding = Binding(get: { stored }, set: { stored = $0 })
+        let shown = TrainUnits.incrementBinding(binding, units: pounds)
+        shown.wrappedValue += TrainUnits.incrementStep
+        #expect(shown.wrappedValue == 5.25)
+        shown.wrappedValue -= TrainUnits.incrementStep
+        #expect(shown.wrappedValue == 5)
         #expect(TrainUnits.incrementRange(units: kilos) == 0.25...20)
         #expect(TrainUnits.incrementRange(units: pounds) == 0.75...44)
         // Un incrément en livres est enregistré exactement : 5 lb restent 5 lb, pas 2,25 kg.

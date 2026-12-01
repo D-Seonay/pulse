@@ -8,7 +8,6 @@ import Testing
 struct ProfileUnitsTests {
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
     private let kilos = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
-    private let miles = PulseUnits(weightUnit: .kg, measurementSystem: .us)
 
     @Test func aWeighInTypedInPoundsIsStoredInKilograms() {
         let draft = WeighInDraft(weightText: "172,5", date: ProfileTestClock.now)
@@ -27,10 +26,16 @@ struct ProfileUnitsTests {
         #expect(ProfileUnits.weightFieldLabel(units: pounds) == "Poids, en livres")
         #expect(ProfileUnits.invalidPlatesMessage(units: pounds) == "Garde au moins un disque et une barre de plus de 0 livre.")
         #expect(ProfileUnits.platesTitle(units: pounds) == "Disques disponibles (lb)")
-        #expect(ProfileUnits.runAnnouncementsFooter(units: miles)
-            == "Une phrase dite à chaque mile : la distance, le temps et l'allure.")
-        #expect(ProfileUnits.runAnnouncementsFooter(units: kilos)
-            == "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure.")
+        // Les annonces de course restent au kilomètre, même en miles.
+        #expect(ProfileUnits.runAnnouncementsFooter == "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure.")
+    }
+
+    @Test func storedPlatesMissingFromTheListStayVisible() {
+        // Des disques en kilos réglés à la main restent après le passage en livres : 25 kg se lit 55,1 lb et doit rester visible.
+        let options = ProfileUnits.plateOptions(units: pounds, available: [25, 20])
+        #expect(options.contains { $0.kilograms == 25 && $0.label == "55,1" })
+        #expect(options.contains { $0.kilograms == 20 && $0.label == "44,1" })
+        #expect(options.map(\.kilograms) == options.map(\.kilograms).sorted(by: >))
     }
 
     @Test func poundPlatesAreOfferedAsExactKilogramsAndMatchTheStoredOnes() {

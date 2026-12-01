@@ -133,11 +133,13 @@ struct PulseUnitsTests {
         #expect(metric.splitMeters == 1_000 && imperial.splitMeters == 1_609.344)
     }
 
-    @Test("incrément affiché : tel quel en kilos, livres rondes en livres")
+    @Test("incrément affiché : tel quel en kilos, au quart de livre en livres")
     func displayedIncrement() {
         #expect(metric.displayedIncrement(kilograms: 2.5) == 2.5)
-        #expect(pounds.displayedIncrement(kilograms: 2.5) == 5)
-        #expect(pounds.displayedIncrement(kilograms: 1.25) == 2.5)
+        // Au quart de livre : un pas resté en kilos se lit tel que le moteur l'ajoute.
+        #expect(pounds.displayedIncrement(kilograms: 2.5) == 5.5)
+        #expect(pounds.displayedIncrement(kilograms: 1.25) == 2.75)
+        #expect(pounds.displayedIncrement(kilograms: pounds.kilograms(displayed: 5.25)) == 5.25)
         #expect(pounds.displayedIncrement(kilograms: pounds.kilograms(displayed: 10)) == 10)
         #expect(pounds.displayedIncrement(kilograms: 0.25) == 0.5)
     }

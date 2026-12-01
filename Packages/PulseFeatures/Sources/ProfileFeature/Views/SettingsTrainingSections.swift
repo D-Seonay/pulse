@@ -156,7 +156,7 @@ struct RunSettingsSection: View {
         } header: {
             Text(String(localized: "Course", bundle: .module))
         } footer: {
-            Text(ProfileUnits.runAnnouncementsFooter(units: .current))
+            Text(ProfileUnits.runAnnouncementsFooter)
         }
         .listRowBackground(PulsePalette.surface)
     }
