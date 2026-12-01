@@ -29,3 +29,4 @@ test-app:
 lint:
 	swiftlint lint --strict
 	scripts/check-info-plist.sh
+	scripts/check-localizations.py

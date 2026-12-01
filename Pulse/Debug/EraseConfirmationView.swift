@@ -4,7 +4,9 @@ import SwiftUI
 /// Confirmation de la suppression totale (spec M2 §7.1). Un échec garde la feuille ouverte avec son message ; elle ne se ferme
 /// (et `onErased` ne part) qu'une fois tout supprimé.
 struct EraseConfirmationView: View {
-    static let confirmationWord = "SUPPRIMER"
+    static var confirmationWord: String {
+        String(localized: "SUPPRIMER", comment: "Mot à taper, en capitales, pour confirmer l'effacement de toutes les données")
+    }
 
     let model: DataDebugModel
     /// Appelé après une suppression réussie, une fois la feuille fermée.

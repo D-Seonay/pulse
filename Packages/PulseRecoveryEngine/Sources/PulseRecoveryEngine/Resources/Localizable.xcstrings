@@ -2,46 +2,191 @@
   "sourceLanguage" : "fr",
   "strings" : {
     "%@ : %@ %@, %@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ %@, %@"
+          }
+        }
+      }
     },
     "%@ : %@ à RPE %@ la dernière fois, même assistance pour confirmer" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ at RPE %@ last time, same assistance to confirm"
+          }
+        }
+      }
     },
     "%@ : %@ à RPE %@ la dernière fois, même charge pour confirmer" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ at RPE %@ last time, same weight to confirm"
+          }
+        }
+      }
     },
     "%@ : %@ à RPE %@ la dernière fois, même durée pour confirmer" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ at RPE %@ last time, same duration to confirm"
+          }
+        }
+      }
     },
     "%@ : %@ à RPE %@ la dernière fois, mêmes répétitions pour confirmer" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@ at RPE %@ last time, same reps to confirm"
+          }
+        }
+      }
     },
     "%@ : +2 répétitions par série, effort facile (RPE %@)" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: +2 reps per set, easy effort (RPE %@)"
+          }
+        }
+      }
     },
     "%@ : assistance à 0, %@ ; passe au poids du corps pour lester" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: assistance at 0, %@; switch to bodyweight to add weight"
+          }
+        }
+      }
     },
     "%lld répétitions" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld répétitions atteintes la dernière fois" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rep hit last time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld reps hit last time"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld secondes" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "%lld secondes atteintes la dernière fois" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld second hit last time"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seconds hit last time"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "+%@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%@"
+          }
+        }
+      }
     },
     ", effort facile (RPE %@)" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", easy effort (RPE %@)"
+          }
+        }
+      }
     },
     "Deux séances sous la fourchette : −%lld %%" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Two workouts below the range: −%lld%%"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -51,13 +196,33 @@
       }
     },
     "Effort plafonné à RPE 7,5" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort capped at RPE 7.5"
+          }
+        }
+      }
     },
     "Fractionné remplacé par une sortie facile" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervals replaced with an easy run"
+          }
+        }
+      }
     },
     "Plateau : on repart un peu plus léger, −%lld %%" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plateau: restarting a little lighter, −%lld%%"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -67,13 +232,45 @@
       }
     },
     "Repos conseillé plutôt que la course" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest suggested instead of the run"
+          }
+        }
+      }
     },
     "Repos rallongés de %lld secondes" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rest extended by %lld second"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Rest extended by %lld seconds"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "Reprise après %lld semaines : −%lld %%" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back after %lld weeks: −%lld%%"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -84,6 +281,12 @@
     },
     "Reprise après plus de 4 semaines : −%lld %%" : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back after more than 4 weeks: −%lld%%"
+          }
+        },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
@@ -93,19 +296,82 @@
       }
     },
     "Séance remplacée par %lld min de mobilité ou du repos, au choix" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout replaced with %lld min of mobility or rest, your choice"
+          }
+        }
+      }
     },
     "Volume réduit de %lld à %lld séries" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume cut from %lld to %lld sets"
+          }
+        }
+      }
     },
     "assistance −%@" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "assistance −%@"
+          }
+        }
+      }
     },
     "sur %lld séries" : {
-
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "on %lld set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "on %lld sets"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "sur 1 série" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "on 1 set"
+          }
+        }
+      }
+    },
+    "Semaine de décharge : volume −40 %, charges −10 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deload week: volume −40%, weights −10%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine de décharge : volume −40 %, charges −10 %"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
