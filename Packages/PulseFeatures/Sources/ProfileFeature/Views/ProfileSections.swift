@@ -18,17 +18,20 @@ private struct ProfileTileContent: Identifiable {
 }
 
 /// Série en cours et score de ce matin, sur deux colonnes (une seule aux tailles d'accessibilité). Le poids n'a pas de tuile : la
-/// carte « Poids et corps », juste dessous, le donne déjà.
+/// carte « Poids et corps », juste dessous, le donne déjà. Côte à côte, les deux tuiles prennent la hauteur de la plus haute
+/// (issue #166), comme les tuiles de Stats : « sur 100 · Estimé » sur deux lignes n'allonge pas une seule tuile.
 struct ProfileTiles: View {
     let summary: ProfileSummary
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top),
-                            count: dynamicTypeSize.isAccessibilitySize ? 1 : 2)
-        LazyVGrid(columns: columns, spacing: 10) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        layout {
             ForEach([streakTile, scoreTile]) { ProfileTile(content: $0) }
         }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var streakTile: ProfileTileContent {
@@ -89,7 +92,7 @@ private struct ProfileTile: View {
                         .padding(.top, 4)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityText)
