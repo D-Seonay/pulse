@@ -192,7 +192,7 @@ enum ProfileText {
 
     /// « Coucher conseillé : 22:45 en semaine, 00:45 le week-end. », avec le seul jour connu, ou l'invitation à choisir un réveil.
     static func advisedBedtime(weekday: Int?, weekend: Int?) -> String {
-        switch (weekday.map(SleepPlan.clockText), weekend.map(SleepPlan.clockText)) {
+        switch (weekday.map { SleepPlan.clockText(minutes: $0) }, weekend.map { SleepPlan.clockText(minutes: $0) }) {
         case let (weekday?, weekend?):
             String(localized: "Coucher conseillé : \(weekday) en semaine, \(weekend) le week-end.", bundle: .module)
         case let (weekday?, nil): String(localized: "Coucher conseillé : \(weekday) en semaine.", bundle: .module)
