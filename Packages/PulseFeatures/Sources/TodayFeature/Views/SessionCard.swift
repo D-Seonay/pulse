@@ -23,6 +23,10 @@ struct SessionCard: View {
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
+                if let prompt = model.catchUpPrompt {
+                    CatchUpPrompt(content: prompt, error: model.catchUpError, onAccept: acceptCatchUp,
+                                  onKeep: model.keepPlannedSession)
+                }
                 switch model.card {
                 case .loading: loading
                 case .strength(let card):
@@ -40,6 +44,10 @@ struct SessionCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private func acceptCatchUp() {
+        Task { await model.acceptCatchUp() }
     }
 
     private func choose(original: Bool) {

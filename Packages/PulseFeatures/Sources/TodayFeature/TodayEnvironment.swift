@@ -26,12 +26,17 @@ public struct TodayEnvironment: Sendable {
     public var checkInReminders: CheckInReminderService?
     /// Le journal du soir : la carte « Hier soir » et le carnet. `nil` : ni carte ni carnet.
     public var journal: JournalService?
+    /// Le planning, qui lit la séance d'hier à rattraper et la rattrape ; `nil` : pas de question sur la carte.
+    public var planning: PlanningService?
+    /// Les questions de rattrapage que l'utilisateur a écartées (« Garder »).
+    public var catchUpDismissals: any CatchUpDismissals
 
     public init(refresher: DayRefresher, workouts: any WorkoutRepository, userExercises: any UserExerciseRepository,
                 exerciseSettings: any ExerciseSettingsRepository, activeSession: ActiveSessionService, library: ContentLibrary,
                 calendar: Calendar, now: @escaping @Sendable () -> Date, nights: NightDetailService,
                 healthAccess: HealthAccess? = nil, activities: HealthActivities? = nil,
-                checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil) {
+                checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil,
+                planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals()) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -45,5 +50,7 @@ public struct TodayEnvironment: Sendable {
         self.activities = activities
         self.checkInReminders = checkInReminders
         self.journal = journal
+        self.planning = planning
+        self.catchUpDismissals = catchUpDismissals
     }
 }

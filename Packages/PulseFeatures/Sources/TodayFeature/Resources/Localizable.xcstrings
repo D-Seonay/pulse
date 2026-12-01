@@ -271,6 +271,22 @@
         }
       }
     },
+    "Faire %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Do %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Faire %@"
+          }
+        }
+      }
+    },
     "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes 7 nuits d'avant." : {
       "localizations" : {
         "en" : {
@@ -313,6 +329,38 @@
         }
       }
     },
+    "Garder %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder %@"
+          }
+        }
+      }
+    },
+    "Garder le repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep the rest day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder le repos"
+          }
+        }
+      }
+    },
     "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits." : {
       "localizations" : {
         "en" : {
@@ -351,6 +399,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same warm-up, same effort, same recovery: just fewer reps."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu rattraper la séance d'hier." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't catch up yesterday's session."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu rattraper la séance d'hier."
+          }
+        }
+      }
+    },
+    "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Replaces today's session; yesterday's is marked caught up in Planning"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning"
           }
         }
       }
@@ -591,6 +671,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "20 min de mobilité"
+          }
+        }
+      }
+    },
+    "Séance d'hier manquée : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Missed yesterday: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance d'hier manquée : %@."
           }
         }
       }

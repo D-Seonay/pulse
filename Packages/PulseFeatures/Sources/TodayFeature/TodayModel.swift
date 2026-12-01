@@ -23,6 +23,10 @@ public final class TodayModel {
     var weekday: Weekday { Weekday(date: environment.now(), calendar: environment.calendar) }
     /// La carte de la séance du jour ; en lecture tant que la première actualisation n'a pas lu le programme.
     private(set) var card: SessionCardState = .loading
+    /// La séance d'hier à rattraper, relue à chaque actualisation ; `nil` sans offre ou une fois écartée.
+    var catchUpOffer: CatchUpOffer?
+    /// L'échec du rattrapage, montré sous la question.
+    var catchUpError: String?
     /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.
     private(set) var load: LoadCardContent = .hidden
     /// La semaine de décharge à proposer : l'ACWR est resté ≥ 1,5 deux jours de suite (spec M6 §10).
@@ -146,6 +150,7 @@ public final class TodayModel {
         if epoch == scoreEpoch {
             showScoreAndSession(of: day)
         }
+        await refreshCatchUpOffer()
         await updateLoadAndTrends(day: day, now: now)
     }
 
