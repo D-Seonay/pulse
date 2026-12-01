@@ -18,7 +18,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PulsePersistenceTests",
-            dependencies: ["PulsePersistence"],
+            dependencies: ["PulsePersistence", .product(name: "PulseLocaleTesting", package: "PulseDomain")],
             resources: [.copy("Fixtures")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         )
