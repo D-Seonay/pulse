@@ -1,3 +1,4 @@
+import CheckInFeature
 import PulseDesignSystem
 import PulseDomain
 import PulseServices
@@ -242,6 +243,8 @@ struct HealthSettingsSection: View {
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
 
     let model: SettingsModel
+    /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.
+    @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
 
     var body: some View {
         Section {
@@ -281,12 +284,24 @@ struct HealthSettingsSection: View {
             .onChange(of: model.isRefreshingHealth) { _, isRefreshing in
                 PulseAnnouncement.post(isRefreshing ? ProfileText.healthReadStarted : ProfileText.healthReadFinished)
             }
+            noWatchRows
         } header: {
             Text(String(localized: "Apple Santé", bundle: .module))
         } footer: {
             Text(footer)
         }
         .listRowBackground(PulsePalette.surface)
+    }
+
+    /// Sans montre ni bracelet, la bannière du check-in du matin ne demande plus si la montre est déchargée. Gardé sur cet iPhone.
+    @ViewBuilder
+    private var noWatchRows: some View {
+        SettingsToggle(title: String(localized: "Je n'ai pas de montre", bundle: .module), isOn: $noWatch)
+        Text(String(localized: "Sans montre ni bracelet, le check-in du matin ne te demande plus si ta montre est déchargée.",
+                    bundle: .module))
+            .font(.footnote)
+            .foregroundStyle(PulsePalette.text2)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Demande l'accès à Apple Santé (la feuille d'iOS), puis relit le jour : « Relire maintenant » montre la lecture en cours.

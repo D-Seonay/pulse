@@ -15,4 +15,14 @@ struct CheckInBannerTests {
         #expect(!banner.message.contains("Montre"))
         #expect(banner.message.contains("Trois questions suffisent"))
     }
+
+    @Test func sayingThereIsNoWatchHidesTheBannerWhereItCanBeHidden() {
+        #expect(CheckInText.showsBanner(noWatch: false, canHideBanner: true))
+        #expect(!CheckInText.showsBanner(noWatch: true, canHideBanner: true))
+    }
+
+    @Test func theOnboardingKeepsTheBannerEvenWithoutAWatch() {
+        #expect(CheckInText.showsBanner(noWatch: true, canHideBanner: false))
+        #expect(CheckInText.showsBanner(noWatch: false, canHideBanner: false))
+    }
 }

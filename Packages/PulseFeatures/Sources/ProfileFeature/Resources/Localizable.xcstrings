@@ -1757,6 +1757,22 @@
         }
       }
     },
+    "Je n'ai pas de montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't have a watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je n'ai pas de montre"
+          }
+        }
+      }
+    },
     "Jour" : {
       "localizations" : {
         "en" : {
@@ -3097,6 +3113,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisie"
+          }
+        }
+      }
+    },
+    "Sans montre ni bracelet, le check-in du matin ne te demande plus si ta montre est déchargée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without a watch or band, the morning check-in stops asking whether your watch is out of battery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans montre ni bracelet, le check-in du matin ne te demande plus si ta montre est déchargée."
           }
         }
       }

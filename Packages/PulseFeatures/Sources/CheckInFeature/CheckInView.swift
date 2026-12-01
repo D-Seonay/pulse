@@ -27,21 +27,27 @@ public struct CheckInView: View {
     private let errorMessage: String?
     private let isSubmitting: Bool
     private let healthOffer: CheckInHealthOffer?
+    private let canHideBanner: Bool
     private let onSubmit: (CheckInAnswers) -> Void
     /// La taille de l'estimation suit Dynamic Type : un grand chiffre reste lisible au réglage du texte choisi.
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
+    /// « Je n'ai pas de montre » touché sur la bannière, ou l'interrupteur de Réglages → Apple Santé.
+    @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
 
     /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres.
     /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
     /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
-    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ».
+    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ». `canHideBanner` : la bannière
+    /// offre « Je n'ai pas de montre », qui la masque pour de bon ; faux, elle reste toujours (l'onboarding).
     public init(form: CheckInForm, scrollable: Bool = true, errorMessage: String? = nil, isSubmitting: Bool = false,
-                healthOffer: CheckInHealthOffer? = nil, onSubmit: @escaping (CheckInAnswers) -> Void) {
+                healthOffer: CheckInHealthOffer? = nil, canHideBanner: Bool = true,
+                onSubmit: @escaping (CheckInAnswers) -> Void) {
         self.form = form
         self.scrollable = scrollable
         self.errorMessage = errorMessage
         self.isSubmitting = isSubmitting
         self.healthOffer = healthOffer
+        self.canHideBanner = canHideBanner
         self.onSubmit = onSubmit
     }
 
@@ -59,7 +65,10 @@ public struct CheckInView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 20) {
-            banner
+            if CheckInText.showsBanner(noWatch: noWatch, canHideBanner: canHideBanner) {
+                banner
+                    .transition(.opacity)
+            }
             ForEach(CheckInQuestion.allCases, id: \.self) { question in
                 questionBlock(question)
             }
@@ -79,6 +88,7 @@ public struct CheckInView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
+        .pulseAnimation(.snappy, value: noWatch)
         // L'estimation change sous le focus à chaque réponse : on la dit dès qu'elle est disponible, puis quand elle change.
         .pulseAnnounce(CheckInText.announcement(score: form.estimatedScore, category: category))
     }
@@ -103,8 +113,30 @@ public struct CheckInView: View {
                 if let healthOffer, let connect = healthOffer.connect {
                     connectButton(healthOffer, action: connect)
                 }
+                if canHideBanner {
+                    noWatchButton
+                }
             }
         }
+    }
+
+    /// « Je n'ai pas de montre » : discret, sous la bannière. La bannière disparaît et ne revient plus, le check-in reste ; le
+    /// focus perdu, VoiceOver dit où la remettre.
+    private var noWatchButton: some View {
+        Button {
+            noWatch = true
+            PulseAnnouncement.post(String(localized: "Bannière masquée. Tu peux la remettre dans Réglages, Apple Santé.",
+                                          bundle: .module))
+        } label: {
+            Text(String(localized: "Je n'ai pas de montre", bundle: .module))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(PulsePalette.text2)
+                .underline()
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(String(localized: "Masque cette bannière chaque matin", bundle: .module))
     }
 
     /// « Connecter Apple Santé » : secondaire, le check-in garde son bouton principal. L'échec de la demande s'affiche juste

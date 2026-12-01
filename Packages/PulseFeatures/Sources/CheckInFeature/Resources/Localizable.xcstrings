@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "Bannière masquée. Tu peux la remettre dans Réglages, Apple Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Banner hidden. You can bring it back in Settings, Apple Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bannière masquée. Tu peux la remettre dans Réglages, Apple Santé."
+          }
+        }
+      }
+    },
+    "Je n'ai pas de montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I don't have a watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je n'ai pas de montre"
+          }
+        }
+      }
+    },
+    "Masque cette bannière chaque matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides this banner every morning"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masque cette bannière chaque matin"
+          }
+        }
+      }
+    },
     "Ton sommeil cette nuit" : {
       "localizations" : {
         "en" : {

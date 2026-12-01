@@ -30,7 +30,8 @@ struct CalibrationView: View {
                     .padding(.bottom, 20)
                 // L'erreur d'enregistrement s'affiche juste au-dessus du bouton du check-in, pas en haut de l'écran.
                 CheckInView(form: model.checkIn, scrollable: false, errorMessage: model.errorMessage,
-                            isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer) { _ in
+                            isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer,
+                            canHideBanner: false) { _ in
                     Task { await model.submitCheckIn() }
                 }
             }
