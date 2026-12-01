@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ContactSheet } from "@/components/visual/ContactSheet";
-import { NightScreen, RunScreen, SupplementsScreen, WidgetsScreen } from "@/components/visual/DrawnScreens";
+import { JournalScreen, NightScreen, RunScreen, SupplementsScreen, WidgetsScreen } from "@/components/visual/DrawnScreens";
 import { Grain } from "@/components/visual/Grain";
 import { PhoneFrame } from "@/components/visual/PhoneFrame";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
@@ -10,6 +10,7 @@ import { FEATURES, type Feature } from "./features-data";
 
 const DRAWN: Record<string, (props: { label: string }) => ReactNode> = {
   nuit: NightScreen,
+  journal: JournalScreen,
   course: RunScreen,
   complements: SupplementsScreen,
   widgets: WidgetsScreen,
@@ -48,8 +49,8 @@ const LAYERS: SwapLayer[] = FEATURES.map((feature) => ({
 }));
 
 /**
- * Fonctionnalités, 01 to 08. From 1024 px (motion allowed) an iPhone stays
- * pinned on the left while the eight blocks scroll by, and its screen changes
+ * Fonctionnalités, 01 to 09. From 1024 px (motion allowed) an iPhone stays
+ * pinned on the left while the nine blocks scroll by, and its screen changes
  * through a halftone dissolve; a film counter under it rolls to the frame in
  * view. Elsewhere each block carries its own phone. Then the contact sheet:
  * the five captures on a strip of 35 mm film. Every title and body is in the
@@ -80,7 +81,7 @@ export function Features() {
             </h2>
           </div>
           <p className="max-w-[54ch] text-[17px] leading-relaxed text-muted lg:pb-2">
-            Le score du matin décide, le reste suit : ta nuit en détail, ta séance, ta course, ton programme, tes
+            Le score du matin décide, le reste suit : ta nuit en détail, ta soirée, ta séance, ta course, ton programme, tes
             statistiques, tes compléments et tes widgets.
           </p>
         </header>

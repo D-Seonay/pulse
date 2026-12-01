@@ -5,7 +5,8 @@
  * show what the published build has: the Compléments screen (count of the day,
  * next intake with « Pris », the moments and their checks, 30-day regularity)
  * the lock screen widgets (score, séance du jour) with the session Live
- * Activity, a run in progress and the Nuit screen.
+ * Activity, a run in progress, the Nuit screen and the Carnet of the evening
+ * journal.
  */
 
 type DrawnProps = { label: string; className?: string };
@@ -598,6 +599,160 @@ export function NightScreen({ label, className }: DrawnProps) {
             ))}
           </div>
         </div>
+      </div>
+      <TabBar />
+    </div>
+  );
+}
+
+/** « 14 % » with the narrow no-break space of French (JournalText.percent). */
+const NNBSP = " ";
+
+/**
+ * « Ce qui pèse sur ta récup » (TagImpactSection): per tag, the next-day gaps
+ * (JournalText.summary) and the number of evenings (JournalText.count). The
+ * app tints a row whose strongest gap goes the wrong way; the print marks it
+ * with the signal.
+ */
+export const CARNET_IMPACTS = [
+  {
+    name: "Alcool",
+    count: "8 soirées",
+    summary: `En moyenne le lendemain : VFC 14${NNBSP}% plus basse, Sommeil 6${NNBSP}% plus court.`,
+    unfavorable: true,
+  },
+  {
+    name: "Écrans tard",
+    count: "6 soirées",
+    summary: `En moyenne le lendemain : Sommeil 9${NNBSP}% plus court.`,
+    unfavorable: true,
+  },
+  {
+    name: "Grosse séance",
+    count: "5 soirées, détecté",
+    summary: "Peu d'effet visible sur tes lendemains.",
+    unfavorable: false,
+  },
+];
+
+/**
+ * Two days of the carnet (CarnetDayRow), most recent first: the day, its
+ * category badge, the morning score with the night's readings
+ * (JournalText.score, JournalText.biometry), the sessions, the evening's tags
+ * and its note. Sunday's « Alcool, Écrans tard » is followed by Monday's
+ * lower score.
+ */
+export const CARNET_DAYS = [
+  {
+    day: "Lundi 30 novembre",
+    badge: "Fatigue modérée",
+    caution: true,
+    score: "Score 58",
+    biometry: "VFC 41 ms · FC 59 · Sommeil 6 h 05",
+    session: { text: "Push · 6 280 kg · RPE 8", strength: true },
+    tags: "Stress",
+    note: "Réunion tardive, couché à minuit.",
+  },
+  {
+    day: "Dimanche 29 novembre",
+    badge: "Forme normale",
+    caution: false,
+    score: "Score 81",
+    biometry: "VFC 55 ms · FC 52 · Sommeil 7 h 40",
+    session: { text: "Course · 8,2 km · 45 min", strength: false },
+    tags: "Alcool, Écrans tard",
+    note: null,
+  },
+];
+
+function Moon() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-[1em] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+      <path d="M13 10.2A5.5 5.5 0 0 1 5.8 3a5.5 5.5 0 1 0 7.2 7.2z" />
+    </svg>
+  );
+}
+
+function Runner() {
+  return (
+    <svg viewBox="0 0 16 16" className="size-[1em] shrink-0" fill="currentColor">
+      <circle cx="10" cy="2.6" r="1.6" />
+      <path d="M8.6 5l-3 1.4-1 2.4 1.2.5.8-1.8 1.4-.6-1 3.6-2.6 3 1 .9 2.9-3.1 1.6 1.3V16h1.3v-4.1l-1.9-1.7.6-2.6.8 1.3 2.4.9.4-1.2-2-.8-1.3-2.2c-.3-.5-.9-.8-1.6-.6z" />
+    </svg>
+  );
+}
+
+/**
+ * The Carnet, pushed from the « Hier soir » card of Aujourd'hui, top to
+ * bottom as CarnetView lays it out: « Ce qui pèse sur ta récup » with its
+ * caveat (an average over 90 days, not a cause, and no effect on the score),
+ * then « Jour par jour ». Every string is the app's own.
+ */
+export function JournalScreen({ label, className }: DrawnProps) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className={["drawn-screen drawn-paper absolute inset-0 overflow-hidden text-ink", className].filter(Boolean).join(" ")}
+      style={{ fontSize: "3.55cqw" }}
+    >
+      <StatusBar />
+      <NavBar title="Carnet" glyph="back" />
+
+      <div className="px-[1.1em] pt-[0.9em]">
+        <Eyebrow className="text-muted">Ce qui pèse sur ta récup</Eyebrow>
+        <div className={`${card} mt-[0.5em] p-[1em]`}>
+          <div className="flex flex-col gap-[0.7em]">
+            {CARNET_IMPACTS.map((impact, index) => (
+              <div key={impact.name} className={index > 0 ? "border-t border-ink/10 pt-[0.7em]" : ""}>
+                <p className="flex items-baseline justify-between gap-[0.5em]">
+                  <span className="text-[0.9em] font-semibold">{impact.name}</span>
+                  <span className="text-[0.7em] text-muted">{impact.count}</span>
+                </p>
+                <p className="mt-[0.25em] flex gap-[0.45em] text-[0.7em] leading-snug">
+                  {impact.unfavorable && <span className="mt-[0.15em] w-[0.22em] shrink-0 self-stretch rounded-full bg-signal" />}
+                  <span className={impact.unfavorable ? "text-ink" : "text-muted"}>{impact.summary}</span>
+                </p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-[0.8em] text-[0.56em] leading-snug text-muted">
+            Moyennes sur les 90 derniers jours, comparées aux soirées notées sans ce tag (« Rien de particulier » compris), ou
+            à défaut aux autres matins mesurés. Les tags « détectés » viennent de tes séances. Un lien n&apos;est pas une
+            cause, et ces écarts ne changent ni ton score ni tes séances.
+          </p>
+        </div>
+
+        <Eyebrow className="mt-[1.1em] text-muted">Jour par jour</Eyebrow>
+        {CARNET_DAYS.map((day) => (
+          <div key={day.day} className={`${card} mt-[0.5em] flex flex-col gap-[0.4em] p-[1em]`}>
+            <p className="flex items-center gap-[0.5em]">
+              <span className="flex-1 text-[0.9em] font-semibold">{day.day}</span>
+              <span
+                className={[
+                  "rounded-full px-[0.7em] py-[0.25em] font-mono text-[0.5em] tracking-[0.1em] uppercase",
+                  day.caution ? "bg-signal/15" : "bg-ink/8",
+                ].join(" ")}
+              >
+                {day.badge}
+              </span>
+              <span aria-hidden="true" className="text-[0.9em] text-ink/35">›</span>
+            </p>
+            <div>
+              <p className="text-[0.74em] font-semibold">{day.score}</p>
+              <p className="text-[0.74em] text-muted">{day.biometry}</p>
+            </div>
+            <p className="flex items-center gap-[0.5em] text-[0.74em]">
+              {day.session.strength ? <Dumbbell className="h-[0.55em] w-[1em] shrink-0" /> : <Runner />}
+              {day.session.text}
+            </p>
+            <p className="flex items-center gap-[0.5em] text-[0.74em] text-muted">
+              <Moon />
+              {day.tags}
+            </p>
+            {day.note && <p className="text-[0.74em] text-muted italic">{day.note}</p>}
+          </div>
+        ))}
       </div>
       <TabBar />
     </div>
