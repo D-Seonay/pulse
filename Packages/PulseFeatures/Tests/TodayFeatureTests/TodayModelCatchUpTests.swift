@@ -8,6 +8,9 @@ import Testing
 /// mardi, Legs 2 le samedi, repos le dimanche ; mardi 3 novembre, rien n'a été enregistré lundi.
 @MainActor
 struct TodayModelCatchUpTests {
+    /// Le programme existe depuis le mois d'octobre : les jours manqués de novembre se rattrapent.
+    private static let adoptedAt = TodayClock.date("2026-10-01T08:00")
+
     private func strengthTitle(_ model: TodayModel) -> String? {
         if case .strength(let card) = model.card { return card.title }
         return nil
@@ -15,7 +18,7 @@ struct TodayModelCatchUpTests {
 
     private func missedMonday() async throws -> (TodayFixture, TodayModel) {
         let fixture = TodayFixture(scenario: .goodNight, at: "2026-11-03T08:00")
-        try await fixture.adopt("ppl-6")
+        try await fixture.adopt("ppl-6", since: Self.adoptedAt)
         let model = fixture.makeModel()
         await model.refresh()
         return (fixture, model)
@@ -31,7 +34,7 @@ struct TodayModelCatchUpTests {
 
     @Test func restDayKeepsTheRest() async throws {
         let fixture = TodayFixture(scenario: .goodNight, at: "2026-11-08T08:00")
-        try await fixture.adopt("ppl-6")
+        try await fixture.adopt("ppl-6", since: Self.adoptedAt)
         let model = fixture.makeModel()
         await model.refresh()
         let prompt = try #require(model.catchUpPrompt)
@@ -73,7 +76,7 @@ struct TodayModelCatchUpTests {
 
     @Test func noPromptWithoutPlanning() async throws {
         let fixture = TodayFixture(scenario: .goodNight, at: "2026-11-03T08:00")
-        try await fixture.adopt("ppl-6")
+        try await fixture.adopt("ppl-6", since: Self.adoptedAt)
         var environment = fixture.environment
         environment.planning = nil
         let model = TodayModel(environment: environment)
@@ -95,8 +98,8 @@ struct TodayModelCatchUpTests {
 
     @Test func aSecondAcceptWhileCatchingUpIsANoOp() async throws {
         let (_, model) = try await missedMonday()
-        async let first: Void = model.acceptCatchUp()
-        async let second: Void = model.acceptCatchUp()
+        async let first = model.acceptCatchUp()
+        async let second = model.acceptCatchUp()
         _ = await (first, second)
         #expect(model.catchUpError == nil)
         #expect(!model.isCatchingUp)
@@ -107,8 +110,42 @@ struct TodayModelCatchUpTests {
         let (fixture, model) = try await missedMonday()
         // L'écriture échoue : la séance du jour est déjà validée entre-temps, la question reste avec son erreur.
         model.catchUpError = "Erreur"
+        let missedDate = model.catchUpOffer?.missedDate
         fixture.clock.set("2026-11-04T08:00")
         await model.refresh()
+        #expect(model.catchUpOffer?.missedDate != missedDate)
         #expect(model.catchUpError == nil)
+    }
+
+    /// L'écriture échoue : la séance du jour est validée après la lecture de l'offre ; la question reste, avec son erreur.
+    @Test func aFailedCatchUpKeepsTheOfferAndShowsTheError() async throws {
+        let (fixture, model) = try await missedMonday()
+        let offer = try #require(model.catchUpOffer)
+        let start = TodayClock.date("2026-11-03T07:00")
+        try await fixture.workouts.save(WorkoutSession(
+            startedAt: start, endedAt: start.addingTimeInterval(3_600), kind: .strength, source: .pulse, status: .completed,
+            title: "Pull", durationMinutes: 60, createdAt: start, updatedAt: start))
+        let accepted = await model.acceptCatchUp()
+        #expect(!accepted)
+        #expect(model.catchUpError != nil)
+        #expect(model.catchUpOffer == offer)
+        #expect(!model.isCatchingUp)
+    }
+
+    @Test func aSuccessfulCatchUpReportsIt() async throws {
+        let (_, model) = try await missedMonday()
+        #expect(await model.acceptCatchUp())
+    }
+
+    @Test func aRestDayHasItsOwnHint() async throws {
+        let fixture = TodayFixture(scenario: .goodNight, at: "2026-11-08T08:00")
+        try await fixture.adopt("ppl-6", since: Self.adoptedAt)
+        let model = fixture.makeModel()
+        await model.refresh()
+        let rest = try #require(model.catchUpPrompt)
+        #expect(rest.acceptHint == "Place la séance d'hier aujourd'hui ; elle passe rattrapée dans le Planning")
+        let (_, other) = try await missedMonday()
+        let session = try #require(other.catchUpPrompt)
+        #expect(session.acceptHint == "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning")
     }
 }

@@ -132,17 +132,19 @@ struct TodayFixture {
         TodayModel(environment: environment)
     }
 
-    /// Un profil terminé, avec le programme `templateID` adopté.
+    /// Un profil terminé, avec le programme `templateID` adopté ; `since` date l'onboarding et le programme (l'instant de l'horloge
+    /// par défaut) : le rattrapage ne propose pas les jours d'avant.
     @discardableResult
-    func adopt(_ templateID: String, firstName: String? = nil) async throws -> Program {
+    func adopt(_ templateID: String, firstName: String? = nil, since: Date? = nil) async throws -> Program {
+        let start = since ?? clock.now
         let library = ContentLibrary.bundled
         let template = try #require(library.programTemplate(id: templateID))
         let program = ProgramAdopter(library: library).adopt(
-            template, equipment: .fullGym, painAreas: [], restWeekdays: [], now: clock.now)
+            template, equipment: .fullGym, painAreas: [], restWeekdays: [], now: start)
         try await programs.save(program)
         try await profiles.save(UserProfile(
-            firstName: firstName, onboardingCompletedAt: clock.now, activeProgramID: program.id,
-            createdAt: clock.now, updatedAt: clock.now))
+            firstName: firstName, onboardingCompletedAt: start, activeProgramID: program.id,
+            createdAt: start, updatedAt: start))
         return program
     }
 }

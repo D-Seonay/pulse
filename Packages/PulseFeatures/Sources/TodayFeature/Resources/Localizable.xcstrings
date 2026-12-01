@@ -419,6 +419,22 @@
         }
       }
     },
+    "Place la séance d'hier aujourd'hui ; elle passe rattrapée dans le Planning" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves yesterday's session to today; it's marked caught up in Planning"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place la séance d'hier aujourd'hui ; elle passe rattrapée dans le Planning"
+          }
+        }
+      }
+    },
     "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning" : {
       "localizations" : {
         "en" : {

@@ -9,30 +9,40 @@ struct CatchUpPrompt: View {
     var isBusy = false
     let onAccept: () -> Void
     let onKeep: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(content.message)
                 .pulseEyebrow()
                 .accessibilityAddTraits(.isHeader)
-            HStack(spacing: 8) {
-                Button(content.acceptButton, action: onAccept)
-                    .buttonStyle(SecondaryButtonStyle())
-                    .disabled(isBusy)
-                    .accessibilityIdentifier(TodayIdentifiers.catchUpAccept)
-                    .accessibilityHint(String(
-                        localized: "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning", bundle: .module))
-                Button(content.keepButton, action: onKeep)
-                    .buttonStyle(SecondaryButtonStyle())
-                    .disabled(isBusy)
-                    .accessibilityIdentifier(TodayIdentifiers.catchUpKeep)
-            }
+            buttons
             if let error {
                 Text(error)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
             }
             Divider()
+        }
+        // Le message apparaît sous les boutons, sur la carte qui reste là : l'annonce suit son changement.
+        .pulseAnnounceError(error)
+    }
+
+    /// Côte à côte, empilés aux tailles d'accessibilité.
+    private var buttons: some View {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 8))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Button(content.acceptButton, action: onAccept)
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(isBusy)
+                .accessibilityIdentifier(TodayIdentifiers.catchUpAccept)
+                .accessibilityHint(content.acceptHint)
+            Button(content.keepButton, action: onKeep)
+                .buttonStyle(SecondaryButtonStyle())
+                .disabled(isBusy)
+                .accessibilityIdentifier(TodayIdentifiers.catchUpKeep)
         }
     }
 }

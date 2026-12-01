@@ -80,6 +80,36 @@ struct PlanningServiceCatchUpOfferTests {
         #expect(try await test.service.catchUpOffer() == nil)
     }
 
+    @Test func noOfferBeforeOnboarding() async throws {
+        try await programs.save(Fixture.program())
+        try await profiles.save(UserProfile(onboardingCompletedAt: TestClock.date("2026-11-18T08:00"),
+                                            activeProgramID: Fixture.programID))
+        #expect(try await service.catchUpOffer() == nil)
+    }
+
+    @Test func noOfferBeforeTheProgramWasCreated() async throws {
+        var program = Fixture.program()
+        program.createdAt = TestClock.date("2026-11-18T08:00")
+        try await programs.save(program)
+        try await profiles.save(UserProfile(onboardingCompletedAt: Fixture.created, activeProgramID: Fixture.programID))
+        #expect(try await service.catchUpOffer() == nil)
+    }
+
+    @Test func offerOnTheDayOfOnboarding() async throws {
+        try await programs.save(Fixture.program())
+        try await profiles.save(UserProfile(onboardingCompletedAt: TestClock.date("2026-11-17T08:00"),
+                                            activeProgramID: Fixture.programID))
+        #expect(try await service.catchUpOffer() != nil)
+    }
+
+    @Test func noOfferWhenBothDaysHaveTheSameRoutine() async throws {
+        var program = Fixture.program()
+        program.weekLayout = [nil, Fixture.push.id, Fixture.push.id, nil, nil, nil, nil]
+        try await programs.save(program)
+        try await profiles.save(UserProfile(onboardingCompletedAt: Fixture.created, activeProgramID: Fixture.programID))
+        #expect(try await service.catchUpOffer() == nil)
+    }
+
     @Test func noOfferWithoutProgram() async throws {
         try await profiles.save(UserProfile())
         #expect(try await service.catchUpOffer() == nil)

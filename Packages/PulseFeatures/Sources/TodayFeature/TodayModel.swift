@@ -128,6 +128,17 @@ public final class TodayModel {
         }
     }
 
+    /// Une lecture déjà en cours fait revenir `refresh()` tout de suite, sur des données d'avant la demande : on l'attend,
+    /// quelques secondes au plus, puis on relit.
+    func refreshAfterCurrentRead() async {
+        var waits = 0
+        while isLoading, waits < 50 {
+            try? await Task.sleep(for: .milliseconds(100))
+            waits += 1
+        }
+        await refresh()
+    }
+
     /// Relit le profil, le programme actif et Apple Santé, recalcule le score et la séance. Un appel pendant une lecture
     /// est ignoré : l'activation de la scène ne peut pas courir contre une actualisation manuelle.
     public func refresh() async {

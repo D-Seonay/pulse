@@ -7,6 +7,8 @@ struct CatchUpPromptContent: Equatable {
     var message: String
     var acceptButton: String
     var keepButton: String
+    /// Ce que VoiceOver dit de « Faire » : un jour de repos n'a pas de séance à remplacer.
+    var acceptHint: String
 }
 
 extension TodayModel {
@@ -20,9 +22,12 @@ extension TodayModel {
         let missed = Self.name(of: offer.missed)
         let keep = offer.replaces.map { String(localized: "Garder \(Self.name(of: $0))", bundle: .module) }
             ?? String(localized: "Garder le repos", bundle: .module)
+        let hint = offer.replaces == nil
+            ? String(localized: "Place la séance d'hier aujourd'hui ; elle passe rattrapée dans le Planning", bundle: .module)
+            : String(localized: "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning", bundle: .module)
         return CatchUpPromptContent(
             message: String(localized: "Séance d'hier manquée : \(missed).", bundle: .module),
-            acceptButton: String(localized: "Faire \(missed)", bundle: .module), keepButton: keep)
+            acceptButton: String(localized: "Faire \(missed)", bundle: .module), keepButton: keep, acceptHint: hint)
     }
 
     /// Lit l'offre du jour ; une lecture qui échoue, ou une offre déjà écartée, ne pose pas la question.
@@ -35,9 +40,10 @@ extension TodayModel {
     }
 
     /// Rattrape la séance d'hier aujourd'hui, puis relit l'accueil : la carte montre la séance rattrapée. Une erreur garde la
-    /// question et s'affiche dessous.
-    func acceptCatchUp() async {
-        guard let planning = environment.planning, let offer = catchUpOffer, !isCatchingUp else { return }
+    /// question et s'affiche dessous. Rend `true` quand le plan a changé : l'appelant en prévient le reste de l'app.
+    @discardableResult
+    func acceptCatchUp() async -> Bool {
+        guard let planning = environment.planning, let offer = catchUpOffer, !isCatchingUp else { return false }
         isCatchingUp = true
         defer { isCatchingUp = false }
         // Un second échec redit le même message : l'effacer d'abord le fait annoncer de nouveau à VoiceOver.
@@ -46,11 +52,12 @@ extension TodayModel {
             try await planning.catchUp(offer.missedDate, on: offer.today)
         } catch {
             catchUpError = String(localized: "Pulse n'a pas pu rattraper la séance d'hier.", bundle: .module)
-            return
+            return false
         }
         catchUpOffer = nil
         // Une lecture en cours reviendrait sans rien relire, sur la séance d'avant : on l'attend, puis on relit.
         await refreshAfterCurrentRead()
+        return true
     }
 
     /// Garde la séance prévue : la question ne revient plus pour ce jour manqué.

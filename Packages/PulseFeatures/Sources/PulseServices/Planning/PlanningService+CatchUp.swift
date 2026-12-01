@@ -8,8 +8,9 @@ extension PlanningService {
         try await writes.run { try await self.catchUpInQueue(source, on: target) }
     }
 
-    /// La séance d'hier à proposer de rattraper aujourd'hui, ou `nil` : pas de programme, hier hors de la semaine en cours, ni
-    /// manqué ni rattrapable, aujourd'hui validé ou repos imposé (`CatchUp.targets`). Lecture seule.
+    /// La séance d'hier à proposer de rattraper aujourd'hui, ou `nil` : pas de programme, hier hors de la semaine en cours ou
+    /// avant l'onboarding ou le programme, ni manqué ni rattrapable, aujourd'hui validé ou repos imposé (`CatchUp.targets`), même
+    /// routine les deux jours. Lecture seule.
     public func catchUpOffer() async throws -> CatchUpOffer? {
         let now = now()
         let (profile, program) = try await profileAndProgram()
@@ -19,6 +20,9 @@ extension PlanningService {
         guard let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart),
               let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
               yesterday >= weekStart else { return nil }
+        // Avant l'onboarding ou la création du programme, la séance d'hier n'était pas « manquée » : rien n'était prévu.
+        if let onboarded = profile?.onboardingCompletedAt, yesterday < calendar.startOfDay(for: onboarded) { return nil }
+        guard yesterday >= calendar.startOfDay(for: program.createdAt) else { return nil }
         let overrides = try await scheduledDays.days(from: weekStart, to: weekEnd)
         let sessions = try await workouts.sessions(from: weekStart, to: weekEnd)
         let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions,
@@ -28,6 +32,8 @@ extension PlanningService {
         guard let target = CatchUp.targets(for: missedDay, in: [todayDay]).first, let missed = missedDay.routine else {
             return nil
         }
+        // La même routine hier et aujourd'hui : « Faire X / Garder X » n'offrirait aucun choix.
+        guard missed.id != target.replaces?.id else { return nil }
         return CatchUpOffer(missedDate: yesterday, missed: missed, today: today, replaces: target.replaces)
     }
 
@@ -47,7 +53,8 @@ extension PlanningService {
               CatchUp.targets(for: days[0], in: [days[1]]).count == 1 else { throw PlanningError.notMovable }
         try await adoptRuleMoves(touching: [days[1]], in: overrides, today: today, now: now)
         let lines = CatchUp.lines(source: days[0], target: days[1], programID: program.id, now: now)
-        try await scheduledDays.save(lines.target)
+        // La source d'abord : une lecture hors file ne voit jamais un rattrapage à moitié écrit (cible sans source rattrapée).
         try await scheduledDays.save(lines.source)
+        try await scheduledDays.save(lines.target)
     }
 }

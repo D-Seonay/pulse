@@ -21,6 +21,8 @@ public struct TodayView: View {
     private let onStartRun: (RunLaunch) -> Void
     /// Sans programme, « Créer une routine » : l'app ouvre l'onglet Séance.
     private let onCreateRoutine: () -> Void
+    /// Une séance rattrapée depuis la carte change le plan : l'app replanifie les rappels qui en dépendent.
+    private let onPlanChanged: () -> Void
     /// L'écran Compléments poussé ; l'app le tient pour qu'un rappel touché l'ouvre. Sans lui, l'accueil garde le sien.
     private let showsSupplements: Binding<Bool>?
     @State private var localShowsSupplements = false
@@ -32,7 +34,7 @@ public struct TodayView: View {
     public init(model: TodayModel, supplements: SupplementsModel? = nil, showsSupplements: Binding<Bool>? = nil,
                 onOpenProfile: @escaping () -> Void, onStartSession: @escaping (SessionLaunch) -> Void,
                 onResumeSession: @escaping () -> Void, onStartRun: @escaping (RunLaunch) -> Void = { _ in },
-                onCreateRoutine: @escaping () -> Void = {}) {
+                onCreateRoutine: @escaping () -> Void = {}, onPlanChanged: @escaping () -> Void = {}) {
         self.model = model
         self.supplements = supplements
         self.showsSupplements = showsSupplements
@@ -41,6 +43,7 @@ public struct TodayView: View {
         self.onResumeSession = onResumeSession
         self.onStartRun = onStartRun
         self.onCreateRoutine = onCreateRoutine
+        self.onPlanChanged = onPlanChanged
     }
 
     public var body: some View {
@@ -98,7 +101,8 @@ public struct TodayView: View {
                 TodayHeader(model: model, onOpenProfile: onOpenProfile)
                 recoveryOrCheckIn
                 SessionCard(model: model, onWhy: model.openWhy, onResume: onResumeSession, onStartRun: onStartRun,
-                            onCreateRoutine: onCreateRoutine, onStartWithoutCheckIn: startSession)
+                            onCreateRoutine: onCreateRoutine, onStartWithoutCheckIn: startSession,
+                            onPlanChanged: onPlanChanged)
                 if let offer = model.deloadOffer {
                     DeloadOfferCard(offer: offer, errorMessage: model.deloadErrorMessage) { accepted in
                         Task { await model.decideDeload(accepted) }
