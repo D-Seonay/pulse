@@ -229,4 +229,34 @@ import Testing
         #expect(LiveHeader.titleText("") == "Séance")
         #expect(LiveHeader.titleText("Push") == "Push")
     }
+
+    // MARK: Livres
+
+    @Test func inPoundsTheLiveTextsUsePounds() {
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        #expect(LiveSetRow.weightColumnTitle(for: .external, units: pounds) == "lb")
+        #expect(LiveSetRow.weightColumnTitle(for: .bodyweight, units: pounds) == "+lb")
+        #expect(LiveSetRow.weightColumnTitle(for: .assisted, units: pounds) == "\u{2212}lb")
+        #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .external, units: pounds) == "Charge (lb)")
+        #expect(LiveSetRow.weightSpokenTitle(for: .bodyweight, units: pounds) == "Lest en livres")
+        #expect(LiveSetRow.weightText(61.23, loadKind: .external, units: pounds) == "135")
+        #expect(NumericKeypad.stepText(for: .weight, increment: 2.5, sign: 1, units: pounds) == "+5")
+        #expect(NumericKeypad.stepSpokenText(for: .weight, increment: 2.5, sign: -1, units: pounds) == "Retirer 5 livres")
+        #expect(LiveExerciseCard.incrementText(2.5, units: pounds) == "5 lb")
+        #expect(LiveExerciseCard.selectedIncrement(2.5, units: pounds) == pounds.kilograms(displayed: 5))
+        let same = LiveLoadDrop(text: "", originalSets: [ProposedSet(weightKg: pounds.kilograms(displayed: 175), reps: 8)])
+        #expect(LiveExerciseDetails.restoreText(same, units: pounds) == "Remettre 175 lb")
+        let loading = PlateLoading(totalKg: pounds.kilograms(displayed: 135), perSide: [pounds.kilograms(displayed: 45)])
+        #expect(PlateCalculatorSheet.perSideText(loading, units: pounds) == "Par côté : 45 lb")
+        #expect(PlateCalculatorSheet.stepSpokenText(sign: 1, units: pounds) == "Plus 5 livres")
+        #expect(PlateCalculatorSheet.stepSpokenText(sign: -1) == "Moins 2,5 kilos")
+        #expect(abs(PlateCalculatorSheet.stepped(61.23, sign: 1, units: pounds) - pounds.kilograms(displayed: 140)) < 0.000_001)
+        #expect(PlateCalculatorSheet.stepped(70, sign: -1) == 67.5)
+        PulseUnits.$scoped.withValue(pounds) {
+            // Le tampon est déjà en livres : il se dit tel quel, sans seconde conversion.
+            #expect(NumericKeypad.valueAnnouncement(field: .weight, text: "135") == "135 livres")
+            #expect(NumericKeypad.spokenTitle(exercise: "Squat", setIndex: 0, field: .weight, loadKind: .external)
+                    == "Squat, série 1, charge en livres")
+        }
+    }
 }

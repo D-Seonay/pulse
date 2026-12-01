@@ -1,4 +1,5 @@
 import Foundation
+import PulseDomain
 import PulseServices
 
 /// La saisie du clavier numérique intégré (spec M4 §14.4) : un tampon texte à la française, sans clavier système. Une machine
@@ -6,6 +7,9 @@ import PulseServices
 ///
 /// Une durée se tape comme sur un minuteur (issue #153) : les chiffres entrent par la droite et le « : » se place tout seul,
 /// 1, 3 puis 0 donnent « 1:30 », soit 90 secondes. Les deux derniers chiffres sont les secondes : « 0:90 » vaut 90 secondes.
+///
+/// Une charge se tape dans l'unité affichée (kilos ou livres, `units`) : le tampon, le pas −/+ et l'arrondi sont dans cette
+/// unité, la valeur rendue est en kilos, comme elle est stockée.
 public struct KeypadInput: Sendable, Equatable {
     public enum Key: Sendable, Equatable {
         case digit(Int)
@@ -17,7 +21,7 @@ public struct KeypadInput: Sendable, Equatable {
         case next
     }
 
-    /// Le pas de la charge est arrondi au quart de kilo.
+    /// Le pas de la charge est arrondi au quart de l'unité affichée (quart de kilo, quart de livre).
     static let weightGranularity = 0.25
     static let repsStep = 1.0
     static let secondsStep = 5.0
@@ -25,23 +29,35 @@ public struct KeypadInput: Sendable, Equatable {
     static let durationDigits = 4
 
     public let field: KeypadField.Kind
+    /// L'incrément de l'exercice, en kilos.
     public let increment: Double
+    /// Les unités de la saisie : la charge se tape en kilos ou en livres.
+    public let units: PulseUnits
     public private(set) var text = ""
     /// Vrai juste après `start(with:)` et un pas −/+ : le chiffre suivant remplace la valeur au lieu de s'y ajouter.
     private var replacesOnNextKey = false
 
-    public init(field: KeypadField.Kind, increment: Double) {
+    public init(field: KeypadField.Kind, increment: Double, units: PulseUnits = .current) {
         self.field = field
         self.increment = increment
+        self.units = units
     }
 
-    /// Ouvre le champ sur sa valeur actuelle, qui s'efface au premier chiffre.
+    /// Ouvre le champ sur sa valeur actuelle (en kilos pour une charge), qui s'efface au premier chiffre. Une charge s'affiche
+    /// dans l'unité de la saisie, arrondie comme à l'écran : 61,23 kg s'ouvrent sur « 135 » en livres.
     public mutating func start(with value: Double?) {
-        text = value.map(display) ?? ""
+        let shown = field == .weight ? value.map { units.editableWeight(kilograms: $0) } : value
+        text = shown.map(display) ?? ""
         replacesOnNextKey = value != nil
     }
 
-    /// Applique la touche et rend la valeur du tampon.
+    /// Le pas −/+ dans l'unité affichée : l'incrément de l'exercice converti (`PulseUnits.displayedIncrement`), une répétition,
+    /// cinq secondes.
+    public var displayedStep: Double {
+        stepSize
+    }
+
+    /// Applique la touche et rend la valeur du tampon, en kilos pour une charge.
     @discardableResult
     public mutating func apply(_ key: Key) -> Double? {
         switch key {
@@ -62,8 +78,14 @@ public struct KeypadInput: Sendable, Equatable {
         return value
     }
 
-    /// La valeur du tampon ; `nil` s'il est vide. Pour une durée, en secondes.
+    /// La valeur du tampon ; `nil` s'il est vide. Pour une durée, en secondes ; pour une charge, en kilos.
     public var value: Double? {
+        guard let displayed = displayedValue else { return nil }
+        return field == .weight ? units.kilograms(displayed: displayed) : displayed
+    }
+
+    /// La valeur du tampon telle qu'elle est tapée : une charge dans l'unité affichée.
+    public var displayedValue: Double? {
         if field == .duration { return Self.durationSeconds(text).map(Double.init) }
         return text.isEmpty ? nil : Double(text.replacingOccurrences(of: ",", with: "."))
     }
@@ -99,7 +121,7 @@ public struct KeypadInput: Sendable, Equatable {
 
     private var stepSize: Double {
         switch field {
-        case .weight: increment
+        case .weight: units.displayedIncrement(kilograms: increment)
         case .reps: Self.repsStep
         case .duration: Self.secondsStep
         }
@@ -144,7 +166,7 @@ public struct KeypadInput: Sendable, Equatable {
     }
 
     private mutating func step(by delta: Double) {
-        var next = max(0, (value ?? 0) + delta)
+        var next = max(0, (displayedValue ?? 0) + delta)
         if field == .weight { next = (next / Self.weightGranularity).rounded() * Self.weightGranularity }
         text = display(next)
         replacesOnNextKey = true

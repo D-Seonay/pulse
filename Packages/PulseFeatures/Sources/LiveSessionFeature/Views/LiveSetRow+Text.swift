@@ -5,18 +5,21 @@ import SwiftUI
 
 /// Les textes d'une ligne de série, en fonctions pures pour les tester : colonne de charge, pastille du type, étiquette VoiceOver.
 extension LiveSetRow {
-    /// Le titre de la colonne de charge : « kg », « +kg » (lest du poids du corps) ou « −kg » (assistance).
-    nonisolated static func weightColumnTitle(for loadKind: LoadKind) -> String {
-        switch loadKind {
-        case .external: String(localized: "kg", bundle: .module)
-        case .bodyweight: String(localized: "+kg", bundle: .module)
-        case .assisted: String(localized: "\u{2212}kg", bundle: .module)
+    /// Le titre de la colonne de charge : « kg », « +kg » (lest du poids du corps) ou « −kg » (assistance) ; « lb », « +lb »,
+    /// « −lb » en livres.
+    nonisolated static func weightColumnTitle(for loadKind: LoadKind, units: PulseUnits = .current) -> String {
+        let symbol = units.weightSymbol
+        return switch loadKind {
+        case .external: symbol
+        case .bodyweight: String(localized: "+\(symbol)", bundle: .module)
+        case .assisted: String(localized: "\u{2212}\(symbol)", bundle: .module)
         }
     }
 
-    /// La charge de la colonne : « 62,5 ». Sans valeur, un tiret pour une charge externe et « 0 » pour le lest ou l'assistance.
-    nonisolated static func weightText(_ weightKg: Double?, loadKind: LoadKind) -> String {
-        if let weightKg { return PulseFormat.decimal(weightKg, maxFractionDigits: 2) }
+    /// La charge de la colonne, dans l'unité affichée : « 62,5 », « 135 ». Sans valeur, un tiret pour une charge externe et
+    /// « 0 » pour le lest ou l'assistance.
+    nonisolated static func weightText(_ weightKg: Double?, loadKind: LoadKind, units: PulseUnits = .current) -> String {
+        if let weightKg { return units.weightNumber(weightKg, maxFractionDigits: 2) }
         return loadKind == .external ? "\u{2013}" : "0"
     }
 
@@ -52,14 +55,16 @@ extension LiveSetRow {
         tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Répétitions", bundle: .module)
     }
 
-    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Reps », « Durée ».
-    nonisolated static func cellTitle(for kind: KeypadField.Kind, loadKind: LoadKind) -> String {
-        switch kind {
+    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Reps », « Durée » ;
+    /// « Charge (lb) » en livres.
+    nonisolated static func cellTitle(for kind: KeypadField.Kind, loadKind: LoadKind, units: PulseUnits = .current) -> String {
+        let symbol = units.weightSymbol
+        return switch kind {
         case .weight:
             switch loadKind {
-            case .external: String(localized: "Charge (kg)", bundle: .module)
-            case .bodyweight: String(localized: "Lest (kg)", bundle: .module)
-            case .assisted: String(localized: "Assistance (kg)", bundle: .module)
+            case .external: String(localized: "Charge (\(symbol))", bundle: .module)
+            case .bodyweight: String(localized: "Lest (\(symbol))", bundle: .module)
+            case .assisted: String(localized: "Assistance (\(symbol))", bundle: .module)
             }
         case .reps: String(localized: "Reps", bundle: .module)
         case .duration: String(localized: "Durée", bundle: .module)
@@ -68,12 +73,14 @@ extension LiveSetRow {
 
     // MARK: VoiceOver
 
-    /// Le nom parlé de la cellule de charge : « Charge en kilos », « Lest en kilos », « Assistance en kilos ».
-    nonisolated static func weightSpokenTitle(for loadKind: LoadKind) -> String {
-        switch loadKind {
-        case .external: String(localized: "Charge en kilos", bundle: .module)
-        case .bodyweight: String(localized: "Lest en kilos", bundle: .module)
-        case .assisted: String(localized: "Assistance en kilos", bundle: .module)
+    /// Le nom parlé de la cellule de charge : « Charge en kilos », « Lest en kilos », « Assistance en kilos » ; « Charge en
+    /// livres » en livres.
+    nonisolated static func weightSpokenTitle(for loadKind: LoadKind, units: PulseUnits = .current) -> String {
+        let unit = PulseSpoken.weightUnitName(units: units)
+        return switch loadKind {
+        case .external: String(localized: "Charge en \(unit)", bundle: .module)
+        case .bodyweight: String(localized: "Lest en \(unit)", bundle: .module)
+        case .assisted: String(localized: "Assistance en \(unit)", bundle: .module)
         }
     }
 
@@ -173,7 +180,7 @@ extension LiveSetRow {
         return values
     }
 
-    /// « 1 kilo », « 1,5 kilo » : le pluriel commence à 2.
+    /// « 1 kilo », « 1,5 kilo » : le pluriel commence à 2. La valeur est en kilos et se dit dans l'unité de l'app (« livres »).
     nonisolated static func kilos(_ value: Double) -> String {
         PulseSpoken.kilos(value)
     }

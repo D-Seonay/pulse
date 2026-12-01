@@ -1,12 +1,12 @@
 {
   "sourceLanguage": "fr",
   "strings": {
-    "%@ · %@ kg": {
+    "%@ · %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · %@ kg"
+            "value": "%@ · %@"
           }
         }
       }
@@ -58,16 +58,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ · Série %lld · RPE"
-          }
-        }
-      }
-    },
-    "%@ kg": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ kg"
           }
         }
       }
@@ -153,12 +143,12 @@
         }
       }
     },
-    "+kg": {
+    "+%@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "+kg"
+            "value": "+%@"
           }
         }
       }
@@ -213,12 +203,12 @@
         }
       }
     },
-    "Remettre %@ kg": {
+    "Remettre %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remettre %@ kg"
+            "value": "Remettre %@"
           }
         }
       }
@@ -283,12 +273,12 @@
         }
       }
     },
-    "−kg": {
+    "−%@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "−kg"
+            "value": "−%@"
           }
         }
       }
@@ -689,16 +679,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Incrément"
-          }
-        }
-      }
-    },
-    "kg": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kg"
           }
         }
       }
@@ -1393,62 +1373,62 @@
         }
       }
     },
-    "Charge (kg)": {
+    "Charge (%@)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge (kg)"
+            "value": "Charge (%@)"
           }
         }
       }
     },
-    "Lest (kg)": {
+    "Lest (%@)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lest (kg)"
+            "value": "Lest (%@)"
           }
         }
       }
     },
-    "Assistance (kg)": {
+    "Assistance (%@)": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assistance (kg)"
+            "value": "Assistance (%@)"
           }
         }
       }
     },
-    "Charge en kilos": {
+    "Charge en %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Charge en kilos"
+            "value": "Charge en %@"
           }
         }
       }
     },
-    "Lest en kilos": {
+    "Lest en %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lest en kilos"
+            "value": "Lest en %@"
           }
         }
       }
     },
-    "Assistance en kilos": {
+    "Assistance en %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Assistance en kilos"
+            "value": "Assistance en %@"
           }
         }
       }
@@ -1573,32 +1553,32 @@
         }
       }
     },
-    "charge en kilos": {
+    "charge en %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "charge en kilos"
+            "value": "charge en %@"
           }
         }
       }
     },
-    "lest en kilos": {
+    "lest en %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "lest en kilos"
+            "value": "lest en %@"
           }
         }
       }
     },
-    "assistance en kilos": {
+    "assistance en %@": {
       "localizations": {
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "assistance en kilos"
+            "value": "assistance en %@"
           }
         }
       }
@@ -1899,6 +1879,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Objectifs atteints : %lld exercices sur %lld"
+          }
+        }
+      }
+    },
+    "Moins %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moins %@"
+          }
+        }
+      }
+    },
+    "Plus %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus %@"
+          }
+        }
+      }
+    },
+    "Par côté : %@ %@": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Par côté : %@ %@"
           }
         }
       }

@@ -7,7 +7,9 @@ import TrainFeature
 /// Un exercice : son en-tête (nom qui ouvre la fiche, « Dernière fois », ce que le jour a changé, RPE plafond, disques sur une
 /// barre, menu), ses séries et « + Ajouter une série ». Une section de la liste, pour que le balayage supprime une série.
 struct LiveExerciseCard: View {
-    static let incrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
+    /// Les incréments proposés, dans l'unité affichée : en kilos, puis en livres.
+    static let kilogramIncrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
+    static let poundIncrementChoices: [Double] = [1, 2.5, 5, 10, 20]
 
     let model: LiveSessionModel
     let exercise: LiveExercise
@@ -144,7 +146,7 @@ struct LiveExerciseCard: View {
                 Label(String(localized: "Note", bundle: .module), systemImage: "note.text")
             }
             Picker(String(localized: "Incrément", bundle: .module), selection: incrementBinding) {
-                ForEach(Self.incrementChoices, id: \.self) { Text(Self.incrementText($0)).tag($0) }
+                ForEach(Self.incrementChoices(), id: \.self) { Text(Self.incrementText($0)).tag($0) }
             }
             if exercise.warmupPlan != nil {
                 Picker(String(localized: "Échauffement", bundle: .module), selection: warmupBinding) {
@@ -195,8 +197,9 @@ struct LiveExerciseCard: View {
                 set: { count in Task { await model.setWarmupCount(count, exercise: exercise.id) } })
     }
 
+    /// La valeur du menu est l'incrément en kilos ; en livres, celui de l'exercice coche le choix qui s'affiche pareil.
     private var incrementBinding: Binding<Double> {
-        Binding(get: { exercise.incrementKg },
+        Binding(get: { Self.selectedIncrement(exercise.incrementKg) },
                 set: { value in Task { await model.setIncrement(value, exercise: exercise.id) } })
     }
 
@@ -269,9 +272,24 @@ extension LiveExerciseCard {
         String(localized: "Ajouter une série à \(exercise)", bundle: .module)
     }
 
-    /// « 2,5 kg » : un incrément de charge.
-    nonisolated static func incrementText(_ incrementKg: Double) -> String {
-        String(localized: "\(PulseFormat.decimal(incrementKg, maxFractionDigits: 2)) kg", bundle: .module)
+    /// Les incréments proposés, en kilos : des kilos ronds en kilos, des livres rondes en livres.
+    nonisolated static func incrementChoices(units: PulseUnits = .current) -> [Double] {
+        switch units.weightUnit {
+        case .kg: kilogramIncrementChoices
+        case .lb: poundIncrementChoices.map { units.kilograms(displayed: $0) }
+        }
+    }
+
+    /// Le choix du menu qui s'affiche comme l'incrément de l'exercice (2,5 kg coche « 5 lb ») ; l'incrément tel quel sinon.
+    nonisolated static func selectedIncrement(_ incrementKg: Double, units: PulseUnits = .current) -> Double {
+        let shown = units.displayedIncrement(kilograms: incrementKg)
+        return incrementChoices(units: units).first { abs(units.displayedIncrement(kilograms: $0) - shown) < 0.001 } ?? incrementKg
+    }
+
+    /// « 2,5 kg », « 5 lb » : un incrément de charge (en kilos), dans l'unité affichée.
+    nonisolated static func incrementText(_ incrementKg: Double, units: PulseUnits = .current) -> String {
+        let amount = PulseFormat.decimal(units.displayedIncrement(kilograms: incrementKg), maxFractionDigits: 2)
+        return String(localized: "\(amount) \(units.weightSymbol)", bundle: .module)
     }
 }
 

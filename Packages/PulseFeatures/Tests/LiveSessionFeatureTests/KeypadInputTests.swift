@@ -1,4 +1,5 @@
 @testable import LiveSessionFeature
+import PulseDomain
 import Testing
 
 @Test func keypadBuildsFrenchDecimalsAndSteps() {
@@ -197,4 +198,37 @@ import Testing
     #expect(KeypadInput.durationSeconds("") == nil)
     #expect(KeypadInput.durationText(seconds: 5) == "0:05")
     #expect(KeypadInput.durationText(seconds: 3_600) == "60:00")
+}
+
+// MARK: Livres
+
+private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+
+@Test func inPoundsTheBufferOpensOnTheDisplayedWeightAndCommitsKilograms() {
+    var input = KeypadInput(field: .weight, increment: 2.5, units: pounds)
+    // 135 lb stockées en kilos, puis arrondies au centième de kilo : le champ s'ouvre sur « 135 ».
+    input.start(with: 61.23)
+    #expect(input.text == "135")
+    for key: KeypadInput.Key in [.digit(1), .digit(4), .digit(0)] { _ = input.apply(key) }
+    #expect(input.text == "140")
+    #expect(input.displayedValue == 140)
+    #expect(abs((input.value ?? 0) - pounds.kilograms(displayed: 140)) < 0.000_001)
+}
+
+@Test func inPoundsTheStepIsTheIncrementInPounds() {
+    // 2,5 kg d'incrément font un pas de 5 lb.
+    var input = KeypadInput(field: .weight, increment: 2.5, units: pounds)
+    #expect(input.displayedStep == 5)
+    input.start(with: pounds.kilograms(displayed: 135))
+    let stepped = input.apply(.plus)
+    #expect(input.text == "140")
+    #expect(abs((stepped ?? 0) - pounds.kilograms(displayed: 140)) < 0.000_001)
+    _ = input.apply(.minus)
+    _ = input.apply(.minus)
+    #expect(input.text == "130")
+    // Un incrément réglé en livres revient rond.
+    let tenPounds = KeypadInput(field: .weight, increment: pounds.kilograms(displayed: 10), units: pounds)
+    #expect(tenPounds.displayedStep == 10)
+    // Les répétitions ne changent pas d'unité.
+    #expect(KeypadInput(field: .reps, increment: 2.5, units: pounds).displayedStep == 1)
 }

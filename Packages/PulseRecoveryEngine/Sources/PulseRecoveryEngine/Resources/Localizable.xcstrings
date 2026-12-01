@@ -34,7 +34,7 @@
     "%lld secondes atteintes la dernière fois" : {
 
     },
-    "+%@ kg" : {
+    "+%@" : {
 
     },
     ", effort facile (RPE %@)" : {
@@ -98,7 +98,7 @@
     "Volume réduit de %lld à %lld séries" : {
 
     },
-    "assistance −%@ kg" : {
+    "assistance −%@" : {
 
     },
     "sur %lld séries" : {
