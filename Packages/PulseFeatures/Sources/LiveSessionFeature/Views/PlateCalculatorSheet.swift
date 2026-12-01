@@ -11,8 +11,8 @@ import SwiftUI
 /// #153) et les disques disponibles s'enregistrent dans le profil ; le poids de chaque barre se règle dans les Paramètres.
 struct PlateCalculatorSheet: View {
     /// Les disques proposés, dans l'unité affichée : en kilos, puis en livres.
-    static let kilogramPlateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
-    static let poundPlateChoices: [Double] = [45, 35, 25, 10, 5, 2.5, 1.25]
+    nonisolated static let kilogramPlateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
+    nonisolated static let poundPlateChoices: [Double] = [45, 35, 25, 10, 5, 2.5, 1.25]
 
     let model: LiveSessionModel
     let exerciseID: UUID

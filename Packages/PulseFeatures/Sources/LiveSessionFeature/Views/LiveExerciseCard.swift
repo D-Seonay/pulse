@@ -8,8 +8,8 @@ import TrainFeature
 /// barre, menu), ses séries et « + Ajouter une série ». Une section de la liste, pour que le balayage supprime une série.
 struct LiveExerciseCard: View {
     /// Les incréments proposés, dans l'unité affichée : en kilos, puis en livres.
-    static let kilogramIncrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
-    static let poundIncrementChoices: [Double] = [1, 2.5, 5, 10, 20]
+    nonisolated static let kilogramIncrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
+    nonisolated static let poundIncrementChoices: [Double] = [1, 2.5, 5, 10, 20]
 
     let model: LiveSessionModel
     let exercise: LiveExercise
