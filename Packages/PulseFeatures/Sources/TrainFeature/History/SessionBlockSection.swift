@@ -18,14 +18,38 @@ struct SessionBlockSection: View {
                 SetRow(set: set)
             }
         } header: {
-            if let label = block.supersetLabel {
-                Text(String(localized: "\(label) · \(block.name)", bundle: .module))
-                    .accessibilityLabel(String(localized: "\(block.name), super set \(label)", bundle: .module))
-            } else {
-                Text(block.name)
-            }
+            header
         }
         .listRowBackground(PulsePalette.surface)
+    }
+
+    /// Le nom de l'exercice en titre, dans l'encre du texte : c'est le contenu de l'écran, pas une étiquette grise de liste
+    /// (issue #165). L'unité des séries suit à droite ; VoiceOver la trouve déjà dans chaque série.
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            title
+                .font(.headline)
+                .foregroundStyle(PulsePalette.text)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let unit = block.loadUnit {
+                Text(unit)
+                    .font(.caption)
+                    .foregroundStyle(PulsePalette.text2)
+                    .accessibilityHidden(true)
+            }
+        }
+        .textCase(nil)
+    }
+
+    @ViewBuilder
+    private var title: some View {
+        if let label = block.supersetLabel {
+            Text(String(localized: "\(label) · \(block.name)", bundle: .module))
+                .accessibilityLabel(String(localized: "\(block.name), super set \(label)", bundle: .module))
+        } else {
+            Text(block.name)
+        }
     }
 }
 

@@ -54,13 +54,17 @@ public struct SessionExerciseBlock: Identifiable, Equatable, Sendable {
     public var sets: [SessionSetLine]
     /// « A1 », « A2 », « A3 » : le repère de l'exercice dans son super set, `nil` hors groupe.
     public var supersetLabel: String?
+    /// « kg × rép. » : ce que disent les nombres des séries, rappelé une fois à côté du nom ; `nil` sans série chargée.
+    public var loadUnit: String?
 
-    public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine], supersetLabel: String? = nil) {
+    public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine], supersetLabel: String? = nil,
+                loadUnit: String? = nil) {
         self.exercise = exercise
         self.name = name
         self.note = note
         self.sets = sets
         self.supersetLabel = supersetLabel
+        self.loadUnit = loadUnit
     }
 
     public var id: ExerciseReference { exercise }
@@ -342,8 +346,20 @@ public final class SessionDetailModel {
             let note = session.exerciseNotes.first { $0.exercise == reference }?.text
             return SessionExerciseBlock(
                 exercise: reference, name: directory.name(of: reference, fallback: sets.first?.exerciseName ?? ""),
-                note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)), supersetLabel: labels[position])
+                note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)), supersetLabel: labels[position],
+                loadUnit: Self.loadUnit(of: sets))
         }
+    }
+
+    /// « kg × rép. » dès qu'une série porte une charge et des répétitions, « kg » pour une charge tenue en secondes, `nil` sans
+    /// charge : les séries s'écrivent « 70 × 5 », l'unité est dite une fois par exercice (issue #165).
+    static func loadUnit(of sets: [WorkoutSet], units: PulseUnits = .current) -> String? {
+        let loaded = sets.filter { ($0.actualWeightKg ?? 0) > 0 }
+        guard !loaded.isEmpty else { return nil }
+        let symbol = units.weightSymbol
+        return loaded.contains { ($0.actualReps ?? 0) > 0 }
+            ? String(localized: "\(symbol) × rép.", bundle: .module)
+            : symbol
     }
 
     private func line(for set: WorkoutSet) -> SessionSetLine {
