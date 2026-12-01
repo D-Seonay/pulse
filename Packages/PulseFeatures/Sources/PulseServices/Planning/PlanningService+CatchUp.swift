@@ -8,6 +8,29 @@ extension PlanningService {
         try await writes.run { try await self.catchUpInQueue(source, on: target) }
     }
 
+    /// La séance d'hier à proposer de rattraper aujourd'hui, ou `nil` : pas de programme, hier hors de la semaine en cours, ni
+    /// manqué ni rattrapable, aujourd'hui validé ou repos imposé (`CatchUp.targets`). Lecture seule.
+    public func catchUpOffer() async throws -> CatchUpOffer? {
+        let now = now()
+        let (profile, program) = try await profileAndProgram()
+        guard let program else { return nil }
+        let today = calendar.startOfDay(for: now)
+        let weekStart = WeekSchedule.weekStart(of: now, calendar: calendar)
+        guard let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart),
+              let yesterday = calendar.date(byAdding: .day, value: -1, to: today),
+              yesterday >= weekStart else { return nil }
+        let overrides = try await scheduledDays.days(from: weekStart, to: weekEnd)
+        let sessions = try await workouts.sessions(from: weekStart, to: weekEnd)
+        let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions,
+                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
+        let missedDay = WeekSchedule.day(on: yesterday, context: context, today: today)
+        let todayDay = WeekSchedule.day(on: today, context: context, today: today)
+        guard let target = CatchUp.targets(for: missedDay, in: [todayDay]).first, let missed = missedDay.routine else {
+            return nil
+        }
+        return CatchUpOffer(missedDate: yesterday, missed: missed, today: today, replaces: target.replaces)
+    }
+
     private func catchUpInQueue(_ source: Date, on target: Date) async throws {
         let now = now()
         let (profile, program) = try await profileAndProgram()
