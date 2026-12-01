@@ -1016,6 +1016,12 @@
             "state" : "translated",
             "value" : "%1$lld répétitions au lieu de %2$lld"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld reps instead of %lld"
+          }
         }
       }
     },
@@ -2298,6 +2304,12 @@
             "state" : "translated",
             "value" : "Objectif à long terme atteint : %@, %@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-term goal reached: %@, %@"
+          }
         }
       }
     },
@@ -2307,6 +2319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Objectif à long terme atteint : %@, %@ × %lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Long-term goal reached: %@, %@ × %lld"
           }
         }
       }

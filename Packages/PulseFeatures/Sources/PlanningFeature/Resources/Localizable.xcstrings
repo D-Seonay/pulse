@@ -1508,6 +1508,12 @@
             "state" : "translated",
             "value" : "Touche une case"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a day"
+          }
         }
       }
     },
@@ -1533,6 +1539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un jour fait ouvre sa séance ; un jour prévu cette semaine te ramène à lui dans le planning."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A completed day opens its workout; a day planned this week takes you to it in Planning."
           }
         }
       }

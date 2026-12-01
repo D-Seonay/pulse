@@ -1818,6 +1818,12 @@
             "state" : "translated",
             "value" : "Glisse le doigt sur un graphique"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide your finger across a chart"
+          }
         }
       }
     },
@@ -1939,6 +1945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il ouvre la progression de l'exercice. Garde le doigt sur un record de force ou de course pour le partager."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It opens the exercise's progress. Press and hold a strength or running PR to share it."
           }
         }
       }
@@ -2073,6 +2085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La date et les valeurs du point touché s'affichent au-dessus de la courbe."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The date and values of the touched point appear above the curve."
           }
         }
       }
@@ -3383,6 +3401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touche un record"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap a PR"
           }
         }
       }

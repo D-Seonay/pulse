@@ -104,6 +104,12 @@
             "state" : "translated",
             "value" : "%@ km"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ km"
+          }
         }
       }
     },
@@ -146,6 +152,12 @@
             "state" : "translated",
             "value" : "%1$@, récup %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, recovery %@"
+          }
         }
       }
     },
@@ -155,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld fois %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld times %@"
           }
         }
       }
@@ -250,6 +268,12 @@
     "%lld m" : {
       "localizations" : {
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        },
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld m"
@@ -439,6 +463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld × %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld × %@"
           }
         }
       }
@@ -691,12 +721,24 @@
             "state" : "translated",
             "value" : "Effort"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort"
+          }
         }
       }
     },
     "Effort %@" : {
       "localizations" : {
         "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %@"
+          }
+        },
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort %@"
@@ -710,6 +752,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort %1$lld/%2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %lld/%lld"
           }
         }
       }
@@ -737,6 +785,12 @@
             "state" : "translated",
             "value" : "Retour au calme"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cool-down"
+          }
         }
       }
     },
@@ -746,6 +800,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récupération"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recovery"
           }
         }
       }
@@ -757,6 +817,12 @@
             "state" : "translated",
             "value" : "mètre"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "meter"
+          }
         }
       }
     },
@@ -766,6 +832,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mètres"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "meters"
           }
         }
       }
@@ -777,6 +849,12 @@
             "state" : "translated",
             "value" : "retour au calme %@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cool-down %@"
+          }
         }
       }
     },
@@ -786,6 +864,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "récupération %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recovery %@"
           }
         }
       }
@@ -829,6 +913,12 @@
             "state" : "translated",
             "value" : "Échauffement"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-up"
+          }
         }
       }
     },
@@ -838,6 +928,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échauffement %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warm-up %@"
           }
         }
       }

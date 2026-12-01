@@ -212,6 +212,12 @@
             "state" : "translated",
             "value" : "Fractionné allégé : %1$lld répétitions au lieu de %2$lld"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighter intervals: %lld reps instead of %lld"
+          }
         }
       }
     },
@@ -226,7 +232,14 @@
       }
     },
     "Fractionné remplacé par une sortie facile de %lld min" : {
-
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervals replaced by an easy %lld-min run"
+          }
+        }
+      }
     },
     "Plateau : on repart un peu plus léger, −%lld %%" : {
       "localizations" : {

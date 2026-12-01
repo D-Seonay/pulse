@@ -40,6 +40,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
         }
       }
     },
@@ -66,6 +72,12 @@
             "state" : "translated",
             "value" : "%1$@, %2$@."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@."
+          }
         }
       }
     },
@@ -75,6 +87,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, allure %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, pace %@"
           }
         }
       }
@@ -118,6 +136,12 @@
             "state" : "translated",
             "value" : "%lld m"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
         }
       }
     },
@@ -128,6 +152,12 @@
             "state" : "translated",
             "value" : "Allure de chaque effort"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pace of each effort"
+          }
         }
       }
     },
@@ -137,6 +167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Allure de l'effort : %@. "
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace: %@. "
           }
         }
       }
@@ -212,6 +248,12 @@
             "state" : "translated",
             "value" : "Bloc en cours"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current block"
+          }
         }
       }
     },
@@ -222,6 +264,12 @@
             "state" : "translated",
             "value" : "Bloc suivant"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next block"
+          }
         }
       }
     },
@@ -231,6 +279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque bloc du fractionné, puis distance, temps et allure à chaque kilomètre"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each interval block, then distance, time and pace every kilometer"
           }
         }
       }
@@ -418,6 +472,12 @@
             "state" : "translated",
             "value" : "Effort %lld"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %lld"
+          }
         }
       }
     },
@@ -428,6 +488,12 @@
             "state" : "translated",
             "value" : "Effort %1$lld, %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %lld, %@"
+          }
         }
       }
     },
@@ -437,6 +503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort %1$lld, %2$@ en %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %lld, %@ in %@"
           }
         }
       }
@@ -512,6 +584,12 @@
             "state" : "translated",
             "value" : "Ensuite : %1$@, %2$@"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@, %@"
+          }
         }
       }
     },
@@ -538,6 +616,12 @@
             "state" : "translated",
             "value" : "Fractionné terminé"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervals done"
+          }
         }
       }
     },
@@ -547,6 +631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fractionné terminé."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervals done."
           }
         }
       }
@@ -1246,6 +1336,12 @@
             "state" : "translated",
             "value" : "Termine le bloc en cours maintenant"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends the current block now"
+          }
         }
       }
     },
@@ -1543,6 +1639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "reste %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
           }
         }
       }

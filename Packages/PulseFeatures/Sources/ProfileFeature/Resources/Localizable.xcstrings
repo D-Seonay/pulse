@@ -772,6 +772,12 @@
             "state" : "translated",
             "value" : "Astuces"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
         }
       }
     },
@@ -893,6 +899,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle séance enregistrée."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swiping a set, archiving with a long press, tapping the calendar: each tip shows only once. Reset, they come back right away or at the next launch; the Live Activity tip waits for a new saved workout."
           }
         }
       }
@@ -1879,6 +1891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live Activity attend une nouvelle séance enregistrée."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips will come back one at a time, at the right moment: right away or at the next launch. The Live Activity tip waits for a new saved workout."
           }
         }
       }
@@ -3009,6 +3027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Revoir les astuces"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show Tips Again"
           }
         }
       }

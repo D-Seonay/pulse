@@ -952,6 +952,12 @@
             "state" : "translated",
             "value" : "Balaie une série"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe a set"
+          }
         }
       }
     },
@@ -1009,6 +1015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Change le type de la série, ou la supprime"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the set type, or delete it"
           }
         }
       }
@@ -2920,6 +2932,12 @@
             "state" : "translated",
             "value" : "Sur l'écran verrouillé, « Valider » coche la série suivante et lance le repos."
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On the Lock Screen, “Complete” checks off the next set and starts the rest."
+          }
         }
       }
     },
@@ -3186,6 +3204,12 @@
             "state" : "translated",
             "value" : "Valide sans ouvrir Pulse"
           }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete sets without opening Pulse"
+          }
         }
       }
     },
@@ -3211,6 +3235,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vers la droite pour la valider, vers la gauche pour la supprimer."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe right to complete it, left to delete it."
           }
         }
       }
@@ -3509,6 +3539,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "objectif à long terme atteint"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "long-term goal reached"
           }
         }
       }
