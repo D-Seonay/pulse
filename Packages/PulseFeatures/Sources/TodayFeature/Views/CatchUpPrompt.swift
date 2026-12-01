@@ -6,6 +6,7 @@ import SwiftUI
 struct CatchUpPrompt: View {
     let content: CatchUpPromptContent
     let error: String?
+    var isBusy = false
     let onAccept: () -> Void
     let onKeep: () -> Void
 
@@ -17,11 +18,13 @@ struct CatchUpPrompt: View {
             HStack(spacing: 8) {
                 Button(content.acceptButton, action: onAccept)
                     .buttonStyle(SecondaryButtonStyle())
+                    .disabled(isBusy)
                     .accessibilityIdentifier(TodayIdentifiers.catchUpAccept)
                     .accessibilityHint(String(
                         localized: "Remplace la séance du jour ; celle d'hier passe rattrapée dans le Planning", bundle: .module))
                 Button(content.keepButton, action: onKeep)
                     .buttonStyle(SecondaryButtonStyle())
+                    .disabled(isBusy)
                     .accessibilityIdentifier(TodayIdentifiers.catchUpKeep)
             }
             if let error {

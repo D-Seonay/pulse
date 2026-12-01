@@ -27,6 +27,8 @@ public final class TodayModel {
     var catchUpOffer: CatchUpOffer?
     /// L'échec du rattrapage, montré sous la question.
     var catchUpError: String?
+    /// Vrai pendant le rattrapage : les deux boutons de la question restent inactifs.
+    var isCatchingUp = false
     /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.
     private(set) var load: LoadCardContent = .hidden
     /// La semaine de décharge à proposer : l'ACWR est resté ≥ 1,5 deux jours de suite (spec M6 §10).

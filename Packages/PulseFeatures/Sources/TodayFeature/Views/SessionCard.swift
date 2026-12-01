@@ -24,7 +24,7 @@ struct SessionCard: View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
                 if let prompt = model.catchUpPrompt {
-                    CatchUpPrompt(content: prompt, error: model.catchUpError, onAccept: acceptCatchUp,
+                    CatchUpPrompt(content: prompt, error: model.catchUpError, isBusy: model.isCatchingUp, onAccept: acceptCatchUp,
                                   onKeep: model.keepPlannedSession)
                 }
                 switch model.card {

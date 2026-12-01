@@ -80,4 +80,35 @@ struct TodayModelCatchUpTests {
         await model.refresh()
         #expect(model.catchUpPrompt == nil)
     }
+
+    /// Un « Faire » touché pendant une lecture en cours attend la lecture, puis relit : la carte montre la séance rattrapée.
+    @Test func acceptingDuringARefreshStillSwapsTheCard() async throws {
+        let (_, model) = try await missedMonday()
+        let running = Task { await model.refresh() }
+        await Task.yield()
+        #expect(model.isLoading)
+        await model.acceptCatchUp()
+        await running.value
+        #expect(model.catchUpPrompt == nil)
+        #expect(strengthTitle(model) == "Push")
+    }
+
+    @Test func aSecondAcceptWhileCatchingUpIsANoOp() async throws {
+        let (_, model) = try await missedMonday()
+        async let first: Void = model.acceptCatchUp()
+        async let second: Void = model.acceptCatchUp()
+        _ = await (first, second)
+        #expect(model.catchUpError == nil)
+        #expect(!model.isCatchingUp)
+        #expect(strengthTitle(model) == "Push")
+    }
+
+    @Test func theErrorDoesNotOutliveItsOffer() async throws {
+        let (fixture, model) = try await missedMonday()
+        // L'écriture échoue : la séance du jour est déjà validée entre-temps, la question reste avec son erreur.
+        model.catchUpError = "Erreur"
+        fixture.clock.set("2026-11-04T08:00")
+        await model.refresh()
+        #expect(model.catchUpError == nil)
+    }
 }

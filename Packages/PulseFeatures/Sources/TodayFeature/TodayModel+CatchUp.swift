@@ -28,17 +28,18 @@ extension TodayModel {
     /// Lit l'offre du jour ; une lecture qui échoue, ou une offre déjà écartée, ne pose pas la question.
     func refreshCatchUpOffer() async {
         let offer = try? await environment.planning?.catchUpOffer()
-        if let offer, environment.catchUpDismissals.isDismissed(offer.missedDate) {
-            catchUpOffer = nil
-        } else {
-            catchUpOffer = offer
-        }
+        let shown = offer.flatMap { environment.catchUpDismissals.isDismissed($0.missedDate) ? nil : $0 }
+        // Une erreur ne survit pas à son offre : elle ne s'affiche pas sous la question d'un autre jour.
+        if shown != catchUpOffer { catchUpError = nil }
+        catchUpOffer = shown
     }
 
     /// Rattrape la séance d'hier aujourd'hui, puis relit l'accueil : la carte montre la séance rattrapée. Une erreur garde la
     /// question et s'affiche dessous.
     func acceptCatchUp() async {
-        guard let planning = environment.planning, let offer = catchUpOffer else { return }
+        guard let planning = environment.planning, let offer = catchUpOffer, !isCatchingUp else { return }
+        isCatchingUp = true
+        defer { isCatchingUp = false }
         // Un second échec redit le même message : l'effacer d'abord le fait annoncer de nouveau à VoiceOver.
         catchUpError = nil
         do {
@@ -48,7 +49,8 @@ extension TodayModel {
             return
         }
         catchUpOffer = nil
-        await refresh()
+        // Une lecture en cours reviendrait sans rien relire, sur la séance d'avant : on l'attend, puis on relit.
+        await refreshAfterCurrentRead()
     }
 
     /// Garde la séance prévue : la question ne revient plus pour ce jour manqué.
