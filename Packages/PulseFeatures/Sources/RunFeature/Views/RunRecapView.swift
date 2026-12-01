@@ -4,7 +4,8 @@ import PulseDomain
 import SwiftUI
 
 /// Le récap de la course (spec V2a §4.5) : le tracé, le bilan (temps en mouvement, distance, allure moyenne, dénivelé positif si
-/// l'altitude est fiable, FC moyenne si disponible), les temps par km, le RPE global sans valeur présélectionnée et la note.
+/// l'altitude est fiable, FC moyenne si disponible), l'allure de chaque effort d'un fractionné guidé, les temps par km, le RPE
+/// global sans valeur présélectionnée et la note.
 /// « Enregistrer » écrit le RPE et la note ; « Supprimer la course » demande une confirmation.
 struct RunRecapView: View {
     @Bindable var model: RunRecapModel
@@ -23,6 +24,14 @@ struct RunRecapView: View {
                 }
                 stats
                 notices
+                if !model.intervalEfforts.isEmpty {
+                    ObsidianCard {
+                        VStack(alignment: .leading, spacing: 4) {
+                            PulseSectionHeader(String(localized: "Allure de chaque effort", bundle: .module))
+                            RunIntervalEffortsList(efforts: model.intervalEfforts)
+                        }
+                    }
+                }
                 if !model.splits.isEmpty {
                     ObsidianCard {
                         VStack(alignment: .leading, spacing: 4) {

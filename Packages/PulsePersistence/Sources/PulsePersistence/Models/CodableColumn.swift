@@ -26,6 +26,24 @@ enum CodableColumn {
     }
 }
 
+extension CodableColumn {
+    /// Relit une liste élément par élément : un élément illisible, par exemple une nature d'ajustement ajoutée par une version
+    /// plus récente, est sauté au lieu de vider toute la liste. Une colonne qui n'est pas une liste JSON rend une liste vide.
+    static func decodeList<T: Decodable>(_ type: T.Type, from data: Data?) -> [T] {
+        decode([Lenient<T>].self, from: data, default: []).compactMap(\.value)
+    }
+}
+
+/// Un élément de liste relu sans faire échouer la liste : `nil` s'il est illisible.
+private struct Lenient<T: Decodable>: Decodable {
+    let value: T?
+
+    init(from decoder: any Decoder) throws {
+        // swiftlint:disable:next silent_try - un élément illisible est sauté (documenté), la liste reste lisible
+        value = try? T(from: decoder)
+    }
+}
+
 extension RawRepresentable where RawValue == String {
     /// Relit une énumération stockée en texte, avec repli si la valeur est inconnue.
     static func stored(_ raw: String, default fallback: Self) -> Self {

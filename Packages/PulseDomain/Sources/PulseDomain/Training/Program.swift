@@ -48,10 +48,13 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
     public var runType: RunType?
     public var runTargetMinutes: Int?
     public var runTargetKm: Double?
+    /// Le fractionné guidé d'une course de type `.intervals` ; `nil` pour une course libre, guidée par son seul objectif.
+    public var runIntervals: IntervalWorkout?
     public var exercises: [RoutineExercise]
 
     public init(id: UUID = UUID(), order: Int, name: String, kind: RoutineDayKind, runType: RunType? = nil,
-                runTargetMinutes: Int? = nil, runTargetKm: Double? = nil, exercises: [RoutineExercise] = []) {
+                runTargetMinutes: Int? = nil, runTargetKm: Double? = nil, runIntervals: IntervalWorkout? = nil,
+                exercises: [RoutineExercise] = []) {
         self.id = id
         self.order = order
         self.name = name
@@ -59,6 +62,7 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
         self.runType = runType
         self.runTargetMinutes = runTargetMinutes
         self.runTargetKm = runTargetKm
+        self.runIntervals = runIntervals
         self.exercises = exercises
     }
 }

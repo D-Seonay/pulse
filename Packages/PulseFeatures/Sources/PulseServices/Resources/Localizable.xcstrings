@@ -1280,6 +1280,16 @@
           }
         }
       }
+    },
+    "%lld répétitions au lieu de %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld répétitions au lieu de %2$lld"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

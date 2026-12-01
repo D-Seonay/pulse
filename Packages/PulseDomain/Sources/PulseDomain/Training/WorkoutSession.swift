@@ -27,6 +27,8 @@ public enum AdjustmentKind: String, Sendable, Codable, CaseIterable {
     case replaceWithMobility
     case suggestRest
     case swapIntervalsForEasy
+    /// Moins de répétitions dans un fractionné guidé.
+    case lighterIntervals
     case deload
 }
 

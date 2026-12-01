@@ -21,12 +21,42 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
+          }
+        }
+      }
+    },
     "%@ · obj. %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ · obj. %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@."
+          }
+        }
+      }
+    },
+    "%@, allure %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, allure %2$@"
           }
         }
       }
@@ -47,6 +77,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld h %2$@"
+          }
+        }
+      }
+    },
+    "%lld m" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld m"
+          }
+        }
+      }
+    },
+    "Allure de chaque effort" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allure de chaque effort"
+          }
+        }
+      }
+    },
+    "Allure de l'effort : %@. " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allure de l'effort : %@. "
           }
         }
       }
@@ -87,6 +147,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Bloc en cours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc en cours"
+          }
+        }
+      }
+    },
+    "Bloc suivant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bloc suivant"
+          }
+        }
+      }
+    },
+    "Chaque bloc du fractionné, puis distance, temps et allure à chaque kilomètre" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque bloc du fractionné, puis distance, temps et allure à chaque kilomètre"
           }
         }
       }
@@ -201,6 +291,36 @@
         }
       }
     },
+    "Effort %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %lld"
+          }
+        }
+      }
+    },
+    "Effort %lld, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %1$lld, %2$@"
+          }
+        }
+      }
+    },
+    "Effort %lld, %@ en %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort %1$lld, %2$@ en %3$@"
+          }
+        }
+      }
+    },
     "Effort global ressenti" : {
       "localizations" : {
         "fr" : {
@@ -241,12 +361,42 @@
         }
       }
     },
+    "Ensuite : %@, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensuite : %1$@, %2$@"
+          }
+        }
+      }
+    },
     "FC moyenne" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "FC moyenne"
+          }
+        }
+      }
+    },
+    "Fractionné terminé" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fractionné terminé"
+          }
+        }
+      }
+    },
+    "Fractionné terminé." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fractionné terminé."
           }
         }
       }
@@ -681,6 +831,16 @@
         }
       }
     },
+    "Termine le bloc en cours maintenant" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Termine le bloc en cours maintenant"
+          }
+        }
+      }
+    },
     "Terminer" : {
       "localizations" : {
         "fr" : {
@@ -857,6 +1017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "pas encore d'allure"
+          }
+        }
+      }
+    },
+    "reste %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reste %@"
           }
         }
       }

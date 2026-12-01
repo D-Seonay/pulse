@@ -44,10 +44,22 @@ public enum RunActivityText {
         return hours > 0 ? "\(hours):\(pad(minutes)):\(pad(rest))" : "\(minutes):\(pad(rest))"
     }
 
+    /// « Effort 3/8 · 400 m », « Récupération · 1 min 30 » : le bloc en cours d'un fractionné guidé.
+    public static func block(_ interval: RunActivityInterval) -> String {
+        let title = PulseIntervalText.title(interval.block, repetitions: interval.repetitions)
+        return "\(title) · \(PulseIntervalText.length(interval.block.length))"
+    }
+
+    /// « Effort 3 sur 8, 400 mètres ».
+    public static func blockSpoken(_ interval: RunActivityInterval) -> String {
+        let title = PulseIntervalText.titleSpoken(interval.block, repetitions: interval.repetitions)
+        return "\(title), \(PulseIntervalText.lengthSpoken(interval.block.length))"
+    }
+
     /// « Course Sortie facile, en pause, 24 minutes 10, 4,4 kilomètres, 5 minutes 32 par kilomètre » : tout ce que l'activité montre,
-    /// les unités en toutes lettres. Une valeur absente n'est pas dite.
+    /// les unités en toutes lettres. Une valeur absente n'est pas dite. Le bloc en cours d'un fractionné guidé suit le titre.
     public static func spokenSummary(_ state: RunActivityState, elapsed: Int) -> String {
-        var parts = [String(localized: "Course \(state.title)", bundle: .module)]
+        var parts = heading(state)
         if state.isPaused { parts.append(String(localized: "en pause", bundle: .module)) }
         parts.append(PulseSpoken.duration(seconds: elapsed))
         parts.append(contentsOf: spokenMetrics(state))
@@ -58,8 +70,11 @@ public enum RunActivityText {
     /// mises à jour. En pause, le temps est figé, donc dit.
     public static func accessibilityLabel(_ state: RunActivityState) -> String {
         if state.isPaused { return spokenSummary(state, elapsed: state.frozenElapsedSeconds) }
-        let parts = [String(localized: "Course \(state.title)", bundle: .module)] + spokenMetrics(state)
-        return parts.joined(separator: ", ")
+        return (heading(state) + spokenMetrics(state)).joined(separator: ", ")
+    }
+
+    private static func heading(_ state: RunActivityState) -> [String] {
+        [String(localized: "Course \(state.title)", bundle: .module)] + (state.interval.map { [blockSpoken($0)] } ?? [])
     }
 
     private static func spokenMetrics(_ state: RunActivityState) -> [String] {

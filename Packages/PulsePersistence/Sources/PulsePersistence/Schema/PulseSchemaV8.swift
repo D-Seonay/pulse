@@ -12,10 +12,12 @@ public enum PulseSchemaV8: VersionedSchema {
     /// Les 17 modèles synchronisés, figés en V9 : `StoredDailyRecovery` et `StoredCheckIn`, qui gagnent leur clé de jour civil
     /// en V9, par leur copie figée.
     static let syncedModels: [any PersistentModel.Type] = [
-        PulseSchemaV10.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
+        PulseSchemaV10.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
+        PulseSchemaV11.StoredRoutineExercise.self,
         StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
         PulseSchemaV8.StoredDailyRecovery.self, PulseSchemaV8.StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
-        StoredBodyMeasurement.self, StoredPersonalRecord.self, PulseSchemaV10.StoredExerciseSettings.self, StoredRunTrack.self,
+        StoredBodyMeasurement.self, StoredPersonalRecord.self, PulseSchemaV10.StoredExerciseSettings.self,
+        PulseSchemaV11.StoredRunTrack.self,
         StoredSessionPhoto.self
     ]
 

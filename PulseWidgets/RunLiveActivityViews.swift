@@ -26,8 +26,19 @@ struct RunActivityModel {
     var state: RunActivityState {
         RunActivityState(sessionID: sessionID, title: title, timerStart: content.timerStart,
                          frozenElapsedSeconds: content.frozenElapsedSeconds, distanceMeters: content.distanceMeters,
-                         averagePaceSecondsPerKm: content.averagePaceSecondsPerKm, isPaused: isPaused)
+                         averagePaceSecondsPerKm: content.averagePaceSecondsPerKm, isPaused: isPaused, interval: interval)
     }
+
+    /// Le bloc en cours d'un fractionné guidé, relu depuis les champs à plat de `ContentState` comme l'app les a écrits ; `nil`
+    /// pour une course libre.
+    var interval: RunActivityInterval? {
+        RunActivityIntervalFields(kind: content.intervalKind, repetition: content.intervalRepetition,
+                                  repetitions: content.intervalRepetitions, seconds: content.intervalSeconds,
+                                  meters: content.intervalMeters, endsAt: content.intervalEndsAt).interval(isPaused: isPaused)
+    }
+
+    /// « Effort 3/8 · 400 m » ; le titre de la course sans fractionné guidé.
+    var headline: String { interval.map(RunActivityText.block) ?? title }
 
     var distanceText: String { RunActivityText.distance(content.distanceMeters) }
     var paceText: String { RunActivityText.pace(content.averagePaceSecondsPerKm) }
@@ -98,10 +109,21 @@ struct RunTitleAndMetrics: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: spacing) {
-            Text(state.title)
-                .font(.headline)
-                .foregroundStyle(.white)
-                .lineLimit(1)
+            HStack(spacing: 6) {
+                Text(state.headline)
+                    .font(.headline)
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if let endsAt = state.interval?.endsAt {
+                    // Le compte à rebours du bloc en temps, tenu par le système entre deux mises à jour.
+                    Text(timerInterval: min(Date.now, endsAt)...endsAt, countsDown: true, showsHours: false)
+                        .font(.headline.monospacedDigit())
+                        .foregroundStyle(RunActivityStyle.accent)
+                        .lineLimit(1)
+                        .frame(maxWidth: 56, alignment: .leading)
+                }
+            }
             Text(verbatim: "\(state.distanceText) · \(state.paceText)")
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.white.opacity(0.75))

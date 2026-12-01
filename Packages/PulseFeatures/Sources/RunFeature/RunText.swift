@@ -25,7 +25,79 @@ public enum RunText {
             return String(localized: "Mi-objectif.", bundle: .module)
         case .targetReached:
             return String(localized: "Objectif atteint.", bundle: .module)
+        case let .intervalBlock(block, repetitions, pace):
+            let title = PulseIntervalText.titleSpoken(block, repetitions: repetitions)
+            let length = PulseIntervalText.lengthSpoken(block.length)
+            return effortPaceSpoken(pace) + String(localized: "\(title), \(length).", bundle: .module)
+        case .intervalsFinished(let pace):
+            return effortPaceSpoken(pace) + String(localized: "Fractionné terminé.", bundle: .module)
         }
+    }
+
+    /// « Allure de l'effort : 3 minutes 45 par kilomètre. », dit avant le bloc suivant ; vide sans allure.
+    static func effortPaceSpoken(_ secondsPerKm: Int?) -> String {
+        guard let secondsPerKm, secondsPerKm > 0 else { return "" }
+        let pace = PulseSpoken.pace(secondsPerKilometer: secondsPerKm)
+        return String(localized: "Allure de l'effort : \(pace). ", bundle: .module)
+    }
+
+    // MARK: Fractionné
+
+    /// « Fractionné · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
+    static func intervalsLine(_ launch: RunLaunch) -> String? {
+        launch.intervals.map { String(localized: "\(launch.title) · \(PulseIntervalText.summary($0))", bundle: .module) }
+    }
+
+    /// « Fractionné, échauffement 10 minutes, 6 fois 400 mètres, … ».
+    static func intervalsLineSpoken(_ launch: RunLaunch) -> String? {
+        launch.intervals.map { "\(launch.title), \(PulseIntervalText.summarySpoken($0))" }
+    }
+
+    /// Ce qu'il reste du bloc en cours : « 1:12 » pour un bloc en temps, « 120 m » pour un bloc en distance ; `nil` pour un bloc
+    /// en distance sans distance mesurée.
+    static func intervalRemaining(_ progress: IntervalProgress, movingSeconds: Double) -> String? {
+        if let seconds = progress.remainingSeconds(at: movingSeconds) { return elapsed(seconds: Int(seconds.rounded(.up))) }
+        return progress.remainingMeters.map { String(localized: "\(Int($0.rounded())) m", bundle: .module) }
+    }
+
+    /// « reste 1 minute 12 », « reste 120 mètres ».
+    static func intervalRemainingSpoken(_ progress: IntervalProgress, movingSeconds: Double) -> String? {
+        if let seconds = progress.remainingSeconds(at: movingSeconds) {
+            return String(localized: "reste \(PulseSpoken.duration(seconds: Int(seconds.rounded(.up))))", bundle: .module)
+        }
+        return progress.remainingMeters.map {
+            String(localized: "reste \(PulseIntervalText.lengthSpoken(.meters(Int($0.rounded()))))", bundle: .module)
+        }
+    }
+
+    /// « Ensuite : Récupération, 1 min 30 ».
+    static func intervalNext(_ block: IntervalBlock, repetitions: Int) -> String {
+        let title = PulseIntervalText.title(block, repetitions: repetitions)
+        return String(localized: "Ensuite : \(title), \(PulseIntervalText.length(block.length))", bundle: .module)
+    }
+
+    /// « Ensuite : Récupération, 1 minute 30 ».
+    static func intervalNextSpoken(_ block: IntervalBlock, repetitions: Int) -> String {
+        let title = PulseIntervalText.titleSpoken(block, repetitions: repetitions)
+        return String(localized: "Ensuite : \(title), \(PulseIntervalText.lengthSpoken(block.length))", bundle: .module)
+    }
+
+    /// « Effort 3 », « 1'32" », « 3'50"/km » : un effort du récap, son temps et son allure.
+    static func effortLine(_ effort: RunIntervalEffort) -> RunEffortLine {
+        RunEffortLine(label: String(localized: "Effort \(effort.repetition)", bundle: .module), time: splitTime(effort.seconds),
+                      pace: pace(effort.paceSecondsPerKm))
+    }
+
+    /// « Effort 3, 400 mètres en 1 minute 32 secondes, allure 3 minutes 50 par kilomètre ».
+    static func effortSpoken(_ effort: RunIntervalEffort) -> String {
+        let time = durationWithSeconds(Int(effort.seconds.rounded()))
+        var text = String(localized: "Effort \(effort.repetition), \(time)", bundle: .module)
+        if let meters = effort.distanceMeters {
+            let distance = PulseIntervalText.lengthSpoken(.meters(Int(meters.rounded())))
+            text = String(localized: "Effort \(effort.repetition), \(distance) en \(time)", bundle: .module)
+        }
+        guard let pace = effort.paceSecondsPerKm else { return text }
+        return String(localized: "\(text), allure \(PulseSpoken.pace(secondsPerKilometer: pace))", bundle: .module)
     }
 
     /// « 1 kilomètre », « 3 kilomètres ».
@@ -74,14 +146,17 @@ public enum RunText {
         }
     }
 
-    /// « Footing facile · obj. 30 min », « Sortie longue · obj. 8,5 km », « Course libre ».
+    /// « Footing facile · obj. 30 min », « Sortie longue · obj. 8,5 km », « Course libre » ; pour un fractionné guidé, « Fractionné
+    /// · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
     static func goalLine(_ launch: RunLaunch) -> String {
+        if let line = intervalsLine(launch) { return line }
         guard let goal = goal(launch) else { return launch.title }
         return String(localized: "\(launch.title) · obj. \(goal)", bundle: .module)
     }
 
-    /// « 30 min », « 8,5 km » ; `nil` sans objectif.
+    /// « 30 min », « 8,5 km », ou les blocs d'un fractionné guidé ; `nil` sans objectif.
     static func goal(_ launch: RunLaunch) -> String? {
+        if let intervals = launch.intervals { return PulseIntervalText.summary(intervals) }
         if let minutes = launch.targetMinutes, minutes > 0 { return PulseFormat.duration(minutes: minutes) }
         if let km = launch.targetKm, km > 0 {
             return PulseUnits.current.distance(kilometres: km, maxFractionDigits: 1)
@@ -89,8 +164,9 @@ public enum RunText {
         return nil
     }
 
-    /// « Objectif : 30 minutes », « Objectif : 8,5 kilomètres » ; `nil` sans objectif.
+    /// « Objectif : 30 minutes », « Objectif : 8,5 kilomètres », ou les blocs d'un fractionné guidé ; `nil` sans objectif.
     static func goalSpoken(_ launch: RunLaunch) -> String? {
+        if let intervals = launch.intervals { return PulseIntervalText.summarySpoken(intervals) }
         if let minutes = launch.targetMinutes, minutes > 0 {
             return String(localized: "Objectif : \(PulseSpoken.duration(seconds: minutes * 60))", bundle: .module)
         }
@@ -267,4 +343,11 @@ public enum RunText {
     private static func padded(_ value: Int) -> String {
         value < 10 ? "0\(value)" : "\(value)"
     }
+}
+
+/// Une ligne d'effort du récap : son nom, son temps et son allure, déjà formatés.
+struct RunEffortLine: Equatable {
+    var label: String
+    var time: String
+    var pace: String
 }

@@ -9,6 +9,8 @@ public enum RunIdentifiers {
     public static let distance = "run.distance"
     public static let pauseButton = "run.pause"
     public static let finishButton = "run.finish"
+    public static let intervalCard = "run.interval"
+    public static let nextBlockButton = "run.interval.next"
     public static let minimizeButton = "run.minimize"
     public static let resumeBar = "run.resumeBar"
     public static let resumeButton = "run.resume"

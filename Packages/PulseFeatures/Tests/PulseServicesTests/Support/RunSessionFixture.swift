@@ -64,10 +64,17 @@ actor OrderedRunReminderScheduler: RunReminderScheduling {
 /// Les tops de la tâche qui garde le brouillon à jour sans point : le test les donne un par un.
 final class RunTickSource: Sendable {
     private let continuations = Mutex<[AsyncStream<Void>.Continuation]>([])
+    private let cadences = Mutex<[TimeInterval]>([])
+
+    /// La cadence demandée pour chaque flux ouvert, dans l'ordre.
+    var intervals: [TimeInterval] {
+        cadences.withLock { $0 }
+    }
 
     func stream(every interval: TimeInterval) -> AsyncStream<Void> {
         let (stream, continuation) = AsyncStream.makeStream(of: Void.self)
         continuations.withLock { $0.append(continuation) }
+        cadences.withLock { $0.append(interval) }
         return stream
     }
 
@@ -87,6 +94,9 @@ struct RunSessionFixture {
         case .kilometer(let kilometer, let moving, let split): "km \(kilometer) \(moving) \(split)"
         case .halfTarget: "mi-objectif"
         case .targetReached: "objectif atteint"
+        case let .intervalBlock(block, repetitions, pace):
+            "\(block.kind.rawValue) \(block.repetition)/\(repetitions)" + (pace.map { " allure \($0)" } ?? "")
+        case .intervalsFinished(let pace): "fractionné terminé" + (pace.map { " allure \($0)" } ?? "")
         }
     }
 
@@ -133,8 +143,9 @@ struct RunSessionFixture {
 
     /// Le service d'un nouveau lancement de l'app, sur les mêmes magasins, après la mort du processus : la séance HealthKit
     /// n'est pas récupérée.
-    func relaunched(recorder: StubRunWorkoutRecorder = StubRunWorkoutRecorder()) -> RunSessionService {
-        Self.makeService(recorder: recorder, location: StubRunLocationTracker(), announcer: StubRunAnnouncer(),
+    func relaunched(recorder: StubRunWorkoutRecorder = StubRunWorkoutRecorder(),
+                    announcer: StubRunAnnouncer = StubRunAnnouncer()) -> RunSessionService {
+        Self.makeService(recorder: recorder, location: StubRunLocationTracker(), announcer: announcer,
                          activity: StubRunActivityController(), reminders: OrderedRunReminderScheduler(), drafts: drafts,
                          workouts: workouts, tracks: tracks, profiles: profiles, preferences: preferences,
                          bestEfforts: bestEfforts, ticks: RunTickSource(), clock: clock)

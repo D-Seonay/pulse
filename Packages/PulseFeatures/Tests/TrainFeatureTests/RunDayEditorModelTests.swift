@@ -113,3 +113,47 @@ private struct RunSetup {
     #expect(saved.days.map(\.name) == ["Push", "Sortie facile (copie)"])
     #expect(saved.weekLayout == [push, nil, nil, nil, nil, nil, nil] && saved.sessionsPerWeek == 1)
 }
+
+@MainActor @Test func theRunEditorDescribesAGuidedIntervalWorkout() async throws {
+    let setup = try await RunSetup()
+    let model = await setup.model()
+    model.setType(.intervals)
+    #expect(model.intervals == .standard && model.goal == .none && model.effortKind == .distance)
+    model.updateIntervals { $0.repetitions = 8 }
+    model.setEffortKind(.duration)
+    #expect(model.intervals?.effort == .seconds(60))
+    model.updateIntervals { $0.effort = .seconds(90) }
+    model.setEffortKind(.distance)
+    #expect(model.intervals?.effort == .meters(400))
+    model.setEffortKind(.duration)
+    #expect(model.intervals?.effort == .seconds(90), "La dernière durée réglée revient")
+    try await model.save()
+    let saved = try #require(try await setup.savedRun())
+    #expect(saved.runType == .intervals && saved.runIntervals?.repetitions == 8 && saved.runIntervals?.effort == .seconds(90))
+    #expect(saved.runTargetMinutes == nil && saved.runTargetKm == nil)
+}
+
+@MainActor @Test func theRunEditorTurnsGuidanceOffAndBackWithoutLosingTheWorkout() async throws {
+    let setup = try await RunSetup()
+    let model = await setup.model()
+    model.setType(.intervals)
+    model.updateIntervals { $0.repetitions = 10 }
+    model.setGuided(false)
+    #expect(model.intervals == nil && model.goal == .minutes(RunDayRules.defaultMinutes))
+    model.setGuided(true)
+    #expect(model.intervals?.repetitions == 10 && model.goal == .none)
+}
+
+@MainActor @Test func leavingIntervalsGivesBackTheGoalSetBefore() async throws {
+    let setup = try await RunSetup()
+    let model = await setup.model()
+    model.setMinutes(45)
+    model.setType(.intervals)
+    #expect(model.goal == .none)
+    model.setType(.easy)
+    #expect(model.goal == .minutes(45), "La sortie facile de 45 min ne repasse pas à 30 min")
+    model.setKilometres(8)
+    model.setType(.intervals)
+    model.setGuided(false)
+    #expect(model.goal == .kilometres(8), "Couper « Fractionné guidé » rend aussi l'objectif réglé")
+}

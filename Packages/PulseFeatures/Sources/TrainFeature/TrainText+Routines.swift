@@ -36,19 +36,29 @@ extension TrainText {
 
     /// « Sortie facile · 40 min » : le type et l'objectif d'une course, sans ses jours. Une course qui porte le nom de son type
     /// (celles de l'éditeur) ne le répète pas sous son titre : « 40 min », ou « Course » sans objectif.
+    /// Un fractionné guidé donne ses blocs à la place de l'objectif : « 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
     static func runSummary(_ day: RoutineDay) -> String {
-        runParts(day, goal: runGoalValue(RunDayEditor.goal(of: day))).joined(separator: " · ")
+        runParts(day, goal: runTarget(day)).joined(separator: " · ")
     }
 
     /// « Sortie facile, 40 minutes » : `runSummary` dit en mots.
     static func runSummarySpoken(_ day: RoutineDay) -> String {
-        runParts(day, goal: runGoalSpoken(RunDayEditor.goal(of: day))).joined(separator: ", ")
+        runParts(day, goal: runTarget(day, spoken: true)).joined(separator: ", ")
     }
 
     /// « Sortie longue · 60 min » : une course dans le menu de la semaine, où deux sorties du même type se distinguent par
-    /// leur objectif.
+    /// leur objectif ou leurs blocs.
     static func runMenuTitle(_ day: RoutineDay) -> String {
-        ([day.name] + [runGoalValue(RunDayEditor.goal(of: day))].compactMap { $0 }).joined(separator: " · ")
+        ([day.name] + [runTarget(day)].compactMap { $0 }).joined(separator: " · ")
+    }
+
+    /// Les blocs d'un fractionné guidé, sinon l'objectif ; `nil` sans l'un ni l'autre.
+    private static func runTarget(_ day: RoutineDay, spoken: Bool = false) -> String? {
+        if day.runType == .intervals, let intervals = day.runIntervals {
+            return spoken ? PulseIntervalText.summarySpoken(intervals) : PulseIntervalText.summary(intervals)
+        }
+        let goal = RunDayEditor.goal(of: day)
+        return spoken ? runGoalSpoken(goal) : runGoalValue(goal)
     }
 
     /// « 45 min », « 7,5 km » ; `nil` sans objectif.

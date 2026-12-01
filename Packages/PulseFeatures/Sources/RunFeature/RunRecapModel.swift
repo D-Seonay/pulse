@@ -62,6 +62,9 @@ public final class RunRecapModel {
 
     public var splits: [RunSplit] { data.track?.splits ?? [] }
 
+    /// Les efforts d'un fractionné guidé, pour leur allure ; vide pour une course libre ou sans tracé.
+    public var intervalEfforts: [RunIntervalEffort] { data.track?.intervalEfforts ?? [] }
+
     public var points: [RunTrackPoint] { data.track?.points ?? [] }
 
     // MARK: Actions
