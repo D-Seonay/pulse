@@ -124,13 +124,15 @@ enum WhyChanges {
         }
     }
 
-    /// La raison porte le nom de l'exercice ; la pastille, l'écart de charge : « +2,5 », « −5 » (assistance), « 0 ».
+    /// La raison porte le nom de l'exercice ; la pastille, l'écart de charge dans l'unité de l'app : « +2,5 », « −5 »
+    /// (assistance), « 0 ».
     private static func loadChange(_ adjustment: SessionAdjustment) -> Change {
         let delta = adjustment.value ?? 0
+        let units = PulseUnits.current
         let pill = switch delta {
-        case ..<0: "\u{2212}" + PulseFormat.decimal(-delta, maxFractionDigits: 2)
+        case ..<0: "\u{2212}" + units.weightNumber(-delta, maxFractionDigits: 2)
         case 0: "0"
-        default: "+" + PulseFormat.decimal(delta, maxFractionDigits: 2)
+        default: "+" + units.weightNumber(delta, maxFractionDigits: 2)
         }
         return Change(pill: pill, title: adjustment.reason, detail: nil)
     }

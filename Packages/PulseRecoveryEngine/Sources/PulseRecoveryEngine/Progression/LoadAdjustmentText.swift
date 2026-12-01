@@ -70,10 +70,10 @@ enum LoadAdjustmentText {
     }
 
     private static func reason(name: String, deltaKg: Double, sets: Int, reached: Int, context: LoadProgression.Context) -> String {
-        let delta = kilograms(deltaKg)
+        let delta = weight(deltaKg)
         let change = context.loadKind == .assisted
-            ? String(localized: "assistance −\(delta) kg", bundle: .module)
-            : String(localized: "+\(delta) kg", bundle: .module)
+            ? String(localized: "assistance −\(delta)", bundle: .module)
+            : String(localized: "+\(delta)", bundle: .module)
         let setsText = sets == 1
             ? String(localized: "sur 1 série", bundle: .module)
             : String(localized: "sur \(sets) séries", bundle: .module)
@@ -86,9 +86,9 @@ enum LoadAdjustmentText {
             : String(localized: "\(reached) répétitions atteintes la dernière fois", bundle: .module)
     }
 
-    /// 2,5 ; 5 ; 1,25 : à la française, sans « ,0 ».
-    private static func kilograms(_ value: Double) -> String {
-        decimal(value)
+    /// « 2,5 kg », « 1,25 kg » : à la française, sans « ,0 », dans l'unité de l'app (« 5 lb », au quart ou au dixième de livre).
+    private static func weight(_ kilograms: Double) -> String {
+        PulseUnits.current.weight(kilograms, maxFractionDigits: 2)
     }
 
     /// 6,5 ; 10 : à la française, sans « ,0 ».

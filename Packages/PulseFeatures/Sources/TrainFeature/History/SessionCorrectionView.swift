@@ -138,8 +138,10 @@ private struct SetCorrectionRow: View {
                 .foregroundStyle(PulsePalette.text)
                 .accessibilityAddTraits(.isHeader)
             layout {
-                field(String(localized: "kg", bundle: .module), spoken: TrainText.correctionFieldLabel(.weight, setNumber: number),
-                      value: $correction.weightKg, format: .number.precision(.fractionLength(0...2)))
+                let units = PulseUnits.current
+                // La charge se corrige dans l'unité affichée ; elle reste stockée en kilos.
+                field(units.weightSymbol, spoken: TrainText.correctionFieldLabel(.weight, setNumber: number),
+                      value: TrainUnits.weightBinding($correction.weightKg, units: units), format: TrainUnits.weightFormat(units: units))
                     .pulseNumericKeyboard()
                 if correction.durationSeconds != nil && correction.reps == nil {
                     field(String(localized: "s", bundle: .module),
@@ -160,7 +162,8 @@ private struct SetCorrectionRow: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Un champ numérique : l'unité visible reste à l'écran, VoiceOver lit le nom parlé du champ (« Charge de la série 2, en kilos »).
+    /// Un champ numérique : l'unité visible reste à l'écran, VoiceOver lit le nom parlé du champ (« Charge de la série 2, en
+    /// kilos »).
     private func field<Value, Format: ParseableFormatStyle>(_ unit: String, spoken: String, value: Binding<Value?>, format: Format)
         -> some View where Format.FormatInput == Value, Format.FormatOutput == String {
         HStack(spacing: 4) {

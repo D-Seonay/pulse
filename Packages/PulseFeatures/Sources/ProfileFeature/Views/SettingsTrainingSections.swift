@@ -8,11 +8,9 @@ import UIKit
 
 // MARK: - Moteur d'adaptation
 
-/// L'ajustement automatique et les incréments de charge, par pas de 0,5 kg de 0,5 à 10 kg. Les règles anti-interférence suivent,
-/// dans leur propre section.
+/// L'ajustement automatique et les incréments de charge, par pas de 0,5 kg de 0,5 à 10 kg (de 1 à 25 lb en livres). Les règles
+/// anti-interférence suivent, dans leur propre section.
 struct AdaptationSettingsSection: View {
-    static let incrementRange = 0.5...10.0
-    static let incrementStep = 0.5
 
     let model: SettingsModel
     let profile: UserProfile
@@ -22,29 +20,32 @@ struct AdaptationSettingsSection: View {
             SettingsToggle(title: String(localized: "Ajuster mes séances automatiquement", bundle: .module),
                            isOn: model.binding(profile.adaptationEnabled) { $0.adaptationEnabled = $1 })
             increment(String(localized: "Incrément haut du corps", bundle: .module),
-                      value: model.binding(profile.upperIncrementKg) { $0.upperIncrementKg = $1 })
+                      value: model.weightBinding(profile.upperIncrementKg, units: units) { $0.upperIncrementKg = $1 })
             increment(String(localized: "Incrément bas du corps", bundle: .module),
-                      value: model.binding(profile.lowerIncrementKg) { $0.lowerIncrementKg = $1 })
+                      value: model.weightBinding(profile.lowerIncrementKg, units: units) { $0.lowerIncrementKg = $1 })
         } header: {
             Text(String(localized: "Moteur d'adaptation", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
     }
 
+    private var units: PulseUnits { .current }
+
+    /// `value` est dans l'unité affichée.
     private func increment(_ title: String, value: Binding<Double>) -> some View {
-        Stepper(value: value, in: Self.incrementRange, step: Self.incrementStep) {
+        Stepper(value: value, in: ProfileUnits.incrementRange(units: units), step: ProfileUnits.incrementStep(units: units)) {
             AdaptiveRow { isLarge in
                 Text(title)
                     .foregroundStyle(PulsePalette.text)
                 if !isLarge { Spacer(minLength: 8) }
-                Text(ProfileText.weight(value.wrappedValue))
+                Text(units.displayedWeightText(value.wrappedValue, maxFractionDigits: 1))
                     .font(PulseFont.value(.body))
                     .foregroundStyle(PulsePalette.text)
             }
         }
         // Le titre est le nom, la valeur dite (« 2,5 kilos ») suit chaque ajustement.
         .accessibilityLabel(title)
-        .accessibilityValue(ProfileText.weightSpoken(value.wrappedValue))
+        .accessibilityValue(PulseSpoken.displayedWeight(value.wrappedValue, units: units))
         .frame(minHeight: 44)
     }
 }
@@ -53,11 +54,10 @@ struct AdaptationSettingsSection: View {
 
 /// L'échauffement automatique, le repos par défaut, le poids de chaque barre et les disques disponibles.
 struct SessionSettingsSection: View {
-    /// Le poids d'une barre, de 2 à 40 kg par pas de 0,5 kg.
-    static let barRange = 2.0...40.0
-    static let barStep = 0.5
-    /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger.
-    static let plateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
+    /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger, en kilos ; en
+    /// livres, `ProfileUnits.plateChoices(units:)`. Le poids d'une barre va de 2 à 40 kg par pas de 0,5 kg (de 5 à 90 lb par
+    /// livre).
+    static let plateChoices: [Double] = ProfileUnits.plateChoices(units: PulseUnits(weightUnit: .kg))
 
     let model: SettingsModel
     let profile: UserProfile
@@ -82,9 +82,10 @@ struct SessionSettingsSection: View {
             ForEach(BarType.allCases, id: \.self) { bar in
                 barStepper(bar)
             }
-            pills(String(localized: "Disques disponibles (kg)", bundle: .module),
+            pills(ProfileUnits.platesTitle(units: units),
                   spoken: String(localized: "Disques disponibles", bundle: .module)) { group in
-                MultiChoicePills(options: Self.plateChoices.map { ($0, Self.kilos($0)) }, selection: plates,
+                let options = ProfileUnits.plateOptions(units: units, available: profile.availablePlatesKg)
+                MultiChoicePills(options: options.map { ($0.kilograms, $0.label) }, selection: plates,
                                  groupLabel: group, spokenLabel: { ProfileText.plateSpoken($0) })
             }
         } header: {
@@ -97,21 +98,23 @@ struct SessionSettingsSection: View {
     /// calculateur, elle est devinée d'après son matériel ou son nom.
     private func barStepper(_ bar: BarType) -> some View {
         let title = bar.spokenName.prefix(1).uppercased() + bar.spokenName.dropFirst()
-        let value = model.binding(profile.barWeightKg(for: bar)) { $0.setBarWeightKg($1, for: bar) }
-        return Stepper(value: value, in: Self.barRange, step: Self.barStep) {
+        let value = model.weightBinding(profile.barWeightKg(for: bar), units: units) { $0.setBarWeightKg($1, for: bar) }
+        return Stepper(value: value, in: ProfileUnits.barRange(units: units), step: ProfileUnits.barStep(units: units)) {
             AdaptiveRow { isLarge in
                 Text(title)
                     .foregroundStyle(PulsePalette.text)
                 if !isLarge { Spacer(minLength: 8) }
-                Text(ProfileText.weight(value.wrappedValue))
+                Text(units.displayedWeightText(value.wrappedValue, maxFractionDigits: 1))
                     .font(PulseFont.value(.body))
                     .foregroundStyle(PulsePalette.text)
             }
         }
         .accessibilityLabel(title)
-        .accessibilityValue(ProfileText.weightSpoken(value.wrappedValue))
+        .accessibilityValue(PulseSpoken.displayedWeight(value.wrappedValue, units: units))
         .frame(minHeight: 44)
     }
+
+    private var units: PulseUnits { .current }
 
     /// Le titre visible et les pastilles ; VoiceOver lit `spoken` une fois, comme nom du groupe, et chaque pastille avec son unité.
     private func pills(_ title: String, spoken: String, @ViewBuilder content: (String) -> some View) -> some View {
@@ -137,16 +140,11 @@ struct SessionSettingsSection: View {
             }
         })
     }
-
-    /// « 2,5 », « 1,25 » : l'unité est dans le titre.
-    private static func kilos(_ value: Double) -> String {
-        PulseFormat.decimal(value, maxFractionDigits: 2)
-    }
 }
 
 // MARK: - Course
 
-/// Les annonces vocales de la course : une phrase à chaque kilomètre, sur le haut-parleur ou le casque. Le réglage est celui de
+/// Les annonces vocales de la course : une phrase à chaque kilomètre (ou mile), sur le haut-parleur ou le casque. Le réglage est celui de
 /// l'appareil, il ne suit pas le profil.
 struct RunSettingsSection: View {
     let model: SettingsModel
@@ -158,7 +156,7 @@ struct RunSettingsSection: View {
         } header: {
             Text(String(localized: "Course", bundle: .module))
         } footer: {
-            Text(String(localized: "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure.", bundle: .module))
+            Text(ProfileUnits.runAnnouncementsFooter)
         }
         .listRowBackground(PulsePalette.surface)
     }
@@ -261,6 +259,16 @@ extension SettingsModel {
                                   apply: @escaping @Sendable (inout UserProfile, Value) -> Void) -> Binding<Value> {
         Binding(get: { value }, set: { newValue in
             Task { await self.update { apply(&$0, newValue) } }
+        })
+    }
+
+    /// Le lien d'un pas de poids : il montre la valeur stockée (en kilos) dans l’unité affichée (au quart ou au dixième de livre), et
+    /// écrit la valeur choisie ramenée en kilos.
+    func weightBinding(_ kilograms: Double, units: PulseUnits,
+                       apply: @escaping @Sendable (inout UserProfile, Double) -> Void) -> Binding<Double> {
+        Binding(get: { ProfileUnits.displayed(kilograms, units: units) }, set: { newValue in
+            let stored = units.kilograms(displayed: newValue)
+            Task { await self.update { apply(&$0, stored) } }
         })
     }
 

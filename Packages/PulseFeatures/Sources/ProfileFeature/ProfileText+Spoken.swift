@@ -277,7 +277,7 @@ extension ProfileText {
                           plural: String(localized: "secondes", bundle: .module))
     }
 
-    /// « 20 kilos », « 2,5 kilos », « 1,25 kilo » : une barre ou un disque.
+    /// « 20 kilos », « 2,5 kilos », « 1,25 kilo » : une barre ou un disque (en livres quand l'app est en livres).
     static func plateSpoken(_ kilograms: Double) -> String {
         weightSpoken(kilograms)
     }
@@ -309,7 +309,8 @@ extension ProfileText {
     }
 
     static var heightFieldLabel: String { String(localized: "Taille, en centimètres", bundle: .module) }
-    static var weightFieldLabel: String { String(localized: "Poids, en kilos", bundle: .module) }
+    /// « Poids, en kilos », « Poids, en livres ».
+    static var weightFieldLabel: String { ProfileUnits.weightFieldLabel(units: .current) }
 
     // MARK: Annonces
 

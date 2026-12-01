@@ -62,6 +62,20 @@ struct OnboardingSpokenTests {
         #expect(OnboardingCopy.MeasureUnit.kilograms.spokenName == "kilos")
     }
 
+    @Test func bodyWeightFollowsTheAppUnit() {
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        let kilos = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
+        #expect(OnboardingCopy.MeasureUnit(weightIn: pounds) == .pounds)
+        #expect(OnboardingCopy.MeasureUnit(weightIn: kilos) == .kilograms)
+        #expect(OnboardingCopy.measureLabel(title: "Poids actuel", unit: .pounds) == "Poids actuel, en livres")
+        #expect(OnboardingCopy.displayedBodyWeight(pounds.kilograms(displayed: 165), units: pounds) == 165)
+        #expect(OnboardingCopy.displayedBodyWeight(74.5, units: kilos) == 74.5)
+        #expect(OnboardingCopy.displayedBodyWeight(nil, units: pounds) == nil)
+        let stored = OnboardingCopy.storedBodyWeight(165, units: pounds)
+        #expect(stored.map { abs($0 - 74.843) < 0.001 } == true)
+        #expect(OnboardingCopy.storedBodyWeight(74.5, units: kilos) == 74.5)
+    }
+
     @Test func sessionsPerWeekLabelCountsTheSessions() {
         #expect(OnboardingCopy.sessionsPerWeekLabel(3) == "3 séances par semaine")
         #expect(OnboardingCopy.sessionsPerWeekLabel(6) == "6 séances par semaine")

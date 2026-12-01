@@ -49,6 +49,15 @@ struct LoadProgressionTests {
         #expect(proposal.loadAdjustment?.reason == reason("+2,5 kg", sets: "sur 1 série", reached: "12 répétitions"))
     }
 
+    @Test func theReasonFollowsTheAppUnitInPounds() {
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        PulseUnits.$scoped.withValue(pounds) {
+            // Le moteur reste en kilos (arrondi aux disques en kilos) : +2,5 kg se lisent « +5,5 lb ».
+            let proposal = propose(routine(sets: 2), last: [done(60, 12), done(60, 10)])
+            #expect(proposal.loadAdjustment?.reason == reason("+5,5 lb", sets: "sur 1 série", reached: "12 répétitions"))
+        }
+    }
+
     @Test func aHighRPEHoldsTheLoadOnceToConfirm() {
         let proposal = propose(routine(sets: 1), last: [done(60, 12, rpe: 9)])
         #expect(proposal.sets.map(\.weightKg) == [60])

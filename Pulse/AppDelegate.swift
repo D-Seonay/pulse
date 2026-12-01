@@ -21,6 +21,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        // Avant tout texte : l'unité de poids partagée, en attendant la lecture du profil.
+        SharedWeightUnit.restore()
         let notificationRouter = NotificationRouter(router: router, supplements: dependencies.supplementService,
                                                     checkIns: dependencies.checkInReminders)
         UNUserNotificationCenter.current().delegate = notificationRouter

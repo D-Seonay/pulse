@@ -37,9 +37,9 @@ enum LiveSessionText {
         value.formatted(.number.locale(french).grouping(.never).precision(.fractionLength(0...2)))
     }
 
-    /// Un poids en kilos, écrit dans l'unité affichée, sans symbole : 72.5 → « 72,5 ».
+    /// Un poids en kilos, écrit dans l'unité affichée, sans symbole : 72.5 → « 72,5 » (une décimale au plus en livres).
     static func weight(_ kilograms: Double) -> String {
-        decimal(PulseUnits.current.displayedWeight(kilograms: kilograms))
+        PulseUnits.current.weightNumber(kilograms, maxFractionDigits: 2)
     }
 
     /// 105 → « 1:45 ».
@@ -56,9 +56,9 @@ enum LiveSessionText {
     private static func parts(of set: WorkoutSet, loadKind: LoadKind, tracksDuration: Bool) -> Parts? {
         let weightKg = set.actualWeightKg ?? 0
         let weight: String? = switch loadKind {
-        case .external: set.actualWeightKg.map(decimal)
-        case .bodyweight: weightKg > 0 ? "+" + decimal(weightKg) : nil
-        case .assisted: weightKg > 0 ? "−" + decimal(weightKg) : nil
+        case .external: set.actualWeightKg.map(weight)
+        case .bodyweight: weightKg > 0 ? "+" + weight(weightKg) : nil
+        case .assisted: weightKg > 0 ? "−" + weight(weightKg) : nil
         }
         if tracksDuration {
             guard let seconds = set.durationSeconds else { return nil }
@@ -130,7 +130,7 @@ enum LiveSessionText {
     private static func spokenParts(of set: WorkoutSet, loadKind: LoadKind, tracksDuration: Bool) -> Parts? {
         let weightKg = set.actualWeightKg ?? 0
         let weight: String? = switch loadKind {
-        case .external: set.actualWeightKg.map(kilosSpoken)
+        case .external: set.actualWeightKg.map { kilosSpoken($0) }
         case .bodyweight: weightKg > 0 ? String(localized: "lest de \(kilosSpoken(weightKg))", bundle: .module) : nil
         case .assisted: weightKg > 0 ? String(localized: "assistance de \(kilosSpoken(weightKg))", bundle: .module) : nil
         }
@@ -156,13 +156,22 @@ enum LiveSessionText {
         }
     }
 
-    /// « 1 kilo », « 1,5 kilo », « 70 kilos », « 12 450 kilos » : le pluriel commence à 2, d'après la valeur arrondie telle
-    /// qu'elle est dite (1,996 donne « 2 kilos »), et les milliers sont séparés par une espace fine insécable.
-    static func kilosSpoken(_ kg: Double) -> String {
-        let text = kg.formatted(.number.locale(french).grouping(.automatic).precision(.fractionLength(0...2)))
-        let spoken = (kg * 100).rounded() / 100
-        return abs(spoken) < 2 ? String(localized: "\(text) kilo", bundle: .module)
-            : String(localized: "\(text) kilos", bundle: .module)
+    /// « 1 kilo », « 1,5 kilo », « 70 kilos », « 12 450 kilos » ; « 135 livres » quand l'app est en livres. Le pluriel commence
+    /// à 2, d'après la valeur arrondie telle qu'elle est dite (1,996 donne « 2 kilos »), et les milliers sont séparés par une
+    /// espace fine insécable.
+    static func kilosSpoken(_ kg: Double, units: PulseUnits = .current) -> String {
+        let digits = units.weightFractionDigits(2)
+        let value = units.snappedWeight(displayed: units.displayedWeight(kilograms: kg))
+        let text = value.formatted(.number.locale(french).grouping(.automatic).precision(.fractionLength(0...digits)))
+        let scale = pow(10, Double(digits))
+        let singular = abs((value * scale).rounded() / scale) < 2
+        switch units.weightUnit {
+        case .kg:
+            return singular ? String(localized: "\(text) kilo", bundle: .module) : String(localized: "\(text) kilos", bundle: .module)
+        case .lb:
+            return singular ? String(localized: "\(text) livre", bundle: .module)
+                : String(localized: "\(text) livres", bundle: .module)
+        }
     }
 
     /// « 1 répétition », « 8 répétitions » : le singulier jusqu'à 1.

@@ -26,8 +26,12 @@ final class AppRootModel {
     }
 
     private(set) var destination: Destination = .loading
-    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance de l'app.
-    private(set) var profile: UserProfile?
+    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance et l'unité de poids de l'app.
+    private(set) var profile: UserProfile? {
+        didSet {
+            if let unit = profile?.weightUnit { SharedWeightUnit.apply(unit) }
+        }
+    }
     private(set) var onboarding: OnboardingModel?
     private(set) var today: TodayModel?
     private(set) var train: TrainModel?
@@ -211,11 +215,22 @@ final class AppRootModel {
             loaded = .failure(error)
         }
         profile = try? loaded.get()
+        await adoptPoundDefaultsIfNeeded()
         switch LaunchDestination.resolve(storeOpened: dependencies.storeError == nil, profile: loaded) {
         case .main: show(.main)
         case .onboarding: show(.onboarding)
         case .storageUnavailable: show(.storageUnavailable)
         }
+    }
+
+    /// Un profil resté en livres depuis l'ancien onboarding, avec le matériel par défaut en kilos (barre de 44,1 lb, disques de
+    /// 55,1 lb) : il prend une fois le matériel par défaut en livres (`WeightUnitDefaults`).
+    private func adoptPoundDefaultsIfNeeded() async {
+        guard var copy = profile, WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&copy) else { return }
+        let update = try? await dependencies.profiles.update { stored in
+            if WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&stored) { stored.updatedAt = .now }
+        }
+        if let after = update?.after { profile = after }
     }
 
     private func reloadProfile() async {
@@ -242,7 +257,13 @@ final class AppRootModel {
                 profileModel = ProfileModel(environment: dependencies.profileEnvironment()) { [weak self] saved in
                     guard let self else { return }
                     let goalChanged = saved.sleepGoalMinutes != profile?.sleepGoalMinutes
+                    let unitChanged = profile.map { $0.weightUnit != saved.weightUnit } ?? false
                     profile = saved
+                    // Une autre unité de poids : les onglets relisent leurs textes (poids, charges, widgets).
+                    if unitChanged, let today {
+                        Task { await self.reloadTabs(today: today) }
+                        return
+                    }
                     guard goalChanged, let today else { return }
                     // Une lecture déjà en cours fait revenir `refresh()` tout de suite, peut-être sur l'ancien objectif : on
                     // l'attend, quelques secondes au plus, comme `MainTabView`, puis on relit.

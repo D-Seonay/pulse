@@ -12,22 +12,31 @@ enum WeightInk {
     static let weighIn = PulsePalette.ink.opacity(weighInOpacity)
 }
 
-/// Le descripteur de graphique audio du poids : la tendance et les pesées, les axes et le résumé dits en français.
+/// Le descripteur de graphique audio du poids : la tendance et les pesées, les axes et le résumé dits en français. Les valeurs
+/// sont dans l'unité affichée (kilos ou livres), comme la courbe.
 enum WeightChartDescriptor {
-    static func make(weighed: [WeightDay], line: [StatsPoint], current: Double?, calendar: Calendar, today: Date) -> PulseChartDescriptor {
-        let values = weighed.map(\.weightKg) + line.map(\.value)
+    static func make(weighed: [WeightDay], line: [StatsPoint], current: Double?, calendar: Calendar, today: Date,
+                     units: PulseUnits = .current) -> PulseChartDescriptor {
+        let shown = { (kilograms: Double) in units.displayedWeight(kilograms: kilograms) }
+        let values = weighed.map { shown($0.weightKg) } + line.map { shown($0.value) }
         let (low, high) = (values.min() ?? 0, values.max() ?? 0)
         return PulseChartDescriptor(
             title: String(localized: "Poids sur 90 jours", bundle: .module),
             summary: ProfileText.weightChartSummary(weighed: weighed, current: current, calendar: calendar, today: today),
             xAxis: .dates(title: String(localized: "Jour", bundle: .module)),
-            yAxis: .init(title: String(localized: "Poids, en kilos", bundle: .module), unit: "",
-                         range: low < high ? low...high : (low - 1)...(high + 1), valueText: { ProfileText.weightSpoken($0) }),
+            yAxis: .init(title: ProfileUnits.weightFieldLabel(units: units), unit: "",
+                         range: low < high ? low...high : (low - 1)...(high + 1),
+                         valueText: { spokenValue($0, units: units) }),
             series: [.init(name: String(localized: "Tendance", bundle: .module),
-                           points: line.map { .init(date: $0.date, y: $0.value) }),
+                           points: line.map { .init(date: $0.date, y: shown($0.value)) }),
                      .init(name: String(localized: "Pesées", bundle: .module),
-                           points: weighed.map { .init(date: $0.date, y: $0.weightKg) })],
+                           points: weighed.map { .init(date: $0.date, y: shown($0.weightKg)) })],
             calendar: calendar)
+    }
+
+    /// « 78,4 kilos » d'une valeur de l'axe, déjà dans l'unité affichée ; « indisponible » pour une valeur non finie.
+    private static func spokenValue(_ value: Double, units: PulseUnits) -> String {
+        value.isFinite ? PulseSpoken.displayedWeight(value, units: units) : ProfileText.weightSpoken(value)
     }
 }
 
@@ -70,13 +79,15 @@ struct WeightChart: View {
 
     private func chart(weighed: [WeightDay], line: [StatsPoint]) -> some View {
         let dateLabel = String(localized: "Jour", bundle: .module)
-        let weightLabel = String(localized: "Poids, en kilos", bundle: .module)
+        let units = PulseUnits.current
+        let weightLabel = ProfileUnits.weightFieldLabel(units: units)
         let curveName = String(localized: "Courbe", bundle: .module)
         let summary = ProfileText.weightChartSummary(weighed: weighed, current: trend.current, calendar: calendar, today: today)
         return Chart {
             // La courbe est décorative : le résumé et le descripteur disent la tendance, et chaque pesée est lue une fois, avec sa date.
             ForEach(line) { point in
-                LineMark(x: .value(dateLabel, point.date, unit: .day), y: .value(weightLabel, point.value),
+                LineMark(x: .value(dateLabel, point.date, unit: .day),
+                         y: .value(weightLabel, units.displayedWeight(kilograms: point.value)),
                          series: .value(curveName, String(localized: "Tendance", bundle: .module)))
                     .foregroundStyle(WeightInk.trend)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineJoin: .round))
@@ -84,7 +95,8 @@ struct WeightChart: View {
             }
             ForEach(weighed) { day in
                 let spoken = ProfileText.weightPointSpoken(day, calendar: calendar, today: today)
-                PointMark(x: .value(dateLabel, day.date, unit: .day), y: .value(weightLabel, day.weightKg))
+                PointMark(x: .value(dateLabel, day.date, unit: .day),
+                          y: .value(weightLabel, units.displayedWeight(kilograms: day.weightKg)))
                     .foregroundStyle(WeightInk.weighIn)
                     .symbolSize(24)
                     .accessibilityLabel(spoken.label)
@@ -94,12 +106,12 @@ struct WeightChart: View {
         .chartXScale(domain: domain)
         .chartPlotStyle { $0.clipped() }
         .chartYScale(domain: .automatic(includesZero: false))
-        .weightAxes(calendar: calendar)
+        .weightAxes(calendar: calendar, units: units)
         .frame(height: chartHeight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(summary)
         .accessibilityChartDescriptor(WeightChartDescriptor.make(weighed: weighed, line: line, current: trend.current,
-                                                                 calendar: calendar, today: today))
+                                                                 calendar: calendar, today: today, units: units))
     }
 
     /// « Pesée » et « Tendance sur 7 jours » côte à côte, l'une sous l'autre quand la largeur manque.
@@ -132,8 +144,9 @@ struct WeightChart: View {
 }
 
 private extension View {
-    /// Les axes des courbes de Stats : filets pointillés, étiquettes grises, dates en « 12 nov. », poids en « 78 kg ».
-    func weightAxes(calendar: Calendar) -> some View {
+    /// Les axes des courbes de Stats : filets pointillés, étiquettes grises, dates en « 12 nov. », poids en « 78 kg » (les
+    /// valeurs de l'axe sont déjà dans l'unité affichée).
+    func weightAxes(calendar: Calendar, units: PulseUnits) -> some View {
         chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [2, 4])).foregroundStyle(PulsePalette.line)
@@ -144,7 +157,7 @@ private extension View {
             AxisMarks(position: .leading) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1, dash: [2, 4])).foregroundStyle(PulsePalette.line)
                 AxisValueLabel {
-                    Text(value.as(Double.self).map { ProfileText.weight($0) } ?? "")
+                    Text(value.as(Double.self).map { units.displayedWeightText($0, maxFractionDigits: 1) } ?? "")
                 }
                 .foregroundStyle(PulsePalette.muted)
             }

@@ -89,9 +89,10 @@ struct LiveExerciseDetails: View {
                                   bundle: .module))
     }
 
-    /// « Remettre 80 kg », ou « Remettre les charges » quand les séries n'avaient pas toutes la même.
-    nonisolated static func restoreText(_ drop: LiveLoadDrop) -> String {
+    /// « Remettre 80 kg » (« Remettre 175 lb » en livres), ou « Remettre les charges » quand les séries n'avaient pas toutes la
+    /// même.
+    nonisolated static func restoreText(_ drop: LiveLoadDrop, units: PulseUnits = .current) -> String {
         guard let weight = drop.originalWeightKg else { return String(localized: "Remettre les charges", bundle: .module) }
-        return String(localized: "Remettre \(PulseFormat.decimal(weight, maxFractionDigits: 2)) kg", bundle: .module)
+        return String(localized: "Remettre \(units.weight(weight, maxFractionDigits: 2))", bundle: .module)
     }
 }
