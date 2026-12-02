@@ -84,10 +84,12 @@ struct SettingsScreen: View {
 
 // MARK: - Affichage
 
-/// L'ambiance Ivoire ou Acier. Le thème clair reste forcé : pas de choix Sombre / Clair / Auto (spec M7 §15).
+/// L'ambiance Ivoire ou Acier, l'unité de poids et la langue. Le thème clair reste forcé : pas de choix Sombre / Clair / Auto
+/// (spec M7 §15).
 struct DisplaySettingsSection: View {
     let model: SettingsModel
     let profile: UserProfile
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         Section {
@@ -105,13 +107,57 @@ struct DisplaySettingsSection: View {
                 }
             }
             .padding(.vertical, 6)
+            #if canImport(UIKit)
+            languageRow
+            #endif
         } header: {
             Text(String(localized: "Affichage", bundle: .module))
         } footer: {
-            Text(String(localized: "Les distances suivent la région de l'iPhone : kilomètres ou miles.", bundle: .module))
+            Text(verbatim: Self.footerText)
         }
         .listRowBackground(PulsePalette.surface)
     }
+
+    /// Sous la section : où se change la langue, puis d'où viennent les distances.
+    static var footerText: String {
+        let language = String(localized: """
+            La langue se change dans les réglages d'iOS, sur la page de Pulse : l'app redémarre dans la langue choisie.
+            """, bundle: .module)
+        let distances = String(localized: "Les distances suivent la région de l'iPhone : kilomètres ou miles.", bundle: .module)
+        return "\(language) \(distances)"
+    }
+
+    /// La langue de l'app, écrite dans cette langue, comme dans le choix d'iOS.
+    static var languageName: String {
+        PulseLocale.isFrench() ? "Français" : "English"
+    }
+
+    #if canImport(UIKit)
+    /// « Langue » : ouvre la page de Pulse dans les réglages d'iOS, où se trouve le choix de langue propre à l'app. iOS relance
+    /// l'app après le changement ; les textes et les formats (`PulseLocale`) suivent.
+    private var languageRow: some View {
+        Button {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        } label: {
+            LabeledContent {
+                HStack(spacing: 6) {
+                    Text(verbatim: Self.languageName)
+                    Image(systemName: "arrow.up.forward.app")
+                        .font(.footnote)
+                        .accessibilityHidden(true)
+                }
+                .foregroundStyle(PulsePalette.text2)
+            } label: {
+                Text(String(localized: "Langue", bundle: .module))
+                    .foregroundStyle(PulsePalette.text)
+            }
+        }
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(String(localized: "Ouvre la page de Pulse dans les réglages d'iOS, où se choisit la langue", bundle: .module))
+        .accessibilityIdentifier(ProfileIdentifiers.language)
+    }
+    #endif
 
     private var unitBinding: Binding<WeightUnit?> {
         Binding(get: { profile.weightUnit }, set: { unit in

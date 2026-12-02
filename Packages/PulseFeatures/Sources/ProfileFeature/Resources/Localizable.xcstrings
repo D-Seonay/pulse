@@ -4536,6 +4536,54 @@
           }
         }
       }
+    },
+    "La langue se change dans les réglages d'iOS, sur la page de Pulse : l'app redémarre dans la langue choisie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change the language on Pulse's page in iOS Settings: the app restarts in the language you pick."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La langue se change dans les réglages d'iOS, sur la page de Pulse : l'app redémarre dans la langue choisie."
+          }
+        }
+      }
+    },
+    "Langue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
+          }
+        }
+      }
+    },
+    "Ouvre la page de Pulse dans les réglages d'iOS, où se choisit la langue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens Pulse's page in iOS Settings, where you pick the language"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la page de Pulse dans les réglages d'iOS, où se choisit la langue"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
