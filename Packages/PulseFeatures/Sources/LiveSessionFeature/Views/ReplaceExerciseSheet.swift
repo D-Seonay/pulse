@@ -65,7 +65,7 @@ struct ReplaceExerciseSheet: View {
                     dismiss()
                 }
             } label: {
-                PulseRow(systemImage: Self.icon(for: option.info.equipment), title: option.info.name,
+                PulseRow(systemImage: option.info.pattern.symbolName, title: option.info.name,
                          detail: Self.proposalText(option.exercise)) {
                     RowChevron()
                 }
@@ -157,15 +157,5 @@ struct ReplaceExerciseSheet: View {
     /// « Développé haltères, 2 séries, 24 kilos, 10 répétitions, charge estimée ».
     nonisolated static func optionSpokenLabel(name: String, replacement: LiveExercise) -> String {
         String(localized: "\(name), \(proposalSpokenText(replacement))", bundle: .module)
-    }
-
-    private static func icon(for equipment: Equipment) -> String {
-        switch equipment {
-        case .barbell, .ezBar, .smithMachine: "figure.strengthtraining.traditional"
-        case .dumbbell, .kettlebell: "dumbbell.fill"
-        case .machine, .cable: "gearshape.2"
-        case .band: "lasso"
-        case .bodyweight: "figure.core.training"
-        }
     }
 }
