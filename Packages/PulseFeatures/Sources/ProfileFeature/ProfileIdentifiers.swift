@@ -4,6 +4,8 @@ public enum ProfileIdentifiers {
     public static let screen = "profile.screen"
     /// « Connecter Apple Santé », dans la section Apple Santé des Paramètres.
     public static let connectHealth = "settings.health.connect"
+    /// « Langue », dans la section Affichage des Paramètres : ouvre les réglages d'iOS.
+    public static let language = "settings.display.language"
     /// « Importer depuis Hevy », dans Mes données.
     public static let hevyImport = "mydata.hevyImport"
     /// « Revoir les astuces », dans la section Astuces des Paramètres.
