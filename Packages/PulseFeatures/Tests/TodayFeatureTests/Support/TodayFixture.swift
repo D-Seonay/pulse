@@ -88,6 +88,10 @@ struct TodayFixture {
     let clock: MutableClock
     /// Ce que l'appareil retient d'une fois sur l'autre : la demande d'accès à Apple Santé.
     let once = InMemoryOnceLog()
+    /// Les questions de rattrapage refusées : partagées par tous les modèles de la fixture, comme sur l'appareil.
+    let dismissals = InMemoryCatchUpDismissals()
+    let scheduledDays = InMemoryScheduledDayRepository()
+    let planning: PlanningService
     let environment: TodayEnvironment
 
     /// `health` remplace la source du scénario (par exemple une source qui compte ses lectures) ; `recovery` le dépôt des scores.
@@ -101,12 +105,15 @@ struct TodayFixture {
         let recovery = recovery ?? InMemoryRecoveryRepository(calendar: calendar)
         self.recovery = recovery
         let healthCache = InMemoryHealthSampleCache()
+        let planning = PlanningService(profiles: profiles, programs: programs, workouts: workouts, scheduledDays: scheduledDays,
+                                       calendar: calendar, now: { clock.now })
+        self.planning = planning
         let refresher = DayRefresher(
             profiles: profiles, programs: programs, recovery: recovery,
             nightHistory: NightHistory(source: source, cache: healthCache, calendar: calendar),
             scores: DailyScoreService(recovery: recovery, calendar: calendar),
             widgets: StubWidgetPublisher(), notifications: StubNotificationScheduler(), activity: InMemoryDayActivityLog(),
-            calendar: calendar, now: { clock.now })
+            scheduledDays: scheduledDays, planning: planning, calendar: calendar, now: { clock.now })
         let records = RecordsService(workouts: workouts, records: InMemoryPersonalRecordRepository(), userExercises: userExercises,
                                      library: .bundled, now: { clock.now })
         liveSession = ActiveSessionService(
@@ -117,24 +124,27 @@ struct TodayFixture {
             refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
             activeSession: liveSession, library: .bundled, calendar: calendar, now: { clock.now },
             nights: NightDetailService(cache: healthCache, calendar: calendar, now: { clock.now }),
-            healthAccess: HealthAccess(source: source, cache: healthCache, once: once))
+            healthAccess: HealthAccess(source: source, cache: healthCache, once: once),
+            planning: planning, catchUpDismissals: dismissals)
     }
 
     func makeModel() -> TodayModel {
         TodayModel(environment: environment)
     }
 
-    /// Un profil terminé, avec le programme `templateID` adopté.
+    /// Un profil terminé, avec le programme `templateID` adopté ; `since` date l'onboarding et le programme (l'instant de l'horloge
+    /// par défaut) : le rattrapage ne propose pas les jours d'avant.
     @discardableResult
-    func adopt(_ templateID: String, firstName: String? = nil) async throws -> Program {
+    func adopt(_ templateID: String, firstName: String? = nil, since: Date? = nil) async throws -> Program {
+        let start = since ?? clock.now
         let library = ContentLibrary.bundled
         let template = try #require(library.programTemplate(id: templateID))
         let program = ProgramAdopter(library: library).adopt(
-            template, equipment: .fullGym, painAreas: [], restWeekdays: [], now: clock.now)
+            template, equipment: .fullGym, painAreas: [], restWeekdays: [], now: start)
         try await programs.save(program)
         try await profiles.save(UserProfile(
-            firstName: firstName, onboardingCompletedAt: clock.now, activeProgramID: program.id,
-            createdAt: clock.now, updatedAt: clock.now))
+            firstName: firstName, onboardingCompletedAt: start, activeProgramID: program.id,
+            createdAt: start, updatedAt: start))
         return program
     }
 }

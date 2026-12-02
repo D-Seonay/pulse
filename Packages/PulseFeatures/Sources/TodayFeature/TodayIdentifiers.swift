@@ -13,6 +13,8 @@ public enum TodayIdentifiers {
     public static let deloadOffer = "today.deload"
     public static let deloadAccept = "today.deload.accept"
     public static let deloadDecline = "today.deload.decline"
+    public static let catchUpAccept = "today.catchUp.accept"
+    public static let catchUpKeep = "today.catchUp.keep"
     public static let sleepTile = "today.trends.sleep"
     public static let journalCard = "today.journal"
     public static let journalTags = "today.journal.tags"

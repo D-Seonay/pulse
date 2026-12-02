@@ -72,9 +72,10 @@ struct AppDependencies: Sendable {
     let healthCache: any HealthSampleCache
     /// Dernière ouverture et dernier jour annoncé, dans la suite de préférences que la suppression totale vide.
     let activity: any DayActivityLog
-    /// Ce qui ne se fait qu'une fois par appareil (l'avis « notifications désactivées », la demande d'accès à Apple Santé), dans
-    /// la même suite de préférences.
+    /// Ce qui ne se fait qu'une fois par appareil (l'avis « notifications désactivées », la demande d'accès à Apple Santé).
     let once: any OnceLog
+    /// Les questions de rattrapage de l'accueil écartées (« Garder »), dans la même suite de préférences que `once`.
+    let catchUpDismissals: any CatchUpDismissals
     /// Le seul passage qui lit Apple Santé et met le score du jour à jour, au premier plan comme en arrière-plan.
     let refresher: DayRefresher
     /// Les réveils d'Apple Santé ; `nil` sans Apple Santé, avec un scénario de lancement et en mode mémoire.
@@ -234,6 +235,7 @@ struct AppDependencies: Sendable {
         return try make(wiring, container: PersistenceStack.makeContainer(mode: mode), mode: mode, error: error)
     }
 
+    // swiftlint:disable:next function_body_length
     private static func make(_ wiring: Wiring, container: ModelContainer, mode: StoreMode,
                              error: String?) throws -> AppDependencies {
         let content = ContentLibrary.bundled
@@ -280,8 +282,10 @@ struct AppDependencies: Sendable {
             settings: settings, bedtimeReminderService: bedtimeReminderService, bodyMeasurements: bodyMeasurements,
             personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records, hevyMappings: hevyMappings,
             hevyImporter: hevyImporter, healthCache: healthCache, activity: activity,
-            once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite), refresher: refresher, backgroundDelivery: wiring.backgroundDelivery,
-            activeSession: activeSession, liveSession: liveSession, sessionActivity: wiring.sessionActivity,
+            once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
+            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite), refresher: refresher,
+            backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
+            sessionActivity: wiring.sessionActivity,
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
             photos: photos, inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
             cloudSync: wiring.cloudSync, exporter: makeExporter(container: container, content: content),

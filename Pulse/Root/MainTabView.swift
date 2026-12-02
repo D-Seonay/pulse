@@ -135,7 +135,8 @@ struct MainTabView: View {
             Tab(String(localized: "Aujourd'hui"), systemImage: "sun.max", value: Item.today) {
                 TodayView(model: today, supplements: supplements, showsSupplements: $router.isShowingSupplements,
                           onOpenProfile: { router.selectedTab = .profile }, onStartSession: start, onResumeSession: resume,
-                          onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session })
+                          onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session },
+                          onPlanChanged: catchUpDone)
             }
             Tab(String(localized: "Planning"), systemImage: "calendar", value: Item.planning) {
                 PlanningView(model: planning, train: train, onStartSession: start, onResumeSession: resume,
@@ -225,6 +226,16 @@ struct MainTabView: View {
     private func planChanged() {
         Task {
             await today.refresh()
+            await supplements.load()
+            await dependencies.supplementService.rescheduleReminders()
+            await dependencies.bedtimeReminderService.reschedule()
+        }
+    }
+
+    /// Une séance rattrapée depuis l'accueil change le plan : l'accueil s'est déjà relu, les rappels de compléments et ceux du
+    /// coucher suivent.
+    private func catchUpDone() {
+        Task {
             await supplements.load()
             await dependencies.supplementService.rescheduleReminders()
             await dependencies.bedtimeReminderService.reschedule()

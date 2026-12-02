@@ -19,10 +19,16 @@ struct SessionCard: View {
     var onCreateRoutine: () -> Void = {}
     /// « Démarrer sans check-in » : lance la séance prévue tant que le check-in du jour attend.
     var onStartWithoutCheckIn: () -> Void = {}
+    /// Le plan a changé (séance rattrapée) : l'app relit ce qui en dépend, comme au déplacement d'un jour du Planning.
+    var onPlanChanged: () -> Void = {}
 
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
+                if let prompt = model.catchUpPrompt {
+                    CatchUpPrompt(content: prompt, error: model.catchUpError, isBusy: model.isCatchingUp, onAccept: acceptCatchUp,
+                                  onKeep: model.keepPlannedSession)
+                }
                 switch model.card {
                 case .loading: loading
                 case .strength(let card):
@@ -39,6 +45,12 @@ struct SessionCard: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func acceptCatchUp() {
+        Task {
+            if await model.acceptCatchUp() { onPlanChanged() }
         }
     }
 

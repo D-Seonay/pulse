@@ -18,6 +18,25 @@ public struct CatchUpTarget: Sendable, Equatable, Identifiable {
     public var id: Date { day.id }
 }
 
+/// La question de l'accueil le lendemain d'une séance manquée : faire la séance d'hier aujourd'hui, ou garder celle prévue.
+public struct CatchUpOffer: Sendable, Equatable {
+    /// Hier, à minuit.
+    public var missedDate: Date
+    /// La séance manquée.
+    public var missed: RoutineDay
+    /// Aujourd'hui, à minuit : le jour où la séance manquée serait rattrapée.
+    public var today: Date
+    /// La séance prévue aujourd'hui, que le rattrapage remplace ; `nil` un jour de repos.
+    public var replaces: RoutineDay?
+
+    public init(missedDate: Date, missed: RoutineDay, today: Date, replaces: RoutineDay?) {
+        self.missedDate = missedDate
+        self.missed = missed
+        self.today = today
+        self.replaces = replaces
+    }
+}
+
 /// Rattraper une séance manquée de la semaine en cours sur un jour à venir de la même semaine.
 ///
 /// Le jour cible reçoit une ligne `.user` portant la séance manquée, son origine dans `movedFromDate`. Le jour manqué garde sa

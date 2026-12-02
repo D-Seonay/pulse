@@ -23,6 +23,12 @@ public final class TodayModel {
     var weekday: Weekday { Weekday(date: environment.now(), calendar: environment.calendar) }
     /// La carte de la séance du jour ; en lecture tant que la première actualisation n'a pas lu le programme.
     private(set) var card: SessionCardState = .loading
+    /// La séance d'hier à rattraper, relue à chaque actualisation ; `nil` sans offre ou une fois écartée.
+    var catchUpOffer: CatchUpOffer?
+    /// L'échec du rattrapage, montré sous la question.
+    var catchUpError: String?
+    /// Vrai pendant le rattrapage : les deux boutons de la question restent inactifs.
+    var isCatchingUp = false
     /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.
     private(set) var load: LoadCardContent = .hidden
     /// La semaine de décharge à proposer : l'ACWR est resté ≥ 1,5 deux jours de suite (spec M6 §10).
@@ -122,6 +128,17 @@ public final class TodayModel {
         }
     }
 
+    /// Une lecture déjà en cours fait revenir `refresh()` tout de suite, sur des données d'avant la demande : on l'attend,
+    /// quelques secondes au plus, puis on relit.
+    func refreshAfterCurrentRead() async {
+        var waits = 0
+        while isLoading, waits < 50 {
+            try? await Task.sleep(for: .milliseconds(100))
+            waits += 1
+        }
+        await refresh()
+    }
+
     /// Relit le profil, le programme actif et Apple Santé, recalcule le score et la séance. Un appel pendant une lecture
     /// est ignoré : l'activation de la scène ne peut pas courir contre une actualisation manuelle.
     public func refresh() async {
@@ -146,6 +163,7 @@ public final class TodayModel {
         if epoch == scoreEpoch {
             showScoreAndSession(of: day)
         }
+        await refreshCatchUpOffer()
         await updateLoadAndTrends(day: day, now: now)
     }
 
