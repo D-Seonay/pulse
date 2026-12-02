@@ -124,3 +124,8 @@ func userExercise(name: String, isArchived: Bool = false) -> UserExercise {
                         region: .lower, isUnilateral: false, defaultIncrementKg: 5, defaultRestSeconds: 120,
                         isCompound: true, isArchived: isArchived, createdAt: date, updatedAt: date)
 }
+
+@Test func eachMovementHasItsOwnSymbol() {
+    let symbols = MovementPattern.allCases.map(\.symbolName)
+    #expect(Set(symbols).count == MovementPattern.allCases.count)
+}
