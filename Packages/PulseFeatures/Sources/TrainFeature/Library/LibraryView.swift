@@ -205,7 +205,7 @@ private struct ExerciseRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                IconChip(systemName: icon)
+                IconChip(systemName: info.pattern.symbolName)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(info.name)
                         .font(.headline)
@@ -249,14 +249,6 @@ private struct ExerciseRow: View {
                 .font(.title3)
                 .foregroundStyle(isSelected ? PulsePalette.text : PulsePalette.muted)
                 .accessibilityHidden(true)
-        }
-    }
-
-    private var icon: String {
-        switch info.equipment {
-        case .dumbbell, .kettlebell: "dumbbell.fill"
-        case .bodyweight: "figure.strengthtraining.functional"
-        default: "figure.strengthtraining.traditional"
         }
     }
 
