@@ -352,12 +352,23 @@ final class WatchConnectivitySession: NSObject, WCSessionDelegate, WatchTranspor
         Task { reply.send(await receiver.reply(to: payload)) }
     }
 
-    /// Livré même app suspendue, dans l'ordre. Si l'app est suspendue avant la fin du traitement, le rattrapage de la passation
-    /// retrouve l'entraînement de la montre dans Santé (spec §5.6) ; seule la FC du récap est perdue.
+    /// Livré même app suspendue, dans l'ordre. Le traitement (relier ou écrire l'entraînement) tient dans une activité qui
+    /// retarde la suspension de l'app ; si le système la coupe quand même, le rattrapage de la passation retrouve l'entraînement
+    /// de la montre dans Santé (spec §5.6), seule la FC du récap est perdue.
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
         let payload = userInfo[WatchCodec.key] as? Data
         guard let receiver = receiver.withLock({ $0 }) else { return }
-        Task { await receiver.receive(userInfo: payload) }
+        ProcessInfo.processInfo.performExpiringActivity(withReason: "Compte rendu Santé de la montre") { expired in
+            // Le bloc tient l'activité tant qu'il ne rend pas la main : il attend la fin du traitement. Un second appel avec
+            // `expired` annonce la suspension ; il n'y a rien à interrompre, le traitement reprend avec l'app.
+            guard !expired else { return }
+            let done = DispatchSemaphore(value: 0)
+            Task {
+                await receiver.receive(userInfo: payload)
+                done.signal()
+            }
+            done.wait()
+        }
     }
 }
 

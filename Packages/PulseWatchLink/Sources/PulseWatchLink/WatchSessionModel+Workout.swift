@@ -28,15 +28,20 @@ extension WatchSessionModel {
     // MARK: - Début
 
     /// Commence la séance HealthKit une fois par séance, à l'heure où la montre la rejoint (jamais au passé). Santé refusée ou pas
-    /// encore demandée : rien, la montre fonctionne sans FC.
+    /// encore demandée : rien, la montre fonctionne sans FC. Une séance HealthKit commencée ou reprise est aussitôt dite à
+    /// l'iPhone par une demande d'état : sans geste au poignet (séries validées sur l'iPhone), il ne l'apprendrait jamais et
+    /// écrirait lui aussi l'entraînement. La demande part après l'étape, hors de `serially` : l'état qu'elle rapporte peut en
+    /// relancer une.
     func beginWorkoutIfNeeded(for session: WatchSessionState) async {
-        await serially { await $0.beginNow(for: session.sessionID) }
+        guard await serially({ await $0.beginNow(for: session.sessionID) }) else { return }
+        await requestState()
     }
 
-    private func beginNow(for id: UUID) async {
+    /// Vrai si la séance HealthKit vient de commencer, ou si une séance reprise vient d'être adoptée.
+    private func beginNow(for id: UUID) async -> Bool {
         guard healthAuthorization == .authorized, !closedWorkoutSessions.contains(id), workoutOwner != .session(id),
               let session = state, session.sessionID == id, session.ending == nil
-        else { return }
+        else { return false }
         switch workoutOwner {
         case let .session(other):
             // Séance HealthKit d'une autre séance, remplacée : jetée, l'iPhone écrira lui-même.
@@ -46,19 +51,23 @@ extension WatchSessionModel {
             await workout.discard()
             await link.transfer(Self.discardedReport(other))
         case .recovered:
-            if await claimRecovered(for: id, startedAt: session.startedAt) != nil { return startHeartRate() }
+            if await claimRecovered(for: id, startedAt: session.startedAt) != nil {
+                startHeartRate()
+                return true
+            }
         case .none:
             break
         }
-        guard state?.sessionID == id, state?.ending == nil else { return }
+        guard state?.sessionID == id, state?.ending == nil else { return false }
         workoutOwner = .session(id)
         do {
             try await workout.begin(at: now())
         } catch {
             workoutOwner = .none
-            return  // la montre reste une télécommande, sans FC
+            return false  // la montre reste une télécommande, sans FC
         }
         startHeartRate()
+        return true
     }
 
     // MARK: - Fin

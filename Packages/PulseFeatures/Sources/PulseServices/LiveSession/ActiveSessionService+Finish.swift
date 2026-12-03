@@ -49,7 +49,8 @@ extension ActiveSessionService {
     /// Enregistre la séance terminée avec ses seules séries validées, recalcule les records, efface le snapshot, termine la
     /// Live Activity et annule la notification de repos, puis écrit l'entraînement dans Apple Santé si c'est permis. Quand
     /// la montre a mesuré toute la séance, c'est elle qui l'écrit : la passation est notée avant que la fin lui parte, et
-    /// l'iPhone n'écrit rien (spec V2c §5.6). La `WorkoutSession` garde l'identifiant de la séance en cours : si l'écriture
+    /// l'iPhone n'écrit rien (spec V2c §5.6). Sinon l'iPhone écrit dans la file de la passation, où le compte rendu de la
+    /// montre attend la fin de son écriture. La `WorkoutSession` garde l'identifiant de la séance en cours : si l'écriture
     /// échoue, l'erreur remonte, le snapshot reste, et un nouvel appel réécrit la même séance sans doublon. Apple Santé ne
     /// retient jamais la séance.
     public func finish(overallRPE: Int, note: String?, endedAt: Date) async throws -> WorkoutSession {
@@ -60,6 +61,7 @@ extension ActiveSessionService {
             let delegated = self.handoff?.delegatesToWatch(saved, watchWorkoutBeganAt: session.watchWorkoutBeganAt) ?? false
             try await self.clearSession(ending: (session, .finished(endedAt: endedAt)))
             if delegated { return saved }
+            if let handoff = self.handoff { return await handoff.export(saved) }
             return await self.health?.export(saved) ?? saved
         }
     }

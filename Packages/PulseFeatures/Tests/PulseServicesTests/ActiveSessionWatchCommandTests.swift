@@ -237,6 +237,18 @@ struct ActiveSessionWatchCommandTests {
         #expect(try await fixture.stored()?.lastActionAt == session.lastActionAt)
     }
 
+    /// Une séance HealthKit reprise après un plantage pendant une séance précédente rapporte un début d'avant celle-ci : il ne
+    /// dit pas que la montre mesure cette séance, et n'est pas retenu. Une minute de marge pour les horloges des deux appareils.
+    @Test func workoutBeganBeforeTheSessionIsNotRemembered() async throws {
+        let (service, session) = try await fixture.startPush()
+        let earlier = session.startedAt.addingTimeInterval(-61)
+        _ = try await service.watchRequestedState(workout: .running(beganAt: earlier))
+        #expect(try await fixture.stored()?.watchWorkoutBeganAt == nil)
+        let justBefore = session.startedAt.addingTimeInterval(-60)
+        _ = try await service.applyFromWatch(.skipRest(restStartedAt: began), workout: .running(beganAt: justBefore))
+        #expect(try await fixture.stored()?.watchWorkoutBeganAt == justBefore)
+    }
+
     @Test func staleCommandStillRemembersTheWorkout() async throws {
         let (service, _) = try await fixture.startPush()
         _ = try await service.applyFromWatch(.skipRest(restStartedAt: began), workout: .running(beganAt: began))

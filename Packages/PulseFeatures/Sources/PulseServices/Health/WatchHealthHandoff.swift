@@ -40,6 +40,14 @@ public final class WatchHealthHandoff: Sendable {
         return true
     }
 
+    /// L'entraînement d'une séance enregistrée que l'iPhone écrit lui-même (montre absente, arrivée tard, ou qui ne s'est pas
+    /// signalée à temps), dans la file des comptes rendus : un compte rendu de la montre qui arrive pendant l'écriture attend
+    /// qu'elle finisse, puis relit la séance. Sans cela, un « écrit » relierait l'entraînement de la montre que l'écriture de
+    /// l'iPhone écraserait aussitôt, et un « jeté » ferait écrire l'iPhone une seconde fois.
+    public func export(_ session: WorkoutSession) async -> WorkoutSession {
+        (try? await queue.run { await self.exporter.export(session) }) ?? session
+    }
+
     /// Le compte rendu de la montre : son entraînement relié à la séance, ou écrit par l'iPhone si elle l'a jeté. Rend la FC
     /// pour le récap, en mémoire seulement ; `nil` sans FC ou pour une séance inconnue. Un entraînement écrit pour une séance
     /// supprimée entre-temps est renvoyé à la montre pour suppression ; un compte rendu « jeté » d'une séance inconnue est
@@ -62,8 +70,7 @@ public final class WatchHealthHandoff: Sendable {
             case .discarded:
                 // L'exportateur n'écrit qu'une séance terminée encore sans entraînement : jamais une séance abandonnée.
                 guard let session else { return false }
-                _ = await self.exporter.export(session)
-                self.store.remove(session.id)
+                await self.writeOrKeep(session)
             }
             return session != nil
         }
@@ -102,8 +109,7 @@ public final class WatchHealthHandoff: Sendable {
                 found.watchWorkoutID = workoutID
                 await settle(found, session: session)
             } else {
-                _ = await exporter.export(session)
-                store.remove(handoff.sessionID)
+                await writeOrKeep(session)
             }
         } else {
             // Séance supprimée : l'entraînement que la montre aurait écrit n'a plus de séance, elle le supprime.
@@ -112,6 +118,17 @@ public final class WatchHealthHandoff: Sendable {
             }
             store.remove(handoff.sessionID)
         }
+    }
+
+    /// L'iPhone écrit l'entraînement que la montre n'a pas écrit, puis solde la passation : écrit, plus rien à écrire (séance
+    /// abandonnée, passée ou déjà reliée), ou sans accès en écriture (le rattrapage n'y pourrait rien). Une écriture ratée
+    /// (iPhone verrouillé) garde la passation, que le rattrapage refera.
+    private func writeOrKeep(_ session: WorkoutSession) async {
+        let exported = await exporter.export(session)
+        if HealthWorkoutExporter.isExportable(exported), await exporter.access() == .authorized {
+            return logger.error("Entraînement de la séance non écrit par l'iPhone, passation gardée pour le rattrapage")
+        }
+        store.remove(session.id)
     }
 
     /// La passation de la séance, ou une nouvelle si elle n'en a plus (l'iPhone a déjà écrit), avec l'entraînement de la

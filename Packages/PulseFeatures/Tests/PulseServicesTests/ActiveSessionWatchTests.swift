@@ -118,13 +118,15 @@ struct ActiveSessionWatchTests {
         #expect(await fixture.watch.states.last?.rest == nil)
     }
 
-    @Test func finishSendsTheFinishedEndingThenNoSession() async throws {
+    @Test func finishSendsOnlyTheFinishedEnding() async throws {
         let service = try await fixture.resume(Fix.session([Fix.bench(Fix.benchSets())]))
         _ = try await service.finish(overallRPE: 8, note: nil, endedAt: ended)
+        // L'état final est le seul envoi : aucun « aucune séance » ne le suit (il l'écraserait dans le contexte d'application).
         let calls = await fixture.watch.calls
         #expect(calls.count == 1)
         guard case let .end(final) = calls[0] else { Issue.record("end attendu"); return }
         #expect(final?.ending == .finished(endedAt: ended))
+        // Une demande d'état après coup ne trouve plus de séance.
         #expect(try await service.watchState() == nil)
     }
 

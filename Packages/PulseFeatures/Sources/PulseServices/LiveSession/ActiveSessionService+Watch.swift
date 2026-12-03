@@ -45,9 +45,13 @@ extension ActiveSessionService {
             guard let stored = try await self.loadSession(), !stored.isPastEntry else { return nil }
             let loaded = stored.remembering(workout)
             let now = self.now()
-            if let changes = loaded.changes(for: command, now: now),
-               let applied = try? await self.apply(changes, to: loaded) {
-                return Self.watchState(for: applied, revision: self.nextWatchRevision())
+            if let changes = loaded.changes(for: command, now: now) {
+                do {
+                    let applied = try await self.apply(changes, to: loaded)
+                    return Self.watchState(for: applied, revision: self.nextWatchRevision())
+                } catch {
+                    logger.failure("Commande de la montre non enregistrée", error)
+                }
             }
             return await self.currentWatchState(stored: stored, loaded: loaded, now: now)
         }
@@ -101,10 +105,16 @@ final class WatchRevisionClock: Sendable {
 }
 
 extension LiveSession {
+    /// Au-delà de cette avance sur le début de la séance, la séance HealthKit de la montre en mesure une autre.
+    static let watchWorkoutTolerance: TimeInterval = 60
+
     /// La séance avec le début de l'entraînement Santé de la montre, posé une seule fois. `.none` ne l'efface pas : une montre
-    /// qui redémarre sans reprise ne réécrit pas l'histoire, la règle des 5 minutes tranche à la fin (spec §5.6).
+    /// qui redémarre sans reprise ne réécrit pas l'histoire, la règle des 5 minutes tranche à la fin (spec §5.6). Un début de
+    /// plus d'une minute avant la séance n'est pas retenu : c'est une séance HealthKit reprise après un plantage pendant une
+    /// séance précédente, que la montre jettera (même marge que `WatchSessionModel.recoveredTolerance`).
     fileprivate func remembering(_ workout: WatchWorkoutStatus) -> LiveSession {
-        guard case let .running(beganAt) = workout, watchWorkoutBeganAt == nil else { return self }
+        guard case let .running(beganAt) = workout, watchWorkoutBeganAt == nil,
+              beganAt >= startedAt.addingTimeInterval(-Self.watchWorkoutTolerance) else { return self }
         var session = self
         session.watchWorkoutBeganAt = beganAt
         return session
