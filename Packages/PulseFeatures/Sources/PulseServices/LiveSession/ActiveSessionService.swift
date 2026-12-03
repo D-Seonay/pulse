@@ -2,6 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
+import PulseWatchLink
 
 public enum ActiveSessionError: Error, Equatable {
     /// Une séance est déjà enregistrée, lisible ou non : la reprendre ou l'abandonner d'abord.
@@ -29,6 +30,7 @@ public final class ActiveSessionService: Sendable {
     let library: ContentLibrary
     let restNotifier: any RestTimerNotifying
     let activity: any SessionActivityControlling
+    let watch: any SessionWatchPublishing
     let calendar: Calendar
     let now: @Sendable () -> Date
     /// L'écriture des séances terminées dans Apple Santé (spec M4 §19.5) ; `nil` sans Apple Santé. L'historique s'en sert
@@ -42,8 +44,8 @@ public final class ActiveSessionService: Sendable {
     public init(store: any ActiveSessionStore, workouts: any WorkoutRepository, profiles: any ProfileRepository,
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,
                 library: ContentLibrary, restNotifier: any RestTimerNotifying, activity: any SessionActivityControlling,
-                calendar: Calendar, now: @escaping @Sendable () -> Date, health: HealthWorkoutExporter? = nil,
-                sessionPhotos: (any SessionPhotoRepository)? = nil) {
+                calendar: Calendar, now: @escaping @Sendable () -> Date, watch: any SessionWatchPublishing = NoWatch(),
+                health: HealthWorkoutExporter? = nil, sessionPhotos: (any SessionPhotoRepository)? = nil) {
         self.store = store
         self.workouts = workouts
         self.profiles = profiles
@@ -53,6 +55,7 @@ public final class ActiveSessionService: Sendable {
         self.library = library
         self.restNotifier = restNotifier
         self.activity = activity
+        self.watch = watch
         self.calendar = calendar
         self.now = now
         self.health = health
@@ -113,7 +116,10 @@ public final class ActiveSessionService: Sendable {
             session.exercises = try await self.freezingLongTermGoals(of: session.exercises, start: session.startedAt,
                                                                      known: known)
             try await self.save(session, at: session.lastActionAt)
-            if !session.isPastEntry { await self.activity.start(Self.activityState(for: session)) }
+            if !session.isPastEntry {
+                await self.activity.start(Self.activityState(for: session))
+                await self.watch.start(Self.watchState(for: session, revision: session.lastActionAt))
+            }
             return session
         }
     }
@@ -309,6 +315,7 @@ public final class ActiveSessionService: Sendable {
         try await store.clear()
         await activity.endAll(except: nil)
         await restNotifier.cancelRestEnd()
+        await watch.end(nil)
     }
 
     func save(_ session: LiveSession, at date: Date) async throws {

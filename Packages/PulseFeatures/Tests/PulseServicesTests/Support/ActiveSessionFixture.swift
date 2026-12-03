@@ -17,6 +17,7 @@ struct ActiveSessionFixture {
     let userExercises = InMemoryUserExerciseRepository()
     let notifier = StubRestTimerNotifier()
     let activity = StubSessionActivityController()
+    let watch = StubSessionWatchPublisher()
     let sessionPhotos = InMemorySessionPhotoRepository()
 
     init(store: (any ActiveSessionStore)? = nil, failingWorkoutSaveAt: Int? = nil) {
@@ -33,7 +34,7 @@ struct ActiveSessionFixture {
         return ActiveSessionService(store: store, workouts: workoutStore, profiles: profiles, settings: settings,
                                     userExercises: userExercises, records: records, library: .bundled, restNotifier: notifier,
                                     activity: activity, calendar: TestClock.calendar, now: { clock.now },
-                                    sessionPhotos: sessionPhotos)
+                                    watch: watch, sessionPhotos: sessionPhotos)
     }
 
     /// Une séance terminée la semaine dernière avec ces séries, dans l'ordre.

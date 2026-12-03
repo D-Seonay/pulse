@@ -29,12 +29,16 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     /// Pendant une décharge, son début : les charges des exercices ajoutés ou remplacés partent des séances d'avant, comme
     /// celles du lancement, pour que la baisse de 10 % ne se cumule pas. `nil` hors décharge.
     public var deloadStartedAt: Date?
+    /// Le début de l'entraînement Santé de la montre, joint à ses commandes (spec V2c §5.6) : une date, jamais une mesure. `nil`
+    /// sans montre ; optionnel, une séance enregistrée avant la montre se relit sans, au même `formatVersion`.
+    public var watchWorkoutBeganAt: Date?
 
     public init(formatVersion: Int = LiveSession.currentFormat, id: UUID = UUID(), title: String, startedAt: Date,
                 lastActionAt: Date, programID: UUID? = nil, routineDayID: UUID? = nil,
                 appliedAdjustments: [SessionAdjustment] = [], refusedAdjustments: [SessionAdjustment] = [],
                 policy: ProgressionPolicy = ProgressionPolicy(allowsIncrease: true), exercises: [LiveExercise] = [],
-                rest: LiveRest? = nil, pastEndedAt: Date? = nil, loadFactor: Double? = nil, deloadStartedAt: Date? = nil) {
+                rest: LiveRest? = nil, pastEndedAt: Date? = nil, loadFactor: Double? = nil, deloadStartedAt: Date? = nil,
+                watchWorkoutBeganAt: Date? = nil) {
         self.formatVersion = formatVersion
         self.id = id
         self.title = title
@@ -50,6 +54,7 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         self.pastEndedAt = pastEndedAt
         self.loadFactor = loadFactor
         self.deloadStartedAt = deloadStartedAt
+        self.watchWorkoutBeganAt = watchWorkoutBeganAt
     }
 
     /// Vrai pour une séance passée saisie après coup.

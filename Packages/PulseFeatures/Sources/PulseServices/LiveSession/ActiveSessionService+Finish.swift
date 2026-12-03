@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseWatchLink
 
 /// La fin de la séance (spec M4 §14.6, §16, §17) : le récap, l'enregistrement de la `WorkoutSession`, l'abandon, la séance
 /// oubliée et le ménage après une suppression totale. Chaque méthode tient dans une seule opération de la file et n'appelle
@@ -54,7 +55,7 @@ extension ActiveSessionService {
             guard let session = try await self.loadSession() else { throw ActiveSessionError.noSession }
             let saved = try await self.write(session.workoutSession(status: .completed, endedAt: endedAt,
                                                                      overallRPE: overallRPE, note: note, savedAt: self.now()))
-            try await self.clearSession()
+            try await self.clearSession(ending: (session, .finished(endedAt: endedAt)))
             return await self.health?.export(saved) ?? saved
         }
     }
@@ -86,6 +87,7 @@ extension ActiveSessionService {
                 try await self.store.clear()
                 await self.activity.endAll(except: nil)
                 await self.restNotifier.cancelRestEnd()
+                await self.watch.end(nil)
                 await self.discardPhotos(of: snapshot.id)
                 return WorkoutSession(id: snapshot.id, startedAt: snapshot.startedAt, endedAt: endedAt, kind: .strength,
                                       source: .pulse, status: .abandoned, title: "", createdAt: self.now(), updatedAt: self.now())
@@ -97,7 +99,7 @@ extension ActiveSessionService {
             } else {
                 await self.discardPhotos(of: session.id)
             }
-            try await self.clearSession()
+            try await self.clearSession(ending: (session, .abandoned))
             return abandoned
         }
     }
@@ -109,6 +111,7 @@ extension ActiveSessionService {
             try? await self.store.clear()
             await self.activity.endAll(except: nil)
             await self.restNotifier.cancelRestEnd()
+            await self.watch.end(nil)
         }
     }
 
@@ -126,12 +129,13 @@ extension ActiveSessionService {
         try? await sessionPhotos?.deleteAll(sessionID: sessionID)
     }
 
-    /// Efface le snapshot, termine la Live Activity et annule la notification de repos. Le service des séances passées n'en
-    /// a pas : ses doublures muettes ignorent ces appels.
-    private func clearSession() async throws {
+    /// Efface le snapshot, termine la Live Activity, annule la notification de repos, puis envoie à la montre l'état final avec
+    /// l'issue de la séance. Le service des séances passées n'en a pas : ses doublures muettes ignorent ces appels.
+    private func clearSession(ending: (session: LiveSession, ending: WatchSessionEnding)) async throws {
         try await store.clear()
         await activity.end()
         await restNotifier.cancelRestEnd()
+        await endWatch(ending.session, ending: ending.ending)
     }
 }
 
