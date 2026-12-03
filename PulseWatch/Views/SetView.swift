@@ -177,6 +177,7 @@ private struct ValidateButton: View {
     }
 }
 
+#if DEBUG
 #Preview("Série") {
     WatchPreview(.set) { SetView(model: $0) }
 }
@@ -212,3 +213,4 @@ private struct ValidateButton: View {
 #Preview("Santé refusée") {
     WatchPreview(.setHealthDenied) { SetView(model: $0) }
 }
+#endif

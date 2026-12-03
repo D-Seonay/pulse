@@ -189,6 +189,7 @@ extension WatchRest {
     }
 }
 
+#if DEBUG
 #Preview("Repos") {
     WatchPreview(.rest) { RestView(model: $0) }
 }
@@ -206,3 +207,4 @@ extension WatchRest {
 #Preview("Repos, iPhone injoignable") {
     WatchPreview(.restUnreachable) { RestView(model: $0) }
 }
+#endif

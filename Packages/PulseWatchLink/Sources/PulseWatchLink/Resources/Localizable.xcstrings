@@ -585,6 +585,22 @@
         }
       }
     },
+    "Proposé par l'iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suggested by your iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proposé par l'iPhone"
+          }
+        }
+      }
+    },
     "Pulse lit ta fréquence cardiaque et enregistre ta séance dans Santé." : {
       "localizations" : {
         "en" : {
@@ -789,6 +805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Série %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Série validée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set completed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série validée"
           }
         }
       }

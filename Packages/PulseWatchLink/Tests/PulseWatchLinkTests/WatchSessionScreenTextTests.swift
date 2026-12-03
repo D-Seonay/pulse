@@ -70,6 +70,8 @@ private func set(load: WatchLoadKind = .external, tracksDuration: Bool = false) 
         #expect(WatchSessionText.healthDenied(in: fr) == "Sans Santé, la montre ne vibre pas poignet baissé")
         #expect(WatchSessionText.unreachableReason(in: fr) == "Rapproche-toi de ton iPhone pour envoyer")
         #expect(WatchSessionText.sessionDuration(in: fr) == "Durée de la séance")
+        #expect(WatchSessionText.setValidated(in: fr) == "Série validée")
+        #expect(WatchSessionText.proposedHint(in: fr) == "Proposé par l'iPhone")
     }
 
     @Test func restEndTimeAndHeartRate() throws {
@@ -84,6 +86,8 @@ private func set(load: WatchLoadKind = .external, tracksDuration: Bool = false) 
     @Test func screenTextsFollowTheEnglishLocale() {
         #expect(WatchSessionText.sessionEnded(in: en) == "Workout complete")
         #expect(WatchSessionText.validate(in: en) == "Validate")
+        #expect(WatchSessionText.setValidated(in: en) == "Set completed")
+        #expect(WatchSessionText.proposedHint(in: en) == "Suggested by your iPhone")
         #expect(WatchSessionText.fieldName(.weight, in: set(load: .bodyweight), locale: en) == "Added weight")
         #expect(
             WatchSessionText.spokenFieldValue(.weight, in: set(), weightKg: nil, reps: nil, durationSeconds: nil, locale: en)

@@ -92,11 +92,15 @@ public final class WatchSessionModel {
         }
     }
 
-    /// Au retour du lien, la montre redemande l'état et remplace le sien (§4.4).
+    /// Au retour du lien, la montre redemande l'état et remplace le sien (§4.4). Sa perte pendant une séance est annoncée
+    /// (« iPhone injoignable », §7), en plus de la ligne affichée.
     public func reachabilityChanged(_ reachable: Bool) async {
         let wasReachable = isReachable
         isReachable = reachable
         if reachable, !wasReachable { await requestState() }
+        if !reachable, wasReachable, let state, state.ending == nil {
+            await announcer.announce(WatchSessionText.unreachable)
+        }
     }
 
     /// Ouverture, configuration d'entraînement envoyée par l'iPhone ou reprise après un plantage.
@@ -123,14 +127,18 @@ public final class WatchSessionModel {
     // MARK: - Commandes
 
     /// Envoie la série avec les valeurs affichées (modifiées, sinon celles de l'iPhone). Refusée tant qu'une valeur manque.
+    /// Vibration et annonce « Série validée » (§7) seulement si la réponse montre la série cochée : la séance continue et sa série
+    /// en cours n'est plus celle-là. Une réponse ancienne (ignorée) ou qui n'a rien coché reste silencieuse.
     public func validate() async {
-        guard canSendCommands, let set = state?.current else { return }
+        guard canSendCommands, let session = state, let set = session.current else { return }
         let weight = editedWeightKg ?? set.weightKg
         let reps = editedReps ?? set.reps
         let duration = editedDurationSeconds ?? set.durationSeconds
         guard WatchCrownStepper.canValidate(weightKg: weight, reps: reps, durationSeconds: duration, in: set) else { return }
         let command = WatchCommand.validate(setID: set.setID, weightKg: weight, reps: reps, durationSeconds: duration)
-        if await send(command) { await haptics.validated() }
+        guard await send(command), state?.sessionID == session.sessionID, state?.current?.setID != set.setID else { return }
+        await haptics.validated()
+        await announcer.announce(WatchSessionText.setValidated)
     }
 
     public func restMinus30() async {

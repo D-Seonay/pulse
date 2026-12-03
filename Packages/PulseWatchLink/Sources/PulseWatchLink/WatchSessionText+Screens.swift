@@ -75,6 +75,10 @@ extension WatchSessionText {
 
     // MARK: Valeurs une à une
 
+    /// Indice VoiceOver d'une valeur que l'iPhone propose, pas encore modifiée.
+    public static var proposedHint: String { proposedHint(in: .current) }
+    public static func proposedHint(in locale: Locale) -> String { String(localized: "Proposé par l'iPhone", bundle: bundle(locale)) }
+
     /// « Charge », « Lest », « Assistance », « Répétitions », « Durée » : l'étiquette VoiceOver d'une valeur réglable.
     public static func fieldName(_ field: WatchValueField, in set: WatchSet, locale: Locale = .current) -> String {
         switch field {

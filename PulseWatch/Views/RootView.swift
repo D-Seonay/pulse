@@ -1,8 +1,8 @@
 import PulseWatchLink
 import SwiftUI
 
-/// L'écran de la montre, choisi par le modèle (spec V2c §4.2 à §4.5), sur fond noir pur. La perte du lien pendant une séance est
-/// annoncée à VoiceOver (« iPhone injoignable ») en plus de la ligne affichée.
+/// L'écran de la montre, choisi par le modèle (spec V2c §4.2 à §4.5), sur fond noir pur. Les annonces VoiceOver (repos terminé,
+/// série validée, iPhone injoignable) partent du modèle, par son port `WatchAnnouncing`.
 struct RootView: View {
     let model: WatchSessionModel
 
@@ -10,10 +10,6 @@ struct RootView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             screen
-        }
-        .onChange(of: model.isReachable) { wasReachable, isReachable in
-            guard wasReachable, !isReachable, model.state != nil else { return }
-            AccessibilityNotification.Announcement(WatchSessionText.unreachable).post()
         }
     }
 
@@ -30,6 +26,7 @@ struct RootView: View {
     }
 }
 
+#if DEBUG
 #Preview("Série") {
     WatchPreview(.set) { RootView(model: $0) }
 }
@@ -38,3 +35,4 @@ struct RootView: View {
     WatchPreview(.rest) { RootView(model: $0) }
         .dynamicTypeSize(.accessibility5)
 }
+#endif

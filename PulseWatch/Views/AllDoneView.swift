@@ -36,6 +36,7 @@ struct AllDoneView: View {
     }
 }
 
+#if DEBUG
 #Preview("Toutes les séries") {
     WatchPreview(.allDone) { AllDoneView(model: $0) }
 }
@@ -44,3 +45,4 @@ struct AllDoneView: View {
     WatchPreview(.allDone) { AllDoneView(model: $0) }
         .dynamicTypeSize(.accessibility5)
 }
+#endif

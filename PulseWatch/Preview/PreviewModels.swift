@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 import PulseWatchLink
 import SwiftUI
@@ -137,3 +138,4 @@ struct WatchPreview<Content: View>: View {
         .task { model = await PreviewModels.model(for: scenario) }
     }
 }
+#endif

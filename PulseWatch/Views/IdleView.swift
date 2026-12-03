@@ -72,6 +72,7 @@ struct MessageView: View {
     }
 }
 
+#if DEBUG
 #Preview("Attente") {
     WatchPreview(.idle) { IdleView(model: $0) }
 }
@@ -98,3 +99,4 @@ struct MessageView: View {
     WatchPreview(.waitingOnPhone) { RootView(model: $0) }
         .dynamicTypeSize(.accessibility5)
 }
+#endif

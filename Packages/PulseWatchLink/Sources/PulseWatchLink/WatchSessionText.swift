@@ -94,6 +94,8 @@ public enum WatchSessionText {
 
     // MARK: Messages fixes
 
+    public static var setValidated: String { setValidated(in: .current) }
+    public static func setValidated(in locale: Locale) -> String { String(localized: "Série validée", bundle: bundle(locale)) }
     public static var unreachable: String { unreachable(in: .current) }
     public static func unreachable(in locale: Locale) -> String { String(localized: "iPhone injoignable", bundle: bundle(locale)) }
     public static var notSent: String { notSent(in: .current) }

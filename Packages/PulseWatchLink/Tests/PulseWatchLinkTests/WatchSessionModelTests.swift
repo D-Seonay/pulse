@@ -112,6 +112,37 @@ struct WatchSessionModelTests {
         #expect(bench.model.editedReps == nil)
         #expect(!bench.model.isSending)
         #expect(await bench.haptics.events == [.validated])
+        #expect(await bench.announcer.announcements == [WatchSessionText.setValidated])
+    }
+
+    @Test func validatedReplyAnnouncesAndVibrates() async {
+        let bench = await Bench()
+        await bench.model.receive(message(makeState(revision: 10)))
+        // Dernière série cochée : plus de série en cours, la séance continue.
+        await bench.link.setReply { _ in .state(makeState(revision: 20, current: nil)) }
+
+        await bench.model.validate()
+
+        #expect(bench.model.screen == .allDone)
+        #expect(await bench.haptics.events == [.validated])
+        #expect(await bench.announcer.announcements == [WatchSessionText.setValidated])
+    }
+
+    @Test func staleValidateReplyStaysSilent() async {
+        let bench = await Bench()
+        await bench.model.receive(message(makeState(revision: 10)))
+        // Réponse plus ancienne que l'état affiché : ignorée, la série n'est pas cochée.
+        await bench.link.setReply { _ in .state(makeState(revision: 5, current: makeSet(setTwo, number: 2))) }
+        await bench.model.validate()
+        // Réponse récente où la même série reste à faire : rien n'a été coché.
+        await bench.link.setReply { _ in .state(makeState(revision: 20)) }
+        await bench.model.validate()
+
+        #expect(await bench.commands().count == 2)
+        #expect(bench.model.state?.current?.setID == setOne)
+        #expect(bench.model.lastError == nil)
+        #expect(await bench.haptics.events.isEmpty)
+        #expect(await bench.announcer.announcements.isEmpty)
     }
 
     @Test func missingValueBlocksValidateUntilTheCrownSetsIt() async {
@@ -164,6 +195,18 @@ struct WatchSessionModelTests {
         await bench.model.restPlus30()
         await bench.model.skipRest()
         #expect(await bench.commands().isEmpty)
+    }
+
+    @Test func lostLinkDuringASessionIsAnnouncedOnce() async {
+        let bench = await Bench()
+        await bench.model.reachabilityChanged(false)  // sans séance : rien à annoncer
+        await bench.model.reachabilityChanged(true)
+        await bench.model.receive(message(makeState(revision: 10)))
+
+        await bench.model.reachabilityChanged(false)
+        await bench.model.reachabilityChanged(false)  // déjà injoignable : pas de seconde annonce
+
+        #expect(await bench.announcer.announcements == [WatchSessionText.unreachable])
     }
 
     @Test func reachableAgainRequestsTheState() async {

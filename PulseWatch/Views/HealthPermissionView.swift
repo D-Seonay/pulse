@@ -31,6 +31,7 @@ struct HealthPermissionView: View {
     }
 }
 
+#if DEBUG
 #Preview("Santé") {
     WatchPreview(.healthPermission) { HealthPermissionView(model: $0) }
 }
@@ -39,3 +40,4 @@ struct HealthPermissionView: View {
     WatchPreview(.healthPermission) { HealthPermissionView(model: $0) }
         .dynamicTypeSize(.accessibility5)
 }
+#endif
