@@ -121,6 +121,18 @@ struct HealthWorkoutExporterTests {
         #expect(await forwarder.forwarded == [watchWorkout])
     }
 
+    @Test func linkingNeverResurrectsADeletedSession() async throws {
+        let writer = StubWorkoutHealthWriter()
+        let saved = session()
+        try await workouts.save(saved)
+        let watchWorkout = UUID()
+        #expect(await exporter(writer).link(saved, workoutID: watchWorkout)?.healthKitUUID == watchWorkout.uuidString)
+        try await workouts.delete(id: saved.id)
+        #expect(await exporter(writer).link(saved, workoutID: watchWorkout) == nil)
+        #expect(try await workouts.session(id: saved.id) == nil)
+        #expect(await writer.saved.isEmpty)
+    }
+
     @Test func finishingALiveSessionWritesItToAppleHealth() async throws {
         let fixture = ActiveSessionFixture()
         let writer = StubWorkoutHealthWriter()

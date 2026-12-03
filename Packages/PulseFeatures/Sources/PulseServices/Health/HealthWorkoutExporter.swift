@@ -61,7 +61,7 @@ public final class HealthWorkoutExporter: Sendable {
         } catch {
             // Sans identifiant enregistré, l'entraînement ne pourrait plus être supprimé avec la séance : on le retire.
             logger.failure("Identifiant Apple Santé de la séance non enregistré", error)
-            await removeWorkout(id: id)
+            await removeOwnWorkout(id: id)
             return session
         }
         do {
@@ -73,32 +73,35 @@ public final class HealthWorkoutExporter: Sendable {
     }
 
     /// Enregistre dans la séance l'identifiant d'un entraînement écrit par la montre, sans rien écrire dans Apple Santé
-    /// (spec V2c §5.6), et rend la séance relue. En cas d'échec, rend la séance telle quelle.
-    public func link(_ session: WorkoutSession, workoutID: UUID) async -> WorkoutSession {
-        var linked = session
-        linked.healthKitUUID = workoutID.uuidString
+    /// (spec V2c §5.6), et rend la séance relue ; `nil` en cas d'échec. La séance est relue juste avant : une séance supprimée
+    /// entre-temps n'est pas recréée, et le lien échoue.
+    public func link(_ session: WorkoutSession, workoutID: UUID) async -> WorkoutSession? {
         do {
+            guard var linked = try await workouts.session(id: session.id) else { return nil }
+            linked.healthKitUUID = workoutID.uuidString
             try await workouts.save(linked)
+            return (try? await workouts.session(id: session.id)) ?? linked
         } catch {
             logger.failure("Entraînement de la montre non relié à la séance", error)
-            return session
-        }
-        do {
-            return try await workouts.session(id: session.id) ?? linked
-        } catch {
-            logger.failure("Séance reliée non relue", error)
-            return linked
+            return nil
         }
     }
 
-    /// Relie l'entraînement de la montre à la place de celui que l'iPhone avait écrit, puis supprime ce dernier : un lien
-    /// raté ne change rien, une suppression ratée laisse un doublon mais la séance garde l'entraînement de la montre.
-    public func replaceOwnWorkout(of session: WorkoutSession, with workoutID: UUID) async -> WorkoutSession {
-        let own = session.healthKitUUID.flatMap(UUID.init(uuidString:))
-        let linked = await link(session, workoutID: workoutID)
-        guard linked.healthKitUUID == workoutID.uuidString, let own, own != workoutID else { return linked }
-        await removeWorkout(id: own)
-        return linked
+    /// Supprime un entraînement écrit par l'iPhone ; rend `false` en cas d'échec.
+    @discardableResult
+    public func removeOwnWorkout(id: UUID) async -> Bool {
+        do {
+            try await writer.deleteWorkout(id: id)
+            return true
+        } catch {
+            logger.failure("Entraînement Apple Santé non supprimé", error)
+            return false
+        }
+    }
+
+    /// Demande à la montre de supprimer un entraînement qu'elle a écrit ; rien sans montre.
+    public func forwardDeletionToWatch(workoutID: UUID) async {
+        await watchDeletion?.forwardDeletion(workoutID: workoutID)
     }
 
     /// Supprime l'entraînement Apple Santé de la séance, s'il y en a un. Un échec est ignoré : la séance reste supprimée.
@@ -106,16 +109,8 @@ public final class HealthWorkoutExporter: Sendable {
     /// et elle n'a pas d'effet sur un entraînement de l'iPhone.
     public func removeWorkout(of session: WorkoutSession) async {
         guard let id = session.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return }
-        await removeWorkout(id: id)
-        await watchDeletion?.forwardDeletion(workoutID: id)
-    }
-
-    private func removeWorkout(id: UUID) async {
-        do {
-            try await writer.deleteWorkout(id: id)
-        } catch {
-            logger.failure("Entraînement Apple Santé non supprimé", error)
-        }
+        await removeOwnWorkout(id: id)
+        await forwardDeletionToWatch(workoutID: id)
     }
 
     /// Une séance Pulse terminée, avec une fin, pas encore écrite.

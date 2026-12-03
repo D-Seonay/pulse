@@ -47,8 +47,9 @@ public protocol WorkoutHealthWriting: Sendable {
     /// Supprime l'entraînement écrit par Pulse, et son énergie ; sans effet s'il n'existe plus.
     func deleteWorkout(id: UUID) async throws
     /// L'entraînement écrit par Pulse (iPhone ou montre) dont `HKMetadataKeyExternalUUID` est la séance ;
-    /// le plus récent s'il y en a plusieurs.
-    func workoutID(forSession sessionID: UUID) async -> UUID?
+    /// le plus récent s'il y en a plusieurs ; `nil` quand il n'y en a pas. Une recherche ratée (iPhone verrouillé) lève :
+    /// elle ne dit pas que la montre n'a rien écrit.
+    func workoutID(forSession sessionID: UUID) async throws -> UUID?
     /// FC moyenne et maximale des échantillons associés à l'entraînement ; `nil` sans entraînement ou sans lecture permise.
     func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary?
 }
@@ -62,6 +63,8 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     public private(set) var saved: [UUID: StrengthWorkoutEntry] = [:]
     public private(set) var deleted: [UUID] = []
     private let failsOnSave: Bool
+    private var failsOnDelete = false
+    private var failsOnLookup = false
     private var workoutsBySession: [UUID: UUID] = [:]
     private var heartRates: [UUID: WorkoutHeartRateSummary] = [:]
 
@@ -92,6 +95,7 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     }
 
     public func deleteWorkout(id: UUID) async throws {
+        if failsOnDelete { throw Failure() }
         saved[id] = nil
         deleted.append(id)
     }
@@ -106,8 +110,19 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
         heartRates[workoutID] = summary
     }
 
-    public func workoutID(forSession sessionID: UUID) async -> UUID? {
-        workoutsBySession[sessionID]
+    /// Fait lever les suppressions qui suivent, ou les laisse passer.
+    public func setFailsOnDelete(_ fails: Bool) {
+        failsOnDelete = fails
+    }
+
+    /// Fait lever les recherches d'entraînement par séance qui suivent, ou les laisse passer.
+    public func setFailsOnLookup(_ fails: Bool) {
+        failsOnLookup = fails
+    }
+
+    public func workoutID(forSession sessionID: UUID) async throws -> UUID? {
+        if failsOnLookup { throw Failure() }
+        return workoutsBySession[sessionID]
     }
 
     public func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary? {

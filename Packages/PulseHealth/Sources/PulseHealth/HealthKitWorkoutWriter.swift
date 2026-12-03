@@ -70,8 +70,9 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         }
     }
 
-    /// Cherche parmi toutes les sources (iPhone et montre), sans `HKSource.default()` : la clé externe suffit.
-    public func workoutID(forSession sessionID: UUID) async -> UUID? {
+    /// Cherche parmi toutes les sources (iPhone et montre), sans `HKSource.default()` : la clé externe suffit. Une requête
+    /// ratée (Santé fermée, iPhone verrouillé) lève, pour que le rattrapage garde sa passation.
+    public func workoutID(forSession sessionID: UUID) async throws -> UUID? {
         guard HKHealthStore.isHealthDataAvailable() else { return nil }
         let predicate = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID,
                                                     allowedValues: [sessionID.uuidString])
@@ -82,7 +83,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
             return try await descriptor.result(for: store).first?.uuid
         } catch {
             logger.failure("Recherche de l'entraînement d'une séance en échec", error)
-            return nil
+            throw error
         }
     }
 

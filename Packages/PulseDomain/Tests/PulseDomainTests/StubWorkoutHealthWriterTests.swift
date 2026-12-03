@@ -3,14 +3,32 @@ import Foundation
 import Testing
 
 struct StubWorkoutHealthWriterTests {
-    @Test func stubFindsAWorkoutBySessionID() async {
+    @Test func stubFindsAWorkoutBySessionID() async throws {
         let stub = StubWorkoutHealthWriter()
         let session = UUID()
         let workout = UUID()
-        #expect(await stub.workoutID(forSession: session) == nil)
+        #expect(try await stub.workoutID(forSession: session) == nil)
         await stub.setWorkout(workout, forSession: session)
-        #expect(await stub.workoutID(forSession: session) == workout)
-        #expect(await stub.workoutID(forSession: UUID()) == nil)
+        #expect(try await stub.workoutID(forSession: session) == workout)
+        #expect(try await stub.workoutID(forSession: UUID()) == nil)
+    }
+
+    @Test func stubLookupAndDeleteCanFail() async throws {
+        let stub = StubWorkoutHealthWriter()
+        let session = UUID()
+        let workout = try await stub.save(StrengthWorkoutEntry(sessionID: session, start: .now, end: .now, energyKcal: nil))
+        await stub.setWorkout(workout, forSession: session)
+        await stub.setFailsOnLookup(true)
+        await stub.setFailsOnDelete(true)
+        await #expect(throws: StubWorkoutHealthWriter.Failure.self) { try await stub.workoutID(forSession: session) }
+        await #expect(throws: StubWorkoutHealthWriter.Failure.self) { try await stub.deleteWorkout(id: workout) }
+        #expect(await stub.saved[workout] != nil)
+        #expect(await stub.deleted.isEmpty)
+        await stub.setFailsOnLookup(false)
+        await stub.setFailsOnDelete(false)
+        #expect(try await stub.workoutID(forSession: session) == workout)
+        try await stub.deleteWorkout(id: workout)
+        #expect(await stub.deleted == [workout])
     }
 
     @Test func stubReturnsTheConfiguredHeartRate() async {

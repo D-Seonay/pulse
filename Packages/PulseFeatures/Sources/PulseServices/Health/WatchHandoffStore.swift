@@ -2,13 +2,27 @@ import Foundation
 import Synchronization
 
 /// Une séance enregistrée dont la montre doit écrire l'entraînement Santé (spec V2c §5.6) : son identifiant et son heure de fin.
+/// Après un compte rendu « écrit » qui n'a pas pu aller au bout, elle garde aussi ce qu'il reste à faire, rejoué par le
+/// rattrapage jusqu'à ce que la séance ait un seul entraînement relié.
 public struct WatchHandoff: Sendable, Equatable, Codable {
     public var sessionID: UUID
     public var endedAt: Date
+    /// L'entraînement de la montre, connu par son compte rendu, encore à relier. Les deux entraînements portent la séance en
+    /// métadonnée : une recherche par séance ne les distinguerait pas.
+    public var watchWorkoutID: UUID?
+    /// L'entraînement de l'iPhone, remplacé par celui de la montre, encore à supprimer.
+    public var replacedWorkoutID: UUID?
 
-    public init(sessionID: UUID, endedAt: Date) {
+    public init(sessionID: UUID, endedAt: Date, watchWorkoutID: UUID? = nil, replacedWorkoutID: UUID? = nil) {
         self.sessionID = sessionID
         self.endedAt = endedAt
+        self.watchWorkoutID = watchWorkoutID
+        self.replacedWorkoutID = replacedWorkoutID
+    }
+
+    /// Vrai quand un compte rendu « écrit » attend la fin de son traitement : rejoué sans attendre l'heure du rattrapage.
+    var hasPendingWork: Bool {
+        watchWorkoutID != nil || replacedWorkoutID != nil
     }
 }
 

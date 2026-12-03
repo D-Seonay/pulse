@@ -41,67 +41,110 @@ public final class WatchHealthHandoff: Sendable {
     }
 
     /// Le compte rendu de la montre : son entraînement relié à la séance, ou écrit par l'iPhone si elle l'a jeté. Rend la FC
-    /// pour le récap, en mémoire seulement ; `nil` sans FC ou pour une séance inconnue, dont le compte rendu est ignoré.
+    /// pour le récap, en mémoire seulement ; `nil` sans FC ou pour une séance inconnue. Un entraînement écrit pour une séance
+    /// supprimée entre-temps est renvoyé à la montre pour suppression ; un compte rendu « jeté » d'une séance inconnue est
+    /// ignoré. Une séance illisible garde le compte rendu « écrit » dans la passation, rejoué au rattrapage.
     public func receive(_ report: WatchWorkoutReport) async -> WorkoutHeartRateSummary? {
         let known = try? await queue.run { () async throws -> Bool in
-            guard let session = try await self.workouts.session(id: report.sessionID) else { return false }
+            let session: WorkoutSession?
+            do {
+                session = try await self.workouts.session(id: report.sessionID)
+            } catch {
+                logger.failure("Séance du compte rendu de la montre non relue", error)
+                if case let .saved(workoutID) = report.outcome {
+                    self.store.add(self.pending(report.sessionID, watchWorkoutID: workoutID))
+                }
+                return true
+            }
             switch report.outcome {
             case let .saved(workoutID):
-                await self.adopt(workoutID, for: session)
+                await self.settle(self.pending(report.sessionID, watchWorkoutID: workoutID), session: session)
             case .discarded:
                 // L'exportateur n'écrit qu'une séance terminée encore sans entraînement : jamais une séance abandonnée.
+                guard let session else { return false }
                 _ = await self.exporter.export(session)
                 self.store.remove(session.id)
             }
-            return true
+            return session != nil
         }
         guard known == true else { return nil }
         return report.heartRateSummary
     }
 
     /// Au lancement et à chaque passage du jour : chaque passation de plus d'une heure se solde par l'entraînement de la
-    /// montre trouvé dans Santé, sinon par une écriture de l'iPhone. Une séance supprimée entre-temps n'efface que sa passation.
+    /// montre trouvé dans Santé, sinon par une écriture de l'iPhone ; un compte rendu resté en suspens est rejoué sans
+    /// attendre. Une séance ou une recherche Santé illisible (iPhone verrouillé) garde la passation pour la fois suivante.
     public func catchUp() async {
         _ = try? await queue.run {
             let now = self.now()
-            for handoff in self.store.all() where now.timeIntervalSince(handoff.endedAt) > Self.catchUpAfter {
-                await self.catchUp(handoff)
+            for handoff in self.store.all()
+            where handoff.hasPendingWork || now.timeIntervalSince(handoff.endedAt) > Self.catchUpAfter {
+                do {
+                    try await self.catchUp(handoff)
+                } catch {
+                    logger.failure("Passation de la montre non rattrapée", error)
+                }
             }
         }
     }
 
-    private func catchUp(_ handoff: WatchHandoff) async {
-        let session: WorkoutSession?
-        do {
-            session = try await workouts.session(id: handoff.sessionID)
-        } catch {
-            // La passation reste : le prochain rattrapage relira la séance.
-            logger.failure("Séance de la passation non relue", error)
-            return
-        }
-        guard let session, session.healthKitUUID == nil else {
-            store.remove(handoff.sessionID)
-            return
-        }
-        if let workoutID = await writer.workoutID(forSession: session.id) {
-            // Un lien raté garde la passation : le prochain rattrapage retrouvera le même entraînement.
-            guard await exporter.link(session, workoutID: workoutID).healthKitUUID == workoutID.uuidString else { return }
+    private func catchUp(_ handoff: WatchHandoff) async throws {
+        let session = try await workouts.session(id: handoff.sessionID)
+        if handoff.hasPendingWork {
+            await settle(handoff, session: session)
+        } else if let session {
+            guard session.healthKitUUID == nil else {
+                store.remove(handoff.sessionID)
+                return
+            }
+            if let workoutID = try await writer.workoutID(forSession: session.id) {
+                var found = handoff
+                found.watchWorkoutID = workoutID
+                await settle(found, session: session)
+            } else {
+                _ = await exporter.export(session)
+                store.remove(handoff.sessionID)
+            }
         } else {
-            _ = await exporter.export(session)
+            // Séance supprimée : l'entraînement que la montre aurait écrit n'a plus de séance, elle le supprime.
+            if let workoutID = try await writer.workoutID(forSession: handoff.sessionID) {
+                await exporter.forwardDeletionToWatch(workoutID: workoutID)
+            }
+            store.remove(handoff.sessionID)
         }
-        store.remove(handoff.sessionID)
     }
 
-    /// Relie l'entraînement de la montre ; celui que l'iPhone aurait déjà écrit (montre longtemps hors de portée) est
-    /// supprimé. Le même identifiant déjà relié ne change rien. Un lien raté garde la passation pour le rattrapage.
-    private func adopt(_ workoutID: UUID, for session: WorkoutSession) async {
-        if session.healthKitUUID != workoutID.uuidString {
-            let linked = session.healthKitUUID == nil
-                ? await exporter.link(session, workoutID: workoutID)
-                : await exporter.replaceOwnWorkout(of: session, with: workoutID)
-            guard linked.healthKitUUID == workoutID.uuidString else { return }
+    /// La passation de la séance, ou une nouvelle si elle n'en a plus (l'iPhone a déjà écrit), avec l'entraînement de la
+    /// montre à relier.
+    private func pending(_ sessionID: UUID, watchWorkoutID: UUID) -> WatchHandoff {
+        var handoff = store.all().first { $0.sessionID == sessionID } ?? WatchHandoff(sessionID: sessionID, endedAt: now())
+        handoff.watchWorkoutID = watchWorkoutID
+        return handoff
+    }
+
+    /// Mène au bout un entraînement de la montre connu : le relier, puis supprimer celui que l'iPhone avait écrit (montre
+    /// longtemps hors de portée). Chaque étape est notée dans la passation avant d'être tentée : ce qui échoue y reste, et le
+    /// rattrapage le rejoue jusqu'à un seul entraînement relié. Le même identifiant déjà relié ne change rien. Sans séance
+    /// (supprimée entre-temps), la montre est priée de supprimer son entraînement.
+    private func settle(_ handoff: WatchHandoff, session: WorkoutSession?) async {
+        var pending = handoff
+        if let watchWorkout = pending.watchWorkoutID {
+            if let session {
+                if session.healthKitUUID != watchWorkout.uuidString {
+                    if let own = session.healthKitUUID.flatMap(UUID.init(uuidString:)) { pending.replacedWorkoutID = own }
+                    store.add(pending)
+                    guard await exporter.link(session, workoutID: watchWorkout) != nil else { return }
+                }
+            } else {
+                await exporter.forwardDeletionToWatch(workoutID: watchWorkout)
+            }
+            pending.watchWorkoutID = nil
         }
-        store.remove(session.id)
+        if let replaced = pending.replacedWorkoutID {
+            store.add(pending)
+            guard await exporter.removeOwnWorkout(id: replaced) else { return }
+        }
+        store.remove(pending.sessionID)
     }
 }
 
