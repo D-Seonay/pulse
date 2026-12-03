@@ -387,9 +387,9 @@ Lecture de la documentation Apple (pages du site développeur, fils du forum). A
 **Conséquences pour le plan**
 - Tâche 2 : ajouter `WatchMessage.deleteWorkout(UUID)` (transport `transferUserInfo`), avec test d'aller-retour.
 - Tâches 9 et 13 : la montre supprime l'entraînement demandé avec `HKSource.default()`. Aucun entitlement à ajouter pour `startWatchApp` ; capacité HealthKit et textes « vous » sur la montre.
-- Tâche 9 : Info.plist montre avec `WKApplication` = true, `WKCompanionAppBundleIdentifier` = `fr.seonay.pulse`, `WKRunsIndependentlyOfCompanionApp` = false, `WKBackgroundModes` = [`workout-processing`] ; `check-info-plist.sh` garde l'interdit côté iPhone.
+- Tâche 12 : Info.plist montre avec `WKApplication` = true, `WKCompanionAppBundleIdentifier` = `fr.seonay.pulse`, `WKRunsIndependentlyOfCompanionApp` = false, `WKBackgroundModes` = [`workout-processing`] ; `check-info-plist.sh` garde l'interdit côté iPhone.
 - §5.6 : une FC peut rester orpheline après `discardWorkout()` ; acceptée, à vérifier sur appareil.
-- Ne jamais décider d'un chemin sur `isReachable` : réponse sous 5 s, sinon « Non envoyé » (§5.3).
+- `isReachable` reste un indice : côté montre, il grise les commandes comme le dit le §4.4 (la doc le garantit en avant-plan et pendant une séance d'entraînement). Mais aucun résultat n'en dépend : chaque commande attend sa réponse sous 5 s, sinon « Non envoyé » (§5.3). Si les simulateurs jumelés le donnent faux à tort, l'essai se fait sur appareil.
 
 ## 13. Laissé à Mathéo
 - Répondre aux questions du §11.
