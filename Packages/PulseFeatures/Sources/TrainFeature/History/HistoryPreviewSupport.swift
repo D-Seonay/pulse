@@ -114,6 +114,7 @@ struct HistoryPreviewHost: View {
 /// Affiche le détail de la séance Hevy « Push » de l'aperçu.
 struct SessionDetailPreviewHost: View {
     @State private var model: SessionDetailModel?
+    var withHeartRate = false
 
     var body: some View {
         NavigationStack {
@@ -125,7 +126,10 @@ struct SessionDetailPreviewHost: View {
         }
         .task {
             let environment = await HistoryPreviewSupport.environment()
-            model = SessionDetailModel(environment: environment, sessionID: HistoryPreviewSupport.pushID ?? UUID())
+            let detail = SessionDetailModel(environment: environment, sessionID: HistoryPreviewSupport.pushID ?? UUID())
+            await detail.load()
+            if withHeartRate { detail.showHeartRateForPreview(WorkoutHeartRateSummary(average: 118, max: 162)) }
+            model = detail
         }
         .preferredColorScheme(.light)
     }
@@ -150,6 +154,11 @@ struct SessionDetailPreviewHost: View {
 
 #Preview("Détail d'une séance, accessibilité XL") {
     SessionDetailPreviewHost()
+        .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Détail avec la FC de la montre, accessibilité XL") {
+    SessionDetailPreviewHost(withHeartRate: true)
         .dynamicTypeSize(.accessibility3)
 }
 

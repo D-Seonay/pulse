@@ -1,4 +1,5 @@
 import Foundation
+import LiveSessionFeature
 import PulseDomain
 import PulseServices
 import PulseWatchLink
@@ -208,15 +209,38 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
 /// La FC du compte rendu de la montre, pour le récap (spec V2c §5.7) : en mémoire seulement, jamais dans le snapshot, dans la
 /// séance synchronisée ni dans les préférences. Le récap de la séance la lit par l'identifiant de la séance ; elle disparaît
 /// avec l'app.
-final class RecapHeartRates: Sendable {
-    private let summaries = Mutex<[UUID: WorkoutHeartRateSummary]>([:])
+final class RecapHeartRates: WatchHeartRateSource {
+    private struct State {
+        var summaries: [UUID: WorkoutHeartRateSummary] = [:]
+        /// Les récaps ouverts qui attendent le compte rendu de leur séance.
+        var watchers: [UUID: [UUID: AsyncStream<WorkoutHeartRateSummary>.Continuation]] = [:]
+    }
+
+    private let state = Mutex(State())
 
     func record(_ summary: WorkoutHeartRateSummary, for sessionID: UUID) {
-        summaries.withLock { $0[sessionID] = summary }
+        state.withLock {
+            $0.summaries[sessionID] = summary
+            for continuation in $0.watchers[sessionID]?.values ?? [:].values { continuation.yield(summary) }
+        }
     }
 
     func summary(for sessionID: UUID) -> WorkoutHeartRateSummary? {
-        summaries.withLock { $0[sessionID] }
+        state.withLock { $0.summaries[sessionID] }
+    }
+
+    /// La FC déjà connue, puis chaque nouvelle tant que le flux est suivi.
+    func summaries(for sessionID: UUID) -> AsyncStream<WorkoutHeartRateSummary> {
+        AsyncStream { continuation in
+            let token = UUID()
+            state.withLock {
+                if let known = $0.summaries[sessionID] { continuation.yield(known) }
+                $0.watchers[sessionID, default: [:]][token] = continuation
+            }
+            continuation.onTermination = { [weak self] _ in
+                self?.state.withLock { _ = $0.watchers[sessionID]?.removeValue(forKey: token) }
+            }
+        }
     }
 }
 

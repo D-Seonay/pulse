@@ -32,6 +32,12 @@ public final class HealthWorkoutExporter: Sendable {
         await writer.writeAccess()
     }
 
+    /// La FC moyenne et maximale de l'entraînement Santé d'une séance, lue à l'affichage et jamais gardée (spec V2c §5.7) ;
+    /// `nil` sans lecture permise ou sans échantillon.
+    public func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary? {
+        await writer.heartRateSummary(workoutID: workoutID)
+    }
+
     /// La demande système, après l'écran d'explication.
     public func requestAccess() async -> HealthWriteAccess {
         await writer.requestWriteAccess()

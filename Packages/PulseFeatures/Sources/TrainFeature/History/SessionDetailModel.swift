@@ -86,8 +86,11 @@ public final class SessionDetailModel {
     /// La section Photos ; `nil` sans service des photos, ou pour une séance qui n'en accepte pas (Apple Santé). Créée une fois la
     /// séance lue, et gardée : relire la séance (après une correction) ne vide pas la section.
     public private(set) var photos: SessionPhotosModel?
+    /// La FC de l'entraînement Santé lié à la séance, lue à l'affichage et jamais gardée (spec V2c §5.7) ; `nil` sans
+    /// entraînement, sans lecture permise ou sans échantillon.
+    public internal(set) var heartRate: WorkoutHeartRateSummary?
 
-    @ObservationIgnored private let environment: TrainEnvironment
+    @ObservationIgnored let environment: TrainEnvironment
     @ObservationIgnored private let sessionID: UUID
     @ObservationIgnored private(set) var directory: ExerciseDirectory
     /// Les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8) : leurs RPE sont masqués des lignes, pas effacés.
@@ -114,6 +117,7 @@ public final class SessionDetailModel {
             musclesSpokenText = session.map { Self.musclesSpokenText(weights: muscleWeights(of: $0)) } ?? ""
             errorMessage = nil
             hasLoaded = true
+            await loadHeartRate()
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu lire cette séance.", bundle: .module)
         }
@@ -149,19 +153,6 @@ public final class SessionDetailModel {
             profile.updatedAt = now
         }
         return (program.id, dayID)
-    }
-
-    /// La correction à ouvrir, depuis la séance telle qu'enregistrée.
-    public func correction() -> SessionCorrection? {
-        session.map(SessionCorrection.init(session:))
-    }
-
-    /// Les exercices de la séance et leurs séries corrigeables, dans l'ordre, pour la feuille de correction.
-    public var correctableBlocks: [(name: String, setIDs: [UUID])] {
-        blocks.compactMap { block in
-            let ids = block.sets.filter { $0.type != .warmup }.map(\.id)
-            return ids.isEmpty ? nil : (block.name, ids)
-        }
     }
 
     /// Enregistre la séance corrigée, relue à l'instant, puis recalcule les records et relit le détail (spec M6 §8).

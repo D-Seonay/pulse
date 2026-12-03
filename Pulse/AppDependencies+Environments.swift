@@ -113,7 +113,7 @@ extension AppDependencies {
     func liveSessionEnvironment() -> LiveSessionEnvironment {
         LiveSessionEnvironment(service: liveSession, train: trainEnvironment(), notifications: liveSessionNotifications,
                                supplements: supplementsEnvironment(), calendar: calendar, now: now, reviewPrompt: reviewPrompt,
-                               once: once)
+                               once: once, heartRates: watch.heartRates)
     }
 
     /// La demande de note au récap (au plus une par version, gardée dans `UserDefaults`) ; aucune dans les modes des tests
