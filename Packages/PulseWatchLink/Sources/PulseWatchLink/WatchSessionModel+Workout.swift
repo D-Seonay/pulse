@@ -150,7 +150,8 @@ extension WatchSessionModel {
     // MARK: - Sans séance
 
     /// L'iPhone n'a plus de séance : une séance HealthKit encore ouverte est jetée, l'iPhone écrira lui-même. Ignoré pendant une fin :
-    /// l'iPhone publie « aucune séance » juste après l'état final, la fin garde la main sur la séance HealthKit et sur l'écran.
+    /// l'iPhone n'envoie que l'état final, mais une demande d'état peut répondre « aucune séance » juste après ; la fin garde la main
+    /// sur la séance HealthKit et sur l'écran.
     func clearWithoutSession() async {
         guard state?.ending == nil else { return }
         cancelTimers()

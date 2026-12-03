@@ -74,10 +74,11 @@ struct ActiveSessionFixture {
     }
 }
 
-/// Un snapshot dont on peut faire échouer l'écriture.
+/// Un snapshot dont on peut faire échouer l'écriture ou la lecture.
 actor FailingActiveSessionStore: ActiveSessionStore {
     private let inner = InMemoryActiveSessionStore()
     private var failsOnSave = false
+    private var failsOnLoad = false
 
     struct Failure: Error {}
 
@@ -85,8 +86,13 @@ actor FailingActiveSessionStore: ActiveSessionStore {
         failsOnSave = value
     }
 
+    func setFailsOnLoad(_ value: Bool) {
+        failsOnLoad = value
+    }
+
     func load() async throws -> ActiveSessionSnapshot? {
-        try await inner.load()
+        if failsOnLoad { throw Failure() }
+        return try await inner.load()
     }
 
     func save(_ snapshot: ActiveSessionSnapshot) async throws {

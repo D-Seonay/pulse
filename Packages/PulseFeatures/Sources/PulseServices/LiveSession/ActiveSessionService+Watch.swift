@@ -23,13 +23,14 @@ extension ActiveSessionService {
         watchRevisions.next(at: now())
     }
 
-    /// L'état courant pour une demande de la montre ; `nil` sans séance en direct.
-    public func watchState() async -> WatchSessionState? {
-        let state = try? await queue.run { () async throws -> WatchSessionState? in
+    /// L'état courant pour une demande de la montre ; `nil` sans séance en direct (snapshot absent, illisible ou séance
+    /// passée). Lève quand le snapshot ne se lit pas (magasin indisponible, iPhone pas encore déverrouillé) : ce n'est pas
+    /// « aucune séance », qui ferait jeter à la montre sa séance HealthKit.
+    public func watchState() async throws -> WatchSessionState? {
+        try await queue.run { () async throws -> WatchSessionState? in
             guard let session = try await self.loadSession(), !session.isPastEntry else { return nil }
             return Self.watchState(for: session, revision: self.nextWatchRevision())
         }
-        return state ?? nil
     }
 
     /// Applique la commande dans la file, retient le statut HealthKit de la montre (`watchWorkoutBeganAt`), et rend l'état à
@@ -38,9 +39,9 @@ extension ActiveSessionService {
     /// Valider coche la série seulement si elle est encore la suivante, comme `validateFromActivity(set:)`, avec les valeurs
     /// envoyées, bornées ; si elles diffèrent de celles de la série, la modification et la validation font une seule écriture
     /// et une seule publication. −30 s, +30 s et Passer ne visent que le repos en cours. Une écriture ratée rend l'état
-    /// enregistré, d'avant la commande.
-    public func applyFromWatch(_ command: WatchCommand, workout: WatchWorkoutStatus) async -> WatchSessionState? {
-        let state = try? await queue.run { () async throws -> WatchSessionState? in
+    /// enregistré, d'avant la commande. Lève quand le snapshot ne se lit pas, comme `watchState()`.
+    public func applyFromWatch(_ command: WatchCommand, workout: WatchWorkoutStatus) async throws -> WatchSessionState? {
+        try await queue.run { () async throws -> WatchSessionState? in
             guard let stored = try await self.loadSession(), !stored.isPastEntry else { return nil }
             let loaded = stored.remembering(workout)
             let now = self.now()
@@ -50,16 +51,15 @@ extension ActiveSessionService {
             }
             return await self.currentWatchState(stored: stored, loaded: loaded, now: now)
         }
-        return state ?? nil
     }
 
-    /// Demande d'état : retient le statut HealthKit et rend l'état courant.
-    public func watchRequestedState(workout: WatchWorkoutStatus) async -> WatchSessionState? {
-        let state = try? await queue.run { () async throws -> WatchSessionState? in
+    /// Demande d'état : retient le statut HealthKit et rend l'état courant. Lève quand le snapshot ne se lit pas, comme
+    /// `watchState()`.
+    public func watchRequestedState(workout: WatchWorkoutStatus) async throws -> WatchSessionState? {
+        try await queue.run { () async throws -> WatchSessionState? in
             guard let stored = try await self.loadSession(), !stored.isPastEntry else { return nil }
             return await self.currentWatchState(stored: stored, loaded: stored.remembering(workout), now: self.now())
         }
-        return state ?? nil
     }
 
     /// L'état rendu sans geste : le statut de la montre enregistré s'il change (sans toucher à `lastActionAt`, ce n'est pas un
@@ -77,7 +77,7 @@ extension ActiveSessionService {
         await watch.update(Self.watchState(for: new, revision: nextWatchRevision()))
     }
 
-    /// La séance a pris fin (enregistrée ou abandonnée) : l'état final, puis plus de séance. Rien pour une séance passée.
+    /// La séance a pris fin (enregistrée ou abandonnée) : l'état final seul, qui porte la fin. Rien pour une séance passée.
     func endWatch(_ session: LiveSession, ending: WatchSessionEnding) async {
         guard !session.isPastEntry else { return }
         await watch.end(Self.watchState(for: session, revision: nextWatchRevision(), ending: ending))

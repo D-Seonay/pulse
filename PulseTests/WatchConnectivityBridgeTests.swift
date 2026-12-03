@@ -136,6 +136,62 @@ import Testing
         #expect(current?.sessionID == session.id)
     }
 
+    /// Un snapshot illisible (iPhone pas encore déverrouillé) n'est pas « aucune séance » : la réponse est vide, la montre garde
+    /// sa séance HealthKit (« Non envoyé » pour une commande, demande d'état ignorée).
+    @Test func unreadableStoreGetsAnEmptyReply() async throws {
+        let dependencies = AppDependencies.testing()
+        let service = ActiveSessionService(
+            store: UnreadableActiveSessionStore(), workouts: dependencies.workouts, profiles: dependencies.profiles,
+            settings: dependencies.exerciseSettings, userExercises: dependencies.userExercises, records: dependencies.records,
+            library: dependencies.content, restNotifier: StubRestTimerNotifier(), activity: StubSessionActivityController(),
+            calendar: dependencies.calendar, now: { Self.start })
+        let transport = RecordingWatchTransport(status: .watchApp(reachable: true))
+        let bridge = WatchConnectivityBridge(transport: transport, launcher: RecordingWatchAppLauncher(),
+                                             preferences: InMemoryWatchPreferencesStore())
+        bridge.connect(service: service, handoff: nil, heartRates: RecapHeartRates())
+
+        let command = WatchMessage.command(.skipRest(restStartedAt: Self.start), workout: .running(beganAt: Self.start))
+        #expect(await bridge.reply(to: try Self.payload(command)) == nil)
+        #expect(await bridge.reply(to: try Self.payload(.requestState(workout: .running(beganAt: Self.start)))) == nil)
+        #expect(await bridge.reply(to: Data("{}".utf8)) == nil)
+        await bridge.watchLinkChanged()
+        #expect(transport.contexts.isEmpty && transport.messages.isEmpty)
+    }
+
+    /// Une séance démarrée avant l'activation de la session (intention au lancement à froid) rejoint la montre dès qu'elle peut
+    /// recevoir l'état, sans ouvrir l'app montre après coup.
+    @Test func linkChangePublishesTheLiveSession() async throws {
+        let dependencies = AppDependencies.testing()
+        let transport = RecordingWatchTransport(status: .unavailable)
+        let launcher = RecordingWatchAppLauncher()
+        let bridge = WatchConnectivityBridge(transport: transport, launcher: launcher,
+                                             preferences: InMemoryWatchPreferencesStore())
+        bridge.connect(service: dependencies.liveSession, handoff: nil, heartRates: RecapHeartRates())
+        await bridge.watchLinkChanged()
+        #expect(transport.contexts.isEmpty)
+
+        transport.setStatus(.watchApp(reachable: false))
+        await bridge.watchLinkChanged()
+        #expect(transport.contexts.isEmpty)  // pas de séance : rien
+
+        let session = try await dependencies.liveSession.start(.free(policy: ProgressionPolicy(allowsIncrease: true)))
+        await bridge.watchLinkChanged()
+        guard case let .state(state)? = transport.contexts.last.flatMap(Self.decoded) else { Issue.record("état attendu"); return }
+        #expect(state?.sessionID == session.id)
+        #expect(launcher.launches == 0)
+    }
+
+    @Test func replyHandlerRunsOnce() {
+        let replies = Mutex<[[String: Data]]>([])
+        let reply = WatchReply { message in
+            replies.withLock { $0.append(message.compactMapValues { $0 as? Data }) }
+        }
+        let payload = Data("état".utf8)
+        reply.send(payload)
+        reply.send(nil)
+        #expect(replies.withLock { $0 } == [[WatchCodec.key: payload]])
+    }
+
     @Test func reportIsHandedToTheHandoff() async throws {
         let dependencies = AppDependencies.testing()
         let writer = StubWorkoutHealthWriter()
@@ -243,5 +299,22 @@ private final class RecordingWatchAppLauncher: WatchAppLaunching {
 
     func launchWatchApp() {
         count.withLock { $0 += 1 }
+    }
+}
+
+/// Un snapshot qui ne se lit jamais : un magasin indisponible, iPhone pas encore déverrouillé.
+private actor UnreadableActiveSessionStore: ActiveSessionStore {
+    struct Failure: Error {}
+
+    func load() async throws -> ActiveSessionSnapshot? {
+        throw Failure()
+    }
+
+    func save(_ snapshot: ActiveSessionSnapshot) async throws {
+        throw Failure()
+    }
+
+    func clear() async throws {
+        throw Failure()
     }
 }

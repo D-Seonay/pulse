@@ -38,7 +38,7 @@ struct ActiveSessionWatchTests {
         let service = fixture.makeService()
         let session = try await service.start(launch)
         _ = try await validate(service, session.exercises[0], 0)
-        #expect(await service.watchState() == nil)
+        #expect(try await service.watchState() == nil)
         _ = try await service.finish(overallRPE: 7, note: nil, endedAt: interval.end)
         #expect(await fixture.watch.calls.isEmpty)
     }
@@ -67,27 +67,27 @@ struct ActiveSessionWatchTests {
         _ = try await validate(service, session.exercises[0], 0)
         fixture.clock.set("2026-11-02T07:59")
         _ = try await validate(service, session.exercises[0], 1)
-        let reply = try #require(await service.watchState())
+        let reply = try #require(try await service.watchState())
         let revisions = await fixture.watch.states.map(\.revision) + [reply.revision]
         #expect(revisions.count == 4)
         #expect(zip(revisions, revisions.dropFirst()).allSatisfy { $0 < $1 })
         // L'horloge rattrapée, la révision redevient l'heure de publication.
         fixture.clock.set("2026-11-02T08:05")
-        #expect(await service.watchState()?.revision == fixture.clock.now)
+        #expect(try await service.watchState()?.revision == fixture.clock.now)
     }
 
     @Test func watchStateCarriesTheAppWeightUnit() async throws {
         let (service, _) = try await fixture.startPush()
-        let state = await PulseUnits.$scoped.withValue(PulseUnits(weightUnit: .lb)) { await service.watchState() }
+        let state = try await PulseUnits.$scoped.withValue(PulseUnits(weightUnit: .lb)) { try await service.watchState() }
         #expect(state?.weightUnit == .lb)
-        #expect(await service.watchState()?.weightUnit == .kg)
+        #expect(try await service.watchState()?.weightUnit == .kg)
     }
 
     @Test func watchStateCarriesTheNextSetAndItsLastValues() async throws {
         let (service, session) = try await fixture.startPush()
         let bench = session.exercises[0]
         _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
-        let state = try #require(await service.watchState())
+        let state = try #require(try await service.watchState())
         let current = try #require(state.current)
         #expect(current.setID == bench.sets[1].id && current.number == 2)
         #expect(current.lastWeightKg == bench.sets[0].proposed.weightKg && current.lastReps == bench.sets[0].proposed.reps)
@@ -98,7 +98,7 @@ struct ActiveSessionWatchTests {
         // Une série modifiée porte ses valeurs, et l'indique.
         let edited = try await service.apply(.edit(exercise: bench.id, set: bench.sets[1].id, weightKg: .some(72.5)))
         #expect(edited.exercises[0].sets[1].isEdited)
-        let changedState = try #require(await service.watchState())
+        let changedState = try #require(try await service.watchState())
         let changed = try #require(changedState.current)
         #expect(changed.weightKg == 72.5 && changed.isEdited)
     }
@@ -125,7 +125,25 @@ struct ActiveSessionWatchTests {
         #expect(calls.count == 1)
         guard case let .end(final) = calls[0] else { Issue.record("end attendu"); return }
         #expect(final?.ending == .finished(endedAt: ended))
-        #expect(await service.watchState() == nil)
+        #expect(try await service.watchState() == nil)
+    }
+
+    /// Un snapshot qui ne se lit pas (iPhone pas encore déverrouillé) n'est pas « aucune séance » : la montre jetterait sa
+    /// séance HealthKit. Les trois lectures de la montre lèvent ; la séance revient avec la lecture.
+    @Test func unreadableStoreThrowsInsteadOfNoSession() async throws {
+        let store = FailingActiveSessionStore()
+        let fixture = ActiveSessionFixture(store: store)
+        let (service, session) = try await fixture.startPush()
+        await store.setFailsOnLoad(true)
+        await #expect(throws: FailingActiveSessionStore.Failure.self) { try await service.watchState() }
+        await #expect(throws: FailingActiveSessionStore.Failure.self) {
+            try await service.watchRequestedState(workout: .running(beganAt: session.startedAt))
+        }
+        await #expect(throws: FailingActiveSessionStore.Failure.self) {
+            try await service.applyFromWatch(.skipRest(restStartedAt: session.startedAt), workout: .none)
+        }
+        await store.setFailsOnLoad(false)
+        #expect(try await service.watchState()?.sessionID == session.id)
     }
 
     @Test func abandonSendsTheAbandonedEnding() async throws {
@@ -150,7 +168,7 @@ struct ActiveSessionWatchTests {
 
     @Test func watchStateHasNoHealthValue() async throws {
         let (service, _) = try await fixture.startPush()
-        let state = try #require(await service.watchState())
+        let state = try #require(try await service.watchState())
         var labels: [String] = []
         func walk(_ value: Any) {
             for child in Mirror(reflecting: value).children {

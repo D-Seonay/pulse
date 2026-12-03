@@ -15,14 +15,18 @@ import WatchConnectivity
 //   avant que la montre ne l'ait lu, et la montre l'ignore de toute façon après une fin. « Aucune séance » ne part seul que sans
 //   état final (snapshot illisible, effacement).
 // - iPhone vers montre, la suppression d'un entraînement écrit par la montre (`.deleteWorkout`) : `transferUserInfo`, en file.
-// - Montre vers iPhone, les demandes d'état et les commandes : `sendMessage` avec réponse. La réponse est toujours un `.state`,
-//   envoyée une seule fois : l'état à jour après la commande, l'état courant après une demande. Un message illisible, d'une
-//   version inconnue ou qui n'attend pas de réponse reçoit l'état courant, sans rien appliquer : la montre n'attend pas son
-//   délai pour rien, et une montre d'une version plus récente voit la version de l'iPhone dans la réponse (« Mets Pulse à jour
-//   sur tes deux appareils »). Avant le branchement du service (impossible une fois l'app lancée), la réponse est vide.
+// - Montre vers iPhone, les demandes d'état et les commandes : `sendMessage` avec réponse, envoyée une seule fois. C'est un
+//   `.state` : l'état à jour après la commande, l'état courant après une demande. Un message illisible, d'une version inconnue
+//   ou qui n'attend pas de réponse reçoit l'état courant, sans rien appliquer : la montre n'attend pas son délai pour rien, et
+//   une montre d'une version plus récente voit la version de l'iPhone dans la réponse (« Mets Pulse à jour sur tes deux
+//   appareils »). La réponse est vide (`[:]`) quand le snapshot ne se lit pas (iPhone pas encore déverrouillé) : « aucune
+//   séance » ferait jeter à la montre sa séance HealthKit. L'app montre lève sur une réponse vide : « Non envoyé » pour une
+//   commande, demande d'état ignorée. De même avant le branchement du service (impossible une fois l'app lancée).
 // - Montre vers iPhone, le compte rendu Santé (`.workoutReport`) : `transferUserInfo`, reçu par `didReceiveUserInfo`.
 //
 // Sans montre jumelée, sans app montre installée ou avant l'activation de la session, rien ne part et l'app montre ne s'ouvre pas.
+// Une fois la session activée (ou la montre changée, l'app montre installée), l'état d'une séance en cours part : une séance
+// démarrée juste avant l'activation (intention au lancement à froid) rejoint ainsi la montre, sans ouvrir l'app montre après coup.
 
 /// Ce que le pont lit de la session WatchConnectivity.
 struct WatchLinkStatus: Sendable, Equatable {
@@ -58,6 +62,8 @@ protocol WatchMessageReceiving: Sendable {
     func reply(to payload: Data?) async -> Data?
     /// Un message reçu par `transferUserInfo`.
     func receive(userInfo payload: Data?) async
+    /// Session activée, montre jumelée ou app montre installée ou retirée.
+    func watchLinkChanged() async
 }
 
 /// La montre, seconde vue de la séance en direct (spec V2c §5.1) : publie l'état que lui passe `ActiveSessionService`, ouvre
@@ -137,20 +143,26 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
     /// La commande passe par la file du service, qui l'applique et rend l'état à jour ; l'écran ouvert relit ensuite la séance,
     /// sans retenir la réponse. La demande d'état lit le snapshot dans la même file (`watchRequestedState`) : il n'y a pas de
     /// séance « pas encore restaurée » à craindre, le snapshot enregistré fait foi dès le lancement.
+    /// Un snapshot illisible donne une réponse vide, jamais « aucune séance ».
     func reply(to payload: Data?) async -> Data? {
         guard let inbox = inbox.withLock({ $0 }) else { return nil }
         let state: WatchSessionState?
-        switch WatchCodec.decode(payload) {
-        case let .message(.command(command, workout)):
-            state = await inbox.service.applyFromWatch(command, workout: workout)
-            Task { await self.notifySessionChange() }
-        case let .message(.requestState(workout)):
-            state = await inbox.service.watchRequestedState(workout: workout)
-        case let .unsupportedVersion(version):
-            logger.error("Message de la montre en version \(version, privacy: .public), inconnue")
-            state = await inbox.service.watchState()
-        case .unreadable, .message:
-            state = await inbox.service.watchState()
+        do {
+            switch WatchCodec.decode(payload) {
+            case let .message(.command(command, workout)):
+                state = try await inbox.service.applyFromWatch(command, workout: workout)
+                Task { await self.notifySessionChange() }
+            case let .message(.requestState(workout)):
+                state = try await inbox.service.watchRequestedState(workout: workout)
+            case let .unsupportedVersion(version):
+                logger.error("Message de la montre en version \(version, privacy: .public), inconnue")
+                state = try await inbox.service.watchState()
+            case .unreadable, .message:
+                state = try await inbox.service.watchState()
+            }
+        } catch {
+            logger.failure("Séance non relue pour la montre", error)
+            return nil
         }
         return Self.encoded(.state(state))
     }
@@ -169,6 +181,17 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
             logger.error("Compte rendu de la montre en version \(version, privacy: .public), inconnue")
         case .unreadable, .message:
             break
+        }
+    }
+
+    /// L'état d'une séance en cours part dès que la montre peut le recevoir ; sans séance (ou snapshot illisible), rien.
+    func watchLinkChanged() async {
+        guard let inbox = inbox.withLock({ $0 }), transport.status.hasWatchApp else { return }
+        do {
+            guard let state = try await inbox.service.watchState() else { return }
+            publish(.state(state))
+        } catch {
+            logger.failure("Séance non relue pour la montre", error)
         }
     }
 
@@ -246,6 +269,18 @@ final class WatchConnectivitySession: NSObject, WCSessionDelegate, WatchTranspor
 
     func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState, error: (any Error)?) {
         if let error { logger.failure("Session WatchConnectivity non activée", error) }
+        guard activationState == .activated else { return }
+        notifyLinkChanged()
+    }
+
+    /// Montre jumelée ou non, app montre installée ou non.
+    func sessionWatchStateDidChange(_ session: WCSession) {
+        notifyLinkChanged()
+    }
+
+    private func notifyLinkChanged() {
+        guard let receiver = receiver.withLock({ $0 }) else { return }
+        Task { await receiver.watchLinkChanged() }
     }
 
     func sessionDidBecomeInactive(_ session: WCSession) {}
@@ -273,7 +308,7 @@ final class WatchConnectivitySession: NSObject, WCSessionDelegate, WatchTranspor
 }
 
 /// Le gestionnaire de réponse de WatchConnectivity n'est pas `Sendable` ; il est appelé une seule fois, le verrou y veille.
-private final class WatchReply: @unchecked Sendable {
+final class WatchReply: @unchecked Sendable {
     private let handler: ([String: Any]) -> Void
     private let sent = Mutex(false)
 

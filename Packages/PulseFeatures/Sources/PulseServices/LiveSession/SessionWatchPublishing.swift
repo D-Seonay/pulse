@@ -7,7 +7,8 @@ public protocol SessionWatchPublishing: Sendable {
     /// Début d'une séance en direct : ouvre l'app montre si le réglage le permet, puis publie l'état.
     func start(_ state: WatchSessionState) async
     func update(_ state: WatchSessionState) async
-    /// Plus de séance (fin, abandon, snapshot illisible, effacement) : publie `.state(nil)` après l'état final.
+    /// Plus de séance (fin, abandon, snapshot illisible, effacement) : publie l'état final seul, qui porte la fin ; `.state(nil)`
+    /// seul quand il n'y a pas d'état final.
     func end(_ finalState: WatchSessionState?) async
 }
 

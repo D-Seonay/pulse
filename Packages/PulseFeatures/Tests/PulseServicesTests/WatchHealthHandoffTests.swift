@@ -38,7 +38,7 @@ struct WatchHealthHandoffTests {
         let service = fixture.makeService(health: exporter, handoff: handoff)
         let live = try await service.start(ActiveSessionFixture.pushLaunch)
         if let watchJoinedAt {
-            _ = await service.watchRequestedState(workout: .running(beganAt: TestClock.date(watchJoinedAt)))
+            _ = try await service.watchRequestedState(workout: .running(beganAt: TestClock.date(watchJoinedAt)))
         }
         let bench = live.exercises[0]
         _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
@@ -175,7 +175,7 @@ struct WatchHealthHandoffTests {
         let handoff = makeHandoff()
         let service = fixture.makeService(health: exporter, handoff: handoff)
         let live = try await service.start(ActiveSessionFixture.pushLaunch)
-        _ = await service.watchRequestedState(workout: .running(beganAt: live.startedAt))
+        _ = try await service.watchRequestedState(workout: .running(beganAt: live.startedAt))
         let bench = live.exercises[0]
         _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
         let abandoned = try await service.abandon(endedAt: ended)
