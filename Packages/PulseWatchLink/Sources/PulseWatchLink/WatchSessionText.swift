@@ -108,6 +108,10 @@ public enum WatchSessionText {
     public static func finishOnPhone(in locale: Locale) -> String {
         String(localized: "Termine la séance sur l'iPhone", bundle: bundle(locale))
     }
+    public static var sessionWaitingOnPhone: String { sessionWaitingOnPhone(in: .current) }
+    public static func sessionWaitingOnPhone(in locale: Locale) -> String {
+        String(localized: "Séance en attente sur l'iPhone", bundle: bundle(locale))
+    }
     public static var updateBothApps: String { updateBothApps(in: .current) }
     public static func updateBothApps(in locale: Locale) -> String {
         String(localized: "Mets Pulse à jour sur tes deux appareils", bundle: bundle(locale))

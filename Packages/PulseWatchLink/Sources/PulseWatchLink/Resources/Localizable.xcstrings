@@ -441,6 +441,22 @@
         }
       }
     },
+    "Séance en attente sur l'iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session waiting on iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance en attente sur l'iPhone"
+          }
+        }
+      }
+    },
     "Série %lld sur %lld" : {
       "localizations" : {
         "en" : {

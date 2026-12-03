@@ -18,7 +18,7 @@ final class TestClock: @unchecked Sendable {
     private var current: Date
     private var sleepers: [UUID: Sleeper] = [:]
     private var cancelled: Set<UUID> = []
-    private var watchers: [(deadline: Date, continuation: CheckedContinuation<Void, Never>)] = []
+    private var watchers: [(deadline: Date, gate: Gate)] = []
 
     init(_ start: Date) { current = start }
 
@@ -31,20 +31,20 @@ final class TestClock: @unchecked Sendable {
         let seconds = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
         try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                enum Outcome { case cancelled, now, wait([CheckedContinuation<Void, Never>]) }
+                enum Outcome { case cancelled, now, wait([Gate]) }
                 let outcome: Outcome = lock.withLock {
                     if cancelled.remove(id) != nil { return .cancelled }
                     let deadline = current.addingTimeInterval(seconds)
                     guard deadline > current else { return .now }
                     sleepers[id] = Sleeper(deadline: deadline, continuation: continuation)
-                    let woken = watchers.filter { Self.same($0.deadline, deadline) }.map(\.continuation)
+                    let woken = watchers.filter { Self.same($0.deadline, deadline) }.map(\.gate)
                     watchers.removeAll { Self.same($0.deadline, deadline) }
                     return .wait(woken)
                 }
                 switch outcome {
                 case .cancelled: continuation.resume(throwing: CancellationError())
                 case .now: continuation.resume()
-                case let .wait(woken): woken.forEach { $0.resume() }
+                case let .wait(woken): woken.forEach { $0.open() }
                 }
             }
         } onCancel: {
@@ -70,19 +70,51 @@ final class TestClock: @unchecked Sendable {
 
     func set(_ date: Date) { lock.withLock { current = date } }
 
-    /// Attend qu'une tâche dorme jusqu'à `deadline`.
+    /// Attend qu'une tâche dorme jusqu'à `deadline` (ou que le test soit annulé par sa limite de temps).
     func waitForSleeper(until deadline: Date) async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            let present = lock.withLock {
-                if sleepers.values.contains(where: { Self.same($0.deadline, deadline) }) { return true }
-                watchers.append((deadline, continuation))
-                return false
-            }
-            if present { continuation.resume() }
+        let gate = Gate()
+        let present = lock.withLock {
+            if sleepers.values.contains(where: { Self.same($0.deadline, deadline) }) { return true }
+            watchers.append((deadline, gate))
+            return false
         }
+        if present { gate.open() }
+        await gate.wait()
     }
 
     private static func same(_ lhs: Date, _ rhs: Date) -> Bool { abs(lhs.timeIntervalSince(rhs)) < 0.001 }
+}
+
+/// Porte à ouverture unique : `wait` rend la main dès qu'elle est ouverte, ou quand la tâche est annulée (limite de temps du test),
+/// pour qu'un test raté échoue au lieu de rester bloqué.
+final class Gate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var isOpen = false
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    func open() {
+        let waiting: CheckedContinuation<Void, Never>? = lock.withLock {
+            isOpen = true
+            defer { continuation = nil }
+            return continuation
+        }
+        waiting?.resume()
+    }
+
+    func wait() async {
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                let resumeNow = lock.withLock {
+                    if isOpen { return true }
+                    self.continuation = continuation
+                    return false
+                }
+                if resumeNow { continuation.resume() }
+            }
+        } onCancel: {
+            open()
+        }
+    }
 }
 
 // MARK: - Données
@@ -149,10 +181,10 @@ struct Bench {
 
     /// Attend, au fil des changements observés du modèle, que la condition soit vraie.
     func until(_ condition: @escaping @MainActor (WatchSessionModel) -> Bool) async {
-        while !condition(model) {
-            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                withObservationTracking { _ = condition(model) } onChange: { continuation.resume() }
-            }
+        while !condition(model), !Task.isCancelled {
+            let gate = Gate()
+            withObservationTracking { _ = condition(model) } onChange: { gate.open() }
+            await gate.wait()
         }
     }
 

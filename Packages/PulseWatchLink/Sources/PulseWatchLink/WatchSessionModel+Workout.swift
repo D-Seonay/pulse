@@ -15,7 +15,7 @@ extension WatchSessionModel {
     /// Commence la séance HealthKit une fois par séance, à l'heure où la montre la rejoint (jamais au passé). Santé refusée ou pas
     /// encore demandée : rien, la montre fonctionne sans FC.
     func beginWorkoutIfNeeded(for session: WatchSessionState) async {
-        guard healthAuthorization == .authorized else { return }
+        guard healthAuthorization == .authorized, !discardedWorkoutSessions.contains(session.sessionID) else { return }
         let previousOwner = workoutSessionID
         guard previousOwner != session.sessionID else { return }
         workoutSessionID = session.sessionID  // avant toute attente : un second état ne recommence pas
@@ -23,6 +23,7 @@ extension WatchSessionModel {
             // Séance reprise après un plantage, pas encore rattachée : c'est celle-ci.
             guard let previousOwner else { return startHeartRate() }
             // Séance HealthKit d'une autre séance, remplacée : jetée, l'iPhone écrira lui-même.
+            discardedWorkoutSessions.insert(previousOwner)
             stopHeartRate()
             await workout.discard()
             await link.transfer(Self.discardedReport(previousOwner))
@@ -103,17 +104,21 @@ extension WatchSessionModel {
         }
     }
 
-    /// Séance oubliée (§4.5) : la montre jette sa séance HealthKit pour épargner la batterie, l'écriture revient à l'iPhone.
+    /// Séance oubliée (§4.5) : la montre jette sa séance HealthKit pour épargner la batterie, l'écriture revient à l'iPhone. Elle
+    /// affiche « Séance en attente sur l'iPhone » jusqu'au prochain état ; si la séance revient, c'est sans séance HealthKit.
     func forget(_ session: WatchSessionState) async {
         cancelTimers()
         workoutSessionID = nil
+        discardedWorkoutSessions.insert(session.sessionID)
         if case .running = await workout.status {
             await workout.discard()
             await link.transfer(Self.discardedReport(session.sessionID))
         }
         stopHeartRate()
         guard state?.sessionID == session.sessionID, state?.revision == session.revision else { return }
-        showIdle()
+        state = nil
+        clearEdits()
+        screen = .waitingOnPhone
     }
 
     // MARK: - Sans séance
@@ -124,7 +129,8 @@ extension WatchSessionModel {
         cancelTimers()
         let owner = workoutSessionID ?? state?.sessionID
         workoutSessionID = nil
-        showIdle()
+        if let owner { discardedWorkoutSessions.insert(owner) }
+        showIdle()  // en attente sur l'iPhone ou non : l'écran d'attente simple
         guard case .running = await workout.status else { return stopHeartRate() }
         await workout.discard()
         stopHeartRate()

@@ -1,9 +1,10 @@
 import Foundation
 import Observation
 
-/// L'écran que la montre affiche (spec V2c §4.3).
+/// L'écran que la montre affiche (spec V2c §4.3). `waitingOnPhone` : séance oubliée, « Séance en attente sur l'iPhone » (§4.5),
+/// jusqu'au prochain état.
 public enum WatchScreen: Sendable, Equatable {
-    case idle, healthPermission, set, rest, allDone, ended
+    case idle, healthPermission, set, rest, allDone, ended, waitingOnPhone
 }
 
 /// La machine d'état de l'app montre (spec V2c §4.2 à §4.5, §5.3 à §5.5). Elle reçoit l'état de l'iPhone, envoie les commandes,
@@ -43,6 +44,8 @@ public final class WatchSessionModel {
     @ObservationIgnored var authorizationLoaded = false
     /// La séance dont la montre tient la séance HealthKit ; nil avant le premier `begin` ou après une reprise pas encore rattachée.
     @ObservationIgnored var workoutSessionID: UUID?
+    /// Les séances dont la séance HealthKit a été jetée avant leur fin (oubli, remplacement) : jamais recommencée pour elles.
+    @ObservationIgnored var discardedWorkoutSessions: Set<UUID> = []
     /// Le repos dont la fin a déjà vibré.
     @ObservationIgnored var endedRest: WatchRest?
     @ObservationIgnored var restTask: Task<Void, Never>?
@@ -202,7 +205,10 @@ public final class WatchSessionModel {
     }
 
     func updateScreen() {
-        guard let state else { screen = .idle; return }
+        guard let state else {
+            if screen != .waitingOnPhone { screen = .idle }  // « Séance en attente sur l'iPhone » reste jusqu'au prochain état
+            return
+        }
         guard state.ending == nil else { return }  // l'écran de fin est réglé par `end`
         if healthAuthorization == .notDetermined {
             screen = .healthPermission

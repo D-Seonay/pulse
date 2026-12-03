@@ -130,6 +130,7 @@ private func set(
         #expect(WatchSessionText.allSetsDone(in: fr) == "Toutes les séries sont faites")
         #expect(WatchSessionText.finishOnPhone(in: fr) == "Termine la séance sur l'iPhone")
         #expect(WatchSessionText.updateBothApps(in: fr) == "Mets Pulse à jour sur tes deux appareils")
+        #expect(WatchSessionText.sessionWaitingOnPhone(in: fr) == "Séance en attente sur l'iPhone")
     }
 
     @Test func textsFollowTheEnglishLocale() {
@@ -139,6 +140,7 @@ private func set(
         #expect(spoken == "Développé couché, set 2 of 4, 1 kilogram, 1 rep")
         #expect(WatchSessionText.spokenRest(remaining: 102, locale: en) == "Rest, 1 minute 42 remaining")
         #expect(WatchSessionText.unreachable(in: en) == "iPhone unreachable")
+        #expect(WatchSessionText.sessionWaitingOnPhone(in: en) == "Session waiting on iPhone")
         #expect(WatchSessionText.values(set(), weightKg: 72.5, reps: 5, durationSeconds: nil, locale: en) == "72.5 kg × 5")
     }
 }
