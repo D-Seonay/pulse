@@ -124,8 +124,8 @@ export default function MentionsLegales() {
             <p>
               Il mesure son audience avec <ExternalLink href="https://umami.is">Umami Cloud</ExternalLink> (Umami Software,
               Inc.), un outil sans cookie qui ne crée aucun identifiant durable et ne suit pas d&apos;un site à l&apos;autre.
-              Seuls des chiffres agrégés en sortent : pages vues, site d&apos;origine, pays, type d&apos;appareil et de
-              navigateur. Ils servent uniquement à savoir combien de personnes découvrent Pulse et par où elles arrivent.
+              Seuls des chiffres agrégés en sortent : pages vues, clics sur le badge de l&apos;App Store, site
+              d&apos;origine, pays, type d&apos;appareil et de navigateur. Ils servent uniquement à savoir combien de personnes découvrent Pulse et par où elles arrivent.
             </p>
             <p>
               Comme tout hébergeur, Vercel peut conserver des journaux techniques de connexion, nécessaires au

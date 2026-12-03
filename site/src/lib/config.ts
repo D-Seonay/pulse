@@ -1,6 +1,13 @@
 export const APP_STORE_ID = "6829265826";
 export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id${APP_STORE_ID}`;
 
+// Lien de campagne d'App Store Connect (Analytics › Acquisition › Campaigns) : les téléchargements venus du site y sont
+// comptés sous « site ». Seuls les badges l'utilisent ; les données structurées gardent l'adresse canonique de la fiche.
+// Les paramètres vont sur l'adresse de la fiche française : la forme générée par Apple (/app/apple-store/id…, sans pays)
+// répond 404 dans un navigateur d'ordinateur, alors que celle-ci ouvre la fiche partout et garde pt et ct.
+export const APP_STORE_PROVIDER_TOKEN = "129703446";
+export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
+
 // Apple a approuvé l'app le 2026-11-24 : le badge est un vrai lien vers la fiche.
 export const APP_STORE_LIVE = true;
 

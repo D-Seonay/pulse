@@ -41,6 +41,7 @@ export function FinalCta() {
         </p>
         <div className="mt-9">
           <AppStoreBadge
+            placement="cta"
             height={56}
             className="max-sm:flex-col max-sm:[&>span:last-child]:mt-4 max-sm:[&>span:last-child]:ml-0!"
             captionClassName="text-paper/70!"

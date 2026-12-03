@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { APP_STORE_LIVE, APP_STORE_URL } from "@/lib/config";
+import { APP_STORE_CAMPAIGN_URL, APP_STORE_LIVE } from "@/lib/config";
 
 /** Apple's official French black badge, embedded unmodified (see site/README.md). */
 const BADGE_SRC = "/badges/app-store-fr.svg";
@@ -13,6 +13,8 @@ export type AppStoreBadgeProps = {
   className?: string;
   /** Extra classes for the "coming soon" caption, e.g. to hide it visually in a tight nav. */
   captionClassName?: string;
+  /** Where the badge sits, sent with the Umami click event to compare placements. */
+  placement: "hero" | "nav" | "menu" | "cta";
 };
 
 /**
@@ -25,6 +27,7 @@ export function AppStoreBadge({
   height = 48,
   className,
   captionClassName,
+  placement,
 }: AppStoreBadgeProps) {
   const width = Math.round(height * BADGE_RATIO);
   const image = (
@@ -44,8 +47,10 @@ export function AppStoreBadge({
   if (live) {
     return (
       <a
-        href={APP_STORE_URL}
+        href={APP_STORE_CAMPAIGN_URL}
         aria-label="Télécharger Pulse dans l'App Store"
+        data-umami-event="app-store"
+        data-umami-event-placement={placement}
         className={[
           "focus-ring inline-flex shrink-0 rounded-[12px] [--focus-offset:-6px]",
           className,
