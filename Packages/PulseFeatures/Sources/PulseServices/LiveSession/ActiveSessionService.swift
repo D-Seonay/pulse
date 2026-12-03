@@ -39,6 +39,9 @@ public final class ActiveSessionService: Sendable {
     /// Les photos des séances ; `nil` sans photos. Seul l'abandon d'une séance non enregistrée s'en sert, pour effacer les
     /// photos prises pendant la séance.
     let sessionPhotos: (any SessionPhotoRepository)?
+    /// Qui écrit l'entraînement Santé, de la montre ou de l'iPhone (spec V2c §5.6) ; `nil` sans montre, l'iPhone écrit
+    /// comme avant. Le pont de la montre lui passe ses comptes rendus, l'app son rattrapage.
+    public let handoff: WatchHealthHandoff?
     let queue = SerialTaskQueue()
     /// La dernière révision donnée à la montre, pour qu'elles croissent strictement (`nextWatchRevision()`).
     let watchRevisions = WatchRevisionClock()
@@ -47,7 +50,8 @@ public final class ActiveSessionService: Sendable {
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,
                 library: ContentLibrary, restNotifier: any RestTimerNotifying, activity: any SessionActivityControlling,
                 calendar: Calendar, now: @escaping @Sendable () -> Date, watch: any SessionWatchPublishing = NoWatch(),
-                health: HealthWorkoutExporter? = nil, sessionPhotos: (any SessionPhotoRepository)? = nil) {
+                health: HealthWorkoutExporter? = nil, sessionPhotos: (any SessionPhotoRepository)? = nil,
+                handoff: WatchHealthHandoff? = nil) {
         self.store = store
         self.workouts = workouts
         self.profiles = profiles
@@ -62,6 +66,7 @@ public final class ActiveSessionService: Sendable {
         self.now = now
         self.health = health
         self.sessionPhotos = sessionPhotos
+        self.handoff = handoff
     }
 
     /// La séance en cours, ou `nil` sans snapshot lisible. Un repos fini est effacé, enregistré, et sa notification annulée ;

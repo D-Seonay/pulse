@@ -14,14 +14,18 @@ public final class HealthWorkoutExporter: Sendable {
     /// Les pesées, Apple Santé comprise : le profil n'en porte plus la valeur (spec M8 §5.3).
     private let measurements: any BodyMeasurementRepository
     private let calendar: Calendar
+    /// L'envoi des suppressions à la montre ; `nil` sans montre.
+    private let watchDeletion: (any WatchWorkoutDeletionForwarding)?
 
     public init(writer: any WorkoutHealthWriting, workouts: any WorkoutRepository, profiles: any ProfileRepository,
-                measurements: any BodyMeasurementRepository, calendar: Calendar) {
+                measurements: any BodyMeasurementRepository, calendar: Calendar,
+                watchDeletion: (any WatchWorkoutDeletionForwarding)? = nil) {
         self.writer = writer
         self.workouts = workouts
         self.profiles = profiles
         self.measurements = measurements
         self.calendar = calendar
+        self.watchDeletion = watchDeletion
     }
 
     public func access() async -> HealthWriteAccess {
@@ -68,10 +72,42 @@ public final class HealthWorkoutExporter: Sendable {
         }
     }
 
+    /// Enregistre dans la séance l'identifiant d'un entraînement écrit par la montre, sans rien écrire dans Apple Santé
+    /// (spec V2c §5.6), et rend la séance relue. En cas d'échec, rend la séance telle quelle.
+    public func link(_ session: WorkoutSession, workoutID: UUID) async -> WorkoutSession {
+        var linked = session
+        linked.healthKitUUID = workoutID.uuidString
+        do {
+            try await workouts.save(linked)
+        } catch {
+            logger.failure("Entraînement de la montre non relié à la séance", error)
+            return session
+        }
+        do {
+            return try await workouts.session(id: session.id) ?? linked
+        } catch {
+            logger.failure("Séance reliée non relue", error)
+            return linked
+        }
+    }
+
+    /// Relie l'entraînement de la montre à la place de celui que l'iPhone avait écrit, puis supprime ce dernier : un lien
+    /// raté ne change rien, une suppression ratée laisse un doublon mais la séance garde l'entraînement de la montre.
+    public func replaceOwnWorkout(of session: WorkoutSession, with workoutID: UUID) async -> WorkoutSession {
+        let own = session.healthKitUUID.flatMap(UUID.init(uuidString:))
+        let linked = await link(session, workoutID: workoutID)
+        guard linked.healthKitUUID == workoutID.uuidString, let own, own != workoutID else { return linked }
+        await removeWorkout(id: own)
+        return linked
+    }
+
     /// Supprime l'entraînement Apple Santé de la séance, s'il y en a un. Un échec est ignoré : la séance reste supprimée.
+    /// La suppression part aussi vers la montre, toujours : l'iPhone ne peut pas supprimer ce qu'elle a écrit (spec V2c §12 a),
+    /// et elle n'a pas d'effet sur un entraînement de l'iPhone.
     public func removeWorkout(of session: WorkoutSession) async {
         guard let id = session.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return }
         await removeWorkout(id: id)
+        await watchDeletion?.forwardDeletion(workoutID: id)
     }
 
     private func removeWorkout(id: UUID) async {
