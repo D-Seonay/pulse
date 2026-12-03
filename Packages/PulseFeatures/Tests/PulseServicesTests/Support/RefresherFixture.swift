@@ -137,11 +137,11 @@ struct RefresherFixture {
     /// avec `publishGate`, chaque publication de l'instantané. Avec `planning`, le passage applique les règles anti-interférence
     /// et publie la série et la semaine ; avec `planningGate` en plus, chaque écriture du service du Planning attend la porte.
     /// `relocation` est le déplacement des valeurs Apple Santé lancé avant les lectures. `nightSource` remplace le scénario pour
-    /// les nuits seulement : les séances et le corps le lisent toujours.
+    /// les nuits seulement : les séances et le corps le lisent toujours. `afterPass` suit chaque passage.
     init(scenario: HealthScenario, at start: String = "2026-11-02T08:00", holdingNotificationsAt gate: Gate? = nil,
          holdingPublishesAt publishGate: Gate? = nil, holdingPlanningWritesAt planningGate: Gate? = nil, planning: Bool = false,
          bodySamples: [BodySignal: [CachedHealthSample]] = [:], relocation: (any HealthDataRelocating)? = nil,
-         nightSource: (any HealthSampleSource)? = nil) {
+         nightSource: (any HealthSampleSource)? = nil, afterPass: (@Sendable () async -> Void)? = nil) {
         let calendar = TestClock.calendar
         let clock = MutableClock(start)
         let recovery = InMemoryRecoveryRepository(calendar: calendar)
@@ -180,8 +180,8 @@ struct RefresherFixture {
             bodyHistory: BodyHistory(source: scenarioSource, cache: InMemoryHealthSampleCache(), measurements: measurements,
                                      profiles: profiles, windows: InMemoryHealthReadWindowStore(), calendar: calendar),
             antiInterference: rules, planning: planningService, relocation: relocation,
-            runBestEfforts: RunBestEffortIndex(workouts: workouts, tracks: runTracks, store: runBestEfforts), calendar: calendar,
-            now: { clock.now })
+            runBestEfforts: RunBestEffortIndex(workouts: workouts, tracks: runTracks, store: runBestEfforts), afterPass: afterPass,
+            calendar: calendar, now: { clock.now })
     }
 
     /// PPL 3 adopté (lundi Push, mardi repos), et un profil dont l'onboarding est terminé, sauf si `onboarded` est faux,

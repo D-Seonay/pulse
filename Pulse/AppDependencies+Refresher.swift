@@ -26,8 +26,10 @@ extension AppDependencies {
 
     /// Le passage du jour : les nuits, puis les courses et les vélos quand la source Apple Santé sait les lire (spec M6 §3), le
     /// poids et la masse grasse (spec M7 §14), les meilleurs segments des courses (Pulse et Apple Santé), les règles
-    /// anti-interférence (§9), et la série et la semaine publiées avec l'instantané du widget (§11).
-    static func makeRefresher(_ wiring: Wiring, stores: RefresherStores, scores: DailyScoreService) -> DayRefresher {
+    /// anti-interférence (§9), et la série et la semaine publiées avec l'instantané du widget (§11). Après chaque passage, les
+    /// passations de la montre se rattrapent (spec V2c §5.6).
+    static func makeRefresher(_ wiring: Wiring, stores: RefresherStores, scores: DailyScoreService,
+                              watchHandoff: WatchHealthHandoff?) -> DayRefresher {
         let calendar = wiring.calendar
         let workouts = DeduplicatingWorkoutRepository(base: stores.storedWorkouts)
         let workoutHistory = (wiring.healthSource as? any HealthWorkoutSource).map { source in
@@ -42,6 +44,8 @@ extension AppDependencies {
                         profiles: stores.profiles, windows: UserDefaultsHealthReadWindowStore(suiteName: wiring.defaultsSuite),
                         calendar: calendar)
         }
+        var catchUp: (@Sendable () async -> Void)?
+        if let watchHandoff { catchUp = { await watchHandoff.catchUp() } }
         return DayRefresher(
             profiles: stores.profiles, programs: stores.programs, recovery: stores.recovery,
             nightHistory: NightHistory(source: wiring.healthSource, cache: stores.healthCache, calendar: calendar), scores: scores,
@@ -54,6 +58,6 @@ extension AppDependencies {
             runBestEfforts: RunBestEffortIndex(
                 workouts: stores.storedWorkouts, tracks: SwiftDataRunTrackRepository(modelContainer: stores.container),
                 store: stores.runBestEfforts, health: wiring.healthSource as? any HealthRunPathSource),
-            calendar: calendar, now: wiring.now)
+            afterPass: catchUp, calendar: calendar, now: wiring.now)
     }
 }
