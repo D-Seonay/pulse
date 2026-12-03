@@ -21,9 +21,9 @@
 	<key>CFBundleVersion</key>
 	<string>3</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pulse lit votre fréquence cardiaque pendant une séance pour l'afficher sur la montre et l'enregistrer avec la séance dans Apple Santé.</string>
+	<string>Pulse lit votre fréquence cardiaque pendant une séance pour l'afficher sur la montre, et en montrer la moyenne et le maximum à la fin de la séance.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Pulse enregistre vos séances de musculation, leur fréquence cardiaque et l'énergie dépensée dans Apple Santé.</string>
+	<string>Pulse enregistre vos séances de musculation dans Apple Santé, avec l'énergie active dépensée ; la fréquence cardiaque mesurée par la montre y est rattachée.</string>
 	<key>WKApplication</key>
 	<true/>
 	<key>WKBackgroundModes</key>

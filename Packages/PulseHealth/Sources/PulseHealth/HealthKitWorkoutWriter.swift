@@ -87,6 +87,8 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         }
     }
 
+    /// Les statistiques que l'entraînement porte lui-même (celui de la montre, écrit par `HKLiveWorkoutBuilder`), comme à la
+    /// lecture des courses (`HealthKitReader+SampleSource`) ; sinon la FC des échantillons associés à l'entraînement.
     public func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary? {
         guard HKHealthStore.isHealthDataAvailable() else { return nil }
         do {
@@ -94,11 +96,16 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
                                                 sortDescriptors: [], limit: 1)
             guard let workout = try await found.result(for: store).first else { return nil }
             let heartRate = HKQuantityType(.heartRate)
+            let unit = HKUnit.count().unitDivided(by: .minute())
+            if let carried = workout.statistics(for: heartRate),
+               carried.averageQuantity() != nil || carried.maximumQuantity() != nil {
+                return WorkoutHeartRateSummary(average: carried.averageQuantity()?.doubleValue(for: unit),
+                                               max: carried.maximumQuantity()?.doubleValue(for: unit))
+            }
             let descriptor = HKStatisticsQueryDescriptor(
                 predicate: .quantitySample(type: heartRate, predicate: HKQuery.predicateForObjects(from: workout)),
                 options: [.discreteAverage, .discreteMax])
             guard let statistics = try await descriptor.result(for: store) else { return nil }
-            let unit = HKUnit.count().unitDivided(by: .minute())
             return WorkoutHeartRateSummary(average: statistics.averageQuantity()?.doubleValue(for: unit),
                                            max: statistics.maximumQuantity()?.doubleValue(for: unit))
         } catch {

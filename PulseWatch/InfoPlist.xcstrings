@@ -26,13 +26,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse reads your heart rate during a workout to show it on your watch and save it with the workout to Apple Health."
+            "value" : "Pulse reads your heart rate during a workout to show it on your watch, and its average and maximum at the end of the workout."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse lit votre fréquence cardiaque pendant une séance pour l'afficher sur la montre et l'enregistrer avec la séance dans Apple Santé."
+            "value" : "Pulse lit votre fréquence cardiaque pendant une séance pour l'afficher sur la montre, et en montrer la moyenne et le maximum à la fin de la séance."
           }
         }
       }
@@ -44,13 +44,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse saves your strength workouts, their heart rate and the energy you burn to Apple Health."
+            "value" : "Pulse saves your strength workouts to Apple Health with the active energy burned; the heart rate measured by your watch is attached to them."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse enregistre vos séances de musculation, leur fréquence cardiaque et l'énergie dépensée dans Apple Santé."
+            "value" : "Pulse enregistre vos séances de musculation dans Apple Santé, avec l'énergie active dépensée ; la fréquence cardiaque mesurée par la montre y est rattachée."
           }
         }
       }
