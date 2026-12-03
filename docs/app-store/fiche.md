@@ -133,21 +133,23 @@ Pulse n'est pas un dispositif médical ; l'avertissement apparaît à l'accueil 
 
 ### Nom
 
-| Choix | Texte | Caractères (30 max) |
-| :--- | :--- | :--- |
-| 1 (préféré) | Pulse | 5 |
-| 2 | Pulse — Récupération & Muscu | 28 |
-| 3 | Pulse Training | 14 |
+```
+Pulse - Récupération & Muscu
+```
 
-Si « Pulse » est déjà pris, passe au choix 2 ou 3 ; le nom affiché sous l'icône (`CFBundleDisplayName`) peut rester « Pulse ».
+28 caractères. C'est le nom publié (API de recherche d'Apple, 3 décembre 2026). Le nom affiché sous l'icône (`CFBundleDisplayName`) reste « Pulse ».
 
 ### Sous-titre (30 caractères max)
 
+À coller avec la 1.0.6 : le nom, le sous-titre et les mots-clés ne changent qu'avec une nouvelle version.
+
 ```
-Récupération et musculation
+Suivi musculation et sommeil
 ```
 
-27 caractères.
+28 caractères. L'ancien sous-titre, « Récupération et musculation », répétait « récupération », déjà dans le nom : Apple n'indexe un mot qu'une fois, ces 12 caractères ne rapportaient rien. Le nouveau ajoute « suivi » et « sommeil » et garde « musculation », pour des recherches comme « suivi musculation » ou « suivi sommeil ».
+
+Mots indexés par le nom et le sous-titre : pulse, récupération, muscu, suivi, musculation, sommeil. Ne les répète pas dans les mots-clés.
 
 ### Texte promotionnel (170 caractères max, modifiable sans nouvelle version)
 
@@ -254,13 +256,24 @@ Les captures de la fiche datent de la 1.0.3 (thème argentique, 22 et 23 novembr
 
 ### Mots-clés (100 caractères max, séparés par des virgules, sans espace)
 
+À coller avec la 1.0.6, en même temps que le nouveau sous-titre :
+
 ```
-VFC,HRV,sommeil,coucher,score,entraînement,séance,compléments,charge,programme,muscu,course,GPX
+VFC,HRV,sport,salle,gym,carnet,programme,entraînement,séance,coach,montre,cardio,watch,poids
 ```
 
-Collés tels quels dans App Store Connect pour la 1.0.5 (12), le 30 novembre 2026.
+92 caractères (94 octets : le compteur d'App Store Connect peut compter les lettres accentuées double, il reste de la marge dans les deux cas).
+
+Pourquoi ces mots :
+- **Sortis** : « sommeil » (maintenant dans le sous-titre), « muscu » (déjà dans le nom), et des mots que presque personne ne tape : « coucher », « score », « charge », « compléments », « GPX ». « course » est sorti aussi : la recherche est trustée par les grosses apps de running, une app récente n'y apparaît pas.
+- **Entrés** : ce qu'on tape pour trouver une app de salle. Apple combine les mots du nom, du sous-titre et des mots-clés, et ignore les petits mots : « salle » + « sport » répond à « salle de sport », « carnet » + « entraînement » à « carnet d'entraînement », « programme » + « musculation » à « programme musculation », « coach », « montre » et « watch » aux recherches d'apps pour la montre, « cardio » aux recherches de fréquence cardiaque.
+- Pas de nom de concurrent ni de marque d'Apple (« Whoop », « Apple Watch ») : la revue le refuse.
+
+Ancienne liste, collée pour la 1.0.5 (12) le 30 novembre 2026 : `VFC,HRV,sommeil,coucher,score,entraînement,séance,compléments,charge,programme,muscu,course,GPX`.
 
 Les mots déjà présents dans le nom, le sous-titre ou la catégorie (« récupération », « musculation », « forme ») ne sont pas répétés : Apple les indexe déjà.
+
+Ce qui en a décidé : les statistiques d'App Store Connect au 1er décembre 2026 donnent 146 impressions, 11 vues de la fiche et 4 téléchargements. Une fois ouverte, la fiche convertit bien (4 téléchargements pour 11 vues) ; le blocage est que l'app apparaît trop peu dans les recherches. Les mots-clés, le sous-titre et la fiche English (U.K.) (§5 ter) servent à faire monter les impressions. Après la 1.0.6, compare les impressions issues de la recherche (Acquisition › Sources) sur deux à trois semaines avant de changer à nouveau.
 
 ### Catégories
 
@@ -306,15 +319,15 @@ français et l'app en anglais.
 | Choice | Text | Characters (30 max) |
 | :--- | :--- | :--- |
 | 1 (preferred) | Pulse | 5 |
-| 2 | Pulse — Recovery & Training | 27 |
+| 2 (retenu) | Pulse - Recovery & Training | 27 |
 
 ### Subtitle (30 characters max)
 
 ```
-Recovery & strength training
+Gym log, sleep & HRV score
 ```
 
-28 caractères.
+26 caractères. Le nom anglais (« Pulse - Recovery & Training », choix 2) contient déjà « recovery » et « training » : l'ancien sous-titre, « Recovery & strength training », les répétait. Celui-ci ajoute gym, log, sleep, HRV et score.
 
 ### Promotional text (170 characters max)
 
@@ -370,11 +383,13 @@ Pulse is not a medical device. The score and adjustments are training guidance, 
 ### Keywords (100 characters max, comma-separated, no spaces)
 
 ```
-HRV,sleep,bedtime,readiness,workout,gym,lifting,supplements,load,program,running,GPX,pounds
+readiness,workout,lifting,weight,tracker,planner,program,coach,watch,bodybuilding,strength,split
 ```
 
-91 caractères. « recovery », « strength » et « training » sont dans le nom ou le sous-titre, et « fitness » dans la
-catégorie : Apple les indexe déjà.
+96 caractères. « pulse », « recovery » et « training » sont dans le nom, « gym », « log », « sleep », « HRV » et « score » dans
+le sous-titre, et « fitness » dans la catégorie : Apple les indexe déjà. Les mots se combinent : « workout » + « tracker »,
+« log » ou « planner », « weight » + « lifting », « workout » + « split ».
+Sortis par rapport au premier jet : bedtime, supplements, load, running, GPX, pounds, peu tapés ou trustés par les grosses apps.
 
 ### What's New in 1.0.6
 
@@ -398,6 +413,29 @@ Nouveautés de la 1.0.6
 • Pulse existe maintenant en anglais.
 • Corrections et améliorations.
 ```
+
+## 5 ter. Fiche English (U.K.), pour la recherche en France
+
+Sur l'App Store français, Apple indexe deux localisations : le français et l'English (U.K.). Une fiche English (U.K.) donne
+donc 100 caractères de mots-clés de plus en France. Elle est aussi celle que voient les Britanniques : son texte doit rester
+un vrai texte anglais.
+
+À ajouter dans App Store Connect avec la 1.0.6, comme localisation « English (U.K.) » :
+- **Nom, sous-titre, texte promotionnel, description, nouveautés, captures** : les mêmes que la fiche English (U.S.) (§5 bis).
+- **Mots-clés** : un mélange. Les mots anglais servent au Royaume-Uni, les mots français (sans doublon avec §5) aux
+  recherches en France.
+
+```
+readiness,workout,lifting,tracker,program,coach,watch,récup,compléments,créatine,haltères
+```
+
+89 caractères (93 octets). « compléments » revient ici : peu tapé, mais une app récente peut s'y placer et la place ne
+manque plus. « récup » répond aux recherches abrégées, que « récupération » (dans le nom) ne couvre pas toujours.
+
+Source sur l'indexation par pays : la table « App Store localizations » de l'aide App Store Connect
+(https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations), qui associe
+l'English (U.K.) à la France. Les tests publiés par des outils d'ASO (AppTweak, Appfigures) vont dans le même sens. Apple peut
+changer cette règle : vérifie la table avant de coller.
 
 ## 6. Avant de soumettre
 

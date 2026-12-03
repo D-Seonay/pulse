@@ -101,7 +101,7 @@ export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
         </ul>
 
         <div className="hidden md:block">
-          <AppStoreBadge height={40} captionClassName="max-xl:sr-only" />
+          <AppStoreBadge height={40} captionClassName="max-xl:sr-only" placement="nav" />
         </div>
 
         <button
@@ -143,7 +143,7 @@ export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
           ))}
         </ul>
         <div className="mt-6">
-          <AppStoreBadge height={48} />
+          <AppStoreBadge height={48} placement="menu" />
         </div>
       </div>
     </header>

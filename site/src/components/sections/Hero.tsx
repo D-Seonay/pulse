@@ -116,7 +116,7 @@ export function Hero() {
           className="dev-emerge mt-7 flex flex-col items-center justify-center gap-x-9 gap-y-5 sm:mt-8 sm:flex-row"
           style={at(1.22)}
         >
-          <AppStoreBadge height={48} />
+          <AppStoreBadge height={48} placement="hero" />
           <a
             href="#score"
             className="focus-ring rounded-sm text-[15px] font-medium text-ink underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink"
