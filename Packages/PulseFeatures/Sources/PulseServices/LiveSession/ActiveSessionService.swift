@@ -40,6 +40,8 @@ public final class ActiveSessionService: Sendable {
     /// photos prises pendant la séance.
     let sessionPhotos: (any SessionPhotoRepository)?
     let queue = SerialTaskQueue()
+    /// La dernière révision donnée à la montre, pour qu'elles croissent strictement (`nextWatchRevision()`).
+    let watchRevisions = WatchRevisionClock()
 
     public init(store: any ActiveSessionStore, workouts: any WorkoutRepository, profiles: any ProfileRepository,
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,
@@ -118,7 +120,7 @@ public final class ActiveSessionService: Sendable {
             try await self.save(session, at: session.lastActionAt)
             if !session.isPastEntry {
                 await self.activity.start(Self.activityState(for: session))
-                await self.watch.start(Self.watchState(for: session, revision: session.lastActionAt))
+                await self.watch.start(Self.watchState(for: session, revision: self.nextWatchRevision()))
             }
             return session
         }
@@ -289,16 +291,7 @@ public final class ActiveSessionService: Sendable {
 
     /// Le corps de `apply(_:)`, sur la séance déjà lue, à appeler depuis une opération de la file.
     func apply(_ change: LiveSessionChange, to loaded: LiveSession) async throws -> LiveSession {
-        let now = self.now()
-        var session = loaded
-        session.clearRest(endedBy: now)
-        let before = session
-        session.applyStructure(change, now: now)
-        session.rest = session.isPastEntry ? nil : Self.rest(after: change, before: before, session: session, now: now)
-        session.lastActionAt = now
-        try await save(session, at: now)
-        await publish(from: loaded, to: session)
-        return session
+        try await apply([change], to: loaded)
     }
 
     /// La séance du snapshot, ou `nil` sans snapshot ou s'il est illisible.
@@ -331,5 +324,24 @@ public final class ActiveSessionService: Sendable {
     /// Les exercices archivés restent connus : une routine ou un historique peut encore les nommer.
     func directory() async throws -> ExerciseDirectory {
         ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
+    }
+}
+
+extension ActiveSessionService {
+    /// Applique les gestes dans l'ordre (la modification puis la validation de la montre), pose `lastActionAt`, enregistre la
+    /// séance une seule fois et publie une seule fois. À appeler depuis une opération de la file.
+    func apply(_ changes: [LiveSessionChange], to loaded: LiveSession) async throws -> LiveSession {
+        let now = self.now()
+        var session = loaded
+        session.clearRest(endedBy: now)
+        for change in changes {
+            let before = session
+            session.applyStructure(change, now: now)
+            session.rest = session.isPastEntry ? nil : Self.rest(after: change, before: before, session: session, now: now)
+        }
+        session.lastActionAt = now
+        try await save(session, at: now)
+        await publish(from: loaded, to: session)
+        return session
     }
 }

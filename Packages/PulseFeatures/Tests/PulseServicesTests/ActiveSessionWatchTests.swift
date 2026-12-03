@@ -54,10 +54,33 @@ struct ActiveSessionWatchTests {
         #expect(states.count == 3)
         #expect(states.map(\.revision) == [first, TestClock.date("2026-11-02T08:02"), TestClock.date("2026-11-02T08:04")])
         #expect(states.map(\.doneSets) == [0, 1, 2])
-        // Un changement sans effet sur ce que la montre montre ne publie rien.
+        // À la même heure, un geste sans effet ne publie rien : seule `lastActionAt` aurait pu changer, et elle n'a pas bougé.
+        // Plus tard, le même geste publierait sa nouvelle `lastActionAt`.
         _ = try await service.apply(.skipRest)
         _ = try await service.apply(.skipRest)
         #expect(await fixture.watch.states.count == 4)
+    }
+
+    @Test func revisionsStrictlyIncreaseEvenIfTheClockGoesBack() async throws {
+        let (service, session) = try await fixture.startPush()
+        // Une validation au même instant que le départ, puis l'horloge qui recule d'une minute.
+        _ = try await validate(service, session.exercises[0], 0)
+        fixture.clock.set("2026-11-02T07:59")
+        _ = try await validate(service, session.exercises[0], 1)
+        let reply = try #require(await service.watchState())
+        let revisions = await fixture.watch.states.map(\.revision) + [reply.revision]
+        #expect(revisions.count == 4)
+        #expect(zip(revisions, revisions.dropFirst()).allSatisfy { $0 < $1 })
+        // L'horloge rattrapée, la révision redevient l'heure de publication.
+        fixture.clock.set("2026-11-02T08:05")
+        #expect(await service.watchState()?.revision == fixture.clock.now)
+    }
+
+    @Test func watchStateCarriesTheAppWeightUnit() async throws {
+        let (service, _) = try await fixture.startPush()
+        let state = await PulseUnits.$scoped.withValue(PulseUnits(weightUnit: .lb)) { await service.watchState() }
+        #expect(state?.weightUnit == .lb)
+        #expect(await service.watchState()?.weightUnit == .kg)
     }
 
     @Test func watchStateCarriesTheNextSetAndItsLastValues() async throws {
@@ -84,10 +107,13 @@ struct ActiveSessionWatchTests {
         let (service, session) = try await fixture.startPush()
         _ = try await validate(service, session.exercises[0], 0)
         let start = fixture.clock.now
+        fixture.clock.set(date: start.addingTimeInterval(10))
         _ = try await service.apply(.restPlus30)
+        fixture.clock.set(date: start.addingTimeInterval(20))
         _ = try await service.apply(.restMinus30)
         let rests = await fixture.watch.states.compactMap(\.rest?.endsAt)
         #expect(rests == [165, 195, 165].map { start.addingTimeInterval($0) })
+        fixture.clock.set(date: start.addingTimeInterval(30))
         _ = try await service.apply(.skipRest)
         #expect(await fixture.watch.states.last?.rest == nil)
     }

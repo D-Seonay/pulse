@@ -4,11 +4,11 @@ import Foundation
 public enum WatchValueField: Sendable, Equatable { case weight, reps, duration }
 
 /// Les pas et les bornes de la couronne (spec V2c §4.3), les mêmes que l'écran de séance de l'iPhone. Les charges entrent et sortent
-/// en kilos ; le pas se fait dans l'unité affichée.
+/// en kilos ; le pas se fait dans l'unité affichée. L'iPhone borne les valeurs reçues avec les mêmes bornes.
 public enum WatchCrownStepper {
     static let poundsPerKilogram = 2.204_622_621_848_776  // miroir de `PulseUnits.poundsPerKilogram`
-    static let repsRange = 1...100
-    static let durationRange = 5...600
+    public static let repsRange = 1...100
+    public static let durationRange = 5...600
     static let durationStep = 5
 
     /// La valeur après `steps` crans (négatif vers le bas), bornée. `value` nil : la valeur manque, on part de `start`.

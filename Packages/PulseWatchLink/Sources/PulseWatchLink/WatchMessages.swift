@@ -79,7 +79,7 @@ public enum WatchSessionEnding: Sendable, Equatable, Codable {
 
 public struct WatchSessionState: Sendable, Equatable, Codable {
     public var sessionID: UUID
-    /// Date de l'enregistrement qui a produit l'état : la montre ignore un état plus ancien que le sien.
+    /// Date de publication par l'iPhone, strictement croissante : la montre ignore un état plus ancien que le sien.
     public var revision: Date
     public var title: String
     public var startedAt: Date
