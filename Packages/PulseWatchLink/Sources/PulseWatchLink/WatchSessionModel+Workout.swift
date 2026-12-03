@@ -1,7 +1,19 @@
 import Foundation
 
+/// À qui appartient la séance HealthKit qui tourne sur la montre.
+enum WorkoutOwner: Sendable, Equatable {
+    case none
+    /// Reprise après un plantage, pas encore rattachée : elle n'est adoptée que par une séance qu'elle peut représenter.
+    case recovered
+    case session(UUID)
+}
+
 // La séance HealthKit de la montre (spec V2c §4.5, §5.5 et §5.6) : début quand la montre rejoint la séance, fin enregistrée ou jetée,
 // oubli après 3 h sans action, compte rendu à l'iPhone.
+//
+// Chaque étape qui touche la séance HealthKit (début, fin, oubli, plus de séance) passe par `serially` : une étape ne commence
+// qu'après la précédente, et relit l'état à son début. Une séance n'est fermée qu'une fois (`closedWorkoutSessions`), et une séance
+// reprise n'est jamais adoptée par défaut (`WorkoutOwner.recovered`).
 extension WatchSessionModel {
     /// Au-delà, la montre a rejoint la séance trop tard pour la représenter : elle jette son entraînement à la fin.
     static let lateJoinLimit: TimeInterval = 5 * 60
@@ -9,33 +21,42 @@ extension WatchSessionModel {
     static let writeWindowAfterEnd: TimeInterval = 30 * 60
     /// Miroir de `ActiveSessionService.forgottenAfter`.
     static let forgottenAfter: TimeInterval = 3 * 60 * 60
+    /// Une séance reprise commencée plus tôt que ce délai avant le début de la séance en appartient à une autre (montre plantée
+    /// pendant la séance précédente) : elle est jetée, jamais écrite sous l'identifiant de celle-ci.
+    static let recoveredTolerance: TimeInterval = 60
 
     // MARK: - Début
 
     /// Commence la séance HealthKit une fois par séance, à l'heure où la montre la rejoint (jamais au passé). Santé refusée ou pas
     /// encore demandée : rien, la montre fonctionne sans FC.
     func beginWorkoutIfNeeded(for session: WatchSessionState) async {
-        guard healthAuthorization == .authorized, !discardedWorkoutSessions.contains(session.sessionID) else { return }
-        let previousOwner = workoutSessionID
-        guard previousOwner != session.sessionID else { return }
-        workoutSessionID = session.sessionID  // avant toute attente : un second état ne recommence pas
-        if case .running = await workout.status {
-            // Séance reprise après un plantage, pas encore rattachée : c'est celle-ci.
-            guard let previousOwner else { return startHeartRate() }
+        await serially { await $0.beginNow(for: session.sessionID) }
+    }
+
+    private func beginNow(for id: UUID) async {
+        guard healthAuthorization == .authorized, !closedWorkoutSessions.contains(id), workoutOwner != .session(id),
+              let session = state, session.sessionID == id, session.ending == nil
+        else { return }
+        switch workoutOwner {
+        case let .session(other):
             // Séance HealthKit d'une autre séance, remplacée : jetée, l'iPhone écrira lui-même.
-            discardedWorkoutSessions.insert(previousOwner)
+            closedWorkoutSessions.insert(other)
+            workoutOwner = .none
             stopHeartRate()
             await workout.discard()
-            await link.transfer(Self.discardedReport(previousOwner))
+            await link.transfer(Self.discardedReport(other))
+        case .recovered:
+            if await claimRecovered(for: id, startedAt: session.startedAt) != nil { return startHeartRate() }
+        case .none:
+            break
         }
+        guard state?.sessionID == id, state?.ending == nil else { return }
+        workoutOwner = .session(id)
         do {
             try await workout.begin(at: now())
         } catch {
+            workoutOwner = .none
             return  // la montre reste une télécommande, sans FC
-        }
-        // Une fin ou une autre séance arrivée pendant le début : la séance qui vient de commencer n'a plus de raison d'être.
-        guard workoutSessionID == session.sessionID, state?.sessionID == session.sessionID, state?.ending == nil else {
-            return await workout.discard()
         }
         startHeartRate()
     }
@@ -46,24 +67,29 @@ extension WatchSessionModel {
     /// rendu, l'écran « Séance terminée » et l'écran d'attente.
     func end(_ session: WatchSessionState, wasShowing: Bool) async {
         cancelTimers()
-        let owner = workoutSessionID
-        workoutSessionID = nil
-        var report: WatchWorkoutReport?
-        if case let .running(beganAt) = await workout.status, owner == nil || owner == session.sessionID {
-            report = await closeWorkout(of: session, beganAt: beganAt)
-        }
-        stopHeartRate()
-        if let report { await link.transfer(report) }
+        let reported = await serially { await $0.closeForEnding(session) }
         guard state?.sessionID == session.sessionID else { return }  // une autre séance est arrivée entre-temps
         // Fin d'une séance jamais montrée ni mesurée (contexte rejoué au lancement) : directement l'écran d'attente.
-        guard report != nil || wasShowing else { return showIdle() }
+        guard reported || wasShowing else { return showIdle() }
         screen = .ended
+        endedTask?.cancel()
         endedTask = Task { [weak self, sleep] in
             do { try await sleep(Self.endedDisplay) } catch { return }
             guard !Task.isCancelled, let self, self.state?.sessionID == session.sessionID else { return }
             self.endedTask = nil
             self.showIdle()
         }
+    }
+
+    /// Vrai si un compte rendu est parti.
+    private func closeForEnding(_ session: WatchSessionState) async -> Bool {
+        guard closedWorkoutSessions.insert(session.sessionID).inserted,
+              let beganAt = await claim(session.sessionID, startedAt: session.startedAt)
+        else { return false }
+        let report = await closeWorkout(of: session, beganAt: beganAt)
+        stopHeartRate()
+        await link.transfer(report)
+        return true
     }
 
     private func closeWorkout(of session: WatchSessionState, beganAt: Date) async -> WatchWorkoutReport {
@@ -108,13 +134,13 @@ extension WatchSessionModel {
     /// affiche « Séance en attente sur l'iPhone » jusqu'au prochain état ; si la séance revient, c'est sans séance HealthKit.
     func forget(_ session: WatchSessionState) async {
         cancelTimers()
-        workoutSessionID = nil
-        discardedWorkoutSessions.insert(session.sessionID)
-        if case .running = await workout.status {
-            await workout.discard()
-            await link.transfer(Self.discardedReport(session.sessionID))
+        await serially { model in
+            guard model.closedWorkoutSessions.insert(session.sessionID).inserted,
+                  await model.claim(session.sessionID, startedAt: session.startedAt) != nil else { return }
+            await model.workout.discard()
+            model.stopHeartRate()
+            await model.link.transfer(Self.discardedReport(session.sessionID))
         }
-        stopHeartRate()
         guard state?.sessionID == session.sessionID, state?.revision == session.revision else { return }
         state = nil
         clearEdits()
@@ -123,18 +149,78 @@ extension WatchSessionModel {
 
     // MARK: - Sans séance
 
-    /// L'iPhone n'a plus de séance : une séance HealthKit encore ouverte est jetée, l'iPhone écrira lui-même.
+    /// L'iPhone n'a plus de séance : une séance HealthKit encore ouverte est jetée, l'iPhone écrira lui-même. Ignoré pendant une fin :
+    /// l'iPhone publie « aucune séance » juste après l'état final, la fin garde la main sur la séance HealthKit et sur l'écran.
     func clearWithoutSession() async {
-        guard endedTask == nil else { return }  // « Séance terminée » reste affichée quelques secondes
+        guard state?.ending == nil else { return }
         cancelTimers()
-        let owner = workoutSessionID ?? state?.sessionID
-        workoutSessionID = nil
-        if let owner { discardedWorkoutSessions.insert(owner) }
+        let shown = state
         showIdle()  // en attente sur l'iPhone ou non : l'écran d'attente simple
-        guard case .running = await workout.status else { return stopHeartRate() }
-        await workout.discard()
+        await serially { model in
+            // La séance HealthKit appartient à sa séance, sinon (reprise) peut-être à celle qui était affichée.
+            var owner = shown?.sessionID
+            if case let .session(id) = model.workoutOwner { owner = id }
+            guard let owner else { return await model.discardUnclaimed() }
+            guard model.closedWorkoutSessions.insert(owner).inserted else { return }
+            let startedAt = shown?.sessionID == owner ? shown?.startedAt : nil
+            guard await model.claim(owner, startedAt: startedAt) != nil else { return }
+            await model.workout.discard()
+            model.stopHeartRate()
+            await model.link.transfer(Self.discardedReport(owner))
+        }
+    }
+
+    // MARK: - Propriété de la séance HealthKit
+
+    /// Retire à la séance `id` sa séance HealthKit pour la fermer, et rend sa date de début ; nil si elle ne lui appartient pas ou ne
+    /// tourne plus. `startedAt` : début de la séance, pour juger une séance reprise (nil : inconnu, la reprise est jetée). Ne
+    /// s'appelle que dans une étape de `serially`.
+    private func claim(_ id: UUID, startedAt: Date?) async -> Date? {
+        switch workoutOwner {
+        case .session(id):
+            workoutOwner = .none
+            guard case let .running(beganAt) = await workout.status else { stopHeartRate(); return nil }
+            return beganAt
+        case .recovered:
+            let beganAt = await claimRecovered(for: id, startedAt: startedAt)
+            workoutOwner = .none
+            return beganAt
+        case .session, .none:
+            return nil
+        }
+    }
+
+    /// Adopte une séance reprise si elle a pu mesurer la séance `id` ; sinon la jette, sans compte rendu (sa séance est inconnue).
+    private func claimRecovered(for id: UUID, startedAt: Date?) async -> Date? {
+        workoutOwner = .none
+        guard case let .running(beganAt) = await workout.status else { stopHeartRate(); return nil }
+        guard let startedAt, beganAt >= startedAt.addingTimeInterval(-Self.recoveredTolerance) else {
+            stopHeartRate()
+            await workout.discard()
+            return nil
+        }
+        workoutOwner = .session(id)
+        return beganAt
+    }
+
+    /// Une séance reprise sans séance connue : jetée.
+    private func discardUnclaimed() async {
+        guard workoutOwner == .recovered else { return stopHeartRate() }
+        workoutOwner = .none
         stopHeartRate()
-        if let owner { await link.transfer(Self.discardedReport(owner)) }
+        if case .running = await workout.status { await workout.discard() }
+    }
+
+    /// Exécute `step` après les étapes précédentes de la séance HealthKit.
+    @discardableResult
+    func serially<T: Sendable>(_ step: @escaping @MainActor @Sendable (WatchSessionModel) async -> T) async -> T {
+        let previous = workoutChain
+        let task = Task { [self] in
+            await previous?.value
+            return await step(self)
+        }
+        workoutChain = Task { _ = await task.value }
+        return await task.value
     }
 
     // MARK: - FC

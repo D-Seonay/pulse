@@ -135,4 +135,87 @@ struct WatchSessionModelEndingTests {
         await bench.model.receive(message(nil))
         #expect(bench.model.screen == .idle)
     }
+
+    // MARK: Courses entre fermetures
+
+    @Test func noSessionRightAfterTheEndingKeepsTheSavedWorkout() async {
+        let workoutID = UUID()
+        let bench = await Bench(workout: StubWatchWorkout(summary: (workoutID, 118, 162)))
+        await bench.model.receive(message(makeState()))
+        bench.clock.set(at(3610))
+        await bench.workout.hold(.finish)
+        let ending = Task { await bench.model.receive(message(makeState(revision: 3700, ending: .finished(endedAt: at(3600))))) }
+        await bench.workout.waitUntilSuspended(.finish)
+
+        // L'iPhone publie « aucune séance » juste après l'état final : la fin garde la main.
+        await bench.settle(Task { await bench.model.receive(message(nil)) })
+        #expect(await bench.workout.discards == 0)
+        #expect(await bench.link.transfers.isEmpty)
+
+        await bench.workout.release(.finish)
+        await bench.settle(ending)
+        #expect(await bench.workout.finishes.map(\.sessionID) == [sessionA])
+        #expect(await bench.workout.discards == 0)
+        #expect(await bench.link.transfers.map(\.outcome) == [.saved(workoutID: workoutID)])
+        #expect(bench.model.screen == .ended)
+    }
+
+    @Test func secondEndingWhileClosingIsHandledOnce() async {
+        let bench = await Bench()
+        await bench.model.receive(message(makeState()))
+        bench.clock.set(at(3610))
+        await bench.workout.hold(.finish)
+        let first = Task { await bench.model.receive(message(makeState(revision: 3700, ending: .finished(endedAt: at(3600))))) }
+        await bench.workout.waitUntilSuspended(.finish)
+        let second = Task { await bench.model.receive(message(makeState(revision: 3800, ending: .finished(endedAt: at(3600))))) }
+        await bench.until { $0.state?.revision == at(3800) }
+
+        await bench.workout.release(.finish)
+        await bench.settle(first)
+        await bench.settle(second)
+        #expect(await bench.workout.finishes.count == 1)
+        #expect(await bench.workout.discards == 0)
+        #expect(await bench.link.transfers.count == 1)
+    }
+
+    @Test func endingWhileForgettingDoesNotCloseTwice() async {
+        let bench = await Bench()
+        await bench.model.receive(message(makeState(revision: 10, lastAction: 0)))
+        await bench.workout.hold(.discard)
+        await bench.clock.waitForSleeper(until: at(3 * 3600))
+        bench.clock.advance(to: at(3 * 3600))
+        await bench.workout.waitUntilSuspended(.discard)
+        let ending = Task {
+            await bench.model.receive(message(makeState(revision: 3 * 3600 + 10, ending: .finished(endedAt: at(3600)))))
+        }
+        await bench.until { $0.state?.ending != nil }
+
+        await bench.workout.release(.discard)
+        await bench.settle(ending)
+        #expect(await bench.workout.discards == 1)
+        #expect(await bench.workout.finishes.isEmpty)
+        #expect(await bench.link.transfers.map(\.outcome) == [.discarded])
+    }
+
+    // MARK: Reprise après un plantage
+
+    @Test func recoveredWorkoutOfThisSessionIsAdopted() async {
+        let bench = await Bench(workout: StubWatchWorkout(recovered: .running(beganAt: at(30))))
+        await bench.model.receive(message(makeState()))
+        #expect(await bench.workout.begins.isEmpty)
+        #expect(await bench.workout.discards == 0)
+
+        bench.clock.set(at(3610))
+        await bench.model.receive(message(makeState(revision: 3700, ending: .finished(endedAt: at(3600)))))
+        #expect(await bench.workout.finishes.map(\.sessionID) == [sessionA])
+    }
+
+    @Test func recoveredWorkoutFromAnEarlierSessionIsNotAdopted() async {
+        // La montre a planté pendant une séance précédente : sa séance HealthKit commencée une heure avant n'est pas celle-ci.
+        let bench = await Bench(workout: StubWatchWorkout(recovered: .running(beganAt: at(-3600))))
+        await bench.model.receive(message(makeState()))
+        #expect(await bench.workout.discards == 1)
+        #expect(await bench.link.transfers.isEmpty)
+        #expect(await bench.workout.begins == [start])
+    }
 }

@@ -79,6 +79,8 @@ public actor StubWatchPhoneLink: WatchPhoneLink {
 /// Séance HealthKit simulée : enregistre les appels, `begin` la passe en cours, `finish` et `discard` l'arrêtent.
 public actor StubWatchWorkout: WatchWorkoutRunning {
     public struct BeginFailed: Error {}
+    /// Un appel que le test peut retenir : il reste suspendu jusqu'à `release`, l'acteur traite les autres appels entre-temps.
+    public enum Call: Sendable, Hashable { case finish, discard }
 
     public private(set) var status: WatchWorkoutStatus = .none
     public private(set) var begins: [Date] = []
@@ -91,6 +93,9 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
     private let summary: WatchWorkoutSummary
     private let recovered: Bool
     private let beginFails: Bool
+    private var held: Set<Call> = []
+    private var suspended: [Call: CheckedContinuation<Void, Never>] = [:]
+    private var suspensionWaiters: [Call: [CheckedContinuation<Void, Never>]] = [:]
 
     public init(
         authorization: WatchHealthAuthorization = .authorized, requestedAuthorization: WatchHealthAuthorization = .authorized,
@@ -128,12 +133,14 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
     }
 
     public func finish(sessionID: UUID, endedAt: Date) async throws -> WatchWorkoutSummary {
+        await gate(.finish)
         finishes.append((sessionID, endedAt))
         status = .none
         return summary
     }
 
     public func discard() async {
+        await gate(.discard)
         discards += 1
         status = .none
     }
@@ -141,6 +148,38 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
     public func recover() async -> Bool { recovered }
 
     public func deleteWorkout(id: UUID) async { deletedWorkouts.append(id) }
+
+    // MARK: Appels retenus
+
+    /// Le prochain appel `call` restera suspendu jusqu'à `release(call)`.
+    public func hold(_ call: Call) { held.insert(call) }
+
+    /// Attend que l'appel retenu soit suspendu (ou que la tâche soit annulée).
+    public func waitUntilSuspended(_ call: Call) async {
+        guard suspended[call] == nil else { return }
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { suspensionWaiters[call, default: []].append($0) }
+        } onCancel: {
+            Task { await self.stopWaiting(for: call) }
+        }
+    }
+
+    private func stopWaiting(for call: Call) {
+        suspensionWaiters.removeValue(forKey: call)?.forEach { $0.resume() }
+    }
+
+    public func release(_ call: Call) {
+        held.remove(call)
+        suspended.removeValue(forKey: call)?.resume()
+    }
+
+    private func gate(_ call: Call) async {
+        guard held.remove(call) != nil else { return }
+        await withCheckedContinuation { continuation in
+            suspended[call] = continuation
+            suspensionWaiters.removeValue(forKey: call)?.forEach { $0.resume() }
+        }
+    }
 }
 
 public actor StubWatchHaptics: WatchHaptics {

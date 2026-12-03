@@ -188,6 +188,17 @@ struct Bench {
         }
     }
 
+    /// Attend la fin d'une tâche lancée par le test, ou l'annulation du test par sa limite de temps : une régression qui bloque
+    /// la tâche fait échouer le test au lieu de figer la suite.
+    func settle(_ task: Task<Void, Never>) async {
+        let gate = Gate()
+        Task {
+            await task.value
+            gate.open()
+        }
+        await gate.wait()
+    }
+
     func commands() async -> [WatchCommand] {
         await link.sent.compactMap { if case let .command(command, _) = $0 { command } else { nil } }
     }

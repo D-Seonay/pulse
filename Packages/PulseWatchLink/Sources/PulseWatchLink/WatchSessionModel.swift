@@ -42,10 +42,13 @@ public final class WatchSessionModel {
     /// Dernier état accepté, gardé après la fin ou l'oubli : un état rejoué (contexte d'application relivré) reste ignoré.
     @ObservationIgnored var lastSeen: (sessionID: UUID, revision: Date)?
     @ObservationIgnored var authorizationLoaded = false
-    /// La séance dont la montre tient la séance HealthKit ; nil avant le premier `begin` ou après une reprise pas encore rattachée.
-    @ObservationIgnored var workoutSessionID: UUID?
-    /// Les séances dont la séance HealthKit a été jetée avant leur fin (oubli, remplacement) : jamais recommencée pour elles.
-    @ObservationIgnored var discardedWorkoutSessions: Set<UUID> = []
+    /// À qui appartient la séance HealthKit en cours.
+    @ObservationIgnored var workoutOwner: WorkoutOwner = .none
+    /// Les séances dont la séance HealthKit est fermée ou en cours de fermeture (fin, oubli, remplacement, plus de séance) : jamais
+    /// fermée deux fois, jamais recommencée.
+    @ObservationIgnored var closedWorkoutSessions: Set<UUID> = []
+    /// Les étapes de la séance HealthKit (début, fermeture) passent l'une après l'autre : aucune ne s'intercale dans une autre.
+    @ObservationIgnored var workoutChain: Task<Void, Never>?
     /// Le repos dont la fin a déjà vibré.
     @ObservationIgnored var endedRest: WatchRest?
     @ObservationIgnored var restTask: Task<Void, Never>?
@@ -99,7 +102,10 @@ public final class WatchSessionModel {
     /// Ouverture, configuration d'entraînement envoyée par l'iPhone ou reprise après un plantage.
     public func launched() async {
         await loadAuthorizationIfNeeded()
-        if await workout.recover() { startHeartRate() }
+        if await workout.recover(), workoutOwner == .none {
+            workoutOwner = .recovered
+            startHeartRate()
+        }
         isReachable = await link.isReachable
         updateScreen()
         // Tenté même hors de portée : `isReachable` n'est qu'un indice, l'échec passe par le délai de réponse.
