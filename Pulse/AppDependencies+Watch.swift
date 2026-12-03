@@ -1,4 +1,5 @@
 import Foundation
+import ProfileFeature
 import PulseDomain
 import PulseServices
 
@@ -83,4 +84,27 @@ struct UnavailableWatchTransport: WatchTransport {
     func updateApplicationContext(_ payload: Data) throws {}
     func sendMessage(_ payload: Data) {}
     func transferUserInfo(_ payload: Data) {}
+}
+
+/// Ce que les Réglages voient de la montre : l'état de WatchConnectivity (jumelage, installation) et la préférence d'ouverture de
+/// l'app montre, la même que lit le pont.
+struct WatchSettingsAdapter: WatchSettingsLink {
+    let bridge: WatchConnectivityBridge
+    let preferences: any WatchPreferencesStore
+
+    var installState: WatchInstallState {
+        let status = bridge.status
+        guard status.isPaired else { return .notPaired }
+        return status.isWatchAppInstalled ? .installed : .notInstalled
+    }
+
+    var opensWatchAppOnStart: Bool { preferences.opensWatchAppOnStart }
+
+    func setOpensWatchAppOnStart(_ on: Bool) {
+        preferences.setOpensWatchAppOnStart(on)
+    }
+
+    func changes() -> AsyncStream<Void> {
+        bridge.linkChanges()
+    }
 }

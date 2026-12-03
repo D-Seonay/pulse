@@ -28,6 +28,10 @@ public final class SettingsModel {
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
     public internal(set) var checkInReminder: CheckInReminderSettings?
+    /// L'Apple Watch : sans montre jumelée (ou sans lien fourni par l'app), la section « Apple Watch » n'apparaît pas.
+    public internal(set) var watchInstall: WatchInstallState = .notPaired
+    /// « Ouvrir Pulse sur la montre au début d'une séance » ; vrai par défaut.
+    public internal(set) var opensWatchAppOnStart = true
 
     @ObservationIgnored let environment: ProfileEnvironment
     @ObservationIgnored private let onProfileSaved: @MainActor (UserProfile) -> Void
@@ -41,6 +45,7 @@ public final class SettingsModel {
     public func load() async {
         announcesKilometres = environment.runPreferences.announcesKilometres
         checkInReminder = environment.checkInReminders?.settings
+        refreshWatch()
         do {
             profile = try await environment.settings.load()
             errorMessage = nil

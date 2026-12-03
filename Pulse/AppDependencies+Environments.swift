@@ -95,7 +95,7 @@ extension AppDependencies {
             runPreferences: run.preferences, bodyPhotos: photos.body, ownerAuthentication: photos.ownerAuthentication,
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders, train: trainEnvironment(),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync)
+            cloudSync: cloudSync, watch: WatchSettingsAdapter(bridge: watch.bridge, preferences: watch.preferences))
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou

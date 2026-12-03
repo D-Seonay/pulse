@@ -51,6 +51,8 @@ public struct ProfileEnvironment: Sendable {
     public var checkInReminders: CheckInReminderService?
     /// La dernière synchronisation iCloud réussie et la dernière erreur, pour « Mes données ».
     public var cloudSync: any CloudSyncMonitoring
+    /// L'Apple Watch (installation, ouverture de l'app montre au début d'une séance) ; `nil` : pas de section « Apple Watch ».
+    public var watch: (any WatchSettingsLink)?
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -69,7 +71,7 @@ public struct ProfileEnvironment: Sendable {
                 bodyPhotoReminders: BodyPhotoReminders? = nil, train: TrainEnvironment? = nil,
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
                 checkInReminders: CheckInReminderService? = nil,
-                cloudSync: any CloudSyncMonitoring = NoCloudSync()) {
+                cloudSync: any CloudSyncMonitoring = NoCloudSync(), watch: (any WatchSettingsLink)? = nil) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -94,6 +96,7 @@ public struct ProfileEnvironment: Sendable {
         self.healthAccess = healthAccess
         self.checkInReminders = checkInReminders
         self.cloudSync = cloudSync
+        self.watch = watch
     }
 }
 

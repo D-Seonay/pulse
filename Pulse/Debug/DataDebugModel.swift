@@ -25,6 +25,13 @@ final class DataDebugModel {
 
     private let dependencies: AppDependencies
 
+    #if DEBUG
+    /// La montre simulée, branchée sur le pont de l'app.
+    func simulatedWatch() -> SimulatedWatch {
+        SimulatedWatch(bridge: dependencies.watch.bridge, now: dependencies.now)
+    }
+    #endif
+
     /// `showsStoreError` faux : `lastError` ne montre que les échecs des opérations, pas celui de l'ouverture du magasin (la
     /// feuille de suppression le prendrait pour un échec de la suppression).
     init(dependencies: AppDependencies, showsStoreError: Bool = true) {

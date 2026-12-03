@@ -10,4 +10,6 @@ public enum ProfileIdentifiers {
     public static let hevyImport = "mydata.hevyImport"
     /// « Revoir les astuces », dans la section Astuces des Paramètres.
     public static let reviewTips = "settings.tips.review"
+    /// « Ouvrir Pulse sur la montre au début d'une séance », dans la section Apple Watch des Paramètres.
+    public static let watchOpensOnStart = "settings.watch.opensOnStart"
 }

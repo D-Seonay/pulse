@@ -85,6 +85,12 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
     /// Après une commande ou un compte rendu de la montre : l'écran ouvert relit la séance, comme après un bouton de la Live
     /// Activity.
     private let sessionChanged = Mutex<(@Sendable () async -> Void)?>(nil)
+    /// Les Réglages ouverts, qui suivent le jumelage et l'installation de l'app montre.
+    private let linkObservers = Mutex<[UUID: AsyncStream<Void>.Continuation]>([:])
+    #if DEBUG
+    /// La montre simulée de l'écran de debug : elle reçoit chaque message publié, même sans montre jumelée.
+    private let debugTap = Mutex<(@Sendable (WatchMessage) -> Void)?>(nil)
+    #endif
 
     init(transport: any WatchTransport, launcher: any WatchAppLaunching, preferences: any WatchPreferencesStore) {
         self.transport = transport
@@ -101,6 +107,24 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
         inbox.withLock { $0 = Inbox(service: service, handoff: handoff, heartRates: heartRates) }
     }
 
+    /// Un événement à chaque changement de jumelage ou d'installation (`watchLinkChanged`), tant que le flux est suivi.
+    func linkChanges() -> AsyncStream<Void> {
+        AsyncStream { continuation in
+            let token = UUID()
+            linkObservers.withLock { $0[token] = continuation }
+            continuation.onTermination = { [weak self] _ in
+                self?.linkObservers.withLock { _ = $0.removeValue(forKey: token) }
+            }
+        }
+    }
+
+    #if DEBUG
+    /// Branche (ou débranche, avec `nil`) la montre simulée : seul le dernier branchement reçoit les messages.
+    func setDebugTap(_ tap: (@Sendable (WatchMessage) -> Void)?) {
+        debugTap.withLock { $0 = tap }
+    }
+    #endif
+
     func onSessionChange(_ handler: @escaping @Sendable () async -> Void) {
         sessionChanged.withLock { $0 = handler }
     }
@@ -110,8 +134,7 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
     /// Appelé dans la file du service : l'ouverture de l'app montre part sans attendre sa réponse. Une séance passée n'arrive
     /// jamais ici.
     func start(_ state: WatchSessionState) async {
-        guard transport.status.hasWatchApp else { return }
-        if preferences.opensWatchAppOnStart { launcher.launchWatchApp() }
+        if transport.status.hasWatchApp, preferences.opensWatchAppOnStart { launcher.launchWatchApp() }
         publish(.state(state))
     }
 
@@ -129,6 +152,9 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
     }
 
     private func publish(_ message: WatchMessage) {
+        #if DEBUG
+        debugTap.withLock { $0 }?(message)
+        #endif
         let status = transport.status
         guard status.hasWatchApp, let payload = Self.encoded(message) else { return }
         do {
@@ -187,6 +213,7 @@ final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletio
 
     /// L'état d'une séance en cours part dès que la montre peut le recevoir ; sans séance (ou snapshot illisible), rien.
     func watchLinkChanged() async {
+        for continuation in linkObservers.withLock({ Array($0.values) }) { continuation.yield() }
         guard let inbox = inbox.withLock({ $0 }), transport.status.hasWatchApp else { return }
         do {
             guard let state = try await inbox.service.watchState() else { return }
