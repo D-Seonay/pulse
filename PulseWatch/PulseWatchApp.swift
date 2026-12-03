@@ -1,10 +1,13 @@
 import PulseWatchLink
 import SwiftUI
 
-/// L'app Apple Watch (spec V2c §4.3) : elle suit la séance démarrée sur l'iPhone. Squelette pour l'instant, l'écran d'attente
-/// seulement ; la séance, le repos et la passerelle avec l'iPhone arrivent ensuite.
+/// L'app Apple Watch (spec V2c §4.3) : elle suit la séance démarrée sur l'iPhone. Le délégué construit le modèle et ses
+/// adaptateurs (lien avec l'iPhone, séance HealthKit) ; l'écran d'attente seulement pour l'instant, les écrans de séance et de
+/// repos arrivent ensuite.
 @main
 struct PulseWatchApp: App {
+    @WKApplicationDelegateAdaptor private var delegate: PulseWatchAppDelegate
+
     var body: some Scene {
         WindowGroup {
             NoSessionView()
