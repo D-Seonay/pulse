@@ -238,7 +238,10 @@ final class RecapHeartRates: WatchHeartRateSource {
                 $0.watchers[sessionID, default: [:]][token] = continuation
             }
             continuation.onTermination = { [weak self] _ in
-                self?.state.withLock { _ = $0.watchers[sessionID]?.removeValue(forKey: token) }
+                self?.state.withLock {
+                    $0.watchers[sessionID]?.removeValue(forKey: token)
+                    if $0.watchers[sessionID]?.isEmpty == true { $0.watchers[sessionID] = nil }
+                }
             }
         }
     }

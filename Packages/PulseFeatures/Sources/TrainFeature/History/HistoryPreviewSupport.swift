@@ -6,13 +6,18 @@ import SwiftUI
 /// Des séances en mémoire pour les aperçus : une séance Hevy en septembre, une séance Hevy et une séance Pulse abandonnée en octobre.
 @MainActor
 enum HistoryPreviewSupport {
-    static func environment(withSessions: Bool = true) async -> TrainEnvironment {
+    /// `withHeartRate` : la séance « Push » est liée à un entraînement Santé de l'aperçu, dont la FC se lit comme en vrai.
+    static func environment(withSessions: Bool = true, withHeartRate: Bool = false) async -> TrainEnvironment {
         let now = TrainPreviewSupport.date(day: 2, hour: 9)
+        let writer = StubWorkoutHealthWriter()
+        let workoutID = UUID()
+        if withHeartRate { await writer.setHeartRate(WorkoutHeartRateSummary(average: 118, max: 162), forWorkout: workoutID) }
         let environment = TrainPreviewSupport.environment(
             profiles: InMemoryProfileRepository(), programs: InMemoryProgramRepository(), recovery: InMemoryRecoveryRepository(
-                calendar: TrainPreviewSupport.calendar), now: now)
+                calendar: TrainPreviewSupport.calendar), now: now, healthWriter: withHeartRate ? writer : nil)
         guard withSessions else { return environment }
-        for session in sessions(now: now) {
+        for var session in sessions(now: now) {
+            if withHeartRate, session.id == pushID { session.healthKitUUID = workoutID.uuidString }
             try? await environment.workouts.save(session)
         }
         _ = try? await environment.records.recomputeAll()
@@ -125,11 +130,8 @@ struct SessionDetailPreviewHost: View {
             }
         }
         .task {
-            let environment = await HistoryPreviewSupport.environment()
-            let detail = SessionDetailModel(environment: environment, sessionID: HistoryPreviewSupport.pushID ?? UUID())
-            await detail.load()
-            if withHeartRate { detail.showHeartRateForPreview(WorkoutHeartRateSummary(average: 118, max: 162)) }
-            model = detail
+            let environment = await HistoryPreviewSupport.environment(withHeartRate: withHeartRate)
+            model = SessionDetailModel(environment: environment, sessionID: HistoryPreviewSupport.pushID ?? UUID())
         }
         .preferredColorScheme(.light)
     }

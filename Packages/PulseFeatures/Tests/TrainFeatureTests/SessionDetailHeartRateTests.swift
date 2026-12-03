@@ -23,6 +23,8 @@ import Testing
         await model.load()
         #expect(model.heartRateText == "FC moyenne 118 · max 162")
         #expect(model.heartRateSpokenText == "Fréquence cardiaque moyenne 118 battements par minute, maximale 162")
+        // Le groupe d'en-tête cache ses enfants à VoiceOver : la FC doit être dans son libellé.
+        #expect(model.headerSpokenText.hasSuffix("Fréquence cardiaque moyenne 118 battements par minute, maximale 162"))
     }
 
     @Test func detailShowsNothingWithoutWorkoutOrPermission() async throws {
@@ -33,6 +35,7 @@ import Testing
         let first = SessionDetailModel(environment: fixture.environment, sessionID: unlinked.id)
         await first.load()
         #expect(first.heartRate == nil && first.heartRateText == nil)
+        #expect(!first.headerSpokenText.contains("Fréquence cardiaque"))
         // Un entraînement lié, mais aucune FC lisible (lecture refusée, aucun échantillon).
         let linked = try await linkedSession(fixture, workoutID: UUID())
         let second = SessionDetailModel(environment: fixture.environment, sessionID: linked.id)

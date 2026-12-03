@@ -13,18 +13,14 @@ extension SessionDetailModel {
         heartRate.flatMap(HeartRateText.spoken)
     }
 
-    #if DEBUG
-    /// Pour les aperçus, qui n'ont pas d'Apple Santé.
-    func showHeartRateForPreview(_ summary: WorkoutHeartRateSummary) {
-        heartRate = summary
-    }
-    #endif
-
     /// Lit dans Apple Santé la FC de l'entraînement lié à la séance : le détail s'affiche d'abord,
-    /// la FC le rejoint. Sans entraînement lié, rien n'est lu.
+    /// la FC le rejoint. Sans entraînement lié, il n'y en a pas.
     func loadHeartRate() async {
         guard let id = session?.healthKitUUID.flatMap(UUID.init(uuidString:)),
-              let health = environment.activeSession.health else { return }
+              let health = environment.activeSession.health else {
+            heartRate = nil
+            return
+        }
         heartRate = await health.heartRateSummary(workoutID: id)
     }
 }

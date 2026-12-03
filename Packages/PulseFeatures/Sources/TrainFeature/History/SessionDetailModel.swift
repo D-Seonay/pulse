@@ -198,8 +198,8 @@ public final class SessionDetailModel {
         summary(spoken: true)
     }
 
-    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit
-    /// et les objectifs atteints.
+    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit,
+    /// les objectifs atteints et la FC de la montre.
     public var headerSpokenText: String {
         guard let session else { return "" }
         var parts = [dateText]
@@ -207,6 +207,7 @@ public final class SessionDetailModel {
         if session.status == .abandoned { parts.append(String(localized: "abandonnée", bundle: .module)) }
         parts.append(summarySpokenText)
         if let goals = TrainText.goalsSpoken(goalTally) { parts.append(goals) }
+        if let heartRate = heartRateSpokenText { parts.append(heartRate) }
         return parts.joined(separator: ", ")
     }
 

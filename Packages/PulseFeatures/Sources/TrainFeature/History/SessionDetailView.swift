@@ -140,7 +140,6 @@ public struct SessionDetailView: View {
                     Label(heartRate, systemImage: "heart.fill")
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text2)
-                        .accessibilityLabel(model.heartRateSpokenText ?? heartRate)
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
