@@ -70,6 +70,42 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         }
     }
 
+    /// Cherche parmi toutes les sources (iPhone et montre), sans `HKSource.default()` : la clé externe suffit.
+    public func workoutID(forSession sessionID: UUID) async -> UUID? {
+        guard HKHealthStore.isHealthDataAvailable() else { return nil }
+        let predicate = HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID,
+                                                    allowedValues: [sessionID.uuidString])
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.workout(predicate)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)], limit: 1)
+        do {
+            return try await descriptor.result(for: store).first?.uuid
+        } catch {
+            logger.failure("Recherche de l'entraînement d'une séance en échec", error)
+            return nil
+        }
+    }
+
+    public func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary? {
+        guard HKHealthStore.isHealthDataAvailable() else { return nil }
+        do {
+            let found = HKSampleQueryDescriptor(predicates: [.workout(HKQuery.predicateForObject(with: workoutID))],
+                                                sortDescriptors: [], limit: 1)
+            guard let workout = try await found.result(for: store).first else { return nil }
+            let heartRate = HKQuantityType(.heartRate)
+            let descriptor = HKStatisticsQueryDescriptor(
+                predicate: .quantitySample(type: heartRate, predicate: HKQuery.predicateForObjects(from: workout)),
+                options: [.discreteAverage, .discreteMax])
+            guard let statistics = try await descriptor.result(for: store) else { return nil }
+            let unit = HKUnit.count().unitDivided(by: .minute())
+            return WorkoutHeartRateSummary(average: statistics.averageQuantity()?.doubleValue(for: unit),
+                                           max: statistics.maximumQuantity()?.doubleValue(for: unit))
+        } catch {
+            logger.failure("Lecture de la fréquence cardiaque d'un entraînement en échec", error)
+            return nil
+        }
+    }
+
     // MARK: - HealthErasing
 
     /// Supprime les entraînements, l'énergie, les distances et tracés de course et les prises de compléments écrits par Pulse.
