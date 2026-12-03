@@ -52,6 +52,22 @@ struct HealthActivitiesTests {
         #expect(loads.map(\.date) == [TestClock.date("2026-11-18T18:00")])
     }
 
+    /// Spec V2c §5.6 « Lecture » : l'entraînement de musculation écrit par l'app montre (`fr.seonay.pulse.watchkitapp`) est
+    /// celui d'une séance Pulse. Il ne compte ni dans la charge ni dans le mois ou l'assiduité ; une autre app dont l'identifiant
+    /// commence pareil compte.
+    @Test func pulseWatchWorkoutsAreIgnored() async throws {
+        let watch = workout(.strength, at: "2026-11-18T10:00", bundle: "fr.seonay.pulse.watchkitapp", uuid: "w")
+        let lookalike = workout(.strength, at: "2026-11-18T18:00", bundle: "fr.seonay.pulsex", uuid: "x")
+        let loads = HealthActivities.loadSessions(of: [watch, lookalike], ownBundleIdentifier: "fr.seonay.pulse", birthDate: nil,
+                                                  calendar: calendar)
+        #expect(loads.map(\.date) == [TestClock.date("2026-11-18T18:00")])
+        try await cache.apply(HealthSampleChanges(kind: .otherWorkout, added: [watch, lookalike], deletedHealthKitUUIDs: [],
+                                                  anchor: Data("a".utf8), isFullRead: true))
+        let service = HealthActivities(cache: cache, profiles: profiles, calendar: calendar, ownBundleIdentifier: "fr.seonay.pulse")
+        let starts = await service.starts(from: TestClock.date("2026-11-01T00:00"), to: TestClock.date("2026-12-01T00:00"))
+        #expect(starts == [TestClock.date("2026-11-18T18:00")])
+    }
+
     @Test func aWorkoutOverlappingARecordedSessionIsIgnored() {
         let start = TestClock.date("2026-11-18T18:00")
         let session = WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(3_600), kind: .strength, source: .pulse,
