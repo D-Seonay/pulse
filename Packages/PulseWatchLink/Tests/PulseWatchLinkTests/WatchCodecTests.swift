@@ -67,14 +67,17 @@ private func roundTrip(_ message: WatchMessage) throws -> WatchCodec.Decoded {
     #expect(WatchCodec.decode(Data(#"{"version":1,"message":{"nope":{}}}"#.utf8)) == .unreadable)
 }
 
-@Test func datesSurviveToTheMillisecond() throws {
-    let state = sampleState()
-    guard case .message(.state(let decoded?)) = try roundTrip(.state(state)) else {
-        Issue.record("état illisible")
-        return
+/// Les dates reviennent à l'identique, sous la milliseconde comprise : l'iPhone reconnaît le repos visé par une commande au
+/// `startedAt` exact qu'il a publié (`Date()` porte des fractions de microseconde).
+@Test func datesRoundTripExactly() throws {
+    var generator = SystemRandomNumberGenerator()
+    for _ in 0..<10_000 {
+        let date = Date(timeIntervalSinceReferenceDate: 815_000_000 + Double.random(in: 0..<86_400, using: &generator))
+        let message = WatchMessage.command(.skipRest(restStartedAt: date), workout: .running(beganAt: date))
+        #expect(try roundTrip(message) == .message(message), "\(date.timeIntervalSinceReferenceDate)")
     }
-    #expect(abs(decoded.revision.timeIntervalSince(state.revision)) < 0.001)
-    #expect(abs((decoded.rest?.endsAt ?? .distantPast).timeIntervalSince(t0.addingTimeInterval(90))) < 0.001)
+    let state = sampleState()
+    #expect(try roundTrip(.state(state)) == .message(.state(state)))
 }
 
 @Test func stateStaysSmall() throws {

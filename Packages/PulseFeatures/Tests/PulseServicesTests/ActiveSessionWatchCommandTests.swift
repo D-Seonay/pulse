@@ -82,11 +82,19 @@ struct ActiveSessionWatchCommandTests {
         let bench = session.exercises[0]
         let proposed = bench.sets[0].proposed
         let command = validate(bench.sets[0], weightKg: proposed.weightKg, reps: proposed.reps)
+        let writes = await counting.saves
+        let published = await fixture.watch.states.count
+        let activities = await fixture.activity.states.count
         let fromActivity = Task { try await service.validateFromActivity(set: bench.sets[0].id) }
         let fromWatch = Task { await service.applyFromWatch(command, workout: .none) }
         let activityResult = try await fromActivity.value
         let reply = try #require(await fromWatch.value)
         let stored = try #require(try await fixture.stored())
+        // Sans la file, les deux coches liraient la même séance et écriraient chacune : une seule écriture, une seule
+        // publication vers la montre et vers l'activité.
+        #expect(await counting.saves == writes + 1)
+        #expect(await fixture.watch.states.count == published + 1)
+        #expect(await fixture.activity.states.count == activities + 1)
         #expect(stored.doneWorkingSets == 1)
         #expect(stored.exercises[0].sets[0].completedAt != nil && stored.exercises[0].sets[1].completedAt == nil)
         // Celle qui passe en second voit la série déjà cochée : l'activité ne rend rien, la montre l'état à jour.
@@ -159,6 +167,46 @@ struct ActiveSessionWatchCommandTests {
         let minus = try #require(await service.applyFromWatch(.restMinus30(restStartedAt: start), workout: .none))
         #expect(minus.rest?.endsAt == start.addingTimeInterval(165))
         #expect(try await fixture.stored()?.rest?.endsAt == start.addingTimeInterval(165))
+    }
+
+    /// Le repos commence à un instant quelconque (sous la milliseconde) ; la montre renvoie le `startedAt` qu'elle a décodé.
+    @Test func restCommandsAimAtTheRestTheWatchDecoded() async throws {
+        let (service, session) = try await fixture.startPush()
+        let bench = session.exercises[0]
+        let started = Date(timeIntervalSinceReferenceDate: 815_000_000.274_246_2)
+        fixture.clock.set(date: started)
+        _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
+        let published = try #require(await service.watchState())
+        let data = try WatchCodec.encode(.state(published))
+        guard case let .message(.state(decoded?)) = WatchCodec.decode(data) else { Issue.record("état illisible"); return }
+        let restStartedAt = try #require(decoded.rest?.startedAt)
+        fixture.clock.set(date: started.addingTimeInterval(10))
+        let plus = try #require(await service.applyFromWatch(.restPlus30(restStartedAt: restStartedAt), workout: .none))
+        #expect(plus.rest?.endsAt == started.addingTimeInterval(195))
+        fixture.clock.set(date: started.addingTimeInterval(20))
+        let skipped = try #require(await service.applyFromWatch(.skipRest(restStartedAt: restStartedAt), workout: .none))
+        #expect(skipped.rest == nil)
+        #expect(try await fixture.stored()?.rest == nil)
+    }
+
+    /// Une date à la milliseconde près, comme si la montre l'avait arrondie, vise encore le repos.
+    @Test func restCommandsTolerateAMillisecondRounding() async throws {
+        let (service, session) = try await fixture.startPush()
+        let bench = session.exercises[0]
+        let started = Date(timeIntervalSinceReferenceDate: 815_000_000.274_246_2)
+        fixture.clock.set(date: started)
+        _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
+        let rounded = Date(timeIntervalSince1970: (started.timeIntervalSince1970 * 1_000).rounded() / 1_000)
+        #expect(rounded != started)
+        fixture.clock.set(date: started.addingTimeInterval(10))
+        let skipped = try #require(await service.applyFromWatch(.skipRest(restStartedAt: rounded), workout: .none))
+        #expect(skipped.rest == nil)
+        // Une milliseconde d'écart, c'est un autre repos.
+        _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[1].id))
+        let rest = try #require(try await fixture.stored()?.rest)
+        let other = rest.startedAt.addingTimeInterval(0.001)
+        let kept = try #require(await service.applyFromWatch(.skipRest(restStartedAt: other), workout: .none))
+        #expect(kept.rest?.startedAt == rest.startedAt)
     }
 
     @Test func plus30OnAFinishedRestDoesNothing() async throws {

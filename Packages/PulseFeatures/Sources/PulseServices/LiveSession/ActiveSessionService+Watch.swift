@@ -128,7 +128,7 @@ extension LiveSession {
     private func aimsAtRest(_ startedAt: Date, now: Date) -> Bool {
         var session = self
         session.clearRest(endedBy: now)
-        return session.rest?.startedAt == startedAt
+        return session.rest.map { $0.startedAt.isSameWatchInstant(as: startedAt) } ?? false
     }
 
     /// Valider `setID` s'il est encore la série suivante, avec les valeurs de la montre bornées : la modification des valeurs
@@ -167,6 +167,14 @@ extension LiveSetValues {
         var values = self
         values.weightKg = 0
         return values
+    }
+}
+
+extension Date {
+    /// Vrai quand une date renvoyée par la montre désigne cet instant : à la demi-milliseconde près, au cas où le trajet
+    /// l'arrondirait. Deux repos lancés dans la même demi-milliseconde ne se distinguent pas : deux gestes ne vont pas si vite.
+    fileprivate func isSameWatchInstant(as other: Date) -> Bool {
+        abs(timeIntervalSince(other)) < 0.000_5
     }
 }
 

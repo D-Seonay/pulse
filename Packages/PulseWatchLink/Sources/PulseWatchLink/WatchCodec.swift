@@ -21,16 +21,17 @@ public enum WatchCodec {
         let message: WatchMessage
     }
 
-    // Dates en millisecondes depuis 1970 : stratégie explicite, identique des deux côtés.
+    // Dates telles que `Date` les garde (secondes depuis 2001, un Double écrit sans perte) : stratégie explicite, identique des
+    // deux côtés. Une date revient à l'identique, sous la milliseconde comprise ; une commande vise le repos par son début exact.
     private static func makeEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
-        encoder.dateEncodingStrategy = .millisecondsSince1970
+        encoder.dateEncodingStrategy = .deferredToDate
         return encoder
     }
 
     private static func makeDecoder() -> JSONDecoder {
         let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .millisecondsSince1970
+        decoder.dateDecodingStrategy = .deferredToDate
         return decoder
     }
 
