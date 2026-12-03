@@ -38,3 +38,60 @@ struct WatchSessionModelHealthTests {
     }
 }
 
+/// Les suppressions demandées par l'iPhone (spec V2c §12 a) : gardées tant que HealthKit ne les a pas faites (montre verrouillée),
+/// retentées au lancement et quand l'app revient au premier plan.
+@MainActor
+@Suite(.timeLimit(.minutes(1)))
+struct WatchPendingDeletionTests {
+    @Test func failedDeletionIsKeptAndRetriedAtLaunch() async {
+        let deletions = InMemoryWatchDeletionStore()
+        let workout = StubWatchWorkout()
+        await workout.setDeleteFails(true)
+        let bench = await Bench(workout: workout, deletions: deletions)
+        let workoutID = UUID()
+        await bench.model.receive(.message(.deleteWorkout(workoutID)))
+        #expect(await workout.deletedWorkouts.isEmpty)
+        #expect(deletions.all() == [workoutID])
+
+        // Montre déverrouillée, app relancée : la suppression est refaite, puis oubliée.
+        await workout.setDeleteFails(false)
+        _ = await Bench(workout: workout, deletions: deletions)
+        #expect(await workout.deletedWorkouts == [workoutID])
+        #expect(deletions.all().isEmpty)
+    }
+
+    @Test func pendingDeletionsAreRetriedOnDemand() async {
+        let deletions = InMemoryWatchDeletionStore()
+        let workout = StubWatchWorkout()
+        await workout.setDeleteFails(true)
+        let bench = await Bench(workout: workout, deletions: deletions)
+        let first = UUID()
+        let second = UUID()
+        await bench.model.receive(.message(.deleteWorkout(first)))
+        await bench.model.receive(.message(.deleteWorkout(second)))
+        #expect(deletions.all() == [first, second])
+        await workout.setDeleteFails(false)
+        await bench.model.deletePendingWorkouts()
+        #expect(await workout.deletedWorkouts == [first, second])
+        #expect(deletions.all().isEmpty)
+        // La même demande relivrée ne s'ajoute pas deux fois.
+        await workout.setDeleteFails(true)
+        await bench.model.receive(.message(.deleteWorkout(first)))
+        await bench.model.receive(.message(.deleteWorkout(first)))
+        #expect(deletions.all() == [first])
+    }
+
+    @Test func userDefaultsStoreKeepsDeletionsAcrossLaunches() throws {
+        let suite = "pulse.watch.tests.\(UUID().uuidString)"
+        defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
+        let first = UUID()
+        let second = UUID()
+        let store = UserDefaultsWatchDeletionStore(suiteName: suite)
+        store.add(first)
+        store.add(second)
+        store.add(first)
+        #expect(UserDefaultsWatchDeletionStore(suiteName: suite).all() == [first, second])
+        store.remove(first)
+        #expect(UserDefaultsWatchDeletionStore(suiteName: suite).all() == [second])
+    }
+}

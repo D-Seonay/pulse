@@ -5,6 +5,13 @@ public protocol HealthErasing: Sendable {
     func deleteAllSamplesWrittenByPulse() async throws
 }
 
+/// Ce que l'app montre a écrit dans Apple Santé : l'iPhone ne peut pas le supprimer (spec V2c §12 a). Il en envoie la demande
+/// à la montre, en file (`transferUserInfo`) : elle la reçoit même hors de portée, si l'app montre est installée, et la fait
+/// tant qu'elle a l'accès en écriture à Santé.
+public protocol WatchWorkoutErasing: Sendable {
+    func forwardDeletion(workoutID: UUID) async
+}
+
 /// Doublure qui compte les appels et lance `error` si fourni.
 public final class StubHealthEraser: HealthErasing, @unchecked Sendable {
     private let lock = NSLock()

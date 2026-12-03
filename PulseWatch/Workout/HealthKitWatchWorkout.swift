@@ -185,9 +185,11 @@ final class HealthKitWatchWorkout: NSObject, WatchWorkoutRunning, @unchecked Sen
 
     /// Supprime un entraînement écrit par la montre et l'énergie qu'elle y a jointe ; `HKSource.default()` est ici la source de
     /// l'app montre (spec §12, vérification a). La FC reste : HealthKit ne dit pas qui la possède, aucun code ne la supprime
-    /// (vérification c).
-    func deleteWorkout(id: UUID) async {
-        guard store.authorizationStatus(for: HKWorkoutType.workoutType()) == .sharingAuthorized else { return }
+    /// (vérification c). Faux quand HealthKit refuse (montre verrouillée, base inaccessible) : le modèle garde la demande et la
+    /// retente. Sans accès en écriture, il n'y a rien à faire : la montre n'a pas pu écrire, ou l'accès lui a été retiré, et la
+    /// demande n'est pas gardée.
+    func deleteWorkout(id: UUID) async -> Bool {
+        guard store.authorizationStatus(for: HKWorkoutType.workoutType()) == .sharingAuthorized else { return true }
         let ownWorkout = NSCompoundPredicate(andPredicateWithSubpredicates: [
             HKQuery.predicateForObject(with: id), HKQuery.predicateForObjects(from: HKSource.default())
         ])
@@ -203,8 +205,10 @@ final class HealthKitWatchWorkout: NSObject, WatchWorkoutRunning, @unchecked Sen
                 }
             }
             try await deleteObjects(of: HKWorkoutType.workoutType(), matching: ownWorkout)
+            return true
         } catch {
-            logger.failure("Entraînement de la montre non supprimé", error)
+            logger.failure("Entraînement de la montre non supprimé, retenté plus tard", error)
+            return false
         }
     }
 

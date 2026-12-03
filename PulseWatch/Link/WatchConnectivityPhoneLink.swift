@@ -27,6 +27,10 @@ final class WatchConnectivityPhoneLink: NSObject, WCSessionDelegate, WatchPhoneL
         /// Ce qui attend l'activation de la session pour partir.
         var pending: [@Sendable () -> Void] = []
         weak var model: WatchSessionModel?
+        /// Les messages passés au modèle et pas encore traités (une suppression HealthKit peut prendre un moment).
+        var deliveriesInFlight = 0
+        /// Appelé quand le dernier message en cours est traité : le délégué termine alors ses réveils en arrière-plan.
+        var deliveriesSettled: (@MainActor @Sendable () -> Void)?
     }
 
     private let session: WCSession
@@ -36,16 +40,25 @@ final class WatchConnectivityPhoneLink: NSObject, WCSessionDelegate, WatchPhoneL
         self.session = session
     }
 
-    /// Branche le modèle qui reçoit les messages de l'iPhone, puis active la session.
+    /// Branche le modèle qui reçoit les messages de l'iPhone, puis active la session. `settled` suit la fin du traitement du
+    /// dernier message en cours.
     @MainActor
-    func activate(delivering model: WatchSessionModel) {
-        state.withLock { $0.model = model }
+    func activate(delivering model: WatchSessionModel, settled: @escaping @MainActor @Sendable () -> Void) {
+        state.withLock {
+            $0.model = model
+            $0.deliveriesSettled = settled
+        }
         session.delegate = self
         session.activate()
     }
 
     var isReachable: Bool {
         session.isReachable
+    }
+
+    /// Vrai tant qu'un message reçu n'a pas fini d'être traité par le modèle : un réveil en arrière-plan attend sa fin.
+    var hasDeliveriesInFlight: Bool {
+        state.withLock { $0.deliveriesInFlight > 0 }
     }
 
     // MARK: - Vers l'iPhone
@@ -113,9 +126,24 @@ final class WatchConnectivityPhoneLink: NSObject, WCSessionDelegate, WatchPhoneL
         state.withLock { $0.model }
     }
 
+    /// Compté avant de rendre la main à `WCSession` : quand elle n'a plus rien à livrer, le message est déjà compté en cours,
+    /// et le réveil en arrière-plan attend que le modèle l'ait traité (suppression HealthKit comprise).
     private func deliver(_ payload: Any?) {
         let decoded = WatchCodec.decode(payload as? Data)
-        Task { @MainActor [weak self] in await self?.model?.receive(decoded) }
+        state.withLock { $0.deliveriesInFlight += 1 }
+        Task { @MainActor [weak self] in
+            await self?.model?.receive(decoded)
+            self?.deliveryFinished()
+        }
+    }
+
+    @MainActor
+    private func deliveryFinished() {
+        let settled = state.withLock { state -> (@MainActor @Sendable () -> Void)? in
+            state.deliveriesInFlight -= 1
+            return state.deliveriesInFlight == 0 ? state.deliveriesSettled : nil
+        }
+        settled?()
     }
 
     /// La joignabilité est relue au moment de la passer au modèle : deux changements rapprochés finissent sur la bonne valeur.
@@ -156,7 +184,8 @@ final class WatchConnectivityPhoneLink: NSObject, WCSessionDelegate, WatchPhoneL
         deliver(message[WatchCodec.key])
     }
 
-    /// La suppression d'un entraînement écrit par la montre, livrée en file même app suspendue.
+    /// La suppression d'un entraînement écrit par la montre, livrée en file même app suspendue ; le modèle la garde jusqu'à ce
+    /// que HealthKit l'ait faite.
     func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
         deliver(userInfo[WatchCodec.key])
     }

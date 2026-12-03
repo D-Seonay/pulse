@@ -25,7 +25,16 @@ struct EraseConfirmationView: View {
                 }
                 Section {
                     Toggle(String(localized: "Supprimer aussi ce que Pulse a écrit dans Apple Santé"), isOn: $includeAppleHealth)
-                    Text(String(localized: "Les entraînements de musculation que Pulse y a enregistrés, et leur énergie."))
+                    Text(String(localized: """
+                    Les entraînements de musculation que Pulse y a enregistrés depuis cet iPhone, et leur énergie.
+                    """))
+                        .font(.footnote).foregroundStyle(.secondary)
+                    // L'iPhone ne peut pas supprimer ce que l'app montre a écrit (spec V2c §12 a) : la demande lui part en file.
+                    Text(String(localized: """
+                    Ceux que l'Apple Watch a enregistrés : la demande part vers la montre, qui les supprime dès qu'elle la reçoit, \
+                    même plus tard si elle est hors de portée. Sans l'app Pulse sur la montre, ou si son accès à Santé a été \
+                    retiré, supprimez-les dans l'app Santé.
+                    """))
                         .font(.footnote).foregroundStyle(.secondary)
                 }
                 Section {

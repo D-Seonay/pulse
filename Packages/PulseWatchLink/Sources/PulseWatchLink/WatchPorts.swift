@@ -34,7 +34,9 @@ public protocol WatchWorkoutRunning: Sendable {
     /// Reprise après un plantage ; vrai si une séance a été retrouvée.
     func recover() async -> Bool
     /// Supprime un entraînement écrit par la montre : l'iPhone ne peut pas supprimer ce qu'elle a écrit (spec §12, vérification a).
-    func deleteWorkout(id: UUID) async
+    /// Vrai quand c'est fait ou qu'il n'y a rien à faire ; faux quand HealthKit a refusé (montre verrouillée) : la demande est
+    /// gardée et retentée.
+    func deleteWorkout(id: UUID) async -> Bool
 }
 
 public protocol WatchHaptics: Sendable {
@@ -87,6 +89,7 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
     public private(set) var finishes: [(sessionID: UUID, endedAt: Date)] = []
     public private(set) var discards = 0
     public private(set) var deletedWorkouts: [UUID] = []
+    private var deleteFails = false
     private var currentAuthorization: WatchHealthAuthorization
     private let requestedAuthorization: WatchHealthAuthorization
     private let heartRateValues: [Double]
@@ -147,7 +150,14 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
 
     public func recover() async -> Bool { recovered }
 
-    public func deleteWorkout(id: UUID) async { deletedWorkouts.append(id) }
+    /// Fait échouer les suppressions qui suivent (montre verrouillée), ou les laisse passer.
+    public func setDeleteFails(_ fails: Bool) { deleteFails = fails }
+
+    public func deleteWorkout(id: UUID) async -> Bool {
+        guard !deleteFails else { return false }
+        deletedWorkouts.append(id)
+        return true
+    }
 
     // MARK: Appels retenus
 

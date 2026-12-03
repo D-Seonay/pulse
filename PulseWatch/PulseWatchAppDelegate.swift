@@ -15,7 +15,7 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
     private let link: WatchConnectivityPhoneLink
     private let workout: HealthKitWatchWorkout
     private let notificationFilter: RestNotificationFilter
-    /// Les réveils WatchConnectivity en arrière-plan, terminés une fois tout le contenu en attente livré.
+    /// Les réveils WatchConnectivity en arrière-plan, terminés une fois tout le contenu en attente livré et traité.
     private var connectivityTasks: [WKWatchConnectivityRefreshBackgroundTask] = []
     private var observations: [NSKeyValueObservation] = []
 
@@ -29,7 +29,7 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
         #endif
         let model = demo ?? WatchSessionModel(
             link: link, workout: workout, haptics: WatchKitHaptics(), announcer: VoiceOverAnnouncer(),
-            now: Date.init, sleep: { try await Task.sleep(for: $0) }
+            deletions: UserDefaultsWatchDeletionStore(), now: Date.init, sleep: { try await Task.sleep(for: $0) }
         )
         self.link = link
         self.workout = workout
@@ -42,14 +42,19 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
         super.init()
         // Mode de démonstration des tests d'interface : ni WatchConnectivity ni HealthKit, le modèle parle aux doublures.
         guard demo == nil else { return }
-        // Au plus tôt : un contexte ou un compte rendu livré en arrière-plan trouve le modèle branché.
-        link.activate(delivering: model)
+        // Au plus tôt : un contexte ou une suppression livrés en arrière-plan trouvent le modèle branché.
+        link.activate(delivering: model) { [weak self] in self?.completeConnectivityTasksIfDelivered() }
         observeConnectivity()
     }
 
     func applicationDidFinishLaunching() {
         UNUserNotificationCenter.current().delegate = notificationFilter
         Task { await model.launched() }
+    }
+
+    /// Au retour au premier plan, la montre est déverrouillée : les suppressions refusées par HealthKit sont retentées.
+    func applicationDidBecomeActive() {
+        Task { await model.deletePendingWorkouts() }
     }
 
     /// L'iPhone a lancé l'app pour sa séance : le modèle demande l'état, puis commence la séance HealthKit.
@@ -67,9 +72,13 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
 
     func handle(_ backgroundTasks: Set<WKRefreshBackgroundTask>) {
         for task in backgroundTasks {
-            if let task = task as? WKWatchConnectivityRefreshBackgroundTask {
-                connectivityTasks.append(task)
-            } else {
+            switch task {
+            case let connectivity as WKWatchConnectivityRefreshBackgroundTask:
+                connectivityTasks.append(connectivity)
+            case let snapshot as WKSnapshotRefreshBackgroundTask:
+                // L'écran affiché est celui du modèle, sans état propre à restaurer.
+                snapshot.setTaskCompleted(restoredDefaultState: true, estimatedSnapshotExpiration: .distantFuture, userInfo: nil)
+            default:
                 task.setTaskCompletedWithSnapshot(false)
             }
         }
@@ -78,7 +87,8 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
 
     // MARK: - Réveils WatchConnectivity
 
-    /// Un réveil WatchConnectivity se termine quand la session est activée et n'a plus rien à livrer.
+    /// Un réveil WatchConnectivity se termine quand la session est activée, n'a plus rien à livrer, et que le modèle a fini de
+    /// traiter ce qu'elle a livré : une suppression HealthKit n'est pas coupée par la suspension de l'app.
     private func observeConnectivity() {
         let session = WCSession.default
         observations = [
@@ -93,7 +103,8 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
 
     private func completeConnectivityTasksIfDelivered() {
         let session = WCSession.default
-        guard !connectivityTasks.isEmpty, session.activationState == .activated, !session.hasContentPending else { return }
+        guard !connectivityTasks.isEmpty, session.activationState == .activated, !session.hasContentPending,
+              !link.hasDeliveriesInFlight else { return }
         connectivityTasks.forEach { $0.setTaskCompletedWithSnapshot(false) }
         connectivityTasks = []
     }

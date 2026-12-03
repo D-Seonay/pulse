@@ -851,18 +851,34 @@
         }
       }
     },
-    "Les entraînements de musculation que Pulse y a enregistrés, et leur énergie." : {
+    "Les entraînements de musculation que Pulse y a enregistrés depuis cet iPhone, et leur énergie." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The strength workouts Pulse saved there, and their energy."
+            "value" : "The strength workouts Pulse saved there from this iPhone, and their energy."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les entraînements de musculation que Pulse y a enregistrés, et leur énergie."
+            "value" : "Les entraînements de musculation que Pulse y a enregistrés depuis cet iPhone, et leur énergie."
+          }
+        }
+      }
+    },
+    "Ceux que l'Apple Watch a enregistrés : la demande part vers la montre, qui les supprime dès qu'elle la reçoit, même plus tard si elle est hors de portée. Sans l'app Pulse sur la montre, ou si son accès à Santé a été retiré, supprimez-les dans l'app Santé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Those your Apple Watch saved: the request goes to the watch, which deletes them as soon as it gets it, even later if it's out of range. If the Pulse app isn't on the watch, or its Health access was removed, delete them in the Health app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ceux que l'Apple Watch a enregistrés : la demande part vers la montre, qui les supprime dès qu'elle la reçoit, même plus tard si elle est hors de portée. Sans l'app Pulse sur la montre, ou si son accès à Santé a été retiré, supprimez-les dans l'app Santé."
           }
         }
       }

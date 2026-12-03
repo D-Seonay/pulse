@@ -70,7 +70,8 @@ protocol WatchMessageReceiving: Sendable {
 /// La montre, seconde vue de la séance en direct (spec V2c §5.1) : publie l'état que lui passe `ActiveSessionService`, ouvre
 /// l'app montre au début d'une séance, envoie les suppressions d'entraînements, et ramène au service les commandes et les
 /// demandes de la montre. Le service est branché après sa construction (`connect`), puisqu'il reçoit le pont.
-final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletionForwarding, WatchMessageReceiving, Sendable {
+final class WatchConnectivityBridge: SessionWatchPublishing, WatchWorkoutDeletionForwarding, WatchWorkoutErasing,
+    WatchMessageReceiving, Sendable {
     /// Ce qui reçoit les messages de la montre.
     private struct Inbox: Sendable {
         var service: ActiveSessionService

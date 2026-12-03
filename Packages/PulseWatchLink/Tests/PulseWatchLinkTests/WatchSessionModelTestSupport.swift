@@ -168,12 +168,15 @@ struct Bench {
     let announcer = StubWatchAnnouncer()
     let model: WatchSessionModel
 
-    init(clock: TestClock = TestClock(start), reachable: Bool = true, workout: StubWatchWorkout = StubWatchWorkout()) async {
+    init(
+        clock: TestClock = TestClock(start), reachable: Bool = true, workout: StubWatchWorkout = StubWatchWorkout(),
+        deletions: InMemoryWatchDeletionStore = InMemoryWatchDeletionStore()
+    ) async {
         self.clock = clock
         link = StubWatchPhoneLink(isReachable: reachable)
         self.workout = workout
         model = WatchSessionModel(
-            link: link, workout: workout, haptics: haptics, announcer: announcer, now: { clock.now },
+            link: link, workout: workout, haptics: haptics, announcer: announcer, deletions: deletions, now: { clock.now },
             sleep: { try await clock.sleep($0) }
         )
         await model.launched()

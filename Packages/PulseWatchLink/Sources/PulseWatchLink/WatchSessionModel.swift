@@ -36,6 +36,8 @@ public final class WatchSessionModel {
     @ObservationIgnored let workout: any WatchWorkoutRunning
     @ObservationIgnored let haptics: any WatchHaptics
     @ObservationIgnored let announcer: any WatchAnnouncing
+    /// Les suppressions d'entraînements demandées par l'iPhone et pas encore faites.
+    @ObservationIgnored let deletions: any WatchDeletionStore
     @ObservationIgnored let now: @Sendable () -> Date
     @ObservationIgnored let sleep: @Sendable (Duration) async throws -> Void
 
@@ -58,12 +60,14 @@ public final class WatchSessionModel {
 
     public init(
         link: any WatchPhoneLink, workout: any WatchWorkoutRunning, haptics: any WatchHaptics, announcer: any WatchAnnouncing,
-        now: @escaping @Sendable () -> Date, sleep: @escaping @Sendable (Duration) async throws -> Void
+        deletions: any WatchDeletionStore = InMemoryWatchDeletionStore(), now: @escaping @Sendable () -> Date,
+        sleep: @escaping @Sendable (Duration) async throws -> Void
     ) {
         self.link = link
         self.workout = workout
         self.haptics = haptics
         self.announcer = announcer
+        self.deletions = deletions
         self.now = now
         self.sleep = sleep
     }
@@ -82,7 +86,9 @@ public final class WatchSessionModel {
             if lastError == WatchSessionText.updateBothApps { lastError = nil }
             switch message {
             case let .state(state): await apply(state)
-            case let .deleteWorkout(id): await workout.deleteWorkout(id: id)
+            case let .deleteWorkout(id):
+                deletions.add(id)
+                await deletePendingWorkouts()
             case .requestState, .command, .workoutReport: break  // messages de la montre vers l'iPhone
             }
         case .unsupportedVersion:
@@ -103,7 +109,8 @@ public final class WatchSessionModel {
         }
     }
 
-    /// Ouverture, configuration d'entraînement envoyée par l'iPhone ou reprise après un plantage.
+    /// Ouverture, configuration d'entraînement envoyée par l'iPhone ou reprise après un plantage. Les suppressions restées en
+    /// attente sont retentées après la demande d'état.
     public func launched() async {
         await loadAuthorizationIfNeeded()
         if await workout.recover(), workoutOwner == .none {
@@ -114,6 +121,17 @@ public final class WatchSessionModel {
         updateScreen()
         // Tenté même hors de portée : `isReachable` n'est qu'un indice, l'échec passe par le délai de réponse.
         await requestState()
+        await deletePendingWorkouts()
+    }
+
+    /// Supprime les entraînements que l'iPhone a demandé de supprimer ; ce que HealthKit refuse (montre verrouillée) reste en
+    /// attente, pour le prochain lancement ou le retour au premier plan. Deux passes en même temps ne gênent pas : une
+    /// suppression déjà faite ne trouve plus rien.
+    public func deletePendingWorkouts() async {
+        for id in deletions.all() {
+            guard await workout.deleteWorkout(id: id) else { continue }
+            deletions.remove(id)
+        }
     }
 
     /// La demande système d'autorisation Santé, lancée depuis l'écran d'explication.

@@ -296,7 +296,7 @@ struct AppDependencies: Sendable {
             watch: watch,
             photos: photos, inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
             cloudSync: wiring.cloudSync, exporter: makeExporter(container: container, content: content),
-            eraser: makeEraser(wiring, container: container, refresher: refresher),
+            eraser: makeEraser(wiring, container: container, refresher: refresher, watch: watch.bridge),
             seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus)
     }
 
@@ -364,14 +364,15 @@ extension AppDependencies {
     /// Efface le magasin, les photos de corps et leur export, les préférences, les notifications, l'instantané du widget, les
     /// exports, le fichier GPX à partager et les rapports de diagnostic. Elle attend la fin d'un rafraîchissement en cours,
     /// qui republierait l'instantané effacé. Le dépôt des photos de corps est celui du câblage, que lit aussi leur service :
-    /// jamais un second sur le même dossier.
-    private static func makeEraser(_ wiring: Wiring, container: ModelContainer, refresher: DayRefresher) -> any DataEraser {
+    /// jamais un second sur le même dossier. Avec Apple Santé, la montre reçoit la suppression de ses entraînements (V2c §12 a).
+    private static func makeEraser(_ wiring: Wiring, container: ModelContainer, refresher: DayRefresher,
+                                   watch: WatchConnectivityBridge) -> any DataEraser {
         let store = SwiftDataEraser(container: container, defaultsSuite: wiring.defaultsSuite,
                                     defaultsDomain: wiring.defaultsSuite ?? Bundle.main.bundleIdentifier ?? "fr.seonay.pulse",
                                     healthEraser: wiring.healthEraser, notifications: wiring.notificationCanceling,
                                     widgets: wiring.widgets, exportsDirectory: SwiftDataExporter.exportsDirectory,
                                     bodyPhotos: wiring.bodyPhotos, bodyPhotoExportDirectory: BodyPhotoService.exportDirectory,
-                                    runGPXDirectory: RunGPXFile.directory)
+                                    runGPXDirectory: RunGPXFile.directory, watchWorkouts: watch)
         return DiagnosticReportsEraser(inner: SerializedDataEraser(refresher: refresher, inner: store), reports: diagnosticReports)
     }
 }
