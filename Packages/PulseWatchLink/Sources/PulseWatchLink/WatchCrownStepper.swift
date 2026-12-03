@@ -11,6 +11,12 @@ public enum WatchCrownStepper {
     public static let durationRange = 5...600
     static let durationStep = 5
 
+    /// Les valeurs réglables de la série, dans l'ordre de l'écran : la charge (ou le lest, l'assistance), puis les répétitions ou la
+    /// durée.
+    public static func fields(in set: WatchSet) -> [WatchValueField] {
+        [.weight, set.tracksDuration ? .duration : .reps]
+    }
+
     /// La valeur après `steps` crans (négatif vers le bas), bornée. `value` nil : la valeur manque, on part de `start`.
     public static func step(
         _ field: WatchValueField, from value: Double?, steps: Int, in set: WatchSet, unit: WatchWeightUnit = .kg

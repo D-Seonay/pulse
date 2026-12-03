@@ -22,7 +22,12 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
     override init() {
         let link = WatchConnectivityPhoneLink()
         let workout = HealthKitWatchWorkout()
-        let model = WatchSessionModel(
+        #if DEBUG
+        let demo = WatchDemo.model()
+        #else
+        let demo: WatchSessionModel? = nil
+        #endif
+        let model = demo ?? WatchSessionModel(
             link: link, workout: workout, haptics: WatchKitHaptics(), announcer: VoiceOverAnnouncer(),
             now: Date.init, sleep: { try await Task.sleep(for: $0) }
         )
@@ -35,6 +40,8 @@ final class PulseWatchAppDelegate: NSObject, WKApplicationDelegate {
             return state.ending == nil
         }
         super.init()
+        // Mode de démonstration des tests d'interface : ni WatchConnectivity ni HealthKit, le modèle parle aux doublures.
+        guard demo == nil else { return }
         // Au plus tôt : un contexte ou un compte rendu livré en arrière-plan trouve le modèle branché.
         link.activate(delivering: model)
         observeConnectivity()

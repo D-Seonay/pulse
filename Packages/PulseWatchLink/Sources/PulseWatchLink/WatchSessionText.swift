@@ -3,7 +3,7 @@ import Foundation
 /// Les textes affichés et parlés des écrans de la montre (spec V2c §4.3 et §7), en français pour source, comme ceux de l'iPhone
 /// (`LiveSessionText`) : la même phrase s'écrit pareil sur les deux appareils. Les nombres suivent `locale` (celle de la montre).
 public enum WatchSessionText {
-    private static let dash = "\u{2014}"
+    static let dash = "\u{2014}"
 
     // MARK: Affichage
 
@@ -125,7 +125,7 @@ public enum WatchSessionText {
 
     /// Le catalogue dans la langue de `locale` (et non celle du processus), pour que les tests et les aperçus la choisissent : français,
     /// sinon anglais. Sans dossier de langue (outil sans ressources), le paquet tel quel.
-    private static func bundle(_ locale: Locale) -> Bundle {
+    static func bundle(_ locale: Locale) -> Bundle {
         let language = locale.language.languageCode == .french ? "fr" : "en"
         return Bundle.module.path(forResource: language, ofType: "lproj").flatMap(Bundle.init(path:)) ?? .module
     }
@@ -135,7 +135,7 @@ public enum WatchSessionText {
     }
 
     /// « 70 kg », « +10 kg », « −20 kg », « 135 lb » ; nil sans charge à montrer (lest ou assistance nul), « — kg » si elle manque.
-    private static func loadText(_ set: WatchSet, weightKg: Double?, unit: WatchWeightUnit, locale: Locale) -> String? {
+    static func loadText(_ set: WatchSet, weightKg: Double?, unit: WatchWeightUnit, locale: Locale) -> String? {
         let number: (Double) -> String = { weightNumber($0, unit: unit, locale: locale, grouped: false) }
         let symbol = unit.rawValue
         switch set.load {
@@ -146,14 +146,14 @@ public enum WatchSessionText {
     }
 
     /// Un poids en kilos, dans l'unité affichée, sans symbole. En livres, ramené au quart ou au dixième comme `PulseUnits`.
-    private static func weightNumber(_ kilograms: Double, unit: WatchWeightUnit, locale: Locale, grouped: Bool) -> String {
+    static func weightNumber(_ kilograms: Double, unit: WatchWeightUnit, locale: Locale, grouped: Bool) -> String {
         let value = unit == .kg ? kilograms : WatchCrownStepper.snappedPounds(kilograms * WatchCrownStepper.poundsPerKilogram)
         return value.formatted(.number.locale(locale).grouping(grouped ? .automatic : .never).precision(.fractionLength(0...2)))
     }
 
     /// « 1 kilo », « 70 kilos », « 12 450 kilos », « 135 livres » : le pluriel commence à 2 (français) d'après la valeur arrondie telle
     /// qu'elle est dite, les milliers sont séparés par une espace fine insécable (comme `LiveSessionText.kilosSpoken`).
-    private static func weightSpoken(_ kilograms: Double, unit: WatchWeightUnit, locale: Locale) -> String {
+    static func weightSpoken(_ kilograms: Double, unit: WatchWeightUnit, locale: Locale) -> String {
         let value = unit == .kg ? kilograms : WatchCrownStepper.snappedPounds(kilograms * WatchCrownStepper.poundsPerKilogram)
         let text = value.formatted(.number.locale(locale).grouping(.automatic).precision(.fractionLength(0...2)))
         let singular = takesSingular((value * 100).rounded() / 100, locale: locale)
@@ -171,12 +171,12 @@ public enum WatchSessionText {
     }
 
     /// « 1 répétition », « 8 répétitions » : le singulier jusqu'à 1.
-    private static func repetitions(_ count: Int, locale: Locale) -> String {
+    static func repetitions(_ count: Int, locale: Locale) -> String {
         String(localized: count <= 1 ? "\(count) répétition" : "\(count) répétitions", bundle: bundle(locale))
     }
 
     /// « 45 secondes », « 1 minute », « 1 minute 30 », « 2 minutes 5 » (miroir de `SetDurationText.spoken`).
-    private static func durationSpoken(seconds: Int, locale: Locale) -> String {
+    static func durationSpoken(seconds: Int, locale: Locale) -> String {
         let total = max(0, seconds)
         let minutes = total / 60
         let rest = total % 60
