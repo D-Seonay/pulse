@@ -127,6 +127,7 @@ private func set(
         #expect(WatchSessionText.unreachable(in: fr) == "iPhone injoignable")
         #expect(WatchSessionText.notSent(in: fr) == "Non envoyé")
         #expect(WatchSessionText.noSession(in: fr) == "Aucune séance en cours")
+        #expect(WatchSessionText.startOnPhone(in: fr) == "Démarre ta séance sur l'iPhone")
         #expect(WatchSessionText.allSetsDone(in: fr) == "Toutes les séries sont faites")
         #expect(WatchSessionText.finishOnPhone(in: fr) == "Termine la séance sur l'iPhone")
         #expect(WatchSessionText.updateBothApps(in: fr) == "Mets Pulse à jour sur tes deux appareils")
@@ -141,6 +142,7 @@ private func set(
         #expect(WatchSessionText.spokenRest(remaining: 102, locale: en) == "Rest, 1 minute 42 remaining")
         #expect(WatchSessionText.unreachable(in: en) == "iPhone unreachable")
         #expect(WatchSessionText.sessionWaitingOnPhone(in: en) == "Session waiting on iPhone")
+        #expect(WatchSessionText.startOnPhone(in: en) == "Start your session on your iPhone")
         #expect(WatchSessionText.values(set(), weightKg: 72.5, reps: 5, durationSeconds: nil, locale: en) == "72.5 kg × 5")
     }
 }

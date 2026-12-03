@@ -345,6 +345,22 @@
         }
       }
     },
+    "Démarre ta séance sur l'iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start your session on your iPhone"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Démarre ta séance sur l'iPhone"
+          }
+        }
+      }
+    },
     "Mets Pulse à jour sur tes deux appareils" : {
       "localizations" : {
         "en" : {

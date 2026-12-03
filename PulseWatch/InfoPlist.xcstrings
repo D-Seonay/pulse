@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Nom de l'app sous l'icône",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse"
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Autorisation de lecture d'Apple Santé, sur la montre",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse reads your heart rate during a workout to show it on your watch and save it with the workout to Apple Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse lit votre fréquence cardiaque pendant une séance pour l'afficher sur la montre et l'enregistrer avec la séance dans Apple Santé."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Autorisation d'écriture dans Apple Santé, sur la montre",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse saves your strength workouts, their heart rate and the energy you burn to Apple Health."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse enregistre vos séances de musculation, leur fréquence cardiaque et l'énergie dépensée dans Apple Santé."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

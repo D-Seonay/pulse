@@ -100,6 +100,10 @@ public enum WatchSessionText {
     public static func notSent(in locale: Locale) -> String { String(localized: "Non envoyé", bundle: bundle(locale)) }
     public static var noSession: String { noSession(in: .current) }
     public static func noSession(in locale: Locale) -> String { String(localized: "Aucune séance en cours", bundle: bundle(locale)) }
+    public static var startOnPhone: String { startOnPhone(in: .current) }
+    public static func startOnPhone(in locale: Locale) -> String {
+        String(localized: "Démarre ta séance sur l'iPhone", bundle: bundle(locale))
+    }
     public static var allSetsDone: String { allSetsDone(in: .current) }
     public static func allSetsDone(in locale: Locale) -> String {
         String(localized: "Toutes les séries sont faites", bundle: bundle(locale))
