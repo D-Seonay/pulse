@@ -32,6 +32,8 @@ public final class StoredProfile {
     public var defaultRestSeconds: Int = 90
     public var autoWarmupEnabled: Bool = true
     public var theme: String = Theme.amber.rawValue
+    /// Ajouté en V13 : un profil d'avant se relit en clair.
+    public var appearance: String = Appearance.light.rawValue
     public var morningScoreNotification: Bool = true
     public var morningScoreDeadlineMinutes: Int?
     public var supplementRemindersEnabled: Bool = true
@@ -84,6 +86,7 @@ public final class StoredProfile {
         defaultRestSeconds = profile.defaultRestSeconds
         autoWarmupEnabled = profile.autoWarmupEnabled
         theme = profile.theme.rawValue
+        appearance = profile.appearance.rawValue
         morningScoreNotification = profile.morningScoreNotification
         morningScoreDeadlineMinutes = profile.morningScoreDeadlineMinutes
         supplementRemindersEnabled = profile.supplementRemindersEnabled
@@ -117,6 +120,7 @@ public final class StoredProfile {
             womenBarWeightKg: womenBarWeightKg, ezBarWeightKg: ezBarWeightKg, trapBarWeightKg: trapBarWeightKg,
             availablePlatesKg: CodableColumn.decode([Double].self, from: availablePlatesKg, default: []),
             defaultRestSeconds: defaultRestSeconds, autoWarmupEnabled: autoWarmupEnabled, theme: .stored(theme, default: .amber),
+            appearance: .stored(appearance, default: .light),
             morningScoreNotification: morningScoreNotification, morningScoreDeadlineMinutes: morningScoreDeadlineMinutes,
             supplementRemindersEnabled: supplementRemindersEnabled, restTimerNotificationEnabled: restTimerNotificationEnabled,
             sleepGoalMinutes: sleepGoalMinutes, weekdayWakeMinutes: weekdayWakeMinutes, weekendWakeMinutes: weekendWakeMinutes,
