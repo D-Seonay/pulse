@@ -43,6 +43,36 @@ final class SupplementsUITests: XCTestCase {
         XCTAssertTrue(summary.label.hasPrefix("1"), "Prise non comptée : \(summary.label)")
     }
 
+    /// #181 : la pastille « Collagène », la dernière de la rangée, préremplit le nom ; la dose reste à saisir.
+    @MainActor
+    func testCollagenPillFillsTheForm() {
+        let app = XCUIApplication()
+        app.launchArguments = [
+            "-PulseStore", "inMemory",
+            "-PulseSeed", "onboardedPPL",
+            "-PulseHealthScenario", "goodNight",
+            "-PulseNow", "2026-11-02T07:00:00+01:00",
+            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
+        ]
+        app.launch()
+
+        tapWhenHittable(app.buttons["supplements.card"], in: app, timeout: 15)
+        tapWhenHittable(app.buttons["supplements.add"], in: app)
+        let pill = app.buttons["Collagène"]
+        XCTAssertTrue(pill.waitForExistence(timeout: 5), "Pastille « Collagène » introuvable")
+        // La rangée des pastilles défile à l'horizontale : on la fait glisser jusqu'à la dernière.
+        let row = app.scrollViews.containing(.button, identifier: "Collagène").firstMatch
+        var swipes = 0
+        while !pill.isHittable, swipes < Self.maxSwipes {
+            row.swipeLeft()
+            swipes += 1
+        }
+        pill.tap()
+
+        XCTAssertEqual(app.textFields["supplements.form.name"].value as? String, "Collagène")
+        XCTAssertFalse(app.buttons["supplements.form.save"].isEnabled, "Sans dose, « Enregistrer » reste inactif")
+    }
+
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")

@@ -95,7 +95,8 @@ extension AppDependencies {
             runPreferences: run.preferences, bodyPhotos: photos.body, ownerAuthentication: photos.ownerAuthentication,
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders, train: trainEnvironment(),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync, watch: WatchSettingsAdapter(bridge: watch.bridge, preferences: watch.preferences))
+            cloudSync: cloudSync, watch: WatchSettingsAdapter(bridge: watch.bridge, preferences: watch.preferences),
+            restSounds: restSounds)
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou
@@ -113,7 +114,7 @@ extension AppDependencies {
     func liveSessionEnvironment() -> LiveSessionEnvironment {
         LiveSessionEnvironment(service: liveSession, train: trainEnvironment(), notifications: liveSessionNotifications,
                                supplements: supplementsEnvironment(), calendar: calendar, now: now, reviewPrompt: reviewPrompt,
-                               once: once, heartRates: watch.heartRates)
+                               once: once, heartRates: watch.heartRates, soundPreferences: restSounds)
     }
 
     /// La demande de note au récap (au plus une par version, gardée dans `UserDefaults`) ; aucune dans les modes des tests

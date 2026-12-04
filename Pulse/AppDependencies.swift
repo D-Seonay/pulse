@@ -85,6 +85,8 @@ struct AppDependencies: Sendable {
     let liveSession: ActiveSessionService
     /// La Live Activity de la séance ; la racine y ferme, au lancement, celles qui ne correspondent plus à la séance en cours.
     let sessionActivity: any SessionActivityControlling
+    /// « Son de fin de repos » et « Bips 3-2-1 » : l'écran de séance les lit, les réglages les écrivent.
+    let restSounds: any RestSoundPreferencesStore
     /// La course : son seul service, ses tracés, ses réglages et sa séance HealthKit.
     let run: RunDependencies
     /// L'Apple Watch : le pont WatchConnectivity, son réglage, la FC du récap et la passation Santé.
@@ -222,12 +224,10 @@ struct AppDependencies: Sendable {
             liveSessionNotifications: StubNotificationAuthorizer(granted: false), healthEraser: healthEraser, healthWriter: nil,
             widgets: StubWidgetPublisher(), morningScore: StubNotificationScheduler(), restNotifier: StubRestTimerNotifier(),
             supplementReminders: StubSupplementReminderScheduler(), bedtimeReminders: StubBedtimeReminderScheduler(),
-            bodyPhotoReminders: StubBodyPhotoReminderScheduler(),
-            supplementHealth: nil,
+            bodyPhotoReminders: StubBodyPhotoReminderScheduler(), supplementHealth: nil,
             sessionActivity: StubSessionActivityController(), run: .stubs, watch: .stubs, bodyPhotos: InMemoryBodyPhotoStore(),
-            notificationCanceling: nil,
-            backgroundDelivery: nil, inspector: inspector, notificationStatus: { .authorized }, defaultsSuite: testingDefaultsSuite,
-            calendar: calendar, now: now, launch: LaunchOptions())
+            notificationCanceling: nil, backgroundDelivery: nil, inspector: inspector, notificationStatus: { .authorized },
+            defaultsSuite: testingDefaultsSuite, calendar: calendar, now: now, launch: LaunchOptions())
         guard let dependencies = try? make(wiring, mode: .inMemory, error: storeError) else { crash(nil) }
         return dependencies
     }
@@ -291,7 +291,7 @@ struct AppDependencies: Sendable {
             once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
             catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite), refresher: refresher,
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
-            sessionActivity: wiring.sessionActivity,
+            sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
             watch: watch,
             photos: photos, inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),

@@ -4664,6 +4664,103 @@
           }
         }
       }
+    },
+    "Apparence" : {
+      "comment" : "Paramètres, Affichage : choix Clair, Sombre ou Système",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Bips 3-2-1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3-2-1 beeps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bips 3-2-1"
+          }
+        }
+      }
+    },
+    "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sound respects silent mode. When the screen is locked, the rest end notification plays instead."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne."
+          }
+        }
+      }
+    },
+    "Son de fin de repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest end sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son de fin de repos"
+          }
+        }
+      }
+    },
+    "Repos en plein écran automatiquement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full-screen rest timer automatically"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos en plein écran automatiquement"
+          }
+        }
+      }
+    },
+    "Le minuteur s'ouvre en grand à chaque série validée, écran allumé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The timer opens full screen after each completed set, with the screen kept on."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le minuteur s'ouvre en grand à chaque série validée, écran allumé."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

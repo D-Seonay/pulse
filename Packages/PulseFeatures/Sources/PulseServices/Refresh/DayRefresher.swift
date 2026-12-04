@@ -172,8 +172,12 @@ public final class DayRefresher: Sendable {
         let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
         let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload)
-        // L'ambiance des widgets suit le profil lu, même sans score ; un profil illisible laisse celle déjà partagée.
-        if let profile { await widgets.publishTheme(profile.theme) }
+        // L'ambiance et l'apparence des widgets suivent le profil lu, même sans score ; un profil illisible laisse celles déjà
+        // partagées.
+        if let profile {
+            await widgets.publishTheme(profile.theme)
+            await widgets.publishAppearance(profile.appearance)
+        }
         if let scored {
             await widgets.publish(await snapshot(scored, session: session, profile: profile))
             if origin == .background, let profile {

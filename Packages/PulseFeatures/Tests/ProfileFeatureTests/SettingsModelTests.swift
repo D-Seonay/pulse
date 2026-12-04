@@ -15,6 +15,7 @@ struct SettingsModelTests {
                      permission: StubNotificationAuthorizer = StubNotificationAuthorizer(granted: true),
                      refreshHealth: @escaping @Sendable () async -> Void = {},
                      runPreferences: any RunPreferencesStore = InMemoryRunPreferencesStore(),
+                     restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(),
                      sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil },
                      healthAccess: HealthAccess? = nil) -> ProfileEnvironment {
         let calendar = ProfileTestClock.calendar
@@ -31,7 +32,7 @@ struct SettingsModelTests {
             notificationStatus: { notifications }, requestNotificationAuthorization: { await permission.requestAuthorization() },
             refreshHealth: refreshHealth, appVersion: "1.0.2 (14)",
             privacyPolicyURL: nil, calendar: calendar, now: clock, runPreferences: runPreferences, sleepPlan: sleepPlan,
-            healthAccess: healthAccess)
+            healthAccess: healthAccess, restSounds: restSounds)
     }
 
     func storeProfile() async throws -> UserProfile {

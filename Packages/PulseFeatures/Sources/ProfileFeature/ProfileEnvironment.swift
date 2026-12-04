@@ -53,6 +53,8 @@ public struct ProfileEnvironment: Sendable {
     public var cloudSync: any CloudSyncMonitoring
     /// L'Apple Watch (installation, ouverture de l'app montre au début d'une séance) ; `nil` : pas de section « Apple Watch ».
     public var watch: (any WatchSettingsLink)?
+    /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
+    public var restSounds: any RestSoundPreferencesStore
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -71,7 +73,8 @@ public struct ProfileEnvironment: Sendable {
                 bodyPhotoReminders: BodyPhotoReminders? = nil, train: TrainEnvironment? = nil,
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
                 checkInReminders: CheckInReminderService? = nil,
-                cloudSync: any CloudSyncMonitoring = NoCloudSync(), watch: (any WatchSettingsLink)? = nil) {
+                cloudSync: any CloudSyncMonitoring = NoCloudSync(), watch: (any WatchSettingsLink)? = nil,
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -97,6 +100,7 @@ public struct ProfileEnvironment: Sendable {
         self.checkInReminders = checkInReminders
         self.cloudSync = cloudSync
         self.watch = watch
+        self.restSounds = restSounds
     }
 }
 

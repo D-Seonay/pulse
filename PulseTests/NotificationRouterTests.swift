@@ -1,13 +1,25 @@
 import Foundation
 @testable import Pulse
 import PulseDomain
+import PulseServices
 import Testing
 import UserNotifications
 
 @Suite struct NotificationRouterTests {
-    @Test func restEndStaysSilentWhileTheAppIsOpen() {
+    /// L'écran de séance voit la fin du repos et joue le son : la notification se tait, pas de son en double.
+    @Test func restEndStaysSilentWhileTheSessionScreenWatchesIt() {
         #expect(UserNotificationScheduler.restTimerIdentifier == "fr.seonay.pulse.rest-timer")
-        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier).isEmpty)
+        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier,
+                                                       sessionWatchesRestEnd: true).isEmpty)
+    }
+
+    /// App ouverte sur un autre onglet, ou séance recouverte (#186) : la notification sonne, avec le son Pulse.
+    @Test func restEndSoundsWhenTheSessionScreenDoesNotWatchIt() {
+        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier,
+                                                       sessionWatchesRestEnd: false) == [.banner, .sound])
+        // Les autres notifications ne dépendent pas de l'écran de séance.
+        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.morningScoreIdentifier,
+                                                       sessionWatchesRestEnd: false).isEmpty)
     }
 
     @Test func restEndIsTimeSensitive() {
@@ -16,6 +28,18 @@ import UserNotifications
         #expect(content.interruptionLevel == .timeSensitive)
         #expect(content.title == "Repos terminé")
         #expect(content.body == "Développé couché, série 3 : 70 kg × 5")
+    }
+
+    /// Le son Pulse, le même que dans l'app, et pas le son système (#186) ; le fichier est à la racine du paquet de l'app, le
+    /// seul endroit où la notification le cherche.
+    @Test func restEndPlaysThePulseSound() {
+        let content = UserNotificationScheduler.restEndContent(RestEndMessage(title: "Repos terminé", body: ""))
+        #expect(UserNotificationScheduler.restEndSoundName.rawValue == "pulse-rest-end.caf")
+        #expect(content.sound == UNNotificationSound(named: UserNotificationScheduler.restEndSoundName))
+        #expect(content.sound != UNNotificationSound.default)
+        for sound in PulseSound.allCases {
+            #expect(Bundle.main.url(forResource: sound.fileName, withExtension: nil) != nil, "\(sound.fileName)")
+        }
     }
 
     // MARK: Rappel de coucher

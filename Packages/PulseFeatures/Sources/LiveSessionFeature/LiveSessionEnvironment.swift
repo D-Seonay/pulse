@@ -22,10 +22,18 @@ public struct LiveSessionEnvironment: Sendable {
     public var once: any OnceLog
     /// La FC du compte rendu de la montre pour le récap ; `nil` sans montre, pour une saisie après coup et dans les tests.
     public var heartRates: (any WatchHeartRateSource)?
+    /// La veille de l'écran, l'orientation et le réglage du minuteur de repos en plein écran ; l'iPhone par défaut.
+    public var restScreen: RestScreenControl
+    /// « Son de fin de repos » et « Bips 3-2-1 », réglés par appareil ; en mémoire par défaut (tests, aperçus, séance saisie
+    /// après coup, qui n'a pas de repos).
+    public var soundPreferences: any RestSoundPreferencesStore
 
     public init(service: ActiveSessionService, train: TrainEnvironment, notifications: any NotificationAuthorizing,
                 supplements: SupplementsEnvironment? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date,
-                reviewPrompt: ReviewPrompt? = nil, once: any OnceLog = InMemoryOnceLog(), heartRates: (any WatchHeartRateSource)? = nil) {
+                reviewPrompt: ReviewPrompt? = nil, once: any OnceLog = InMemoryOnceLog(),
+                heartRates: (any WatchHeartRateSource)? = nil,
+                restScreen: RestScreenControl = .system,
+                soundPreferences: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
         self.service = service
         self.train = train
         self.notifications = notifications
@@ -35,5 +43,7 @@ public struct LiveSessionEnvironment: Sendable {
         self.reviewPrompt = reviewPrompt
         self.once = once
         self.heartRates = heartRates
+        self.restScreen = restScreen
+        self.soundPreferences = soundPreferences
     }
 }

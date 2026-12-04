@@ -24,6 +24,9 @@ public final class SettingsModel {
     public private(set) var hasLoaded = false
     /// Les annonces vocales à chaque kilomètre de la course ; un réglage par appareil, hors du profil.
     public private(set) var announcesKilometres = true
+    /// « Son de fin de repos » et « Bips 3-2-1 » ; des réglages par appareil, hors du profil.
+    public private(set) var restEndSound = true
+    public private(set) var countdownBeeps = false
     /// Le plan du sommeil (réveils habituels, coucher conseillé) : relu au chargement et après chaque réglage enregistré.
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
@@ -44,6 +47,8 @@ public final class SettingsModel {
     /// Relit le profil, l'état d'Apple Santé et celui des notifications.
     public func load() async {
         announcesKilometres = environment.runPreferences.announcesKilometres
+        restEndSound = environment.restSounds.restEndSound
+        countdownBeeps = environment.restSounds.countdownBeeps
         checkInReminder = environment.checkInReminders?.settings
         refreshWatch()
         do {
@@ -65,6 +70,18 @@ public final class SettingsModel {
     public func setAnnouncesKilometres(_ on: Bool) {
         environment.runPreferences.setAnnouncesKilometres(on)
         announcesKilometres = on
+    }
+
+    /// Écrit « Son de fin de repos » ; il vaut dès le prochain repos, y compris dans la séance en cours.
+    public func setRestEndSound(_ on: Bool) {
+        environment.restSounds.setRestEndSound(on)
+        restEndSound = on
+    }
+
+    /// Écrit « Bips 3-2-1 » ; il vaut dès le prochain compte à rebours.
+    public func setCountdownBeeps(_ on: Bool) {
+        environment.restSounds.setCountdownBeeps(on)
+        countdownBeeps = on
     }
 
     /// Applique un réglage : l'écran le montre tout de suite, puis prend le profil enregistré. Une erreur affiche son message et
