@@ -33,6 +33,14 @@ import Testing
     #expect(Theme.amethyst.title == "Acier")
 }
 
+/// Système laisse iOS décider (`nil`), Clair et Sombre imposent leur apparence (issue #185).
+@Test func appearanceMapsToAColorScheme() {
+    #expect(Appearance.system.colorScheme == nil)
+    #expect(Appearance.light.colorScheme == .light)
+    #expect(Appearance.dark.colorScheme == .dark)
+    #expect(Appearance.allCases.map(\.title) == ["Système", "Clair", "Sombre"])
+}
+
 @Test func darkTokensFollowTheSilverDirection() {
     #expect(PulsePalette.backgroundRGBA == PulseRGBA(hex: 0x000000))
     #expect(PulsePalette.surfaceRGBA == PulseRGBA(hex: 0x0E0E0F))
@@ -127,28 +135,97 @@ private struct ContrastPair: CustomStringConvertible {
     }
 }
 
-/// La session en direct, le récap, la Live Activity et les widgets sont sombres : le texte y vaut 4,5:1 sur le noir de la
-/// séance et sur les deux surfaces sombres.
+/// L'apparence sombre (issue #185), la séance en direct, le récap, la Live Activity : le texte vaut 4,5:1 sur la page noire (le
+/// noir de la séance), la surface et la surface 2 sombres, l'accent de chaque ambiance aussi.
 @Test func darkPairsMeetWCAGAA() {
+    #expect(PulsePalette.pageRGBA == PulsePalette.liveBackgroundRGBA)
     let backgrounds: [(String, PulseRGBA)] = [
-        ("liveBackground", PulsePalette.liveBackgroundRGBA), ("surface", PulsePalette.surfaceRGBA),
+        ("page", PulsePalette.pageRGBA), ("background", PulsePalette.backgroundRGBA), ("surface", PulsePalette.surfaceRGBA),
         ("surface2", PulsePalette.surface2RGBA)
     ]
     let texts: [(String, PulseRGBA)] = [
         ("text", PulsePalette.textRGBA), ("text2", PulsePalette.text2RGBA), ("muted", PulsePalette.mutedRGBA),
-        ("warn", PulsePalette.warnRGBA), ("bad", PulsePalette.badRGBA), ("run", PulsePalette.runRGBA),
+        ("ok", PulsePalette.okRGBA), ("warn", PulsePalette.warnRGBA), ("bad", PulsePalette.badRGBA), ("run", PulsePalette.runRGBA),
         ("gold", PulsePalette.goldRGBA)
     ]
     var pairs = texts.flatMap { text in backgrounds.map { ContrastPair("\(text.0) on \($0.0)", text.1, on: $0.1) } }
-    for theme in [Theme.amber, .amethyst] {
+    // La dalle opale et le badge de catégorie (opale à 0,85 sur la page), en points d'argent sur noir.
+    let opal = PulsePalette.opalRGBA
+    let badge = PulseRGBA(hex: hex(PulsePalette.opalRGBA), opacity: 0.85)
+    pairs += [
+        ContrastPair("opalInk on opal", PulsePalette.opalInkRGBA, on: opal),
+        ContrastPair("opalMuted on opal", PulsePalette.opalMutedRGBA, on: opal),
+        ContrastPair("opalOK on opal", PulsePalette.opalOKRGBA, on: opal),
+        ContrastPair("opalWarn on opal", PulsePalette.opalWarnRGBA, on: opal),
+        ContrastPair("opalBad on opal", PulsePalette.opalBadRGBA, on: opal),
+        ContrastPair("opalBad on badge", PulsePalette.opalBadRGBA, on: badge, backdrop: PulsePalette.pageRGBA),
+        ContrastPair("text on badge", PulsePalette.textRGBA, on: badge, backdrop: PulsePalette.pageRGBA),
+        ContrastPair("page on ink", PulsePalette.pageRGBA, on: PulsePalette.inkRGBA)
+    ]
+    // Un texte posé sur `okSoft` ou `runSoft`, eux-mêmes sur la surface.
+    let softs: [(String, PulseRGBA)] = [("ok", PulsePalette.okRGBA), ("run", PulsePalette.runRGBA)]
+    for (name, hue) in softs {
+        let soft = PulseRGBA(hex: hex(hue), opacity: name == "ok" ? 0.1 : 0.12)
+        pairs.append(ContrastPair("\(name) on \(name)Soft", hue, on: soft, backdrop: PulsePalette.surfaceRGBA))
+    }
+    // L'accent de chaque ambiance : le bouton, son dégradé, le lien et les pastilles.
+    for theme in Theme.allCases {
         let palette = PulsePalette.accent(for: theme)
+        let soft = PulseRGBA(hex: hex(palette.accent.dark), opacity: palette.softOpacity)
         pairs += [
             ContrastPair("\(theme) accentInk on accent", palette.accentInk.dark, on: palette.accent.dark),
-            ContrastPair("\(theme) accentInk on accent2", palette.accentInk.dark, on: palette.accent2.dark)
+            ContrastPair("\(theme) accentInk on accent2", palette.accentInk.dark, on: palette.accent2.dark),
+            ContrastPair("\(theme) accent on accentSoft", palette.accent.dark, on: soft, backdrop: PulsePalette.pageRGBA)
         ]
+        pairs += backgrounds.map { ContrastPair("\(theme) accent on \($0.0)", palette.accent.dark, on: $0.1) }
     }
+    // Éléments graphiques porteurs d'information : 3:1. L'interrupteur allumé : le bouton blanc sur la piste, la piste sur les fonds.
+    pairs.append(ContrastPair("switch knob on track", PulseRGBA(hex: 0xFFFFFF), on: PulsePalette.switchOnRGBA, minimum: 3))
+    pairs += backgrounds.map { ContrastPair("switch track on \($0.0)", PulsePalette.switchOnRGBA, on: $0.1, minimum: 3) }
+    pairs += [
+        ContrastPair("muted chevron on surface", PulsePalette.mutedRGBA, on: PulsePalette.surfaceRGBA, minimum: 3),
+        ContrastPair("warn dots on page", PulsePalette.warnRGBA, on: PulsePalette.pageRGBA, minimum: 3),
+        ContrastPair("run on page", PulsePalette.runRGBA, on: PulsePalette.pageRGBA, minimum: 3)
+    ]
     for pair in pairs {
         #expect(pair.ratio >= pair.minimum, "\(pair.description)")
+    }
+}
+
+/// Le texte des tirages sombres de chaque ambiance, sur chaque fond sombre : `text`, `text2`, `muted` et l'accent (issue #185).
+@Test(arguments: Theme.allCases)
+func darkTextAndAccentReachAAForEachTheme(_ theme: Theme) {
+    let palette = PulsePalette.accent(for: theme)
+    let texts: [(String, PulseRGBA)] = [
+        ("text", PulsePalette.textRGBA), ("text2", PulsePalette.text2RGBA), ("muted", PulsePalette.mutedRGBA),
+        ("accent", palette.accent.dark)
+    ]
+    let backgrounds: [(String, PulseRGBA)] = [
+        ("page", PulsePalette.pageRGBA), ("surface", PulsePalette.surfaceRGBA), ("surface2", PulsePalette.surface2RGBA)
+    ]
+    for text in texts {
+        for background in backgrounds {
+            let pair = ContrastPair("\(theme) \(text.0) on \(background.0)", text.1, on: background.1)
+            #expect(pair.ratio >= 4.5, "\(pair.description)")
+        }
+    }
+}
+
+/// Le même contrôle en clair, pour que les deux apparences restent symétriques.
+@Test(arguments: Theme.allCases)
+func lightTextAndAccentReachAAForEachTheme(_ theme: Theme) {
+    let palette = PulsePalette.accent(for: theme)
+    let all: [(String, PulseRGBA)] = [
+        ("page", PulsePalette.pageLightRGBA), ("surface", PulsePalette.surfaceLightRGBA), ("surface2", PulsePalette.surface2LightRGBA)
+    ]
+    let texts: [(String, PulseRGBA)] = [
+        ("text", PulsePalette.textLightRGBA), ("text2", PulsePalette.text2LightRGBA), ("accent", palette.accent.light)
+    ]
+    var pairs = texts.flatMap { text in all.map { ContrastPair("\(theme) \(text.0) on \($0.0)", text.1, on: $0.1) } }
+    // `muted` ne se pose jamais en texte sur `surface2` en clair (audit A §1).
+    pairs += all.dropLast().map { ContrastPair("\(theme) muted on \($0.0)", PulsePalette.mutedLightRGBA, on: $0.1) }
+    for pair in pairs {
+        #expect(pair.ratio >= 4.5, "\(pair.description)")
     }
 }
 
@@ -210,14 +287,20 @@ private func hex(_ color: PulseRGBA) -> UInt32 {
     #expect(PulsePalette.liveBackgroundRGBA.opacity == 1)
 }
 
-/// WCAG 1.4.11 : chaque phase de sommeil, dessinée dans l'hypnogramme et les barres de Stats, atteint 3:1 sur le papier et la carte.
+/// WCAG 1.4.11 : chaque phase de sommeil, dessinée dans l'hypnogramme et les barres de Stats, atteint 3:1 sur le papier et la
+/// carte en clair, sur le noir et la carte sombre en sombre.
 @Test func sleepStageColorsReachThreeToOne() {
     let papers = [PulsePalette.backgroundLightRGBA, PulsePalette.surfaceLightRGBA]
+    let blacks = [PulsePalette.backgroundRGBA, PulsePalette.surfaceRGBA]
     let stages: [SleepStage] = [.inBed, .awake, .asleepUnspecified, .core, .deep, .rem]
     for stage in stages {
         for paper in papers {
             let ratio = Contrast.ratio(stage.colorRGBA, on: paper)
             #expect(ratio >= 3, "\(stage) : \(ratio)")
+        }
+        for black in blacks {
+            let ratio = Contrast.ratio(stage.darkColorRGBA, on: black)
+            #expect(ratio >= 3, "\(stage) sombre : \(ratio)")
         }
     }
 }
@@ -235,5 +318,7 @@ private func hex(_ color: PulseRGBA) -> UInt32 {
     for (lower, upper) in zip(stack, stack.dropFirst()) {
         let ratio = Contrast.ratio(lower.colorRGBA, on: upper.colorRGBA)
         #expect(ratio >= 1.5, "\(lower) / \(upper) : \(ratio)")
+        let dark = Contrast.ratio(lower.darkColorRGBA, on: upper.darkColorRGBA)
+        #expect(dark >= 1.5, "\(lower) / \(upper) sombre : \(dark)")
     }
 }

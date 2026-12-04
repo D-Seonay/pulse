@@ -89,6 +89,10 @@ struct HoldingWidgetPublisher: WidgetPublishing {
         await inner.publishTheme(theme)
     }
 
+    func publishAppearance(_ appearance: Appearance) async {
+        await inner.publishAppearance(appearance)
+    }
+
     func clear() async {
         await inner.clear()
     }

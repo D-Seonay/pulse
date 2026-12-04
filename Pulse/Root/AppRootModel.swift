@@ -26,7 +26,8 @@ final class AppRootModel {
     }
 
     private(set) var destination: Destination = .loading
-    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance et l'unité de poids de l'app.
+    /// Le profil enregistré, lu au chargement et réécrit par les réglages ; il donne l'ambiance, l'apparence et l'unité de poids
+    /// de l'app.
     private(set) var profile: UserProfile? {
         didSet {
             if let unit = profile?.weightUnit { SharedWeightUnit.apply(unit) }
@@ -83,6 +84,11 @@ final class AppRootModel {
 
     var theme: Theme {
         profile?.theme ?? .amber
+    }
+
+    /// L'apparence du profil ; clair sans profil (chargement, onboarding), comme l'app avant ce réglage.
+    var appearance: Appearance {
+        profile?.appearance ?? .light
     }
 
     /// La silhouette des cartes musculaires : celle du sexe du profil, de femme sans profil ou pour « Autre ».
@@ -252,8 +258,8 @@ final class AppRootModel {
                 train = TrainModel(environment: dependencies.trainEnvironment())
                 planning = PlanningModel(environment: dependencies.planningEnvironment())
                 stats = StatsModel(environment: dependencies.statsEnvironment())
-                // Un réglage enregistré (ambiance, prénom) s'applique tout de suite à la racine ; un nouvel objectif de sommeil
-                // recalcule tout de suite le score du jour pas encore figé.
+                // Un réglage enregistré (ambiance, apparence, prénom) s'applique tout de suite à la racine ; un nouvel objectif de
+                // sommeil recalcule tout de suite le score du jour pas encore figé.
                 profileModel = ProfileModel(environment: dependencies.profileEnvironment()) { [weak self] saved in
                     guard let self else { return }
                     let goalChanged = saved.sleepGoalMinutes != profile?.sleepGoalMinutes

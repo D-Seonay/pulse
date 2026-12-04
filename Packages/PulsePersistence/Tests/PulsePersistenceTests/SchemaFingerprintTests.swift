@@ -184,6 +184,22 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v13SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV13.self), against: "schema-v13")
+}
+
+/// La V13 n'ajoute que l'apparence du profil, synchronisée : du texte avec une valeur par défaut, sans contrainte d'unicité
+/// (CloudKit les refuse).
+@Test func v13OnlyAddsTheAppearance() {
+    let v12 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV12.self)))
+    let v13 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV13.self)))
+    #expect(v12.subtracting(v13).isEmpty)
+    let added = v13.subtracting(v12)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredProfile.appearance"])
+    #expect(added.allSatisfy { $0.contains("String") && !$0.contains("Optional") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

@@ -84,19 +84,36 @@ struct SettingsScreen: View {
 
 // MARK: - Affichage
 
-/// L'ambiance Ivoire ou Acier, l'unité de poids et la langue. Le thème clair reste forcé : pas de choix Sombre / Clair / Auto
-/// (spec M7 §15).
+/// L'apparence Clair, Sombre ou Système (issue #185), l'ambiance Ivoire ou Acier, l'unité de poids et la langue. L'apparence
+/// s'applique tout de suite à toute l'app ; la séance en direct et son récap restent noirs.
 struct DisplaySettingsSection: View {
+    /// Les apparences dans l'ordre des pilules : Clair, Sombre, puis Système.
+    static let appearanceOrder: [Appearance] = [.light, .dark, .system]
+
     let model: SettingsModel
     let profile: UserProfile
     @Environment(\.openURL) private var openURL
 
     var body: some View {
         Section {
-            ChoicePills(options: Theme.allCases.map { ($0, $0.title) },
-                        selection: model.selection(profile.theme) { $0.theme = $1 },
-                        groupLabel: String(localized: "Ambiance", bundle: .module))
-                .padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Apparence", bundle: .module))
+                    .foregroundStyle(PulsePalette.text)
+                    .accessibilityHidden(true)
+                ChoicePills(options: Self.appearanceOrder.map { ($0, $0.title) },
+                            selection: model.selection(profile.appearance) { $0.appearance = $1 },
+                            groupLabel: String(localized: "Apparence", bundle: .module))
+            }
+            .padding(.vertical, 6)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(String(localized: "Ambiance", bundle: .module))
+                    .foregroundStyle(PulsePalette.text)
+                    .accessibilityHidden(true)
+                ChoicePills(options: Theme.allCases.map { ($0, $0.title) },
+                            selection: model.selection(profile.theme) { $0.theme = $1 },
+                            groupLabel: String(localized: "Ambiance", bundle: .module))
+            }
+            .padding(.vertical, 6)
             VStack(alignment: .leading, spacing: 8) {
                 Text(String(localized: "Unité de poids", bundle: .module))
                     .foregroundStyle(PulsePalette.text)

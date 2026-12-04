@@ -88,4 +88,11 @@ struct EnglishPresentationTests {
         #expect(PulseDateText.time(date, calendar: calendar, locale: AppLanguage.english) == "11:10\u{202F}PM")
         #expect(PulseDateText.time(date, calendar: calendar, locale: AppLanguage.french) == "23:10")
     }
+
+    @Test("noms d'apparence : System, Light, Dark")
+    func appearanceTitles() {
+        AppLanguage.inEnglish {
+            #expect(Appearance.allCases.map(\.title) == ["System", "Light", "Dark"])
+        }
+    }
 }
