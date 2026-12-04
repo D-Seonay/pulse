@@ -1817,6 +1817,22 @@
         }
       }
     },
+    "Collagène" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collagen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collagène"
+          }
+        }
+      }
+    },
     "Comment tu te sens ?" : {
       "localizations" : {
         "en" : {

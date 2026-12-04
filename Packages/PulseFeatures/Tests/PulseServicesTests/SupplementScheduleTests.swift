@@ -1,6 +1,7 @@
 import Foundation
 import PulseDomain
-import PulseServices
+import PulseLocaleTesting
+@testable import PulseServices
 import Testing
 
 struct SupplementScheduleTests {
@@ -130,8 +131,21 @@ struct SupplementCatalogTests {
     private let friday = TestClock.date("2026-11-20T00:00")
 
     @Test func suggestionsNeverCarryADose() {
-        #expect(SupplementCatalog.suggestions.count == 9)
-        #expect(Set(SupplementCatalog.suggestions.map(\.id)).count == 9)
+        #expect(SupplementCatalog.suggestions.count == 10)
+        #expect(Set(SupplementCatalog.suggestions.map(\.id)).count == 10)
+    }
+
+    /// #181 : le collagène, en poudre, en grammes, chaque matin à 8:00, sans type Apple Santé.
+    @Test func collagenSuggestion() throws {
+        let collagen = try #require(SupplementCatalog.suggestions.first { $0.id == "collagen" })
+        #expect(collagen.name == "Collagène")
+        #expect(collagen.form == .powder && collagen.unit == .gram)
+        #expect(collagen.timing == .fixedTime && collagen.timeOfDayMinutes == 8 * 60 && collagen.days == .everyDay)
+        #expect(collagen.healthType == nil)
+        #expect(AppLanguage.inEnglish { String(localized: "Collagène", bundle: .module) } == "Collagen")
+
+        let supplement = Fixture.supplement(collagen.name)
+        #expect(SupplementCatalog.advice(for: Fixture.schedule([supplement]).items(on: friday)).isEmpty)
     }
 
     @Test func caffeineAdviceOnlyFromFourPM() {

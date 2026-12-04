@@ -52,7 +52,9 @@ public enum SupplementCatalog {
         SupplementSuggestion(id: "zinc", name: String(localized: "Zinc", bundle: .module), form: .tablet, unit: .mg,
                              timing: .bedtime, timeOfDayMinutes: 22 * 60 + 30, days: .everyDay, healthType: nil),
         SupplementSuggestion(id: "electrolytes", name: String(localized: "Électrolytes", bundle: .module), form: .powder,
-                             unit: .serving, timing: .beforeWorkout, days: .trainingDays, healthType: nil)
+                             unit: .serving, timing: .beforeWorkout, days: .trainingDays, healthType: nil),
+        SupplementSuggestion(id: "collagen", name: String(localized: "Collagène", bundle: .module), form: .powder, unit: .gram,
+                             timing: .fixedTime, timeOfDayMinutes: 8 * 60, days: .everyDay, healthType: nil)
     ]
 
     /// Les conseils pour les compléments dus aujourd'hui, un par sorte, dans l'ordre des compléments.
