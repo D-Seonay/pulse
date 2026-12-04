@@ -22,10 +22,10 @@ extension AppDependencies {
         return (supplements, service)
     }
 
-    /// Les réglages du profil, et les rappels de coucher qu'ils replanifient. Les rappels de compléments, ceux du coucher et
-    /// l'ambiance des widgets dépendent d'un réglage enregistré : le score du matin, la fin du repos et le moteur relisent le
-    /// profil à chaque fois. Le service des rappels de coucher lit le profil, le programme et la semaine datée du passage du
-    /// jour, et les nuits du cache local d'Apple Santé, avec le planificateur du câblage.
+    /// Les réglages du profil, et les rappels de coucher qu'ils replanifient. Les rappels de compléments, ceux du coucher,
+    /// l'ambiance et l'apparence des widgets dépendent d'un réglage enregistré : le score du matin, la fin du repos et le moteur
+    /// relisent le profil à chaque fois. Le service des rappels de coucher lit le profil, le programme et la semaine datée du
+    /// passage du jour, et les nuits du cache local d'Apple Santé, avec le planificateur du câblage.
     static func makeSettings(_ wiring: Wiring, stores: RefresherStores,
                              supplementService: SupplementService) -> (SettingsService, BedtimeReminderService) {
         let bedtime = BedtimeReminderService(
@@ -35,6 +35,7 @@ extension AppDependencies {
         let widgets = wiring.widgets
         let settings = SettingsService(profiles: stores.profiles, now: wiring.now) { old, new in
             if old.theme != new.theme { await widgets.publishTheme(new.theme) }
+            if old.appearance != new.appearance { await widgets.publishAppearance(new.appearance) }
             if old.supplementRemindersEnabled != new.supplementRemindersEnabled { await supplementService.rescheduleReminders() }
             if SleepPlan.settingsChanged(from: old, to: new) { await bedtime.reschedule() }
         }

@@ -22,6 +22,7 @@ enum CSVColumns {
         .init(name: "available_plates_kg") { $1.doubles($0.availablePlatesKg) },
         .init(name: "default_rest_seconds") { $1.int($0.defaultRestSeconds) },
         .init(name: "auto_warmup_enabled") { $1.bool($0.autoWarmupEnabled) }, .init(name: "theme") { $1.raw($0.theme) },
+        .init(name: "appearance") { $1.raw($0.appearance) },
         .init(name: "morning_score_notification") { $1.bool($0.morningScoreNotification) },
         .init(name: "morning_score_deadline_minutes") { $1.int($0.morningScoreDeadlineMinutes) },
         .init(name: "supplement_reminders_enabled") { $1.bool($0.supplementRemindersEnabled) },

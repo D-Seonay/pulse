@@ -7,7 +7,7 @@ import TodayFeature
 import TrainFeature
 
 /// La racine : écran de chargement, onboarding tant que le profil n'est pas terminé, puis les onglets ; un écran à part quand
-/// le stockage est indisponible. Sur papier clair, sauf la séance en direct.
+/// le stockage est indisponible. Dans l'apparence du profil (clair par défaut), sauf la séance en direct, toujours noire.
 struct AppRootView: View {
     @State private var model: AppRootModel
     let router: AppRouter
@@ -20,9 +20,12 @@ struct AppRootView: View {
 
     var body: some View {
         content
-            // L'app est sur papier ; seule la séance en direct et son récap restent noirs (spec M4 §14.2).
-            .preferredColorScheme(.light)
+            // Clair, sombre ou celui du système, d'après le réglage du profil (issue #185). La séance en direct et son récap
+            // restent noirs quel que soit le choix (spec M4 §14.2) : ils imposent leur propre apparence.
+            .windowAppearance(model.appearance)
             .tint(Color(PulsePalette.accent(for: model.theme).accent))
+            // En sombre, l'accent est presque blanc : les interrupteurs y prennent une piste grise, où leur bouton blanc se voit.
+            .toggleStyle(PulseSwitchToggleStyle())
             .environment(\.pulseTheme, model.theme)
             .environment(\.muscleMapFigure, model.muscleMapFigure)
             .task { await model.load() }

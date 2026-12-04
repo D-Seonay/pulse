@@ -12,9 +12,9 @@ public enum PulseSchemaV11: VersionedSchema {
 
     /// Les 18 modèles synchronisés, figés en V12 : `StoredRoutineDay` (fractionné guidé) et `StoredRunTrack` (efforts du
     /// fractionné), qui changent en V12, par leur copie figée ; `StoredProgram` et `StoredRoutineExercise`, liés au jour par
-    /// leurs relations, avec eux.
+    /// leurs relations, avec eux. `StoredProfile`, qui change en V13, par sa copie figée en V12.
     static let syncedModels: [any PersistentModel.Type] = [
-        StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
+        PulseSchemaV12.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self, StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self,
         StoredScheduledDay.self, StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, PulseSchemaV11.StoredRunTrack.self,

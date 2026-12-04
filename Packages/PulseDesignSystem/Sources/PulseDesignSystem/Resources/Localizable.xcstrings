@@ -633,6 +633,23 @@
         }
       }
     },
+    "Clair" : {
+      "comment" : "Choix d’apparence : clair",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        }
+      }
+    },
     "D" : {
       "comment" : "Initiale de dimanche",
       "localizations" : {
@@ -902,6 +919,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "répétitions"
+          }
+        }
+      }
+    },
+    "Sombre" : {
+      "comment" : "Choix d’apparence : sombre",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        }
+      }
+    },
+    "Système" : {
+      "comment" : "Choix d’apparence : celle du système",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
           }
         }
       }

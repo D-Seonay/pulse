@@ -117,6 +117,10 @@ public enum PulsePalette {
     /// La seule couleur de l'app : ce qui demande d'agir. Même teinte que `bad`.
     public static let signal = bad
 
+    /// La piste allumée d'un interrupteur en sombre : un gris moyen, où le bouton blanc d'iOS se voit (3,85:1) et qui se détache
+    /// des surfaces sombres (4,5:1 au moins). En clair, l'interrupteur garde sa teinte (l'encre ou l'accent).
+    public static let switchOnRGBA = mutedRGBA
+
     // Carte musculaire
     public static let muscleBodyRGBA = PulseRGBA(hex: 0x19191B)
     public static let muscleBodyLightRGBA = PulseRGBA(hex: 0xE3DFD7)
@@ -161,6 +165,26 @@ public extension Theme {
         switch self {
         case .amber: String(localized: "Ivoire", bundle: .module)
         case .amethyst: String(localized: "Acier", bundle: .module)
+        }
+    }
+}
+
+public extension Appearance {
+    /// L'apparence imposée à l'app : `nil` pour suivre le système.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+
+    /// Le nom de l'apparence dans les réglages : « Clair », « Sombre » ou « Système ».
+    var title: String {
+        switch self {
+        case .system: String(localized: "Système", bundle: .module)
+        case .light: String(localized: "Clair", bundle: .module)
+        case .dark: String(localized: "Sombre", bundle: .module)
         }
     }
 }
