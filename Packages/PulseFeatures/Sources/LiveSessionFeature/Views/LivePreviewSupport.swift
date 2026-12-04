@@ -19,6 +19,8 @@ enum LivePreviewSupport {
         case resting
         /// Le clavier sur la charge de la deuxième série.
         case keypad
+        /// Deux séries validées, le minuteur de repos en plein écran.
+        case restFullScreen
         /// Une séance d'hier saisie après coup, première série cochée : la date et la durée saisie, sans repos.
         case past
     }
@@ -94,6 +96,9 @@ enum LivePreviewSupport {
             await model.tap(set: model.session.exercises[0].sets[0].id)
         case .resting:
             for set in model.session.exercises[0].sets.prefix(2) { await model.tap(set: set.id) }
+        case .restFullScreen:
+            for set in model.session.exercises[0].sets.prefix(2) { await model.tap(set: set.id) }
+            model.openRestFullScreen()
         case .keypad:
             await model.tap(set: model.session.exercises[0].sets[0].id)
             let exercise = model.session.exercises[0]
@@ -145,6 +150,21 @@ private struct LivePreviewHost: View {
 
 #Preview("Séance passée") {
     LivePreviewHost(scenario: .past)
+}
+
+#Preview("Repos en plein écran") {
+    LivePreviewHost(scenario: .restFullScreen)
+}
+
+#if os(iOS)
+#Preview("Repos en plein écran, paysage", traits: .landscapeLeft) {
+    LivePreviewHost(scenario: .restFullScreen)
+}
+#endif
+
+#Preview("Repos en plein écran, accessibilité XL") {
+    LivePreviewHost(scenario: .restFullScreen)
+        .dynamicTypeSize(.accessibility3)
 }
 
 /// Prépare une séance neuve puis affiche une feuille ou un panneau de l'écran dessus.
