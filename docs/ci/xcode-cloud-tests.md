@@ -4,39 +4,46 @@ Issue #97. Ce document dit ce qui vit dans le dépôt, ce qu'il reste à régler
 
 > Les workflows Xcode Cloud ne sont pas des fichiers du dépôt : ils se créent et se modifient dans Xcode ou dans App Store Connect. Le dépôt ne fournit que le schéma, les plans de test et les scripts `ci_scripts/`.
 
+> Ce qui se vérifie sans simulateur tourne déjà sur GitHub Actions (`.github/workflows/ci.yml`) : `make lint`, `make test-packages` et `make build-release`, à chaque pull request et à chaque push sur `master`. Le workflow Xcode Cloud décrit ici couvre le reste : les tests qui demandent un simulateur iOS.
+
 ## 1. Ce qui est dans le dépôt
 
 | Fichier | Rôle |
 | :--- | :--- |
-| `Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme` | Le schéma partagé `Pulse`. Son action Test ne liste plus les cibles une à une : elle pointe vers les deux plans ci-dessous, `Pulse` par défaut. |
-| `Pulse.xctestplan` | Plan par défaut, **tous les tests** : `PulseTests`, `PulseUITests` et les 20 cibles de test des packages. C'est celui que lancent `make test-app` et le bouton Test d'Xcode. |
+| `Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme` | Le schéma partagé `Pulse`. Son action Test ne liste plus les cibles une à une : elle pointe vers les deux plans ci-dessous, `Pulse` par défaut. Ses arguments de langue sont passés dans les plans : avec des plans, Xcode ignore ceux du schéma. |
+| `Pulse.xctestplan` | Plan par défaut, **tous les tests** : `PulseTests`, `PulseUITests` et les 20 cibles de test des packages. C'est celui que lancent `make test-app` et le bouton Test d'Xcode (`make test-app PLAN=PulseUnit` pour l'autre). |
 | `PulseUnit.xctestplan` | Le même plan **sans `PulseUITests`**. Il sert si le plan complet est trop long pour chaque pull request (voir § 3.3). |
 | `ci_scripts/ci_post_clone.sh` | Inchangé : installe SwiftLint et lance `swiftlint lint --strict` après le clonage. Un écart de style fait échouer l'action, tests compris. |
 
 Réglages communs aux deux plans :
 
-- **Langue `fr`, région `FR`.** L'app n'a que le français, mais la région règle le premier jour de la semaine (`Calendar.current` : lundi en France, dimanche aux États-Unis) et les formats de date et de nombre. Les simulateurs d'Xcode Cloud sont en anglais américain par défaut.
-- **Variable `TZ=Europe/Paris`** pour les tests unitaires (`PulseTests` tourne dans l'app hôte, les packages dans le processus de test). Les tests d'interface lancent l'app eux-mêmes et ne reçoivent pas les variables du plan : chacun pose `app.launchEnvironment["TZ"] = "Europe/Paris"`. Sans ça, `-PulseNow 2026-11-02T08:00:00+01:00` tombe le dimanche 1ᵉʳ novembre au soir sur un Mac réglé sur la côte ouest américaine, et la séance Push du lundi n'existe plus.
+- **Arguments `-AppleLanguages (fr)` et `-AppleLocale fr_FR`**, repris tels quels de l'ancienne action Test du schéma. Ils vont aux processus de test (`PulseTests` dans l'app hôte, les packages dans le processus de test) : la région règle le premier jour de la semaine (`Calendar.current` : lundi en France, dimanche aux États-Unis) et les formats de date et de nombre, et les simulateurs d'Xcode Cloud sont en anglais américain par défaut. Ce sont des arguments et non les réglages *Application Language* / *Application Region* du plan, car ces réglages sont aussi passés à l'app que lancent les tests d'interface, et `EnglishLocalizationUITests` la lance en anglais.
+- **Variable `TZ=Europe/Paris`** pour les tests unitaires. Les tests d'interface lancent l'app eux-mêmes et ne reçoivent ni les arguments ni les variables du plan : chacun pose sa langue (`-AppleLanguages`, `-AppleLocale`) et son fuseau (`app.launchEnvironment["TZ"]`, `Europe/Paris`, ou `America/New_York` pour le test en anglais). Sans ça, `-PulseNow 2026-11-02T08:00:00+01:00` tombe le dimanche 1ᵉʳ novembre au soir sur un Mac réglé sur la côte ouest américaine, et la séance Push du lundi n'existe plus.
 - **Aucune parallélisation** (`parallelizable: false`), comme avant dans le schéma : un seul simulateur, dans l'ordre.
+- **Pas de couverture de code** (`codeCoverage: false`), comme avant dans le schéma : un plan la mesure par défaut, ce qui ralentit la compilation et les tests pour un rapport que personne ne lit.
 - Configuration **Debug** (celle de l'action Test du schéma). Les options de lancement des tests d'interface (`-PulseStore`, `-PulseSeed`…) ne sont compilées qu'en Debug : ne passez pas l'action Test en Release.
 
 Ce qui n'a **pas** été ajouté : un `ci_post_xcodebuild.sh` de résumé. Xcode Cloud affiche déjà chaque test, son message d'échec et les captures d'écran des tests d'interface dans le rapport du build (Xcode et App Store Connect), et une action Test échoue d'elle-même dès qu'un test échoue.
 
 ## 2. Vérifier sur un Mac avant le premier workflow
 
-Rien n'a été compilé ni lancé à l'écriture de ce document (développement sous Windows). Sur un Mac avec Xcode 26 :
+Déjà vérifié sur Mac avec Xcode 27.0, sans lancer de simulateur :
 
-1. `xcodebuild -showTestPlans -scheme Pulse` liste `Pulse` et `PulseUnit`.
-2. Ouvrir `Pulse.xcodeproj`, menu **Product › Test Plan** : les deux plans apparaissent, `Pulse` coché. **Product › Test Plan › Edit Test Plan** montre 22 cibles dans `Pulse`, 21 dans `PulseUnit`, et dans **Configurations › Shared Settings** la langue *French*, la région *France* et la variable `TZ`. Si Xcode réécrit un des fichiers en l'ouvrant (ordre des clés, `\/`), commitez sa version.
-3. `make test-app` (plan `Pulse`, iPhone 17). Pour un seul plan ou un seul test :
+- `xcodebuild -showTestPlans -scheme Pulse` liste `Pulse` et `PulseUnit`.
+- `xcodebuild build-for-testing -scheme Pulse -destination 'generic/platform=iOS Simulator' -testPlan Pulse` (puis `-testPlan PulseUnit`) compile les 22 cibles (21 pour `PulseUnit`). Le fichier `.xctestrun` produit contient bien `TZ=Europe/Paris` et les arguments de langue pour chaque cible de test, et rien pour l'app lancée par les tests d'interface.
+- `make build-app`, `make build-release`, `make lint` et `make test-packages` passent.
+
+Reste à faire sur un Mac, avec un simulateur :
+
+1. Ouvrir `Pulse.xcodeproj`, menu **Product › Test Plan** : les deux plans apparaissent, `Pulse` coché. Si Xcode réécrit un des fichiers en l'ouvrant (ordre des clés, `\/`), commitez sa version.
+2. `make test-app` (plan `Pulse`, iPhone 17), ou `make test-app PLAN=PulseUnit`. Pour un seul test :
 
    ```bash
-   xcodebuild test -scheme Pulse -testPlan PulseUnit -destination 'platform=iOS Simulator,name=iPhone 17'
    xcodebuild test -scheme Pulse -destination 'platform=iOS Simulator,name=iPhone 17' \
      -only-testing:PulseUITests/SupplementsUITests
    ```
 
-4. Les sept cibles de test de `PulseFeatures` qui ne figuraient pas dans le schéma (`NightFeatureTests`, `PhotosFeatureTests`, `PlanningFeatureTests`, `ProfileFeatureTests`, `RunFeatureTests`, `StatsFeatureTests`, `SupplementsFeatureTests`) tournent désormais sur simulateur iOS, et plus seulement avec `swift test` sous macOS : vérifier qu'elles passent aussi là.
+3. Les sept cibles de test de `PulseFeatures` qui ne figuraient pas dans le schéma (`NightFeatureTests`, `PhotosFeatureTests`, `PlanningFeatureTests`, `ProfileFeatureTests`, `RunFeatureTests`, `StatsFeatureTests`, `SupplementsFeatureTests`) tournent désormais sur simulateur iOS, et plus seulement avec `swift test` sous macOS : vérifier qu'elles passent aussi là.
 
 ## 3. Créer le workflow (à faire à la main)
 
@@ -49,10 +56,10 @@ Un workflow à part de celui qui archive pour TestFlight, pour qu'un test rouge 
 1. **+** (nouveau workflow), produit **Pulse**.
 2. **General**
    - *Name* : `Tests`.
-   - *Description* : « Plan de test Pulse sur simulateur iOS 26 (issue #97) ».
+   - *Description* : « Plan de test Pulse sur simulateur iOS (issue #97) ».
    - *Repository* et *Project or Workspace* : `Pulse.xcodeproj`.
 3. **Environment**
-   - *Xcode Version* : **Latest Release** (Xcode 26.x, nécessaire aux simulateurs iOS 26 et à la cible de déploiement 26.0).
+   - *Xcode Version* : **Latest Release** (Xcode 27.x, celui de GitHub Actions et des builds envoyés à TestFlight ; la cible de déploiement est iOS 26.0).
    - *macOS Version* : celle recommandée pour cette version d'Xcode.
    - *Clean* : décoché (les builds suivants réutilisent le cache des packages). À cocher si un build se comporte bizarrement.
 4. **Start Conditions** (remplacer la condition par défaut)
@@ -63,7 +70,7 @@ Un workflow à part de celui qui archive pour TestFlight, pour qu'un test rouge 
    - *Scheme* : `Pulse`.
    - *Platform* : iOS.
    - *Test Plan* : **Pulse**.
-   - *Destination* : **Simulator**, appareil **iPhone 17** (celui du `Makefile`), système **Latest Release** (iOS 26.x).
+   - *Destination* : **Simulator**, appareil **iPhone 17** (celui du `Makefile`), système **Latest Release** (le dernier iOS de cette version d'Xcode).
    - *Requirements* : **Required to pass** coché. L'action échoue si un test échoue, et le workflow avec elle.
 6. **Post-Actions** : **+ › Notify**, *Build Failure* vers votre adresse (ou Slack), pour être prévenu sans ouvrir Xcode.
 7. **Save**, puis **Start Build** sur `master` pour le premier passage.
@@ -94,8 +101,11 @@ Arguments communs, lus par `LaunchOptions` : `-PulseHealthScenario goodNight` re
 | :--- | :--- | :--- | :---: |
 | `OnboardingFlowUITests` | `-PulseStore inMemory`, `goodNight`, lundi 2/11/2026 8 h | Aucune : parcourt l'onboarding jusqu'au score | Oui, sur simulateur |
 | `AccessibilityAuditUITests` | Les mêmes | Aucune : onboarding, puis les cinq onglets, séance libre et récap, chacun passé à `performAccessibilityAudit` | **Non** |
-| `LiveSessionResumeUITests` | `-PulseStore disk`, `-PulseResetStore YES` au premier lancement, `-PulseSeed onboardedPPL`, `goodNight`, lundi 8 h | `UITestSeeder` crée un profil terminé et le programme `ppl-3` ; le magasin vit dans `tmp/PulseUITestStore` et survit à l'arrêt forcé | **Non** |
-| `SupplementsUITests` | `-PulseStore inMemory`, `-PulseSeed onboardedPPL`, `goodNight`, lundi **7 h** | Profil `ppl-3` ; crée la Créatine (prise à 8 h, donc la prochaine) et la coche | **Non** |
+| `LiveSessionResumeUITests`, séance reprise | `-PulseStore disk`, `-PulseResetStore YES` au premier lancement, `-PulseSeed onboardedPPL`, `goodNight`, lundi 8 h | `UITestSeeder` crée un profil terminé et le programme `ppl-3` ; le magasin vit dans `tmp/PulseUITestStore` et survit à l'arrêt forcé | **Non** |
+| `LiveSessionResumeUITests`, repos en plein écran (#184) | `-PulseStore inMemory`, `-PulseSeed onboardedPPL`, `goodNight`, lundi 4/11/**2030** 8 h | Profil `ppl-3` ; une série validée, l'anneau du bandeau ouvre le plein écran, « Passer » le ferme | **Non** |
+| `SupplementsUITests`, prise | `-PulseStore inMemory`, `-PulseSeed onboardedPPL`, `goodNight`, lundi **7 h** | Profil `ppl-3` ; crée la Créatine (prise à 8 h, donc la prochaine) et la coche | **Non** |
+| `SupplementsUITests`, pastille « Collagène » (#181) | Les mêmes | Profil `ppl-3` ; la pastille préremplit le nom, « Enregistrer » reste inactif sans dose | **Non** |
+| `EnglishLocalizationUITests` (#95) | `-PulseStore inMemory`, `-PulseSeed onboardedPPL`, `goodNight`, lundi 8 h à New York, anglais, région États-Unis | Profil `ppl-3` ; parcourt les cinq onglets et refuse tout texte qui a l'air français | À la main seulement |
 
 ### Tests unitaires de l'app (`PulseTests`, plans `Pulse` et `PulseUnit`)
 
@@ -103,7 +113,8 @@ Ils tournent dans `Pulse.app` (`TEST_HOST`) avec `AppDependencies.testing()` : m
 
 - `SessionIntentWiringTests` (boutons Pause et Reprendre de la Live Activity de course) : **jamais lancé**.
 - `AppRootModelTests` : les tests de la course, à partir de `tabsCreateTheRunAndHandItToTheLiveActivityButtons` jusqu'à la fin du fichier, **jamais lancés**.
-- `AppRouterTests`, `DataDebugModelTests`, `HealthDiagnosticsModelTests`, `NotificationRouterTests`, `PhotoWiringTests`, `SessionActivityControllerTests`.
+- `NotificationRouterTests` : `restEndPlaysThePulseSound` (#186), **jamais lancé**.
+- `AppRouterTests`, `CheckInNotificationTests`, `DataDebugModelTests`, `HealthDiagnosticsModelTests`, `PhotoWiringTests`, `RunActivityControllerTests`, `SessionActivityControllerTests`, et le reste de `NotificationRouterTests`. Comme `PulseTests` ne tourne que sur simulateur, tout test ajouté sans passage à la main n'a jamais tourné non plus.
 
 ### Tests des packages (plans `Pulse` et `PulseUnit`)
 
@@ -111,13 +122,14 @@ Les 20 cibles de test des packages (`PulseDomain`, `PulseRecoveryEngine`, `Pulse
 
 ## 5. Risques connus
 
-- **Premier passage probablement rouge.** Trois tests d'interface et une partie de `PulseTests` n'ont jamais tourné. Les causes probables :
+- **Premier passage probablement rouge.** Cinq tests d'interface et une partie de `PulseTests` n'ont jamais tourné. Les causes probables :
   - `AccessibilityAuditUITests` : l'audit relève tout ce qu'il trouve (cible trop petite, texte coupé en grande taille de police, contraste). Seuls les défauts de contraste d'éléments décoratifs sans libellé sont écartés.
-  - `LiveSessionResumeUITests` : enchaînement long (clavier maison, arrêt forcé, relance) avec des délais de 5 à 15 s, parfois courts sur un simulateur froid.
-  - `SupplementsUITests` : saisie au clavier système dans `supplements.form.dose` ; la coche peut être rangée sous `button` ou `switch` (le test interroge déjà `.any`).
+  - `LiveSessionResumeUITests` : enchaînement long (clavier maison, arrêt forcé, relance) avec des délais de 5 à 15 s, parfois courts sur un simulateur froid. Le test du plein écran compte sur un repos qui part de l'horloge figée en 2030 et reste donc en cours.
+  - `SupplementsUITests` : saisie au clavier système dans `supplements.form.dose` ; la coche peut être rangée sous `button` ou `switch` (le test interroge déjà `.any`). La pastille « Collagène » est la dernière d'une rangée qui défile à l'horizontale.
+  - `EnglishLocalizationUITests` : le moindre texte resté en français (ou un mot de la liste, comme « pas », dans un nom propre) le fait échouer ; c'est son rôle.
   - Les sept cibles de `PulseFeatures` ajoutées au plan n'avaient jamais tourné sur simulateur iOS.
 - **Lenteur du simulateur en CI.** Le premier lancement de l'app est plus lent que sur un Mac de développement. Si un test échoue sur « Élément introuvable » sans autre cause, allonger le `timeout` du `tapWhenHittable` concerné plutôt que de désactiver le test.
-- **Fuseau et région.** Couverts par le plan (`fr`/`FR`, `TZ`) et par `launchEnvironment` dans les tests d'interface. Un nouveau test d'interface qui fige l'horloge doit lui aussi poser `TZ`.
+- **Fuseau et région.** Couverts par le plan (`-AppleLanguages (fr)`, `-AppleLocale fr_FR`, `TZ`) pour les tests unitaires, et par les arguments et `launchEnvironment` de chaque test d'interface. Un nouveau test d'interface qui fige l'horloge doit lui aussi poser sa langue et `TZ`.
 - **Scripts.** `ci_post_clone.sh` installe SwiftLint avec Homebrew avant chaque build : une panne de Homebrew fait échouer les tests sans rapport avec le code.
 
 ### Corriger ou désactiver un test rouge
