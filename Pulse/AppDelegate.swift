@@ -1,6 +1,7 @@
 import AppIntents
 import HealthKit
 import HealthKitUI
+import LiveSessionFeature
 import PulseDesignSystem
 import PulseServices
 import UIKit
@@ -51,6 +52,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             Task { _ = await runHealthSession.recoverActiveSession() }
         }
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+
+    /// L'app reste en portrait ; seul le minuteur de repos en plein écran permet le paysage, pour le lire téléphone posé à
+    /// l'horizontale (issue #184). L'Info.plist liste le paysage pour que ce réglage puisse l'ouvrir.
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        LiveSessionOrientation.supported
     }
 
     /// Une livraison reçue iPhone verrouillé n'a rien pu lire : la lecture est refaite au déverrouillage.

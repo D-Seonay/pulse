@@ -4584,6 +4584,38 @@
           }
         }
       }
+    },
+    "Repos en plein écran automatiquement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full-screen rest timer automatically"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos en plein écran automatiquement"
+          }
+        }
+      }
+    },
+    "Le minuteur s'ouvre en grand à chaque série validée, écran allumé." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The timer opens full screen after each completed set, with the screen kept on."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le minuteur s'ouvre en grand à chaque série validée, écran allumé."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

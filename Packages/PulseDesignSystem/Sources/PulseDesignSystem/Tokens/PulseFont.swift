@@ -13,6 +13,12 @@ public enum PulseFont {
         .system(style, weight: weight).monospacedDigit()
     }
 
+    /// Une valeur à taille fixe, pour un chiffre qui suit la place qu'on lui donne (le minuteur de repos en plein écran) plutôt
+    /// que la taille du texte : chiffres à chasse fixe, comme `value(_:weight:)`.
+    public static func value(size: CGFloat, weight: Font.Weight = .medium) -> Font {
+        .system(size: size, weight: weight).monospacedDigit()
+    }
+
     /// Le titre d'un écran ou d'une carte maîtresse. Suit la taille du texte.
     public static func title(_ style: Font.TextStyle = .title, weight: Font.Weight = .bold) -> Font {
         .system(style, weight: weight)

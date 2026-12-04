@@ -61,7 +61,14 @@ public struct LiveSessionView: View {
         // Le bandeau de repos est lu après toute la liste : son début et sa fin sont annoncés, une fois chacun.
         .pulseAnnounceOnce(restAnnouncement?.text, id: restAnnouncement?.event)
         .sheet(isPresented: $isAddingExercise) { library }
+        // Le minuteur de repos en plein écran (issue #184), ouvert par l'anneau du bandeau ou le réglage automatique.
+        .restFullScreenCover(isPresented: isShowingRestFullScreen) { RestFullScreen(model: model) }
         .preferredColorScheme(.dark)
+    }
+
+    /// Un glissement ou une fermeture sans bouton passe par le modèle, qui rend la veille de l'écran.
+    private var isShowingRestFullScreen: Binding<Bool> {
+        Binding(get: { model.isRestFullScreen }, set: { if !$0 { model.closeRestFullScreen() } })
     }
 
     // MARK: Liste
