@@ -117,6 +117,16 @@ struct SupplementDraftTests {
         })
     }
 
+    @Test func collagenFillsTheFormWithoutADose() throws {
+        var draft = SupplementDraft()
+        let collagen = try #require(SupplementCatalog.suggestions.first { $0.id == "collagen" })
+        draft.apply(collagen)
+        #expect(draft.name == "Collagène" && draft.suggestionID == "collagen")
+        #expect(draft.form == .powder && draft.unit == .gram)
+        #expect(draft.timing == .fixedTime && draft.minutes == 8 * 60 && draft.days == .everyDay)
+        #expect(draft.healthType == nil && draft.dose == nil)
+    }
+
     @Test func problemsAndHealthNote() {
         var draft = SupplementDraft()
         #expect(draft.problem != nil)
