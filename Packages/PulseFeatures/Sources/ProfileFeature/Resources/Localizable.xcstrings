@@ -717,6 +717,23 @@
         }
       }
     },
+    "Apparence" : {
+      "comment" : "Paramètres, Affichage : choix Clair, Sombre ou Système",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
     "Apple Santé" : {
       "localizations" : {
         "en" : {
