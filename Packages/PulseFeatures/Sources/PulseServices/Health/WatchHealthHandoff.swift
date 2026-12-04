@@ -9,7 +9,9 @@ import PulseWatchLink
 public final class WatchHealthHandoff: Sendable {
     /// Une montre arrivée plus tard que ce délai après le début n'a mesuré qu'une partie de la séance : l'iPhone écrit.
     public static let lateJoinLimit: TimeInterval = 5 * 60
-    /// La montre n'écrit jamais plus de 30 minutes après la fin : passé une heure, l'iPhone ne peut plus la doubler.
+    /// La montre n'écrit jamais plus de 30 minutes après la fin (`WatchSessionModel.writeWindowAfterEnd`).
+    public static let watchWriteWindow: TimeInterval = 30 * 60
+    /// Passé une heure après la fin, l'iPhone ne peut plus doubler la montre.
     public static let catchUpAfter: TimeInterval = 60 * 60
 
     private let exporter: HealthWorkoutExporter
@@ -31,11 +33,13 @@ public final class WatchHealthHandoff: Sendable {
     }
 
     /// Vrai si la montre doit écrire l'entraînement de cette séance enregistrée : son entraînement a commencé au plus
-    /// 5 minutes après le début de la séance, et l'iPhone l'aurait écrit lui-même. Note alors la passation, avant que la fin
-    /// parte vers la montre.
+    /// 5 minutes après le début de la séance, la fin est assez récente pour qu'elle écrive encore (une séance oubliée, close à
+    /// l'heure proposée, a été jetée par la montre depuis longtemps), et l'iPhone l'aurait écrit lui-même. Note alors la
+    /// passation, avant que la fin parte vers la montre.
     public func delegatesToWatch(_ session: WorkoutSession, watchWorkoutBeganAt: Date?) -> Bool {
         guard HealthWorkoutExporter.isExportable(session), let endedAt = session.endedAt, let watchWorkoutBeganAt,
-              watchWorkoutBeganAt.timeIntervalSince(session.startedAt) <= Self.lateJoinLimit else { return false }
+              watchWorkoutBeganAt.timeIntervalSince(session.startedAt) <= Self.lateJoinLimit,
+              now().timeIntervalSince(endedAt) <= Self.watchWriteWindow else { return false }
         store.add(WatchHandoff(sessionID: session.id, endedAt: endedAt))
         return true
     }

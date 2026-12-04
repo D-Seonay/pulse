@@ -84,6 +84,36 @@ struct WatchHealthHandoffTests {
         #expect(handoffs.all() == [WatchHandoff(sessionID: saved.id, endedAt: ended)])
     }
 
+    /// Une séance oubliée, close des heures plus tard à l'heure proposée : la montre a jeté son entraînement à l'oubli (compte
+    /// rendu ignoré, la séance n'était pas encore enregistrée) et n'écrit plus si longtemps après la fin. L'iPhone écrit tout de
+    /// suite, au lieu d'attendre le rattrapage.
+    @Test func forgottenSessionClosedLateIsWrittenByTheIPhone() async throws {
+        try await fixture.seedHistory(LiveFixtures.rampingBench)
+        let handoff = makeHandoff()
+        let service = fixture.makeService(health: exporter, handoff: handoff)
+        let live = try await service.start(ActiveSessionFixture.pushLaunch)
+        _ = try await service.watchRequestedState(workout: .running(beganAt: live.startedAt))
+        let bench = live.exercises[0]
+        _ = try await service.apply(.validate(exercise: bench.id, set: bench.sets[0].id))
+        fixture.clock.set("2026-11-02T11:05")
+        let forgotten = WatchWorkoutReport(sessionID: live.id, outcome: .discarded, averageHeartRate: nil, maxHeartRate: nil)
+        #expect(await handoff.receive(forgotten) == nil)
+
+        fixture.clock.set("2026-11-02T12:00")
+        let suggested = try #require(await service.suggestedEnd())
+        let saved = try await service.finish(overallRPE: 8, note: nil, endedAt: suggested)
+        let id = try #require(saved.healthKitUUID)
+        #expect(await writer.saved.keys.map(\.uuidString) == [id])
+        #expect(handoffs.all().isEmpty)
+        // Juste dans la fenêtre d'écriture de la montre, la passation reste possible.
+        var unwritten = saved
+        unwritten.healthKitUUID = nil
+        unwritten.endedAt = fixture.clock.now.addingTimeInterval(-WatchHealthHandoff.watchWriteWindow)
+        #expect(handoff.delegatesToWatch(unwritten, watchWorkoutBeganAt: live.startedAt))
+        unwritten.endedAt = fixture.clock.now.addingTimeInterval(-WatchHealthHandoff.watchWriteWindow - 1)
+        #expect(handoff.delegatesToWatch(unwritten, watchWorkoutBeganAt: live.startedAt) == false)
+    }
+
     @Test func withoutWatchFinishWritesAsToday() async throws {
         let (_, saved) = try await finish(watchJoinedAt: nil, handoff: makeHandoff())
         #expect(saved.healthKitUUID != nil)

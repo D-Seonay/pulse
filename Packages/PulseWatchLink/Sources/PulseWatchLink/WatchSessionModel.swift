@@ -49,6 +49,8 @@ public final class WatchSessionModel {
     /// Les séances dont la séance HealthKit est fermée ou en cours de fermeture (fin, oubli, remplacement, plus de séance) : jamais
     /// fermée deux fois, jamais recommencée.
     @ObservationIgnored var closedWorkoutSessions: Set<UUID> = []
+    /// Les séances dont la fin a reçu son compte rendu (`closeForEnding`) : un seul par fin, même rejouée.
+    @ObservationIgnored var reportedEndings: Set<UUID> = []
     /// Les étapes de la séance HealthKit (début, fermeture) passent l'une après l'autre : aucune ne s'intercale dans une autre.
     @ObservationIgnored var workoutChain: Task<Void, Never>?
     /// Le repos dont la fin a déjà vibré.
@@ -203,7 +205,8 @@ public final class WatchSessionModel {
             if case let .state(state) = reply { await apply(state) }
             return true
         } catch {
-            lastError = WatchSessionText.notSent
+            // Une réponse d'une autre version a déjà demandé la mise à jour des deux apps : ce message reste.
+            if lastError != WatchSessionText.updateBothApps { lastError = WatchSessionText.notSent }
             return false
         }
     }

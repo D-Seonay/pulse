@@ -90,15 +90,28 @@ extension WatchSessionModel {
         }
     }
 
-    /// Vrai si un compte rendu est parti.
+    /// Vrai si la séance HealthKit de cette séance a été fermée, et son compte rendu envoyé.
+    ///
+    /// Une séance terminée sans séance HealthKit à fermer (déjà jetée par l'oubli, arrêtée par le système, montre relancée sans
+    /// reprise) reçoit quand même un compte rendu « jeté », tant que la montre aurait pu écrire : l'iPhone a pu lui passer
+    /// l'écriture (il a vu sa séance HealthKit commencer), et l'attendrait sinon jusqu'au rattrapage. Un compte rendu envoyé avant
+    /// la fin (oubli) ne compte pas : l'iPhone l'ignore tant que la séance n'est pas enregistrée. Sans effet sur l'iPhone quand il
+    /// a déjà écrit.
     private func closeForEnding(_ session: WatchSessionState) async -> Bool {
-        guard closedWorkoutSessions.insert(session.sessionID).inserted,
-              let beganAt = await claim(session.sessionID, startedAt: session.startedAt)
-        else { return false }
-        let report = await closeWorkout(of: session, beganAt: beganAt)
-        stopHeartRate()
-        await link.transfer(report)
-        return true
+        let id = session.sessionID
+        guard !reportedEndings.contains(id) else { return false }
+        if closedWorkoutSessions.insert(id).inserted, let beganAt = await claim(id, startedAt: session.startedAt) {
+            let report = await closeWorkout(of: session, beganAt: beganAt)
+            stopHeartRate()
+            reportedEndings.insert(id)
+            await link.transfer(report)
+            return true
+        }
+        if case let .finished(endedAt) = session.ending, now().timeIntervalSince(endedAt) <= Self.writeWindowAfterEnd {
+            reportedEndings.insert(id)
+            await link.transfer(Self.discardedReport(id))
+        }
+        return false
     }
 
     private func closeWorkout(of session: WatchSessionState, beganAt: Date) async -> WatchWorkoutReport {
@@ -242,6 +255,11 @@ extension WatchSessionModel {
                 guard !Task.isCancelled else { return }
                 self?.heartRate = bpm
             }
+            // La séance HealthKit s'est arrêtée d'elle-même (le système l'a fermée) : plus de FC à montrer, et la suivante
+            // pourra relancer la lecture.
+            guard !Task.isCancelled else { return }
+            self?.heartRate = nil
+            self?.heartRateTask = nil
         }
     }
 

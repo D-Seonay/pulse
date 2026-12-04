@@ -93,6 +93,7 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
     private var currentAuthorization: WatchHealthAuthorization
     private let requestedAuthorization: WatchHealthAuthorization
     private let heartRateValues: [Double]
+    private var heartRateContinuation: AsyncStream<Double>.Continuation?
     private let summary: WatchWorkoutSummary
     private let recovered: Bool
     private let beginFails: Bool
@@ -127,12 +128,21 @@ public actor StubWatchWorkout: WatchWorkoutRunning {
         status = .running(beganAt: date)
     }
 
+    /// Les valeurs données à l'initialisation, puis le flux reste ouvert, comme pendant une vraie séance, jusqu'à
+    /// `endBySystem()`.
     public func heartRates() async -> AsyncStream<Double> {
-        let values = heartRateValues
-        return AsyncStream { continuation in
-            values.forEach { continuation.yield($0) }
-            continuation.finish()
-        }
+        let (stream, continuation) = AsyncStream.makeStream(of: Double.self)
+        heartRateValues.forEach { continuation.yield($0) }
+        heartRateContinuation = continuation
+        return stream
+    }
+
+    /// La séance HealthKit arrêtée par le système (une autre app d'entraînement) : elle ne tourne plus et le flux de FC se
+    /// termine.
+    public func endBySystem() {
+        status = .none
+        heartRateContinuation?.finish()
+        heartRateContinuation = nil
     }
 
     public func finish(sessionID: UUID, endedAt: Date) async throws -> WatchWorkoutSummary {
