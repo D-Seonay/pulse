@@ -6,7 +6,8 @@
     "en": "Upper / Lower"
   },
   "summary": {
-    "fr": "Deux séances haut du corps et deux séances bas du corps par semaine."
+    "fr": "Deux séances haut du corps et deux séances bas du corps par semaine.",
+    "en": "Two upper-body and two lower-body sessions a week."
   },
   "recommendedFor": {
     "focus": "balanced",
@@ -19,7 +20,8 @@
     {
       "id": "upper-a",
       "name": {
-        "fr": "Haut A"
+        "fr": "Haut A",
+        "en": "Upper A"
       },
       "kind": "strength",
       "exercises": [
@@ -76,7 +78,8 @@
     {
       "id": "lower-a",
       "name": {
-        "fr": "Bas A"
+        "fr": "Bas A",
+        "en": "Lower A"
       },
       "kind": "strength",
       "exercises": [
@@ -133,7 +136,8 @@
     {
       "id": "upper-b",
       "name": {
-        "fr": "Haut B"
+        "fr": "Haut B",
+        "en": "Upper B"
       },
       "kind": "strength",
       "exercises": [
@@ -190,7 +194,8 @@
     {
       "id": "lower-b",
       "name": {
-        "fr": "Bas B"
+        "fr": "Bas B",
+        "en": "Lower B"
       },
       "kind": "strength",
       "exercises": [

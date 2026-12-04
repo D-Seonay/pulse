@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key>
-	<string>fr</string>
+	<string>en</string>
 	<key>CFBundleDisplayName</key>
 	<string>Pulse</string>
 	<key>CFBundleExecutable</key>
@@ -17,7 +17,7 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.4</string>
+	<string>1.0.7</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -38,7 +38,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Pulse utilise Face ID pour protéger vos photos de corps.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pulse lit votre sommeil, votre variabilité cardiaque et votre fréquence cardiaque au repos pour calculer votre score de récupération du matin, ainsi que vos entraînements, votre poids et votre masse grasse pour suivre votre progression. Ces données restent sur votre iPhone : elles ne sont ni synchronisées ni partagées.</string>
+	<string>Pulse lit votre sommeil, votre variabilité cardiaque et votre fréquence cardiaque, pendant la nuit et au repos, pour calculer votre score de récupération du matin, ainsi que vos entraînements, votre poids et votre masse grasse pour suivre votre progression. Ces données restent sur votre iPhone : elles ne sont ni synchronisées ni partagées.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Pulse enregistre vos séances de musculation, vos courses avec leur tracé et vos prises de compléments dans Apple Santé.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
@@ -48,7 +48,7 @@
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>PulsePrivacyPolicyURL</key>
-	<string>https://d-seonay.github.io/kairos/confidentialite/</string>
+	<string>https://pulserecovery.app/confidentialite</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
@@ -60,6 +60,8 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

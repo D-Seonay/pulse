@@ -14,6 +14,7 @@ public struct ExportSnapshot: Sendable {
     public var scheduledDays: [ScheduledDay] = []
     public var dailyRecoveries: [DailyRecovery] = []
     public var checkIns: [CheckIn] = []
+    public var journalEntries: [JournalEntry] = []
     public var supplements: [Supplement] = []
     public var supplementIntakes: [SupplementIntake] = []
     public var bodyMeasurements: [BodyMeasurement] = []
@@ -63,13 +64,17 @@ public actor ExportSnapshotLoader {
             .filter { liveSessionIDs.contains($0.sessionID) }
         snapshot.scheduledDays = try fetch(StoredScheduledDay.self, #Predicate { $0.deletedAt == nil },
                                            [SortDescriptor(\.date), SortDescriptor(\.createdAt)]).map { $0.toDomain() }
-        // Les valeurs brutes d'Apple Health viennent du magasin local, recollées sur chaque score.
-        let recoveries = try fetch(StoredDailyRecovery.self, #Predicate { $0.deletedAt == nil },
-                                   [SortDescriptor(\.day)]).map { $0.toDomain() }
+        // Un score et un check-in par jour civil, le plus récent, comme l'app les lit ; les valeurs brutes d'Apple Health viennent
+        // du magasin local, recollées sur chaque score.
+        let calendar = Calendar.current
+        let recoveries = DayRows.latest(try fetch(StoredDailyRecovery.self, #Predicate { $0.deletedAt == nil }, []), calendar: calendar)
+            .map { (key: $0.key, recovery: $0.row.toDomain()) }
         let readings = try fetch(StoredRecoveryReading.self, #Predicate { _ in true }, [SortDescriptor(\.day)])
-        snapshot.dailyRecoveries = RecoveryReadingJoin.fill(recoveries, with: readings)
-        snapshot.checkIns = try fetch(StoredCheckIn.self, #Predicate { $0.deletedAt == nil }, [SortDescriptor(\.day)])
-            .map { $0.toDomain() }
+        snapshot.dailyRecoveries = RecoveryReadingJoin.fill(recoveries, with: readings, calendar: calendar)
+        snapshot.checkIns = DayRows.latest(try fetch(StoredCheckIn.self, #Predicate { $0.deletedAt == nil }, []), calendar: calendar)
+            .map { $0.row.toDomain() }
+        snapshot.journalEntries = DayRows.latest(try fetch(StoredJournalEntry.self, #Predicate { $0.deletedAt == nil }, []),
+                                                 calendar: calendar).map { $0.row.toDomain() }
         snapshot.supplements = try fetch(StoredSupplement.self, #Predicate { $0.deletedAt == nil },
                                          [SortDescriptor(\.order), SortDescriptor(\.createdAt)]).map { $0.toDomain() }
         snapshot.supplementIntakes = try fetch(StoredSupplementIntake.self, #Predicate { $0.deletedAt == nil },

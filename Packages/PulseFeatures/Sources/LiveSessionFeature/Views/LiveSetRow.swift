@@ -44,7 +44,9 @@ struct LiveSetRow: View {
                     HStack(alignment: .bottom, spacing: 8) {
                         titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
                         titled(Self.cellTitle(for: valueKind, loadKind: exercise.loadKind)) { valueCell }
-                        titled(String(localized: "RPE", bundle: .module)) { rpeCell }
+                        if exercise.asksRPE {
+                            titled(String(localized: "RPE", bundle: .module)) { rpeCell }
+                        }
                     }
                 }
             } else {
@@ -53,7 +55,7 @@ struct LiveSetRow: View {
                     previous
                     weightCell
                     valueCell
-                    rpeCell
+                    if exercise.asksRPE { rpeCell }
                     checkButton
                 }
             }
@@ -69,7 +71,14 @@ struct LiveSetRow: View {
         // Le rotor « Conteneurs » annonce la série en entier ; à l'intérieur, chaque cellule dit sa valeur.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Self.accessibilityText(for: set, index: index, loadKind: exercise.loadKind,
-                                                   tracksDuration: exercise.tracksDuration))
+                                                   tracksDuration: exercise.tracksDuration,
+                                                   reachesGoal: exercise.reachesGoal(set),
+                                                   reachesLongTermGoal: reachesLongTermGoal))
+    }
+
+    /// Vrai pour la série qui atteint pour la première fois l'objectif à long terme de l'exercice (issue #150).
+    private var reachesLongTermGoal: Bool {
+        exercise.longTermGoal != nil && model.session.longTermGoalSetIDs.contains(set.id)
     }
 
     /// Une cellule et son titre visible, au-dessus, quand la ligne passe sur deux lignes. Le titre est muet : la cellule le dit.
@@ -128,10 +137,50 @@ struct LiveSetRow: View {
                 .frame(minWidth: 30, minHeight: 30)
                 .background(PulsePalette.text.opacity(isUpcoming ? 1 : 0), in: Capsule())
                 .frame(width: Self.badgeWidth, height: Self.targetHeight)
+                // L'objectif du jour atteint : une pastille en coin, posée par-dessus, qui ne change pas la hauteur de la ligne.
+                .overlay(alignment: .topTrailing) {
+                    if exercise.reachesGoal(set) { goalMark }
+                }
+                // L'objectif à long terme atteint pour la première fois : un drapeau d'arrivée dans l'autre coin, lui aussi
+                // posé par-dessus.
+                .overlay(alignment: .bottomTrailing) {
+                    if reachesLongTermGoal { longTermGoalMark }
+                }
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(String(localized: "Type de la série \(index + 1)", bundle: .module))
         .accessibilityValue(Self.typeName(set.setType) ?? String(localized: "normale", bundle: .module))
+        // Le menu est aussi l'équivalent VoiceOver du balayage vers la gauche (issue #100) : l'indice le dit.
+        .accessibilityHint(Self.typeMenuHint)
+    }
+
+    /// 🎯 : la série validée atteint son objectif du jour. Dite par l'étiquette de la ligne, pas ici.
+    private var goalMark: some View {
+        Image(systemName: "target")
+            .font(.caption2.weight(.bold))
+            // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(PulsePalette.ok)
+            .padding(2)
+            .background(PulsePalette.liveBackground, in: Circle())
+            .offset(x: -2, y: 6)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
+    }
+
+    /// 🏁 : la série atteint l'objectif à long terme de la fiche, pour la première fois. Un drapeau d'arrivée doré, en bas, pour
+    /// ne pas le confondre avec la cible de l'objectif du jour, en haut. Dit par l'étiquette de la ligne, pas ici.
+    private var longTermGoalMark: some View {
+        Image(systemName: "flag.checkered")
+            .font(.caption2.weight(.bold))
+            // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(PulsePalette.gold)
+            .padding(2)
+            .background(PulsePalette.liveBackground, in: Circle())
+            .offset(x: -2, y: -6)
+            .transition(.scale.combined(with: .opacity))
+            .accessibilityHidden(true)
     }
 
     private var typeBinding: Binding<SetType> {
@@ -174,11 +223,14 @@ struct LiveSetRow: View {
     private var valueCell: some View {
         let kind = valueKind
         let saved = exercise.tracksDuration ? set.durationSeconds : set.reps
+        // Une durée s'affiche en minutes et secondes, comme elle se tape : « 1:30 ».
+        let savedText = exercise.tracksDuration ? saved.map(KeypadInput.durationText(seconds:)) : saved.map(String.init)
+        let shown = text(for: kind, saved: savedText ?? "\u{2013}")
         return ValueCell(
-            text: text(for: kind, saved: saved.map(String.init) ?? "\u{2013}"), isEmpty: saved == nil,
+            text: shown, isEmpty: saved == nil,
+            spokenText: exercise.tracksDuration ? KeypadInput.durationSeconds(shown).map(PulseSpoken.duration(seconds:)) : nil,
             isProposed: !isDone && Self.isProposed(kind, in: set), isFocused: model.focus == field(kind), width: width(valueWidth),
-            label: exercise.tracksDuration ? String(localized: "Secondes", bundle: .module)
-                : String(localized: "Répétitions", bundle: .module), hint: keypadHint,
+            label: Self.valueLabel(tracksDuration: exercise.tracksDuration), hint: keypadHint,
             identifier: LiveSessionIdentifiers.reps(exercise: exerciseIndex, set: index)
         ) { model.focus(field(kind)); rpeSet = nil }
     }
@@ -216,7 +268,7 @@ struct LiveSetRow: View {
 
     /// Le champ que le clavier édite montre son tampon, virgule en attente comprise.
     private func text(for kind: KeypadField.Kind, saved: String) -> String {
-        model.focus == field(kind) && !model.keypad.text.isEmpty ? model.keypad.text : saved
+        model.focus == field(kind) && !model.keypad.text.isEmpty ? KeypadInput.displayed(model.keypad.text) : saved
     }
 
     // MARK: Coche
@@ -262,6 +314,8 @@ struct LiveSetRow: View {
 private struct ValueCell: View {
     let text: String
     let isEmpty: Bool
+    /// Ce que VoiceOver dit à la place du texte : « 1 minute 30 » pour « 1:30 ».
+    var spokenText: String?
     let isProposed: Bool
     let isFocused: Bool
     let width: CGFloat?
@@ -291,7 +345,7 @@ private struct ValueCell: View {
         .buttonStyle(LivePressStyle())
         .pulseAnimation(.snappy(duration: 0.18), value: isFocused)
         .accessibilityLabel(label)
-        .accessibilityValue(LiveSetRow.cellSpokenValue(text: text, isEmpty: isEmpty, isProposed: isProposed))
+        .accessibilityValue(LiveSetRow.cellSpokenValue(text: spokenText ?? text, isEmpty: isEmpty, isProposed: isProposed))
         .accessibilityHint(hint)
         .accessibilityAddTraits(isFocused ? .isSelected : [])
         .accessibilityIdentifier(identifier)

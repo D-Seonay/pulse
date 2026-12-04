@@ -22,6 +22,26 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return try modelContext.first(StoredImportedWorkout.self, where: #Predicate { $0.id == id && $0.deletedAt == nil })?.toDomain()
     }
 
+    /// Une requête de comptage sur le magasin synchronisé, où vivent toutes les séances Pulse.
+    public func completedPulseSessionCount(kind: SessionKind) throws -> Int {
+        let completed = SessionStatus.completed.rawValue
+        let pulse = SessionSource.pulse.rawValue
+        let kindValue = kind.rawValue
+        return try modelContext.fetchCount(FetchDescriptor<StoredWorkoutSession>(predicate: #Predicate {
+            $0.deletedAt == nil && $0.status == completed && $0.source == pulse && $0.kind == kindValue
+        }))
+    }
+
+    /// Une seule ligne lue, la plus ancienne du magasin synchronisé : les séances importées d'Apple Health vivent dans le
+    /// magasin local et ne comptent pas.
+    public func oldestRecordedStart() throws -> Date? {
+        let health = SessionSource.appleHealth.rawValue
+        var descriptor = FetchDescriptor<StoredWorkoutSession>(
+            predicate: #Predicate { $0.deletedAt == nil && $0.source != health }, sortBy: [SortDescriptor(\.startedAt)])
+        descriptor.fetchLimit = 1
+        return try modelContext.fetch(descriptor).first?.startedAt
+    }
+
     /// Une séance importée d'Apple Health (`source == .appleHealth`) va dans le magasin local, les autres dans le magasin synchronisé.
     /// Si la même séance existe dans l'autre magasin (changement de source), elle y est supprimée dans le même `save()`.
     /// Une course Pulse écrit sa FC et son RPE estimé dans le résumé local et `nil` dans le magasin synchronisé (frontière M8).
@@ -74,7 +94,8 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
     }
 
     /// Séries hors échauffement de la dernière séance terminée ou abandonnée contenant l'exercice et commencée avant `date`,
-    /// dans l'ordre. Une séance qui ne contient que des échauffements de l'exercice est ignorée.
+    /// dans l'ordre. Une séance qui ne contient que des échauffements de l'exercice est ignorée, une séance faite en décharge
+    /// appliquée aussi : ses charges baissées ne sont pas une référence.
     /// Lit les séries de l'exercice (et non chaque séance) : seules les séries à retenir deviennent des valeurs du domaine.
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) throws -> [WorkoutSet] {
         let contentID = exercise.contentID
@@ -89,8 +110,43 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         let candidates = try modelContext.fetch(descriptor).compactMap { stored in
             stored.session.flatMap { $0.startedAt < date ? (session: $0, set: stored) : nil }
         }
-        guard let latest = candidates.map(\.session).max(by: Self.isEarlier) else { return [] }
+        // De la plus récente à la plus ancienne : les ajustements ne sont décodés que jusqu'à la première séance hors décharge.
+        let sessions = candidates.map(\.session).sorted { Self.isEarlier($1, $0) }
+        guard let latest = sessions.first(where: { !Self.isDeloaded($0) }) else { return [] }
         return candidates.filter { $0.session === latest }.map { $0.set.toDomain() }.sorted { $0.order < $1.order }
+    }
+
+    /// Les `limit` dernières séances terminées ou abandonnées contenant l'exercice hors échauffement et commencées avant `date`,
+    /// de la plus récente à la plus ancienne, décharges comprises. Lit les séries de l'exercice, comme `lastSets`, et la note de
+    /// l'exercice sur la colonne des notes de chaque séance retenue.
+    public func recentSessions(for exercise: ExerciseReference, startedBefore date: Date, limit: Int) throws
+        -> [RecentExerciseSession] {
+        let contentID = exercise.contentID
+        let userID = exercise.userID
+        let inProgress = SessionStatus.inProgress.rawValue
+        let warmup = SetType.warmup.rawValue
+        let descriptor = FetchDescriptor<StoredWorkoutSet>(predicate: #Predicate {
+            $0.deletedAt == nil && $0.setType != warmup && $0.contentExerciseID == contentID && $0.userExerciseID == userID
+                && $0.session != nil && $0.session?.deletedAt == nil && $0.session?.status != inProgress
+        })
+        var setsBySession: [ObjectIdentifier: (session: StoredWorkoutSession, sets: [StoredWorkoutSet])] = [:]
+        for stored in try modelContext.fetch(descriptor) {
+            guard let session = stored.session, session.startedAt < date else { continue }
+            setsBySession[ObjectIdentifier(session), default: (session, [])].sets.append(stored)
+        }
+        let latest = setsBySession.values.sorted { Self.isEarlier($1.session, $0.session) }.prefix(max(0, limit))
+        return latest.map { entry in
+            let notes = CodableColumn.decode([ExerciseNote].self, from: entry.session.exerciseNotes, default: [])
+            return RecentExerciseSession(startedAt: entry.session.startedAt, isDeloaded: Self.isDeloaded(entry.session),
+                                         sets: entry.sets.map { $0.toDomain() }.sorted { $0.order < $1.order },
+                                         note: ExerciseNote.merged(notes, for: exercise))
+        }
+    }
+
+    /// Vrai pour une séance faite en décharge appliquée, lue sur la colonne des ajustements sans charger la séance.
+    private static func isDeloaded(_ session: StoredWorkoutSession) -> Bool {
+        WorkoutSession.isDeloaded(
+            applied: CodableColumn.decodeList(SessionAdjustment.self, from: session.appliedAdjustments))
     }
 
     private static func isEarlier(_ lhs: StoredWorkoutSession, _ rhs: StoredWorkoutSession) -> Bool {

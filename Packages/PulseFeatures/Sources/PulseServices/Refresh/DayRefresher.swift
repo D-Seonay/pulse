@@ -31,6 +31,8 @@ public final class DayRefresher: Sendable {
     private let planning: PlanningService?
     /// Le déplacement des valeurs Apple Santé laissées dans le magasin synchronisé, avant toute lecture (spec M8 §5.2).
     private let relocation: (any HealthDataRelocating)?
+    /// Les meilleurs segments des courses Pulse, calculés une fois par course pour les records (5 km, 10 km, semi).
+    private let runBestEfforts: RunBestEffortIndex?
     private let calendar: Calendar
     private let now: @Sendable () -> Date
     /// La file des opérations du passage. C'est celle des écritures de `planning` quand il est fourni : un déplacement ou un
@@ -54,8 +56,8 @@ public final class DayRefresher: Sendable {
                 notifications: any NotificationScheduling, activity: any DayActivityLog,
                 scheduledDays: (any ScheduledDayRepository)? = nil, workoutHistory: WorkoutHistory? = nil,
                 bodyHistory: BodyHistory? = nil, antiInterference: AntiInterferenceService? = nil,
-                planning: PlanningService? = nil, relocation: (any HealthDataRelocating)? = nil, calendar: Calendar,
-                now: @escaping @Sendable () -> Date) {
+                planning: PlanningService? = nil, relocation: (any HealthDataRelocating)? = nil,
+                runBestEfforts: RunBestEffortIndex? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -71,6 +73,7 @@ public final class DayRefresher: Sendable {
         self.planning = planning
         self.queue = planning?.writes ?? SerialTaskQueue()
         self.relocation = relocation
+        self.runBestEfforts = runBestEfforts
         self.calendar = calendar
         self.now = now
     }
@@ -158,17 +161,26 @@ public final class DayRefresher: Sendable {
         try? await antiInterference?.apply(nights: history.nights)
         let plan = await plan(for: profile, readFailed: profileReadFailed, now: now)
         let plannedDay = plan.display
-        let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, now: now)
+        // Un profil absent prend l'objectif par défaut ; un profil illisible garde le score déjà enregistré.
+        let sleepGoal = profileReadFailed ? nil : SleepGoal.minutes(of: profile)
+        let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
         let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload)
-        // L'ambiance des widgets suit le profil lu, même sans score ; un profil illisible laisse celle déjà partagée.
-        if let profile { await widgets.publishTheme(profile.theme) }
+        // L'ambiance et l'apparence des widgets suivent le profil lu, même sans score ; un profil illisible laisse celles déjà
+        // partagées.
+        if let profile {
+            await widgets.publishTheme(profile.theme)
+            await widgets.publishAppearance(profile.appearance)
+        }
         if let scored {
             await widgets.publish(await snapshot(scored, session: session, profile: profile))
             if origin == .background, let profile {
                 await notifyIfDue(scored, session: session, profile: profile, now: now)
             }
         }
+        // Les records de course lisent ce cache : un tracé arrivé d'iCloud ou une course d'avant le cache y entre ici, après le
+        // score et le widget, qui n'attendent pas ce calcul.
+        await runBestEfforts?.refresh(now: now)
         return DayRefresh(profile: profile, nights: history.nights, readAt: history.readAt, plannedDay: plannedDay, score: score,
                           session: session, checkIn: await checkIn(of: scored, now: now))
     }
@@ -232,9 +244,9 @@ public final class DayRefresher: Sendable {
         return (try? await scheduledDays.days(from: today, to: end)) ?? []
     }
 
-    /// Le check-in du jour, quand le score en est estimé.
+    /// Le check-in du jour, dès qu'il y a un score : il fait le score estimé, ou le ressenti ajouté au score mesuré.
     private func checkIn(of scored: DailyRecovery?, now: Date) async -> CheckIn? {
-        guard let scored, scored.isEstimated else { return nil }
+        guard scored != nil else { return nil }
         let day = calendar.startOfDay(for: now)
         guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
         return (try? await recovery.checkIns(from: day, to: next))?.first

@@ -1,4 +1,6 @@
 import Foundation
+import os
+import PulseDomain
 import SwiftData
 
 /// Où vivent les données : iCloud, fichier local seul, ou mémoire (tests).
@@ -16,13 +18,13 @@ public enum PersistenceStack {
         [StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
          StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self, StoredDailyRecovery.self, StoredCheckIn.self,
          StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
-         StoredExerciseSettings.self, StoredRunTrack.self, StoredSessionPhoto.self]
+         StoredExerciseSettings.self, StoredRunTrack.self, StoredSessionPhoto.self, StoredJournalEntry.self]
     }
 
     public static var localModels: [any PersistentModel.Type] {
         [StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
          StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
-         StoredRunDraft.self, StoredRunHealthSummary.self]
+         StoredRunDraft.self, StoredRunHealthSummary.self, StoredRunDraftChunk.self]
     }
 
     public static func makeContainer(mode: StoreMode) throws -> ModelContainer {
@@ -55,9 +57,18 @@ public enum PersistenceStack {
         ])
     }
 
+    /// Migre jusqu'à la dernière version, puis donne leur clé de jour civil aux lignes qui n'en ont pas et retire les doublons d'un
+    /// même jour (V9). Une réparation qui échoue n'empêche pas l'ouverture : les lectures dédoublonnent déjà, et elle repassera
+    /// au lancement suivant.
     private static func makeContainer(configurations: [ModelConfiguration]) throws -> ModelContainer {
-        try ModelContainer(for: Schema(versionedSchema: PulseSchemaV7.self), migrationPlan: PulseMigrationPlan.self,
-                           configurations: configurations)
+        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV13.self), migrationPlan: PulseMigrationPlan.self,
+                                           configurations: configurations)
+        do {
+            try DayKeyRepair.run(in: ModelContext(container), calendar: .autoupdatingCurrent, now: Date())
+        } catch {
+            logger.failure("Réparation des jours civils impossible", error)
+        }
+        return container
     }
 
     private static func storeDirectory() throws -> URL {

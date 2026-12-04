@@ -90,6 +90,16 @@ struct WhyChangesTests {
         #expect(!pills(content).contains("+2,5"))
     }
 
+    @Test func fatigueDaySaysTheDropsOfTheDay() throws {
+        // Une reprise baisse le développé couché même un jour de fatigue : la ligne le dit, « Charges inchangées » serait faux.
+        let drop = SessionAdjustment(kind: .load, reason: "Développé couché — Reprise après 9 semaines : −10 %", value: -7.5)
+        let content = try WhyFixture.content(WhyFixture.recovery(), loadAdjustments: [benchIncrease, drop])
+        #expect(content.changes.last == Change(pill: "\u{2212}7,5", title: "Développé couché — Reprise après 9 semaines : −10 %",
+                                               detail: nil))
+        #expect(!content.changes.contains { $0.title == "Charges inchangées" })
+        #expect(!pills(content).contains("+2,5"))
+    }
+
     /// Sans calcul des charges (score estimé, calibration en cours : la hausse est bloquée), la ligne d'origine reste.
     @Test func normalDayWithoutLoadsKeepsTheUnchangedLine() throws {
         let content = try WhyFixture.content(WhyFixture.recovery(score: 75))
@@ -169,6 +179,32 @@ struct WhyChangesTests {
         #expect(content.changes == [Change(pill: "→", title: "Fractionné remplacé par une sortie facile", detail: nil)])
         #expect(content.primaryAction == nil)
         #expect(content.restoreTitle == "Rétablir la séance d'origine")
+    }
+
+    @Test func guidedIntervalsLoseRepetitionsOnFatigue() throws {
+        guard case .run(var day) = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00") else {
+            Issue.record("Une course était attendue")
+            return
+        }
+        day.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400), recoverySeconds: 90,
+                                           cooldownMinutes: 10)
+        let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: .run(day))
+        #expect(content.changes == [Change(pill: "\u{2212}2", title: "Fractionné allégé : 6 répétitions au lieu de 8",
+                                           detail: "Même échauffement, même effort, même récupération : seulement moins de répétitions.")])
+    }
+
+    @Test func singleGuidedRepetitionIsSwappedForAnEasyRunOfItsEstimatedDuration() throws {
+        guard case .run(var day) = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00") else {
+            Issue.record("Une course était attendue")
+            return
+        }
+        day.runTargetMinutes = nil
+        day.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .seconds(1_200), recoverySeconds: 0,
+                                           cooldownMinutes: 10)
+        let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: .run(day))
+        #expect(content.changes == [Change(
+            pill: "→", title: "Fractionné remplacé par une sortie facile de 40 min",
+            detail: "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km.")])
     }
 
     @Test func overreachedRunSuggestsRest() throws {

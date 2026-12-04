@@ -25,6 +25,7 @@ struct MonthView: View {
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.bad)
                 }
+                PulseTipView { MonthDayTip() }
                 calendar
                 legend
             }
@@ -35,6 +36,10 @@ struct MonthView: View {
         .pulseInlineTitle()
         .pulseAnnounceError(model.errorMessage)
         .task { await model.load() }
+        .onAppear { MonthDayTip.isEligible = model.hasSelectableDay }
+        .onChange(of: model.hasSelectableDay) { MonthDayTip.isEligible = model.hasSelectableDay }
+        // Le paramètre garde sa valeur tout le lancement : l'écran quitté, l'astuce n'est plus éligible.
+        .onDisappear { MonthDayTip.isEligible = false }
     }
 
     private var calendar: some View {
@@ -88,7 +93,11 @@ struct MonthView: View {
     private func dayCell(_ day: MonthDay) -> some View {
         let cell = MonthDayCell(day: day, number: model.number(of: day))
         if let action = model.action(for: day) {
-            Button { onSelect(action) } label: { cell.contentShape(Rectangle()) }
+            Button {
+                // Une case touchée : le geste est connu, l'astuce ne se montre plus (issue #100).
+                PlanningTips.dayOpened()
+                onSelect(action)
+            } label: { cell.contentShape(Rectangle()) }
                 .buttonStyle(PressableButtonStyle())
                 .accessibilityLabel(model.accessibilityText(of: day))
                 .accessibilityHint(model.accessibilityHint(of: action))
@@ -177,9 +186,11 @@ private struct MonthDayCell: View {
         return day.isInMonth ? PulsePalette.text : PulsePalette.muted
     }
 
-    /// La discipline faite, sinon celle prévue ; `nil` un jour sans séance.
+    /// La discipline faite, sinon l'icône neutre d'un autre entraînement d'Apple Santé, sinon la discipline prévue ; `nil` un
+    /// jour sans rien.
     private var icon: String? {
         if let kind = day.done.first { return PlanningText.icon(of: kind) }
+        if day.hasActivity { return PlanningText.activityIcon }
         return day.planned.map { PlanningText.icon(of: $0) }
     }
 }
@@ -201,6 +212,7 @@ struct StreakCard: View {
                 Text(weekText)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.opalInk)
+                    .opalClearing()
                 HStack(spacing: 0) {
                     ForEach(streak.weeks) { week in
                         mark(week)
@@ -214,6 +226,7 @@ struct StreakCard: View {
                     .font(.caption)
                     .foregroundStyle(PulsePalette.opalMuted)
                     .fixedSize(horizontal: false, vertical: true)
+                    .opalClearing()
             }
         }
     }

@@ -5,7 +5,8 @@ import PulseRecoveryEngine
 import PulseServices
 
 /// Une ligne par ajustement du moteur, avec ce qu'il change en pratique ; ou la raison pour laquelle il n'y en a pas. Les jours
-/// optimaux et normaux, les hausses de charge du jour suivent ; un jour de fatigue, les charges restent celles de la dernière fois.
+/// optimaux et normaux, les hausses de charge du jour suivent ; un jour de fatigue, les charges restent celles de la dernière fois,
+/// sauf une baisse du jour, qui se dit toujours.
 enum WhyChanges {
     typealias Change = WhyContent.Change
 
@@ -48,7 +49,13 @@ enum WhyChanges {
                           detail: String(localized: "La séance prévue reste disponible avec « Rétablir la séance d'origine ».",
                                          bundle: .module))
         case .swapIntervalsForEasy:
-            return Change(pill: "→", title: title, detail: nil)
+            // Un fractionné guidé échangé : la raison donne sa durée estimée, le détail dit comment elle se calcule.
+            return Change(pill: "→", title: title, detail: adjustment.value == nil ? nil : estimatedDurationDetail)
+        case .lighterIntervals:
+            let removed = PulseFormat.integer(abs(adjustment.value ?? 1), unit: nil)
+            return Change(pill: "\u{2212}\(removed)", title: title,
+                          detail: String(localized: "Même échauffement, même effort, même récupération : seulement moins de répétitions.",
+                                         bundle: .module))
         case .suggestRest:
             return Change(pill: "0", title: title, detail: nil)
         case .load:
@@ -60,6 +67,12 @@ enum WhyChanges {
     }
 
     // MARK: - Détails
+
+    /// Comment se calcule la durée de la sortie facile qui remplace un fractionné guidé.
+    private static var estimatedDurationDetail: String {
+        String(localized: "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km.",
+               bundle: .module)
+    }
 
     /// « Une série en moins sur : A, B et C. » ; « Des séries en moins sur : … » si l'un des exercices en a perdu plusieurs.
     private static func lostSets(adjusted: AdjustedSession, original: RoutineDay, directory: ExerciseDirectory) -> String? {
@@ -92,7 +105,9 @@ enum WhyChanges {
     // MARK: - Charges
 
     /// Les jours optimaux et normaux de musculation disent les hausses du jour, ou pourquoi il n'y en a pas ; sans calcul des
-    /// charges (hausse bloquée par un score estimé), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi.
+    /// charges (hausse bloquée par un score estimé), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi. Une
+    /// baisse du jour (reprise, plateau, échecs répétés) se dit toujours, même hausse fermée : elle remplace « Charges
+    /// inchangées », qui serait faux pour l'exercice baissé.
     private static func loadChanges(_ category: RecoveryCategory, plannedDay: PlannedDay,
                                     adjustments: [SessionAdjustment]?) -> [Change] {
         guard case .strength = plannedDay else { return [] }
@@ -101,19 +116,23 @@ enum WhyChanges {
             guard let adjustments else { return category == .normal ? [unchangedLoads] : [] }
             return adjustments.isEmpty ? [noIncrease] : adjustments.map(loadChange)
         case .moderateFatigue:
-            return [unchangedLoads]
+            // Seules les baisses : un jour de fatigue ne monte rien, même si on lui donnait une hausse.
+            let drops = (adjustments ?? []).filter { ($0.value ?? 0) < 0 }
+            return drops.isEmpty ? [unchangedLoads] : drops.map(loadChange)
         case .overreached:
             return []
         }
     }
 
-    /// La raison porte le nom de l'exercice ; la pastille, l'écart de charge : « +2,5 », « −5 » (assistance), « 0 ».
+    /// La raison porte le nom de l'exercice ; la pastille, l'écart de charge dans l'unité de l'app : « +2,5 », « −5 »
+    /// (assistance), « 0 ».
     private static func loadChange(_ adjustment: SessionAdjustment) -> Change {
         let delta = adjustment.value ?? 0
+        let units = PulseUnits.current
         let pill = switch delta {
-        case ..<0: "\u{2212}" + PulseFormat.decimal(-delta, maxFractionDigits: 2)
+        case ..<0: "\u{2212}" + units.weightNumber(-delta, maxFractionDigits: 2)
         case 0: "0"
-        default: "+" + PulseFormat.decimal(delta, maxFractionDigits: 2)
+        default: "+" + units.weightNumber(delta, maxFractionDigits: 2)
         }
         return Change(pill: pill, title: adjustment.reason, detail: nil)
     }

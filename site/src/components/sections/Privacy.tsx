@@ -23,7 +23,7 @@ const ROUTE: Stop[] = [
     id: "icloud",
     where: "Dans ton iCloud privé",
     title: "Ce que tu saisis",
-    body: "Tes séances et leurs photos, tes courses et leur tracé, tes compléments et les scores que Pulse calcule se synchronisent dans ton iCloud privé, auquel personne d'autre n'a accès.",
+    body: "Tes séances et leurs photos, tes courses et leur tracé, tes compléments, ton journal du soir et les scores que Pulse calcule se synchronisent dans ton iCloud privé, auquel personne d'autre n'a accès.",
   },
   {
     id: "serveur",
@@ -36,7 +36,7 @@ const ROUTE: Stop[] = [
     id: "export",
     where: "Quand tu veux",
     title: "Tout emporter, ou tout effacer",
-    body: "Tu exportes tes données en JSON ou CSV, ou tu supprimes tout, directement depuis l'app.",
+    body: "Tu exportes tes données en JSON ou CSV, une course en GPX, ou tu supprimes tout, directement depuis l'app.",
   },
 ];
 

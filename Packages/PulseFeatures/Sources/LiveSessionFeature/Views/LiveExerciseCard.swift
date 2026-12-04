@@ -7,7 +7,9 @@ import TrainFeature
 /// Un exercice : son en-tête (nom qui ouvre la fiche, « Dernière fois », ce que le jour a changé, RPE plafond, disques sur une
 /// barre, menu), ses séries et « + Ajouter une série ». Une section de la liste, pour que le balayage supprime une série.
 struct LiveExerciseCard: View {
-    static let incrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
+    /// Les incréments proposés, dans l'unité affichée : en kilos, puis en livres.
+    nonisolated static let kilogramIncrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
+    nonisolated static let poundIncrementChoices: [Double] = [1, 2.5, 5, 10, 20]
 
     let model: LiveSessionModel
     let exercise: LiveExercise
@@ -30,7 +32,7 @@ struct LiveExerciseCard: View {
             header
                 .listRowBackground(Self.background(top: true))
             if !LiveSetRow.usesStackedLayout(typeSize) {
-                LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration)
+                LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration, asksRPE: exercise.asksRPE)
                     .listRowBackground(Self.background())
             }
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { position, set in
@@ -85,7 +87,8 @@ struct LiveExerciseCard: View {
         .pulseAnimation(.snappy(duration: 0.25), value: exercise.isDone)
         .padding(.horizontal, 12)
         .padding(.top, 4)
-        .sheet(isPresented: $isShowingSheet) { exerciseSheet }
+        // La fiche peut fixer, changer ou retirer l'objectif à long terme : la séance le relit à la fermeture.
+        .sheet(isPresented: $isShowingSheet, onDismiss: refreshLongTermGoals, content: { exerciseSheet })
         .sheet(isPresented: $isReplacing) {
             ReplaceExerciseSheet(model: model, exercise: exercise)
         }
@@ -111,35 +114,16 @@ struct LiveExerciseCard: View {
         }
     }
 
-    @ViewBuilder
     private var details: some View {
-        let accent = Color(PulsePalette.accent(for: theme).accent)
-        if let group = exercise.supersetGroup {
-            Text(Self.supersetText(group: group))
-                .font(.caption.weight(.bold))
-                .foregroundStyle(accent)
+        LiveExerciseDetails(exercise: exercise, supersetLabel: model.session.supersetLabel(of: exercise.id),
+                            onEditNote: editNote) {
+            Task { await model.restoreLoads(exercise: exercise.id) }
         }
-        if let lastTime = exercise.lastTimeText {
-            Text(lastTime)
-                .font(.footnote)
-                .foregroundStyle(PulsePalette.text2)
-                .accessibilityLabel(exercise.lastTimeSpoken ?? lastTime)
-        }
-        if let dayNote = exercise.dayNote {
-            Label {
-                Text(dayNote)
-            } icon: {
-                Image(systemName: "sparkles").accessibilityHidden(true)
-            }
-            .font(.footnote)
-            .foregroundStyle(accent)
-        }
-        if let cap = exercise.rpeCap {
-            Text(Self.rpeCapText(cap)).font(.footnote.weight(.semibold)).foregroundStyle(PulsePalette.warn)
-        }
-        if let note = exercise.note {
-            Text(note).font(.footnote.italic()).foregroundStyle(PulsePalette.text2)
-        }
+    }
+
+    private func editNote() {
+        noteDraft = exercise.note ?? ""
+        isEditingNote = true
     }
 
     /// Le calculateur de disques, sur les exercices à la barre (spec M4 §19.2).
@@ -159,14 +143,11 @@ struct LiveExerciseCard: View {
 
     private var menu: some View {
         Menu {
-            Button {
-                noteDraft = exercise.note ?? ""
-                isEditingNote = true
-            } label: {
+            Button(action: editNote) {
                 Label(String(localized: "Note", bundle: .module), systemImage: "note.text")
             }
             Picker(String(localized: "Incrément", bundle: .module), selection: incrementBinding) {
-                ForEach(Self.incrementChoices, id: \.self) { Text(Self.incrementText($0)).tag($0) }
+                ForEach(Self.incrementChoices(), id: \.self) { Text(Self.incrementText($0)).tag($0) }
             }
             if exercise.warmupPlan != nil {
                 Picker(String(localized: "Échauffement", bundle: .module), selection: warmupBinding) {
@@ -217,9 +198,14 @@ struct LiveExerciseCard: View {
                 set: { count in Task { await model.setWarmupCount(count, exercise: exercise.id) } })
     }
 
+    /// La valeur du menu est l'incrément en kilos ; en livres, celui de l'exercice coche le choix qui s'affiche pareil.
     private var incrementBinding: Binding<Double> {
-        Binding(get: { exercise.incrementKg },
+        Binding(get: { Self.selectedIncrement(exercise.incrementKg) },
                 set: { value in Task { await model.setIncrement(value, exercise: exercise.id) } })
+    }
+
+    private func refreshLongTermGoals() {
+        Task { await model.refreshLongTermGoals() }
     }
 
     private var exerciseSheet: some View {
@@ -274,11 +260,9 @@ extension LiveExerciseCard {
         String(localized: "RPE \(PulseFormat.decimal(cap, maxFractionDigits: 1)) max", bundle: .module)
     }
 
-    /// « Super set A » : les groupes de la routine sont numérotés à partir de 1.
-    nonisolated static func supersetText(group: Int) -> String {
-        let letters = Array("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-        let letter = letters[((group - 1) % letters.count + letters.count) % letters.count]
-        return String(localized: "Super set \(String(letter))", bundle: .module)
+    /// « Super set A2 » : la lettre du groupe dans la séance, la place de l'exercice dans le groupe.
+    nonisolated static func supersetText(label: String) -> String {
+        String(localized: "Super set \(label)", bundle: .module)
     }
 
     /// « 2 séries faites sur 5 », « Exercice terminé » : l'anneau de la carte dit en mots.
@@ -293,9 +277,24 @@ extension LiveExerciseCard {
         String(localized: "Ajouter une série à \(exercise)", bundle: .module)
     }
 
-    /// « 2,5 kg » : un incrément de charge.
-    nonisolated static func incrementText(_ incrementKg: Double) -> String {
-        String(localized: "\(PulseFormat.decimal(incrementKg, maxFractionDigits: 2)) kg", bundle: .module)
+    /// Les incréments proposés, en kilos : des kilos ronds en kilos, des livres rondes en livres.
+    nonisolated static func incrementChoices(units: PulseUnits = .current) -> [Double] {
+        switch units.weightUnit {
+        case .kg: kilogramIncrementChoices
+        case .lb: poundIncrementChoices.map { units.kilograms(displayed: $0) }
+        }
+    }
+
+    /// Le choix du menu qui s'affiche comme l'incrément de l'exercice (2,5 kg coche « 5 lb ») ; l'incrément tel quel sinon.
+    nonisolated static func selectedIncrement(_ incrementKg: Double, units: PulseUnits = .current) -> Double {
+        let shown = units.displayedIncrement(kilograms: incrementKg)
+        return incrementChoices(units: units).first { abs(units.displayedIncrement(kilograms: $0) - shown) < 0.001 } ?? incrementKg
+    }
+
+    /// « 2,5 kg », « 5 lb » : un incrément de charge (en kilos), dans l'unité affichée.
+    nonisolated static func incrementText(_ incrementKg: Double, units: PulseUnits = .current) -> String {
+        let amount = PulseFormat.decimal(units.displayedIncrement(kilograms: incrementKg), maxFractionDigits: 2)
+        return String(localized: "\(amount) \(units.weightSymbol)", bundle: .module)
     }
 }
 
@@ -303,6 +302,8 @@ extension LiveExerciseCard {
 private struct LiveColumnsHeader: View {
     let loadKind: LoadKind
     let tracksDuration: Bool
+    /// Faux quand l'exercice ne demande pas le RPE : la colonne disparaît, comme sa case.
+    var asksRPE = true
     @ScaledMetric(relativeTo: .title2) private var weightWidth = LiveSetRow.weightWidth
     @ScaledMetric(relativeTo: .title2) private var valueWidth = LiveSetRow.valueWidth
     @ScaledMetric(relativeTo: .title2) private var rpeWidth = LiveSetRow.rpeWidth
@@ -312,9 +313,11 @@ private struct LiveColumnsHeader: View {
             Text(String(localized: "Série", bundle: .module)).frame(width: LiveSetRow.badgeWidth)
             Text(String(localized: "Précédent", bundle: .module)).frame(maxWidth: .infinity)
             Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
-            Text(tracksDuration ? String(localized: "Sec", bundle: .module) : String(localized: "Reps", bundle: .module))
+            Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Reps", bundle: .module))
                 .frame(width: valueWidth)
-            Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
+            if asksRPE {
+                Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
+            }
             Color.clear.frame(width: LiveSetRow.targetHeight, height: 1)
         }
         .font(.caption2.weight(.semibold))
@@ -330,11 +333,12 @@ private struct LiveColumnsHeader: View {
 private extension View {
     /// Les balayages d'une série. De gauche à droite : valide la série (ou la dévalide), comme la coche ; un balayage complet
     /// suffit. De droite à gauche : supprime, poubelle rouge sur fond sombre. Une série validée ne part pas d'un balayage
-    /// complet : sa suppression ne se défait pas.
+    /// complet : sa suppression ne se défait pas. Un balayage fait ferme l'astuce qui l'explique (issue #100).
     func setSwipeActions(model: LiveSessionModel, set: LiveSet) -> some View {
         let isDone = set.completedAt != nil
         return swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
+                LiveSessionTips.performed(.swipeSet)
                 Task { await model.tap(set: set.id) }
             } label: {
                 LiveSwipeIcon(isDone ? "arrow.uturn.backward" : "checkmark",
@@ -346,6 +350,7 @@ private extension View {
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: !isDone) {
             Button(role: .destructive) {
+                LiveSessionTips.performed(.swipeSet)
                 Task { await model.deleteSet(set.id) }
             } label: {
                 LiveSwipeIcon("trash", title: String(localized: "Supprimer la série", bundle: .module),

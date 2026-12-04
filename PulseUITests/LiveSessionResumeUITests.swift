@@ -19,7 +19,9 @@ final class LiveSessionResumeUITests: XCTestCase {
             "-PulseStore", "disk",
             "-PulseSeed", "onboardedPPL",
             "-PulseHealthScenario", "goodNight",
-            "-PulseNow", "2026-11-02T08:00:00+01:00"
+            "-PulseNow", "2026-11-02T08:00:00+01:00",
+            // Textes en français, quelle que soit la langue du simulateur (les catalogues ont aussi l'anglais, #95).
+            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
         ]
         app.launchArguments = arguments + ["-PulseResetStore", "YES"]
         app.launch()
@@ -55,6 +57,41 @@ final class LiveSessionResumeUITests: XCTestCase {
 
         XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "today.session.done").firstMatch
             .waitForExistence(timeout: 15))
+    }
+
+    /// Le minuteur de repos en plein écran (issue #184) : valider une série, toucher l'anneau du bandeau, le plein écran s'ouvre,
+    /// « Passer » arrête le repos et ramène à la séance.
+    @MainActor
+    func testRestFullScreenOpensFromTheRingAndSkipReturnsToTheSession() {
+        let app = XCUIApplication()
+        // Un lundi à venir : le repos part de cette heure fixe et reste en cours tant que l'horloge murale ne l'a pas rejointe
+        // (avec un lundi passé, le bandeau disparaîtrait dès la validation).
+        app.launchArguments = [
+            "-PulseStore", "inMemory",
+            "-PulseSeed", "onboardedPPL",
+            "-PulseHealthScenario", "goodNight",
+            "-PulseNow", "2030-11-04T08:00:00+01:00",
+            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
+        ]
+        app.launch()
+
+        tapWhenHittable(app.buttons["today.session.start"], in: app, timeout: 15)
+        enterFirstSet(in: app, weight: [6, 0], reps: [8])
+        let firstCheck = app.buttons["live.exercise.0.set.0.check"]
+        tapWhenHittable(firstCheck, in: app)
+        waitUntilValidated(firstCheck)
+
+        let ring = app.buttons["live.rest.ring"]
+        XCTAssertTrue(ring.waitForExistence(timeout: 5), "Pas de bandeau de repos après la validation")
+        ring.tap()
+        let skip = app.buttons["live.restFull.skip"]
+        XCTAssertTrue(skip.waitForExistence(timeout: 5), "Le plein écran ne s'est pas ouvert")
+        XCTAssertTrue(app.buttons["live.restFull.close"].exists)
+        skip.tap()
+
+        XCTAssertTrue(skip.waitForNonExistence(timeout: 5), "Le plein écran reste ouvert après « Passer »")
+        XCTAssertTrue(ring.waitForNonExistence(timeout: 5), "Le repos continue après « Passer »")
+        XCTAssertTrue(app.buttons["live.exercise.0.set.1.check"].waitForExistence(timeout: 5))
     }
 
     /// La coche de la première série ouvre le clavier sur la charge : on la saisit, « Suivant » passe aux répétitions, qu'on saisit

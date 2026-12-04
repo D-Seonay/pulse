@@ -41,12 +41,18 @@ public final class TrainModel {
     public private(set) var activeSessionTitle: String?
     /// Le jour de la semaine de la dernière lecture, pour dire « aujourd'hui » ou « demain » de la prochaine course.
     private(set) var weekday: Weekday?
+    /// Vrai une fois le programme lu : avant, l'onglet ne dit ni « Aucun programme actif » ni « Aucune course au programme ».
+    public private(set) var hasLoaded = false
+    /// Faux tant qu'aucune séance n'est enregistrée (hors Apple Santé) : l'onglet offre l'import Hevy en haut. Vrai par défaut,
+    /// pour ne pas l'afficher le temps de la première lecture ; une lecture qui échoue garde la valeur d'avant.
+    public private(set) var hasHistory = true
 
     @ObservationIgnored let environment: TrainEnvironment
     /// Le profil et le score du jour de la dernière lecture : ils règlent ce qu'une séance lancée applique.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
-    @ObservationIgnored private var isRefreshing = false
+    /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
+    @ObservationIgnored public private(set) var isRefreshing = false
 
     public init(environment: TrainEnvironment) {
         self.environment = environment
@@ -64,6 +70,11 @@ public final class TrainModel {
         let active = await environment.activeSession.current()
         activeSessionTitle = active?.title
         do {
+            hasHistory = try await environment.workouts.oldestRecordedStart() != nil
+        } catch {
+            // L'offre d'import garde son dernier état.
+        }
+        do {
             let profile = try await environment.profiles.load()
             let program = try await activeProgram(of: profile)
             let recovery = try await todaysRecovery(now: now)
@@ -79,6 +90,7 @@ public final class TrainModel {
             let upcoming = program.flatMap { nextRun(in: $0, now: now, overrides: overrides) }
             nextRun = upcoming?.session
             nextRunDaysAhead = upcoming?.daysAhead
+            hasLoaded = true
             errorMessage = nil
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu lire ton programme.", bundle: .module)
@@ -98,6 +110,11 @@ public final class TrainModel {
     /// Le modèle de l'éditeur de la routine `dayID` du programme `programID`.
     public func routineEditorModel(programID: UUID, dayID: UUID) -> RoutineEditorModel {
         RoutineEditorModel(environment: environment, programID: programID, dayID: dayID)
+    }
+
+    /// Le modèle de l'éditeur de la course `dayID` du programme `programID`.
+    public func runDayEditorModel(programID: UUID, dayID: UUID) -> RunDayEditorModel {
+        RunDayEditorModel(environment: environment, programID: programID, dayID: dayID)
     }
 
     /// Le modèle de l'historique des séances, sur le même environnement que l'onglet.

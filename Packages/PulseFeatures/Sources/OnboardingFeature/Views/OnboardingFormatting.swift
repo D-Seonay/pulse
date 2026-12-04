@@ -4,19 +4,6 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Conversions entre le poids stocké (toujours en kg) et le poids affiché dans l'unité du profil.
-enum WeightUnits {
-    static let kilogramsPerPound = 0.45359237
-
-    static func displayValue(kilograms: Double, unit: WeightUnit) -> Double {
-        unit == .lb ? kilograms / kilogramsPerPound : kilograms
-    }
-
-    static func kilograms(fromDisplay value: Double, unit: WeightUnit) -> Double {
-        unit == .lb ? value * kilogramsPerPound : value
-    }
-}
-
 /// Le choix « Aucune » des douleurs : une pilule de plus que les zones du domaine, qui les efface.
 enum PainChoice: Hashable {
     case area(PainArea)
@@ -46,22 +33,14 @@ struct WeekPreviewDay: Equatable {
 }
 
 enum ProgramWeekPreview {
-    /// Sept jours, du lundi au dimanche, tels que l'adoption les placera : les séances glissent hors des jours de repos
-    /// imposés (`WeekLayoutArranger`) et une séance sans place disparaît. Un jour sans séance ou à l'identifiant inconnu
-    /// est un repos.
-    static func days(for template: ProgramTemplate, restWeekdays: [Weekday]) -> [WeekPreviewDay] {
-        let kindsByID = Dictionary(template.days.map { ($0.id, $0.kind) }, uniquingKeysWith: { first, _ in first })
-        var kindsBySlot: [UUID: WeekPreviewDay.Kind] = [:]
-        let layout: [UUID?] = Weekday.allCases.indices.map { index in
-            guard template.suggestedWeek.indices.contains(index), let dayID = template.suggestedWeek[index],
-                  let kind = kindsByID[dayID] else { return nil }
-            let slot = UUID()
-            kindsBySlot[slot] = kind == .strength ? .strength : .run
-            return slot
-        }
-        let arranged = WeekLayoutArranger.arrange(layout, restWeekdays: restWeekdays)
-        return zip(Weekday.allCases, arranged).map { weekday, slot in
-            WeekPreviewDay(weekday: weekday, kind: slot.flatMap { kindsBySlot[$0] } ?? .rest)
+    /// Sept jours, du lundi au dimanche, lus sur le programme tel que l'adoption le donne : séances glissées hors des repos
+    /// imposés, sorties du curseur ajoutées. Un jour sans séance ou à l'identifiant inconnu est un repos.
+    static func days(of program: Program) -> [WeekPreviewDay] {
+        let kindsByID = Dictionary(program.days.map { ($0.id, $0.kind) }, uniquingKeysWith: { first, _ in first })
+        return Weekday.allCases.map { weekday in
+            guard program.weekLayout.indices.contains(weekday.index), let dayID = program.weekLayout[weekday.index],
+                  let kind = kindsByID[dayID] else { return WeekPreviewDay(weekday: weekday, kind: .rest) }
+            return WeekPreviewDay(weekday: weekday, kind: kind == .strength ? .strength : .run)
         }
     }
 
@@ -96,17 +75,8 @@ extension WeekPreviewDay.Kind {
 }
 
 extension Weekday {
-    var onboardingInitial: String {
-        switch self {
-        case .monday: String(localized: "L", bundle: .module, comment: "Initiale de lundi")
-        case .tuesday: String(localized: "M", bundle: .module, comment: "Initiale de mardi")
-        case .wednesday: String(localized: "M", bundle: .module, comment: "Initiale de mercredi")
-        case .thursday: String(localized: "J", bundle: .module, comment: "Initiale de jeudi")
-        case .friday: String(localized: "V", bundle: .module, comment: "Initiale de vendredi")
-        case .saturday: String(localized: "S", bundle: .module, comment: "Initiale de samedi")
-        case .sunday: String(localized: "D", bundle: .module, comment: "Initiale de dimanche")
-        }
-    }
+    /// L'initiale du jour dans la langue de l'app (« M » pour mardi comme pour mercredi en français, « T » et « W » en anglais).
+    var onboardingInitial: String { localizedInitial() }
 
     var onboardingName: String {
         switch self {
@@ -186,7 +156,8 @@ struct BaselineRow: Equatable {
 }
 
 enum OnboardingCopy {
-    /// « Proposition : 3 séances de musculation et 2 sorties par semaine. » ; une part à zéro n'est pas écrite.
+    /// « Proposition : 3 séances de musculation et 2 sorties par semaine. » ; une part à zéro n'est pas écrite. Les nombres
+    /// sont ceux de `OnboardingModel.weekProposal` : la semaine que l'adoption du modèle recommandé donnera.
     static func proposal(strength: Int, runs: Int) -> String {
         let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
         let runsPart = String(localized: "\(runs) sorties", bundle: .module)
@@ -198,13 +169,31 @@ enum OnboardingCopy {
         }
     }
 
+    /// Sous la légende de l'étape du programme, quand le curseur demande des sorties : elles ne sont posées que sur un jour
+    /// libre, et jamais au-delà des séances par semaine choisies.
+    static func runsPlacement(sessions: Int) -> String {
+        String(localized: "Tes sorties sont placées quand il reste un jour libre, sans dépasser tes \(sessions) séances par semaine.",
+               bundle: .module)
+    }
+
+    /// « 1 routine reste hors de la semaine : tu pourras la placer plus tard. » ; `nil` quand toutes les routines sont placées.
+    static func unplacedRoutines(_ count: Int) -> String? {
+        switch count {
+        case ...0: nil
+        case 1: String(localized: "1 routine reste hors de la semaine : tu pourras la placer plus tard.", bundle: .module)
+        default: String(localized: "\(count) routines restent hors de la semaine : tu pourras les placer plus tard.", bundle: .module)
+        }
+    }
+
     /// Pourquoi le check-in remplace le score mesuré : Apple Santé ignoré à l'écran 2, ou pas assez de nuits pour la ligne de base.
+    /// Apple Santé ignoré, l'accès se demandera depuis Pulse (« Connecter Apple Santé », dans les Paramètres) : iOS ne liste pas
+    /// l'app dans Réglages › Santé tant qu'elle ne l'a jamais demandé.
     static func calibrationExplanation(healthSkipped: Bool) -> String {
         if healthSkipped {
             return String(
                 localized: """
-                    Sans Apple Santé, Pulse estime ta récupération avec trois questions. Tu pourras autoriser l'accès plus tard \
-                    dans Réglages › Santé.
+                    Sans Apple Santé, Pulse estime ta récupération avec trois questions. Tu pourras connecter Apple Santé plus tard \
+                    dans Profil › Paramètres.
                     """,
                 bundle: .module)
         }
@@ -233,8 +222,9 @@ enum OnboardingCopy {
         case kilograms
         case pounds
 
-        init(_ weightUnit: WeightUnit) {
-            self = weightUnit == .lb ? .pounds : .kilograms
+        /// L'unité du poids saisi : celle de l'app.
+        init(weightIn units: PulseUnits) {
+            self = units.weightUnit == .lb ? .pounds : .kilograms
         }
 
         /// « centimètres », « kilos », « livres ».
@@ -245,6 +235,16 @@ enum OnboardingCopy {
             case .pounds: String(localized: "livres", bundle: .module)
             }
         }
+    }
+
+    /// Le poids du profil (en kilos) tel que le champ le montre, dans l'unité de l'app ; `nil` sans poids.
+    static func displayedBodyWeight(_ kilograms: Double?, units: PulseUnits) -> Double? {
+        kilograms.map { units.editableWeight(kilograms: $0) }
+    }
+
+    /// Le poids tapé dans l'unité de l'app, ramené en kilos pour le profil ; `nil` efface le poids.
+    static func storedBodyWeight(_ displayed: Double?, units: PulseUnits) -> Double? {
+        displayed.map { units.kilograms(displayed: $0) }
     }
 
     /// « Ton score est prêt : 58 sur 100, fatigue modérée », suivi de « estimé » pour un score issu du check-in.

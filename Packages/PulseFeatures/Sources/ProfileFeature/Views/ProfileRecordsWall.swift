@@ -6,9 +6,12 @@ import SwiftUI
 
 // MARK: - Mur des records
 
-/// Les quatre levés de base et les trois chronos de course, toujours affichés ; « Tout voir » ouvre Stats → Records. Avec
-/// `opensLifts`, un levé qui a un record ouvre la progression de l'exercice, comme une ligne de Stats → Records.
+/// Quatre levés et les trois chronos de course, toujours affichés ; « Tout voir » ouvre Stats → Records. Les levés sont ceux de
+/// `RecordStats.wall` (les levés de base qui ont un record, puis les exercices les plus pratiqués) ; tant qu'il en manque, les
+/// levés de base sans record complètent le mur avec « Pas encore de record ». Avec `opensLifts`, un levé qui a un record ouvre la
+/// progression de l'exercice, comme une ligne de Stats → Records.
 struct RecordsWall: View {
+    /// `RecordStats.wall`, dans son ordre.
     let lifts: [StrengthRecordLine]
     let runs: [RunBest]
     let calendar: Calendar
@@ -27,8 +30,11 @@ struct RecordsWall: View {
             }
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(RecordStats.mainLifts, id: \.self) { id in
-                        liftRow(id)
+                    ForEach(lifts) { line in
+                        liftRow(line, title: line.name)
+                    }
+                    ForEach(Self.emptyMainLifts(besides: lifts), id: \.self) { id in
+                        liftRow(nil, title: ProfileText.mainLiftName(id))
                     }
                     Divider().overlay(PulsePalette.line)
                     ForEach(runs) { run in
@@ -45,11 +51,16 @@ struct RecordsWall: View {
         .shareCardSheet(content: $sharing)
     }
 
-    /// Le record d'un levé de base, nommé par le répertoire d'exercices ; sans record, son nom français et « Pas encore de record ».
+    /// Les levés de base sans record qui complètent le mur jusqu'à `RecordStats.wallSize` lignes, dans leur ordre.
+    nonisolated static func emptyMainLifts(besides lifts: [StrengthRecordLine]) -> [String] {
+        let missing = RecordStats.mainLifts.filter { id in !lifts.contains { $0.exercise == .content(id: id) } }
+        return Array(missing.prefix(max(RecordStats.wallSize - lifts.count, 0)))
+    }
+
+    /// Le record d'un levé, nommé par le répertoire d'exercices ; sans record (un levé de base qui complète le mur), son nom
+    /// français et « Pas encore de record ».
     @ViewBuilder
-    private func liftRow(_ id: String) -> some View {
-        let line = lifts.first { $0.exercise == .content(id: id) }
-        let title = line?.name ?? ProfileText.mainLiftName(id)
+    private func liftRow(_ line: StrengthRecordLine?, title: String) -> some View {
         let spoken = ProfileText.liftRecordSpoken(title: title, line: line, calendar: calendar, today: today)
         let content = row(title: title,
                           detail: line.map { ProfileText.shortDate($0.date, calendar: calendar, today: today) },

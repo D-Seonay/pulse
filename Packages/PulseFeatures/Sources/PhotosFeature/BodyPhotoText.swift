@@ -1,6 +1,7 @@
 import Foundation
 import PulseDesignSystem
 import PulseDomain
+import PulseServices
 
 /// Les textes des photos de corps, affichés et parlés : verrou, en-tête, ajout, comparaison et réglages.
 extension PhotoText {
@@ -96,10 +97,11 @@ extension PhotoText {
 
     /// « −1,4 kg », « +1,3 kg », « 0 kg » : arrondi au dixième, signe moins U+2212.
     static func signedKilos(_ kilograms: Double) -> String {
-        let rounded = (kilograms * 10).rounded() / 10
+        let units = PulseUnits.current
+        let rounded = (units.displayedWeight(kilograms: kilograms) * 10).rounded() / 10
         let magnitude = PulseFormat.decimal(abs(rounded), maxFractionDigits: 1)
         let signed = rounded > 0 ? "+\(magnitude)" : rounded < 0 ? "\u{2212}\(magnitude)" : magnitude
-        return String(localized: "\(signed) kg", bundle: .module)
+        return "\(signed) \(units.weightSymbol)"
     }
 
     /// « Poids, tendance, moins 1,4 kilo », « …, plus 1,3 kilo », « …, 0 kilo ».
@@ -118,6 +120,23 @@ extension PhotoText {
     static var lockWithFaceID: String { String(localized: "Verrouiller avec Face ID", bundle: .module) }
     static var lockNeedsPasscode: String {
         String(localized: "Le verrou demande un code sur cet iPhone.", bundle: .module)
+    }
+    static var reminderTitle: String { String(localized: "Rappel de photo", bundle: .module) }
+    /// « Désactivé », « Toutes les 2 semaines », « Tous les mois ».
+    static func reminderInterval(_ interval: BodyPhotoReminderInterval) -> String {
+        switch interval {
+        case .off: String(localized: "Désactivé", bundle: .module)
+        case .everyTwoWeeks: String(localized: "Toutes les 2 semaines", bundle: .module)
+        case .monthly: String(localized: "Tous les mois", bundle: .module)
+        }
+    }
+    static var reminderNote: String {
+        String(localized: "Une notification à 9 h, sans image ni mot sur le sujet. Chaque nouvelle photo repousse la suivante.",
+               bundle: .module)
+    }
+    static var reminderNotificationsOff: String {
+        String(localized: "Les notifications de Pulse sont coupées dans les réglages d'iOS : le rappel n'apparaîtra pas.",
+               bundle: .module)
     }
     static var export: String { String(localized: "Exporter les photos de corps", bundle: .module) }
     static var exportNote: String {

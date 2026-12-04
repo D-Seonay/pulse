@@ -5,9 +5,13 @@ let domain = Target.Dependency.product(name: "PulseDomain", package: "PulseDomai
 let recoveryEngine = Target.Dependency.product(name: "PulseRecoveryEngine", package: "PulseRecoveryEngine")
 let content = Target.Dependency.product(name: "PulseContent", package: "PulseContent")
 let designSystem = Target.Dependency.product(name: "PulseDesignSystem", package: "PulseDesignSystem")
+/// Tests seulement : français fixé dans le processus de test, et lecture en anglais à la demande (#95).
+let localeTesting = Target.Dependency.product(name: "PulseLocaleTesting", package: "PulseDomain")
 
 let package = Package(
     name: "PulseFeatures",
+    // Reste "fr" : la langue de secours (anglais) vient de l'app, que les modules suivent. Les clés françaises sans valeur
+    // explicite ne produisent pas de fr.lproj ; en "en", un iPhone en français lirait ces textes en anglais.
     defaultLocalization: "fr",
     platforms: [.iOS(.v26), .macOS(.v26)],
     products: [
@@ -60,7 +64,7 @@ let package = Package(
         ),
         .target(
             name: "OnboardingFeature",
-            dependencies: ["PulseServices", "CheckInFeature", designSystem, domain, content],
+            dependencies: ["PulseServices", "CheckInFeature", "TrainFeature", designSystem, domain, content],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -78,8 +82,8 @@ let package = Package(
         ),
         .target(
             name: "ProfileFeature",
-            dependencies: ["PulseServices", "StatsFeature", "SupplementsFeature", "TrainFeature", "PhotosFeature", designSystem, domain,
-                           recoveryEngine, content],
+            dependencies: ["PulseServices", "CheckInFeature", "StatsFeature", "SupplementsFeature", "TrainFeature", "PhotosFeature",
+                           designSystem, domain, recoveryEngine, content],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -123,79 +127,81 @@ let package = Package(
         // Le code partagé par plusieurs cibles de test ; hors des produits, l'app ne peut pas le lier.
         .target(
             name: "PulseTestSupport",
+            dependencies: [domain],
             path: "Tests/PulseTestSupport",
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "PulseServicesTests",
-            dependencies: ["PulseTestSupport", "PulseServices", domain, recoveryEngine, content],
+            dependencies: [localeTesting, "PulseTestSupport", "PulseServices", domain, recoveryEngine, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "CheckInFeatureTests",
-            dependencies: ["CheckInFeature", domain],
+            dependencies: [localeTesting, "CheckInFeature", domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "LiveSessionFeatureTests",
-            dependencies: ["PulseTestSupport", "LiveSessionFeature", "TrainFeature", "PhotosFeature", "PulseServices", designSystem,
-                           domain, recoveryEngine, content],
+            dependencies: [localeTesting, "PulseTestSupport", "LiveSessionFeature", "TrainFeature", "PhotosFeature", "PulseServices",
+                           designSystem, domain, recoveryEngine, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "NightFeatureTests",
-            dependencies: ["NightFeature", "PulseServices", designSystem, domain],
+            dependencies: [localeTesting, "NightFeature", "PulseServices", designSystem, domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "OnboardingFeatureTests",
-            dependencies: ["OnboardingFeature", "PulseServices", "CheckInFeature", domain, content],
+            dependencies: [localeTesting, "OnboardingFeature", "PulseServices", "CheckInFeature", domain, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "PhotosFeatureTests",
-            dependencies: ["PulseTestSupport", "PhotosFeature", "PulseServices", designSystem, domain],
+            dependencies: [localeTesting, "PulseTestSupport", "PhotosFeature", "PulseServices", designSystem, domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "PlanningFeatureTests",
-            dependencies: ["PulseTestSupport", "PlanningFeature", "TrainFeature", "PhotosFeature", "PulseServices", domain,
+            dependencies: [localeTesting, "PulseTestSupport", "PlanningFeature", "TrainFeature", "PhotosFeature", "PulseServices", domain,
                            content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "ProfileFeatureTests",
-            dependencies: ["ProfileFeature", "PulseServices", designSystem, domain, content],
+            dependencies: [localeTesting, "ProfileFeature", "PulseServices", designSystem, domain, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "RunFeatureTests",
-            dependencies: ["PulseTestSupport", "RunFeature", "PhotosFeature", "PulseServices", designSystem, domain],
+            dependencies: [localeTesting, "PulseTestSupport", "RunFeature", "PhotosFeature", "PulseServices", designSystem, domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "StatsFeatureTests",
-            dependencies: ["StatsFeature", "PulseServices", designSystem, domain, content],
+            dependencies: [localeTesting, "StatsFeature", "PulseServices", designSystem, domain, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "SupplementsFeatureTests",
-            dependencies: ["SupplementsFeature", "PulseServices", domain],
+            dependencies: [localeTesting, "SupplementsFeature", "PulseServices", domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "TodayFeatureTests",
-            dependencies: ["TodayFeature", "PulseServices", "CheckInFeature", domain, recoveryEngine, content, designSystem],
+            dependencies: [localeTesting, "TodayFeature", "PulseServices", "CheckInFeature", domain, recoveryEngine, content, designSystem],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "TrainFeatureTests",
-            dependencies: ["PulseTestSupport", "TrainFeature", "PhotosFeature", "PulseServices", domain, content, designSystem],
+            dependencies: [localeTesting, "PulseTestSupport", "TrainFeature", "PhotosFeature", "PulseServices", domain, content,
+                           designSystem],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "WidgetFeatureTests",
-            dependencies: ["WidgetFeature", domain],
+            dependencies: [localeTesting, "WidgetFeature", domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         )
     ]

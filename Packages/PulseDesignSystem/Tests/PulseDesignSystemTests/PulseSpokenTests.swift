@@ -1,4 +1,5 @@
 import Foundation
+import PulseDomain
 import Testing
 
 @testable import PulseDesignSystem
@@ -97,4 +98,26 @@ private let parisCalendar: Calendar = {
     let monday = try #require(parisCalendar.date(from: DateComponents(year: 2026, month: 11, day: 23, hour: 12)))
     #expect(PulseSpoken.weekday(monday, calendar: parisCalendar) == "lundi")
     #expect(PulseSpoken.date(monday, calendar: parisCalendar) == "23 novembre")
+}
+
+@Test func weightsAreSpokenInPoundsWhenTheAppIsInPounds() {
+    let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+    #expect(PulseSpoken.kilos(pounds.kilograms(displayed: 135), units: pounds) == "135 livres")
+    #expect(PulseSpoken.kilos(61.23, units: pounds) == "135 livres")
+    #expect(PulseSpoken.displayedWeight(1.5, units: pounds) == "1,5 livre")
+    #expect(PulseSpoken.displayedWeight(62.5) == "62,5 kilos")
+    #expect(PulseSpoken.weightUnitName(units: pounds) == "livres")
+    #expect(PulseSpoken.weightUnitName() == "kilos")
+    PulseUnits.$scoped.withValue(pounds) {
+        #expect(PulseSpoken.kilos(100) == "220,5 livres")
+    }
+}
+
+@Test func distancesAndPacesAreSpokenInMilesInAMilesRegion() {
+    let miles = PulseUnits(weightUnit: .kg, measurementSystem: .us)
+    #expect(PulseSpoken.kilometres(1.609_344, units: miles) == "1 mile")
+    #expect(PulseSpoken.kilometres(10, units: miles) == "6,2 miles")
+    #expect(PulseSpoken.pace(secondsPerKilometer: 329, units: miles) == "8 minutes 49 par mile")
+    #expect(PulseSpoken.pace(secondsPerKilometer: 329) == "5 minutes 29 par kilomètre")
+    #expect(PulseSpoken.distanceUnitName(units: miles) == "mile")
 }

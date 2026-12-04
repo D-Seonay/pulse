@@ -2,6 +2,7 @@ import CheckInFeature
 import Foundation
 import Observation
 import PulseContent
+import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
@@ -18,7 +19,16 @@ public final class TodayModel {
     public private(set) var factors: [FactorDisplay] = []
     public private(set) var marker: String?
     public private(set) var session: TodaySession?
-    private(set) var card: SessionCardState = .noProgram
+    /// Le jour de la semaine d'aujourd'hui, pour dire « demain » de la prochaine séance un jour de repos.
+    var weekday: Weekday { Weekday(date: environment.now(), calendar: environment.calendar) }
+    /// La carte de la séance du jour ; en lecture tant que la première actualisation n'a pas lu le programme.
+    private(set) var card: SessionCardState = .loading
+    /// La séance d'hier à rattraper, relue à chaque actualisation ; `nil` sans offre ou une fois écartée.
+    var catchUpOffer: CatchUpOffer?
+    /// L'échec du rattrapage, montré sous la question.
+    var catchUpError: String?
+    /// Vrai pendant le rattrapage : les deux boutons de la question restent inactifs.
+    var isCatchingUp = false
     /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.
     private(set) var load: LoadCardContent = .hidden
     /// La semaine de décharge à proposer : l'ACWR est resté ≥ 1,5 deux jours de suite (spec M6 §10).
@@ -33,6 +43,8 @@ public final class TodayModel {
     var isShowingWhy = false
     /// Vrai quand l'écran Nuit est poussé depuis la tuile Sommeil.
     var isShowingNight = false
+    /// Change à chaque demande de l'écran Nuit (un rappel de coucher touché) : la vue l'ouvre s'il a une nuit à montrer.
+    private(set) var nightRequests = 0
 
     /// Vrai quand une nuit du cache (60 jours, `NightHistory.historyDays`) a du sommeil : l'écran Nuit a de quoi s'ouvrir.
     private(set) var hasNightInCache = false
@@ -46,9 +58,26 @@ public final class TodayModel {
     public internal(set) var errorMessage: String?
     /// L'échec de l'enregistrement du choix de décharge, montré sur la carte de la proposition.
     public internal(set) var deloadErrorMessage: String?
+    /// Faux tant que l'accès à Apple Santé n'a jamais été demandé sur cet appareil : la bannière du check-in offre alors
+    /// « Connecter Apple Santé » au lieu de parler de montre. Vrai sans service d'accès.
+    var healthAccessRequested = true
+    /// Vrai pendant la demande d'accès : le bouton de la bannière reste inactif.
+    var isConnectingHealth = false
+    /// L'échec de la demande d'accès, montré sur la bannière.
+    var healthAccessError: String?
     public let checkIn = CheckInForm()
     /// Vrai pendant l'enregistrement du check-in : son bouton reste inactif.
     public private(set) var isSubmittingCheckIn = false
+    /// Le ressenti du matin, donné depuis l'écran « Pourquoi » quand le score est mesuré.
+    let feeling = CheckInForm()
+    /// Les tags et la note d'hier soir, sur la carte « Hier soir » ; `nil` sans journal.
+    let journal: JournalEditorModel?
+    /// Vrai quand le carnet est poussé depuis la carte « Hier soir ».
+    var isShowingCarnet = false
+    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Ta soirée d'hier » de « Pourquoi ».
+    var lastEveningImpacts: [TagImpact] = []
+    var isSubmittingFeeling = false
+    var feelingError: String?
 
     @ObservationIgnored let environment: TodayEnvironment
     /// Le contenu et les exercices de l'utilisateur, relus à chaque actualisation pour nommer et compter les muscles des séances.
@@ -57,8 +86,11 @@ public final class TodayModel {
     /// ne peut plus écarter une lecture périmée : elle ne sert qu'en défense, et peut au pire écarter sans dommage un résultat
     /// plus récent que le score écrit.
     @ObservationIgnored private var scoreEpoch = 0
-    /// Le check-in du jour, qui sert à lire un score estimé : relu avec le jour, ou les réponses que l'accueil vient d'enregistrer.
-    @ObservationIgnored private var todayCheckIn: CheckIn?
+    /// Le check-in du jour, qui fait le score estimé ou le ressenti ajouté au score mesuré : relu avec le jour, ou les réponses que
+    /// l'accueil vient d'enregistrer.
+    @ObservationIgnored var todayCheckIn: CheckIn?
+    /// Ce que l'écran « Pourquoi » dit du calcul, relu des nuits à chaque actualisation.
+    @ObservationIgnored private var insight: RecoveryInsight?
     /// Le jour de la dernière actualisation : un jour de plus et le formulaire du check-in repart de zéro.
     @ObservationIgnored private var lastRefreshDay: Date?
     /// Le profil de la dernière actualisation : il règle la hausse de charge et le lancement de la séance.
@@ -69,8 +101,19 @@ public final class TodayModel {
     public init(environment: TodayEnvironment) {
         self.environment = environment
         directory = ExerciseDirectory(library: environment.library, userExercises: [])
+        journal = environment.journal.map { JournalEditorModel(service: $0, day: $0.lastEvening()) }
         greeting = Self.greeting(firstName: nil)
         dateText = Self.dateText(environment.now(), calendar: environment.calendar)
+        // La carte « Hier soir » modifiée : la section de « Pourquoi » suit.
+        journal?.onSaved = { [weak self] in
+            Task { await self?.refreshLastEveningImpacts() }
+        }
+    }
+
+    /// Demande l'écran Nuit : un rappel de coucher touché. La vue le pousse seulement quand une nuit du cache a de quoi
+    /// l'ouvrir ; sinon l'accueil reste affiché.
+    public func requestNight() {
+        nightRequests += 1
     }
 
     /// L'heure de la dernière lecture d'Apple Santé réussie, « 08:00 » ; précédée du jour quand ce n'est pas aujourd'hui,
@@ -85,6 +128,17 @@ public final class TodayModel {
         }
     }
 
+    /// Une lecture déjà en cours fait revenir `refresh()` tout de suite, sur des données d'avant la demande : on l'attend,
+    /// quelques secondes au plus, puis on relit.
+    func refreshAfterCurrentRead() async {
+        var waits = 0
+        while isLoading, waits < 50 {
+            try? await Task.sleep(for: .milliseconds(100))
+            waits += 1
+        }
+        await refresh()
+    }
+
     /// Relit le profil, le programme actif et Apple Santé, recalcule le score et la séance. Un appel pendant une lecture
     /// est ignoré : l'activation de la scène ne peut pas courir contre une actualisation manuelle.
     public func refresh() async {
@@ -97,9 +151,11 @@ public final class TodayModel {
         resetCheckInOnNewDay(now)
 
         let day = await environment.refresher.refresh(origin: .foreground)
+        healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
         await refreshDirectory()
+        await refreshJournal()
         profile = day.profile
-        live = await environment.readLive(plannedDay: day.plannedDay, previous: live)
+        live = await environment.readLive(plannedDay: day.plannedDay, previous: live, directory: directory)
         greeting = Self.greeting(firstName: day.profile?.firstName)
         if let readAt = day.readAt {
             lastSync = readAt
@@ -107,6 +163,7 @@ public final class TodayModel {
         if epoch == scoreEpoch {
             showScoreAndSession(of: day)
         }
+        await refreshCatchUpOffer()
         await updateLoadAndTrends(day: day, now: now)
     }
 
@@ -122,13 +179,11 @@ public final class TodayModel {
             let estimated = try await environment.refresher.saveCheckIn(answers)
             errorMessage = nil
             checkIn.selection = [:]
-            todayCheckIn = CheckIn(day: estimated.day, answers: answers, score: estimated.score,
+            // Un score mesuré arrivé entre-temps garde la mesure : le check-in n'y ajoute que le ressenti.
+            todayCheckIn = CheckIn(day: estimated.day, answers: answers, score: CheckInScorer.score(answers),
                                    createdAt: estimated.createdAt, updatedAt: estimated.updatedAt)
             applyWritten(estimated)
-        } catch DailyScoreError.alreadyMeasured {
-            // Un score mesuré est arrivé entre-temps : il remplace le check-in, l'accueil se relit.
-            errorMessage = nil
-            await refresh()
+            await environment.checkInReminders?.reschedule()
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer ton check-in.", bundle: .module)
         }
@@ -148,6 +203,9 @@ public final class TodayModel {
 
     /// Relit les exercices de l'utilisateur, archivés compris : une séance planifiée peut encore les nommer. Si la lecture échoue,
     /// l'annuaire précédent est gardé.
+    /// Le contenu et les exercices de l'utilisateur de la dernière actualisation : le carnet nomme les notes par exercice.
+    var currentDirectory: ExerciseDirectory { directory }
+
     private func refreshDirectory() async {
         guard let userExercises = try? await environment.userExercises.all(includeArchived: true) else { return }
         directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
@@ -159,6 +217,8 @@ public final class TodayModel {
         if let updated = day.score {
             apply(updated)
             todayCheckIn = day.checkIn
+            insight = TodayInsight.make(nights: day.nights, now: environment.now(), sleepGoalMinutes: SleepGoal.minutes(of: day.profile),
+                                        calendar: environment.calendar)
             show(day.session)
         } else {
             // Le calcul a échoué : le score affiché reste, la séance suit le programme relu.
@@ -166,8 +226,10 @@ public final class TodayModel {
         }
     }
 
-    /// Les nuits lues font les tendances ; les séances des 28 derniers jours font le ratio de charge, et celles de la veille la
-    /// proposition de décharge. Si les séances ne se lisent pas, la carte garde son dernier contenu.
+    /// Les nuits lues font les tendances ; les séances des 28 derniers jours (et les autres entraînements d'Apple Santé) font le
+    /// ratio de charge, et celles de la veille la proposition de décharge. Le début de l'historique est celui des Stats, pour que
+    /// les deux écrans montrent le même ratio : il vient de la plus ancienne séance enregistrée, lue sans charger l'historique.
+    /// Si les séances ne se lisent pas, la carte garde son dernier contenu.
     private func updateLoadAndTrends(day: DayRefresh, now: Date) async {
         let calendar = environment.calendar
         let today = calendar.startOfDay(for: now)
@@ -177,10 +239,21 @@ public final class TodayModel {
               let loadStart = calendar.date(byAdding: .day, value: 1, to: start),
               let end = calendar.date(byAdding: .day, value: 1, to: today),
               let sessions = try? await environment.workouts.sessions(from: start, to: end) else { return }
+        // Aucune séance enregistrée donne `nil`, qui n'est pas un échec de lecture.
+        let oldest: Date?
+        do {
+            oldest = try await environment.workouts.oldestRecordedStart()
+        } catch {
+            return
+        }
+        let historyStart = TrainingLoad.historyStart(oldestRecorded: oldest, onboardingCompletedAt: day.profile?.onboardingCompletedAt)
+        // Les autres entraînements d'Apple Santé (natation, HIIT, sport…) comptent aussi, comme dans les Stats.
+        let extra = await environment.activities?.loadSessions(from: start, to: end, excluding: sessions) ?? []
         load = LoadCardContent.make(TrainingLoad.acwr(
-            sessions: sessions.filter { $0.startedAt >= loadStart }, onboardingCompletedAt: day.profile?.onboardingCompletedAt,
-            now: now, calendar: calendar))
-        deloadOffer = Deload.offer(sessions: sessions, profile: day.profile, now: now, calendar: calendar)
+            sessions: sessions.filter { $0.startedAt >= loadStart }, extra: extra.filter { $0.date >= loadStart },
+            historyStart: historyStart, now: now, calendar: calendar))
+        deloadOffer = Deload.offer(sessions: sessions, extra: extra, historyStart: historyStart, profile: day.profile, now: now,
+                                   calendar: calendar)
     }
 
     /// Affiche un score que l'accueil vient d'écrire, et la séance qu'il ajuste.
@@ -211,9 +284,10 @@ public final class TodayModel {
             return
         }
         let loads = LoadPreview.adjustments(session: session, recovery: recovery, profile: profile, reading: live,
-                                            directory: directory, now: environment.now())
-        why = WhyContent.make(recovery: recovery, session: session, checkIn: recovery.isEstimated ? todayCheckIn : nil,
-                               directory: directory, loadAdjustments: loads, progress: whyProgress)
+                                            directory: directory, now: environment.now(), calendar: environment.calendar)
+        why = WhyContent.make(recovery: recovery, session: session, checkIn: todayCheckIn, directory: directory,
+                               loadAdjustments: loads, progress: whyProgress, sleepGoalMinutes: SleepGoal.minutes(of: profile),
+                               insight: insight)
     }
 
     /// La séance de la carte vue par l'écran « Pourquoi ».
@@ -253,7 +327,7 @@ public final class TodayModel {
     /// « lundi 2 novembre », dans le fuseau du calendrier injecté.
     private static func dateText(_ date: Date, calendar: Calendar) -> String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
+        formatter.locale = PulseLocale.current
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
@@ -261,11 +335,6 @@ public final class TodayModel {
     }
 
     private static func timeText(_ date: Date, calendar: Calendar) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "fr_FR")
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.dateFormat = "HH:mm"
-        return formatter.string(from: date)
+        PulseDateText.time(date, calendar: calendar)
     }
 }

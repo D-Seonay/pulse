@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Records (spec M7 §10) : les records de force, qui ouvrent la progression de l'exercice, puis les meilleurs temps de
-/// course. Un record ignore la période ; elle ne sert qu'à marquer « nouveau » ce qui a été battu dedans.
+/// La vue Records (spec M7 §10) : les records de force, qui ouvrent la progression de l'exercice, les records récents, puis les
+/// meilleurs temps de course. Un record ignore la période ; elle ne sert qu'à marquer « nouveau » ce qui a été battu dedans.
 struct RecordsSection: View {
     let records: RecordStats
     let window: StatsWindow
@@ -17,6 +17,7 @@ struct RecordsSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             StrengthRecordsCard(lines: records.strength, window: window, open: open) { sharing = $0 }
+            RecentRecordsCard(days: records.recent, window: window, open: open)
             RunRecordsCard(runs: records.runs, window: window) { sharing = $0 }
             Text(String(localized: "Records de tout l'historique ; « nouveau » marque ceux battus dans la période choisie.",
                         bundle: .module))
@@ -127,7 +128,7 @@ private struct StrengthRecordsCard: View {
     private func value(_ line: StrengthRecordLine) -> String {
         switch line.kind {
         case .repsAtWeight: String(localized: "\(Int(line.value.rounded())) reps", bundle: .module)
-        default: String(localized: "\(PulseFormat.decimal(line.value, maxFractionDigits: 1)) kg", bundle: .module)
+        default: PulseUnits.current.weight(line.value, maxFractionDigits: 1)
         }
     }
 
@@ -135,7 +136,7 @@ private struct StrengthRecordsCard: View {
     private func origin(_ line: StrengthRecordLine) -> String {
         var parts: [String] = []
         if let weight = line.weightKg, weight > 0, let reps = line.reps {
-            parts.append(String(localized: "\(PulseFormat.decimal(weight, maxFractionDigits: 2)) kg × \(reps)", bundle: .module))
+            parts.append(String(localized: "\(PulseUnits.current.weight(weight, maxFractionDigits: 2)) × \(reps)", bundle: .module))
         }
         parts.append(StatsText.shortDate(line.date, calendar: window.calendar, today: window.today))
         return parts.joined(separator: " · ")
@@ -146,7 +147,7 @@ private struct StrengthRecordsCard: View {
         if let gain = line.gain, gain > 0 {
             return switch line.kind {
             case .repsAtWeight: String(localized: "+\(Int(gain.rounded())) reps", bundle: .module)
-            default: String(localized: "+\(PulseFormat.decimal(gain, maxFractionDigits: 1)) kg", bundle: .module)
+            default: "+" + PulseUnits.current.weight(gain, maxFractionDigits: 1)
             }
         }
         return line.isNew ? RecordsSection.newMark : nil
@@ -155,7 +156,8 @@ private struct StrengthRecordsCard: View {
 
 // MARK: - Course
 
-/// Les meilleurs temps sur 5 km, 10 km et semi-marathon, ramenés à l'allure moyenne de la sortie (spec M7 §10).
+/// Les meilleurs temps sur 5 km, 10 km et semi-marathon : le meilleur segment d'une course (tracé Pulse ou échantillons d'Apple
+/// Santé), sinon le temps ramené à l'allure moyenne de la sortie (spec M7 §10).
 private struct RunRecordsCard: View {
     let runs: [RunBest]
     let window: StatsWindow
@@ -214,11 +216,13 @@ private struct RunRecordsCard: View {
         .recordShareMenu(RecordShareCard.run(run, calendar: window.calendar), share: share)
     }
 
-    /// « allure moyenne de la sortie du 14 sept. ».
+    /// « meilleur segment de la sortie du 14 sept. » quand le parcours l'a donné, sinon « allure moyenne de la sortie du 14 sept. ».
     private func detail(_ run: RunBest) -> String? {
         guard run.seconds != nil, let date = run.date else { return nil }
         let day = StatsText.shortDate(date, calendar: window.calendar, today: window.today)
-        return String(localized: "allure moyenne de la sortie du \(day)", bundle: .module)
+        return run.isSegment
+            ? String(localized: "meilleur segment de la sortie du \(day)", bundle: .module)
+            : String(localized: "allure moyenne de la sortie du \(day)", bundle: .module)
     }
 
     static func title(_ distance: RunDistance) -> String {

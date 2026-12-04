@@ -36,9 +36,23 @@ public struct ProfileEnvironment: Sendable {
     public var ownerAuthentication: (any DeviceOwnerAuthenticating)?
     /// Le réglage « Verrouiller avec Face ID », par appareil.
     public var bodyPhotoLock: any BodyPhotoLockStore
+    /// Le rappel de reprendre des photos de corps, par appareil ; `nil` : l'écran n'offre pas de rappel.
+    public var bodyPhotoReminders: BodyPhotoReminders?
     /// L'environnement de l'onglet Séance, pour ouvrir la progression d'un levé depuis le mur des records, comme Stats → Records ;
     /// `nil` : les lignes du mur ne s'ouvrent pas.
     public var train: TrainEnvironment?
+    /// Le plan du sommeil d'aujourd'hui (objectif, réveils, coucher conseillé) ; `nil` : le pied de la section « Sommeil » invite à
+    /// choisir un réveil.
+    public var sleepPlan: @Sendable () async -> SleepPlan?
+    /// La demande d'accès à Apple Santé, pour « Connecter Apple Santé » dans la section Apple Santé ; `nil` : la section ne
+    /// l'offre pas.
+    public var healthAccess: HealthAccess?
+    /// Le rappel de check-in pour qui n'a pas de montre, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
+    public var checkInReminders: CheckInReminderService?
+    /// La dernière synchronisation iCloud réussie et la dernière erreur, pour « Mes données ».
+    public var cloudSync: any CloudSyncMonitoring
+    /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
+    public var restSounds: any RestSoundPreferencesStore
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -53,7 +67,12 @@ public struct ProfileEnvironment: Sendable {
                 appVersion: String, privacyPolicyURL: URL?, calendar: Calendar, now: @escaping @Sendable () -> Date,
                 runPreferences: any RunPreferencesStore = InMemoryRunPreferencesStore(), bodyPhotos: BodyPhotoService? = nil,
                 ownerAuthentication: (any DeviceOwnerAuthenticating)? = nil,
-                bodyPhotoLock: any BodyPhotoLockStore = InMemoryBodyPhotoLockStore(), train: TrainEnvironment? = nil) {
+                bodyPhotoLock: any BodyPhotoLockStore = InMemoryBodyPhotoLockStore(),
+                bodyPhotoReminders: BodyPhotoReminders? = nil, train: TrainEnvironment? = nil,
+                sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
+                checkInReminders: CheckInReminderService? = nil,
+                cloudSync: any CloudSyncMonitoring = NoCloudSync(),
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -72,7 +91,13 @@ public struct ProfileEnvironment: Sendable {
         self.bodyPhotos = bodyPhotos
         self.ownerAuthentication = ownerAuthentication
         self.bodyPhotoLock = bodyPhotoLock
+        self.bodyPhotoReminders = bodyPhotoReminders
         self.train = train
+        self.sleepPlan = sleepPlan
+        self.healthAccess = healthAccess
+        self.checkInReminders = checkInReminders
+        self.cloudSync = cloudSync
+        self.restSounds = restSounds
     }
 }
 
@@ -84,11 +109,16 @@ public struct ProfileAppScreens {
     public var dataDebug: (() -> AnyView)?
     /// `onErased` part une fois tout supprimé.
     public var eraseConfirmation: (_ onErased: @escaping () async -> Void) -> AnyView
+    /// « Revoir les astuces » des Paramètres : l'app remet en jeu les astuces de toutes les features (issue #100). Sans lui, la
+    /// ligne n'apparaît pas.
+    public var reviewTips: (@MainActor () async -> Void)?
 
     public init(healthDiagnostics: @escaping () -> AnyView, dataDebug: (() -> AnyView)?,
-                eraseConfirmation: @escaping (_ onErased: @escaping () async -> Void) -> AnyView) {
+                eraseConfirmation: @escaping (_ onErased: @escaping () async -> Void) -> AnyView,
+                reviewTips: (@MainActor () async -> Void)? = nil) {
         self.healthDiagnostics = healthDiagnostics
         self.dataDebug = dataDebug
         self.eraseConfirmation = eraseConfirmation
+        self.reviewTips = reviewTips
     }
 }

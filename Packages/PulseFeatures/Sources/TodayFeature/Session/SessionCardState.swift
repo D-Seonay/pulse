@@ -28,6 +28,8 @@ struct StrengthCard: Equatable {
 struct RunCard: Equatable {
     var title: String
     var target: String?
+    /// La cible dite par VoiceOver, quand elle diffère de l'affichage (les blocs d'un fractionné guidé).
+    var targetSpoken: String?
     var suggestion: String?
     var launch: RunLaunch
     /// Une course est déjà terminée aujourd'hui : ni consigne ni « Démarrer la course ».
@@ -36,6 +38,8 @@ struct RunCard: Equatable {
 
 /// Ce que la carte « Séance du jour » montre, d'après la séance du jour et le score.
 enum SessionCardState: Equatable {
+    /// Avant la première lecture du programme : la carte dit qu'elle lit, jamais « Aucune séance prévue » à tort.
+    case loading
     case strength(StrengthCard)
     /// Surmenage un jour de musculation : 20 min de mobilité ou repos complet, au choix ; la séance prévue reste disponible.
     case mobilityOrRest(dayName: String)
@@ -87,7 +91,12 @@ enum SessionCardState: Equatable {
             let suggestion = status == .adjusted ? session.adjusted.flatMap(runSuggestion) : nil
             // L'ajustement ne part avec la course que tant qu'il tient : « Séance d'origine » rétablie, la course reste telle que prévue.
             let launch = RunLaunch.planned(day, programID: programID, adjusted: status == .adjusted ? session.adjusted : nil)
-            return .run(RunCard(title: day.runType?.localizedName ?? day.name, target: runTarget(day), suggestion: suggestion,
+            // Un fractionné guidé montre ses blocs tels qu'ils partiront, allégés en fatigue modérée ; échangé contre une sortie
+            // facile, la durée estimée avec laquelle elle partira.
+            return .run(RunCard(title: day.runType?.localizedName ?? day.name,
+                                target: launch.intervals.map(PulseIntervalText.summary)
+                                    ?? runTarget(minutes: launch.targetMinutes, kilometres: launch.targetKm),
+                                targetSpoken: launch.intervals.map(PulseIntervalText.summarySpoken), suggestion: suggestion,
                                 launch: launch))
         case .strength(let day):
             return strength(day, session: session, status: status, directory: directory)
@@ -126,21 +135,36 @@ enum SessionCardState: Equatable {
         if kinds.contains(.suggestRest) {
             return String(localized: "Surmenage : repos conseillé aujourd'hui, la course peut attendre.", bundle: .module)
         }
-        if kinds.contains(.swapIntervalsForEasy) {
+        if let swap = adjusted.adjustments.first(where: { $0.kind == .swapIntervalsForEasy }) {
+            // Un fractionné guidé n'a pas de durée prévue : l'ajustement porte sa durée estimée.
+            if let minutes = swap.value.map({ Int($0) }) {
+                return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de \(minutes) min.",
+                              bundle: .module)
+            }
             return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de même durée.", bundle: .module)
+        }
+        if let lighter = adjusted.adjustments.first(where: { $0.kind == .lighterIntervals }),
+           let after = adjusted.day.runIntervals?.repetitions {
+            let before = after + Int(abs(lighter.value ?? 0))
+            return String(localized: "Fatigue modérée : \(after) répétitions au lieu de \(before), même effort et même récupération.",
+                          bundle: .module)
         }
         return nil
     }
 
     /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.
     static func runTarget(_ day: RoutineDay) -> String? {
+        runTarget(minutes: day.runTargetMinutes, kilometres: day.runTargetKm)
+    }
+
+    /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.
+    static func runTarget(minutes: Int?, kilometres: Double?) -> String? {
         var parts: [String] = []
-        if let minutes = day.runTargetMinutes {
+        if let minutes {
             parts.append(PulseFormat.duration(minutes: minutes))
         }
-        if let km = day.runTargetKm {
-            let number = km.formatted(.number.locale(Locale(identifier: "fr_FR")).precision(.fractionLength(0...1)))
-            parts.append(String(localized: "\(number) km", bundle: .module))
+        if let km = kilometres {
+            parts.append(PulseUnits.current.distance(kilometres: km, maxFractionDigits: 1, grouped: true))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

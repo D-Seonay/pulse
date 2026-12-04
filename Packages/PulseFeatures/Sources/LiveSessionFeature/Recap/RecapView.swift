@@ -5,6 +5,7 @@ import PulseDomain
 import PulseServices
 import SupplementsFeature
 import SwiftUI
+import TrainFeature
 
 /// Le récap de fin de séance (spec M4 §17, maquette `recap`) : le bilan, les records battus, les muscles travaillés, l'effort
 /// global ressenti, la note, puis « Enregistrer », « Enregistrer sans noter » (l'effort proposé) et « Revenir à la séance ». Il
@@ -31,8 +32,11 @@ public struct RecapView: View {
                 if let recap = model.recap {
                     header(recap)
                     stats(recap)
+                    if let goals = Self.goalsText(recap.goals) { goalsLine(goals, spoken: Self.goalsSpoken(recap.goals)) }
+                    ForEach(Array(recap.longTermGoals.enumerated()), id: \.offset) { _, reached in RecapLongTermGoalLine(reached: reached) }
                     if !recap.beatenRecords.isEmpty { records(recap.beatenRecords) }
                     if !recap.setsPerGroup.isEmpty { muscles(recap) }
+                    if !recap.plateaus.isEmpty { plateaus(recap.plateaus) }
                     if let supplements = model.supplements, !supplements.overview.workoutItems.isEmpty {
                         card(title: String(localized: "Compléments de la séance", bundle: .module),
                              detail: Self.supplementsDetail(supplements.overview)) {
@@ -119,7 +123,8 @@ public struct RecapView: View {
         return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
             stat(PulseFormat.duration(minutes: recap.durationMinutes), String(localized: "Durée", bundle: .module),
                  spoken: Self.statSpoken(.duration(minutes: recap.durationMinutes)))
-            stat(PulseFormat.grouped(recap.tonnageKg, maxFractionDigits: 1), String(localized: "kg soulevés", bundle: .module),
+            stat(PulseUnits.current.weightNumber(recap.tonnageKg, maxFractionDigits: 1, grouped: true),
+                 String(localized: "\(PulseUnits.current.weightSymbol) soulevés", bundle: .module),
                  spoken: Self.statSpoken(.tonnage(kg: recap.tonnageKg)))
             stat("\(recap.workingSets)", String(localized: "Séries", bundle: .module),
                  spoken: Self.statSpoken(.sets(recap.workingSets)))
@@ -146,6 +151,20 @@ public struct RecapView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken.name)
         .accessibilityValue(spoken.value)
+    }
+
+    /// « Objectifs atteints : 4/5 exercices » : les exercices qui ont atteint l'objectif du jour sur chacune de leurs séries.
+    private func goalsLine(_ text: String, spoken: String?) -> some View {
+        Label {
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(PulsePalette.text)
+        } icon: {
+            Image(systemName: "target").foregroundStyle(PulsePalette.ok).accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken ?? text)
     }
 
     private func records(_ records: [BeatenRecord]) -> some View {
@@ -293,6 +312,24 @@ extension RecapView {
     }
 }
 
+// Le plateau confirmé par la séance : un signal discret, après les muscles, avec le calcul et les pistes.
+extension RecapView {
+    private func plateaus(_ notices: [PlateauNotice]) -> some View {
+        // Un seul exercice : son nom dans le titre. Plusieurs : chacun avec son calcul et sa variante, puis les pistes une fois.
+        let single = notices.count == 1 ? notices.first : nil
+        let title = single.map { String(localized: "Plateau possible : \($0.exerciseName)", bundle: .module) }
+            ?? String(localized: "Plateaux possibles", bundle: .module)
+        let items = notices.map { notice in
+            ExercisePlateauView.Item(name: single == nil ? notice.exerciseName : nil, plateau: notice.plateau, calendar: calendar,
+                                     variant: single == nil ? notice.variantName : nil)
+        }
+        return ExercisePlateauView(title: title, items: items, variantName: single?.variantName)
+            .padding(PulseMetrics.spacing)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radius, style: .continuous))
+    }
+}
+
 // MARK: - Textes
 
 extension RecapView {
@@ -304,7 +341,7 @@ extension RecapView {
 
     /// « Pectoraux et triceps · lundi 2 novembre ».
     nonisolated static func subtitle(title: String, endedAt: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar, timeZone: calendar.timeZone)
+        let style = Date.FormatStyle(locale: PulseLocale.current, calendar: calendar, timeZone: calendar.timeZone)
             .weekday(.wide).day().month(.wide)
         let date = endedAt.formatted(style)
         return title.isEmpty ? date : "\(title) · \(date)"
@@ -324,5 +361,23 @@ extension RecapView {
     nonisolated static func musclesLabel(_ setsPerGroup: [(MuscleGroup, Int)]) -> String {
         let groups = setsPerGroup.map { "\($0.0.localizedName) \(setsText($0.1))" }.joined(separator: ", ")
         return String(localized: "Muscles travaillés : \(groups)", bundle: .module)
+    }
+}
+
+/// « Objectif à long terme atteint : Développé couché à la barre, 100 kg × 5 », avec le drapeau d'arrivée de la ligne de série.
+private struct RecapLongTermGoalLine: View {
+    let reached: ReachedLongTermGoal
+
+    var body: some View {
+        Label {
+            Text(reached.text).font(.subheadline.weight(.semibold)).foregroundStyle(PulsePalette.text)
+        } icon: {
+            Image(systemName: "flag.checkered").foregroundStyle(PulsePalette.gold).accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(reached.spokenText)
     }
 }

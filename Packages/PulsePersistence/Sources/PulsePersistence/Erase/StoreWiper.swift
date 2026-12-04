@@ -16,6 +16,7 @@ actor StoreWiper {
         try modelContext.delete(model: StoredScheduledDay.self)
         try modelContext.delete(model: StoredDailyRecovery.self)
         try modelContext.delete(model: StoredCheckIn.self)
+        try modelContext.delete(model: StoredJournalEntry.self)
         try modelContext.delete(model: StoredSupplement.self)
         try modelContext.delete(model: StoredSupplementIntake.self)
         try modelContext.delete(model: StoredBodyMeasurement.self)
@@ -29,6 +30,7 @@ actor StoreWiper {
         try modelContext.delete(model: StoredHealthQueryAnchor.self)
         try modelContext.delete(model: StoredActiveSessionSnapshot.self)
         try modelContext.delete(model: StoredRunDraft.self)
+        try modelContext.delete(model: StoredRunDraftChunk.self)
         try modelContext.delete(model: StoredRunHealthSummary.self)
         try modelContext.save()
     }

@@ -31,6 +31,12 @@ public struct ExerciseSheetView: View {
                             .font(.footnote)
                             .foregroundStyle(PulsePalette.bad)
                     }
+                    if let note = model.pinnedNote {
+                        Label(note, systemImage: "pin.fill")
+                            .font(.footnote)
+                            .foregroundStyle(PulsePalette.text2)
+                            .accessibilityLabel(String(localized: "Note de la dernière séance : \(note)", bundle: .module))
+                    }
                     pane
                 } else if hasLoaded {
                     Text(String(localized: "Cet exercice est introuvable.", bundle: .module))
@@ -77,7 +83,7 @@ public struct ExerciseSheetView: View {
         case .technique:
             TechniquePane(model: model)
         case .progression:
-            ProgressionPane(model: model)
+            ProgressionPane(model: model) { opened = $0 }
         case .alternatives:
             AlternativesPane(alternatives: model.alternatives) { opened = $0 }
         }
@@ -108,8 +114,8 @@ private struct TechniquePane: View {
                 muscleCard(info)
                 facts(info)
                 if let content = info.content {
-                    cues(content.cues.fr)
-                    mistakes(content.mistakes.fr)
+                    cues(content.cues.localized)
+                    mistakes(content.mistakes.localized)
                 }
                 if let reminder = model.painReminder {
                     painCard(reminder)

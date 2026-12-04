@@ -98,6 +98,108 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
             "StoredRecoveryReading.remMinutes", "StoredRecoveryReading.unspecifiedMinutes"])
 }
 
+@Test func v8SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV8.self), against: "schema-v8")
+}
+
+@Test func v8OnlyAddsTheFiveSleepSettings() {
+    let v7 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV7.self)))
+    let v8 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV8.self)))
+    #expect(v7.subtracting(v8).isEmpty)
+    let added = v8.subtracting(v7)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredProfile.bedtimeReminderEnabled", "StoredProfile.bedtimeReminderLeadMinutes",
+            "StoredProfile.sleepGoalMinutes", "StoredProfile.weekdayWakeMinutes", "StoredProfile.weekendWakeMinutes"])
+}
+
+@Test func v9SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV9.self), against: "schema-v9")
+}
+
+/// La V9 n'ajoute que des champs optionnels ou avec valeur par défaut, et un modèle local : aucune contrainte d'unicité côté
+/// synchronisé (CloudKit les refuse).
+@Test func v9OnlyAddsDayKeysAndDraftChunks() {
+    let v8 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV8.self)))
+    let v9 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV9.self)))
+    #expect(v8.subtracting(v9).isEmpty)
+    let added = v9.subtracting(v8)
+    let fields = Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }.filter { !$0.hasPrefix("StoredRunDraftChunk.") })
+    #expect(fields == ["StoredCheckIn.dayKey", "StoredDailyRecovery.dayKey", "StoredRecoveryReading.dayKey",
+                       "StoredRunDraft.chunkCount", "StoredRunDraft.isChunked", "StoredRunDraft.lastPointAt",
+                       "StoredRunDraft.storedHeartRateCount", "StoredRunDraft.storedPointCount"])
+    #expect(added.contains { $0.hasPrefix("StoredRunDraftChunk.points:") })
+    #expect(!added.contains { ($0.hasPrefix("StoredCheckIn.") || $0.hasPrefix("StoredDailyRecovery.")) && $0.contains("unique") })
+}
+
+@Test func v10SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV10.self), against: "schema-v10")
+}
+
+/// La V10 n'ajoute que le journal, synchronisé : aucun champ obligatoire sans valeur par défaut, aucune contrainte d'unicité.
+@Test func v10OnlyAddsJournalEntries() {
+    let v9 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV9.self)))
+    let v10 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV10.self)))
+    #expect(v9.subtracting(v10).isEmpty)
+    let added = v10.subtracting(v9)
+    #expect(Set(added.compactMap { $0.split(separator: ".").first.map(String.init) }) == ["StoredJournalEntry"])
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredJournalEntry.createdAt", "StoredJournalEntry.day", "StoredJournalEntry.dayKey", "StoredJournalEntry.deletedAt",
+            "StoredJournalEntry.id", "StoredJournalEntry.note", "StoredJournalEntry.tags", "StoredJournalEntry.updatedAt"])
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v11SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV11.self), against: "schema-v11")
+}
+
+/// La V11 n'ajoute que des champs au profil et aux réglages par exercice, synchronisés : optionnels ou avec valeur par défaut,
+/// sans contrainte d'unicité (CloudKit les refuse).
+@Test func v11OnlyAddsBarsTrainingAgeAndExerciseSettings() {
+    let v10 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV10.self)))
+    let v11 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV11.self)))
+    #expect(v10.subtracting(v11).isEmpty)
+    let added = v11.subtracting(v10)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredExerciseSettings.barType", "StoredExerciseSettings.goalReps", "StoredExerciseSettings.goalSetAt",
+            "StoredExerciseSettings.goalWeightKg", "StoredExerciseSettings.progressionEnabled", "StoredExerciseSettings.rpeEnabled",
+            "StoredProfile.ezBarWeightKg", "StoredProfile.trainingAge", "StoredProfile.trainingAgeSetAt",
+            "StoredProfile.trapBarWeightKg", "StoredProfile.womenBarWeightKg"])
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v12SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV12.self), against: "schema-v12")
+}
+
+/// La V12 n'ajoute que le fractionné guidé du jour de course et les efforts du tracé, synchronisés : optionnels, sans contrainte
+/// d'unicité (CloudKit les refuse).
+@Test func v12OnlyAddsGuidedIntervals() {
+    let v11 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV11.self)))
+    let v12 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV12.self)))
+    #expect(v11.subtracting(v12).isEmpty)
+    let added = v12.subtracting(v11)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredRoutineDay.runIntervals", "StoredRunTrack.intervalEfforts"])
+    #expect(added.allSatisfy { $0.contains("Optional<Data>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v13SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV13.self), against: "schema-v13")
+}
+
+/// La V13 n'ajoute que l'apparence du profil, synchronisée : du texte avec une valeur par défaut, sans contrainte d'unicité
+/// (CloudKit les refuse).
+@Test func v13OnlyAddsTheAppearance() {
+    let v12 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV12.self)))
+    let v13 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV13.self)))
+    #expect(v12.subtracting(v13).isEmpty)
+    let added = v13.subtracting(v12)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredProfile.appearance"])
+    #expect(added.allSatisfy { $0.contains("String") && !$0.contains("Optional") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

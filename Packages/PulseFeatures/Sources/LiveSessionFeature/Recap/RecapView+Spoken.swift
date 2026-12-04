@@ -1,4 +1,6 @@
 import PulseDesignSystem
+import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 
 extension RecapView {
@@ -35,5 +37,21 @@ extension RecapView {
         case .records(let count):
             (recordsTitle(count), "\(count)")
         }
+    }
+
+    /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice » ; `nil` sans exercice qui ait un objectif.
+    nonisolated static func goalsText(_ tally: GoalTally) -> String? {
+        guard !tally.isEmpty else { return nil }
+        return PulseLocale.takesSingular(Double(tally.total))
+            ? String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercice", bundle: .module)
+            : String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercices", bundle: .module)
+    }
+
+    /// « Objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 » : le singulier va jusqu'à 1.
+    nonisolated static func goalsSpoken(_ tally: GoalTally) -> String? {
+        guard !tally.isEmpty else { return nil }
+        return PulseLocale.takesSingular(Double(tally.reached))
+            ? String(localized: "Objectifs atteints : \(tally.reached) exercice sur \(tally.total)", bundle: .module)
+            : String(localized: "Objectifs atteints : \(tally.reached) exercices sur \(tally.total)", bundle: .module)
     }
 }

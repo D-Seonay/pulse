@@ -117,6 +117,16 @@ struct SupplementDraftTests {
         })
     }
 
+    @Test func collagenFillsTheFormWithoutADose() throws {
+        var draft = SupplementDraft()
+        let collagen = try #require(SupplementCatalog.suggestions.first { $0.id == "collagen" })
+        draft.apply(collagen)
+        #expect(draft.name == "Collagène" && draft.suggestionID == "collagen")
+        #expect(draft.form == .powder && draft.unit == .gram)
+        #expect(draft.timing == .fixedTime && draft.minutes == 8 * 60 && draft.days == .everyDay)
+        #expect(draft.healthType == nil && draft.dose == nil)
+    }
+
     @Test func problemsAndHealthNote() {
         var draft = SupplementDraft()
         #expect(draft.problem != nil)
@@ -156,6 +166,23 @@ struct SupplementDraftTests {
         #expect(draft.minutes == 22 * 60 + 30)
         draft.setTiming(.fixedTime)
         #expect(draft.minutes == 8 * 60)
+    }
+
+    @Test func followingNightsIsProposedForBedtimeAndHidesTheTimeOnlyWithAHabitualTime() {
+        var draft = SupplementDraft()
+        #expect(!draft.savesFollowingNights)
+        draft.setTiming(.bedtime)
+        #expect(draft.savesFollowingNights)
+        #expect(!draft.showsTimePicker(habitualBedtime: 23 * 60))
+        #expect(draft.showsTimePicker(habitualBedtime: nil))
+        draft.followsNights = false
+        #expect(draft.showsTimePicker(habitualBedtime: 23 * 60))
+
+        var supplement = draft.supplement(existing: nil, order: 0, now: .now)
+        #expect(!SupplementDraft(supplement).followsNights)
+        #expect(SupplementDraft(supplement, followsNights: true).followsNights)
+        supplement.timing = .fixedTime
+        #expect(!SupplementDraft(supplement, followsNights: true).followsNights)
     }
 }
 // swiftlint:enable force_unwrapping

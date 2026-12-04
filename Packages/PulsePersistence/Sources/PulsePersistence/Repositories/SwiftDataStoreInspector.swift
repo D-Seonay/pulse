@@ -20,7 +20,13 @@ public struct SwiftDataStoreInspector: StoreInspector {
 
     public func cloudAccountStatus() async -> CloudAccountStatus {
         guard cloudEnabled else { return .unknown }
-        let status = try? await CKContainer(identifier: PersistenceStack.cloudContainerIdentifier).accountStatus()
+        let status: CKAccountStatus?
+        do {
+            status = try await CKContainer(identifier: PersistenceStack.cloudContainerIdentifier).accountStatus()
+        } catch {
+            logger.failure("État du compte iCloud illisible", error)
+            status = nil
+        }
         switch status {
         case .available: return .available
         case .noAccount: return .noAccount
@@ -52,6 +58,7 @@ actor StoreCounter {
         .scheduledDays: { try live(StoredScheduledDay.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .dailyRecoveries: { try live(StoredDailyRecovery.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .checkIns: { try live(StoredCheckIn.self, #Predicate { $0.deletedAt == nil }, in: $0) },
+        .journalEntries: { try live(StoredJournalEntry.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .supplements: { try live(StoredSupplement.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .supplementIntakes: { try live(StoredSupplementIntake.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .bodyMeasurements: {

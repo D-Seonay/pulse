@@ -17,15 +17,25 @@ struct SessionCard: View {
     var onStartRun: (RunLaunch) -> Void = { _ in }
     /// Sans programme : ouvre l'onglet Séance, où se créent les routines.
     var onCreateRoutine: () -> Void = {}
+    /// « Démarrer sans check-in » : lance la séance prévue tant que le check-in du jour attend.
+    var onStartWithoutCheckIn: () -> Void = {}
+    /// Le plan a changé (séance rattrapée) : l'app relit ce qui en dépend, comme au déplacement d'un jour du Planning.
+    var onPlanChanged: () -> Void = {}
 
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
+                if let prompt = model.catchUpPrompt {
+                    CatchUpPrompt(content: prompt, error: model.catchUpError, isBusy: model.isCatchingUp, onAccept: acceptCatchUp,
+                                  onKeep: model.keepPlannedSession)
+                }
                 switch model.card {
+                case .loading: loading
                 case .strength(let card):
                     StrengthSessionCard(
                         card: card, onWhy: onWhy,
                         onOrigin: { choose(original: card.badge == .adjusted) })
+                    if model.canStartWithoutCheckIn { startWithoutCheckIn }
                 case .mobilityOrRest(let dayName): mobilityOrRest(dayName)
                 case .run(let card): run(card)
                 case .rest(let next, let suggestsMobility): rest(next, suggestsMobility: suggestsMobility)
@@ -38,8 +48,43 @@ struct SessionCard: View {
         }
     }
 
+    private func acceptCatchUp() {
+        Task {
+            if await model.acceptCatchUp() { onPlanChanged() }
+        }
+    }
+
     private func choose(original: Bool) {
         Task { await model.chooseOriginalSession(original) }
+    }
+
+    // MARK: - Avant la première lecture
+
+    /// Le programme n'est pas encore lu : la carte le dit, comme la carte de récupération, plutôt que d'inviter à créer une
+    /// routine quelqu'un qui en a déjà.
+    @ViewBuilder
+    private var loading: some View {
+        Text(String(localized: "Séance du jour", bundle: .module))
+            .pulseEyebrow()
+            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: 8) {
+            ProgressView()
+            detail(String(localized: "Lecture de ton programme…", bundle: .module))
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - Sans check-in
+
+    /// Le check-in reste l'action principale, au-dessus ; ce bouton secondaire lance la séance prévue telle quelle, comme
+    /// l'onglet Séance, pour qui ne veut pas répondre aux trois questions ce matin.
+    private var startWithoutCheckIn: some View {
+        Button(action: onStartWithoutCheckIn) {
+            Label(String(localized: "Démarrer sans check-in", bundle: .module), systemImage: "play.fill")
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        .accessibilityIdentifier(TodayIdentifiers.sessionStartWithoutCheckIn)
+        .accessibilityHint(String(localized: "Lance la séance prévue, sans l'ajuster à ta récupération", bundle: .module))
     }
 
     // MARK: - Mobilité ou repos
@@ -64,6 +109,7 @@ struct SessionCard: View {
         SessionCardHeader(title: card.title, runIcon: true)
         if let target = card.target {
             detail(target)
+                .accessibilityLabel(card.targetSpoken ?? target)
         }
         if let suggestion = card.suggestion {
             Text(suggestion)
@@ -86,7 +132,8 @@ struct SessionCard: View {
     @ViewBuilder
     private func rest(_ next: NextSession?, suggestsMobility: Bool) -> some View {
         SessionCardHeader(title: String(localized: "Repos", bundle: .module))
-        detail(next.map(Self.nextSessionText) ?? String(localized: "Aucune autre séance prévue cette semaine.", bundle: .module))
+        detail(next.map { Self.nextSessionText($0, today: model.weekday) }
+            ?? String(localized: "Aucune autre séance prévue cette semaine.", bundle: .module))
         if suggestsMobility {
             detail(String(localized: "Score sous 65 : 20 min de mobilité t'aideront à récupérer.", bundle: .module))
             Button(String(localized: "20 min de mobilité", bundle: .module), action: model.startMobility)
@@ -95,9 +142,12 @@ struct SessionCard: View {
         }
     }
 
-    /// « Prochaine séance : Pull, mercredi ».
-    static func nextSessionText(_ next: NextSession) -> String {
-        String(localized: "Prochaine séance : \(next.day.name), \(next.weekday.todayName)", bundle: .module)
+    /// « Prochaine séance : Pull, demain » le lendemain, « Prochaine séance : Pull, mercredi » au-delà, comme l'onglet Séance et
+    /// le Planning.
+    static func nextSessionText(_ next: NextSession, today: Weekday?) -> String {
+        let isTomorrow = today.map { (next.weekday.index - $0.index + Weekday.allCases.count) % Weekday.allCases.count == 1 }
+        let when = isTomorrow == true ? String(localized: "demain", bundle: .module) : next.weekday.todayName
+        return String(localized: "Prochaine séance : \(next.day.name), \(when)", bundle: .module)
     }
 
     // MARK: - Sans programme

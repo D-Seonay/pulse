@@ -198,7 +198,7 @@ extension LiveHeader {
 
     /// « Mercredi 28 octobre · 18:00 – 19:05 », en heure du calendrier de l'app.
     nonisolated static func pastDateText(start: Date, end: Date, calendar: Calendar) -> String {
-        let locale = Locale(identifier: "fr_FR")
+        let locale = PulseLocale.current
         let day = start.formatted(Date.FormatStyle(locale: locale, calendar: calendar, timeZone: calendar.timeZone)
             .weekday(.wide).day().month(.wide))
         let time = { (date: Date) in FinishFlowModel.timeText(date, calendar: calendar) }
@@ -223,7 +223,7 @@ extension LiveHeader {
 
     /// « 1 240 kg », « 62,5 kg ».
     nonisolated static func tonnageText(kg: Double) -> String {
-        String(localized: "\(PulseFormat.grouped(kg, maxFractionDigits: 1)) kg", bundle: .module)
+        PulseUnits.current.weight(kg, maxFractionDigits: 1, grouped: true)
     }
 
     /// « 1 240 kilos ».

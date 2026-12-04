@@ -102,9 +102,9 @@ struct LoadWidgetSmallViewBody: View {
 
     private var boundsRow: some View {
         HStack {
-            Text("0,8")
+            Text(verbatim: PulseFormat.decimal(0.8, maxFractionDigits: 1))
             Spacer()
-            Text("1,3")
+            Text(verbatim: PulseFormat.decimal(1.3, maxFractionDigits: 1))
         }
         .font(.system(size: boundsSize, weight: .semibold))
         .foregroundStyle(PulsePalette.muted)

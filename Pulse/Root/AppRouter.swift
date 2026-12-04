@@ -2,8 +2,10 @@ import Observation
 import PulseDomain
 
 /// L'onglet affiché, que choisissent l'utilisateur, un lien du widget ou une notification ; l'écran Compléments, qu'ouvre un
-/// rappel touché ; et un compteur qui change quand l'action « Pris » d'un rappel a enregistré une prise. Un lien vers l'accueil
-/// referme l'écran qui y était poussé ; le contrôle « Séance du jour » demande en plus de lancer la séance du jour.
+/// rappel touché ; l'écran Photos de corps, qu'ouvre le rappel de photos ; et un compteur qui change quand l'action « Pris »
+/// d'un rappel a enregistré une prise. Un lien vers l'accueil referme l'écran qui y était poussé ; le contrôle « Séance du
+/// jour » demande en plus de lancer la séance du jour. Les raccourcis Siri demandent aussi l'écran « Pourquoi » du score et
+/// le départ de la course du jour ; un rappel de coucher touché demande l'écran Nuit.
 @MainActor
 @Observable
 final class AppRouter {
@@ -17,6 +19,20 @@ final class AppRouter {
     /// Vrai tant que la demande du contrôle « Séance du jour » n'a pas été traitée par les onglets (au lancement à froid, ils
     /// n'existent pas encore).
     var pendingSessionStart = false
+    /// Change à chaque demande de l'écran « Pourquoi » ; `pendingWhy` dit si elle reste à traiter.
+    private(set) var whyRequests = 0
+    /// Vrai tant que la demande de l'écran « Pourquoi » n'a pas été traitée par les onglets.
+    var pendingWhy = false
+    /// Change à chaque demande de l'écran Nuit ; `pendingNight` dit si elle reste à traiter.
+    private(set) var nightRequests = 0
+    /// Vrai tant que la demande de l'écran Nuit (un rappel de coucher touché) n'a pas été traitée par les onglets.
+    var pendingNight = false
+    /// Change à chaque demande de course ; `pendingRunStart` dit si elle reste à traiter.
+    private(set) var runStartRequests = 0
+    /// Vrai tant que la demande « Lancer une course » n'a pas été traitée par les onglets.
+    var pendingRunStart = false
+    /// Vrai quand un rappel de photos touché demande l'écran Photos de corps : l'onglet Profil y va, puis le remet à faux.
+    var opensBodyPhotos = false
 
     func open(_ link: AppLink) {
         switch link {
@@ -25,11 +41,37 @@ final class AppRouter {
             selectedTab = .today
             isShowingSupplements = true
         case .planning: selectedTab = .planning
+        case .bodyPhotos:
+            selectedTab = .profile
+            opensBodyPhotos = true
         case .startSession:
             showTodayRoot()
             pendingSessionStart = true
             sessionStartRequests += 1
+        case .why:
+            // Sans passer par `showTodayRoot` : son changement de version refermerait l'écran « Pourquoi » qu'on demande.
+            selectedTab = .today
+            isShowingSupplements = false
+            pendingWhy = true
+            whyRequests += 1
+        case .night:
+            // Comme « Pourquoi » : sans `showTodayRoot`, qui refermerait l'écran poussé.
+            selectedTab = .today
+            isShowingSupplements = false
+            pendingNight = true
+            nightRequests += 1
+        case .run:
+            pendingRunStart = true
+            runStartRequests += 1
         }
+    }
+
+    /// Oublie les demandes en attente : après l'onboarding, une demande faite pendant ne lance rien des minutes plus tard.
+    func dropPendingRequests() {
+        pendingSessionStart = false
+        pendingWhy = false
+        pendingNight = false
+        pendingRunStart = false
     }
 
     /// Une prise vient d'être enregistrée hors de l'écran : les vues des compléments se relisent.

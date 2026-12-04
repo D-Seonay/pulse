@@ -174,13 +174,29 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     /// `warmupPlan`.
     public var replacedExercise: ExerciseReference?
     public var replacementReason: ReplacementReason?
+    /// La baisse des charges du jour (reprise après une pause, échecs répétés), tant qu'elle n'est pas remise. Optionnelle :
+    /// une séance enregistrée avant se relit sans.
+    public var loadDrop: LiveLoadDrop?
+    /// La barre de l'exercice, retenue ou devinée, s'il se charge en disques (issue #153). Optionnelle, comme `loadDrop`.
+    public var barType: BarType?
+    /// Faux quand l'exercice ne demande pas le RPE (issue #153) ; `nil` le demande, comme une séance enregistrée avant.
+    public var rpeEnabled: Bool?
+    /// L'objectif à long terme de la fiche (issue #150), figé au lancement s'il n'était pas encore atteint : la série qui
+    /// l'atteint porte sa marque. Optionnel : une séance enregistrée avant se relit sans.
+    public var longTermGoal: LongTermGoal?
+
+    /// Vrai quand la ligne de série montre la case du RPE.
+    public var asksRPE: Bool {
+        rpeEnabled ?? true
+    }
 
     public init(id: UUID = UUID(), exercise: ExerciseReference, name: String, loadKind: LoadKind, tracksDuration: Bool,
                 isBarbell: Bool, incrementKg: Double, supersetGroup: Int? = nil, restSeconds: Int, rpeCap: Double? = nil,
                 dayNote: String? = nil, lastTimeText: String? = nil, lastTimeSpoken: String? = nil, note: String? = nil,
                 sets: [LiveSet],
                 warmupPlan: LiveWarmupPlan? = nil, replacedExercise: ExerciseReference? = nil,
-                replacementReason: ReplacementReason? = nil) {
+                replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil, barType: BarType? = nil,
+                rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil) {
         self.id = id
         self.exercise = exercise
         self.name = name
@@ -199,6 +215,10 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         self.warmupPlan = warmupPlan
         self.replacedExercise = replacedExercise
         self.replacementReason = replacementReason
+        self.loadDrop = loadDrop
+        self.barType = barType
+        self.rpeEnabled = rpeEnabled
+        self.longTermGoal = longTermGoal
     }
 }
 
@@ -224,6 +244,11 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
     /// sans.
     public var previousSpoken: String?
     public var proposed: ProposedSet
+    /// L'objectif du jour, figé au lancement de la séance (Overload, `SPEC.md` §7.10) : la proposition de Pulse pour une série
+    /// de travail d'un exercice déjà fait. `nil` au premier passage sur l'exercice, pour une série ajoutée en séance et pour un
+    /// échauffement. Il ne suit ni la proposition qui change en séance (charge reportée, série suivante préremplie), ni le
+    /// type de la série. Optionnel : une séance en cours enregistrée avant se relit sans objectif.
+    public var goal: ProposedSet?
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
@@ -234,7 +259,7 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
 
     public init(id: UUID = UUID(), setType: SetType = .working, previous: String? = nil, previousSpoken: String? = nil,
                 proposed: ProposedSet, weightKg: Double? = nil, reps: Int? = nil, durationSeconds: Int? = nil,
-                rpe: Double? = nil, isEdited: Bool = false, completedAt: Date? = nil) {
+                rpe: Double? = nil, isEdited: Bool = false, completedAt: Date? = nil, goal: ProposedSet? = nil) {
         self.id = id
         self.setType = setType
         self.previous = previous
@@ -246,6 +271,7 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
         self.rpe = rpe
         self.isEdited = isEdited
         self.completedAt = completedAt
+        self.goal = goal
     }
 
     /// Une série qui prend les valeurs de sa proposition.

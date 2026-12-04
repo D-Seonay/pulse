@@ -2,6 +2,23 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
+/// Ce que la bannière du check-in propose quand l'accès à Apple Santé n'a jamais été demandé sur cet appareil.
+public struct CheckInHealthOffer {
+    /// « Connecter Apple Santé » ; `nil` : la bannière le dit sans offrir l'action (l'onboarding, dont l'étape Apple Santé
+    /// vient d'être passée).
+    public var connect: (() -> Void)?
+    /// Vrai pendant la demande : le bouton reste inactif.
+    public var isConnecting: Bool
+    /// L'échec de la demande, affiché au-dessus du bouton.
+    public var errorMessage: String?
+
+    public init(connect: (() -> Void)? = nil, isConnecting: Bool = false, errorMessage: String? = nil) {
+        self.connect = connect
+        self.isConnecting = isConnecting
+        self.errorMessage = errorMessage
+    }
+}
+
 /// Le check-in sans montre : trois questions, l'estimation en direct, puis la validation.
 @MainActor
 public struct CheckInView: View {
@@ -9,19 +26,28 @@ public struct CheckInView: View {
     private let scrollable: Bool
     private let errorMessage: String?
     private let isSubmitting: Bool
+    private let healthOffer: CheckInHealthOffer?
+    private let canHideBanner: Bool
     private let onSubmit: (CheckInAnswers) -> Void
     /// La taille de l'estimation suit Dynamic Type : un grand chiffre reste lisible au réglage du texte choisi.
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
+    /// « Je n'ai pas de montre » touché sur la bannière, ou l'interrupteur de Réglages → Apple Santé.
+    @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
 
     /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres.
     /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
-    /// pendant l'enregistrement.
+    /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
+    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ». `canHideBanner` : la bannière
+    /// offre « Je n'ai pas de montre », qui la masque pour de bon ; faux, elle reste toujours (l'onboarding).
     public init(form: CheckInForm, scrollable: Bool = true, errorMessage: String? = nil, isSubmitting: Bool = false,
+                healthOffer: CheckInHealthOffer? = nil, canHideBanner: Bool = true,
                 onSubmit: @escaping (CheckInAnswers) -> Void) {
         self.form = form
         self.scrollable = scrollable
         self.errorMessage = errorMessage
         self.isSubmitting = isSubmitting
+        self.healthOffer = healthOffer
+        self.canHideBanner = canHideBanner
         self.onSubmit = onSubmit
     }
 
@@ -39,7 +65,10 @@ public struct CheckInView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 20) {
-            banner
+            if CheckInText.showsBanner(noWatch: noWatch, canHideBanner: canHideBanner) {
+                banner
+                    .transition(.opacity)
+            }
             ForEach(CheckInQuestion.allCases, id: \.self) { question in
                 questionBlock(question)
             }
@@ -59,29 +88,71 @@ public struct CheckInView: View {
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
+        .pulseAnimation(.snappy, value: noWatch)
         // L'estimation change sous le focus à chaque réponse : on la dit dès qu'elle est disponible, puis quand elle change.
         .pulseAnnounce(CheckInText.announcement(score: form.estimatedScore, category: category))
     }
 
     private var banner: some View {
-        ObsidianCard {
-            HStack(spacing: 12) {
-                Image(systemName: "applewatch.slash")
-                    .font(.title2)
-                    .foregroundStyle(PulsePalette.warn)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Pas de données de nuit", bundle: .module))
-                        .font(.subheadline.weight(.bold))
-                    Text(String(
-                        localized: "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération.",
-                        bundle: .module
-                    ))
-                    .font(.subheadline)
-                    .foregroundStyle(PulsePalette.text2)
+        let text = CheckInText.banner(healthRequested: healthOffer == nil)
+        return ObsidianCard {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(spacing: 12) {
+                    Image(systemName: healthOffer == nil ? "applewatch.slash" : "heart.text.square")
+                        .font(.title2)
+                        .foregroundStyle(PulsePalette.warn)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(text.title)
+                            .font(.subheadline.weight(.bold))
+                        Text(text.message)
+                            .font(.subheadline)
+                            .foregroundStyle(PulsePalette.text2)
+                    }
+                }
+                if let healthOffer, let connect = healthOffer.connect {
+                    connectButton(healthOffer, action: connect)
+                }
+                if canHideBanner {
+                    noWatchButton
                 }
             }
         }
+    }
+
+    /// « Je n'ai pas de montre » : discret, sous la bannière. La bannière disparaît et ne revient plus, le check-in reste ; le
+    /// focus perdu, VoiceOver dit où la remettre.
+    private var noWatchButton: some View {
+        Button {
+            noWatch = true
+            PulseAnnouncement.post(String(localized: "Bannière masquée. Tu peux la remettre dans Réglages, Apple Santé.",
+                                          bundle: .module))
+        } label: {
+            Text(String(localized: "Je n'ai pas de montre", bundle: .module))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(PulsePalette.text2)
+                .underline()
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(String(localized: "Masque cette bannière chaque matin", bundle: .module))
+    }
+
+    /// « Connecter Apple Santé » : secondaire, le check-in garde son bouton principal. L'échec de la demande s'affiche juste
+    /// au-dessus.
+    @ViewBuilder
+    private func connectButton(_ offer: CheckInHealthOffer, action: @escaping () -> Void) -> some View {
+        if let message = offer.errorMessage {
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.bad)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        Button(String(localized: "Connecter Apple Santé", bundle: .module), action: action)
+            .buttonStyle(SecondaryButtonStyle())
+            .disabled(offer.isConnecting)
+            .accessibilityHint(String(localized: "Ouvre la demande d'accès d'Apple Santé", bundle: .module))
     }
 
     private func questionBlock(_ question: CheckInQuestion) -> some View {
@@ -111,6 +182,7 @@ public struct CheckInView: View {
                 Text(String(localized: "Estimation", bundle: .module))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.opalMuted)
+                    .opalClearing()
                 Text(scoreText)
                     .font(PulseFont.score(size: scoreSize))
                     .lineLimit(1)
@@ -154,6 +226,10 @@ public struct CheckInView: View {
 
 #Preview("Vide") {
     CheckInView(form: CheckInForm(), onSubmit: { _ in })
+}
+
+#Preview("Apple Santé jamais demandé") {
+    CheckInView(form: CheckInForm(), healthOffer: CheckInHealthOffer(connect: {}), onSubmit: { _ in })
 }
 
 #Preview("Vide, accessibilité 3") {

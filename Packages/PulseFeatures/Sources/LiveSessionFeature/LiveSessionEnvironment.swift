@@ -14,14 +14,32 @@ public struct LiveSessionEnvironment: Sendable {
     public var supplements: SupplementsEnvironment?
     public var calendar: Calendar
     public var now: @Sendable () -> Date
+    /// La demande de note au récap d'une séance terminée ; `nil` pour une saisie après coup, dans les tests et les modes des
+    /// tests d'interface.
+    public var reviewPrompt: ReviewPrompt?
+    /// Ce qui ne se dit qu'une fois par appareil : l'avis « notifications désactivées ». En mémoire par défaut (tests, aperçus,
+    /// séance saisie après coup, qui ne demande rien).
+    public var once: any OnceLog
+    /// La veille de l'écran, l'orientation et le réglage du minuteur de repos en plein écran ; l'iPhone par défaut.
+    public var restScreen: RestScreenControl
+    /// « Son de fin de repos » et « Bips 3-2-1 », réglés par appareil ; en mémoire par défaut (tests, aperçus, séance saisie
+    /// après coup, qui n'a pas de repos).
+    public var soundPreferences: any RestSoundPreferencesStore
 
     public init(service: ActiveSessionService, train: TrainEnvironment, notifications: any NotificationAuthorizing,
-                supplements: SupplementsEnvironment? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                supplements: SupplementsEnvironment? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date,
+                reviewPrompt: ReviewPrompt? = nil, once: any OnceLog = InMemoryOnceLog(),
+                restScreen: RestScreenControl = .system,
+                soundPreferences: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
         self.service = service
         self.train = train
         self.notifications = notifications
         self.supplements = supplements
         self.calendar = calendar
         self.now = now
+        self.reviewPrompt = reviewPrompt
+        self.once = once
+        self.restScreen = restScreen
+        self.soundPreferences = soundPreferences
     }
 }

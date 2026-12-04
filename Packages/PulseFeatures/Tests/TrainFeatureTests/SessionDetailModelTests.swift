@@ -49,6 +49,73 @@ private func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .complete
     #expect(model.blocks[1].sets.map(\.text) == ["15 × 12"])
 }
 
+/// RPE coupé sur la fiche d'un exercice (Overload, `SPEC.md` §7.8) : ses RPE sont masqués du détail, pas effacés de la séance,
+/// et reviennent quand on le réactive.
+@MainActor @Test func detailHidesTheRPEOfAnExerciseWhoseRPEIsTurnedOff() async throws {
+    let fixture = TrainFixture()
+    let session = try await hevyPush(fixture)
+    let date = TrainClock.date(month: 10, day: 13, hour: 8)
+    var settings = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date)
+    try await fixture.environment.exerciseSettings.save(settings)
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: session.id)
+    await model.load()
+    let hidden = try #require(model.blocks.first)
+    #expect(hidden.sets.map(\.rpe) == [nil, nil, nil])
+    #expect(!hidden.sets.contains { TrainText.sessionSetSpoken($0).contains("RPE") })
+    #expect(model.session?.sets.compactMap(\.rpe) == [8, 9.5])
+
+    settings.rpeEnabled = true
+    try await fixture.environment.exerciseSettings.save(settings)
+    await model.load()
+    #expect(model.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
+}
+
+/// Deux lignes de réglages pour le développé couché (restauration iCloud) : la plus récente l'emporte, comme sur la fiche.
+@MainActor @Test func detailFollowsTheLatestSettingsRow() async throws {
+    let date = TrainClock.date(month: 10, day: 13, hour: 8)
+    let off = ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date, updatedAt: date.addingTimeInterval(60))
+    let on = ExerciseSettings(exercise: bench, rpeEnabled: true, createdAt: date, updatedAt: date)
+    let hidden = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(rows: [off, on]))
+    let hiddenModel = SessionDetailModel(environment: hidden.environment, sessionID: try await hevyPush(hidden).id)
+    await hiddenModel.load()
+    #expect(hiddenModel.blocks.first?.sets.map(\.rpe) == [nil, nil, nil])
+
+    var newerOn = on
+    newerOn.updatedAt = date.addingTimeInterval(120)
+    let shown = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(rows: [off, newerOn]))
+    let shownModel = SessionDetailModel(environment: shown.environment, sessionID: try await hevyPush(shown).id)
+    await shownModel.load()
+    #expect(shownModel.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
+}
+
+/// Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+@MainActor @Test func unreadableSettingsDoNotFailTheDetail() async throws {
+    let fixture = TrainFixture(exerciseSettings: ListedExerciseSettingsRepository(isFailing: true))
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: try await hevyPush(fixture).id)
+    await model.load()
+    #expect(model.errorMessage == nil)
+    #expect(model.blocks.first?.sets.map(\.rpe) == [nil, 8, 9.5])
+}
+
+@MainActor @Test func detailLabelsTheMembersOfATriSet() async throws {
+    let fixture = TrainFixture()
+    let date = TrainClock.date(month: 10, day: 12, hour: 18)
+    let references: [ExerciseReference] = [bench, fly, .content(id: "plank"), .content(id: "pull-up")]
+    // Deux tours du tri-set A1, A2, A3, puis les tractions seules.
+    let rounds = (0..<2).flatMap { _ in references.prefix(3) } + [references[3]]
+    let sets = rounds.enumerated().map { order, reference in
+        WorkoutSet(order: order, exercise: reference, exerciseName: "Exercice", setType: .working,
+                   supersetGroup: reference == references[3] ? nil : 1, actualReps: 8, completedAt: date)
+    }
+    let session = WorkoutSession(startedAt: date, endedAt: date, kind: .strength, source: .pulse, status: .completed,
+                                 title: "Circuit", sets: sets, createdAt: date, updatedAt: date)
+    try await fixture.environment.workouts.save(session)
+    let model = SessionDetailModel(environment: fixture.environment, sessionID: session.id)
+    await model.load()
+    #expect(model.blocks.map(\.exercise) == references)
+    #expect(model.blocks.map(\.supersetLabel) == ["A1", "A2", "A3", nil])
+}
+
 @MainActor @Test func detailFormatsSetsWithoutLoadOrHeldForATime() async throws {
     let fixture = TrainFixture()
     let date = TrainClock.date(month: 10, day: 12, hour: 18)

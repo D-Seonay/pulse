@@ -59,7 +59,7 @@ enum StatsPreviewSupport {
             activeSession: activeSession, calendar: calendar, now: clock)
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries,
                                    records: personalRecords, userExercises: userExercises, library: library, calendar: calendar,
-                                   now: clock)
+                                   now: clock, exerciseSettings: settings)
         return StatsEnvironment(service: service, train: train, calendar: calendar, now: clock,
                                 nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock))
     }

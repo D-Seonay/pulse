@@ -94,18 +94,56 @@ import Testing
     #expect(try await photos.image(of: photo.id) == Sample.photoImage(seed: 7))
 }
 
+@Test func v7StoreOpensAsV8KeepingProfile() async throws {
+    let directory = try makeStoreDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let knownID = UUID()
+    try writeV7Store(in: directory, profileID: knownID)
+
+    let container = try PersistenceStack.makeContainer(directory: directory)
+    let profile = try #require(try await SwiftDataProfileRepository(modelContainer: container).load())
+    #expect(profile.id == knownID && profile.firstName == "Mathéo")
+    #expect(profile.sleepGoalMinutes == nil && profile.weekdayWakeMinutes == nil && profile.weekendWakeMinutes == nil)
+    #expect(profile.bedtimeReminderEnabled == false && profile.bedtimeReminderLeadMinutes == nil)
+}
+
+/// Un magasin V8 avec deux scores et deux check-ins pour le même jour (deux appareils), une lecture locale de ce jour et une autre
+/// écrite à minuit d'un autre fuseau, et un brouillon de course à l'ancien format : à l'ouverture en V9, un seul score et un seul
+/// check-in vivants, les plus récents, tous avec leur clé ; la lecture d'ici prend sa clé, celle de l'autre fuseau, dont le jour
+/// n'est qu'estimé, reste sans clé ; le brouillon se relit.
+@Test func v8StoreWithDuplicateDaysOpensAsV9WithOneRowPerDay() async throws {
+    let directory = try makeStoreDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let draft = try writeV8Store(in: directory)
+
+    let container = try PersistenceStack.makeContainer(directory: directory)
+    let context = ModelContext(container)
+    let recoveries = try context.fetch(FetchDescriptor<StoredDailyRecovery>(predicate: #Predicate { $0.deletedAt == nil }))
+    #expect(recoveries.map(\.score) == [70])
+    #expect(try context.fetchCount(FetchDescriptor<StoredDailyRecovery>()) == 2)
+    let checkIns = try context.fetch(FetchDescriptor<StoredCheckIn>(predicate: #Predicate { $0.deletedAt == nil }))
+    #expect(checkIns.map(\.score) == [80])
+    #expect((recoveries.map(\.dayKey) + checkIns.map(\.dayKey)).allSatisfy { $0 != nil })
+    let readings = try context.fetch(FetchDescriptor<StoredRecoveryReading>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)]))
+    #expect(readings.map(\.sdnnMs) == [55, 45])
+    #expect(readings.map { $0.dayKey != nil } == [true, false])
+    #expect(try await SwiftDataRunDraftStore(modelContainer: container).load() == draft)
+}
+
 private func makeStoreDirectory() throws -> URL {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     return directory
 }
 
-/// Les modèles synchronisés de la V2, avec les copies figées des six modèles modifiés en V3.
+/// Les modèles synchronisés de la V2, avec les copies figées des six modèles modifiés en V3, du profil modifié en V8 et du score
+/// et du check-in modifiés en V9.
 private let v2SyncedModels: [any PersistentModel.Type] = [
-    StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
+    PulseSchemaV7.StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
     PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self, PulseSchemaV2.StoredWorkoutSession.self,
-    PulseSchemaV2.StoredWorkoutSet.self, StoredScheduledDay.self, StoredDailyRecovery.self, StoredCheckIn.self,
-    StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self
+    PulseSchemaV2.StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV8.StoredDailyRecovery.self,
+    PulseSchemaV8.StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self,
+    StoredPersonalRecord.self
 ]
 
 /// Les modèles locaux d'avant la V4.
@@ -130,7 +168,8 @@ private func writeV1Store(in directory: URL, profileID: UUID) throws {
     let synced: [any PersistentModel.Type] = [
         PulseSchemaV1.StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
         PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self, PulseSchemaV2.StoredWorkoutSession.self,
-        PulseSchemaV2.StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV1.StoredDailyRecovery.self, StoredCheckIn.self,
+        PulseSchemaV2.StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV1.StoredDailyRecovery.self,
+        PulseSchemaV8.StoredCheckIn.self,
         StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self
     ]
     let container = try makeFrozenContainer(PulseSchemaV1.self, synced: synced, in: directory)
@@ -197,10 +236,12 @@ private func insertV2Session(in context: ModelContext) {
 private func writeV3Store(in directory: URL) throws {
     let container = try makeFrozenContainer(PulseSchemaV3.self, synced: PulseSchemaV4.syncedModels, in: directory)
     let context = ModelContext(container)
-    let recovery = StoredDailyRecovery(DailyRecovery(day: Fixed.calendar.startOfDay(for: Fixed.t0), score: 60, category: .normal,
-                                                     isEstimated: false, calibration: .ready,
-                                                     createdAt: Fixed.t0, updatedAt: Fixed.t0))
-    recovery.sdnnMs = 50   // `init` n'écrit plus les valeurs brutes : on reproduit l'ancienne ligne V3
+    let recovery = PulseSchemaV8.StoredDailyRecovery()
+    recovery.day = Fixed.calendar.startOfDay(for: Fixed.t0)
+    recovery.score = 60
+    recovery.createdAt = Fixed.t0
+    recovery.updatedAt = Fixed.t0
+    recovery.sdnnMs = 50   // l'ancienne ligne V3 porte encore la valeur brute
     context.insert(recovery)
     let session = StoredWorkoutSession(WorkoutSession(startedAt: Fixed.t0, kind: .run, source: .appleHealth, status: .completed,
                                                       title: "Course", createdAt: Fixed.t0, updatedAt: Fixed.t0))
@@ -231,4 +272,124 @@ private func writeV5Store(in directory: URL) throws -> UUID {
     context.insert(StoredRunTrack(Sample.runTrack(sessionID: run.id)))
     try context.save()
     return run.id
+}
+
+/// Écrit un magasin V7 : un profil figé avec un prénom, sans réglage de sommeil.
+private func writeV7Store(in directory: URL, profileID: UUID) throws {
+    let container = try makeFrozenContainer(PulseSchemaV7.self, synced: PulseSchemaV7.syncedModels,
+                                            local: PulseSchemaV8.localModels, in: directory)
+    let context = ModelContext(container)
+    let profile = PulseSchemaV7.StoredProfile()
+    profile.id = profileID
+    profile.firstName = "Mathéo"
+    profile.createdAt = Fixed.t0
+    context.insert(profile)
+    try context.save()
+}
+
+/// Écrit un magasin V8 : deux scores, deux check-ins et deux lectures pour le même jour, le second plus récent, et un brouillon
+/// de course entier dans `payload`. Renvoie le brouillon.
+private func writeV8Store(in directory: URL) throws -> RunDraft {
+    let container = try makeFrozenContainer(PulseSchemaV8.self, synced: PulseSchemaV8.syncedModels,
+                                            local: PulseSchemaV8.localModels, in: directory)
+    let context = ModelContext(container)
+    // Minuit du fuseau de la machine, celui que la réparation de `PersistenceStack` lit : un jour sûr, pas une estimation.
+    let day = Calendar.autoupdatingCurrent.startOfDay(for: Fixed.t0)
+    for (index, updatedAt) in [Fixed.t1, Fixed.t2].enumerated() {
+        let recovery = PulseSchemaV8.StoredDailyRecovery()
+        recovery.day = day
+        recovery.score = 60 + Double(index) * 10
+        recovery.updatedAt = updatedAt
+        context.insert(recovery)
+        let checkIn = PulseSchemaV8.StoredCheckIn()
+        checkIn.day = day
+        checkIn.score = 70 + Double(index) * 10
+        checkIn.updatedAt = updatedAt
+        context.insert(checkIn)
+        let reading = PulseSchemaV8.StoredRecoveryReading()
+        reading.day = index == 0 ? day.addingTimeInterval(3_600) : day   // la première, à minuit d'un autre fuseau
+        reading.sdnnMs = 45 + Double(index) * 10
+        reading.updatedAt = updatedAt
+        context.insert(reading)
+    }
+    let draft = Sample.runDraft()
+    let row = PulseSchemaV8.StoredRunDraft()
+    row.id = draft.sessionID
+    row.payload = try JSONEncoder().encode(draft)
+    context.insert(row)
+    try context.save()
+    return draft
+}
+
+/// Un magasin V9 avec un check-in : à l'ouverture en V10, les données restent et le journal, vide, s'écrit.
+@Test func v9StoreOpensAsV10KeepingDataAndAcceptsJournal() async throws {
+    let directory = try makeStoreDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    do {
+        let container = try makeFrozenContainer(PulseSchemaV9.self, synced: PulseSchemaV9.syncedModels,
+                                                local: PulseSchemaV9.localModels, in: directory)
+        let context = ModelContext(container)
+        let checkIn = StoredCheckIn(CheckIn(day: Calendar.autoupdatingCurrent.startOfDay(for: Fixed.t0),
+                                            answers: CheckInAnswers(sleep: 3, pain: 4, motivation: 2), score: 64,
+                                            createdAt: Fixed.t1, updatedAt: Fixed.t1))
+        context.insert(checkIn)
+        try context.save()
+    }
+
+    let container = try PersistenceStack.makeContainer(directory: directory)
+    let context = ModelContext(container)
+    #expect(try context.fetch(FetchDescriptor<StoredCheckIn>()).map(\.score) == [64])
+    #expect(try context.fetchCount(FetchDescriptor<StoredJournalEntry>()) == 0)
+    let journal = SwiftDataJournalRepository(modelContainer: container, calendar: .autoupdatingCurrent)
+    let day = Calendar.autoupdatingCurrent.startOfDay(for: Fixed.t0)
+    try await journal.save(JournalEntry(day: day, tags: [.alcohol], note: nil, createdAt: Fixed.t1, updatedAt: Fixed.t1))
+    let nextDay = try #require(Calendar.autoupdatingCurrent.date(byAdding: .day, value: 1, to: day))
+    #expect(try await journal.entries(from: day, to: nextDay).map(\.tags) == [[.alcohol]])
+}
+
+/// Un magasin V10 avec un profil (barre de 17,5 kg) et les réglages d'un exercice : à l'ouverture en V11, les données restent,
+/// les nouveaux champs prennent leur valeur par défaut, puis acceptent la barre, l'ancienneté et l'objectif à long terme.
+@Test func v10StoreOpensAsV11KeepingDataAndAcceptsNewSettings() async throws {
+    let directory = try makeStoreDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+    let profileID = UUID()
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    do {
+        let container = try makeFrozenContainer(PulseSchemaV10.self, synced: PulseSchemaV10.syncedModels,
+                                                local: PulseSchemaV10.localModels, in: directory)
+        let context = ModelContext(container)
+        let profile = PulseSchemaV10.StoredProfile()
+        profile.id = profileID
+        profile.barWeightKg = 17.5
+        context.insert(profile)
+        let settings = PulseSchemaV10.StoredExerciseSettings()
+        settings.contentExerciseID = bench.contentID
+        settings.incrementKg = 1.25
+        context.insert(settings)
+        try context.save()
+    }
+
+    let container = try PersistenceStack.makeContainer(directory: directory)
+    let profiles = SwiftDataProfileRepository(modelContainer: container)
+    var profile = try #require(try await profiles.load())
+    #expect(profile.id == profileID && profile.barWeightKg == 17.5)
+    #expect(profile.womenBarWeightKg == 15 && profile.ezBarWeightKg == 10 && profile.trapBarWeightKg == 25)
+    #expect(profile.trainingAge == nil && profile.trainingAgeSetAt == nil)
+    let repository = SwiftDataExerciseSettingsRepository(modelContainer: container)
+    var settings = try #require(try await repository.settings(for: bench))
+    #expect(settings.incrementKg == 1.25 && settings.barType == nil && settings.longTermGoal == nil)
+    #expect(settings.rpeEnabled && settings.progressionEnabled)
+
+    profile.setTrainingAge(.twoToFiveYears, at: Fixed.t1)
+    profile.setBarWeightKg(12, for: .ez)
+    try await profiles.save(profile)
+    settings.barType = .women
+    settings.rpeEnabled = false
+    settings.longTermGoal = LongTermGoal(weightKg: 100, reps: 5, setAt: Fixed.t1)
+    try await repository.save(settings)
+    let saved = try #require(try await profiles.load())
+    #expect(saved.trainingAge == .twoToFiveYears && saved.trainingAgeSetAt == Fixed.t1 && saved.ezBarWeightKg == 12)
+    let savedSettings = try #require(try await repository.settings(for: bench))
+    #expect(savedSettings.barType == .women && !savedSettings.rpeEnabled && savedSettings.progressionEnabled)
+    #expect(savedSettings.longTermGoal == LongTermGoal(weightKg: 100, reps: 5, setAt: Fixed.t1))
 }

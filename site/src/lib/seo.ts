@@ -23,6 +23,7 @@ const FEATURE_LIST = [
   "Score de récupération chaque matin, à partir du sommeil, de la variabilité cardiaque (VFC) et de la fréquence cardiaque au repos lus dans Apple Santé",
   "Check-in de trois questions sans montre",
   "Écran Nuit avec les phases de sommeil",
+  "Journal du soir et Carnet, pour voir ce qui pèse sur la récupération",
   "Programme et séances de musculation ajustés à la récupération",
   "Course GPS avec annonces vocales et tracé",
   "Photos de séance et photos de corps privées",

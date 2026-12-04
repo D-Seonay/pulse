@@ -14,6 +14,12 @@ public struct LiveSessionView: View {
     private let showsPhotoButton: Bool
     @State private var rpeSet: UUID?
     @State private var isAddingExercise = false
+    /// Le balayage à la deuxième série, puis « Valider » sur la Live Activity à une séance suivante (issue #100) : une astuce
+    /// au plus par ouverture de l'écran.
+    @State private var tipPlace = PulseTipPlace(.ordered) {
+        SwipeSetTip()
+        LiveActivityTip()
+    }
     @Environment(\.pulseTheme) private var theme
 
     /// `showsPhotoButton` est faux quand le récap, qui a la section Photos, est ouvert par-dessus : un seul des deux écrans
@@ -40,6 +46,13 @@ public struct LiveSessionView: View {
             }
             exerciseList
         }
+        .onAppear(perform: updateTipEligibility)
+        .onChange(of: LiveSessionTipRules.swipeSet(in: model.session)) { updateTipEligibility() }
+        // Les paramètres des astuces gardent leur valeur tout le lancement : l'écran fermé, aucune ne reste éligible.
+        .onDisappear {
+            SwipeSetTip.isEligible = false
+            LiveActivityTip.isEligible = false
+        }
         .background(PulsePalette.liveBackground.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) { bottomPanel }
         .pulseAnimation(.snappy(duration: 0.2), value: model.focus)
@@ -48,7 +61,14 @@ public struct LiveSessionView: View {
         // Le bandeau de repos est lu après toute la liste : son début et sa fin sont annoncés, une fois chacun.
         .pulseAnnounceOnce(restAnnouncement?.text, id: restAnnouncement?.event)
         .sheet(isPresented: $isAddingExercise) { library }
+        // Le minuteur de repos en plein écran (issue #184), ouvert par l'anneau du bandeau ou le réglage automatique.
+        .restFullScreenCover(isPresented: isShowingRestFullScreen) { RestFullScreen(model: model) }
         .preferredColorScheme(.dark)
+    }
+
+    /// Une fermeture par la vue (`dismiss()`) retire aussi la demande du modèle.
+    private var isShowingRestFullScreen: Binding<Bool> {
+        Binding(get: { model.isRestFullScreen }, set: { if !$0 { model.closeRestFullScreen() } })
     }
 
     // MARK: Liste
@@ -56,6 +76,15 @@ public struct LiveSessionView: View {
     private var exerciseList: some View {
         ScrollViewReader { proxy in
             List {
+                // L'astuce défile avec la liste, en première rangée : elle ne décale pas l'écran sous le pouce.
+                if tipPlace.tip != nil {
+                    Section {
+                        PulseTipView(place: tipPlace)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .listRowInsets(EdgeInsets())
+                    }
+                }
                 let exercises = model.session.exercises
                 let upcoming = model.session.upcomingSetID
                 ForEach(Array(exercises.enumerated()), id: \.element.id) { index, exercise in
@@ -73,8 +102,9 @@ public struct LiveSessionView: View {
             .scrollContentBackground(.hidden)
             .liveSectionSpacing()
             .contentMargins(.horizontal, 12, for: .scrollContent)
-            // Une série ajoutée ou supprimée, un exercice déplacé : les lignes glissent au lieu de sauter.
+            // Une série ajoutée ou supprimée, un exercice déplacé, une astuce qui arrive : les lignes glissent au lieu de sauter.
             .pulseAnimation(.snappy(duration: 0.3), value: layoutSignature)
+            .pulseAnimation(.snappy(duration: 0.3), value: tipPlace.tipID)
             .onChange(of: model.focus) { _, focus in
                 if let focus { proxy.scrollTo(focus.set, anchor: .center) }
             }
@@ -82,6 +112,13 @@ public struct LiveSessionView: View {
                 if let set { proxy.scrollTo(set, anchor: .center) }
             }
         }
+    }
+
+    /// Les astuces de la séance suivent ses séries, à chaque ouverture de l'écran et à chaque série validée ou rouverte.
+    private func updateTipEligibility() {
+        SwipeSetTip.isEligible = LiveSessionTipRules.swipeSet(in: model.session)
+        LiveActivityTip.isEligible = LiveSessionTipRules.liveActivity(in: model.session,
+                                                                     activitiesEnabled: LiveSessionTipRules.activitiesEnabled)
     }
 
     /// Ce qui change la forme de la liste : l'ordre des exercices et de leurs séries.

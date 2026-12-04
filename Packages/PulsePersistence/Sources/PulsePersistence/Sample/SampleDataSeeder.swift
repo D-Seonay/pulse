@@ -29,6 +29,9 @@ public struct SampleDataSeeder: Sendable {
         try await recovery.save(measuredRecovery(day: yesterday, now: now))
         try await recovery.save(estimatedRecovery(day: now))
         try await recovery.save(checkIn(day: now))
+        try await SwiftDataJournalRepository(modelContainer: container, calendar: calendar)
+            .save(JournalEntry(day: yesterday, tags: [.lateMeal, .stress], note: "Dîner tard après le travail", createdAt: now,
+                               updatedAt: now))
         try await seedSupplements(now: now)
         try await SwiftDataBodyMeasurementRepository(modelContainer: container)
             .save(BodyMeasurement(date: yesterday, weightKg: 78, bodyFatPercent: nil, source: .manual, createdAt: now, updatedAt: now))

@@ -12,8 +12,10 @@ public final class LiveSessionCoordinator {
     public private(set) var current: LiveSession?
     public var isPresented = false
     public private(set) var errorMessage: String?
-    /// Un avertissement affiché une seule fois (notifications refusées).
+    /// Un avertissement affiché une seule fois par appareil (notifications refusées).
     public private(set) var notice: String?
+    /// Une demande de note attend la fermeture de l'écran de séance (`takePendingReview()`).
+    public private(set) var isReviewPending = false
 
     @ObservationIgnored private let environment: LiveSessionEnvironment
     @ObservationIgnored private var liveModel: LiveSessionModel?
@@ -42,8 +44,8 @@ public final class LiveSessionCoordinator {
     }
 
     /// Présente la séance en cours si elle existe, sinon en démarre une. Un second appel pendant un démarrage est ignoré. Une
-    /// séance neuve demande l'autorisation des notifications (une fois par lancement) et signale un refus une fois ; présenter
-    /// une séance déjà en cours n'y touche pas.
+    /// séance neuve demande l'autorisation des notifications (une fois par lancement) et signale un refus une seule fois par
+    /// appareil, tant que le réglage « Fin de repos » est allumé ; présenter une séance déjà en cours n'y touche pas.
     public func start(_ launch: SessionLaunch) async {
         guard !isStarting else { return }
         isStarting = true
@@ -96,10 +98,11 @@ public final class LiveSessionCoordinator {
     /// « Abandonner » du bandeau : garde les séries validées. Une séance laissée ouverte plus de 3 h se clôt à l'heure proposée
     /// (spec M4 §16), sinon à maintenant.
     public func abandonFromBanner() async {
-        guard current != nil else { return }
+        guard let session = current else { return }
         let endedAt = await environment.service.suggestedEnd() ?? environment.now()
         do {
             let abandoned = try await environment.service.abandon(endedAt: endedAt)
+            LiveSessionTips.sessionSaved(abandoned, isPastEntry: session.isPastEntry)
             await liveModel?.discardPhotosIfUnsaved(after: abandoned)
             didFinish()
             errorMessage = nil
@@ -122,15 +125,24 @@ public final class LiveSessionCoordinator {
     public func finishFlow() -> FinishFlowModel {
         if let flowModel { return flowModel }
         let flow = FinishFlowModel(live: model(), onFinished: { [weak self] in self?.didFinish() },
-                                   onMinimize: { [weak self] in self?.minimize() })
+                                   onMinimize: { [weak self] in self?.minimize() },
+                                   onReviewWanted: { [weak self] in self?.isReviewPending = true })
         flowModel = flow
         return flow
+    }
+
+    /// Vrai quand l'écran de séance est présenté et voit le repos finir en direct : il joue alors lui-même le son de fin, et la
+    /// notification de fin de repos se tait au premier plan. Séance réduite (autre onglet) ou bandeau de repos qui ne se
+    /// redessine plus (écran recouvert) : faux, la notification sonne.
+    public func isWatchingRestEnd(at now: Date) -> Bool {
+        isPresented && liveModel?.isWatchingRestEnd(at: now) == true
     }
 
     /// Le chevron de l'écran de séance : l'écran se ferme, la séance continue (repos, Live Activity) et le bandeau « Reprendre
     /// la séance » la rouvre sur le même modèle.
     public func minimize() {
         guard current != nil else { return }
+        liveModel?.restFullScreenDidDisappear()
         isPresented = false
     }
 
@@ -142,8 +154,17 @@ public final class LiveSessionCoordinator {
     }
 
     private func dropModels() {
+        // L'écran de séance part avec son modèle, et le minuteur en plein écran avec lui : la veille revient sans attendre la
+        // disparition de la vue.
+        liveModel?.restFullScreenDidDisappear()
         liveModel = nil
         flowModel = nil
+    }
+
+    /// Vrai une fois si le récap enregistré a demandé une note : l'appelant la fait, la demande est consommée.
+    public func takePendingReview() -> Bool {
+        defer { isReviewPending = false }
+        return isReviewPending
     }
 
     public func dismissNotice() {
@@ -155,10 +176,15 @@ public final class LiveSessionCoordinator {
         errorMessage = nil
     }
 
+    /// L'autorisation ne sert ici qu'à la notification de fin de repos : « Fin de repos » coupée dans Pulse, rien n'est demandé
+    /// ni signalé, et la demande reste à faire pour le jour où le réglage revient. L'avis d'un refus est retenu dans les
+    /// préférences : il ne revient pas à chaque lancement.
     private func requestNotificationsOnce() async {
-        guard !hasRequestedAuthorization else { return }
+        guard !hasRequestedAuthorization, await environment.service.restNotificationsEnabled() else { return }
         hasRequestedAuthorization = true
-        guard !(await environment.notifications.requestAuthorization()) else { return }
+        guard !(await environment.notifications.requestAuthorization()),
+              !environment.once.hasHappened(.notificationsDisabledNotice) else { return }
+        environment.once.record(.notificationsDisabledNotice)
         notice = String(localized: """
             Notifications désactivées : la fin du repos ne sonnera pas écran verrouillé. Tu peux les activer dans Réglages.
             """, bundle: .module)

@@ -2,8 +2,10 @@ import Foundation
 import PulseContent
 import PulseDomain
 import PulseServices
+import TrainFeature
 
-/// Tout ce dont l'onboarding a besoin du dehors : dépôts, Apple Santé, notifications, contenu, étape retenue et horloge.
+/// Tout ce dont l'onboarding a besoin du dehors : dépôts, Apple Santé, notifications, contenu, étape retenue, horloge et l'import
+/// Hevy de l'onglet Séance.
 public struct OnboardingEnvironment: Sendable {
     public var profiles: any ProfileRepository
     public var programs: any ProgramRepository
@@ -15,11 +17,16 @@ public struct OnboardingEnvironment: Sendable {
     public var stepStore: any OnboardingStepStore
     public var calendar: Calendar
     public var now: @Sendable () -> Date
+    /// Retient, dans les mêmes préférences que l'étape, que l'accès à Apple Santé a été demandé : l'app ne propose
+    /// « Connecter Apple Santé » qu'à qui a passé cette étape. En mémoire par défaut (tests, aperçus).
+    public var once: any OnceLog
+    /// L'onglet Séance, pour l'import Hevy facultatif du dernier écran ; `nil` : l'écran ne l'offre pas.
+    public var train: TrainEnvironment?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, health: any HealthSampleSource,
                 nightHistory: NightHistory, scores: DailyScoreService, notifications: any NotificationAuthorizing,
                 library: ContentLibrary, stepStore: any OnboardingStepStore, calendar: Calendar,
-                now: @escaping @Sendable () -> Date) {
+                now: @escaping @Sendable () -> Date, once: any OnceLog = InMemoryOnceLog(), train: TrainEnvironment? = nil) {
         self.profiles = profiles
         self.programs = programs
         self.health = health
@@ -30,5 +37,7 @@ public struct OnboardingEnvironment: Sendable {
         self.stepStore = stepStore
         self.calendar = calendar
         self.now = now
+        self.once = once
+        self.train = train
     }
 }

@@ -122,13 +122,15 @@ extension RunSessionService {
         try await workouts.save(session)
     }
 
-    /// Supprime la séance, son tracé et l'entraînement écrit dans Santé. Un échec côté Santé ne bloque pas la suppression.
-    /// Sans identifiant Santé (écriture laissée à HealthKit, iPhone verrouillé), l'entraînement est cherché par celui de la
-    /// course.
+    /// Supprime la séance, son tracé, son fichier GPX et l'entraînement écrit dans Santé. Un échec côté Santé ne bloque pas la
+    /// suppression. Sans identifiant Santé (écriture laissée à HealthKit, iPhone verrouillé), l'entraînement est cherché par
+    /// celui de la course.
     public func deleteRun(sessionID: UUID) async throws {
         let session = try await workouts.session(id: sessionID)
         try await tracks.delete(sessionID: sessionID)
         try await workouts.delete(id: sessionID)
+        await bestEfforts?.remove([sessionID])
+        RunGPXFile.remove(sessionID: sessionID)
         if let healthKitID = session?.healthKitUUID.flatMap(UUID.init(uuidString:)) {
             try? await recorder.deleteWorkout(id: healthKitID)
         } else if session != nil {
@@ -155,11 +157,19 @@ extension RunSessionService {
             healthKitUUID: healthKitID?.uuidString, createdAt: date, updatedAt: date)
         try await workouts.save(session)
         guard !builder.accepted.isEmpty else { return RunRecapData(session: session, track: nil) }
+        let samples = builder.segmentSamples(pauses: draft.pauses)
+        // Les efforts d'un fractionné guidé, recalculés jusqu'à la fin comme pendant la course, pour leur allure.
+        let efforts = draft.launch.intervals.map { workout in
+            IntervalTimeline.progress(of: workout, samples: samples, skips: draft.intervalSkips, movingSeconds: moving)
+                .efforts(hasDistance: !draft.locationDenied)
+        } ?? []
         let track = RunTrack(
             id: draft.sessionID, points: RouteSimplifier.simplify(builder.accepted),
             splits: builder.splits(pauses: draft.pauses, end: end), elevationGainMeters: builder.elevationGainMeters(),
-            createdAt: date, updatedAt: date)
+            intervalEfforts: efforts, createdAt: date, updatedAt: date)
         try await tracks.save(track)
+        // Les meilleurs segments viennent des points bruts en temps de mouvement : plus justes que ceux relus sur le tracé simplifié.
+        await bestEfforts?.save([RunBestEffortIndex.efforts(sessionID: draft.sessionID, samples: samples)])
         return RunRecapData(session: session, track: track)
     }
 

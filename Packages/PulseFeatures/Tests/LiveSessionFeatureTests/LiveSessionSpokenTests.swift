@@ -40,7 +40,7 @@ import Testing
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .bodyweight) == "Lest (kg)")
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .assisted) == "Assistance (kg)")
         #expect(LiveSetRow.cellTitle(for: .reps, loadKind: .external) == "Reps")
-        #expect(LiveSetRow.cellTitle(for: .duration, loadKind: .external) == "Sec")
+        #expect(LiveSetRow.cellTitle(for: .duration, loadKind: .external) == "Durée")
     }
 
     @Test func checkSaysTheSetAndItsState() {
@@ -48,6 +48,11 @@ import Testing
         #expect(LiveSetRow.checkSpokenLabel(index: 0, type: .warmup) == "Série 1, échauffement")
         #expect(LiveSetRow.checkSpokenValue(isDone: true) == "validée")
         #expect(LiveSetRow.checkSpokenValue(isDone: false) == "non validée")
+    }
+
+    /// Sans balayage, VoiceOver supprime une série par le menu de son numéro : l'indice du menu le dit (issue #100).
+    @Test func theTypeMenuSaysItAlsoDeletesTheSet() {
+        #expect(LiveSetRow.typeMenuHint == "Change le type de la série, ou la supprime")
     }
 
     @Test func rowsStackFromTheLargerTextSizes() {
@@ -97,7 +102,8 @@ import Testing
         #expect(NumericKeypad.valueAnnouncement(field: .weight, text: "62,") == "62 virgule")
         #expect(NumericKeypad.valueAnnouncement(field: .reps, text: "8") == "8 répétitions")
         #expect(NumericKeypad.valueAnnouncement(field: .reps, text: "1") == "1 répétition")
-        #expect(NumericKeypad.valueAnnouncement(field: .duration, text: "45") == "45 secondes")
+        #expect(NumericKeypad.valueAnnouncement(field: .duration, text: "0:45") == "45 secondes")
+        #expect(NumericKeypad.valueAnnouncement(field: .duration, text: "1:30") == "1 minute 30")
         #expect(NumericKeypad.valueAnnouncement(field: .reps, text: "") == "vide")
     }
 
@@ -116,7 +122,7 @@ import Testing
         #expect(NumericKeypad.spokenTitle(exercise: "Dips", setIndex: 0, field: .reps, loadKind: .bodyweight)
                 == "Dips, série 1, répétitions")
         #expect(NumericKeypad.spokenTitle(exercise: "Gainage", setIndex: 2, field: .duration, loadKind: .bodyweight)
-                == "Gainage, série 3, secondes")
+                == "Gainage, série 3, durée")
         #expect(RPEPicker.spokenTitle(exercise: "Squat", setIndex: 2) == "Squat, série 3, RPE")
     }
 

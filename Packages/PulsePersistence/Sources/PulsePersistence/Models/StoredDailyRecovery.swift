@@ -28,6 +28,9 @@ public final class StoredDailyRecovery {
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
+    /// Le jour civil, « 2026-11-27 », arrivé en V9 : `nil` pour une ligne écrite avant, ou par une version plus ancienne de l'app
+    /// sur un autre appareil ; sa clé se déduit alors de `day`.
+    public var dayKey: String?
 
     public init(_ recovery: DailyRecovery) {
         id = recovery.id
@@ -70,7 +73,7 @@ public final class StoredDailyRecovery {
                       asleepMinutes: asleepMinutes, deepMinutes: deepMinutes,
                       missingFactors: CodableColumn.decode([Factor].self, from: missingFactors, default: []),
                       calibration: CodableColumn.decode(CalibrationState.self, from: calibration, default: .ready),
-                      adjustments: CodableColumn.decode([SessionAdjustment].self, from: adjustments, default: []),
+                      adjustments: CodableColumn.decodeList(SessionAdjustment.self, from: adjustments),
                       frozenAt: frozenAt, originalSessionChosen: originalSessionChosen, createdAt: createdAt, updatedAt: updatedAt)
     }
 }

@@ -1,4 +1,5 @@
 import Foundation
+import PulseDomain
 import Testing
 @testable import WidgetFeature
 
@@ -84,5 +85,15 @@ struct SessionActivityTextTests {
         let label = SessionActivityText.accessibilityLabel(title: "Push", isResting: false, nextSet: nil, doneSets: 0,
                                                            plannedSets: 0)
         #expect(label == "Séance Push")
+    }
+
+    @Test func aLoadInPoundsIsSpokenInPounds() {
+        #expect(SessionActivityText.spokenNextSet("Squat barre · série 1 · 135 lb × 5")
+            == "Squat barre, série 1, 135 livres, 5 répétitions")
+        #expect(SessionActivityText.spokenNextSet("Dips · série 2 · +22,5 lb × 8") == "Dips, série 2, plus 22,5 livres, 8 répétitions")
+        // L'unité dite est celle du texte, même quand l'app est dans l'autre unité.
+        PulseUnits.$scoped.withValue(PulseUnits(weightUnit: .lb)) {
+            #expect(SessionActivityText.spokenNextSet("Squat barre · 70 kg × 5") == "Squat barre, 70 kilos, 5 répétitions")
+        }
     }
 }

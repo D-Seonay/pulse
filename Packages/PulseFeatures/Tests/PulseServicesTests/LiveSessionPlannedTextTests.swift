@@ -26,7 +26,8 @@ struct LiveSessionPlannedTextTests {
 
     @Test func withoutLoadOnlyTheValueRemains() {
         #expect(exercise(.bodyweight).plannedText(for: set(reps: 12)) == "12 rép.")
-        #expect(exercise(.bodyweight, tracksDuration: true).plannedText(for: set(seconds: 45)) == "45 s")
+        #expect(exercise(.bodyweight, tracksDuration: true).plannedText(for: set(seconds: 45)) == "0:45")
+        #expect(exercise(.bodyweight, tracksDuration: true).plannedText(for: set(seconds: 90)) == "1:30")
         #expect(exercise(.external).plannedText(for: set()) == nil)
     }
 }

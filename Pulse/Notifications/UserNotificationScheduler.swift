@@ -1,11 +1,12 @@
 import Foundation
 import PulseDomain
+import PulseServices
 import UserNotifications
 
-/// La notification du score du matin, envoyée tout de suite, celle de la fin du repos, les rappels de compléments, celui d'une
-/// course oubliée, et la suppression des notifications de Pulse.
+/// La notification du score du matin, envoyée tout de suite, celle de la fin du repos, les rappels de compléments, ceux du
+/// coucher, celui d'une course oubliée, celui des photos de corps, et la suppression des notifications de Pulse.
 struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling, RestTimerNotifying, SupplementReminderScheduling,
-    RunReminderScheduling {
+    BedtimeReminderScheduling, RunReminderScheduling, BodyPhotoReminderScheduling {
     static let morningScoreIdentifier = "fr.seonay.pulse.morning-score"
     /// Un seul identifiant : chaque nouveau repos remplace la notification du précédent.
     static let restTimerIdentifier = "fr.seonay.pulse.rest-timer"
@@ -16,8 +17,14 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
     static let supplementTakeAction = "fr.seonay.pulse.supplement.take"
     static let supplementIDKey = "supplementID"
     static let supplementDayKey = "day"
+    /// Le début de l'identifiant d'un rappel de coucher, suivi du jour du soir concerné.
+    static let bedtimePrefix = "fr.seonay.pulse.bedtime."
     /// Un seul identifiant : chaque report du rappel remplace le précédent.
     static let runForgottenIdentifier = "fr.seonay.pulse.run-forgotten"
+    /// Le début de l'identifiant d'un rappel de photos de corps, suivi de son rang.
+    static let bodyPhotoPrefix = "fr.seonay.pulse.body-photo."
+    /// Le son de fin de repos de Pulse (#186), le même que joue l'écran de séance : `Pulse/Sounds`, à la racine du paquet.
+    static let restEndSoundName = UNNotificationSoundName(PulseSound.restEnd.fileName)
 
     let now: @Sendable () -> Date
 
@@ -29,7 +36,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         content.sound = .default
         content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue]
         let request = UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: nil)
-        try? await UNUserNotificationCenter.current().add(request)
+        await UNUserNotificationCenter.current().addLogged(request)
     }
 
     func cancelMorningScore() async {
@@ -51,7 +58,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Self.restEndDelay(until: date, now: now()), repeats: false)
         let request = UNNotificationRequest(identifier: Self.restTimerIdentifier, content: Self.restEndContent(message),
                                             trigger: trigger)
-        try? await center.add(request)
+        await center.addLogged(request)
     }
 
     func cancelRestEnd() async {
@@ -60,12 +67,14 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         center.removeDeliveredNotifications(withIdentifiers: [Self.restTimerIdentifier])
     }
 
-    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2).
+    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2), avec
+    /// le son Pulse. Comme tout son de notification, il se tait en mode silencieux ; le réglage « Son de fin de repos » ne le
+    /// coupe pas (il ne vaut que dans l'app), les réglages d'iOS le peuvent.
     static func restEndContent(_ message: RestEndMessage) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
-        content.sound = .default
+        content.sound = UNNotificationSound(named: restEndSoundName)
         content.interruptionLevel = .timeSensitive
         return content
     }
@@ -95,7 +104,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
             let request = UNNotificationRequest(identifier: Self.supplementIdentifier(reminder, calendar: calendar),
                                                 content: Self.supplementContent(reminder),
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
-            try? await center.add(request)
+            await center.addLogged(request)
         }
     }
 
@@ -120,6 +129,41 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return content
     }
 
+    // MARK: - Coucher
+
+    /// Retire les rappels de coucher en attente, puis planifie ceux-ci, à l'heure locale de chacun. Juste après minuit, celui de
+    /// la veille peut encore attendre : jusqu'à huit à la fois.
+    func replaceBedtimeReminders(with reminders: [BedtimeReminder]) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.bedtimePrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+        let calendar = Calendar.current
+        for reminder in reminders {
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
+            let request = UNNotificationRequest(identifier: Self.bedtimeIdentifier(reminder, calendar: calendar),
+                                                content: Self.bedtimeContent(reminder),
+                                                trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+            await center.addLogged(request)
+        }
+    }
+
+    /// « fr.seonay.pulse.bedtime.2026-11-20 » : le jour du soir, même pour un rappel qui sonne après minuit.
+    static func bedtimeIdentifier(_ reminder: BedtimeReminder, calendar: Calendar) -> String {
+        let parts = calendar.dateComponents([.year, .month, .day], from: reminder.evening)
+        let day = String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        return "\(bedtimePrefix)\(day)"
+    }
+
+    /// Sans catégorie ni bouton : touché, il ouvre l'écran Nuit.
+    static func bedtimeContent(_ reminder: BedtimeReminder) -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = reminder.title
+        content.body = reminder.body
+        content.sound = .default
+        content.userInfo = [NotificationRouter.linkKey: AppLink.night.rawValue]
+        return content
+    }
+
     // MARK: - Course oubliée
 
     /// Remplace le rappel en attente, et retire celui d'un report précédent resté dans le centre de notifications.
@@ -129,7 +173,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: Self.restEndDelay(until: date, now: now()), repeats: false)
         let request = UNNotificationRequest(identifier: Self.runForgottenIdentifier, content: Self.runForgottenContent(),
                                             trigger: trigger)
-        try? await center.add(request)
+        await center.addLogged(request)
     }
 
     func cancelForgotten() async {
@@ -144,6 +188,39 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         content.title = String(localized: "Course toujours en cours ?")
         content.body = String(localized: "Aucun déplacement depuis 30 minutes. Ouvre Pulse pour la terminer.")
         content.sound = .default
+        return content
+    }
+
+    // MARK: - Photos de corps
+
+    /// Retire les rappels de photos de corps en attente et ceux déjà reçus, puis en planifie un à chaque date, à l'heure locale.
+    func replaceBodyPhotoReminders(at dates: [Date]) async {
+        let center = UNUserNotificationCenter.current()
+        let pending = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(Self.bodyPhotoPrefix) }
+        center.removePendingNotificationRequests(withIdentifiers: pending)
+        let delivered = await center.deliveredNotifications().map(\.request.identifier).filter { $0.hasPrefix(Self.bodyPhotoPrefix) }
+        center.removeDeliveredNotifications(withIdentifiers: delivered)
+        let calendar = Calendar.current
+        for (index, date) in dates.enumerated() {
+            let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
+            let request = UNNotificationRequest(identifier: "\(Self.bodyPhotoPrefix)\(index)", content: Self.bodyPhotoContent(),
+                                                trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
+            await center.addLogged(request)
+        }
+    }
+
+    func pendingBodyPhotoReminderCount() async -> Int {
+        await UNUserNotificationCenter.current().pendingNotificationRequests().filter { $0.identifier.hasPrefix(Self.bodyPhotoPrefix) }
+            .count
+    }
+
+    /// Neutre sur l'écran verrouillé : ni image, ni mot qui dise de quelles photos il s'agit. Touchée, elle ouvre les photos de
+    /// corps derrière Face ID.
+    static func bodyPhotoContent() -> UNMutableNotificationContent {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "C'est le moment de ta photo de suivi")
+        content.sound = .default
+        content.userInfo = [NotificationRouter.linkKey: AppLink.bodyPhotos.rawValue]
         return content
     }
 }

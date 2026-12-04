@@ -19,6 +19,9 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
         case .restingHeartRate:
             return try await quantityChanges(of: signal.kind, .restingHeartRate, unit: Self.beatsPerMinute,
                                              anchor: queryAnchor, dates: dates)
+        case .heartRate:
+            return try await quantityChanges(of: signal.kind, .heartRate, unit: Self.beatsPerMinute,
+                                             anchor: queryAnchor, dates: dates)
         case .sleep:
             return try await sleepChanges(anchor: queryAnchor, dates: dates)
         }
@@ -35,7 +38,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
     }
 
     private func biologicalSex() -> Sex? {
-        guard let sex = try? store.biologicalSex().biologicalSex else { return nil }
+        guard let sex = logger.attempt("Lecture du sexe en échec", { try store.biologicalSex().biologicalSex }) else { return nil }
         switch sex {
         case .female: return .female
         case .male: return .male
@@ -46,7 +49,9 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
     }
 
     private func birthDate() -> Date? {
-        guard let components = try? store.dateOfBirthComponents() else { return nil }
+        guard let components = logger.attempt("Lecture de la date de naissance en échec", { try store.dateOfBirthComponents() }) else {
+            return nil
+        }
         return (components.calendar ?? Calendar(identifier: .gregorian)).date(from: components)
     }
 
@@ -56,8 +61,12 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
             sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
             limit: 1
         )
-        guard let sample = try? await descriptor.result(for: store).first else { return nil }
-        return sample.quantity.doubleValue(for: unit)
+        do {
+            return try await descriptor.result(for: store).first?.quantity.doubleValue(for: unit)
+        } catch {
+            logger.failure("Lecture de la dernière mesure en échec", error)
+            return nil
+        }
     }
 
     // MARK: - Lectures ancrées
@@ -127,6 +136,30 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
                                 isFullRead: queryAnchor == nil)
     }
 
+    /// Les entraînements autres que course et vélo commencés après `start`, de toutes les apps, Pulse compris : c'est à la lecture
+    /// du cache que les siens sont écartés. La famille va dans `value`.
+    public func otherWorkoutChanges(since anchor: Data?, from start: Date) async throws -> HealthSampleChanges {
+        let queryAnchor = anchor.flatMap(Self.decodedAnchor)
+        let sessions = HealthKitWorkoutFamily.sessionTypes.map { HKQuery.predicateForWorkouts(with: $0) }
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            NSCompoundPredicate(notPredicateWithSubpredicate: NSCompoundPredicate(orPredicateWithSubpredicates: sessions)),
+            HKQuery.predicateForSamples(withStart: start, end: nil, options: [])
+        ])
+        let descriptor = HKAnchoredObjectQueryDescriptor(predicates: [.workout(predicate)], anchor: queryAnchor)
+        let result = try await descriptor.result(for: store)
+        let added = result.addedSamples.map { workout in
+            CachedHealthSample(
+                kind: .otherWorkout, start: workout.startDate, end: workout.endDate,
+                value: Double(HealthKitWorkoutFamily.family(of: workout.workoutActivityType).rawValue),
+                averageHeartRate: workout.statistics(for: HKQuantityType(.heartRate))?.averageQuantity()?
+                    .doubleValue(for: Self.beatsPerMinute),
+                durationMinutes: workout.duration / 60, healthKitUUID: workout.uuid.uuidString,
+                sourceBundleID: workout.sourceRevision.source.bundleIdentifier, fetchedAt: workout.endDate)
+        }
+        return try Self.changes(of: .otherWorkout, added: added, deleted: result.deletedObjects, newAnchor: result.newAnchor,
+                                isFullRead: queryAnchor == nil)
+    }
+
     // MARK: - Poids et masse grasse
 
     /// Le poids en kilos et la masse grasse en pourcentage 0…100 (HealthKit la rend en fraction), par la même requête ancrée que
@@ -145,6 +178,9 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
 
     /// Une ancre illisible vaut une ancre absente : la lecture repart de zéro.
     private static func decodedAnchor(_ data: Data) -> HKQueryAnchor? {
-        try? NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
+        let anchor = logger.attempt("Ancre Apple Santé illisible") {
+            try NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
+        }
+        return anchor ?? nil
     }
 }

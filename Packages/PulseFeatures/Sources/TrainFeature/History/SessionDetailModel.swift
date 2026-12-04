@@ -14,6 +14,13 @@ public enum SessionDetailError: Error, Equatable, Sendable {
     case nothingToSave
 }
 
+/// L'objectif du jour d'une série enregistrée : atteint (✓), ou manqué avec ce qui était visé.
+public enum SessionSetGoal: Equatable, Sendable {
+    case reached
+    /// `target` : « 80 × 10 », écrit comme la série ; `spokenTarget` : « 80 kilos, 10 répétitions ».
+    case missed(target: String, spokenTarget: String)
+}
+
 /// Une série du détail d'une séance.
 public struct SessionSetLine: Identifiable, Equatable, Sendable {
     public var id: UUID
@@ -24,14 +31,18 @@ public struct SessionSetLine: Identifiable, Equatable, Sendable {
     public var isRecord: Bool
     /// La même série dite en mots : « 70 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 45 secondes ».
     public var spokenText: String
+    /// `nil` sans objectif : échauffement, dégressive, premier passage, série tenue ou séance importée.
+    public var goal: SessionSetGoal?
 
-    public init(id: UUID, text: String, spokenText: String? = nil, type: SetType, rpe: Double?, isRecord: Bool) {
+    public init(id: UUID, text: String, spokenText: String? = nil, type: SetType, rpe: Double?, isRecord: Bool,
+                goal: SessionSetGoal? = nil) {
         self.id = id
         self.text = text
         self.spokenText = spokenText ?? text
         self.type = type
         self.rpe = rpe
         self.isRecord = isRecord
+        self.goal = goal
     }
 }
 
@@ -41,12 +52,19 @@ public struct SessionExerciseBlock: Identifiable, Equatable, Sendable {
     public var name: String
     public var note: String?
     public var sets: [SessionSetLine]
+    /// « A1 », « A2 », « A3 » : le repère de l'exercice dans son super set, `nil` hors groupe.
+    public var supersetLabel: String?
+    /// « kg × rép. », « lb × rép. » : ce que disent les nombres des séries, une fois par exercice ; `nil` sans série chargée.
+    public var unitText: String?
 
-    public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine]) {
+    public init(exercise: ExerciseReference, name: String, note: String?, sets: [SessionSetLine], supersetLabel: String? = nil,
+                unitText: String? = nil) {
         self.exercise = exercise
         self.name = name
         self.note = note
         self.sets = sets
+        self.supersetLabel = supersetLabel
+        self.unitText = unitText
     }
 
     public var id: ExerciseReference { exercise }
@@ -71,7 +89,9 @@ public final class SessionDetailModel {
 
     @ObservationIgnored private let environment: TrainEnvironment
     @ObservationIgnored private let sessionID: UUID
-    @ObservationIgnored private var directory: ExerciseDirectory
+    @ObservationIgnored private(set) var directory: ExerciseDirectory
+    /// Les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8) : leurs RPE sont masqués des lignes, pas effacés.
+    @ObservationIgnored private var rpeHidden: Set<ExerciseReference> = []
 
     public init(environment: TrainEnvironment, sessionID: UUID) {
         self.environment = environment
@@ -84,6 +104,8 @@ public final class SessionDetailModel {
         do {
             let userExercises = try await environment.userExercises.all(includeArchived: true)
             directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
+            // Le masquage n'est pas essentiel : des réglages illisibles laissent le détail s'afficher, RPE compris.
+            rpeHidden = ((try? await environment.exerciseSettings.all()) ?? []).rpeDisabledExercises
             session = try await environment.workouts.session(id: sessionID)
             isMissing = session == nil
             photos = makePhotos(for: session)
@@ -185,13 +207,15 @@ public final class SessionDetailModel {
         summary(spoken: true)
     }
 
-    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit.
+    /// Ce que VoiceOver lit en tête du détail : la date, les marques « importée de Hevy » et « abandonnée », puis le résumé dit
+    /// et les objectifs atteints.
     public var headerSpokenText: String {
         guard let session else { return "" }
         var parts = [dateText]
         if session.source == .hevy { parts.append(String(localized: "importée de Hevy", bundle: .module)) }
         if session.status == .abandoned { parts.append(String(localized: "abandonnée", bundle: .module)) }
         parts.append(summarySpokenText)
+        if let goals = TrainText.goalsSpoken(goalTally) { parts.append(goals) }
         return parts.joined(separator: ", ")
     }
 
@@ -228,8 +252,10 @@ public final class SessionDetailModel {
         }
         let tonnage = SessionTonnage.kilograms(of: session.sets, loadKind: directory.loadKind(of:))
         if tonnage > 0 {
-            metrics.append(ShareCardMetric(value: PulseFormat.grouped(tonnage, maxFractionDigits: 0),
-                                           label: String(localized: "kg soulevés", bundle: .module), caption: HistoryRow.tonnage(tonnage)))
+            let units = PulseUnits.current
+            metrics.append(ShareCardMetric(value: units.weightNumber(tonnage, maxFractionDigits: 0, grouped: true),
+                                           label: String(localized: "\(units.weightSymbol) soulevés", bundle: .module),
+                                           caption: HistoryRow.tonnage(tonnage)))
         }
         metrics.append(ShareCardMetric(value: "\(working.count)", label: String(localized: "Séries", bundle: .module),
                                        caption: TrainText.sets(working.count)))
@@ -252,7 +278,7 @@ public final class SessionDetailModel {
         var metrics: [ShareCardMetric] = []
         let distance = session.distanceMeters.flatMap { $0 > 0 ? $0 : nil }
         if let distance {
-            let text = String(localized: "\(PulseFormat.decimal(distance / 1_000, maxFractionDigits: 2)) km", bundle: .module)
+            let text = PulseUnits.current.distance(meters: distance, maxFractionDigits: 2)
             metrics.append(ShareCardMetric(value: text, label: String(localized: "Distance", bundle: .module), caption: text))
         }
         let minutes = HistoryModel.durationMinutes(of: session) ?? 0
@@ -274,15 +300,14 @@ public final class SessionDetailModel {
 
     /// « 5'29"/km » pour une course, « 24,5 km/h » pour une sortie vélo.
     nonisolated static func speedText(of session: WorkoutSession, meters: Double, minutes: Int) -> String? {
-        let kilometres = meters / 1_000
+        let units = PulseUnits.current
         if session.kind == .ride {
-            let speed = kilometres / (Double(minutes) / 60)
-            return String(localized: "\(PulseFormat.decimal(speed, maxFractionDigits: 1)) km/h", bundle: .module)
+            let speed = units.displayedDistance(meters: meters) / (Double(minutes) / 60)
+            return "\(PulseFormat.decimal(speed, maxFractionDigits: 1)) \(units.distanceSymbol)/h"
         }
-        let secondsPerKm = Int((Double(minutes * 60) / kilometres).rounded())
-        guard secondsPerKm > 0 else { return nil }
-        let rest = secondsPerKm % 60
-        return "\(secondsPerKm / 60)'\(rest < 10 ? "0" : "")\(rest)\"/km"
+        let secondsPerKm = Double(minutes * 60) / (meters / 1_000)
+        guard units.paceSeconds(secondsPerKilometer: secondsPerKm) > 0 else { return nil }
+        return units.pace(secondsPerKilometer: secondsPerKm)
     }
 
     // MARK: - Interne
@@ -304,7 +329,8 @@ public final class SessionDetailModel {
         return title.isEmpty ? String(localized: "Nouvelle routine", bundle: .module) : title
     }
 
-    /// Les exercices dans l'ordre de leur première série, chacun avec toutes ses séries, échauffement compris.
+    /// Les exercices dans l'ordre de leur première série, chacun avec toutes ses séries, échauffement compris, et son repère
+    /// de super set (« A1 ») lu sur sa première série de travail.
     private func makeBlocks(of session: WorkoutSession) -> [SessionExerciseBlock] {
         var order: [ExerciseReference] = []
         var setsByExercise: [ExerciseReference: [WorkoutSet]] = [:]
@@ -312,30 +338,37 @@ public final class SessionDetailModel {
             if setsByExercise[set.exercise] == nil { order.append(set.exercise) }
             setsByExercise[set.exercise, default: []].append(set)
         }
-        return order.map { reference in
+        let labels = SupersetLabel.labels(for: order.map { reference in
+            setsByExercise[reference]?.first { $0.setType != .warmup }?.supersetGroup
+        })
+        return order.enumerated().map { position, reference in
             let sets = setsByExercise[reference] ?? []
             let note = session.exerciseNotes.first { $0.exercise == reference }?.text
             return SessionExerciseBlock(
                 exercise: reference, name: directory.name(of: reference, fallback: sets.first?.exerciseName ?? ""),
-                note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)))
+                note: note?.isEmpty == false ? note : nil, sets: sets.map(line(for:)), supersetLabel: labels[position],
+                unitText: Self.unitText(of: sets))
         }
     }
 
     private func line(for set: WorkoutSet) -> SessionSetLine {
-        SessionSetLine(id: set.id, text: Self.text(of: set),
-                       spokenText: TrainText.spokenSet(of: set, loadKind: directory.loadKind(of: set.exercise)), type: set.setType,
-                       rpe: set.rpe, isRecord: set.isPersonalRecord)
+        let loadKind = directory.loadKind(of: set.exercise)
+        return SessionSetLine(id: set.id, text: Self.text(of: set), spokenText: TrainText.spokenSet(of: set, loadKind: loadKind),
+                              type: set.setType, rpe: rpeHidden.contains(set.exercise) ? nil : set.rpe,
+                              isRecord: set.isPersonalRecord,
+                              goal: Self.goal(of: set, loadKind: loadKind))
     }
 
-    /// « 70 × 5 » ; sans charge « 8 » ; une série tenue « 45 s » ; « — » sans rien de saisi.
-    static func text(of set: WorkoutSet) -> String {
+    /// « 70 × 5 » (la charge dans l'unité affichée) ; sans charge « 8 » ; une série tenue « 45 s » ; « — » sans rien de saisi.
+    static func text(of set: WorkoutSet, units: PulseUnits = .current) -> String {
         let weight = set.actualWeightKg ?? 0
+        let load = units.weightNumber(weight, maxFractionDigits: 2)
         if let reps = set.actualReps, reps > 0 {
-            return weight > 0 ? "\(PulseFormat.decimal(weight, maxFractionDigits: 2)) × \(reps)" : "\(reps)"
+            return weight > 0 ? "\(load) × \(reps)" : "\(reps)"
         }
         if let seconds = set.durationSeconds, seconds > 0 {
             return weight > 0
-                ? "\(PulseFormat.decimal(weight, maxFractionDigits: 2)) × \(PulseFormat.restDuration(seconds: seconds))"
+                ? "\(load) × \(PulseFormat.restDuration(seconds: seconds))"
                 : PulseFormat.restDuration(seconds: seconds)
         }
         return "—"

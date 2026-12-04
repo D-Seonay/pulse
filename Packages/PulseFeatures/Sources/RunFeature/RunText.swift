@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 
 /// Les textes de la course, affichés et parlés. À l'oral, les unités en toutes lettres via `PulseSpoken` ; à l'écran, les valeurs
-/// via `PulseFormat`. Des fonctions pures, testées.
+/// via `PulseUnits` (kilomètres ou miles selon la région). Des fonctions pures, testées.
 public enum RunText {
     private static let dash = "—"
     /// Rayon moyen de la Terre, en mètres, pour la distance du tracé.
@@ -13,7 +13,8 @@ public enum RunText {
     // MARK: Annonces vocales
 
     /// Ce que la course dit à voix haute : « 3 kilomètres. 16 minutes 40. Allure 5 minutes 32 par kilomètre. », « Mi-objectif. »,
-    /// « Objectif atteint. ». Passée telle quelle au service comme `spokenText`.
+    /// « Objectif atteint. ». Passée telle quelle au service comme `spokenText`. Les passages restent ceux des kilomètres (les
+    /// temps par kilomètre sont enregistrés avec le tracé) ; dans une région en miles, l'allure se dit par mile.
     @Sendable public static func spokenText(for event: RunAnnouncementEvent) -> String {
         switch event {
         case let .kilometer(kilometer, movingSeconds, splitSeconds):
@@ -25,7 +26,79 @@ public enum RunText {
             return String(localized: "Mi-objectif.", bundle: .module)
         case .targetReached:
             return String(localized: "Objectif atteint.", bundle: .module)
+        case let .intervalBlock(block, repetitions, pace):
+            let title = PulseIntervalText.titleSpoken(block, repetitions: repetitions)
+            let length = PulseIntervalText.lengthSpoken(block.length)
+            return effortPaceSpoken(pace) + String(localized: "\(title), \(length).", bundle: .module)
+        case .intervalsFinished(let pace):
+            return effortPaceSpoken(pace) + String(localized: "Fractionné terminé.", bundle: .module)
         }
+    }
+
+    /// « Allure de l'effort : 3 minutes 45 par kilomètre. », dit avant le bloc suivant ; vide sans allure.
+    static func effortPaceSpoken(_ secondsPerKm: Int?) -> String {
+        guard let secondsPerKm, secondsPerKm > 0 else { return "" }
+        let pace = PulseSpoken.pace(secondsPerKilometer: secondsPerKm)
+        return String(localized: "Allure de l'effort : \(pace). ", bundle: .module)
+    }
+
+    // MARK: Fractionné
+
+    /// « Fractionné · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
+    static func intervalsLine(_ launch: RunLaunch) -> String? {
+        launch.intervals.map { String(localized: "\(launch.title) · \(PulseIntervalText.summary($0))", bundle: .module) }
+    }
+
+    /// « Fractionné, échauffement 10 minutes, 6 fois 400 mètres, … ».
+    static func intervalsLineSpoken(_ launch: RunLaunch) -> String? {
+        launch.intervals.map { "\(launch.title), \(PulseIntervalText.summarySpoken($0))" }
+    }
+
+    /// Ce qu'il reste du bloc en cours : « 1:12 » pour un bloc en temps, « 120 m » pour un bloc en distance ; `nil` pour un bloc
+    /// en distance sans distance mesurée.
+    static func intervalRemaining(_ progress: IntervalProgress, movingSeconds: Double) -> String? {
+        if let seconds = progress.remainingSeconds(at: movingSeconds) { return elapsed(seconds: Int(seconds.rounded(.up))) }
+        return progress.remainingMeters.map { String(localized: "\(Int($0.rounded())) m", bundle: .module) }
+    }
+
+    /// « reste 1 minute 12 », « reste 120 mètres ».
+    static func intervalRemainingSpoken(_ progress: IntervalProgress, movingSeconds: Double) -> String? {
+        if let seconds = progress.remainingSeconds(at: movingSeconds) {
+            return String(localized: "reste \(PulseSpoken.duration(seconds: Int(seconds.rounded(.up))))", bundle: .module)
+        }
+        return progress.remainingMeters.map {
+            String(localized: "reste \(PulseIntervalText.lengthSpoken(.meters(Int($0.rounded()))))", bundle: .module)
+        }
+    }
+
+    /// « Ensuite : Récupération, 1 min 30 ».
+    static func intervalNext(_ block: IntervalBlock, repetitions: Int) -> String {
+        let title = PulseIntervalText.title(block, repetitions: repetitions)
+        return String(localized: "Ensuite : \(title), \(PulseIntervalText.length(block.length))", bundle: .module)
+    }
+
+    /// « Ensuite : Récupération, 1 minute 30 ».
+    static func intervalNextSpoken(_ block: IntervalBlock, repetitions: Int) -> String {
+        let title = PulseIntervalText.titleSpoken(block, repetitions: repetitions)
+        return String(localized: "Ensuite : \(title), \(PulseIntervalText.lengthSpoken(block.length))", bundle: .module)
+    }
+
+    /// « Effort 3 », « 1'32" », « 3'50"/km » : un effort du récap, son temps et son allure.
+    static func effortLine(_ effort: RunIntervalEffort) -> RunEffortLine {
+        RunEffortLine(label: String(localized: "Effort \(effort.repetition)", bundle: .module), time: splitTime(effort.seconds),
+                      pace: pace(effort.paceSecondsPerKm))
+    }
+
+    /// « Effort 3, 400 mètres en 1 minute 32 secondes, allure 3 minutes 50 par kilomètre ».
+    static func effortSpoken(_ effort: RunIntervalEffort) -> String {
+        let time = durationWithSeconds(Int(effort.seconds.rounded()))
+        var text = String(localized: "Effort \(effort.repetition), \(time)", bundle: .module)
+        if let meters = effort.distanceMeters {
+            let distance = PulseIntervalText.lengthSpoken(.meters(Int(meters.rounded())))
+            text = String(localized: "Effort \(effort.repetition), \(distance) en \(time)", bundle: .module)
+        }
+        guard let pace = effort.paceSecondsPerKm else { return text }
+        return String(localized: "\(text), allure \(PulseSpoken.pace(secondsPerKilometer: pace))", bundle: .module)
     }
 
     /// « 1 kilomètre », « 3 kilomètres ».
@@ -74,23 +147,27 @@ public enum RunText {
         }
     }
 
-    /// « Footing facile · obj. 30 min », « Sortie longue · obj. 8,5 km », « Course libre ».
+    /// « Footing facile · obj. 30 min », « Sortie longue · obj. 8,5 km », « Course libre » ; pour un fractionné guidé, « Fractionné
+    /// · 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
     static func goalLine(_ launch: RunLaunch) -> String {
+        if let line = intervalsLine(launch) { return line }
         guard let goal = goal(launch) else { return launch.title }
         return String(localized: "\(launch.title) · obj. \(goal)", bundle: .module)
     }
 
-    /// « 30 min », « 8,5 km » ; `nil` sans objectif.
+    /// « 30 min », « 8,5 km », ou les blocs d'un fractionné guidé ; `nil` sans objectif.
     static func goal(_ launch: RunLaunch) -> String? {
+        if let intervals = launch.intervals { return PulseIntervalText.summary(intervals) }
         if let minutes = launch.targetMinutes, minutes > 0 { return PulseFormat.duration(minutes: minutes) }
         if let km = launch.targetKm, km > 0 {
-            return String(localized: "\(PulseFormat.decimal(km, maxFractionDigits: 1)) km", bundle: .module)
+            return PulseUnits.current.distance(kilometres: km, maxFractionDigits: 1)
         }
         return nil
     }
 
-    /// « Objectif : 30 minutes », « Objectif : 8,5 kilomètres » ; `nil` sans objectif.
+    /// « Objectif : 30 minutes », « Objectif : 8,5 kilomètres », ou les blocs d'un fractionné guidé ; `nil` sans objectif.
     static func goalSpoken(_ launch: RunLaunch) -> String? {
+        if let intervals = launch.intervals { return PulseIntervalText.summarySpoken(intervals) }
         if let minutes = launch.targetMinutes, minutes > 0 {
             return String(localized: "Objectif : \(PulseSpoken.duration(seconds: minutes * 60))", bundle: .module)
         }
@@ -117,7 +194,7 @@ public enum RunText {
     /// « 4,38 km » ; « — » sans distance.
     static func distance(_ meters: Double?) -> String {
         guard let meters, meters.isFinite else { return dash }
-        return String(localized: "\(PulseFormat.decimal(meters / 1_000, maxFractionDigits: 2)) km", bundle: .module)
+        return PulseUnits.current.distance(meters: meters, maxFractionDigits: 2)
     }
 
     /// « 4,99 km », « 5,00 km » : la distance de la course en cours, toujours à deux décimales pour que le chiffre ne saute pas
@@ -125,10 +202,11 @@ public enum RunText {
     static func liveDistance(_ meters: Double?) -> String {
         guard let meters, meters.isFinite else { return dash }
         let style = FloatingPointFormatStyle<Double>.number
-            .locale(Locale(identifier: "fr_FR"))
+            .locale(PulseLocale.current)
             .precision(.fractionLength(2))
             .grouping(.never)
-        return String(localized: "\((max(0, meters) / 1_000).formatted(style)) km", bundle: .module)
+        let units = PulseUnits.current
+        return "\(units.displayedDistance(meters: max(0, meters)).formatted(style)) \(units.distanceSymbol)"
     }
 
     /// « 4,4 kilomètres » ; `nil` sans distance.
@@ -140,7 +218,8 @@ public enum RunText {
     /// « 5'31"/km » ; « — » sans allure.
     static func pace(_ secondsPerKm: Int?) -> String {
         guard let secondsPerKm, secondsPerKm > 0 else { return dash }
-        return String(localized: "\(splitTime(Double(secondsPerKm)))/km", bundle: .module)
+        let units = PulseUnits.current
+        return "\(splitTime(Double(units.paceSeconds(secondsPerKilometer: Double(secondsPerKm)))))\(units.paceSuffix)"
     }
 
     /// « 5 minutes 31 par kilomètre » ; « pas encore d'allure » sans allure.
@@ -149,15 +228,14 @@ public enum RunText {
         return PulseSpoken.pace(secondsPerKilometer: secondsPerKm)
     }
 
-    /// « 5'32" » : minutes et secondes d'un temps par km.
+    /// « 5'32" » : minutes et secondes d'un temps par km ; « 5:32 » en anglais.
     static func splitTime(_ seconds: Double) -> String {
-        let total = max(0, Int(seconds.rounded()))
-        return "\(total / 60)'\(padded(total % 60))\""
+        PulseUnits.current.paceClock(seconds: max(0, Int(seconds.rounded())))
     }
 
-    /// « 81 % ».
+    /// « 81 % » ; « 81% » en anglais.
     static func percent(_ progress: Double) -> String {
-        "\(PulseFormat.integer(min(max(progress, 0), 9.99) * 100, unit: nil)) %"
+        PulseFormat.percent(PulseFormat.integer(min(max(progress, 0), 9.99) * 100, unit: nil))
     }
 
     /// « 152 bpm ».
@@ -183,10 +261,11 @@ public enum RunText {
         return String(localized: "Kilomètre \(split.kilometer) partiel, \(meters), \(time)", bundle: .module)
     }
 
-    /// « Km 3 », ou « 0,42 km » pour le dernier kilomètre partiel.
+    /// « Km 3 », ou « 0,42 km » pour le dernier kilomètre partiel. Les temps sont pris à chaque kilomètre, tels qu'enregistrés
+    /// avec le tracé, même dans une région en miles : le kilomètre partiel s'écrit donc toujours en kilomètres.
     static func splitLabel(_ split: RunSplit) -> String {
         guard split.distanceMeters < 999.5 else { return String(localized: "Km \(split.kilometer)", bundle: .module) }
-        return distance(split.distanceMeters)
+        return PulseUnits(measurementSystem: .metric).distance(meters: split.distanceMeters, maxFractionDigits: 2)
     }
 
     /// « 5 minutes 32 secondes », « 1 heure 2 minutes 5 secondes » : l'unité est dite à chaque nombre.
@@ -245,8 +324,8 @@ public enum RunText {
         guard let meters = offer.distanceMeters else {
             return String(localized: "Course interrompue : l'enregistrer jusqu'à \(time) ?", bundle: .module)
         }
-        let km = PulseFormat.decimal(meters / 1_000, maxFractionDigits: 1)
-        return String(localized: "Course interrompue : enregistrer \(km) km jusqu'à \(time) ?", bundle: .module)
+        let distance = PulseUnits.current.distance(meters: meters, maxFractionDigits: 1)
+        return String(localized: "Course interrompue : enregistrer \(distance) jusqu'à \(time) ?", bundle: .module)
     }
 
     /// « Course toujours en cours ? Pulse peut la terminer à 7 h 52, ton dernier déplacement. »
@@ -265,4 +344,11 @@ public enum RunText {
     private static func padded(_ value: Int) -> String {
         value < 10 ? "0\(value)" : "\(value)"
     }
+}
+
+/// Une ligne d'effort du récap : son nom, son temps et son allure, déjà formatés.
+struct RunEffortLine: Equatable {
+    var label: String
+    var time: String
+    var pace: String
 }

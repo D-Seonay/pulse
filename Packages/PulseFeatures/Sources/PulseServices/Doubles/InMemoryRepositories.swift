@@ -166,7 +166,7 @@ public actor InMemoryWorkoutRepository: WorkoutRepository {
     /// Séries hors échauffement de la dernière séance terminée ou abandonnée contenant l'exercice et commencée avant `date`,
     /// dans l'ordre.
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) async throws -> [WorkoutSet] {
-        let finished = stored.values.filter { $0.status != .inProgress && $0.startedAt < date }.sorted { lhs, rhs in
+        let finished = stored.values.filter { $0.status != .inProgress && $0.startedAt < date && !$0.isDeloaded }.sorted { lhs, rhs in
             lhs.startedAt != rhs.startedAt ? lhs.startedAt > rhs.startedAt : lhs.createdAt > rhs.createdAt
         }
         for session in finished {
@@ -339,5 +339,35 @@ public actor InMemoryRunDraftStore: RunDraftStore {
 
     public func clear() async throws {
         draft = nil
+    }
+}
+
+/// Le journal en mémoire : une entrée par jour local, une entrée vide retire celle du jour.
+public actor InMemoryJournalRepository: JournalRepository {
+    private let calendar: Calendar
+    private var entriesByDay: [Date: JournalEntry] = [:]
+
+    public init(calendar: Calendar, entries: [JournalEntry] = []) {
+        self.calendar = calendar
+        for entry in entries { entriesByDay[calendar.startOfDay(for: entry.day)] = entry }
+    }
+
+    public func entries(from: Date, to: Date) async throws -> [JournalEntry] {
+        entriesByDay.values.filter { $0.day >= from && $0.day < to }.sorted { $0.day < $1.day }
+    }
+
+    public func save(_ entry: JournalEntry) async throws {
+        let day = calendar.startOfDay(for: entry.day)
+        guard !entry.isEmpty else {
+            entriesByDay[day] = nil
+            return
+        }
+        var stamped = entry
+        stamped.day = day
+        if let existing = entriesByDay[day] {
+            stamped.id = existing.id
+            stamped.createdAt = existing.createdAt
+        }
+        entriesByDay[day] = stamped
     }
 }

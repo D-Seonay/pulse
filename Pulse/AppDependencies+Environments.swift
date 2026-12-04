@@ -3,6 +3,8 @@ import LiveSessionFeature
 import OnboardingFeature
 import PlanningFeature
 import ProfileFeature
+import PulseDomain
+import PulsePersistence
 import PulseServices
 import RunFeature
 import StatsFeature
@@ -21,13 +23,35 @@ extension AppDependencies {
     func onboardingEnvironment() -> OnboardingEnvironment {
         OnboardingEnvironment(profiles: profiles, programs: programs, health: healthSource, nightHistory: nightHistory,
                               scores: scores, notifications: notifications, library: content, stepStore: onboardingSteps,
-                              calendar: calendar, now: now)
+                              calendar: calendar, now: now, once: once, train: trainEnvironment())
+    }
+
+    /// « Connecter Apple Santé » (Paramètres, bannière du check-in) : la demande d'accès de l'onboarding, retenue dans les mêmes
+    /// préférences. Comme à la fin de l'onboarding, les observateurs lancés au démarrage, avant l'accès, sont relancés.
+    var healthAccess: HealthAccess {
+        let delivery = backgroundDelivery
+        return HealthAccess(source: healthSource, cache: healthCache, once: once, afterRequest: { delivery?.restart() })
+    }
+
+    /// Les autres entraînements d'Apple Santé (natation, HIIT, sport…), lus dans le cache : la charge de l'accueil et des Stats,
+    /// et la grille d'assiduité. Ceux que Pulse a écrits ne comptent pas.
+    var healthActivities: HealthActivities {
+        HealthActivities(healthCache, profiles, calendar)
     }
 
     func todayEnvironment() -> TodayEnvironment {
         TodayEnvironment(refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
                          activeSession: liveSession, library: content, calendar: calendar, now: now,
-                         nights: NightDetailService(cache: healthCache, calendar: calendar, now: now))
+                         nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
+                         healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
+                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals)
+    }
+
+    /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
+    /// chaque environnement peut avoir le sien.
+    func journal() -> JournalService {
+        JournalService(journal: SwiftDataJournalRepository(modelContainer: container, calendar: calendar), recovery: recovery,
+                       workouts: workouts, calendar: calendar, now: now)
     }
 
     func trainEnvironment() -> TrainEnvironment {
@@ -45,9 +69,10 @@ extension AppDependencies {
     func statsEnvironment() -> StatsEnvironment {
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                    records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
-                                   now: now)
+                                   now: now, runEfforts: run.bestEfforts, activities: healthActivities,
+                                   exerciseSettings: exerciseSettings)
         return StatsEnvironment(service: service, train: trainEnvironment(), calendar: calendar, now: now,
-                                nights: NightDetailService(cache: healthCache, calendar: calendar, now: now))
+                                nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now))
     }
 
     /// L'onglet Profil : le résumé et les pesées relisent les dépôts à chaque lecture, les réglages passent par le service partagé,
@@ -56,9 +81,10 @@ extension AppDependencies {
     func profileEnvironment() -> ProfileEnvironment {
         let profile = ProfileService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                      records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
-                                     now: now)
+                                     now: now, runEfforts: run.bestEfforts)
         let refresher = refresher
         let notifications = notifications
+        let bedtime = bedtimeReminderService
         return ProfileEnvironment(
             profile: profile, body: BodyService(measurements: bodyMeasurements, profiles: profiles, calendar: calendar, now: now),
             settings: settings, healthCache: healthCache, inspector: inspector, exporter: exporter, eraser: eraser,
@@ -67,7 +93,9 @@ extension AppDependencies {
             refreshHealth: { _ = await refresher.refresh(origin: .foreground) },
             appVersion: Self.appVersion, privacyPolicyURL: Self.privacyPolicyURL, calendar: calendar, now: now,
             runPreferences: run.preferences, bodyPhotos: photos.body, ownerAuthentication: photos.ownerAuthentication,
-            bodyPhotoLock: photos.bodyLock, train: trainEnvironment())
+            bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders, train: trainEnvironment(),
+            sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
+            cloudSync: cloudSync, restSounds: restSounds)
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou
@@ -84,7 +112,16 @@ extension AppDependencies {
     /// par l'autorisateur de l'app (une doublure accordée dans les modes des tests d'interface, refusée dans les tests).
     func liveSessionEnvironment() -> LiveSessionEnvironment {
         LiveSessionEnvironment(service: liveSession, train: trainEnvironment(), notifications: liveSessionNotifications,
-                               supplements: supplementsEnvironment(), calendar: calendar, now: now)
+                               supplements: supplementsEnvironment(), calendar: calendar, now: now, reviewPrompt: reviewPrompt,
+                               once: once, soundPreferences: restSounds)
+    }
+
+    /// La demande de note au récap (au plus une par version, gardée dans `UserDefaults`) ; aucune dans les modes des tests
+    /// d'interface (`-PulseStore`), où la fenêtre système gênerait.
+    var reviewPrompt: ReviewPrompt? {
+        guard !launch.storeInMemory, !launch.storeOnDisk else { return nil }
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        return ReviewPrompt(store: UserDefaultsReviewRequestStore(suiteName: nil), appVersion: version)
     }
 
     /// La course passe par le seul service de course de l'app. Elle ne démarre pas pendant une séance de musculation, que la
@@ -109,5 +146,12 @@ extension AppDependencies {
             library: content, calendar: calendar, now: now, health: liveSession.health)
         return LiveSessionEnvironment(service: service, train: trainEnvironment(), notifications: liveSessionNotifications,
                                       calendar: calendar, now: now)
+    }
+}
+
+extension HealthActivities {
+    /// Les autres entraînements d'Apple Santé lus par l'app : ceux qu'elle a elle-même écrits (son identifiant) ne comptent pas.
+    init(_ cache: any HealthSampleCache, _ profiles: any ProfileRepository, _ calendar: Calendar) {
+        self.init(cache: cache, profiles: profiles, calendar: calendar, ownBundleIdentifier: Bundle.main.bundleIdentifier)
     }
 }

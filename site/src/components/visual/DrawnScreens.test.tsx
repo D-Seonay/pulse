@@ -1,7 +1,16 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { NIGHT_BREAKDOWN, NIGHT_SEGMENTS, NightScreen, RunScreen, SupplementsScreen } from "./DrawnScreens";
+import {
+  CARNET_DAYS,
+  CARNET_IMPACTS,
+  JournalScreen,
+  NIGHT_BREAKDOWN,
+  NIGHT_SEGMENTS,
+  NightScreen,
+  RunScreen,
+  SupplementsScreen,
+} from "./DrawnScreens";
 
 afterEach(cleanup);
 
@@ -118,5 +127,48 @@ describe("NightScreen", () => {
       ["Paradoxal", 105, 23],
       ["Éveil", 28, 6],
     ]);
+  });
+});
+
+describe("JournalScreen", () => {
+  it("is one image with its description", () => {
+    render(<JournalScreen label="Dessin de l'écran Carnet" />);
+    expect(screen.getByRole("img", { name: "Dessin de l'écran Carnet" })).toBeInTheDocument();
+  });
+
+  it("uses the app's own strings (CarnetView, TagImpactSection, JournalText)", () => {
+    const { container } = render(<JournalScreen label="Carnet" />);
+    const text = container.textContent ?? "";
+    for (const expected of [
+      "Carnet",
+      "Ce qui pèse sur ta récup",
+      "Jour par jour",
+      "Alcool",
+      "8 soirées",
+      "En moyenne le lendemain : VFC 14\u202F% plus basse, Sommeil 6\u202F% plus court.",
+      "5 soirées, détecté",
+      "Peu d'effet visible sur tes lendemains.",
+      "Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances.",
+      "Lundi 30 novembre",
+      "Fatigue modérée",
+      "Score 58",
+      "VFC 41 ms · FC 59 · Sommeil 6 h 05",
+      "Alcool, Écrans tard",
+    ]) {
+      expect(text).toContain(expected);
+    }
+  });
+
+  it("only compares tags with at least five evenings, as TagImpactAnalyzer does", () => {
+    for (const impact of CARNET_IMPACTS) {
+      expect(Number.parseInt(impact.count, 10), impact.name).toBeGreaterThanOrEqual(5);
+    }
+  });
+
+  it("puts the category badge where the score falls (normal from 65, moderate fatigue from 40)", () => {
+    for (const day of CARNET_DAYS) {
+      const score = Number(day.score.replace("Score ", ""));
+      expect(day.badge, day.day).toBe(score >= 90 ? "Forme optimale" : score >= 65 ? "Forme normale" : score >= 40 ? "Fatigue modérée" : "Surmenage");
+    }
   });
 });

@@ -55,7 +55,7 @@ public struct WidgetPlanning: Sendable, Equatable {
         case .done: .done
         case .missed: .missed
         case .planned: .planned
-        case .rest, .mandatoryRest: .rest
+        case .rest, .mandatoryRest, .caughtUp: .rest
         }
     }
 
@@ -81,8 +81,7 @@ public struct WidgetPlanning: Sendable, Equatable {
             if let minutes = routine.runTargetMinutes {
                 parts.append(String(localized: "\(minutes) min", bundle: .module))
             } else if let km = routine.runTargetKm {
-                let distance = km.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "fr_FR")))
-                parts.append(String(localized: "\(distance) km", bundle: .module))
+                parts.append(PulseUnits.current.distance(kilometres: km, maxFractionDigits: 1, grouped: true))
             }
             return parts.joined(separator: " · ")
         }
@@ -111,7 +110,8 @@ extension PlanningService {
         let start = calendar.date(byAdding: .day, value: -28, to: today) ?? today
         let end = calendar.date(byAdding: .day, value: 1, to: today) ?? now
         let sessions = try await workouts.sessions(from: start, to: end)
-        let ratio = TrainingLoad.acwr(sessions: sessions, onboardingCompletedAt: overview.profile?.onboardingCompletedAt, now: now,
+        let extra = await activities?.loadSessions(from: start, to: end, excluding: sessions) ?? []
+        let ratio = TrainingLoad.acwr(sessions: sessions, extra: extra, historyStart: overview.loadHistoryStart, now: now,
                                       calendar: calendar)?.ratio
         return WidgetPlanning.make(overview: overview, loadRatio: ratio, now: now, calendar: calendar)
     }

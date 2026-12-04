@@ -2,7 +2,7 @@ import Foundation
 import PulseServices
 import TrainFeature
 
-/// Tout ce dont l'onglet Stats a besoin du dehors : le calcul des cinq vues, l'environnement de l'onglet Séance (pour la fiche
+/// Tout ce dont l'onglet Stats a besoin du dehors : le calcul des six vues, l'environnement de l'onglet Séance (pour la fiche
 /// d'un exercice) et l'horloge.
 public struct StatsEnvironment: Sendable {
     public var service: StatsService
@@ -22,12 +22,13 @@ public struct StatsEnvironment: Sendable {
     }
 }
 
-/// Les cinq vues du sélecteur de l'onglet Stats (spec M7 §5).
+/// Les six vues du sélecteur de l'onglet Stats (spec M7 §5, Séances ajoutée d'après Overload).
 public enum StatsView: String, CaseIterable, Sendable, Identifiable {
     case load
     case biometry
     case muscles
     case attendance
+    case sessions
     case records
 
     public var id: String { rawValue }
@@ -38,6 +39,7 @@ public enum StatsView: String, CaseIterable, Sendable, Identifiable {
         case .biometry: String(localized: "Biométrie", bundle: .module)
         case .muscles: String(localized: "Muscles", bundle: .module)
         case .attendance: String(localized: "Assiduité", bundle: .module)
+        case .sessions: String(localized: "Séances", bundle: .module)
         case .records: String(localized: "Records", bundle: .module)
         }
     }

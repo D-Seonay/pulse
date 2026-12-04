@@ -29,7 +29,8 @@ import Testing
     @Test func fourteenNightsReady() throws {
         let today = NightSample(day: day, sdnnMs: 60, restingHeartRate: 49, sleep: .init(asleepMinutes: 480, deepMinutes: 100))
         let r = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
-        #expect(r.score == 100)
+        // Sommeil : 100 la nuit dernière, mais 30 min de moins chacune des 6 nuits d'avant → 1 h 30 de dette (score 81,25).
+        #expect(abs(r.score - 98.59375) < 1e-6)
         #expect(r.category == .optimal)
         #expect(r.calibration == .ready)
         #expect(r.missing.isEmpty)
@@ -41,7 +42,7 @@ import Testing
     @Test func missingHRVRenormalizesWeights() throws {
         let today = NightSample(day: day, sdnnMs: nil, restingHeartRate: 52, sleep: .init(asleepMinutes: 420, deepMinutes: 84))
         let r = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
-        #expect(abs(r.score - 87.125) < 1e-6)
+        #expect(abs(r.score - 83.75) < 1e-6) // sommeil 91,25 la nuit dernière, 2 h 30 de dette
         #expect(r.category == .normal)
         #expect(r.missing == [.hrv])
         #expect(r.calibration == .ready)
@@ -84,7 +85,7 @@ import Testing
         let r = try measured(calculator.compute(day: day, today: today, history: history))
         #expect(r.missing == [.hrv])
         #expect(r.calibration == .calibrating(nights: 3))
-        #expect(abs(r.score - 97.8125) < 1e-6)
+        #expect(abs(r.score - 95.53125) < 1e-6) // 1 h 34 de dette sur les 4 nuits connues
     }
 
     @Test func twoMissingFactorsNeedsCheckIn() {
@@ -93,21 +94,80 @@ import Testing
         #expect(outcome == .needsCheckIn(missing: [.hrv, .restingHeartRate, .sleep]))
     }
 
-    @Test(arguments: [(2, 7, [Factor]()), (3, 4, [Factor.hrv])])
-    func gapsInHistoryUseCalendarWindow(stride: Int, expectedNights: Int, expectedMissing: [Factor]) throws {
+    /// 42 nuits dont une sur `stride` a une SDNN. La calibration compte les nuits valides des 28 jours d'avant (14 puis 9),
+    /// la ligne de base celles des 14 jours d'avant (7, puis 4 : pas de ligne de base).
+    @Test(arguments: [(2, CalibrationState.ready, [Factor]()), (3, CalibrationState.calibrating(nights: 9), [Factor.hrv])])
+    func gapsInHistoryUseCalendarWindow(stride: Int, expected: CalibrationState, expectedMissing: [Factor]) throws {
         let history = (1...42).map { offset in
             NightSample(day: TestCalendar.shift(day, by: -offset),
                         sdnnMs: offset.isMultiple(of: stride) ? 50 : nil, restingHeartRate: 50, sleep: nil)
         }
         let today = NightSample(day: day, sdnnMs: 50, restingHeartRate: 50, sleep: .init(asleepMinutes: 480, deepMinutes: 96))
         let r = try measured(calculator.compute(day: day, today: today, history: history))
-        #expect(r.calibration == .calibrating(nights: expectedNights))
+        #expect(r.calibration == expected)
         #expect(r.missing == expectedMissing)
+    }
+
+    /// 28 nuits, sdnn alternant 49 / 51, dont celles de `missing` (en jours avant le jour) n'ont pas de SDNN.
+    func twentyEightNights(without missing: Set<Int> = []) -> [NightSample] {
+        (1...28).map { i in
+            NightSample(day: TestCalendar.shift(day, by: -i),
+                        sdnnMs: missing.contains(i) ? nil : (i.isMultiple(of: 2) ? 49 : 51), restingHeartRate: 50,
+                        sleep: .init(asleepMinutes: 450, deepMinutes: 90))
+        }
+    }
+
+    /// La montre en charge une nuit dans la quinzaine : la calibration, comptée sur 28 jours, ne repart pas de 13 nuits.
+    @Test func oneNightWithoutHRVKeepsTheCalibration() throws {
+        let today = NightSample(day: day, sdnnMs: 60, restingHeartRate: 49, sleep: .init(asleepMinutes: 480, deepMinutes: 100))
+        let r = try measured(calculator.compute(day: day, today: today, history: twentyEightNights(without: [4])))
+        #expect(r.calibration == .ready)
+        #expect(r.missing.isEmpty)
+        #expect(r.allowsProgressiveOverload)
+    }
+
+    /// Un nouvel utilisateur a toujours besoin de 14 nuits : 13 nuits valides sur les 28 jours, c'est encore la calibration.
+    @Test func thirteenValidNightsInTwentyEightDaysIsCalibrating() throws {
+        let today = NightSample(day: day, sdnnMs: 50, restingHeartRate: 50, sleep: .init(asleepMinutes: 480, deepMinutes: 96))
+        let thirteen = try measured(calculator.compute(day: day, today: today, history: twentyEightNights(without: Set(14...28))))
+        #expect(thirteen.calibration == .calibrating(nights: 13))
+        let spread = try measured(calculator.compute(day: day, today: today,
+                                                     history: twentyEightNights(without: Set(stride(from: 1, through: 27, by: 2)))))
+        #expect(spread.calibration == .ready, "14 nuits valides, une sur deux")
+        let older = (29...60).map {
+            NightSample(day: TestCalendar.shift(day, by: -$0), sdnnMs: 50, restingHeartRate: 50, sleep: nil)
+        }
+        let beyond = try measured(calculator.compute(day: day, today: today,
+                                                     history: twentyEightNights(without: Set(14...28)) + older))
+        #expect(beyond.calibration == .calibrating(nights: 13), "Les nuits d'avant les 28 jours ne comptent pas")
+    }
+
+    /// Seule la calibration regarde 28 jours : la moyenne et l'écart-type restent ceux des 14 nuits d'avant.
+    @Test func theBaselineKeepsItsFourteenDayWindow() throws {
+        let today = NightSample(day: day, sdnnMs: 50, restingHeartRate: 50, sleep: .init(asleepMinutes: 480, deepMinutes: 96))
+        let older = (15...28).map {
+            NightSample(day: TestCalendar.shift(day, by: -$0), sdnnMs: 120, restingHeartRate: 50, sleep: nil)
+        }
+        let short = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
+        let long = try measured(calculator.compute(day: day, today: today, history: fourteenNights + older))
+        #expect(long.factors == short.factors)
+        #expect(long.score == short.score)
     }
 
     @Test func todaySDNNOutOfRangeIsMissing() throws {
         let today = NightSample(day: day, sdnnMs: 0, restingHeartRate: 49, sleep: .init(asleepMinutes: 480, deepMinutes: 100))
         let r = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
         #expect(r.missing.contains(.hrv))
+    }
+
+    @Test func sleepGoalChangesTheSleepFactor() throws {
+        let today = NightSample(day: day, sdnnMs: 50, restingHeartRate: 50, sleep: .init(asleepMinutes: 420, deepMinutes: nil))
+        let byDefault = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
+        // 87,5 la nuit dernière (7 h sur 8 h) ; 2 h 30 de dette (score 68,75) → 70 % × 87,5 + 30 % × 68,75.
+        #expect(abs((byDefault.factors.first { $0.factor == .sleep }?.score ?? 0) - 81.875) < 1e-6)
+        #expect(byDefault.insight?.sleepDebtMinutes == 150)
+        let toGoal = try measured(calculator.compute(day: day, today: today, history: fourteenNights, sleepGoalMinutes: 420))
+        #expect(toGoal.factors.first { $0.factor == .sleep }?.score == 100)
+        #expect(toGoal.insight?.sleepDebtMinutes == 0)
     }
 }

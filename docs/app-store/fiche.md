@@ -1,6 +1,6 @@
 # Pulse — fiche App Store Connect
 
-Document à recopier dans App Store Connect. Version de l'app : 1.0.3 (le numéro de build est attribué à l'envoi ; 1.0.3 (3) soumise le 24 novembre 2026). Dernière relecture contre le code : 24 novembre 2026, branche `v2b-photos` (photos de séance et photos de corps).
+Document à recopier dans App Store Connect. Version de l'app : 1.0.6 (le numéro de build est attribué à l'envoi). La 1.0.6 (10) a été soumise à la revue le 3 décembre 2026 avec les textes de ce document. Historique : 1.0.3 (3) soumise le 24 novembre 2026, puis 1.0.4 (3) soumise le même soir. Dernière relecture contre le code : 28 novembre 2026, `master` à `98ce71c` (jusqu'à la PR #114).
 
 Si le code change (nouveau service, nouvelle donnée envoyée hors de l'iPhone, nouvelle analytics), reprends ce document et la politique de confidentialité avant de soumettre : chaque phrase doit rester vraie pour le build envoyé.
 
@@ -14,15 +14,21 @@ La position sert seulement pour une course que l'utilisateur lance : sur l'écra
 
 Les photos de séance sont du contenu créé par l'utilisateur : elles se synchronisent dans son iCloud privé avec la séance et font partie de son export CSV. Les photos de corps ne quittent jamais l'iPhone : ni iCloud, ni sauvegarde, ni export général ; seul l'utilisateur peut les exporter, vers Fichiers. Aucune image n'est envoyée au développeur ni à un tiers, et les métadonnées (dont la position) sont retirées de chaque image : la réponse « Données non collectées » reste vraie.
 
+L'export GPX d'une course (1.0.5) est un fichier que l'utilisateur crée et partage lui-même par la feuille de partage : il contient la position GPS de la course, Pulse ne l'envoie nulle part et l'efface quand on quitte le détail de la course. Les raccourcis Siri (App Intents) s'exécutent sur l'iPhone, sans serveur de Pulse. La demande de note (`requestReview` de StoreKit) est affichée par iOS ; Pulse n'en reçoit rien. La réponse « Données non collectées » reste vraie.
+
+Les rapports de plantage et de lenteur de MetricKit (livrés par iOS au lancement qui suit le problème) restent sur l'iPhone, hors sauvegarde, sans le texte libre des exceptions (`composedMessage`, `arguments`), dans Profil > Paramètres > À propos > Diagnostic. Pulse ne les envoie jamais : l'utilisateur peut en partager un lui-même, par la feuille de partage (un mail à l'assistance, par exemple). Cet envoi facultatif, ponctuel et fait par l'utilisateur entre dans les cas de divulgation facultative d'Apple : la réponse « Données non collectées » reste vraie.
+
 À coller si le champ « Notes » existe : *Pulse has no server and no analytics SDK. Pulse never writes Apple Health values to iCloud: they stay in an on-device store that is never synced. User-entered data and scores computed by Pulse sync only to the user's own private iCloud (CloudKit private database), which the developer cannot access. Location is used only for a run the user starts: on the run's start screen, in the foreground, to check the GPS signal before the run, then during the run. The run's distance and simplified route stay on the iPhone, in the user's private iCloud and in Apple Health, and are never sent to the developer or a third party. Profile values proposed from Apple Health during onboarding (sex, birth date, height, weight) are saved only once the user validates them in the profile form, as user-entered data. Session photos sync only to the user's private iCloud with their workout and are part of the user's own CSV export. Body photos never leave the iPhone (no iCloud, no device backup, not in the app's general export); only the user can export them, to the Files app. No image is ever sent to the developer or a third party, and metadata such as location is removed from every image.*
 
 Cohérence avec le build :
-- `Pulse/PrivacyInfo.xcprivacy` et celui de l'extension widgets : `NSPrivacyTracking` faux, aucun domaine de suivi, `NSPrivacyCollectedDataTypes` vide, API `UserDefaults` avec la seule raison `CA92.1` : le code livré n'utilise que `UserDefaults.standard` (les suites nommées ne servent qu'aux tests d'interface en debug, hors groupe d'apps), et les widgets lisent un fichier du groupe d'apps, pas des préférences partagées. Pas de `1C8F.1`.
+- `Pulse/PrivacyInfo.xcprivacy` et celui de l'extension widgets : `NSPrivacyTracking` faux, aucun domaine de suivi, `NSPrivacyCollectedDataTypes` vide, API `UserDefaults` avec la seule raison `CA92.1` : le code livré n'utilise que `UserDefaults.standard` (les suites nommées ne servent qu'aux tests d'interface en debug, hors groupe d'apps ; les réglages locaux de la 1.0.5, comme le coucher déduit des nuits, le rappel de photo ou la demande de note, sont aussi dans `UserDefaults.standard`), et les widgets lisent un fichier du groupe d'apps, pas des préférences partagées. Pas de `1C8F.1`.
 - `PrivacyInfo.xcprivacy` relu pour la course GPS : la localisation, la voix et la séance d'entraînement ne sont pas des API à raison déclarée. Rien à ajouter.
-- `PrivacyInfo.xcprivacy` relu pour les photos : l'appareil photo, le sélecteur de photos, Face ID et la protection des fichiers ne sont pas des API à raison déclarée. Les photos de corps ne lisent jamais la date des fichiers (l'index JSON garde les dates), donc pas de `C617.1`. Rien à ajouter.
+- `PrivacyInfo.xcprivacy` relu pour les photos : l'appareil photo, le sélecteur de photos, Face ID et la protection des fichiers ne sont pas des API à raison déclarée. L'index JSON garde les dates des photos de corps ; seule sa réparation (index abîmé) lit la date de création des fichiers du conteneur de l'app, d'où `NSPrivacyAccessedAPICategoryFileTimestamp` avec la raison `C617.1`, déclarée dans le manifeste de l'app.
+- `PrivacyInfo.xcprivacy` relu pour la 1.0.5 : les raccourcis Siri (App Intents), l'export GPX et `requestReview` ne sont pas des API à raison déclarée, et aucun ne demande de clé dans `Info.plist` (les App Shortcuts n'ont pas besoin de `NSSiriUsageDescription`). Rien à ajouter.
+- `PrivacyInfo.xcprivacy` relu pour les rapports MetricKit : `MXMetricManager` n'est pas une API à raison déclarée, et la date de réception d'un rapport est lue dans le nom de son fichier, pas dans ses attributs. Aucune donnée collectée : rien à ajouter.
 - `Pulse/Info.plist` : `NSCameraUsageDescription`, `NSFaceIDUsageDescription` et `NSPhotoLibraryAddUsageDescription` (enregistrer une photo de séance dans Photos, sur demande seulement). Pas de `NSPhotoLibraryUsageDescription` : le sélecteur de photos d'iOS ne donne à l'app que les images choisies. `make lint` vérifie ces clés et l'absence du mode `workout-processing` (`scripts/check-info-plist.sh`).
 - Pas d'e-mail ni de compte : « Connexion requise » reste décoché.
-- **URL de la politique de confidentialité** : `https://d-seonay.github.io/kairos/confidentialite/`
+- **URL de la politique de confidentialité** : `https://pulserecovery.app/confidentialite`
 
 ## 2. Classification (questionnaire de classification par âge)
 
@@ -34,7 +40,7 @@ Les intitulés d'Apple changent d'une année à l'autre : si un intitulé ne cor
 | Accès illimité au web | Non |
 | Contenu généré par les utilisateurs, messagerie, discussion | Non |
 | Publicité | Non |
-| Achats intégrés, loot boxes, jeux d'argent | Non (aucun StoreKit dans l'app) |
+| Achats intégrés, loot boxes, jeux d'argent | Non (StoreKit ne sert qu'à la demande de note, aucun achat) |
 | Violence, contenu sexuel, nudité, horreur, alcool, tabac, drogues | Aucun |
 | Humour cru, thèmes matures, simulation de jeux d'argent | Aucun |
 | Informations médicales ou de traitement | Non : Pulse ne diagnostique rien et n'est pas un dispositif médical |
@@ -53,40 +59,39 @@ Autres cases :
 
 ## 4. Notes pour la revue
 
-À coller dans « Notes » de la section Informations de revue. Laisser « Connexion requise » décoché : il n'y a pas de compte.
+À coller dans « Notes » de la section Informations de revue. Laisser « Connexion requise » décoché : il n'y a pas de compte. Le bloc anglais est celui collé pour la 1.0.6 (10), soumise à la revue le 3 décembre 2026 ; il fait 3 534 caractères. Depuis la 1.0.6, l'app suit la langue de l'appareil (anglais par défaut) : les intitulés y sont en anglais, le français entre parenthèses (limite d'App Store Connect : 4 000). Garder cette marge en le modifiant.
 
 ### English (pasted in App Review notes)
 
 ```
-Pulse is a French-language fitness and recovery app. There is no account, no sign-in and no server.
+Pulse is a fitness and recovery app in English and French: it follows the device language, with English as the fallback (labels below are given in English, French in parentheses). There is no account, no sign-in and no server.
 
-HOW THE APP USES HEALTH DATA
-Pulse reads from Apple Health: sleep, heart rate variability (SDNN), resting heart rate, heart rate, running and cycling workouts, body mass, body fat percentage, and (once, at onboarding, to prefill the profile form) height, date of birth and biological sex. It writes to Apple Health: strength training workouts (with estimated active energy), runs recorded with Pulse (GPS distance and route) and supplement intakes (vitamin D, magnesium, caffeine, protein). Every permission is optional and can be refused separately.
+HEALTH DATA
+Pulse reads from Apple Health: sleep, HRV (SDNN), resting heart rate, heart rate, workouts (all activity types, counted in training load), body mass, body fat and, once at onboarding to prefill the profile, height, date of birth and sex. It writes: strength workouts (with estimated active energy), runs recorded with Pulse (GPS distance and route) and supplement intakes. Every permission is optional.
 
 LOCATION AND BACKGROUND MODES
-Location ("While Using the App") is used only for a run the user starts from Pulse: on the run's start screen, in the foreground, to check the GPS signal before the run, then during the run to measure distance and draw the route. The "location" background mode keeps that run tracking while the screen is locked, from the start to the end of that run only; Pulse never tracks location outside a run's start screen and the run itself. The "audio" background mode is used only for the spoken kilometre announcements during a run. If location is denied, the run records time only.
+Location ("While Using the App") is used only for a run the user starts in Pulse: to check GPS on the run's start screen, then to measure distance and draw the route. The "location" background mode keeps that run tracking while the screen is locked, until the run ends. The "audio" mode is only for spoken announcements during a run (each kilometre, and each block of a guided interval run). Without location, a run records time only. GPX export happens only when the user taps "Export as GPX".
 
 CAMERA, PHOTOS AND FACE ID
-The camera is used only when the user takes a photo for a workout or a body progress photo; photos taken in Pulse are not saved to the Photos library. Importing goes through the system photo picker, so Pulse only receives the images the user picks (no NSPhotoLibraryUsageDescription). Pulse saves a workout photo to Photos only when the user chooses "Save Image" in the share sheet (NSPhotoLibraryAddUsageDescription). Body photos have no share sheet. Face ID (or the passcode) locks the body photo section; the lock can be turned off in that section's settings. On a device without a passcode, the section opens without a lock and says the photos are not encrypted. Metadata, including location, is removed from every image.
+Camera on demand only; imports use the system photo picker. A workout photo is saved to Photos only via "Save Image" in the share sheet. Body photos stay on the device, locked by Face ID or the passcode. Metadata, including location, is removed from every image.
 
 PRIVACY (guideline 5.1.3)
-Values read from Apple Health are stored in an on-device store that is never synced: Pulse never writes them to iCloud. Like all of the app's local data, they are part of the iPhone's own backup if the user has turned it on (iCloud or computer backup), and of the exports the user makes. Values proposed from Apple Health at onboarding (height, weight, date of birth, sex) are saved, and synced, only once the user validates the profile step; they then count as user input. iCloud (the user's private CloudKit database) only holds what the user types and what Pulse computes (workouts logged in Pulse, runs recorded with Pulse and their simplified route, supplements, program, check-ins, recovery scores). Heart rate delivered by the run's workout session counts as read from Apple Health and stays on the device. Workout photos are user content: they sync to the user's private iCloud with the workout and are included in the CSV export. Body photos stay on the iPhone only, in a file-protected folder excluded from device backups and from the general export; the user can export them to the Files app. No image is sent to the developer or any third party. No analytics, no advertising, no third-party SDK. The privacy policy is at https://d-seonay.github.io/kairos/confidentialite/ and support is at https://d-seonay.github.io/kairos/support/. Export and full erase are in Profile > Mes données (My data).
+Values read from Apple Health stay in an on-device store and are never written to iCloud. The user's private iCloud database only holds what the user types and what Pulse computes (workouts, runs and their simplified route, supplements, program, check-ins, evening journal, scores, workout photos). Body photos never leave the iPhone. No analytics, no advertising, no third-party SDK, nothing sent to the developer. Details: https://pulserecovery.app/confidentialite. Support: https://pulserecovery.app/support. Export and full erase: Profile > My data.
+
+NOTIFICATIONS, SIRI AND RATINGS
+All notifications are optional (rest timer, morning score, check-in reminder, supplement, bedtime and body photo reminders). Siri shortcuts give the score, an exercise's estimated 1RM, this month's records and this week's workouts, start a workout or a run and log a supplement; the score, the training answers and the supplement intake require the device to be unlocked. Pulse asks for a rating at most once per version, after the 5th workout or a new record, never during a workout or a run.
 
 THE REVIEW DEVICE HAS NO HEALTH DATA, WHICH IS EXPECTED
-The recovery score needs several nights of sleep, HRV and resting heart rate data from an Apple Watch or compatible device. On a device without them, Today shows a calibration or check-in state (three questions) instead of a measured score. This is normal behaviour, not an error. The measured score appears after a few nights of real data.
+The recovery score needs several nights of sleep, HRV and resting heart rate from an Apple Watch or similar. Without them, Today shows a calibration or check-in state (three questions) instead of a measured score. This is normal, not an error.
 
 HOW TO SEE THE MAIN FEATURES WITHOUT HEALTH DATA
-1. First launch: on the Health screen, tap "Continuer sans montre" (Continue without a watch), or "Autoriser dans Apple Santé" (Allow in Apple Health) and allow or deny as you wish. Then fill in the short profile and goals screens.
-2. Live workout: open the "Séance" tab, tap "Séance libre" (Free session), then add an exercise and log sets. The rest timer and the recap work without any Health data. Writing the finished workout to Apple Health is optional.
-3. Supplements: Profile tab > "Compléments" (Supplements) > "+" / "Ajouter un complément" (Add a supplement), then mark it as taken ("Pris"). Pulse never suggests a dose.
-4. Run: "Séance" tab > "Courir" (Run), allow location, then "Partir" (Go). Distance needs a GPS signal outdoors; "Pause" and "Terminer" (Finish) are on the run screen; the Live Activity has "Pause" and "Reprendre" (Resume).
-5. Photos: during a live workout, the camera button in the header adds a photo; the recap and the workout detail have a "Photos" section. Body photos: Profile tab > "Photos de corps" (Body photos), unlock with Face ID or the passcode, then "Ajouter une photo" (Add a photo).
-6. Export and delete: Profile tab > "Mes données" (My data).
+1. First launch: tap "Continue without a watch" (Continuer sans montre) or allow Apple Health as you wish, then fill in the short profile and goals screens.
+2. Live workout: "Train" tab (Séance) > "Free workout" (Séance libre), add an exercise and log sets. Rest timer and recap work without Health data.
+3. Supplements: Profile > "Supplements" > "Add a supplement", then "Taken". Pulse never suggests a dose.
+4. Run: "Train" > "Run", allow location, then "Go". Distance needs GPS outdoors.
+5. Export and delete: Profile > "My data".
 
-MEDICAL DISCLAIMER
-Pulse is not a medical device. The score and adjustments are training indicators, not medical advice. The notice appears at onboarding and in Settings.
-
-The interface is in French only (version 1).
+Pulse is not a medical device; the notice appears at onboarding and in Settings.
 ```
 
 ### Français (même contenu, pour mémoire)
@@ -94,33 +99,32 @@ The interface is in French only (version 1).
 ```
 Pulse est une app de forme et de récupération en français. Il n'y a ni compte, ni connexion, ni serveur.
 
-USAGE DES DONNÉES DE SANTÉ
-Pulse lit dans Apple Santé : le sommeil, la variabilité cardiaque (SDNN), la fréquence cardiaque au repos, la fréquence cardiaque, les entraînements de course et de vélo, le poids, la masse grasse, et (une seule fois, à l'accueil, pour préremplir le profil) la taille, la date de naissance et le sexe. Pulse écrit dans Apple Santé : les séances de musculation (avec l'énergie active estimée), les courses faites avec Pulse (distance GPS et tracé) et les prises de compléments (vitamine D, magnésium, caféine, protéines). Chaque autorisation est facultative et se refuse séparément.
+DONNÉES DE SANTÉ
+Pulse lit dans Apple Santé : le sommeil, la VFC (SDNN), la fréquence cardiaque au repos, la fréquence cardiaque, les entraînements (tous types, comptés dans la charge), le poids, la masse grasse et, une seule fois à l'accueil pour préremplir le profil, la taille, la date de naissance et le sexe. Pulse écrit : les séances de musculation (avec l'énergie active estimée), les courses faites avec Pulse (distance GPS et tracé) et les prises de compléments. Chaque autorisation est facultative.
 
 LOCALISATION ET MODES D'ARRIÈRE-PLAN
-La localisation (« Lorsque l'app est active ») sert seulement pour une course que l'utilisateur lance depuis Pulse : sur l'écran de départ, app ouverte, pour vérifier le signal GPS avant de partir, puis pendant la course pour mesurer la distance et tracer le parcours. Le mode d'arrière-plan « location » garde ce suivi écran verrouillé, du départ à la fin de cette course seulement : Pulse ne suit jamais la position hors de l'écran de départ et de la course. Le mode « audio » sert seulement aux annonces vocales de chaque kilomètre pendant la course. Localisation refusée, la course enregistre seulement le temps.
+La localisation (« Lorsque l'app est active ») ne sert qu'à une course lancée dans Pulse : vérifier le GPS sur l'écran de départ, puis mesurer la distance et tracer le parcours. Le mode d'arrière-plan « location » garde le suivi écran verrouillé jusqu'à la fin de la course. Le mode « audio » ne sert qu'aux annonces vocales des kilomètres. Sans localisation, la course n'enregistre que le temps. L'export GPX n'a lieu que si l'utilisateur touche « Exporter en GPX ».
 
-APPAREIL PHOTO, PHOTOS ET FACE ID
-L'appareil photo sert seulement quand l'utilisateur prend une photo de séance ou une photo de corps ; les photos prises dans Pulse ne sont pas enregistrées dans Photos. L'import passe par le sélecteur de photos du système : Pulse ne reçoit que les images choisies (pas de NSPhotoLibraryUsageDescription). Pulse enregistre une photo de séance dans Photos seulement quand l'utilisateur choisit « Enregistrer l'image » dans la feuille de partage (NSPhotoLibraryAddUsageDescription). Les photos de corps n'ont pas de feuille de partage. Face ID (ou le code) verrouille la section des photos de corps ; le verrou se coupe dans les réglages de la section. Sur un appareil sans code, la section s'ouvre sans verrou et dit que les photos ne sont pas chiffrées. Les métadonnées, dont la position, sont retirées de chaque image.
+CAMÉRA, PHOTOS ET FACE ID
+Caméra seulement à la demande ; l'import passe par le sélecteur de photos du système. Une photo de séance n'est enregistrée dans Photos que par « Enregistrer l'image » dans la feuille de partage. Les photos de corps restent sur l'appareil, verrouillées par Face ID ou le code. Les métadonnées, dont la position, sont retirées de chaque image.
 
 CONFIDENTIALITÉ (règle 5.1.3)
-Les valeurs lues dans Apple Santé sont gardées dans un magasin de l'appareil qui ne se synchronise jamais : Pulse ne les écrit jamais dans iCloud. Comme toutes les données locales de l'app, elles font partie de la sauvegarde de l'iPhone si l'utilisateur l'a activée (iCloud ou ordinateur), et des exports qu'il fait lui-même. Les valeurs proposées depuis Apple Santé à l'accueil (taille, poids, date de naissance, sexe) ne sont enregistrées, et synchronisées, qu'une fois l'étape du profil validée ; elles comptent alors comme une saisie. iCloud (la base CloudKit privée de l'utilisateur) ne contient que ce que l'utilisateur saisit et ce que Pulse calcule (séances faites dans Pulse, courses faites avec Pulse et leur tracé simplifié, compléments, programme, check-ins, scores de récupération). La fréquence cardiaque livrée par la séance d'entraînement de la course compte comme lue dans Apple Santé et reste sur l'appareil. Les photos de séance sont du contenu de l'utilisateur : elles se synchronisent dans son iCloud privé avec la séance et font partie de l'export CSV. Les photos de corps restent sur l'iPhone seulement, dans un dossier protégé, exclu des sauvegardes de l'appareil et de l'export général ; l'utilisateur peut les exporter vers Fichiers. Aucune image n'est envoyée au développeur ni à un tiers. Aucune analytics, aucune publicité, aucun SDK tiers. Politique : https://d-seonay.github.io/kairos/confidentialite/ ; assistance : https://d-seonay.github.io/kairos/support/. L'export et la suppression totale sont dans Profil > Mes données.
+Les valeurs lues dans Apple Santé restent dans un stockage local et ne sont jamais écrites dans iCloud. La base iCloud privée de l'utilisateur ne contient que ce qu'il saisit et ce que Pulse calcule (séances, courses et leur tracé simplifié, compléments, programme, check-ins, journal du soir, scores, photos de séance). Les photos de corps ne quittent jamais l'iPhone. Aucune mesure d'audience, aucune publicité, aucun SDK tiers, rien n'est envoyé au développeur. Détails : https://pulserecovery.app/confidentialite. Assistance : https://pulserecovery.app/support. Export et effacement complet : Profil > Mes données.
+
+NOTIFICATIONS, SIRI ET NOTES
+Toutes les notifications sont facultatives (fin de repos, score du matin, rappel de check-in, rappels de compléments, du coucher et des photos de corps). Les raccourcis Siri donnent le score, le 1RM estimé d'un exercice, les records du mois et les séances de la semaine, lancent une séance ou une course et enregistrent une prise de complément ; le score, les réponses sur l'entraînement et la prise demandent un appareil déverrouillé. Pulse demande une note au plus une fois par version, après la 5e séance ou un nouveau record, jamais pendant une séance ou une course.
 
 L'APPAREIL DE REVUE N'A PAS DE DONNÉES DE SANTÉ, C'EST NORMAL
-Le score de récupération demande plusieurs nuits de sommeil, de VFC et de fréquence cardiaque au repos venues d'une Apple Watch ou d'une montre compatible. Sans elles, l'écran Aujourd'hui affiche la calibration ou un check-in de trois questions à la place du score mesuré. Ce n'est pas une erreur. Le score mesuré apparaît après quelques nuits de vraies données.
+Le score de récupération demande plusieurs nuits de sommeil, de VFC et de FC au repos venant d'une Apple Watch ou équivalent. Sans elles, Aujourd'hui affiche un état de calibration ou de check-in (trois questions) au lieu d'un score mesuré. C'est normal, pas une erreur.
 
-VOIR L'ESSENTIEL SANS DONNÉES DE SANTÉ
-1. Premier lancement : sur l'écran Santé, touche « Continuer sans montre », ou « Autoriser dans Apple Santé » et accepte ou refuse. Remplis ensuite le profil et les objectifs.
-2. Séance live : onglet « Séance », « Séance libre », ajoute un exercice et saisis des séries. Le chrono de repos et le récap marchent sans données de santé. L'écriture de la séance dans Apple Santé est facultative.
-3. Compléments : onglet Profil > « Compléments » > « + » / « Ajouter un complément », puis « Pris ». Pulse ne propose jamais de dose.
-4. Course : onglet « Séance » > « Courir », autorise la localisation, puis « Partir ». La distance demande un signal GPS en extérieur ; « Pause » et « Terminer » sont sur l'écran de course ; la Live Activity propose « Pause » et « Reprendre ».
-5. Photos : pendant une séance live, le bouton appareil photo de l'en-tête ajoute une photo ; le récap et le détail de la séance ont une section « Photos ». Photos de corps : onglet Profil > « Photos de corps », déverrouille avec Face ID ou le code, puis « Ajouter une photo ».
-6. Export et suppression : onglet Profil > « Mes données ».
+VOIR LES FONCTIONS PRINCIPALES SANS DONNÉES DE SANTÉ
+1. Premier lancement : toucher « Continuer sans montre » ou autoriser Apple Santé au choix, puis remplir les courts écrans de profil et d'objectifs.
+2. Séance en direct : onglet « Séance » > « Séance libre », ajouter un exercice et noter des séries. Le minuteur de repos et le récap fonctionnent sans données de santé.
+3. Compléments : Profil > « Compléments » > « Ajouter un complément », puis « Pris ». Pulse ne propose jamais de dose.
+4. Course : « Séance » > « Courir », autoriser la localisation, puis « Partir ». La distance demande le GPS en extérieur.
+5. Export et suppression : Profil > « Mes données ».
 
-AVERTISSEMENT MÉDICAL
-Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical. L'avertissement figure à l'accueil et dans Paramètres.
-
-L'interface est uniquement en français (version 1).
+Pulse n'est pas un dispositif médical ; l'avertissement apparaît à l'accueil et dans les Réglages.
 ```
 
 ## 5. Fiche
@@ -129,26 +133,28 @@ L'interface est uniquement en français (version 1).
 
 ### Nom
 
-| Choix | Texte | Caractères (30 max) |
-| :--- | :--- | :--- |
-| 1 (préféré) | Pulse | 5 |
-| 2 | Pulse — Récupération & Muscu | 28 |
-| 3 | Pulse Training | 14 |
+```
+Pulse - Récupération & Muscu
+```
 
-Si « Pulse » est déjà pris, passe au choix 2 ou 3 ; le nom affiché sous l'icône (`CFBundleDisplayName`) peut rester « Pulse ».
+28 caractères. C'est le nom publié (API de recherche d'Apple, 3 décembre 2026). Le nom affiché sous l'icône (`CFBundleDisplayName`) reste « Pulse ».
 
 ### Sous-titre (30 caractères max)
 
+Collé avec la 1.0.6 (10), le 3 décembre 2026. Le nom, le sous-titre et les mots-clés ne changent qu'avec une nouvelle version.
+
 ```
-Récupération et musculation
+Suivi musculation et sommeil
 ```
 
-27 caractères.
+28 caractères. L'ancien sous-titre, « Récupération et musculation », répétait « récupération », déjà dans le nom : Apple n'indexe un mot qu'une fois, ces 12 caractères ne rapportaient rien. Le nouveau ajoute « suivi » et « sommeil » et garde « musculation », pour des recherches comme « suivi musculation » ou « suivi sommeil ».
+
+Mots indexés par le nom et le sous-titre : pulse, récupération, muscu, suivi, musculation, sommeil. Ne les répète pas dans les mots-clés.
 
 ### Texte promotionnel (170 caractères max, modifiable sans nouvelle version)
 
 ```
-Un score de récupération chaque matin, des séances de muscu guidées et tes compléments au même endroit. Tes données d'Apple Santé restent sur ton iPhone.
+Nouveau : fractionné guidé avec annonces vocales, kilos ou livres, et Pulse en anglais. Un score de récupération chaque matin, tes données Santé restent sur ton iPhone.
 ```
 
 ### Description
@@ -157,25 +163,31 @@ Un score de récupération chaque matin, des séances de muscu guidées et tes c
 Pulse t'aide à décider comment t'entraîner aujourd'hui, à partir de ta nuit.
 
 SCORE DE RÉCUPÉRATION
-Chaque matin, Pulse lit ton sommeil, ta variabilité cardiaque (VFC) et ta fréquence cardiaque au repos dans Apple Santé, et les compare à ta propre ligne de base. Tu vois un score, ce qui l'explique, et ce qui manque quand une mesure est absente. Pas de montre ? Un check-in de trois questions prend le relais. L'écran Nuit détaille tes phases de sommeil : profond, paradoxal, léger et éveil.
+Chaque matin, Pulse lit ton sommeil, ta variabilité cardiaque (VFC) et ta fréquence cardiaque au repos dans Apple Santé, et les compare à ta propre ligne de base. Tu vois un score, ce qui l'explique, et ce qui manque quand une mesure est absente. Pas de montre ? Un check-in de trois questions prend le relais. L'écran Nuit détaille tes phases de sommeil (profond, paradoxal, léger et éveil), l'écart à ton objectif de sommeil et la régularité de ton coucher.
+
+OBJECTIF DE SOMMEIL
+Choisis ton objectif (de 6 h à 10 h) et ton heure de réveil, en semaine et le week-end. Pulse en déduit ton heure de coucher, peut te la rappeler chaque soir, et tient compte de ton objectif dans ton score.
 
 SÉANCES DE MUSCULATION
-Un programme adapté à ton niveau, ton matériel et tes douleurs ou limitations, une séance live avec chrono de repos, séries, records et récap. Pulse ajuste la séance du jour selon ta récupération, et n'augmente les charges que lorsque ta ligne de base le permet. Tu peux aussi faire une séance libre, saisir une séance passée ou importer ton historique depuis Hevy.
+Un programme adapté à ton niveau, ton matériel et tes douleurs ou limitations, une séance live avec chrono de repos, séries, records et récap. Pulse ajuste la séance du jour selon ta récupération, et n'augmente les charges que lorsque ta ligne de base le permet. Une charge changée en cours de séance se reporte sur les séries suivantes. Quand un exercice plafonne depuis plusieurs semaines, Pulse te le signale et te propose une variante. Tu peux aussi faire une séance libre, saisir une séance passée ou importer ton historique depuis Hevy.
 
 PLANNING ET STATISTIQUES
-Ton planning de la semaine, ta charge d'entraînement sur 28 jours, tes courbes de VFC et de fréquence cardiaque, tes muscles travaillés, ton assiduité et tes records. Tes courses et sorties à vélo d'Apple Santé comptent dans ta charge.
+Ton planning de la semaine, avec tes routines et tes jours de course, ta charge d'entraînement sur 28 jours, tes courbes de VFC et de fréquence cardiaque, tes muscles travaillés, ton assiduité et tes records. Tes courses et sorties à vélo d'Apple Santé comptent dans ta charge.
 
 COURSE GPS
-Lance ta course du jour depuis Pulse, avec son objectif ajusté à ta récupération : distance, allure et temps par kilomètre, annonces vocales à chaque kilomètre, suivi sur l'écran verrouillé, puis ton tracé et ta course comptée dans ta charge. Ta position ne sert qu'à la course que tu lances, et ton tracé reste sur ton iPhone, dans ton iCloud privé et dans Apple Santé.
+Lance ta course du jour depuis Pulse, avec son objectif ajusté à ta récupération : distance, allure et temps par kilomètre, annonces vocales à chaque kilomètre, suivi sur l'écran verrouillé, puis ton tracé, ton meilleur segment sur 5 km, 10 km et semi-marathon, et ta course comptée dans ta charge. Fractionné guidé : échauffement, efforts en temps ou en distance, récupérations et retour au calme, avec une annonce vocale à chaque bloc. Tu exportes ton tracé en GPX. Ta position ne sert qu'à la course que tu lances, et ton tracé reste sur ton iPhone, dans ton iCloud privé et dans Apple Santé.
 
 PHOTOS DE PROGRESSION PRIVÉES
-Ajoute des photos à tes séances et à tes courses : elles restent dans ton iCloud privé, avec la séance. Tes photos de corps (face, profil, dos) ne quittent jamais ton iPhone : ni iCloud, ni sauvegarde. Elles se verrouillent avec Face ID, et tu compares deux dates côte à côte ou en superposition, avec la variation de ton poids.
+Ajoute des photos à tes séances et à tes courses : elles restent dans ton iCloud privé, avec la séance. Tes photos de corps (face, profil, dos) ne quittent jamais ton iPhone : ni iCloud, ni sauvegarde. Elles se verrouillent avec Face ID, et tu compares deux dates côte à côte ou en superposition, avec la variation de ton poids. Un rappel, toutes les deux semaines ou tous les mois, t'invite à reprendre ta photo.
+
+PARTAGE
+Partage ta séance, ta course, ta nuit ou tes records en une image prête pour une story ou une publication, ou en sticker sans fond à coller dans Instagram.
 
 COMPLÉMENTS
 Suis tes prises de vitamine D, de magnésium, de caféine et de protéines, ton stock et ta régularité, avec des rappels. Pulse ne conseille jamais de dose.
 
-WIDGETS
-Ton score et ta séance du jour sur l'écran d'accueil et l'écran verrouillé, et ta séance ou ta course en cours en Live Activity.
+WIDGETS ET SIRI
+Ton score et ta séance du jour sur l'écran d'accueil et l'écran verrouillé, et ta séance ou ta course en cours en Live Activity : tes séries s'y suivent et s'y valident. Demande ton score à Siri, démarre ta séance du jour, note ta créatine ou lance ta course d'un raccourci.
 
 TES DONNÉES
 Pas de compte, pas de serveur, pas de publicité, aucune analytics. Pulse n'écrit jamais dans iCloud les valeurs lues dans Apple Santé : elles restent sur ton iPhone (et dans sa sauvegarde, si tu l'as activée). Ce que tu saisis et ce que Pulse calcule se synchronise dans ton iCloud privé, auquel personne d'autre n'a accès. Tes photos de corps restent seulement sur ton iPhone. Tu exportes tout en JSON ou CSV, ou tu supprimes tout, depuis l'app.
@@ -183,27 +195,85 @@ Pas de compte, pas de serveur, pas de publicité, aucune analytics. Pulse n'écr
 Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical.
 ```
 
-Points à contrôler avant de coller : chaque fonction citée existe dans le build soumis (widgets, écran verrouillé, Live Activity, import Hevy, rappels de compléments, course GPS, photos de séance et photos de corps).
+Points à contrôler avant de coller : chaque fonction citée existe dans le build soumis (widgets, écran verrouillé, Live Activity, import Hevy, rappels de compléments, course GPS et export GPX, photos de séance et photos de corps, objectif de sommeil et rappel de coucher, partage, plateau, raccourcis Siri). Le meilleur segment des records de course est calculé pour les courses suivies dans Pulse et pour celles d'Apple Santé qui ont des échantillons de distance ou un tracé (#88) ; une course sans l'un ni l'autre garde l'allure moyenne.
 
-### Nouveautés de la version 1.0.3
+### Nouveautés de la version 1.0.5
+
+Le texte collé dans App Store Connect avec le build 1.0.5 (12), soumis à la revue le 30 novembre 2026.
 
 ```
-Nouveautés de la 1.0.3
+Nouveautés de la 1.0.5
 
-• Course GPS : lance ta course depuis Pulse. Temps, distance et allure en direct, une annonce vocale à chaque kilomètre, la course sur l'écran verrouillé en Live Activity, puis un récap avec ton tracé et tes temps au kilomètre. La course part dans Apple Santé avec son parcours et compte dans ta charge.
-• Photos : ajoute jusqu'à six photos à une séance. Tes photos de corps (face, profil, dos) restent sur ton iPhone, protégées par Face ID.
-• Sommeil : un nouvel écran Nuit montre tes phases (profond, paradoxal, léger, éveil) et ton hypnogramme. Les stats empilent tes nuits par phase.
-• Carte des muscles en version homme ou femme.
-• De nombreuses corrections et améliorations d'interface.
+• Journal du soir : note ta soirée en quelques tags, retrouve chaque journée dans le Carnet, et vois ce qui pèse vraiment sur ta récupération.
+• Objectif de sommeil : choisis ton objectif et ton heure de réveil. Pulse en déduit ton heure de coucher, peut te la rappeler chaque soir, et en tient compte dans ton score.
+• Progression plus fine : après une hausse de charge, Pulse garde des répétitions équivalentes, accélère quand l'effort était facile (RPE 7 ou moins), allège après plus de 4 semaines d'arrêt et te propose de repartir un peu plus léger sur un plateau.
+• Objectifs : une cible sur chaque série qui atteint l'objectif du jour, et « Objectifs atteints » dans le récap et l'historique.
+• Records : ta meilleure charge à 1, 3, 5, 8, 10 et 12 répétitions, et tes records récents avec le gain.
+• Fiche exercice : la tendance de ton 1RM projetée sur 12 semaines et un objectif à long terme daté.
+• Barres olympique, femme, EZ et trap bar dans le calculateur de disques. RPE et progression se coupent exercice par exercice.
+• Statistiques : nouvel onglet Séances avec tes zones de répétitions, ton RPE moyen et tes routines les plus faites.
+• Partage rapide : ta séance, ta course, ta nuit ou tes records en image pour une story, ou en sticker sans fond.
+• Raccourcis Siri : demande ton score, ton 1RM, tes records du mois ou tes séances de la semaine, démarre ta séance, note ta créatine ou lance ta course.
+• Course : exporte ton tracé en GPX, et tes records gardent ton meilleur segment sur 5 km, 10 km et semi-marathon.
+• Séance : une durée se saisit comme un minuteur (1:30), une charge changée se reporte sur les séries suivantes, et la Live Activity permet de valider ta série.
+• Photos de corps : un rappel toutes les deux semaines ou tous les mois.
+• Statistiques plus précises au toucher, calendrier cliquable, et de nombreuses corrections.
 ```
+
+### Nouveautés de la version 1.0.4 (pour mémoire)
+
+Ce qui accompagnait le build 1.0.4 (3) du 24 novembre (PR #35 à #41).
+
+```
+Nouveautés de la 1.0.4
+
+• Séance en direct repensée : la série à faire est mise en avant, chaque exercice a son anneau de progression, et la validation vibre et s'anime.
+• Balaye une série vers la droite pour la valider, vers la gauche pour la supprimer.
+• La Live Activity suit tes séries dans la Dynamic Island et sur l'écran verrouillé (4/15).
+• Corrections d'affichage des statistiques et de l'écran Nuit.
+```
+
+### Captures d'écran à reprendre
+
+Les captures de la fiche datent de la 1.0.3 (thème argentique, 22 et 23 novembre ; ce sont aussi celles du site, `site/public/screens/`). Celles-ci ne montrent plus l'interface actuelle, à reprendre sur l'iPhone :
+
+- **Séance en direct** : refonte de la 1.0.4 (anneaux de progression, barre de segments, série à faire éclairée).
+- **Détail ou récap de séance** : bouton Partager dans la barre d'outils (1.0.4), carte « Plateau possible » dans le récap (1.0.5). `workout.jpg` du site n'a pas le bouton Partager.
+- **Nuit** : l'écart à l'objectif et la régularité du coucher (1.0.5).
+- **Planning** : jours de course dans la semaine et calendrier cliquable ; l'éditeur de programme a « Ajouter une course ».
+- **Live Activity et Dynamic Island** : anneau des séries « 4/15 » et bouton « Valider ».
+- **Aujourd'hui** : la bannière du check-in propose « Connecter Apple Santé » ; à reprendre seulement si la capture montre l'état sans montre.
+- **Profil › Paramètres** : section Sommeil, Diagnostic dans À propos, « Noter Pulse ».
+- **Séance en direct, objectifs** : la cible en coin du numéro d'une série qui atteint l'objectif du jour (1.0.5).
+- **Stats › Records** : la carte « Records récents », avec ses gains et ses pastilles (1.0.5).
+- **Stats › Séances** : le nouvel onglet, avec le RPE moyen, la durée moyenne, les objectifs atteints et les zones de répétitions (1.0.5).
+- **Fiche exercice › Progression** : la tendance du 1RM prolongée en pointillés et l'objectif à long terme daté (1.0.5).
+- **Calculateur de disques** : les barres olympique, femme, EZ et trap bar en puces (1.0.5).
+- **Journal du soir** : la feuille de tags du soir (1.0.5).
+- **Carnet** : une journée du Carnet avec son journal (1.0.5).
+
+À ajouter si la place le permet : une capture du partage (feuille de partage avec l'aperçu de la story).
 
 ### Mots-clés (100 caractères max, séparés par des virgules, sans espace)
 
+Collés avec la 1.0.6 (10), le 3 décembre 2026, en même temps que le nouveau sous-titre :
+
 ```
-VFC,HRV,sommeil,score,entraînement,séance,compléments,charge,programme,muscu,course,vélo,fatigue
+VFC,HRV,sport,salle,gym,carnet,programme,entraînement,séance,coach,montre,cardio,watch,poids
 ```
 
+92 caractères (94 octets : le compteur d'App Store Connect peut compter les lettres accentuées double, il reste de la marge dans les deux cas).
+
+Pourquoi ces mots :
+- **Sortis** : « sommeil » (maintenant dans le sous-titre), « muscu » (déjà dans le nom), et des mots que presque personne ne tape : « coucher », « score », « charge », « compléments », « GPX ». « course » est sorti aussi : la recherche est trustée par les grosses apps de running, une app récente n'y apparaît pas.
+- **Entrés** : ce qu'on tape pour trouver une app de salle. Apple combine les mots du nom, du sous-titre et des mots-clés, et ignore les petits mots : « salle » + « sport » répond à « salle de sport », « carnet » + « entraînement » à « carnet d'entraînement », « programme » + « musculation » à « programme musculation », « coach », « montre » et « watch » aux recherches d'apps pour la montre, « cardio » aux recherches de fréquence cardiaque.
+- Pas de nom de concurrent ni de marque d'Apple (« Whoop », « Apple Watch ») : la revue le refuse.
+
+Ancienne liste, collée pour la 1.0.5 (12) le 30 novembre 2026 : `VFC,HRV,sommeil,coucher,score,entraînement,séance,compléments,charge,programme,muscu,course,GPX`.
+
 Les mots déjà présents dans le nom, le sous-titre ou la catégorie (« récupération », « musculation », « forme ») ne sont pas répétés : Apple les indexe déjà.
+
+Ce qui en a décidé : les statistiques d'App Store Connect au 1er décembre 2026 donnent 146 impressions, 11 vues de la fiche et 4 téléchargements. Une fois ouverte, la fiche convertit bien (4 téléchargements pour 11 vues) ; le blocage est que l'app apparaît trop peu dans les recherches. Les mots-clés, le sous-titre et la fiche English (U.K.) (§5 ter) servent à faire monter les impressions. Après la 1.0.6, compare les impressions issues de la recherche (Acquisition › Sources) sur deux à trois semaines avant de changer à nouveau.
 
 ### Catégories
 
@@ -214,11 +284,175 @@ Les mots déjà présents dans le nom, le sous-titre ou la catégorie (« récup
 
 | Champ | Valeur |
 | :--- | :--- |
-| URL d'assistance | `https://d-seonay.github.io/kairos/support/` |
-| URL de la politique de confidentialité | `https://d-seonay.github.io/kairos/confidentialite/` |
+| URL d'assistance | `https://pulserecovery.app/support` |
+| URL de la politique de confidentialité | `https://pulserecovery.app/confidentialite` |
 | URL marketing | facultative, laisse vide |
 
-Contact de la revue : le contact public est la page des issues du dépôt, `https://github.com/D-Seonay/kairos/issues`. App Store Connect demande un nom, un téléphone et un e-mail pour la revue elle-même (non publiés sur la fiche) : ce sont les tiens, ils ne sont pas dans ce dépôt.
+Vérifié le 28 novembre 2026 : les deux adresses répondent (HTTP 200) après redirection vers `https://d-seonay.github.io/pulse/confidentialite/` et `https://d-seonay.github.io/pulse/support/`, et ce sont celles de `PulsePrivacyPolicyURL` (`Pulse/Info.plist`) et de l'app (lien « Politique de confidentialité » de Mes données).
+
+Le 30 novembre 2026, l'URL d'assistance saisie dans App Store Connect était encore `https://d-seonay.github.io/kairos/support/`, une page 404. Elle a été corrigée ce jour-là en `https://pulserecovery.app/support`, avant la soumission de la 1.0.5 (12).
+
+Contact de la revue : le contact public est la page des issues du dépôt, `https://github.com/D-Seonay/pulse/issues`. App Store Connect demande un nom, un téléphone et un e-mail pour la revue elle-même (non publiés sur la fiche) : ce sont les tiens, ils ne sont pas dans ce dépôt.
+
+## 5 bis. Fiche en anglais (English (U.S.))
+
+À ajouter dans App Store Connect comme localisation « English (U.S.) » de la fiche (#95), à partir de la 1.0.6. Les réponses de
+confidentialité (§1), de classification (§2) et de chiffrement (§3) ne dépendent pas de la langue : rien à refaire. Les notes
+pour la revue sont déjà en anglais (§4).
+
+**Langue principale de la fiche.** Depuis la 1.0.6, un iPhone dans une autre langue que le français ou l'anglais (allemand,
+espagnol…) affiche l'app en anglais. L'App Store, lui, montre la fiche de la langue principale dans un pays dont la langue n'a
+pas de fiche. Pour que la fiche suive l'app, passer la langue principale à « English (U.S.) » (Informations sur l'app ›
+Langue principale) et garder le français comme localisation. Tant qu'elle reste le français, un Allemand voit la fiche en
+français et l'app en anglais.
+
+À savoir avant de coller :
+- **Politique de confidentialité et assistance** : les pages `https://pulserecovery.app/confidentialite` et `/support` n'existent
+  qu'en français (pages statiques de `docs/`, et le site `site/` n'a pas de mécanisme de traduction). La fiche anglaise pointe
+  sur les mêmes adresses. Une version anglaise de ces deux pages est un suivi, hors de cette version.
+- **Captures d'écran** : à prendre avec l'iPhone en anglais (Réglages › Général › Langue et région), mêmes écrans que la fiche
+  française (§5, « Captures d'écran à reprendre »).
+- **Unités** : la fiche anglaise parle de livres et de miles ; ils viennent de #132 (unités), livré avec la 1.0.6.
+
+### Name
+
+| Choice | Text | Characters (30 max) |
+| :--- | :--- | :--- |
+| 1 (preferred) | Pulse | 5 |
+| 2 | Pulse - Recovery & Training | 27 (refusé : déjà pris par une autre app) |
+| 3 (publié) | Pulse - Recovery & Strength | 27 |
+
+### Subtitle (30 characters max)
+
+```
+Gym log, sleep & HRV score
+```
+
+26 caractères. Le nom anglais publié, « Pulse - Recovery & Strength » (« Recovery & Training » était pris), contient déjà « recovery » et « strength » : l'ancien sous-titre, « Recovery & strength training », les répétait. Celui-ci ajoute gym, log, sleep, HRV et score.
+
+### Promotional text (170 characters max)
+
+```
+Now in English. A recovery score every morning, workouts adjusted to your night, guided intervals and GPS runs, with your Apple Health data kept on your iPhone.
+```
+
+160 caractères.
+
+### Description (4,000 characters max)
+
+```
+Pulse helps you decide how to train today, based on last night.
+
+RECOVERY SCORE
+Every morning, Pulse reads your sleep, heart rate variability (HRV) and resting heart rate from Apple Health, and compares them with your own baseline. You see a score, what explains it, and what's missing when a measurement is absent. No watch? A three-question check-in takes over. The Night screen breaks down your sleep stages (deep, REM, core and awake), the gap to your sleep goal and how regular your bedtime is.
+
+SLEEP GOAL
+Pick your goal (6 to 10 hours) and your wake-up time, on weekdays and weekends. Pulse works out your bedtime, can remind you every evening, and takes your goal into account in your score.
+
+STRENGTH WORKOUTS
+A program fitted to your level, your equipment and your pain or limitations, plus a live workout with a rest timer, sets, PRs and a recap. Pulse adjusts today's workout to your recovery, and only raises the weights when your baseline allows it. A weight changed mid-workout carries over to the next sets. When an exercise has stalled for several weeks, Pulse tells you and suggests a variation. You can also do a free workout, log a past workout or import your history from Hevy.
+
+PLANNING AND STATS
+Your weekly plan with your routines and run days, your training load over 28 days, your HRV and heart rate trends, the muscles you worked, your consistency and your PRs. Runs and rides from Apple Health count toward your load.
+
+GPS RUNS
+Start today's run from Pulse, with its goal adjusted to your recovery: distance, pace and splits, voice announcements along the way, lock screen tracking, then your route, your best 5K, 10K and half-marathon segments, and your run counted in your load. Guided intervals: warm-up, efforts by time or distance, recoveries and cool-down, with a voice cue at each block. Export your route as GPX. Your location is only used for the run you start, and your route stays on your iPhone, in your private iCloud and in Apple Health.
+
+PRIVATE PROGRESS PHOTOS
+Add photos to your workouts and runs: they stay in your private iCloud, with the workout. Your body photos (front, side, back) never leave your iPhone: no iCloud, no backup. They lock with Face ID, and you compare two dates side by side or overlaid, with your weight change. A reminder every two weeks or every month prompts you to take a new one.
+
+SHARING
+Share your workout, run, night or PRs as an image ready for a story or a post, or as a transparent sticker to paste into Instagram.
+
+SUPPLEMENTS
+Track your vitamin D, magnesium, caffeine and protein, your stock and your consistency, with reminders. Pulse never recommends a dose.
+
+WIDGETS AND SIRI
+Your score and today's workout on the Home Screen and Lock Screen, and your ongoing workout or run as a Live Activity: follow and check off your sets right there. Ask Siri for your score, start today's workout, log your creatine or start a run with a shortcut.
+
+YOUR UNITS, YOUR LANGUAGE
+Pulse is available in English and French. Weights in kilograms or pounds, distances in kilometers or miles depending on your region.
+
+YOUR DATA
+No account, no server, no ads, no analytics. Pulse never writes the values it reads from Apple Health to iCloud: they stay on your iPhone (and in its backup, if you turned it on). What you enter and what Pulse calculates syncs to your private iCloud, which no one else can access. Your body photos stay on your iPhone only. Export everything as JSON or CSV, or delete everything, right from the app.
+
+Pulse is not a medical device. The score and adjustments are training guidance, not medical advice.
+```
+
+3592 caractères. Mêmes points à contrôler que la description française.
+
+### Keywords (100 characters max, comma-separated, no spaces)
+
+```
+readiness,workout,lifting,weight,tracker,planner,program,coach,watch,bodybuilding,training,split
+```
+
+96 caractères, collés le 3 décembre 2026. « pulse », « recovery » et « strength » sont dans le nom, « gym », « log », « sleep », « HRV » et « score » dans
+le sous-titre, et « fitness » dans la catégorie : Apple les indexe déjà. Les mots se combinent : « workout » + « tracker »,
+« log » ou « planner », « weight » + « lifting », « workout » + « split ».
+Sortis par rapport au premier jet : bedtime, supplements, load, running, GPX, pounds, peu tapés ou trustés par les grosses apps.
+
+### What's New in 1.0.6
+
+Collé avec la 1.0.6 (10) le 3 décembre 2026, dans les fiches English (U.S.) et English (U.K.).
+
+```
+What's new in 1.0.6
+
+• Pulse now speaks English: the whole app, Siri, widgets, voice announcements and the exercise library. The Language row in Settings opens the iOS language choice.
+• Guided intervals: describe your intervals in the routine (warm-up, efforts by time or distance, recoveries, cool-down). During the run, a voice announces each block, and the screen and Live Activity show what's left.
+• Pounds or kilograms: choose your weight unit in Settings. Distances and paces follow your region, in kilometers or miles.
+• Missed yesterday's workout? Today asks whether to do it now or keep today's workout.
+• No watch? "I don't have a watch" hides the check-in banner.
+• Your long-term goal shows during the workout, and RPE disappears from exercises where you turned it off.
+• Tips reveal the hidden gestures, once each.
+• Every exercise has an icon that matches its movement.
+• Clearer Today, Planning, Profile and workout detail screens, and many fixes.
+```
+
+### Nouveautés de la version 1.0.6 (fiche française)
+
+Collé avec la 1.0.6 (10) le 3 décembre 2026.
+
+```
+Nouveautés de la 1.0.6
+
+• Fractionné guidé : décris ton fractionné dans la routine (échauffement, efforts en temps ou en distance, récupérations, retour au calme). Pendant la course, une voix annonce chaque bloc, l'écran et la Live Activity montrent ce qu'il reste.
+• Livres ou kilos : choisis ton unité de poids dans les paramètres. Les distances et les allures suivent ta région, en kilomètres ou en miles.
+• Pulse existe maintenant en anglais. La ligne « Langue » des paramètres ouvre le choix de langue d'iOS.
+• Séance d'hier manquée ? L'accueil te propose de la faire aujourd'hui ou de garder ta séance du jour.
+• Pas de montre ? « Je n'ai pas de montre » masque la bannière du check-in.
+• Ton objectif à long terme s'affiche pendant la séance, et le RPE disparaît des exercices où tu l'as coupé.
+• Des astuces te font découvrir les gestes cachés, une seule fois chacune.
+• Chaque exercice a une icône qui suit son mouvement.
+• Accueil, planning, profil et détail de séance plus clairs, et de nombreuses corrections.
+```
+
+## 5 ter. Fiche English (U.K.), pour la recherche en France
+
+Sur l'App Store français, Apple indexe deux localisations : le français et l'English (U.K.). Une fiche English (U.K.) donne
+donc 100 caractères de mots-clés de plus en France. Elle est aussi celle que voient les Britanniques : son texte doit rester
+un vrai texte anglais.
+
+Ajoutée dans App Store Connect avec la 1.0.6, le 3 décembre 2026 :
+- **Nom** : `Pulse - Recovery & Gym Log` (26). App Store Connect refuse de réutiliser le nom de la fiche U.S. pour la fiche U.K.
+- **Sous-titre** : `Strength, sleep & HRV score` (27), pour ne pas répéter les mots du nom.
+- **Texte promotionnel, description, nouveautés, URL d'assistance, captures** : les mêmes que la fiche English (U.S.) (§5 bis).
+- **URL de confidentialité** (App Privacy, par langue) : `https://pulserecovery.app/confidentialite`, à saisir pour chaque langue ajoutée, sinon la soumission est bloquée.
+- **Mots-clés** : un mélange. Les mots anglais servent au Royaume-Uni, les mots français (sans doublon avec §5) aux
+  recherches en France.
+
+```
+readiness,workout,lifting,tracker,program,coach,watch,récup,compléments,créatine,haltères
+```
+
+89 caractères (93 octets). « compléments » revient ici : peu tapé, mais une app récente peut s'y placer et la place ne
+manque plus. « récup » répond aux recherches abrégées, que « récupération » (dans le nom) ne couvre pas toujours.
+
+Source sur l'indexation par pays : la table « App Store localizations » de l'aide App Store Connect
+(https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations), qui associe
+l'English (U.K.) à la France. Les tests publiés par des outils d'ASO (AppTweak, Appfigures) vont dans le même sens. Apple peut
+changer cette règle : vérifie la table avant de coller.
 
 ## 6. Avant de soumettre
 
@@ -226,7 +460,7 @@ Contact de la revue : le contact public est la page des issues du dépôt, `http
 
 - [ ] La branche `m8-confidentialite` est fusionnée dans `master`.
 - [ ] GitHub Pages est activé : dépôt, Settings, Pages, source `master`, dossier `/docs`.
-- [ ] `https://d-seonay.github.io/kairos/confidentialite/` et `https://d-seonay.github.io/kairos/support/` répondent, sans erreur 404, et le lien « Politique de confidentialité » de Profil, Mes données ouvre bien la première.
+- [ ] `https://pulserecovery.app/confidentialite` et `https://pulserecovery.app/support` répondent, sans erreur 404, et le lien « Politique de confidentialité » de Profil, Mes données ouvre bien la première.
 - [ ] Un build contenant M8a (manifestes de confidentialité, déplacement des données Apple Santé) est installé sur l'iPhone, et l'historique (scores, courses, pesées) est intact après la mise à jour.
 - [ ] Le test de restauration est fait : désinstaller, réinstaller, retrouver séances, compléments, programme et scores depuis iCloud. Les courses et le poids reviennent par une nouvelle lecture d'Apple Santé ; le détail brut des nuits passées ne revient pas (attendu).
 - [ ] 14 jours d'usage sans perte de donnée ni plantage.
@@ -235,5 +469,12 @@ Contact de la revue : le contact public est la page des issues du dépôt, `http
 - [ ] Les captures d'écran sont prises (iPhone) et chargées.
 - [ ] Statut d'opérateur DSA renseigné si l'app est proposée dans l'Union européenne.
 - [ ] Tarif et pays de disponibilité choisis.
+- [ ] Schéma CloudKit déployé en production. Le 30 novembre 2026, la console de `iCloud.fr.seonay.pulse` ne montre que le type `Users`, en développement comme en production. Sans ce déploiement, la synchro iCloud ne marche pas pour les builds TestFlight et App Store. Un simple build Debug ne suffit pas : il ne crée en développement que les types et les champs qui ont déjà reçu une valeur sur l'iPhone, et les autres manqueraient en production. Dans l'ordre :
+  1. Lancer un build **Debug** depuis Xcode sur l'iPhone (un build TestFlight synchronise avec la production, où le schéma ne se crée pas).
+  2. Profil › Mes données › Outils de développement › Données (debug) › « Créer le schéma CloudKit (développement) ». Attendre « Schéma CloudKit créé en développement : 18 types. ». Une erreur s'affiche dans la section Stockage du même écran.
+  3. CloudKit Console › `iCloud.fr.seonay.pulse` › environnement **Development** › Schema › Record Types : vérifier les 18 types et leurs champs (`CD_` + nom de la propriété, par exemple `CD_rpeEnabled`, `CD_goalWeightKg`, `CD_goalReps` et `CD_goalSetAt` sur `CD_StoredExerciseSettings`) :
+     `CD_StoredProfile`, `CD_StoredProgram`, `CD_StoredRoutineDay`, `CD_StoredRoutineExercise`, `CD_StoredUserExercise`, `CD_StoredWorkoutSession`, `CD_StoredWorkoutSet`, `CD_StoredScheduledDay`, `CD_StoredDailyRecovery`, `CD_StoredCheckIn`, `CD_StoredSupplement`, `CD_StoredSupplementIntake`, `CD_StoredBodyMeasurement`, `CD_StoredPersonalRecord`, `CD_StoredExerciseSettings`, `CD_StoredRunTrack`, `CD_StoredSessionPhoto`, `CD_StoredJournalEntry`. Ce sont les modèles synchronisés de `PersistenceStack.syncedModels` ; les données locales (caches Apple Santé, séance en cours, brouillons de course) n'y sont pas, c'est normal.
+  4. « Deploy Schema Changes… » vers la production, puis vérifier les mêmes types dans l'environnement **Production**.
+  5. Attention : ce déploiement est définitif. Un type ou un champ déployé en production ne peut plus être supprimé ; une prochaine version du schéma (le fractionné, #94) ne pourra qu'en ajouter. Refaire les étapes 1 à 4 après chaque changement de schéma.
 - [ ] Un build TestFlight récent est sélectionné pour la soumission, puis soumission à la revue.
 - [ ] Si la revue rejette l'app faute de données de santé de test : plan B, un mode démo (hors périmètre de M8).

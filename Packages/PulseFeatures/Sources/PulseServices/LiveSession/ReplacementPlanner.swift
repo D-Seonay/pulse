@@ -52,12 +52,13 @@ public enum ReplacementPlanner {
             workedMuscles: Set(directory.info(exercise.exercise)?.primaryMuscles ?? []), routineExercise: routineExercise,
             loadFactor: loadFactor)
         replacement.restSeconds = exercise.restSeconds
-        replacement.rpeCap = exercise.rpeCap
+        // Un remplaçant dont le RPE est coupé n'a pas de plafond de RPE (issue #153).
+        replacement.rpeCap = replacement.asksRPE ? exercise.rpeCap : nil
         replacement.supersetGroup = exercise.supersetGroup
         replacement.replacedExercise = exercise.exercise
         replacement.replacementReason = reason
         if history.isEmpty, let load = equivalentLoad(from: exercise, to: replacement, targetReps: range.upperBound,
-                                                       directory: directory, profile: profile) {
+                                                       directory: directory, profile: profile, settings: settings) {
             replacement.sets = replacement.sets.map { set in
                 guard set.setType != .warmup else { return set }
                 var estimated = set
@@ -74,9 +75,10 @@ public enum ReplacementPlanner {
     // swiftlint:enable function_parameter_count
 
     /// La charge équivalente (§8.3) : le 1RM estimé sur ce que l'exercice remplacé allait faire (première série restante),
-    /// à défaut sur sa meilleure série validée, passé d'un matériel à l'autre.
+    /// à défaut sur sa meilleure série validée, passé d'un matériel à l'autre, et arrondi sur la barre de l'exercice remplaçant
+    /// (retenue dans `settings`, sinon devinée).
     static func equivalentLoad(from original: LiveExercise, to replacement: LiveExercise, targetReps: Int,
-                               directory: ExerciseDirectory, profile: UserProfile?) -> Double? {
+                               directory: ExerciseDirectory, profile: UserProfile?, settings: ExerciseSettings? = nil) -> Double? {
         guard original.loadKind == .external, replacement.loadKind == .external,
               let from = directory.info(original.exercise)?.equipment,
               let toInfo = directory.info(replacement.exercise) else { return nil }
@@ -89,7 +91,7 @@ public enum ReplacementPlanner {
         }.max()
         guard let oneRepMax else { return nil }
         return EquivalentLoad.estimate(oneRepMaxKg: oneRepMax, switching: (from, toInfo.equipment), targetReps: targetReps,
-                                       rounding: LiveSessionPlanner.rounding(for: toInfo, profile: profile),
+                                       rounding: LiveSessionPlanner.rounding(for: toInfo, profile: profile, settings: settings),
                                        incrementKg: replacement.incrementKg)
     }
 }

@@ -29,3 +29,15 @@ import Testing
     #expect(Halftone.glow(at: center, center: center, spread: 0.3) == 1)
     #expect(Halftone.glow(at: CGPoint(x: 1, y: 1), center: center, spread: 0.3) < 0.3)
 }
+
+/// #169 : la trame s'efface derrière le texte marqué, puis revient en douceur.
+@Test func clearanceEmptiesTextAndFadesBack() {
+    let text = [CGRect(x: 20, y: 20, width: 100, height: 14)]
+    #expect(Halftone.clearance(at: CGPoint(x: 60, y: 27), around: text) == 0)
+    // Dans la marge de 4 pt : toujours dégagé.
+    #expect(Halftone.clearance(at: CGPoint(x: 123, y: 27), around: text) == 0)
+    let halfway = Halftone.clearance(at: CGPoint(x: 133, y: 27), around: text)
+    #expect(halfway > 0.3 && halfway < 0.7)
+    #expect(Halftone.clearance(at: CGPoint(x: 200, y: 27), around: text) == 1)
+    #expect(Halftone.clearance(at: CGPoint(x: 60, y: 27), around: []) == 1)
+}

@@ -119,7 +119,7 @@ private struct EraseFixture {
         guard case .delete(let deletion) = change else { return nil }
         return deletion.changedPersistentIdentifier.entityName
     }
-    #expect(syncedCount == 32, "jeu d'exemple : 32 enregistrements synchronisés sur les 15 tables")
+    #expect(syncedCount == 33, "jeu d'exemple : 33 enregistrements synchronisés sur les 16 tables")
     #expect(deletes.filter { syncedEntities.contains($0) }.count == syncedCount)
 }
 
@@ -196,4 +196,18 @@ private struct EraseFixture {
                                  bodyPhotoExportDirectory: export)
     try await eraser.eraseEverything(options: EraseOptions(includeAppleHealth: false))
     #expect(!FileManager.default.fileExists(atPath: export.path))
+}
+
+/// Le fichier GPX d'une course à partager (son tracé) ne survit pas à l'effacement total.
+@Test func eraserRemovesTheRunGPXDirectory() async throws {
+    let fixture = try EraseFixture()
+    let gpx = FileManager.default.temporaryDirectory.appendingPathComponent("pulse-gpx-\(UUID().uuidString)", isDirectory: true)
+    let folder = gpx.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try Data("<gpx/>".utf8).write(to: folder.appendingPathComponent("Pulse-course-2026-11-25-0730.gpx"))
+    let eraser = SwiftDataEraser(container: fixture.box.container, defaultsSuite: fixture.suite, defaultsDomain: fixture.suite,
+                                 healthEraser: fixture.health, notifications: nil, widgets: nil, exportsDirectory: fixture.exports,
+                                 runGPXDirectory: gpx)
+    try await eraser.eraseEverything(options: EraseOptions(includeAppleHealth: false))
+    #expect(!FileManager.default.fileExists(atPath: gpx.path))
 }

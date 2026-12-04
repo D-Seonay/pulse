@@ -55,16 +55,35 @@ public struct RunTrack: Sendable, Equatable, Codable, Identifiable {
     public var points: [RunTrackPoint]
     public var splits: [RunSplit]
     public var elevationGainMeters: Double?
+    /// Les efforts d'un fractionné guidé, dans l'ordre, pour leur allure ; vide pour une course libre.
+    public var intervalEfforts: [RunIntervalEffort]
     public var createdAt: Date
     public var updatedAt: Date
 
     public init(id: UUID, points: [RunTrackPoint], splits: [RunSplit], elevationGainMeters: Double? = nil,
-                createdAt: Date, updatedAt: Date) {
+                intervalEfforts: [RunIntervalEffort] = [], createdAt: Date, updatedAt: Date) {
         self.id = id
         self.points = points
         self.splits = splits
         self.elevationGainMeters = elevationGainMeters
+        self.intervalEfforts = intervalEfforts
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, points, splits, elevationGainMeters, intervalEfforts, createdAt, updatedAt
+    }
+
+    /// Un tracé écrit avant le fractionné guidé se relit sans efforts.
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(UUID.self, forKey: .id)
+        points = try container.decode([RunTrackPoint].self, forKey: .points)
+        splits = try container.decode([RunSplit].self, forKey: .splits)
+        elevationGainMeters = try container.decodeIfPresent(Double.self, forKey: .elevationGainMeters)
+        intervalEfforts = try container.decodeIfPresent([RunIntervalEffort].self, forKey: .intervalEfforts) ?? []
+        createdAt = try container.decode(Date.self, forKey: .createdAt)
+        updatedAt = try container.decode(Date.self, forKey: .updatedAt)
     }
 }

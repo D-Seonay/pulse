@@ -33,6 +33,8 @@ struct CSVFormat: @unchecked Sendable {
     func raw<E: RawRepresentable>(_ value: E?) -> String? where E.RawValue == String { value?.rawValue }
     func list<E: RawRepresentable>(_ values: [E]) -> String where E.RawValue == String { values.map(\.rawValue).joined(separator: "|") }
     func doubles(_ values: [Double]) -> String { values.map(Self.plain).joined(separator: "|") }
+    /// Une valeur absente reste une case vide : « 400||401 ».
+    func doubles(_ values: [Double?]) -> String { values.map { $0.map(Self.plain) ?? "" }.joined(separator: "|") }
 
     private static func plain(_ value: Double) -> String {
         value == value.rounded() && abs(value) < 1e15 ? String(Int(value)) : String(value)
@@ -45,7 +47,8 @@ struct CSVFormat: @unchecked Sendable {
             var container = encoder.singleValueContainer()
             try container.encode(dates.string(from: date))
         }
-        return (try? encoder.encode(value)).flatMap { String(bytes: $0, encoding: .utf8) }
+        let data = logger.attempt("Export CSV : valeur JSON non encodée") { try encoder.encode(value) }
+        return data.flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
     func calibration(_ state: CalibrationState) -> String {
@@ -79,6 +82,7 @@ public enum CSVTables {
             .scheduledDays: table(document.scheduledDays, CSVColumns.scheduledDays, format),
             .dailyRecoveries: table(document.dailyRecoveries, CSVColumns.dailyRecoveries, format),
             .checkIns: table(document.checkIns, CSVColumns.checkIns, format),
+            .journalEntries: table(document.journalEntries, CSVColumns.journalEntries, format),
             .supplements: table(document.supplements, CSVColumns.supplements, format),
             .supplementIntakes: table(document.supplementIntakes, CSVColumns.supplementIntakes, format),
             .bodyMeasurements: table(document.bodyMeasurements, CSVColumns.bodyMeasurements, format),
@@ -104,14 +108,18 @@ public enum CSVTables {
     }
 
     private static let descriptions: [StoreTable: String] = [
-        .profile: "profil et préférences", .programs: "programmes de l'utilisateur", .routineDays: "jours de chaque programme",
+        .profile: "profil et préférences", .programs: "programmes de l'utilisateur",
+        .routineDays: "jours de chaque programme (fractionné guidé en JSON)",
         .routineExercises: "exercices de chaque jour", .userExercises: "exercices créés par l'utilisateur",
-        .exerciseSettings: "réglages par exercice (incrément, échauffement)",
+        .exerciseSettings: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme)",
         .workoutSessions: "séances (musculation Pulse, courses et vélos importés)", .workoutSets: "séries de chaque séance",
-        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, nombre de points",
+        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance "
+            + "de chaque effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points",
         .sessionPhotos: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
         .scheduledDays: "semaine datée : séances placées, déplacées, validées", .dailyRecoveries: "score de récupération par jour",
-        .checkIns: "check-ins du matin", .supplements: "compléments", .supplementIntakes: "prises de compléments",
+        .checkIns: "check-ins du matin",
+        .journalEntries: "journal du soir : tags (joints par |) et note, un jour par ligne",
+        .supplements: "compléments", .supplementIntakes: "prises de compléments",
         .bodyMeasurements: "poids et masse grasse", .personalRecords: "records personnels"
     ]
 

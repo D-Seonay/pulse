@@ -59,6 +59,23 @@ import Testing
         #expect(text == "Série 3, 70 kilos, 5 répétitions, RPE 8,5, validée")
     }
 
+    @Test func aSetThatReachesItsGoalSaysSo() {
+        var done = set(weight: 70, reps: 5)
+        done.completedAt = LiveClock.date("2026-11-02T08:30")
+        let text = LiveSetRow.accessibilityText(for: done, index: 0, loadKind: .external, reachesGoal: true)
+        #expect(text == "Série 1, 70 kilos, 5 répétitions, validée, objectif atteint")
+    }
+
+    @Test func aSetThatReachesTheLongTermGoalSaysSo() {
+        var done = set(weight: 100, reps: 5)
+        done.completedAt = LiveClock.date("2026-11-02T08:30")
+        let text = LiveSetRow.accessibilityText(for: done, index: 1, loadKind: .external, reachesLongTermGoal: true)
+        #expect(text == "Série 2, 100 kilos, 5 répétitions, validée, objectif à long terme atteint")
+        let both = LiveSetRow.accessibilityText(for: done, index: 1, loadKind: .external, reachesGoal: true,
+                                                reachesLongTermGoal: true)
+        #expect(both == "Série 2, 100 kilos, 5 répétitions, validée, objectif atteint, objectif à long terme atteint")
+    }
+
     @Test func singularsAndTypes() {
         let text = LiveSetRow.accessibilityText(for: set(weight: 1, reps: 1, type: .warmup), index: 0, loadKind: .external)
         #expect(text == "Série 1, échauffement, proposé 1 kilo, 1 répétition, non validée")
@@ -107,10 +124,17 @@ import Testing
     @Test func exerciseCardTexts() {
         #expect(LiveExerciseCard.rpeCapText(7.5) == "RPE 7,5 max")
         #expect(LiveExerciseCard.rpeCapText(8) == "RPE 8 max")
-        #expect(LiveExerciseCard.supersetText(group: 1) == "Super set A")
-        #expect(LiveExerciseCard.supersetText(group: 2) == "Super set B")
+        #expect(LiveExerciseCard.supersetText(label: "A1") == "Super set A1")
+        #expect(LiveExerciseCard.supersetText(label: "B3") == "Super set B3")
         #expect(LiveExerciseCard.incrementText(2.5) == "2,5 kg")
         #expect(LiveExerciseCard.incrementText(5) == "5 kg")
+    }
+
+    @Test func theRestoreButtonNamesTheLoadOfLastTime() {
+        let same = LiveLoadDrop(text: "", originalSets: [ProposedSet(weightKg: 82.5, reps: 8), ProposedSet(weightKg: 82.5, reps: 8)])
+        #expect(LiveExerciseDetails.restoreText(same) == "Remettre 82,5 kg")
+        let ramp = LiveLoadDrop(text: "", originalSets: [ProposedSet(weightKg: 60, reps: 10), ProposedSet(weightKg: 70, reps: 5)])
+        #expect(LiveExerciseDetails.restoreText(ramp) == "Remettre les charges")
     }
 
     // MARK: Repos
@@ -134,7 +158,7 @@ import Testing
         live.exercises[0].sets[0].completedAt = LiveClock.date("2026-11-02T08:10")
         #expect(RestBanner.nextSetText(in: live) == "Développé couché, série 2 : 72,5 kg × 5")
         live.exercises[0].sets[1].completedAt = LiveClock.date("2026-11-02T08:15")
-        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 1 : 45 s")
+        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 1 : 0:45")
         live.exercises[1].sets[0].completedAt = LiveClock.date("2026-11-02T08:20")
         #expect(RestBanner.nextSetText(in: live) == nil)
     }
@@ -145,7 +169,7 @@ import Testing
         // Bench 2 sauté, gainage 1 validé : la suite est le gainage 2, puis le bench 2 laissé de côté.
         live.exercises[0].sets[0].completedAt = LiveClock.date("2026-11-02T08:10")
         live.exercises[1].sets[0].completedAt = LiveClock.date("2026-11-02T08:15")
-        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 2 : 60 s")
+        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 2 : 1:00")
         live.exercises[1].sets[1].completedAt = LiveClock.date("2026-11-02T08:20")
         #expect(RestBanner.nextSetText(in: live) == "Développé couché, série 2 : 72,5 kg × 5")
     }
@@ -180,6 +204,11 @@ import Testing
     @Test func keypadTitleAndStepsFollowTheField() {
         #expect(NumericKeypad.title(exercise: "Dips", setIndex: 1, field: .weight, loadKind: .bodyweight) == "Dips · Série 2 · +kg")
         #expect(NumericKeypad.title(exercise: "Dips", setIndex: 0, field: .reps, loadKind: .bodyweight) == "Dips · Série 1 · Répétitions")
+        // Une durée se tape en minutes et secondes : le clavier dit « Durée », comme la colonne.
+        #expect(NumericKeypad.title(exercise: "Gainage", setIndex: 2, field: .duration, loadKind: .bodyweight)
+                == "Gainage · Série 3 · Durée")
+        #expect(LiveSetRow.valueLabel(tracksDuration: true) == "Durée")
+        #expect(LiveSetRow.valueLabel(tracksDuration: false) == "Répétitions")
         #expect(NumericKeypad.stepText(for: .weight, increment: 2.5, sign: 1) == "+2,5")
         #expect(NumericKeypad.stepText(for: .reps, increment: 2.5, sign: -1) == "\u{2212}1")
         #expect(NumericKeypad.stepText(for: .duration, increment: 2.5, sign: 1) == "+5")
@@ -209,5 +238,39 @@ import Testing
     @Test func untitledSessionsAreCalledSeance() {
         #expect(LiveHeader.titleText("") == "Séance")
         #expect(LiveHeader.titleText("Push") == "Push")
+    }
+
+    // MARK: Livres
+
+    @Test func inPoundsTheLiveTextsUsePounds() {
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        #expect(LiveSetRow.weightColumnTitle(for: .external, units: pounds) == "lb")
+        #expect(LiveSetRow.weightColumnTitle(for: .bodyweight, units: pounds) == "+lb")
+        #expect(LiveSetRow.weightColumnTitle(for: .assisted, units: pounds) == "\u{2212}lb")
+        #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .external, units: pounds) == "Charge (lb)")
+        #expect(LiveSetRow.weightSpokenTitle(for: .bodyweight, units: pounds) == "Lest en livres")
+        #expect(LiveSetRow.weightText(61.23, loadKind: .external, units: pounds) == "135")
+        let fivePounds = pounds.kilograms(displayed: 5)
+        #expect(NumericKeypad.stepText(for: .weight, increment: fivePounds, sign: 1, units: pounds) == "+5")
+        #expect(NumericKeypad.stepSpokenText(for: .weight, increment: fivePounds, sign: -1, units: pounds) == "Retirer 5 livres")
+        #expect(LiveExerciseCard.incrementText(fivePounds, units: pounds) == "5 lb")
+        #expect(LiveExerciseCard.selectedIncrement(fivePounds, units: pounds) == fivePounds)
+        // Un pas resté en kilos se lit tel que le moteur l'ajoute : 2,5 kg font 5,5 lb, pas 5.
+        #expect(NumericKeypad.stepText(for: .weight, increment: 2.5, sign: 1, units: pounds) == "+5,5")
+        #expect(LiveExerciseCard.incrementText(2.5, units: pounds) == "5,5 lb")
+        let same = LiveLoadDrop(text: "", originalSets: [ProposedSet(weightKg: pounds.kilograms(displayed: 175), reps: 8)])
+        #expect(LiveExerciseDetails.restoreText(same, units: pounds) == "Remettre 175 lb")
+        let loading = PlateLoading(totalKg: pounds.kilograms(displayed: 135), perSide: [pounds.kilograms(displayed: 45)])
+        #expect(PlateCalculatorSheet.perSideText(loading, units: pounds) == "Par côté : 45 lb")
+        #expect(PlateCalculatorSheet.stepSpokenText(sign: 1, units: pounds) == "Plus 5 livres")
+        #expect(PlateCalculatorSheet.stepSpokenText(sign: -1) == "Moins 2,5 kilos")
+        #expect(abs(PlateCalculatorSheet.stepped(61.23, sign: 1, units: pounds) - pounds.kilograms(displayed: 140)) < 0.000_001)
+        #expect(PlateCalculatorSheet.stepped(70, sign: -1) == 67.5)
+        PulseUnits.$scoped.withValue(pounds) {
+            // Le tampon est déjà en livres : il se dit tel quel, sans seconde conversion.
+            #expect(NumericKeypad.valueAnnouncement(field: .weight, text: "135") == "135 livres")
+            #expect(NumericKeypad.spokenTitle(exercise: "Squat", setIndex: 0, field: .weight, loadKind: .external)
+                    == "Squat, série 1, charge en livres")
+        }
     }
 }

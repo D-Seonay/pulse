@@ -34,10 +34,14 @@ extension ActiveSessionService {
                                               userExercises: try await self.userExercises.all(includeArchived: true))
             // Le genre de charge de la séance en cours prime : il a été lu à l'ajout de l'exercice.
             let loadKinds = Dictionary(session.exercises.map { ($0.exercise, $0.loadKind) }, uniquingKeysWith: { first, _ in first })
-            let load = LoadHistory(sessions: history, onboardingCompletedAt: (try? await self.profiles.load())?.onboardingCompletedAt,
+            let profile = try? await self.profiles.load()
+            let load = LoadHistory(sessions: history, onboardingCompletedAt: profile?.onboardingCompletedAt,
                                    endedAt: endedAt, calendar: self.calendar)
+            let goals = Dictionary(session.exercises.compactMap { exercise in exercise.longTermGoal.map { (exercise.exercise, $0) } },
+                                   uniquingKeysWith: { first, _ in first })
             return SessionRecap.make(draft: draft, history: history, directory: directory,
-                                     loadKind: { loadKinds[$0] ?? directory.loadKind(of: $0) }, load: load)
+                                     loadKind: { loadKinds[$0] ?? directory.loadKind(of: $0) }, load: load, profile: profile,
+                                     longTermGoals: goals)
         }
     }
 
@@ -53,6 +57,12 @@ extension ActiveSessionService {
             try await self.clearSession()
             return await self.health?.export(saved) ?? saved
         }
+    }
+
+    /// Le nombre de séances de musculation Pulse terminées, pour la demande de note (les séances importées ne comptent pas) ;
+    /// 0 si la lecture échoue.
+    public func completedSessionCount() async -> Int {
+        (try? await workouts.completedPulseSessionCount(kind: .strength)) ?? 0
     }
 
     /// Ce que Pulse peut écrire dans Apple Santé ; `unavailable` sans Apple Santé.
@@ -137,8 +147,9 @@ extension LiveSession {
     }
 
     /// La séance telle qu'elle s'enregistre : séries validées seulement, numérotées de 0 à n − 1 dans l'ordre de la séance,
-    /// avec la proposition pour prévu et la saisie pour réalisé ; durée arrondie à la minute. Les séries d'une séance passée,
-    /// validées au moment de la saisie, prennent des heures réparties sur la séance, dans l'ordre de leur validation.
+    /// avec l'objectif figé au lancement pour prévu (rien au premier passage, sur une série ajoutée ni sur un échauffement)
+    /// et la saisie pour réalisé ; durée arrondie à la minute. Les séries d'une séance passée, validées au moment de la
+    /// saisie, prennent des heures réparties sur la séance, dans l'ordre de leur validation.
     func workoutSession(status: SessionStatus, endedAt: Date, overallRPE: Int?, note: String?, savedAt: Date) -> WorkoutSession {
         let completedAt = isPastEntry ? spreadCompletions(until: endedAt) : [:]
         var sets: [WorkoutSet] = []
@@ -146,7 +157,7 @@ extension LiveSession {
             for set in exercise.sets where set.completedAt != nil {
                 sets.append(WorkoutSet(
                     id: set.id, order: sets.count, exercise: exercise.exercise, exerciseName: exercise.name, setType: set.setType,
-                    supersetGroup: exercise.supersetGroup, plannedWeightKg: set.proposed.weightKg, plannedReps: set.proposed.reps,
+                    supersetGroup: exercise.supersetGroup, plannedWeightKg: set.goal?.weightKg, plannedReps: set.goal?.reps,
                     actualWeightKg: set.weightKg, actualReps: set.reps, durationSeconds: set.durationSeconds, rpe: set.rpe,
                     restSeconds: exercise.restSeconds, completedAt: completedAt[set.id] ?? set.completedAt,
                     replacedExercise: exercise.replacedExercise,
@@ -168,7 +179,7 @@ extension LiveSession {
     }
 
     /// Les heures des séries validées, réparties à intervalles égaux entre le début et `endedAt` : la dernière finit la séance.
-    private func spreadCompletions(until endedAt: Date) -> [UUID: Date] {
+    func spreadCompletions(until endedAt: Date) -> [UUID: Date] {
         let validated = exercises.flatMap(\.sets).compactMap { set in set.completedAt.map { (id: set.id, at: $0) } }
             .sorted { $0.at < $1.at }
         let step = max(0, endedAt.timeIntervalSince(startedAt)) / Double(max(1, validated.count))

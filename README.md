@@ -19,7 +19,7 @@
   <img src="https://img.shields.io/badge/HealthKit-Biom%C3%A9trie-red?style=flat-square" alt="HealthKit">
   <img src="https://img.shields.io/badge/Storage-SwiftData%20%2B%20CloudKit-34C759?style=flat-square" alt="SwiftData">
   <img src="https://img.shields.io/badge/Privacy-100%25%20Local--First-8E8E93?style=flat-square" alt="Privacy First">
-  <img src="https://img.shields.io/badge/CI-Xcode%20Cloud-grey?style=flat-square" alt="Xcode Cloud">
+  <a href="https://github.com/D-Seonay/pulse/actions/workflows/ci.yml"><img src="https://github.com/D-Seonay/pulse/actions/workflows/ci.yml/badge.svg?branch=master" alt="CI"></a>
 </p>
 
 <p align="center">
@@ -103,10 +103,13 @@ Le score global pondère trois piliers dès lors qu'ils sont disponibles :
 
 $$\text{Score} = 0.50 \times \text{Score}_{\text{VFC}} + 0.25 \times \text{Score}_{\text{Sommeil}} + 0.25 \times \text{Score}_{\text{FCR}}$$
 
-- **VFC ($\text{SDNN}$)** : Traitée sous transformation logarithmique naturelle $\ln(\text{SDNN})$ pour normaliser sa distribution. Comparée à la ligne de base mobile de l'utilisateur (médiane et écart-type sur 60 jours, minimum 5 nuits). Un $z\text{-score} \ge 0.5$ donne 100/100 ; un $z\text{-score} \le -3.5$ donne 10/100.
-- **Sommeil** : Combine la durée totale par rapport au besoin de référence (70%) et la qualité des stades profond + REM (30%).
-- **Fréquence cardiaque au repos (FCR)** : Comparée à la médiane sur 60 jours. Une augmentation anormale au-delà de la ligne de base pénalise rapidement le score (chute à 0 si élévation $\ge 12\text{ bpm}$).
-- **Renormalisation dynamique** : Si un seul facteur manque (ex. pas de VFC cette nuit-là), les poids restants sont recalculés proportionnellement (50% / 50%).
+- **VFC ($\text{SDNN}$)** : La valeur de la nuit est la moyenne des mesures prises endormi, dans le bloc de sommeil principal (une sieste ou un assoupissement du soir n'y entrent pas). Elle est traitée sous transformation logarithmique naturelle $\ln(\text{SDNN})$ pour normaliser sa distribution, puis comparée à la ligne de base mobile de l'utilisateur : médiane et écart absolu médian (MAD × 1,4826, plancher 0,05) des nuits valides des 14 jours précédents, minimum 5 nuits, pour qu'une nuit aberrante (alcool, maladie, montre mal serrée) ne déplace pas la base. Une nuit dont moins de 2 mesures SDNN tombent dans le sommeil est écartée de la base (nuit trop courte, montre retirée), sauf s'il ne resterait alors pas 5 nuits ; l'écran « Pourquoi » dit sur combien de nuits la base repose et combien ont été écartées. Un $z\text{-score} \ge 0.5$ donne 100/100 ; le score descend ensuite par paliers (80 à $z = -0.5$, 50 à $z = -1.5$) jusqu'au plancher de 10/100, atteint à $z \le -3.1$.
+- **Calibration** : La ligne de base est dite prête dès 14 nuits valides sur les 28 derniers jours (nuits peu mesurées comprises) ; une nuit sans montre ne remet donc pas le compteur à zéro. D'ici là, le score est marqué « en calibration » et la surcharge progressive n'est pas proposée.
+- **Sommeil** : 70 % la dernière nuit, 30 % la dette de sommeil des 7 dernières nuits. La dernière nuit combine la durée totale par rapport à l'objectif de sommeil du profil (8 h par défaut), pour 70 %, et la part de sommeil profond (cible : 20 % de la nuit), pour 30 % ; sans stades de sommeil, la durée compte seule. La dette est la somme pondérée des écarts à l'objectif : la dernière nuit compte en entier, chaque nuit plus ancienne d'un septième de moins ; un surplus ne rembourse qu'à moitié, une nuit sans données ne compte pas, et la dette n'est jamais négative. Son score descend de 100 (aucune dette) à 0 (une nuit d'objectif entière en retard). Elle s'affiche sur l'écran Nuit (« 3 h 40 de retard sur 7 nuits ») et, quand les nuits d'avant y ajoutent au moins une heure, dans le rappel du coucher.
+- **Fréquence cardiaque au repos (FCR)** : La FC la plus basse de la nuit, lue dans la fréquence cardiaque brute : le 5e centile (interpolé) des mesures prises endormi dans le bloc de sommeil principal, au moins 5 mesures entre 35 et 200 bpm (en dehors, une montre qui glisse). À défaut, l'échantillon « FC au repos » d'Apple Santé le plus proche du réveil, plutôt que le dernier de la journée : le score du matin ne bouge plus entre le réveil et midi sans nouvelle nuit. Elle est comparée à la moyenne des 7 jours précédents (minimum 3 valeurs), toujours lue à la même source : chaque nuit garde aussi son échantillon Apple, si bien qu'une nuit trop peu mesurée se compare aux échantillons Apple des nuits d'avant, jamais à leurs minima nocturnes (3 à 8 bpm plus bas). Une nuit « FC la plus basse » sans assez de nuits de même source se compare par son échantillon Apple ; sans 3 valeurs comparables, la FCR manque ce jour-là. L'écran « Pourquoi » dit d'où vient la valeur. Égale ou plus basse, elle donne 100/100 ; chaque battement au-dessus de la ligne de base coûte 8,5 points jusqu'à $+7\text{ bpm}$, puis le score chute à 0 dès $+11\text{ bpm}$.
+- **Ressenti du matin** : Le check-in de trois questions est aussi accepté quand le score est mesuré, depuis l'écran « Pourquoi », et enregistré à côté. Il ajoute un dixième de l'écart entre son score et le score mesuré, plafonné à ± 5 points et affiché à part de la formule ; il peut faire baisser la catégorie (et alléger la séance), jamais la faire monter : un meilleur ressenti s'arrête au plus haut score entier de la catégorie (64 en fatigue modérée), pour que le score affiché, arrondi, n'en sorte pas non plus. Un jour rouge ne passe jamais au vert. Il se donne jusqu'à midi. Plus tard : après 30 jours de check-ins, mesurer l'écart moyen ressenti / mesuré pour ajuster les poids dans une fourchette bornée.
+- **Renormalisation dynamique** : Si un seul facteur manque (ex. pas de VFC cette nuit-là), les poids restants sont recalculés proportionnellement (50% / 50%). Avec moins de deux facteurs, le check-in subjectif prend le relais.
+- **Figement à midi** : Le score est recalculé à chaque nouvelle donnée jusqu'à midi ; la première passe après midi applique une dernière fois les données du moment, puis le fige pour la journée.
 
 ---
 
@@ -314,17 +317,18 @@ Pulse applique les plus hauts standards de rigueur logicielle :
 - **Swift Testing (`import Testing`)** : Utilisation exclusive du nouveau framework de test natif Swift (`@Test`, `@Suite`, tests paramétrés `#expect`).
 - **Fixtures Physiologiques** : Le moteur est validé contre des jeux de données réels sérialisés au format JSON (`bonne-nuit.json`, `mauvaise-nuit.json`, `vfc-manquante.json`, `huit-nuits.json`, etc.).
 - **Plans de test** : le schéma `Pulse` lance `Pulse.xctestplan` (tous les tests, par défaut) ou `PulseUnit.xctestplan` (les mêmes sans les tests d'interface). Les deux tournent en français, région France, fuseau Europe/Paris.
-- **Intégration Continue (CI)** : **Xcode Cloud** exécute `ci_scripts/ci_post_clone.sh` (SwiftLint en mode strict) après le clonage, avant chaque build. Le workflow « Tests », à créer dans Xcode ou App Store Connect, lance le plan `Pulse` sur simulateur iOS 26 et échoue si un test échoue : voir [docs/ci/xcode-cloud-tests.md](docs/ci/xcode-cloud-tests.md).
+- **Intégration Continue (CI)** : À chaque pull request et à chaque push sur `master`, **GitHub Actions** (`.github/workflows/ci.yml`) lance `make lint`, `make test-packages` et `make build-release`, sur le même Xcode que les builds envoyés à TestFlight. Les tests de la cible app et les tests d'interface demandent un simulateur : ils reviennent à **Xcode Cloud**, qui exécute `ci_scripts/ci_post_clone.sh` (SwiftLint en mode strict) après le clonage, puis, dans le workflow « Tests » à créer dans Xcode ou App Store Connect, lance le plan `Pulse` sur simulateur et échoue si un test échoue : voir [docs/ci/xcode-cloud-tests.md](docs/ci/xcode-cloud-tests.md). Les builds TestFlight sont archivés et envoyés depuis le poste de développement.
 
 Quels tests tournent où :
 
-| Tests | Sur un Mac | Xcode Cloud |
-| :--- | :--- | :--- |
-| SwiftLint `--strict` | `make lint` | `ci_post_clone.sh`, avant chaque build |
-| Packages sous macOS (`swift test`, sans `PulseHealth`) | `make test-packages` | Non |
-| Packages sur simulateur iOS (les 20 cibles de test) | `make test-app` | Workflow « Tests », plans `Pulse` et `PulseUnit` |
-| `PulseTests` (app hôte) | `make test-app` | Workflow « Tests », plans `Pulse` et `PulseUnit` |
-| `PulseUITests` (tests d'interface) | `make test-app` | Workflow « Tests », plan `Pulse` seulement |
+| Tests | Sur un Mac | GitHub Actions | Xcode Cloud |
+| :--- | :--- | :--- | :--- |
+| SwiftLint `--strict` | `make lint` | `make lint` | `ci_post_clone.sh`, avant chaque build |
+| Packages sous macOS (`swift test`, sans `PulseHealth`) | `make test-packages` | `make test-packages` | Non |
+| Compilation Release de l'app | `make build-release` | `make build-release` | Non |
+| Packages sur simulateur iOS (les 20 cibles de test) | `make test-app` | Non | Workflow « Tests », plans `Pulse` et `PulseUnit` |
+| `PulseTests` (app hôte) | `make test-app` | Non | Workflow « Tests », plans `Pulse` et `PulseUnit` |
+| `PulseUITests` (tests d'interface) | `make test-app` | Non | Workflow « Tests », plan `Pulse` seulement |
 
 ---
 

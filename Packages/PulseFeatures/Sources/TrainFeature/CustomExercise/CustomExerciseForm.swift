@@ -120,12 +120,13 @@ public struct CustomExerciseForm: View {
             Toggle(String(localized: "Unilatéral", bundle: .module), isOn: $model.isUnilateral)
             Toggle(String(localized: "Polyarticulaire", bundle: .module), isOn: $model.isCompound)
             Toggle(String(localized: "Tenu en secondes", bundle: .module), isOn: $model.tracksDuration)
-            Stepper(value: $model.incrementKg, in: 0.25...20, step: 0.25) {
-                Text(String(localized: "Incrément : \(PulseFormat.decimal(model.incrementKg, maxFractionDigits: 2)) kg",
-                            bundle: .module))
+            let units = PulseUnits.current
+            Stepper(value: TrainUnits.incrementBinding($model.incrementKg, units: units), in: TrainUnits.incrementRange(units: units),
+                    step: TrainUnits.incrementStep) {
+                Text(String(localized: "Incrément : \(TrainUnits.incrementText(model.incrementKg, units: units))", bundle: .module))
             }
             .accessibilityLabel(String(localized: "Incrément de charge", bundle: .module))
-            .accessibilityValue(PulseSpoken.kilos(model.incrementKg))
+            .accessibilityValue(TrainUnits.incrementSpoken(model.incrementKg, units: units))
             Stepper(value: $model.restSeconds, in: 15...600, step: 15) {
                 Text(String(localized: "Repos : \(PulseFormat.restDuration(seconds: model.restSeconds))", bundle: .module))
             }

@@ -1,5 +1,6 @@
 import PulseDesignSystem
 import PulseDomain
+import PulseServices
 import SwiftUI
 
 /// Écran 3, `profil-init` : prénom, morphologie, unités et niveaux. Rien n'est obligatoire, « Continuer » n'est jamais bloqué.
@@ -22,24 +23,13 @@ struct ProfileStepView: View {
             VStack(spacing: 14) {
                 nameField
                 sexField
+                birthDateField
                 pair {
-                    birthDateField
-                } second: {
                     heightField
-                }
-                pair {
-                    weightField
                 } second: {
-                    unitField
+                    weightField
                 }
-                levelField(
-                    title: String(localized: "Expérience en musculation", bundle: .module),
-                    selection: model.optionalBinding(\.strengthLevel),
-                    labels: [
-                        String(localized: "Moins d'un an", bundle: .module),
-                        String(localized: "1 à 3 ans", bundle: .module),
-                        String(localized: "Plus de 3 ans", bundle: .module)
-                    ])
+                trainingAgeField
                 levelField(
                     title: String(localized: "Expérience en course à pied", bundle: .module),
                     selection: model.optionalBinding(\.runningLevel),
@@ -139,26 +129,10 @@ struct ProfileStepView: View {
 
     private var weightField: some View {
         OnboardingField(title: String(localized: "Poids actuel", bundle: .module)) {
+            let units = PulseUnits.current
             measureInput(
-                title: String(localized: "Poids actuel", bundle: .module), value: weightBinding,
-                unit: model.profile.weightUnit.rawValue, spokenUnit: OnboardingCopy.MeasureUnit(model.profile.weightUnit),
-                field: .weight)
-        }
-    }
-
-    private var unitField: some View {
-        OnboardingField(title: String(localized: "Unités", bundle: .module)) {
-            Picker(String(localized: "Unités", bundle: .module), selection: $model.profile.weightUnit) {
-                Text(String(localized: "kg", bundle: .module))
-                    .accessibilityLabel(OnboardingCopy.MeasureUnit.kilograms.spokenName)
-                    .tag(WeightUnit.kg)
-                Text(String(localized: "lb", bundle: .module))
-                    .accessibilityLabel(OnboardingCopy.MeasureUnit.pounds.spokenName)
-                    .tag(WeightUnit.lb)
-            }
-            .adaptiveSegmentedPicker()
-            .labelsHidden()
-            .frame(minHeight: 48)
+                title: String(localized: "Poids actuel", bundle: .module), value: weightBinding(units: units),
+                unit: units.weightSymbol, spokenUnit: OnboardingCopy.MeasureUnit(weightIn: units), field: .weight)
         }
     }
 
@@ -190,6 +164,25 @@ struct ProfileStepView: View {
         .onboardingInput()
     }
 
+    /// L'ancienneté en musculation, facultative et seule question de niveau en musculation : le niveau (et les incréments
+    /// proposés) s'en déduit, et elle rend la tendance projetée du 1RM plus juste.
+    private var trainingAgeField: some View {
+        let title = String(localized: "Depuis quand fais-tu de la musculation ?", bundle: .module)
+        return OnboardingField(title: title) {
+            VStack(alignment: .leading, spacing: 8) {
+                ChoicePills(
+                    options: TrainingAge.allCases.map { (value: $0, label: $0.localizedName) },
+                    selection: Binding(get: { model.profile.trainingAge }, set: { model.setTrainingAge($0) }),
+                    groupLabel: title)
+                Text(String(localized: "Facultatif. Sert à projeter ta progression de force ; modifiable dans les Paramètres.",
+                            bundle: .module))
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     private func levelField(title: String, selection: Binding<TrainingLevel?>, labels: [String]) -> some View {
         OnboardingField(title: title) {
             ChoicePills(
@@ -199,6 +192,12 @@ struct ProfileStepView: View {
     }
 
     // MARK: - Liens
+
+    /// Le poids dans l'unité de l'app ; le profil le garde en kilos.
+    private func weightBinding(units: PulseUnits) -> Binding<Double?> {
+        Binding(get: { OnboardingCopy.displayedBodyWeight(model.profile.weightKg, units: units) },
+                set: { model.profile.weightKg = OnboardingCopy.storedBodyWeight($0, units: units) })
+    }
 
     /// Un prénom vide est l'absence de prénom.
     private var firstNameBinding: Binding<String> {
@@ -212,18 +211,6 @@ struct ProfileStepView: View {
         Binding(
             get: { model.profile.birthDate ?? model.suggestedBirthDate },
             set: { model.profile.birthDate = $0 }
-        )
-    }
-
-    /// Le poids est enregistré en kg ; il se lit et se saisit dans l'unité du profil.
-    private var weightBinding: Binding<Double?> {
-        Binding(
-            get: {
-                model.profile.weightKg.map { WeightUnits.displayValue(kilograms: $0, unit: model.profile.weightUnit) }
-            },
-            set: { newValue in
-                model.profile.weightKg = newValue.map { WeightUnits.kilograms(fromDisplay: $0, unit: model.profile.weightUnit) }
-            }
         )
     }
 }

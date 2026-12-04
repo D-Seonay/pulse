@@ -18,7 +18,19 @@ extension RunSessionService {
         }
         // Sans point ni FC (localisation refusée, pas de signal), le brouillon reste daté au fil du temps : une course
         // interrompue garde ainsi sa durée.
-        let ticks = keepAliveTicks(Self.draftInterval)
+        keepAliveInterval = nil
+        refreshKeepAlive()
+    }
+
+    /// Un top par seconde tant qu'un fractionné guidé n'est pas terminé, pour changer de bloc à l'heure ; toutes les 10 s sinon.
+    /// La tâche de maintien ne repart que si la cadence change.
+    func refreshKeepAlive() {
+        guard let active = run else { return }
+        let interval = active.isRunningIntervals ? Self.intervalTick : Self.draftInterval
+        guard interval != keepAliveInterval else { return }
+        keepAliveTask?.cancel()
+        keepAliveInterval = interval
+        let ticks = keepAliveTicks(interval)
         keepAliveTask = Task { [weak self] in
             for await _ in ticks { await self?.handleTick() }
         }
@@ -31,6 +43,7 @@ extension RunSessionService {
         heartRateTask = nil
         keepAliveTask?.cancel()
         keepAliveTask = nil
+        keepAliveInterval = nil
     }
 
     func handle(_ point: RunTrackPoint) async {
@@ -46,10 +59,14 @@ extension RunSessionService {
         active.gps = RunGPSQuality(accuracy: point.horizontalAccuracy)
         let wasWatching = active.watchesForgetting
         let kilometer = active.builder.add(point, isPaused: active.isPaused)
+        active.refreshSamples()
         var effects = RunEffects(generation: active.generation)
         if !active.isPaused {
-            let events = active.announcementEvents(kilometer: kilometer, at: point.timestamp)
+            // Le changement de bloc passe avant le km : c'est lui qui dit quoi faire maintenant.
+            let blocks = active.intervalEvents(at: date)
+            let events = blocks + active.announcementEvents(kilometer: kilometer, at: point.timestamp)
             if preferences.announcesKilometres { effects.texts = events.map(spokenText) }
+            if !blocks.isEmpty { effects.updatesActivity = true }
             let reference = active.movementReference
             // Le premier point retenu ouvre la surveillance de l'oubli ; ensuite, chaque déplacement assez neuf la repousse.
             if active.watchesForgetting,
@@ -62,11 +79,12 @@ extension RunSessionService {
             active.markDraftWritten(at: date)
             effects.savesDraft = true
         }
-        if kilometer != nil || date.timeIntervalSince(active.lastActivityUpdate) >= Self.activityInterval {
+        if effects.updatesActivity || kilometer != nil || date.timeIntervalSince(active.lastActivityUpdate) >= Self.activityInterval {
             active.lastActivityUpdate = date
             effects.updatesActivity = true
         }
         run = active
+        refreshKeepAlive()
         await apply(effects, for: active.sessionID)
         publish()
     }
@@ -89,6 +107,7 @@ extension RunSessionService {
     }
 
     /// Hors pause, le brouillon est réécrit si 10 s ont passé depuis la dernière écriture ; en pause, il est figé depuis la pause.
+    /// Un fractionné guidé qui change de bloc l'annonce, met à jour la Live Activity et l'écran.
     func handleTick() async {
         defer {
             handledTickCount += 1
@@ -96,10 +115,22 @@ extension RunSessionService {
         }
         guard var active = run, !active.isPaused else { return }
         let date = now()
-        guard date.timeIntervalSince(active.lastDraftWrite) >= Self.draftInterval else { return }
-        active.markDraftWritten(at: date)
+        var effects = RunEffects(generation: active.generation)
+        let events = active.intervalEvents(at: date)
+        if !events.isEmpty {
+            if preferences.announcesKilometres { effects.texts = events.map(spokenText) }
+            active.lastActivityUpdate = date
+            effects.updatesActivity = true
+        }
+        if date.timeIntervalSince(active.lastDraftWrite) >= Self.draftInterval {
+            active.markDraftWritten(at: date)
+            effects.savesDraft = true
+        }
+        guard effects.savesDraft || effects.updatesActivity else { return }
         run = active
-        await apply(RunEffects(generation: active.generation, savesDraft: true), for: active.sessionID)
+        if !events.isEmpty { refreshKeepAlive() }
+        await apply(effects, for: active.sessionID)
+        if !events.isEmpty { publish() }
     }
 
     /// Les effets d'un changement, joués seulement si la course est toujours celle en cours : une fin pendant l'attente ne doit

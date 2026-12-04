@@ -3,6 +3,7 @@ import Observation
 import PulseContent
 import PulseDesignSystem
 import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 
 /// Les trois onglets de la fiche exercice.
@@ -36,10 +37,29 @@ public final class ExerciseSheetModel {
     public private(set) var chart: [ChartPoint] = []
     public private(set) var recentSessions: [ExerciseHistoryLine] = []
     public private(set) var alternatives: [ExerciseInfo] = []
+    /// Le plateau de l'exercice, s'il y en a un (fatigue et décharge écartées) ; `nil` sinon.
+    public private(set) var plateau: ExercisePlateau?
+    /// Une variante du même plan de mouvement faisable avec le matériel du profil, pour la piste du plateau.
+    public private(set) var plateauVariant: ExerciseInfo?
     public private(set) var increment: Double = 2.5
-    public private(set) var errorMessage: String?
+    /// La note de la dernière séance avec l'exercice : la séance suivante la reprend sur la carte (« banc cran 3 »).
+    public private(set) var pinnedNote: String?
+    public internal(set) var errorMessage: String?
+    /// La tendance projetée du 1RM estimé (issue #150) ; `.unavailable` hors charge × répétitions.
+    public internal(set) var trendState: ExerciseTrendState = .unavailable
+    /// La courbe en pointillés, de maintenant à +12 semaines ; vide sans tendance positive.
+    public internal(set) var projection: [ChartPoint] = []
+    /// Vrai quand la tendance part de la première séance faute d'ancienneté : la fiche invite à la renseigner.
+    public internal(set) var asksTrainingAge = false
+    /// Les réglages de l'exercice : barre, RPE, progression, objectif à long terme ; `nil` tant que rien n'est réglé.
+    public internal(set) var exerciseSettings: ExerciseSettings?
+    /// Où en est l'objectif à long terme ; `nil` sans objectif.
+    public internal(set) var goalStatus: LongTermGoalStatus?
 
-    @ObservationIgnored private let environment: TrainEnvironment
+    @ObservationIgnored let environment: TrainEnvironment
+    /// Les séances lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
+    @ObservationIgnored var history: [WorkoutSession] = []
+    @ObservationIgnored var trendFit: StrengthTrend.Fit?
 
     public init(environment: TrainEnvironment, reference: ExerciseReference) {
         self.environment = environment
@@ -62,20 +82,31 @@ public final class ExerciseSheetModel {
             painReminder = painReminder(for: info, profile: profile)
             increment = info.map { IncrementResolver.increment(for: $0, settings: settings, profile: profile) } ?? increment
             currentOneRepMax = records.filter { $0.kind == .estimatedOneRepMax }.map(\.value).max()
+            exerciseSettings = settings
             applyHistory(of: sessions)
+            history = sessions
+            applyTrend(profile: profile)
+            pinnedNote = sessions.filter { $0.status != .inProgress }.sorted { $0.startedAt > $1.startedAt }
+                .lazy.compactMap { RecentExerciseSession($0, exercise: self.reference) }.first?.note
+            plateau = PlateauDetector.plateau(for: reference, in: sessions, loadKind: info?.loadKind ?? .external,
+                                              now: environment.now(), calendar: environment.calendar)
+            plateauVariant = plateau == nil ? nil
+                : ReplacementPlanner.alternatives(for: reference, directory: directory, profile: profile, excluding: []).first
             errorMessage = nil
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu lire cette fiche.", bundle: .module)
         }
     }
 
-    /// Enregistre l'incrément de l'exercice, arrondi au quart de kilo entre 0,25 et 20 kg. Les autres réglages sont gardés.
+    /// Enregistre l'incrément de l'exercice, arrondi au quart de kilo entre 0,25 et 20 kg (au quart de livre en livres). Les
+    /// autres réglages sont gardés.
     public func setIncrement(_ kg: Double) async {
         let previous = increment
         let clamped = IncrementStore.clamped(kg)
         increment = clamped
         do {
-            try await IncrementStore(settings: environment.exerciseSettings).save(clamped, for: reference, now: environment.now())
+            exerciseSettings = try await IncrementStore(settings: environment.exerciseSettings)
+                .save(clamped, for: reference, now: environment.now())
             errorMessage = nil
         } catch {
             increment = previous
@@ -102,17 +133,22 @@ public final class ExerciseSheetModel {
         return String(localized: "\(name), \(sessions) : \(start), puis \(pointText(last)).", bundle: .module)
     }
 
-    /// Le graphique audio de la courbe : axe des dates, axe du maximum estimé en kilos et une série ; `nil` sans point.
+    /// Le graphique audio de la courbe : axe des dates, axe du maximum estimé dans l'unité affichée (kilos ou livres) et une
+    /// série ; `nil` sans point.
     public var chartDescriptor: PulseChartDescriptor? {
         guard let summary = chartSummary else { return nil }
-        let values = chart.map(\.value)
+        let units = PulseUnits.current
+        let unitName = PulseSpoken.weightUnitName(units: units)
+        let values = chart.map { units.displayedWeight(kilograms: $0.value) }
         let (low, high) = (values.min() ?? 0, values.max() ?? 0)
         let name = Self.oneRepMaxName
         return PulseChartDescriptor(
             title: name, summary: summary, xAxis: .dates(title: String(localized: "Date", bundle: .module)),
-            yAxis: .init(title: String(localized: "\(name), en kilos", bundle: .module), unit: String(localized: "kilos", bundle: .module),
-                         range: low < high ? low...high : (low - 1)...(high + 1), valueText: { PulseSpoken.kilos(Self.rounded($0)) }),
-            series: [.init(name: name, points: chart.map { .init(date: $0.date, y: $0.value) })], calendar: environment.calendar)
+            yAxis: .init(title: String(localized: "\(name), en \(unitName)", bundle: .module), unit: unitName,
+                         range: low < high ? low...high : (low - 1)...(high + 1),
+                         valueText: { PulseSpoken.displayedWeight(Self.rounded($0), units: units) }),
+            series: [.init(name: name, points: chart.map { .init(date: $0.date, y: units.displayedWeight(kilograms: $0.value)) })],
+            calendar: environment.calendar)
     }
 
     /// Un point de la courbe dit en mots : la date « 26 octobre » et la valeur « 80 kilos ».
@@ -155,10 +191,13 @@ public final class ExerciseSheetModel {
 
     /// « 26 octobre », dans le calendrier de l'environnement.
     public func dateText(_ date: Date) -> String {
-        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: Locale(identifier: "fr_FR"),
+        let style = Date.FormatStyle(date: .omitted, time: .omitted, locale: PulseLocale.current,
                                      calendar: environment.calendar, timeZone: environment.calendar.timeZone)
         return date.formatted(style.day().month(.wide))
     }
+
+    /// Le calendrier de l'environnement, pour les dates du texte du plateau.
+    var calendar: Calendar { environment.calendar }
 
     /// Le modèle de la fiche d'un autre exercice, par exemple une alternative.
     public func sheet(for reference: ExerciseReference) -> ExerciseSheetModel {
@@ -172,11 +211,12 @@ public final class ExerciseSheetModel {
 
     // MARK: - Interne
 
-    private func applyHistory(of sessions: [WorkoutSession]) {
+    /// La courbe, les dernières séances (sans RPE s'il est coupé sur la fiche), la meilleure série et l'écart sur 30 jours.
+    func applyHistory(of sessions: [WorkoutSession]) {
         let now = environment.now()
         let history = ExerciseHistory(sessions: sessions, exercise: reference, loadKind: info?.loadKind ?? .external)
         chart = day(offset: -Self.chartDays, from: now).map(history.chart(since:)) ?? []
-        recentSessions = history.lines(limit: Self.recentSessionCount)
+        recentSessions = history.lines(limit: Self.recentSessionCount, showsRPE: rpeEnabled)
         bestSet = history.bestSet
         oneRepMaxChange30Days = day(offset: -Self.changeDays, from: now)
             .flatMap(history.bestEstimate(before:))
@@ -192,7 +232,7 @@ public final class ExerciseSheetModel {
         let risks = Set(info?.content?.riskAreas ?? [])
         let areas = PainArea.allCases.filter { risks.contains($0) && (profile?.painAreas.contains($0) ?? false) }
         guard !areas.isEmpty else { return nil }
-        let names = areas.map(\.reminderName).formatted(.list(type: .and).locale(Locale(identifier: "fr_FR")))
+        let names = areas.map(\.reminderName).formatted(.list(type: .and).locale(PulseLocale.current))
         return String(localized: "Tu as signalé : \(names). Cet exercice peut les solliciter : ajuste la charge ou prends une alternative.",
                       bundle: .module)
     }

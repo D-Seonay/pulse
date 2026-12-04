@@ -115,9 +115,24 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let fixture = TrainFixture()
     try await fixture.profiles.save(UserProfile(onboardingCompletedAt: fixture.now, createdAt: fixture.now, updatedAt: fixture.now))
     let model = TrainModel(environment: fixture.environment)
+    // Avant la première lecture, rien ne dit qu'il n'y a pas de programme.
+    #expect(!model.hasLoaded && !model.showsNoProgram)
     await model.refresh()
-    #expect(model.showsNoProgram)
+    #expect(model.hasLoaded && model.showsNoProgram)
     #expect(model.strengthSubtitle == "Aucun programme actif")
+    #expect(model.runSubtitle == "Aucune course au programme")
+}
+
+@MainActor @Test func trainModelSaysNothingAboutTheProgramBeforeTheFirstRead() async throws {
+    let fixture = TrainFixture()
+    try await fixture.activate(pplProgram(withRun: true))
+    let model = TrainModel(environment: fixture.environment)
+    #expect(!model.showsNoProgram)
+    #expect(model.strengthSubtitle == "Séance du jour")
+    #expect(model.runSubtitle == "Course du jour")
+    await model.refresh()
+    #expect(!model.showsNoProgram)
+    #expect(model.runSubtitle.hasSuffix(" · prévue samedi"))
 }
 
 /// Samedi et dimanche sont des jours de repos : la tuile annonce la prochaine séance, Push le lundi.
@@ -134,6 +149,9 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let next = TrainModel(environment: sunday.environment)
     await next.refresh()
     #expect(next.strengthSubtitle == "Repos · prochaine : Push, demain")
+    // #168 : sous le titre « Repos » du Planning, la ligne ne répète pas « Repos ».
+    #expect(model.restSubtitle == "Prochaine séance : Push, lundi")
+    #expect(next.restSubtitle == "Prochaine séance : Push, demain")
 }
 
 @MainActor @Test func trainModelSummarisesTodaysStrengthSession() async throws {
@@ -143,6 +161,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     await model.refresh()
     #expect(model.strengthSubtitle == "Push · ~ 15 min")
     #expect(model.strengthSubtitleSpoken == "Push, environ 15 minutes")
+    #expect(model.restSubtitle == nil)
 }
 
 @MainActor @Test func trainModelAddsARoutineToTheActiveProgram() async throws {
@@ -162,4 +181,16 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let fixture = TrainFixture()
     let model = TrainModel(environment: fixture.environment)
     await #expect(throws: ProgramEditorError.noProgram) { try await model.addRoutine(named: "Push") }
+}
+
+@MainActor @Test func trainModelOffersTheHevyImportOnlyWhileTheHistoryIsEmpty() async throws {
+    let fixture = TrainFixture()
+    try await fixture.activate(pplProgram())
+    let model = TrainModel(environment: fixture.environment)
+    #expect(model.hasHistory, "Rien d'affiché avant la première lecture")
+    await model.refresh()
+    #expect(!model.hasHistory)
+    try await fixture.log(on: TrainClock.date(day: 2, hour: 18), sets: [LoggedSet(weightKg: 60, reps: 8)])
+    await model.refresh()
+    #expect(model.hasHistory)
 }

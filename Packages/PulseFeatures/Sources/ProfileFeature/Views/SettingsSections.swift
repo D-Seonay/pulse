@@ -1,3 +1,4 @@
+import CheckInFeature
 import PulseDesignSystem
 import PulseDomain
 import PulseServices
@@ -31,6 +32,7 @@ struct ProfileSettingsSection: View {
             .pickerStyle(.menu)
             .tint(PulsePalette.text2)
             .frame(minHeight: 44)
+            trainingAge
             SettingsTextField(title: String(localized: "Taille", bundle: .module), spokenTitle: ProfileText.heightFieldLabel,
                               prompt: String(localized: "Facultatif", bundle: .module), stored: Self.height(profile.heightCm),
                               unit: String(localized: "cm", bundle: .module), isNumeric: true) { [model] text in
@@ -57,7 +59,7 @@ struct ProfileSettingsSection: View {
             }
             .accessibilityLabel(String(localized: "Date de naissance", bundle: .module))
             .accessibilityHint(ProfileText.birthDateHint)
-            .environment(\.locale, Locale(identifier: "fr_FR"))
+            .environment(\.locale, PulseLocale.current)
             .environment(\.calendar, calendar)
             .environment(\.timeZone, calendar.timeZone)
             .frame(minHeight: 44)
@@ -87,7 +89,7 @@ struct ProfileSettingsSection: View {
             Form {
                 DatePicker(String(localized: "Date de naissance", bundle: .module), selection: $pendingBirthDate, in: ...today,
                            displayedComponents: .date)
-                    .environment(\.locale, Locale(identifier: "fr_FR"))
+                    .environment(\.locale, PulseLocale.current)
                     .environment(\.calendar, calendar)
                     .environment(\.timeZone, calendar.timeZone)
                     .frame(minHeight: 44)
@@ -125,6 +127,24 @@ struct ProfileSettingsSection: View {
 
     private var sex: Binding<Sex> {
         Binding(get: { profile.sex }, set: { value in Task { await model.update { $0.sex = value } } })
+    }
+
+    /// L'ancienneté en musculation (issue #150), modifiable à tout moment : elle date le début de l'entraînement de la tendance
+    /// projetée. « Non renseignée » l'efface.
+    private var trainingAge: some View {
+        Picker(selection: Binding(get: { profile.trainingAge }, set: { [model] value in
+            let now = model.environment.now()
+            Task { await model.update { $0.setTrainingAge(value, at: now) } }
+        })) {
+            Text(String(localized: "Non renseignée", bundle: .module)).tag(TrainingAge?.none)
+            ForEach(TrainingAge.allCases, id: \.self) { Text($0.localizedName).tag(TrainingAge?.some($0)) }
+        } label: {
+            Text(String(localized: "Ancienneté en musculation", bundle: .module))
+                .foregroundStyle(PulsePalette.text)
+        }
+        .pickerStyle(.menu)
+        .tint(PulsePalette.text2)
+        .frame(minHeight: 44)
     }
 
     /// « 178 », « 178,5 » ; vide sans taille.
@@ -214,17 +234,21 @@ struct SettingsTextField: View {
 
 // MARK: - Apple Santé
 
-/// Une ligne par type lu, la dernière lecture, « Relire maintenant » et le diagnostic. HealthKit ne dit pas si la lecture est
-/// refusée : l'écran donne la dernière donnée lue, jamais une autorisation (spec M7 §14).
+/// Une ligne par type lu, la dernière lecture et « Relire maintenant » ; le diagnostic est dans « À propos ». HealthKit ne dit
+/// pas si la lecture est refusée : l'écran donne la dernière donnée lue, jamais une autorisation (spec M7 §14). Tant que Pulse
+/// n'a jamais demandé l'accès (étape passée à l'onboarding), la section commence par « Connecter Apple Santé » : iOS ne liste
+/// pas l'app dans Santé avant cette demande. Une fois faite, le pied de section renvoie à Santé → Partage.
 struct HealthSettingsSection: View {
     /// L'ordre de la spec : le sommeil et la variabilité d'abord, le corps à la fin.
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
 
     let model: SettingsModel
-    let screens: ProfileAppScreens
+    /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.
+    @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
 
     var body: some View {
         Section {
+            if !model.healthAccessRequested { connectButton }
             if let health = model.health {
                 ForEach(Self.order, id: \.self) { kind in
                     row(kind, latest: health.kinds.first { $0.kind == kind }?.latest)
@@ -260,21 +284,58 @@ struct HealthSettingsSection: View {
             .onChange(of: model.isRefreshingHealth) { _, isRefreshing in
                 PulseAnnouncement.post(isRefreshing ? ProfileText.healthReadStarted : ProfileText.healthReadFinished)
             }
-            NavigationLink {
-                screens.healthDiagnostics()
-            } label: {
-                Text(String(localized: "Diagnostic", bundle: .module))
-                    .foregroundStyle(PulsePalette.text)
-            }
-            .frame(minHeight: 44)
+            noWatchRows
         } header: {
             Text(String(localized: "Apple Santé", bundle: .module))
         } footer: {
-            Text(String(
-                localized: "Apple Santé ne dit pas à Pulse si l'accès est refusé. Pour le vérifier : Santé → Partage → Apps → Pulse.",
-                bundle: .module))
+            Text(footer)
         }
         .listRowBackground(PulsePalette.surface)
+    }
+
+    /// Sans montre ni bracelet, la bannière du check-in du matin ne demande plus si la montre est déchargée. Gardé sur cet iPhone.
+    @ViewBuilder
+    private var noWatchRows: some View {
+        SettingsToggle(title: String(localized: "Je n'ai pas de montre", bundle: .module), isOn: $noWatch)
+        Text(String(localized: "Sans montre ni bracelet, le check-in du matin ne te demande plus si ta montre est déchargée.",
+                    bundle: .module))
+            .font(.footnote)
+            .foregroundStyle(PulsePalette.text2)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Demande l'accès à Apple Santé (la feuille d'iOS), puis relit le jour : « Relire maintenant » montre la lecture en cours.
+    private var connectButton: some View {
+        Button {
+            Task { await model.connectHealth() }
+        } label: {
+            HStack {
+                Text(String(localized: "Connecter Apple Santé", bundle: .module))
+                    .fontWeight(.semibold)
+                    .foregroundStyle(PulsePalette.text)
+                Spacer(minLength: 8)
+                if model.isConnectingHealth {
+                    ProgressView()
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .disabled(model.isConnectingHealth)
+        .frame(minHeight: 44)
+        .accessibilityHint(String(localized: "Ouvre la demande d'accès d'Apple Santé", bundle: .module))
+        .accessibilityIdentifier(ProfileIdentifiers.connectHealth)
+    }
+
+    /// Avant la demande : pourquoi connecter. Après : où vérifier l'accès, que HealthKit ne dit pas à Pulse.
+    private var footer: String {
+        guard model.healthAccessRequested else {
+            return String(
+                localized: "Pulse n'a pas encore demandé l'accès à Apple Santé. Connecte-le pour mesurer ta récupération chaque matin.",
+                bundle: .module)
+        }
+        return String(
+            localized: "Apple Santé ne dit pas à Pulse si l'accès est refusé. Pour le vérifier : Santé → Partage → Apps → Pulse.",
+            bundle: .module)
     }
 
     private func row(_ kind: HealthSampleKind, latest: Date?) -> some View {

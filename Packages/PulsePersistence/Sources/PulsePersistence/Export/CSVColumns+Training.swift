@@ -8,7 +8,8 @@ enum CSVColumns {
         .init(name: "sex") { $1.raw($0.sex) },
         .init(name: "birth_date") { $1.date($0.birthDate) }, .init(name: "height_cm") { $1.num($0.heightCm) },
         .init(name: "weight_kg") { $1.num($0.weightKg) }, .init(name: "strength_level") { $1.raw($0.strengthLevel) },
-        .init(name: "running_level") { $1.raw($0.runningLevel) }, .init(name: "focus") { $1.num($0.focus) },
+        .init(name: "running_level") { $1.raw($0.runningLevel) }, .init(name: "training_age") { $1.raw($0.trainingAge) },
+        .init(name: "training_age_set_at") { $1.date($0.trainingAgeSetAt) }, .init(name: "focus") { $1.num($0.focus) },
         .init(name: "training_days_per_week") { $1.int($0.trainingDaysPerWeek) },
         .init(name: "rest_weekdays") { $1.list($0.restWeekdays) },
         .init(name: "equipment_access") { $1.raw($0.equipmentAccess) }, .init(name: "pain_areas") { $1.list($0.painAreas) },
@@ -16,13 +17,21 @@ enum CSVColumns {
         .init(name: "anti_interference_rules_disabled") { $1.list($0.antiInterferenceRulesDisabled) },
         .init(name: "upper_increment_kg") { $1.num($0.upperIncrementKg) },
         .init(name: "lower_increment_kg") { $1.num($0.lowerIncrementKg) }, .init(name: "bar_weight_kg") { $1.num($0.barWeightKg) },
+        .init(name: "women_bar_weight_kg") { $1.num($0.womenBarWeightKg) },
+        .init(name: "ez_bar_weight_kg") { $1.num($0.ezBarWeightKg) }, .init(name: "trap_bar_weight_kg") { $1.num($0.trapBarWeightKg) },
         .init(name: "available_plates_kg") { $1.doubles($0.availablePlatesKg) },
         .init(name: "default_rest_seconds") { $1.int($0.defaultRestSeconds) },
         .init(name: "auto_warmup_enabled") { $1.bool($0.autoWarmupEnabled) }, .init(name: "theme") { $1.raw($0.theme) },
+        .init(name: "appearance") { $1.raw($0.appearance) },
         .init(name: "morning_score_notification") { $1.bool($0.morningScoreNotification) },
         .init(name: "morning_score_deadline_minutes") { $1.int($0.morningScoreDeadlineMinutes) },
         .init(name: "supplement_reminders_enabled") { $1.bool($0.supplementRemindersEnabled) },
         .init(name: "rest_timer_notification_enabled") { $1.bool($0.restTimerNotificationEnabled) },
+        .init(name: "sleep_goal_minutes") { $1.int($0.sleepGoalMinutes) },
+        .init(name: "weekday_wake_minutes") { $1.int($0.weekdayWakeMinutes) },
+        .init(name: "weekend_wake_minutes") { $1.int($0.weekendWakeMinutes) },
+        .init(name: "bedtime_reminder_enabled") { $1.bool($0.bedtimeReminderEnabled) },
+        .init(name: "bedtime_reminder_lead_minutes") { $1.int($0.bedtimeReminderLeadMinutes) },
         .init(name: "onboarding_completed_at") { $1.date($0.onboardingCompletedAt) },
         .init(name: "active_program_id") { $1.uuid($0.activeProgramID) },
         .init(name: "deload_week_started_at") { $1.date($0.deloadWeekStartedAt) },
@@ -41,7 +50,8 @@ enum CSVColumns {
         .init(name: "id") { $1.uuid($0.1.id) }, .init(name: "program_id") { $1.uuid($0.0) },
         .init(name: "order") { $1.int($0.1.order) }, .init(name: "name") { item, _ in item.1.name },
         .init(name: "kind") { $1.raw($0.1.kind) }, .init(name: "run_type") { $1.raw($0.1.runType) },
-        .init(name: "run_target_minutes") { $1.int($0.1.runTargetMinutes) }, .init(name: "run_target_km") { $1.num($0.1.runTargetKm) }
+        .init(name: "run_target_minutes") { $1.int($0.1.runTargetMinutes) }, .init(name: "run_target_km") { $1.num($0.1.runTargetKm) },
+        .init(name: "run_intervals") { item, format in item.1.runIntervals.flatMap { format.json($0) } }
     ]
 
     static let routineExercises: [CSVColumn<(UUID, RoutineExercise)>] = [
@@ -69,7 +79,10 @@ enum CSVColumns {
     static let exerciseSettings: [CSVColumn<ExerciseSettings>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "content_exercise_id") { item, _ in item.exercise.contentID },
         .init(name: "user_exercise_id") { $1.uuid($0.exercise.userID) }, .init(name: "increment_kg") { $1.num($0.incrementKg) },
-        .init(name: "warmup_set_count") { $1.int($0.warmupSetCount) },
+        .init(name: "warmup_set_count") { $1.int($0.warmupSetCount) }, .init(name: "bar_type") { $1.raw($0.barType) },
+        .init(name: "rpe_enabled") { $1.bool($0.rpeEnabled) }, .init(name: "progression_enabled") { $1.bool($0.progressionEnabled) },
+        .init(name: "goal_weight_kg") { $1.num($0.longTermGoal?.weightKg) }, .init(name: "goal_reps") { $1.int($0.longTermGoal?.reps) },
+        .init(name: "goal_set_at") { $1.date($0.longTermGoal?.setAt) },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 
@@ -103,11 +116,16 @@ enum CSVColumns {
         .init(name: "duration_seconds") { $1.int($0.1.durationSeconds) }
     ]
 
-    /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km et le dénivelé y figurent.
+    /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km, le dénivelé et, pour un fractionné
+    /// guidé, le rang, le temps et la distance de chaque effort y figurent. Une distance absente reste une case vide entre deux
+    /// `|`, pour que chaque valeur garde le rang de son effort.
     static let runTracks: [CSVColumn<RunTrack>] = [
         .init(name: "session_id") { $1.uuid($0.id) },
         .init(name: "split_seconds") { $1.doubles($0.splits.map(\.seconds)) },
         .init(name: "elevation_gain_meters") { $1.num($0.elevationGainMeters) },
+        .init(name: "interval_effort_repetitions") { $1.doubles($0.intervalEfforts.map { Double($0.repetition) }) },
+        .init(name: "interval_effort_seconds") { $1.doubles($0.intervalEfforts.map(\.seconds)) },
+        .init(name: "interval_effort_meters") { $1.doubles($0.intervalEfforts.map(\.distanceMeters)) },
         .init(name: "point_count") { $1.int($0.points.count) }
     ]
 

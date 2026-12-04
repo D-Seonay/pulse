@@ -16,6 +16,26 @@ public enum CheckInText {
         return String(localized: "\(title) : \(value), \(name)", bundle: .module)
     }
 
+    /// Le titre et la phrase de la bannière. Accès à Apple Santé déjà demandé : les données de nuit manquent, la montre est
+    /// sans doute en cause. Jamais demandé (étape passée à l'onboarding) : la bannière dit qu'Apple Santé n'est pas connecté,
+    /// sans parler d'une montre que la personne n'a peut-être pas.
+    public static func banner(healthRequested: Bool) -> (title: String, message: String) {
+        if healthRequested {
+            return (String(localized: "Pas de données de nuit", bundle: .module),
+                    String(localized: "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération.",
+                           bundle: .module))
+        }
+        return (String(localized: "Apple Santé n'est pas connecté", bundle: .module),
+                String(localized: "Trois questions suffisent pour estimer ta récupération. Avec Apple Santé, Pulse la mesure chaque matin.",
+                       bundle: .module))
+    }
+
+    /// Vrai quand la bannière s'affiche : toujours, sauf si la personne a dit ne pas avoir de montre là où elle peut la masquer
+    /// (l'accueil). L'onboarding la garde : elle y explique pourquoi le check-in remplace le score mesuré.
+    public static func showsBanner(noWatch: Bool, canHideBanner: Bool) -> Bool {
+        !(noWatch && canHideBanner)
+    }
+
     /// Ce qu'on annonce quand l'estimation devient disponible ou change ; `nil` tant qu'il manque une réponse.
     public static func announcement(score: Double?, category: RecoveryCategory?) -> String? {
         guard let score, score.isFinite, category != nil else { return nil }

@@ -1,5 +1,6 @@
 import Foundation
 import PulseDesignSystem
+import PulseDomain
 import PulseServices
 
 /// Les formats français des cinq vues Stats : `PulseFormat` pour les nombres et les durées, les temps de course en plus.
@@ -10,7 +11,7 @@ enum StatsText {
     /// « 2 140 », « 91 200 » : milliers séparés d'une espace fine insécable, sans décimale (comme `PlanningText.tonnage`).
     static func number(_ value: Double) -> String {
         guard value.isFinite else { return dash }
-        return value.formatted(.number.precision(.fractionLength(0)).locale(Locale(identifier: "fr_FR")))
+        return value.formatted(.number.precision(.fractionLength(0)).locale(PulseLocale.current))
     }
 
     /// « +6 % », « −4 % » ; `nil` sans période précédente de comparaison.
@@ -39,7 +40,7 @@ enum StatsText {
     /// « 24 novembre » (`month: .wide`) ou « 24 nov. » (`.abbreviated`), dans le fuseau du calendrier.
     static func dayMonth(_ date: Date, calendar: Calendar, month: Date.FormatStyle.Symbol.Month = .wide) -> String {
         var style = Date.FormatStyle.dateTime.day().month(month)
-        style.locale = Locale(identifier: "fr_FR")
+        style.locale = PulseLocale.current
         style.calendar = calendar
         style.timeZone = calendar.timeZone
         return date.formatted(style)
@@ -51,7 +52,7 @@ enum StatsText {
             return dayMonth(date, calendar: calendar, month: .abbreviated)
         }
         var style = Date.FormatStyle.dateTime.day().month(.abbreviated).year()
-        style.locale = Locale(identifier: "fr_FR")
+        style.locale = PulseLocale.current
         style.calendar = calendar
         style.timeZone = calendar.timeZone
         return date.formatted(style)
@@ -60,7 +61,9 @@ enum StatsText {
     /// « 64,3 km ».
     static func kilometers(meters: Double) -> String {
         guard meters.isFinite, meters >= 0 else { return dash }
-        let km = (meters / 1000).formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "fr_FR")))
-        return String(localized: "\(km) km", bundle: .module)
+        let units = PulseUnits.current
+        let distance = units.displayedDistance(meters: meters)
+            .formatted(.number.precision(.fractionLength(1)).locale(PulseLocale.current))
+        return "\(distance) \(units.distanceSymbol)"
     }
 }

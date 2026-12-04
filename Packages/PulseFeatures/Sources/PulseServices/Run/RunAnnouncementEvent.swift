@@ -1,11 +1,23 @@
 import Foundation
 import PulseDomain
 
-/// Ce que la course annonce à voix haute : un km passé, la moitié de l'objectif, l'objectif atteint.
+/// Ce que la course annonce à voix haute : un km passé, la moitié de l'objectif, l'objectif atteint et, pour un fractionné
+/// guidé, chaque changement de bloc et sa fin.
 public enum RunAnnouncementEvent: Sendable, Equatable {
     case kilometer(Int, movingSeconds: Int, splitSeconds: Int)
     case halfTarget
     case targetReached
+    /// Le fractionné entre dans `block` (« Effort 3 sur 8, 400 mètres ») ; `effortPace` : l'allure de l'effort qui vient de
+    /// finir (s/km), s'il y en a un et que sa distance est connue.
+    case intervalBlock(IntervalBlock, repetitions: Int, effortPace: Int?)
+    /// Le dernier bloc du fractionné est terminé.
+    case intervalsFinished(effortPace: Int?)
+
+    /// L'annonce du bloc où se trouve `progress` : le bloc en cours, ou la fin du fractionné.
+    public static func interval(_ progress: IntervalProgress) -> RunAnnouncementEvent {
+        guard let current = progress.current else { return .intervalsFinished(effortPace: progress.finishedEffortPace) }
+        return .intervalBlock(current.block, repetitions: progress.repetitions, effortPace: progress.finishedEffortPace)
+    }
 
     /// Les événements à dire quand la course passe de `previous` à `current` (progression d'objectif et km).
     /// Un km passé vient avant `halfTarget` et `targetReached`.

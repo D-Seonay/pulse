@@ -42,14 +42,36 @@ struct RecordStatsTests {
                               durationMinutes: minutes, distanceMeters: distance, sets: sets, createdAt: start, updatedAt: start)
     }
 
-    private func stats(records: [PersonalRecord] = [], sessions: [WorkoutSession] = [], period: StatsPeriod = .month) -> RecordStats {
-        RecordStats.make(records: records, sessions: sessions, directory: directory, period: period, now: now, calendar: calendar)
+    private func stats(records: [PersonalRecord] = [], sessions: [WorkoutSession] = [], period: StatsPeriod = .month,
+                       efforts: [RunBestEfforts] = []) -> RecordStats {
+        RecordStats.make(records: records, sessions: sessions, directory: directory, period: period, now: now, calendar: calendar,
+                         runEfforts: Dictionary(uniqueKeysWithValues: efforts.map { ($0.id, $0) }))
     }
 
     @Test func mainLiftsComeFirstInOrder() {
         let records = [record(deadlift, 150), record(curl, 40, name: "Curl"), record(squat, 120), record(bench, 100)]
         let result = stats(records: records, sessions: lifting(curl, sessions: 5))
         #expect(result.strength.map(\.exercise) == [squat, bench, deadlift, curl])
+    }
+
+    /// #170 : sans record aux levés de base, le mur prend les exercices les plus pratiqués qui en ont un.
+    @Test func wallFillsWithMostPracticedRecords() {
+        let records = [record(bench, 100), record(curl, 40, name: "Curl"), record(dips, 20, daysAgo: 1, name: "Dips")]
+        let sessions = lifting(curl, sessions: 7) + lifting(dips, sessions: 5)
+        let wall = RecordStats.wall(stats(records: records, sessions: sessions).strength, sessions: sessions)
+        #expect(wall.map(\.exercise) == [bench, curl, dips])
+
+        let full = [record(squat, 120), record(bench, 100), record(deadlift, 150), record(press, 60), record(curl, 40)]
+        let fullWall = RecordStats.wall(stats(records: full, sessions: lifting(curl, sessions: 9)).strength,
+                                        sessions: lifting(curl, sessions: 9))
+        #expect(fullWall.map(\.exercise) == [squat, bench, deadlift, press])
+    }
+
+    @Test func wallBreaksPracticeTiesByTheLatestRecord() {
+        let records = [record(curl, 40, daysAgo: 5, name: "Curl"), record(dips, 20, daysAgo: 1, name: "Dips")]
+        let sessions = lifting(curl, sessions: 5) + lifting(dips, sessions: 5)
+        let wall = RecordStats.wall(stats(records: records, sessions: sessions).strength, sessions: sessions)
+        #expect(wall.map(\.exercise) == [dips, curl])
     }
 
     @Test func otherExercisesNeedFiveSessions() {
@@ -139,6 +161,35 @@ struct RecordStatsTests {
         #expect(result.runs[1].seconds == 3_000)
         #expect(result.runs[2].seconds == nil)
         #expect(result.runs[2].date == nil)
+    }
+
+    @Test func runSegmentBeatsTheAveragePaceOfItsRun() {
+        // 12 km en 66 min : 27:30 au 5 km à l'allure moyenne, mais un 5 km en 22:30 au milieu.
+        let long = session(kind: .run, distance: 12_000, minutes: 66)
+        let result = stats(sessions: [long], efforts: [
+            RunBestEfforts(id: long.id, efforts: [RunBestEffort(meters: 5_000, seconds: 1_350),
+                                                  RunBestEffort(meters: 10_000, seconds: 3_000)])])
+        #expect(result.runs[0].seconds == 1_350 && result.runs[0].isSegment)
+        #expect(result.runs[1].seconds == 3_000 && result.runs[1].isSegment)
+        #expect(result.runs[2].seconds == nil && !result.runs[2].isSegment)
+        // Sans segment connu, l'allure moyenne de la sortie, marquée comme telle.
+        let average = stats(sessions: [long]).runs[0]
+        #expect(average.seconds == 1_650 && !average.isSegment)
+    }
+
+    @Test func aSegmentSlowerThanTheAveragePaceGivesWayToIt() {
+        // Un segment lu sur un tracé sans pauses peut en traverser une : l'allure moyenne en mouvement reste plus juste.
+        let run = session(kind: .run, distance: 10_000, minutes: 50)
+        let result = stats(sessions: [run], efforts: [RunBestEfforts(id: run.id, efforts: [RunBestEffort(meters: 5_000, seconds: 1_600)])])
+        #expect(result.runs[0].seconds == 1_500 && !result.runs[0].isSegment)
+    }
+
+    @Test func aSegmentRunCanBeatAFasterAverageElsewhere() {
+        let steady = session(daysAgo: 10, kind: .run, distance: 5_000, minutes: 24)
+        let long = session(daysAgo: 3, kind: .run, distance: 15_000, minutes: 84)
+        let result = stats(sessions: [steady, long], efforts: [
+            RunBestEfforts(id: long.id, efforts: [RunBestEffort(meters: 5_000, seconds: 1_380)])])
+        #expect(result.runs[0].seconds == 1_380 && result.runs[0].date == day(3) && result.runs[0].isSegment)
     }
 
     @Test func fastestRunWinsAndNewMeansInsideThePeriod() {

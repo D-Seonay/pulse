@@ -6,6 +6,7 @@ import PulseDomain
 import PulseServices
 import RunFeature
 import StatsFeature
+import StoreKit
 import SupplementsFeature
 import SwiftUI
 import TodayFeature
@@ -43,6 +44,8 @@ struct MainTabView: View {
     @State private var isAnsweringRecovery = false
     /// « Abandonner » de l'accessoire « Reprendre la séance », en attente de confirmation.
     @State private var confirmsAbandon = false
+    /// La demande de note, faite une fois l'écran de séance fermé.
+    @Environment(\.requestReview) private var requestReview
 
     var body: some View {
         // La course a son plein écran sur une vue à part : deux plein écrans sur la même vue se gênent.
@@ -83,7 +86,7 @@ struct MainTabView: View {
             tabs
         }
         .background(PulsePalette.background)
-        .fullScreenCover(isPresented: $liveSession.isPresented, onDismiss: refreshTabs) {
+        .fullScreenCover(isPresented: $liveSession.isPresented, onDismiss: liveSessionClosed) {
             FinishFlow(model: liveSession.model(), flow: liveSession.finishFlow())
                 .alert(liveSession.notice ?? "", isPresented: isShowingNotice) {
                     Button(String(localized: "OK")) { liveSession.dismissNotice() }
@@ -97,6 +100,11 @@ struct MainTabView: View {
         .onChange(of: router.todayRootVersion) { today.closeWhy() }
         // Le contrôle « Séance du jour » : traité dès que les onglets sont là, au lancement à froid compris.
         .task(id: router.sessionStartRequests) { await startPendingSession() }
+        // Les raccourcis Siri « Pourquoi » (depuis le score) et « Lancer une course », traités de même.
+        .task(id: router.whyRequests) { await openPendingWhy() }
+        .task(id: router.runStartRequests) { await startPendingRun() }
+        // Un rappel de coucher touché ouvre l'écran Nuit, traité de même.
+        .task(id: router.nightRequests) { await openPendingNight() }
         .alert(liveSession.errorMessage ?? "", isPresented: isShowingError) {
             Button(String(localized: "OK")) { liveSession.dismissError() }
         }
@@ -127,7 +135,8 @@ struct MainTabView: View {
             Tab(String(localized: "Aujourd'hui"), systemImage: "sun.max", value: Item.today) {
                 TodayView(model: today, supplements: supplements, showsSupplements: $router.isShowingSupplements,
                           onOpenProfile: { router.selectedTab = .profile }, onStartSession: start, onResumeSession: resume,
-                          onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session })
+                          onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session },
+                          onPlanChanged: catchUpDone)
             }
             Tab(String(localized: "Planning"), systemImage: "calendar", value: Item.planning) {
                 PlanningView(model: planning, train: train, onStartSession: start, onResumeSession: resume,
@@ -142,7 +151,8 @@ struct MainTabView: View {
             }
             Tab(String(localized: "Profil"), systemImage: "person.crop.circle", value: Item.profile) {
                 ProfileScreen(model: profile, supplements: supplements, screens: profileScreens,
-                              onOpenStats: { router.selectedTab = .stats }, onOpenRecords: openRecords, onErased: onErased)
+                              opensBodyPhotos: $router.opensBodyPhotos, onOpenStats: { router.selectedTab = .stats },
+                              onOpenRecords: openRecords, onErased: onErased)
             }
         }
         // La barre d'onglets se replie quand on descend : le contenu et l'action ancrée de l'accueil gagnent de la place.
@@ -206,41 +216,41 @@ struct MainTabView: View {
         router.selectedTab = .stats
     }
 
-    /// Les écrans de la cible app que l'onglet Profil pousse : le diagnostic Apple Santé (Paramètres), la confirmation de
-    /// suppression et, en Debug seulement, l'écran « Données » (Mes données).
-    private var profileScreens: ProfileAppScreens {
-        let dependencies = dependencies
-        return ProfileAppScreens(
-            healthDiagnostics: {
-                AnyView(HealthDiagnosticsView(model: HealthDiagnosticsModel(dependencies: dependencies, today: dependencies.now())))
-            },
-            dataDebug: dataDebugScreen,
-            eraseConfirmation: { onErased in AnyView(EraseSheet(dependencies: dependencies, onErased: onErased)) })
-    }
-
-    /// L'écran de debug « Données » (données d'exemple, inspection des tables) n'existe pas en Release (spec M7 §16).
-    private var dataDebugScreen: (() -> AnyView)? {
-        #if DEBUG
-        let dependencies = dependencies
-        let onErased = onErased
-        return { AnyView(DataDebugView(model: DataDebugModel(dependencies: dependencies), onErased: onErased)) }
-        #else
-        return nil
-        #endif
-    }
-
     /// Rouvre la séance en cours, sur l'alerte de la séance oubliée si elle est restée ouverte plus de 3 h.
     private func resume() {
         Task { await liveSession.resume() }
     }
 
-    /// Un déplacement dans le planning change la séance du jour et les jours d'entraînement : l'accueil et les rappels de
-    /// compléments suivent (le planning et la séance se relisent eux-mêmes).
+    /// Un déplacement dans le planning change la séance du jour et les jours d'entraînement : l'accueil, les rappels de
+    /// compléments et ceux du coucher suivent (le planning et la séance se relisent eux-mêmes).
     private func planChanged() {
         Task {
             await today.refresh()
             await supplements.load()
             await dependencies.supplementService.rescheduleReminders()
+            await dependencies.bedtimeReminderService.reschedule()
+        }
+    }
+
+    /// Une séance rattrapée depuis l'accueil change le plan : l'accueil s'est déjà relu, les rappels de compléments et ceux du
+    /// coucher suivent.
+    private func catchUpDone() {
+        Task {
+            await supplements.load()
+            await dependencies.supplementService.rescheduleReminders()
+            await dependencies.bedtimeReminderService.reschedule()
+        }
+    }
+
+    /// L'écran de séance s'est fermé : les onglets se relisent, puis la demande de note du récap, s'il en a voulu une, une
+    /// seconde plus tard, quand plus rien ne s'anime (StoreKit ignore une demande faite pendant la fermeture d'un plein écran).
+    /// iOS décide encore d'afficher ou non la fenêtre : jamais sur TestFlight, trois fois par an au plus sur l'App Store.
+    private func liveSessionClosed() {
+        refreshTabs()
+        guard liveSession.takePendingReview() else { return }
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            requestReview()
         }
     }
 
@@ -252,6 +262,7 @@ struct MainTabView: View {
             // Une séance finie place le rappel « après la séance » et peut changer les jours d'entraînement.
             await supplements.load()
             await dependencies.supplementService.rescheduleReminders()
+            await dependencies.bedtimeReminderService.reschedule()
             // Les statistiques relisent tout l'historique : seulement une fois l'onglet ouvert (son `.task` charge la première fois).
             if stats.hasLoaded { await stats.load() }
             // Une séance finie change la série, le nombre de séances, les records et les badges du profil.

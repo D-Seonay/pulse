@@ -48,10 +48,13 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
     public var runType: RunType?
     public var runTargetMinutes: Int?
     public var runTargetKm: Double?
+    /// Le fractionné guidé d'une course de type `.intervals` ; `nil` pour une course libre, guidée par son seul objectif.
+    public var runIntervals: IntervalWorkout?
     public var exercises: [RoutineExercise]
 
     public init(id: UUID = UUID(), order: Int, name: String, kind: RoutineDayKind, runType: RunType? = nil,
-                runTargetMinutes: Int? = nil, runTargetKm: Double? = nil, exercises: [RoutineExercise] = []) {
+                runTargetMinutes: Int? = nil, runTargetKm: Double? = nil, runIntervals: IntervalWorkout? = nil,
+                exercises: [RoutineExercise] = []) {
         self.id = id
         self.order = order
         self.name = name
@@ -59,6 +62,7 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
         self.runType = runType
         self.runTargetMinutes = runTargetMinutes
         self.runTargetKm = runTargetKm
+        self.runIntervals = runIntervals
         self.exercises = exercises
     }
 }
@@ -91,7 +95,7 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
     /// Copie un modèle du bundle en programme modifiable (spec M2 §4.3).
     public init(template: ProgramTemplate, now: Date) {
         let days = template.days.enumerated().map { index, day in
-            RoutineDay(order: index, name: day.name.fr, kind: day.kind, runType: day.run?.type,
+            RoutineDay(order: index, name: day.name.localized, kind: day.kind, runType: day.run?.type,
                        runTargetMinutes: day.run?.targetMinutes, runTargetKm: day.run?.targetKm,
                        exercises: day.exercises.enumerated().map { position, exercise in
                            RoutineExercise(order: position, exercise: .content(id: exercise.exercise), sets: exercise.sets,
@@ -100,7 +104,7 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
                        })
         }
         let idsByTemplateDay = Dictionary(zip(template.days.map(\.id), days.map(\.id)), uniquingKeysWith: { first, _ in first })
-        self.init(name: template.name.fr, templateID: template.id, sessionsPerWeek: template.sessionsPerWeek,
+        self.init(name: template.name.localized, templateID: template.id, sessionsPerWeek: template.sessionsPerWeek,
                   weekLayout: template.suggestedWeek.map { $0.flatMap { idsByTemplateDay[$0] } },
                   days: days, createdAt: now, updatedAt: now)
     }

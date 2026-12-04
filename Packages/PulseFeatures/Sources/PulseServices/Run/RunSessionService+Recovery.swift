@@ -15,7 +15,8 @@ extension RunSessionService {
     }
 
     /// Reprend la course du brouillon quand sa séance HealthKit tourne encore : la distance est rejouée, la localisation et la
-    /// Live Activity repartent. La FC ne revient pas : le flux est perdu avec le processus.
+    /// Live Activity repartent. La FC ne revient pas : le flux est perdu avec le processus. Un fractionné guidé entré dans un
+    /// autre bloc pendant que l'app était morte l'annonce ; resté dans le même bloc, il ne le répète pas.
     public func reattach() async -> RunSnapshot? {
         if run != nil { return current() }
         guard !isTransitioning else { return nil }
@@ -26,7 +27,8 @@ extension RunSessionService {
         await stopPreview()
         let date = now()
         let builder = RunTrackBuilder.replay(startedAt: draft.startedAt, points: draft.points, pauses: draft.pauses)
-        let active = ActiveRun(draft: draft, builder: builder, recordsHealth: true, at: date)
+        var active = ActiveRun(draft: draft, builder: builder, recordsHealth: true, at: date)
+        let events = active.isPaused ? [] : active.intervalEvents(at: date)
         var points: AsyncStream<RunTrackPoint>?
         if !draft.locationDenied { points = await location.start(keepsRunningInBackground: true) }
         run = active
@@ -37,6 +39,9 @@ extension RunSessionService {
             await reminders.scheduleForgotten(at: active.reminderReference.addingTimeInterval(Self.forgottenAfter))
         }
         publish()
+        if preferences.announcesKilometres {
+            for text in events.map(spokenText) where isCurrent(active.sessionID) { await announcer.announce(text) }
+        }
         return current() ?? snapshot(of: active, at: date)
     }
 

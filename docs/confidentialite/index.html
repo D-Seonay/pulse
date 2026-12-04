@@ -45,15 +45,15 @@
   <h2>Ce que Pulse lit dans Apple Santé</h2>
   <p>Pulse ne lit que ce que tu l'autorises à lire, et seulement pour ces usages :</p>
   <ul>
-    <li><strong>Sommeil</strong> (durée et phases) : pour le facteur sommeil de ton score de récupération du matin.</li>
+    <li><strong>Sommeil</strong> (durée et phases) : pour le facteur sommeil de ton score de récupération du matin, pour l'écran Nuit (l'écart à ton objectif de sommeil, ta dette de sommeil des 7 dernières nuits et la régularité de ton coucher), et pour deux rappels si tu les actives : le rappel de coucher, calé sur ton heure de réveil habituelle tant que tu n'en as pas choisi une, et le rappel d'un complément au coucher avec « Suivre mes nuits ». Ces heures sont recalculées sur l'iPhone et ne sont jamais enregistrées.</li>
     <li><strong>Variabilité cardiaque (VFC, mesure SDNN)</strong> : pour construire ta ligne de base et situer ta nuit par rapport à elle.</li>
-    <li><strong>Fréquence cardiaque au repos</strong> : pour comparer ta nuit à tes jours précédents.</li>
-    <li><strong>Fréquence cardiaque</strong> : pour en tirer la fréquence moyenne de tes courses et sorties à vélo, y compris celle que mesure la séance d'entraînement d'une course lancée avec Pulse.</li>
-    <li><strong>Entraînements de course et de vélo</strong> : pour compter ces séances dans ta charge d'entraînement des 28 derniers jours.</li>
+    <li><strong>Fréquence cardiaque au repos</strong> : l'échantillon le plus proche de ton réveil, pour comparer ta nuit à tes jours précédents quand la fréquence cardiaque de ta nuit ne suffit pas.</li>
+    <li><strong>Fréquence cardiaque</strong> : pour la fréquence la plus basse de ta nuit, mesurée pendant ton sommeil, qui fait ta fréquence cardiaque au repos du score (seuls les 10 derniers jours sont lus et gardés pour cela), et pour en tirer la fréquence moyenne de tes entraînements (courses, sorties à vélo et autres), y compris celle que mesure la séance d'entraînement d'une course lancée avec Pulse.</li>
+    <li><strong>Entraînements</strong> (course, vélo, natation, HIIT, sports, musculation enregistrée par une autre app…) : pour compter ces séances dans ta charge d'entraînement des 28 derniers jours et les montrer dans ton assiduité. Seuls la course et le vélo deviennent des séances dans Pulse ; les autres restent sur l'iPhone, avec leur type, leur durée et leur fréquence cardiaque moyenne. Les séances que Pulse a lui-même écrites dans Apple Santé ne sont pas relues. Pour tes records sur 5 km, 10 km et semi-marathon, Pulse relit une fois la distance parcourue pendant chaque course et, à défaut, son tracé, pour trouver ton meilleur segment : seuls les temps calculés sont gardés, sur l'iPhone ; ni la distance détaillée ni les positions ne sont enregistrées.</li>
     <li><strong>Poids et masse grasse</strong> : pour suivre ta progression.</li>
     <li><strong>Taille, date de naissance et sexe</strong> : pour te proposer ces valeurs dans ton profil à la première ouverture. Tu les vérifies et tu peux les modifier avant de les valider.</li>
   </ul>
-  <p>Tu peux retirer l'accès à tout moment dans l'app Santé (Partage, Apps, Pulse). Sans ces données, Pulse te pose un check-in de trois questions à la place du score mesuré.</p>
+  <p>Tu peux retirer l'accès à tout moment dans l'app Santé (Partage, Apps, Pulse). Sans ces données, Pulse te pose un check-in de trois questions à la place du score mesuré. Avec elles, tu peux aussi répondre à ce check-in pour donner ton ressenti du matin : il est enregistré à côté du score mesuré et l'ajuste d'au plus 5 points.</p>
 </section>
 
 <section id="ecriture">
@@ -74,7 +74,8 @@
     <li>Pulse suit ta position en arrière-plan, écran verrouillé, uniquement entre le départ et la fin de cette course. Il ne la suit jamais en dehors de l'écran de départ et de la course, ni pour autre chose.</li>
     <li>Pendant la course, les points de ton parcours sont gardés sur ton iPhone, pour reprendre la course si l'app se ferme. Ils sont effacés une fois la course enregistrée.</li>
     <li>La course enregistrée garde un tracé simplifié, qui se synchronise par ton iCloud privé et s'écrit dans Apple Santé si tu l'autorises.</li>
-    <li>Ta position ne quitte jamais ton iPhone, ton iCloud et Apple Santé : elle n'est envoyée ni au développeur ni à un tiers.</li>
+    <li>Ta position ne quitte jamais ton iPhone, ton iCloud et Apple Santé : elle n'est envoyée ni au développeur ni à un tiers, sauf si tu exportes toi-même une course en GPX.</li>
+    <li><strong>Export GPX</strong> : depuis le détail d'une course faite avec Pulse, « Exporter en GPX » crée un fichier qui contient le tracé, c'est-à-dire la position, l'heure et l'altitude de chaque point du parcours. Il n'existe que pendant que ce détail est ouvert, dans un dossier temporaire de l'app : il est effacé quand tu quittes le détail, quand tu supprimes la course et par « Tout supprimer ». Il ne part que là où tu l'envoies depuis la feuille de partage (Strava, Fichiers, un message…). Une fois envoyé, il suit les règles de l'app ou du service qui le reçoit.</li>
   </ul>
   <p>Tu peux retirer l'accès à tout moment dans les réglages d'iOS (Confidentialité et sécurité, Service de localisation, Pulse).</p>
 </section>
@@ -84,7 +85,7 @@
   <p>Pulse utilise l'appareil photo seulement quand tu prends une photo. Pour importer une image, il passe par le sélecteur de photos d'iOS : il ne reçoit que les images que tu choisis, et n'a pas accès au reste de ta photothèque.</p>
   <ul>
     <li><strong>Photos de séance</strong> : jusqu'à 6 par séance, sur tes séances de musculation et tes courses faites avec Pulse ou importées de Hevy. Elles se synchronisent par ton iCloud privé, avec la séance, et font partie de l'export CSV (archive zip). L'export JSON les liste sans les images.</li>
-    <li><strong>Photos de corps</strong> : elles ne quittent jamais ton iPhone. Elles ne vont ni dans iCloud, ni dans la sauvegarde de l'iPhone, ni dans l'export général de Pulse. Elles sont chiffrées dès qu'un code protège ton iPhone, et illisibles tant qu'il est verrouillé ; sans code, iOS ne les chiffre pas et le verrou n'est pas disponible. Tu peux les verrouiller avec Face ID (ou le code), et les exporter toi-même dans une archive enregistrée dans Fichiers, à l'emplacement que tu choisis.</li>
+    <li><strong>Photos de corps</strong> : elles ne quittent jamais ton iPhone. Elles ne vont ni dans iCloud, ni dans la sauvegarde de l'iPhone, ni dans l'export général de Pulse. Elles sont chiffrées dès qu'un code protège ton iPhone, et illisibles tant qu'il est verrouillé ; sans code, iOS ne les chiffre pas et le verrou n'est pas disponible. Tu peux les verrouiller avec Face ID (ou le code), et les exporter toi-même dans une archive enregistrée dans Fichiers, à l'emplacement que tu choisis. Le rappel de photo, si tu l'actives, est une notification locale sans image ni mot sur le sujet ; son réglage reste sur l'iPhone.</li>
     <li><strong>Rien dans Photos sans toi</strong> : les photos prises dans Pulse ne sont pas enregistrées dans l'app Photos. Pulse n'y enregistre une photo de séance que si tu le demandes, depuis la feuille de partage. Les photos de corps n'ont pas de feuille de partage.</li>
     <li><strong>Position retirée</strong> : avant d'enregistrer une image, Pulse en retire les métadonnées (position GPS, appareil, date de prise de vue).</li>
     <li>Aucune image n'est envoyée au développeur ni à un tiers.</li>
@@ -96,12 +97,12 @@
   <h2>Où vivent tes données</h2>
   <ul>
     <li><strong>Sur ton iPhone</strong> : toutes les données de Pulse.</li>
-    <li><strong>Dans ton iCloud privé</strong> : ce que tu saisis et ce que Pulse calcule, c'est-à-dire tes séances et leurs séries, tes pesées saisies, tes compléments et leurs prises, tes courses lancées avec Pulse (distance, temps par kilomètre, dénivelé et tracé simplifié), tes photos de séance, ton programme et ton planning, tes check-ins, tes réglages, et tes scores de récupération calculés avec leurs sous-scores. Cet espace est le tien : il n'est pas lisible par le développeur de Pulse. Sans compte iCloud, rien ne se synchronise.</li>
-    <li><strong>Ce que Pulse n'écrit jamais dans iCloud</strong> : les valeurs lues dans Apple Santé (sommeil, VFC, fréquence cardiaque, y compris celle mesurée pendant une course lancée avec Pulse, courses, vélos, poids et masse grasse venus d'Apple Santé), ni les points de la course en cours. Elles restent dans un espace de l'iPhone qui ne se synchronise pas. Comme toutes les données locales de l'app, elles font partie de la sauvegarde de ton iPhone si tu l'as activée (sauvegarde iCloud ou sur ordinateur), et des exports que tu fais toi-même.</li>
+    <li><strong>Dans ton iCloud privé</strong> : ce que tu saisis et ce que Pulse calcule, c'est-à-dire tes séances et leurs séries, tes pesées saisies, tes compléments et leurs prises, tes courses lancées avec Pulse (distance, temps par kilomètre, dénivelé et tracé simplifié), tes photos de séance, ton programme et ton planning, tes check-ins, ton journal du soir (tags et note), tes réglages, et tes scores de récupération calculés avec leurs sous-scores. Cet espace est le tien : il n'est pas lisible par le développeur de Pulse. Sans compte iCloud, rien ne se synchronise.</li>
+    <li><strong>Ce que Pulse n'écrit jamais dans iCloud</strong> : les valeurs lues dans Apple Santé (sommeil, VFC, fréquence cardiaque, y compris celle mesurée pendant une course lancée avec Pulse, courses, vélos et autres entraînements, poids et masse grasse venus d'Apple Santé), ni les points de la course en cours. Elles restent dans un espace de l'iPhone qui ne se synchronise pas. Comme toutes les données locales de l'app, elles font partie de la sauvegarde de ton iPhone si tu l'as activée (sauvegarde iCloud ou sur ordinateur), et des exports que tu fais toi-même.</li>
     <li><strong>Seulement sur ton iPhone, hors sauvegarde</strong> : tes photos de corps et leur liste de dates, dans un dossier protégé de l'app, exclu de la sauvegarde de l'iPhone et de l'export général.</li>
   </ul>
   <p class="note">Une exception à connaître : les valeurs proposées depuis Apple Santé à la création de ton profil (taille, poids, date de naissance, sexe) ne sont enregistrées, et synchronisées, qu'une fois l'étape du profil validée. Elles deviennent alors une saisie de ton profil Pulse, qui se synchronise comme le reste. Le RPE et la note que tu ajoutes à une course venue d'Apple Santé restent aussi sur l'iPhone.</p>
-  <p>Les widgets et la Live Activity de séance lisent un résumé enregistré sur ton iPhone (score du jour, séance prévue, titre et durées de la séance en cours). La Live Activity de course affiche le titre, le temps, la distance et l'allure de la course en cours. Les rappels sont des notifications locales, programmées par l'iPhone. Les annonces vocales de la course sont dites par l'iPhone lui-même.</p>
+  <p>Les widgets et la Live Activity de séance lisent un résumé enregistré sur ton iPhone (score du jour, séance prévue, titre et durées de la séance en cours). La Live Activity de course affiche le titre, le temps, la distance et l'allure de la course en cours. Les rappels sont des notifications locales, programmées par l'iPhone. Le rappel de check-in (« Comment tu te sens ? »), qui ne part que si ta montre n'a rien mesuré depuis 3 jours, n'affiche aucune donnée de santé ; ses trois réponses rapides enregistrent ton check-in comme dans l'app, et son réglage reste sur l'iPhone. Les annonces vocales de la course sont dites par l'iPhone lui-même. Siri et l'app Raccourcis ne lisent ton score du jour, et ne cochent un complément, qu'une fois l'iPhone déverrouillé ; la réponse est préparée par Pulse sur l'iPhone.</p>
 </section>
 
 <section id="ne-fait-pas">
@@ -117,15 +118,21 @@
 
 <section id="plantages">
   <h2>Rapports de plantage</h2>
-  <p>Pulse ne collecte aucun rapport lui-même. Si tu as accepté de partager tes données d'analyse avec les développeurs dans les réglages d'iOS, Apple peut transmettre au développeur des rapports de plantage anonymes. Sinon, il n'en reçoit aucun.</p>
+  <p>Pulse n'envoie aucun rapport lui-même. Si tu as accepté de partager tes données d'analyse avec les développeurs dans les réglages d'iOS, Apple peut transmettre au développeur des rapports de plantage anonymes. Sinon, il n'en reçoit aucun.</p>
+  <ul>
+    <li>iOS remet aussi à Pulse, au lancement qui suit, un rapport sur chaque plantage, blocage ou lancement lent. Pulse garde les dix derniers sur ton iPhone (les plantages en priorité), hors iCloud et hors sauvegarde, et te les montre dans <strong>Profil, Paramètres, À propos, puis Diagnostic</strong>.</li>
+    <li>Ces rapports décrivent le fonctionnement de l'app : version de Pulse et d'iOS, modèle d'iPhone, région, durée du blocage ou du lancement, et l'endroit du code où le problème est survenu. Pulse en retire le texte libre qu'une erreur peut porter avant de les garder. Ils ne contiennent aucune donnée Santé.</li>
+    <li>Ils ne partent que si tu touches <strong>Partager le rapport</strong> et choisis toi-même où l'envoyer (un mail au développeur, par exemple). Tu peux les supprimer au même endroit.</li>
+  </ul>
 </section>
 
 <section id="exporter-supprimer">
   <h2>Exporter et supprimer</h2>
   <p>Depuis l'app, dans <strong>Profil, puis Mes données</strong>, sans contacter personne :</p>
   <ul>
+    <li><strong>Exporter</strong> une course faite avec Pulse en GPX, depuis son détail dans le Planning (voir plus haut, Ta position pendant une course).</li>
     <li><strong>Exporter</strong> tout en JSON ou en CSV (archive zip), valeurs d'Apple Santé comprises. L'archive CSV contient aussi tes photos de séance. Les photos de corps n'y sont jamais : elles s'exportent à part, depuis <strong>Profil, puis Photos de corps</strong>.</li>
-    <li><strong>Tout supprimer</strong> : les données de Pulse sont effacées sur l'iPhone et dans iCloud (la suppression dans iCloud se termine dès que l'iPhone est en ligne), photos de séance comprises, ainsi que les photos de corps de l'iPhone. Tu peux demander d'effacer aussi ce que Pulse a écrit dans Apple Santé. Ce que d'autres apps ou ta montre y ont écrit n'est pas touché.</li>
+    <li><strong>Tout supprimer</strong> : les données de Pulse sont effacées sur l'iPhone et dans iCloud (la suppression dans iCloud se termine dès que l'iPhone est en ligne), photos de séance comprises, ainsi que les photos de corps et les rapports de diagnostic de l'iPhone, et un fichier GPX resté dans le dossier temporaire. Tu peux demander d'effacer aussi ce que Pulse a écrit dans Apple Santé. Ce que d'autres apps ou ta montre y ont écrit n'est pas touché.</li>
   </ul>
   <p>Désinstaller Pulse efface les données de l'iPhone, pas celles d'iCloud. Les photos de corps, qui ne vivent que sur l'iPhone, sont alors perdues si tu ne les as pas exportées ; c'est aussi le cas en changeant d'iPhone.</p>
 </section>
@@ -137,12 +144,12 @@
 
 <section id="contact">
   <h2>Contact</h2>
-  <p>Une question sur cette politique ? Contacte le développeur de Pulse (compte GitHub D-Seonay) en ouvrant une issue sur le dépôt : <a href="https://github.com/D-Seonay/kairos/issues">github.com/D-Seonay/kairos/issues</a>. Merci de ne pas y publier de données de santé.</p>
+  <p>Une question sur cette politique ? Écris à <a href="mailto:contact@seonay.com">contact@seonay.com</a>, ou ouvre une issue sur le dépôt : <a href="https://github.com/D-Seonay/pulse/issues">github.com/D-Seonay/pulse/issues</a>. Merci de ne pas y publier de données de santé.</p>
   <p>Besoin d'aide pour l'app : <a href="../support/">page d'assistance</a>.</p>
 </section>
 
 <footer>
-  <p class="note">Mise à jour le 24 novembre 2026.</p>
+  <p class="note">Mise à jour le 28 novembre 2026.</p>
 </footer>
 </main>
 </body>

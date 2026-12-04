@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Un exercice de la séance, en lecture seule : son nom, sa note, puis ses séries.
+/// Un exercice de la séance, en lecture seule : son nom et l'unité de ses séries, sa note, puis ses séries.
 struct SessionBlockSection: View {
     let block: SessionExerciseBlock
 
@@ -18,13 +18,49 @@ struct SessionBlockSection: View {
                 SetRow(set: set)
             }
         } header: {
-            Text(block.name)
+            BlockHeader(block: block)
         }
         .listRowBackground(PulsePalette.surface)
     }
 }
 
-/// Une série : « 70 × 5 », son type s'il n'est pas « de travail », son RPE et la mention de record.
+/// Le nom de l'exercice en titre, à l'encre principale et sans capitales forcées : c'est le contenu de l'écran. L'unité des
+/// séries (« kg × rép. ») se lit une fois à droite ; VoiceOver la dit déjà dans chaque série.
+private struct BlockHeader: View {
+    let block: SessionExerciseBlock
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            title
+                .font(.headline)
+                .foregroundStyle(PulsePalette.text)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 8)
+            if let unit = block.unitText {
+                Text(unit)
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+                    .lineLimit(1)
+                    .layoutPriority(1)
+                    .accessibilityHidden(true)
+            }
+        }
+        .textCase(nil)
+    }
+
+    @ViewBuilder
+    private var title: some View {
+        if let label = block.supersetLabel {
+            Text(String(localized: "\(label) · \(block.name)", bundle: .module))
+                .accessibilityLabel(String(localized: "\(block.name), super set \(label)", bundle: .module))
+        } else {
+            Text(block.name)
+        }
+    }
+}
+
+/// Une série : « 70 × 5 », son type s'il n'est pas « de travail », l'objectif du jour (✓ atteint, ou « obj. 80 × 10 »
+/// discret quand il est manqué), son RPE et la mention de record.
 private struct SetRow: View {
     let set: SessionSetLine
 
@@ -35,6 +71,21 @@ private struct SetRow: View {
                 .foregroundStyle(set.type == .warmup ? PulsePalette.text2 : PulsePalette.text)
             if let label = typeLabel {
                 Badge(text: label, color: PulsePalette.text2)
+            }
+            switch set.goal {
+            case .reached:
+                Image(systemName: "checkmark")
+                    .font(.footnote.weight(.bold))
+                    .foregroundStyle(PulsePalette.ok)
+                    .accessibilityHidden(true)
+            case .missed(let target, _):
+                Text(String(localized: "· obj. \(target)", bundle: .module))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(PulsePalette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            case nil:
+                EmptyView()
             }
             Spacer(minLength: 0)
             if let rpe = set.rpe {

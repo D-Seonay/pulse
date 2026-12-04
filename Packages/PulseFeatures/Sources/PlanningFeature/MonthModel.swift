@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
@@ -71,6 +72,11 @@ public final class MonthModel {
         return .showInWeek(day.date)
     }
 
+    /// Vrai quand une case du mois affiché ouvre quelque chose : l'astuce « Touche une case » attend ce moment (issue #100).
+    public var hasSelectableDay: Bool {
+        (grid?.weeks ?? []).joined().contains { $0.isInMonth && action(for: $0) != nil }
+    }
+
     /// « Ouvre la séance », « Ouvre l'activité », « Montre ce jour dans la semaine » : l'indice VoiceOver d'une case touchable.
     public func accessibilityHint(of action: MonthDayAction) -> String {
         switch action {
@@ -88,9 +94,8 @@ public final class MonthModel {
 
     /// « L M M J V S D ».
     public var weekdaySymbols: [String] {
-        [String(localized: "L", bundle: .module), String(localized: "M", bundle: .module), String(localized: "M", bundle: .module),
-         String(localized: "J", bundle: .module), String(localized: "V", bundle: .module), String(localized: "S", bundle: .module),
-         String(localized: "D", bundle: .module)]
+        // Les initiales du calendrier de la langue de l'app : « L M M J V S D », « M T W T F S S » en anglais.
+        [Weekday.monday, .tuesday, .wednesday, .thursday, .friday, .saturday, .sunday].map { $0.localizedInitial() }
     }
 
     /// « 18 ».
@@ -109,6 +114,7 @@ public final class MonthModel {
             case .ride: parts.append(String(localized: "vélo fait", bundle: .module))
             }
         }
+        if day.hasActivity { parts.append(String(localized: "autre entraînement", bundle: .module)) }
         switch day.planned {
         case .strength: parts.append(String(localized: "musculation prévue", bundle: .module))
         case .run: parts.append(String(localized: "course prévue", bundle: .module))

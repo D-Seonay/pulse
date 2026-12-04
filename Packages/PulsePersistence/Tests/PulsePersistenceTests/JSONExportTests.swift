@@ -18,7 +18,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(url.lastPathComponent.hasPrefix("Pulse-") && url.pathExtension == "json")
     let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
     let snapshot = try await ExportSnapshotLoader(modelContainer: box.container).snapshot()
-    #expect(doc.format == "pulse-export" && doc.formatVersion == 1 && doc.schemaVersion == 3 && doc.contentVersion == "1.0.0")
+    #expect(doc.format == "pulse-export" && doc.formatVersion == 1 && doc.contentVersion == "1.0.0")
     #expect(doc.appVersion == "1.0 (1)" && doc.units.weight == "kg")
     #expect(doc.workoutSessions.count == 1 && doc.workoutSessions[0].sets.count == 9)
     // Le format est à la seconde près : on compare au document attendu passé par le même encodage.
@@ -77,6 +77,15 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).count == 1)
 }
 
+/// L'export annonce la version courante du schéma, la dernière du plan de migration, sans constante à tenir à jour.
+@Test func exportAnnouncesTheCurrentSchemaVersion() async throws {
+    let box = try ModelContainerBox()
+    let url = try await makeExporter(box).exportJSON()
+    let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
+    #expect(doc.schemaVersion == 13)
+    #expect(doc.schemaVersion == Int(PulseMigrationPlan.currentSchema.versionIdentifier.major))
+}
+
 @Test func exportCarriesExerciseSettingsAndTheV3Fields() async throws {
     let box = try ModelContainerBox()
     try await SampleDataSeeder(container: box.container, calendar: Fixed.calendar).seed(now: Fixed.t0)
@@ -86,7 +95,6 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     try await SwiftDataWorkoutRepository(modelContainer: box.container).save(session)
     let url = try await makeExporter(box).exportJSON()
     let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
-    #expect(doc.schemaVersion == 3)
     #expect(doc.exerciseSettings.count == 1)
     #expect(doc.workoutSessions.flatMap(\.sets).contains { $0.durationSeconds == 45 })
     #expect(doc.workoutSessions.flatMap(\.exerciseNotes).map(\.text) == ["Coudes serrés"])
@@ -183,4 +191,31 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(files.count == 1)
     let bytes = try Data(contentsOf: folder.appendingPathComponent("photos").appendingPathComponent(try #require(files.first)))
     #expect(bytes == Sample.photoImage(seed: 1).image)
+}
+
+/// Deux appareils hors ligne ont chacun écrit le score et le check-in du même jour : l'export n'en garde qu'un de chaque, le plus
+/// récent, comme l'app.
+@Test func exportKeepsOneRecoveryAndOneCheckInPerDay() async throws {
+    let box = try ModelContainerBox()
+    let context = ModelContext(box.container)
+    let day = Fixed.calendar.startOfDay(for: Fixed.t0)
+    for (score, updatedAt) in [(55.0, Fixed.t2), (65.0, Fixed.t1)] {
+        var recovery = Sample.recovery(day: day, score: score)
+        recovery.id = UUID()
+        recovery.updatedAt = updatedAt
+        let row = StoredDailyRecovery(recovery)
+        row.dayKey = "2026-11-21"
+        context.insert(row)
+        var checkIn = Sample.checkIn(day: day)
+        checkIn.id = UUID()
+        checkIn.score = score
+        checkIn.updatedAt = updatedAt
+        let checkInRow = StoredCheckIn(checkIn)
+        checkInRow.dayKey = "2026-11-21"
+        context.insert(checkInRow)
+    }
+    try context.save()
+    let snapshot = try await ExportSnapshotLoader(modelContainer: box.container).snapshot()
+    #expect(snapshot.dailyRecoveries.map(\.score) == [55])
+    #expect(snapshot.checkIns.map(\.score) == [55])
 }

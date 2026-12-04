@@ -26,6 +26,47 @@ struct RunTextTests {
         #expect(RunText.spokenText(for: .targetReached) == "Objectif atteint.")
     }
 
+    @Test func intervalBlocksAreSpokenWithThePaceOfTheEffortJustRun() {
+        let effort = IntervalBlock(kind: .effort, repetition: 3, length: .meters(400))
+        #expect(RunText.spokenText(for: .intervalBlock(effort, repetitions: 8, effortPace: nil)) == "Effort 3 sur 8, 400 mètres.")
+        let recovery = IntervalBlock(kind: .recovery, repetition: 3, length: .seconds(90))
+        #expect(RunText.spokenText(for: .intervalBlock(recovery, repetitions: 8, effortPace: 225))
+            == "Allure de l'effort : 3 minutes 45 par kilomètre. Récupération, 1 minute 30.")
+        let warmup = IntervalBlock(kind: .warmup, repetition: 0, length: .seconds(600))
+        #expect(RunText.spokenText(for: .intervalBlock(warmup, repetitions: 8, effortPace: nil)) == "Échauffement, 10 minutes.")
+        #expect(RunText.spokenText(for: .intervalsFinished(effortPace: nil)) == "Fractionné terminé.")
+    }
+
+    @Test func guidedIntervalsReplaceTheGoal() {
+        let launch = RunLaunch(title: "Fractionné", runType: .intervals, intervals: .standard)
+        #expect(RunText.goalLine(launch) == "Fractionné · 10 min + 6 × 400 m, récup 1 min 30 + 10 min")
+        #expect(RunText.goal(launch) == "10 min + 6 × 400 m, récup 1 min 30 + 10 min")
+        #expect(RunText.goalSpoken(launch)
+            == "Échauffement 10 minutes, 6 fois 400 mètres, récupération 1 minute 30, retour au calme 10 minutes")
+    }
+
+    @Test func effortsOfTheRecapShowTimeAndPace() {
+        let effort = RunIntervalEffort(repetition: 3, seconds: 92, distanceMeters: 400)
+        let line = RunText.effortLine(effort)
+        #expect(line.label == "Effort 3" && line.time == "1'32\"" && line.pace == "3'50\"/km")
+        #expect(RunText.effortSpoken(effort)
+            == "Effort 3, 400 mètres en 1 minute 32 secondes, allure 3 minutes 50 par kilomètre")
+        #expect(RunText.effortSpoken(RunIntervalEffort(repetition: 1, seconds: 60, distanceMeters: nil))
+            == "Effort 1, 1 minute 0 seconde")
+    }
+
+    @Test func remainingOfTheCurrentBlock() {
+        let workout = IntervalWorkout(warmupMinutes: 0, repetitions: 2, effort: .meters(400), recoverySeconds: 90, cooldownMinutes: 0)
+        let samples = (0...100).map { RunSegmentSample(seconds: Double($0), meters: Double($0) * 5) }
+        let effort = IntervalTimeline.progress(of: workout, samples: Array(samples.prefix(61)), skips: [], movingSeconds: 60)
+        #expect(RunText.intervalRemaining(effort, movingSeconds: 60) == "100 m")
+        #expect(RunText.intervalRemainingSpoken(effort, movingSeconds: 60) == "reste 100 mètres")
+        let recovery = IntervalTimeline.progress(of: workout, samples: samples, skips: [], movingSeconds: 100)
+        #expect(RunText.intervalRemaining(recovery, movingSeconds: 100) == "1:10")
+        #expect(RunText.intervalNext(IntervalBlock(kind: .effort, repetition: 2, length: .meters(400)), repetitions: 2)
+            == "Ensuite : Effort 2/2, 400 m")
+    }
+
     @Test func splitIsSpokenInFull() {
         #expect(RunText.splitSpoken(RunSplit(kilometer: 3, seconds: 332, distanceMeters: 1_000))
             == "Kilomètre 3, 5 minutes 32 secondes")
@@ -94,5 +135,17 @@ struct RunTextTests {
                                         lastPointAt: RunTestClock.date("2026-11-24T07:05"), isStillRecording: false)
         #expect(RunText.recoveryMessage(timeOnly, calendar: RunTestClock.calendar)
             == "Course interrompue : l'enregistrer jusqu'à 7 h 05 ?")
+    }
+
+    @Test func distancesAndPacesFollowAMilesRegion() {
+        PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: .us)) {
+            #expect(RunText.distance(1_609.344) == "1 mi")
+            #expect(RunText.pace(329) == "8'49\"/mi")
+            #expect(RunText.paceSpoken(329) == "8 minutes 49 par mile")
+            #expect(RunText.distanceSpoken(3_218.688) == "2 miles")
+            // Les temps sont pris à chaque kilomètre : le kilomètre partiel reste en kilomètres.
+            #expect(RunText.splitLabel(RunSplit(kilometer: 5, seconds: 130, distanceMeters: 420)) == "0,42 km")
+            #expect(RunText.splitLabel(RunSplit(kilometer: 3, seconds: 332, distanceMeters: 1_000)) == "Km 3")
+        }
     }
 }

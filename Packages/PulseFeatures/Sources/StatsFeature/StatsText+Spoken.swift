@@ -104,7 +104,8 @@ extension StatsText {
         return String(localized: "\(line.name) : \(details).", bundle: .module)
     }
 
-    /// « 5 kilomètres : 24 minutes 31, nouveau, allure moyenne de la sortie du 14 septembre. » ; « … : pas encore couru. »
+    /// « 5 kilomètres : 24 minutes 31, nouveau, meilleur segment de la sortie du 14 septembre. » (ou « allure moyenne de la
+    /// sortie du … » sans tracé) ; « … : pas encore couru. »
     static func runRecordSpoken(_ run: RunBest, calendar: Calendar, today: Date) -> String {
         let title = distanceSpoken(run.distance)
         guard let seconds = run.seconds else {
@@ -114,7 +115,9 @@ extension StatsText {
         if run.isNew { parts.append(String(localized: "nouveau", bundle: .module)) }
         if let date = run.date {
             let day = spokenDate(date, calendar: calendar, today: today)
-            parts.append(String(localized: "allure moyenne de la sortie du \(day)", bundle: .module))
+            parts.append(run.isSegment
+                ? String(localized: "meilleur segment de la sortie du \(day)", bundle: .module)
+                : String(localized: "allure moyenne de la sortie du \(day)", bundle: .module))
         }
         let details = parts.joined(separator: ", ")
         return String(localized: "\(title) : \(details).", bundle: .module)
@@ -142,19 +145,25 @@ extension StatsText {
     }
 
     /// « 4 jours d'entraînement : lundi, mercredi, vendredi, samedi » ; « aucun jour d'entraînement ». La valeur d'une colonne
-    /// de la grille : quels jours, et pas seulement combien.
+    /// de la grille : quels jours, et pas seulement combien. Les jours qui n'ont qu'un autre entraînement d'Apple Santé suivent :
+    /// « · autre entraînement : mardi ».
     static func attendanceDays(week: [AttendanceDay], calendar: Calendar) -> String {
         let trained = week.filter { $0.level > 0 && !$0.isFuture }
+        let summary: String
         switch trained.count {
         case 0:
-            return String(localized: "aucun jour d'entraînement", bundle: .module)
+            summary = String(localized: "aucun jour d'entraînement", bundle: .module)
         case let count:
             let days = trained.map { PulseSpoken.weekday($0.date, calendar: calendar) }.joined(separator: ", ")
             let total = count == 1
                 ? String(localized: "1 jour d'entraînement", bundle: .module)
                 : String(localized: "\(count) jours d'entraînement", bundle: .module)
-            return String(localized: "\(total) : \(days)", bundle: .module)
+            summary = String(localized: "\(total) : \(days)", bundle: .module)
         }
+        let others = week.filter { $0.level == 0 && $0.hasActivity && !$0.isFuture }
+        guard !others.isEmpty else { return summary }
+        let days = others.map { PulseSpoken.weekday($0.date, calendar: calendar) }.joined(separator: ", ")
+        return String(localized: "\(summary) · autre entraînement : \(days)", bundle: .module)
     }
 
     // MARK: Noms
@@ -268,7 +277,7 @@ extension StatsText {
     static func setsText(_ sets: Double) -> String {
         let rounded = (sets * 10).rounded() / 10
         let number = PulseFormat.decimal(rounded, maxFractionDigits: 1)
-        return rounded < 2
+        return PulseLocale.takesSingular(rounded)
             ? String(localized: "\(number) série", bundle: .module)
             : String(localized: "\(number) séries", bundle: .module)
     }

@@ -1,4 +1,5 @@
 import PulseDesignSystem
+import PulseDomain
 import SwiftUI
 
 /// La feuille d'une pesée : le poids au clavier décimal et la date, jamais après maintenant. À présenter dans une
@@ -17,7 +18,7 @@ struct WeighInSheet: View {
                         .focused($isWeightFocused)
                         .font(PulseFont.value(.title2))
                         .foregroundStyle(PulsePalette.text)
-                    Text(String(localized: "kg", bundle: .module))
+                    Text(verbatim: PulseUnits.current.weightSymbol)
                         .font(.body)
                         .foregroundStyle(PulsePalette.text2)
                         .accessibilityHidden(true)
@@ -27,13 +28,13 @@ struct WeighInSheet: View {
                 .contentShape(Rectangle())
                 .onTapGesture { isWeightFocused = true }
             } header: {
-                Text(String(localized: "Poids en kilos", bundle: .module))
+                Text(ProfileUnits.weighInHeader(units: .current))
             }
             .listRowBackground(PulsePalette.surface)
             Section {
                 DatePicker(String(localized: "Date", bundle: .module), selection: date, in: ...now,
                            displayedComponents: [.date, .hourAndMinute])
-                    .environment(\.locale, Locale(identifier: "fr_FR"))
+                    .environment(\.locale, PulseLocale.current)
                     .environment(\.calendar, model.environment.calendar)
                     .environment(\.timeZone, model.environment.calendar.timeZone)
                     .frame(minHeight: 44)

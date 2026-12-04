@@ -3,7 +3,8 @@ import PulseDomain
 
 /// La liste unique des types Apple Santé que Pulse lit, et la correspondance avec les signaux de la nuit.
 public enum HealthKitTypes {
-    /// Tout ce que Pulse lit : nuits, VFC, fréquences cardiaques, entraînements, mensurations et caractéristiques du profil.
+    /// Tout ce que Pulse lit : nuits, VFC, fréquences cardiaques, entraînements (avec la distance et le tracé des courses, pour
+    /// leur meilleur segment), mensurations et caractéristiques du profil.
     public static var read: Set<HKObjectType> {
         [
             HKCategoryType(.sleepAnalysis),
@@ -11,6 +12,8 @@ public enum HealthKitTypes {
             HKQuantityType(.restingHeartRate),
             HKQuantityType(.heartRate),
             HKWorkoutType.workoutType(),
+            HKQuantityType(.distanceWalkingRunning),
+            HKSeriesType.workoutRoute(),
             HKQuantityType(.bodyMass),
             HKQuantityType(.bodyFatPercentage),
             HKQuantityType(.height),
@@ -23,12 +26,14 @@ public enum HealthKitTypes {
         switch signal {
         case .sdnn: HKQuantityType(.heartRateVariabilitySDNN)
         case .restingHeartRate: HKQuantityType(.restingHeartRate)
+        case .heartRate: HKQuantityType(.heartRate)
         case .sleep: HKCategoryType(.sleepAnalysis)
         }
     }
 
-    /// Les types dont un nouvel échantillon doit déclencher une lecture : les trois signaux de la nuit.
+    /// Les types dont un nouvel échantillon doit déclencher une lecture : VFC, FC au repos et sommeil. Pas la fréquence cardiaque
+    /// brute, écrite plusieurs fois par heure : elle est lue avec les autres signaux.
     public static var observed: [HKSampleType] {
-        NightSignal.allCases.map(sampleType(for:))
+        NightSignal.observed.map(sampleType(for:))
     }
 }

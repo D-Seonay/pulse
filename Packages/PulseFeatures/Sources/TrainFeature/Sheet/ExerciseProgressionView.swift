@@ -1,16 +1,32 @@
 import PulseDesignSystem
+import PulseDomain
+import PulseServices
 import SwiftUI
 
-/// L'onglet « Progression » : 1RM estimé et meilleure série, courbe sur 90 jours, incrément de l'exercice, dernières séances.
+/// L'onglet « Progression » : 1RM estimé et meilleure série, le plateau s'il y en a un, courbe sur 90 jours et tendance
+/// projetée, objectif à long terme, incrément et réglages de l'exercice, dernières séances. `onOpen` ouvre la fiche d'un autre
+/// exercice (la variante du plateau).
 struct ProgressionPane: View {
     let model: ExerciseSheetModel
+    let onOpen: (ExerciseReference) -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             indicators
+            if let plateau = model.plateau {
+                ObsidianCard {
+                    ExercisePlateauView(title: String(localized: "Plateau possible", bundle: .module), plateau: plateau,
+                                        variantName: model.plateauVariant?.name, calendar: model.calendar,
+                                        onVariant: openVariant)
+                }
+            }
             chartCard
+            if model.trendState != .unavailable {
+                LongTermGoalCard(model: model)
+            }
             IncrementCard(model: model)
+            ExerciseOptionsCard(model: model)
             sessions
         }
     }
@@ -34,15 +50,21 @@ struct ProgressionPane: View {
         }
     }
 
+    /// Ouvre la fiche de la variante du plateau ; `nil` sans variante.
+    private var openVariant: (() -> Void)? {
+        guard let reference = model.plateauVariant?.reference else { return nil }
+        return { onOpen(reference) }
+    }
+
     private var oneRepMaxText: String {
-        model.currentOneRepMax.map { "\(PulseFormat.decimal($0, maxFractionDigits: 1)) kg" } ?? "—"
+        model.currentOneRepMax.map { PulseUnits.current.weight($0, maxFractionDigits: 1) } ?? "—"
     }
 
     /// « +2,5 kg en 30 jours » ; rien sans séance d'il y a 30 jours ou plus.
     private var changeText: String? {
         guard let change = model.oneRepMaxChange30Days else { return nil }
         let sign = change > 0 ? "+" : (change < 0 ? "\u{2212}" : "")
-        return String(localized: "\(sign)\(PulseFormat.decimal(abs(change), maxFractionDigits: 1)) kg en 30 jours", bundle: .module)
+        return String(localized: "\(sign)\(PulseUnits.current.weight(abs(change), maxFractionDigits: 1)) en 30 jours", bundle: .module)
     }
 
     private var changeColor: Color {
@@ -71,15 +93,36 @@ struct ProgressionPane: View {
                         .foregroundStyle(PulsePalette.muted)
                 }
                 if let summary = model.chartSummary, let descriptor = model.chartDescriptor {
-                    ExerciseProgressionChart(points: model.chart, summary: summary, descriptor: descriptor,
-                                             spokenPoint: { model.pointSpoken($0) })
+                    ExerciseProgressionChart(points: model.chart, projection: model.projection, summary: summary,
+                                             descriptor: descriptor, spokenPoint: { model.pointSpoken($0) })
                 } else {
                     Text(String(localized: "Aucune séance de charge sur 90 jours : la courbe apparaîtra avec la prochaine.",
                                 bundle: .module))
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text2)
                 }
+                trend
             }
+        }
+    }
+
+    /// « Rythme actuel : +1,8 kg de 1RM estimé par mois », et l'invitation à renseigner l'ancienneté quand la projection part
+    /// de la première séance.
+    @ViewBuilder
+    private var trend: some View {
+        if let text = model.trendText {
+            Text(text)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(model.trendState == .notEnoughData ? PulsePalette.text2 : PulsePalette.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(model.trendSpokenText ?? text)
+        }
+        if model.asksTrainingAge {
+            Text(String(localized: "Renseigne ton ancienneté en musculation (Paramètres) pour une projection plus juste.",
+                        bundle: .module))
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -160,7 +203,7 @@ private struct SessionLineRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
-                Text(verbatim: "\(tonnageText) kg")
+                Text(verbatim: "\(tonnageText) \(PulseUnits.current.weightSymbol)")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.text)
                 if line.hasRecord {
@@ -175,7 +218,7 @@ private struct SessionLineRow: View {
     }
 
     private var tonnageText: String {
-        PulseFormat.grouped(line.tonnageKg, maxFractionDigits: 0)
+        PulseUnits.current.weightNumber(line.tonnageKg, maxFractionDigits: 0, grouped: true)
     }
 
     /// « 70 × 5 · 5 · RPE 8,5 ».
@@ -185,29 +228,36 @@ private struct SessionLineRow: View {
     }
 }
 
-/// Le réglage de l'incrément de charge de l'exercice : de 0,25 à 20 kg par pas de 0,25 kg.
+/// Le réglage de l'incrément de charge de l'exercice : de 0,25 à 20 kg par pas de 0,25 kg, ou de 0,5 à 44 lb par pas de 0,25 lb.
 private struct IncrementCard: View {
     let model: ExerciseSheetModel
 
     var body: some View {
         ObsidianCard {
-            Stepper(value: incrementBinding, in: 0.25...20, step: 0.25) {
+            Stepper(value: incrementBinding, in: TrainUnits.incrementRange(units: units), step: TrainUnits.incrementStep) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Incrément de charge", bundle: .module))
                         .font(.headline)
                         .foregroundStyle(PulsePalette.text)
-                    Text(verbatim: "\(PulseFormat.decimal(model.increment, maxFractionDigits: 2)) kg")
+                    Text(verbatim: TrainUnits.incrementText(model.increment, units: units))
                         .font(.subheadline)
                         .foregroundStyle(PulsePalette.text2)
                 }
             }
             .accessibilityLabel(String(localized: "Incrément de charge", bundle: .module))
-            .accessibilityValue(PulseSpoken.kilos(model.increment))
+            .accessibilityValue(TrainUnits.incrementSpoken(model.increment, units: units))
             .frame(minHeight: 44)
         }
     }
 
+    private var units: PulseUnits { .current }
+
+    /// L'incrément dans l'unité affichée ; une valeur affichée inchangée n'écrit rien.
     private var incrementBinding: Binding<Double> {
-        Binding(get: { model.increment }, set: { kg in Task { await model.setIncrement(kg) } })
+        let units = units
+        return Binding(get: { TrainUnits.displayedIncrement(model.increment, units: units) }, set: { value in
+            guard value != TrainUnits.displayedIncrement(model.increment, units: units) else { return }
+            Task { await model.setIncrement(units.kilograms(displayed: value)) }
+        })
     }
 }

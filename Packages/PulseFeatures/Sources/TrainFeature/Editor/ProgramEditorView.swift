@@ -2,8 +2,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'éditeur de programme (spec M4 §11.1) : son nom, la semaine type, ses routines, puis les autres programmes et les modèles à
-/// adopter. À présenter dans la pile de l'onglet « Séance », qui ouvre l'éditeur d'une routine au toucher.
+/// L'éditeur de programme (spec M4 §11.1) : son nom, la semaine type, ses routines et ses courses, puis les autres programmes et
+/// les modèles à adopter. À présenter dans la pile de l'onglet « Séance », qui ouvre l'éditeur d'une routine ou d'une course au
+/// toucher.
 public struct ProgramEditorView: View {
     @State private var model: ProgramEditorModel
     @State private var prompt: NamePrompt?
@@ -123,50 +124,11 @@ public struct ProgramEditorView: View {
     }
 
     private func routines(of program: Program) -> some View {
-        Section {
-            ForEach(program.days.sorted { $0.order < $1.order }) { day in
-                routineRow(day, in: program)
-            }
-            Button { ask(.newRoutine, text: "") } label: {
-                Label(String(localized: "Ajouter une routine", bundle: .module), systemImage: "plus")
-            }
-            .frame(minHeight: 44)
-            NavigationLink(value: TrainDestination.history) {
-                Label(String(localized: "Depuis une séance passée", bundle: .module), systemImage: "clock.arrow.circlepath")
-            }
-            .frame(minHeight: 44)
-            .accessibilityHint(String(localized: "Ouvre l'historique : choisis une séance à enregistrer comme routine", bundle: .module))
-            .accessibilityIdentifier(TrainIdentifiers.routineFromSession)
-        } header: {
-            Text(String(localized: "Routines", bundle: .module))
-        }
-        .listRowBackground(PulsePalette.surface)
-    }
-
-    @ViewBuilder
-    private func routineRow(_ day: RoutineDay, in program: Program) -> some View {
-        if day.kind == .run {
-            // Une course se lance depuis « Mes routines » ; elle n'a pas encore d'éditeur.
-            LabeledRow(title: day.name, detail: TrainText.runSummary(day), systemImage: "lock.fill")
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(TrainText.rowSpoken(title: day.name, detail: TrainText.runSummarySpoken(day)))
-                .accessibilityHint(String(localized: "Les courses ne se modifient pas encore", bundle: .module))
-        } else {
-            NavigationLink(value: TrainDestination.routine(program: program.id, day: day.id)) {
-                LabeledRow(title: day.name, detail: TrainText.exercises(day.exercises.count), systemImage: nil)
-            }
-            .swipeActions(edge: .trailing) {
-                Button(String(localized: "Supprimer", bundle: .module), role: .destructive) { removal = day }
-                Button(String(localized: "Dupliquer", bundle: .module)) { perform { try await model.duplicate(day.id) } }
-                    .tint(PulsePalette.muted)
-            }
-            .contextMenu {
-                Button(String(localized: "Dupliquer", bundle: .module), systemImage: "plus.square.on.square") {
-                    perform { try await model.duplicate(day.id) }
-                }
-                Button(String(localized: "Supprimer", bundle: .module), systemImage: "trash", role: .destructive) { removal = day }
-            }
-        }
+        ProgramDaysSection(
+            program: program, onAddRoutine: { ask(.newRoutine, text: "") },
+            onAddRun: { perform { _ = try await model.addRun() } },
+            onDuplicate: { day in perform { try await model.duplicate(day.id) } },
+            onRemove: { removal = $0 })
     }
 
     // MARK: - Autres programmes et modèles
@@ -199,8 +161,8 @@ public struct ProgramEditorView: View {
     private var templates: some View {
         Section {
             ForEach(model.templates) { template in
-                Button { adoption = ProgramTemplateChoice(id: template.id, name: template.name.fr) } label: {
-                    LabeledRow(title: template.name.fr, detail: template.summary.fr, systemImage: "square.and.arrow.down")
+                Button { adoption = ProgramTemplateChoice(id: template.id, name: template.name.localized) } label: {
+                    LabeledRow(title: template.name.localized, detail: template.summary.localized, systemImage: "square.and.arrow.down")
                 }
                 .accessibilityHint(String(localized: "Adopte ce modèle comme programme actif", bundle: .module))
             }
@@ -337,34 +299,4 @@ private struct ProgramTemplateChoice: Identifiable {
 private struct ProgramChoice {
     let id: UUID
     let name: String
-}
-
-/// Une ligne de liste : titre, détail et une icône facultative à droite.
-private struct LabeledRow: View {
-    let title: String
-    let detail: String
-    let systemImage: String?
-
-    var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(PulsePalette.text)
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-            }
-            .multilineTextAlignment(.leading)
-            Spacer(minLength: 0)
-            if let systemImage {
-                Image(systemName: systemImage)
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.muted)
-                    .accessibilityHidden(true)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .contentShape(Rectangle())
-    }
 }

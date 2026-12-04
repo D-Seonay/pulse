@@ -1,5 +1,7 @@
 import Foundation
 import Observation
+import PulseDesignSystem
+import PulseDomain
 import PulseServices
 import SupplementsFeature
 
@@ -42,14 +44,18 @@ public final class FinishFlowModel {
     @ObservationIgnored private var continued: (lastActionAt: Date, answeredAt: Date)?
     @ObservationIgnored private let onFinished: @MainActor () -> Void
     @ObservationIgnored private let onMinimize: (@MainActor () -> Void)?
+    @ObservationIgnored private let onReviewWanted: (@MainActor () -> Void)?
 
     /// `onMinimize` ferme l'écran sans finir la séance (`LiveSessionCoordinator.minimize`) ; `nil` sans bandeau pour la
     /// reprendre, comme une saisie après coup.
+    /// `onReviewWanted` est appelé avant `onFinished` quand le récap enregistré veut une demande de note : l'écran qui reste
+    /// affiché la fait une fois le plein écran fermé.
     public init(live: LiveSessionModel, onFinished: @escaping @MainActor () -> Void,
-                onMinimize: (@MainActor () -> Void)? = nil) {
+                onMinimize: (@MainActor () -> Void)? = nil, onReviewWanted: (@MainActor () -> Void)? = nil) {
         self.live = live
         self.onFinished = onFinished
         self.onMinimize = onMinimize
+        self.onReviewWanted = onReviewWanted
     }
 
     var calendar: Calendar { live.environment.calendar }
@@ -134,6 +140,7 @@ public final class FinishFlowModel {
 
     /// « Enregistrer » ou « Enregistrer sans noter » du récap, une fois la séance écrite.
     public func recapSaved() {
+        if recap?.shouldRequestReview == true { onReviewWanted?() }
         recap = nil
         onFinished()
     }
@@ -183,12 +190,15 @@ public final class FinishFlowModel {
             let supplements = live.session.isPastEntry ? nil : live.environment.supplements.map(SupplementsModel.init)
             // Les photos prises pendant la séance sont dans le modèle de la séance live : le récap le reprend.
             let model = RecapModel(service: live.environment.service, endedAt: endedAt, supplements: supplements,
-                                   photos: live.photos)
+                                   photos: live.photos,
+                                   reviewPrompt: live.session.isPastEntry ? nil : live.environment.reviewPrompt,
+                                   isPastEntry: live.session.isPastEntry)
             recap = model
             await model.load()
         case .abandon:
             do {
                 let abandoned = try await live.environment.service.abandon(endedAt: endedAt)
+                LiveSessionTips.sessionSaved(abandoned, isPastEntry: live.session.isPastEntry)
                 await live.discardPhotosIfUnsaved(after: abandoned)
                 onFinished()
             } catch {
@@ -201,12 +211,9 @@ public final class FinishFlowModel {
 // MARK: - Textes
 
 extension FinishFlowModel {
-    /// « 08:41 », en heure du calendrier de l'app.
+    /// « 08:41 », en heure du calendrier de l'app ; « 8:41 AM » aux États-Unis.
     nonisolated static func timeText(_ date: Date, calendar: Calendar) -> String {
-        let style = Date.FormatStyle(locale: Locale(identifier: "fr_FR"), calendar: calendar, timeZone: calendar.timeZone)
-            .hour(.twoDigits(amPM: .omitted))
-            .minute(.twoDigits)
-        return date.formatted(style)
+        PulseDateText.time(date, calendar: calendar)
     }
 
     /// « Il reste 1 série prévue », « Il reste 3 séries prévues ».

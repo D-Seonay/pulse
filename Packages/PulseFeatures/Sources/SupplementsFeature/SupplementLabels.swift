@@ -26,10 +26,10 @@ enum SupplementLabels {
     }
 
     /// « 5 grammes », « 1 000 unités internationales », « 1,5 millilitre », « 2 doses » : la dose dite en toutes lettres, le singulier
-    /// sous 2 comme en français.
+    /// sous 2 en français, pour 1 seulement en anglais.
     static func doseSpoken(_ dose: Double, unit: DoseUnit) -> String {
         let value = SupplementText.number(dose)
-        let word = unitWord(unit, isSingular: abs((dose * 100).rounded() / 100) < 2)
+        let word = unitWord(unit, isSingular: PulseLocale.takesSingular((dose * 100).rounded() / 100))
         return String(localized: "\(value) \(word)", bundle: .module)
     }
 

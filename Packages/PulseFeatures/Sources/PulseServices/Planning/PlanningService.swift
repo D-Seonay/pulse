@@ -19,15 +19,18 @@ public struct PlanningOverview: Sendable, Equatable {
     public var hasUserMoves: Bool
     /// Le premier jour d'activité connu (fin de l'onboarding ou première séance) : le mois le plus ancien qu'on peut ouvrir.
     public var historyStart: Date?
+    /// Le début de l'historique pour le ratio de charge (`TrainingLoad.historyStart`), lu sur les mêmes séances.
+    public var loadHistoryStart: Date?
 
     public init(profile: UserProfile?, program: Program?, days: [PlanningDay], streak: StreakSummary, hasUserMoves: Bool,
-                historyStart: Date?) {
+                historyStart: Date?, loadHistoryStart: Date? = nil) {
         self.profile = profile
         self.program = program
         self.days = days
         self.streak = streak
         self.hasUserMoves = hasUserMoves
         self.historyStart = historyStart
+        self.loadHistoryStart = loadHistoryStart
     }
 }
 
@@ -43,9 +46,13 @@ public struct PlanningService: Sendable {
     /// La file des écritures de la semaine datée (échange, refus d'une règle, rétablissement). Le passage du jour qui reçoit ce
     /// service passe par la même file : un déplacement et les règles anti-interférence ne s'écrasent plus l'un l'autre.
     let writes = SerialTaskQueue()
+    /// Les autres entraînements d'Apple Santé : l'icône neutre du mois et la charge des widgets ; sans eux, seules les séances.
+    let activities: HealthActivities?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, workouts: any WorkoutRepository,
-                scheduledDays: any ScheduledDayRepository, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                scheduledDays: any ScheduledDayRepository, calendar: Calendar, now: @escaping @Sendable () -> Date,
+                activities: HealthActivities? = nil) {
+        self.activities = activities
         self.profiles = profiles
         self.programs = programs
         self.workouts = workouts
@@ -69,8 +76,9 @@ public struct PlanningService: Sendable {
         let streak = WeekStreak.summary(sessions: sessions, target: WeekStreak.target(program: program, profile: profile),
                                         historyStart: historyStart, now: now, calendar: calendar)
         let moved = program.map { program in overrides.contains { $0.moveReason == .user && ($0.programID ?? program.id) == program.id } }
+        let loadStart = TrainingLoad.historyStart(sessions: sessions, onboardingCompletedAt: profile?.onboardingCompletedAt)
         return PlanningOverview(profile: profile, program: program, days: days, streak: streak, hasUserMoves: moved ?? false,
-                                historyStart: historyStart)
+                                historyStart: historyStart, loadHistoryStart: loadStart)
     }
 
     /// La grille du mois de `month`.
@@ -79,8 +87,10 @@ public struct PlanningService: Sendable {
         let (_, program) = try await profileAndProgram()
         let overrides = try await scheduledDays.days(from: range.start, to: range.end)
         let sessions = try await workouts.sessions(from: range.start, to: range.end)
-        return MonthCalendar.grid(month: month, context: ScheduleContext(program: program, overrides: overrides, sessions: sessions,
-                                                                         calendar: calendar), now: now())
+        let activities = await activities?.starts(from: range.start, to: range.end) ?? []
+        let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions, calendar: calendar,
+                                      activities: activities)
+        return MonthCalendar.grid(month: month, context: context, now: now())
     }
 
     /// Les lignes de la semaine datée entre `from` et `to`, pour `TodayPlanner`.

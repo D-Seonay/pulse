@@ -1,19 +1,23 @@
 import PulseDesignSystem
+import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
 /// Le calculateur de disques (spec M4 §19.2) : la charge de la série en cours, la barre chargée et les disques par côté. Sur une
-/// charge impossible, les deux charges faisables les plus proches, qu'un toucher applique. ±2,5 kg change les séries de travail
-/// restantes de l'exercice. La barre et les disques disponibles se règlent en bas et s'enregistrent dans le profil.
+/// charge impossible, les deux charges faisables les plus proches, qu'un toucher applique. ±2,5 kg (±5 lb en livres) change les
+/// séries de travail restantes de l'exercice. Tout se calcule dans l'unité affichée, pour que des disques en livres tombent
+/// juste ; les charges restent stockées en kilos. En bas, des puces changent la barre de l'exercice (retenue pour lui, issue
+/// #153) et les disques disponibles s'enregistrent dans le profil ; le poids de chaque barre se règle dans les Paramètres.
 struct PlateCalculatorSheet: View {
-    static let barChoices: [Double] = [10, 15, 20]
-    static let plateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
-    static let step = 2.5
+    /// Les disques proposés, dans l'unité affichée : en kilos, puis en livres.
+    nonisolated static let kilogramPlateChoices: [Double] = [25, 20, 15, 10, 5, 2.5, 2, 1.25, 1, 0.5]
+    nonisolated static let poundPlateChoices: [Double] = [45, 35, 25, 10, 5, 2.5, 1.25]
 
     let model: LiveSessionModel
     let exerciseID: UUID
-    @State private var barKg: Double?
+    @State private var bar: BarType?
+    @State private var setup: BarSetup?
     @State private var plates: Set<Double> = []
     @State private var hasLoaded = false
     @State private var saveFailed = false
@@ -75,7 +79,13 @@ struct PlateCalculatorSheet: View {
     }
 
     private func result(for load: Double) -> PlateResult {
-        PlateCalculator.load(targetKg: load, barKg: barKg ?? 20, availablePlatesKg: Array(plates))
+        PlateCalculator.load(targetKg: load, barKg: barKg, availablePlatesKg: Array(plates), units: .current)
+    }
+
+    /// Le poids de la barre choisie ; 20 kg tant que rien n'est lu.
+    private var barKg: Double {
+        guard let setup else { return BarType.olympic.defaultWeightKg }
+        return setup.weight(of: bar ?? setup.bar)
     }
 
     /// Applique une charge aux séries restantes, puis dit la nouvelle charge et ses disques.
@@ -121,7 +131,7 @@ struct PlateCalculatorSheet: View {
                 .foregroundStyle(PulsePalette.text2)
             HStack(spacing: 8) {
                 ForEach([lower, upper].compactMap { $0 }, id: \.totalKg) { choice in
-                    Button(String(localized: "\(PulseFormat.decimal(choice.totalKg, maxFractionDigits: 2)) kg", bundle: .module)) {
+                    Button(PulseUnits.current.weight(choice.totalKg, maxFractionDigits: 2)) {
                         Task { await apply(choice.totalKg, exercise: exercise) }
                     }
                     .buttonStyle(PillButtonStyle())
@@ -135,7 +145,7 @@ struct PlateCalculatorSheet: View {
     }
 
     private func loadText(_ load: Double) -> some View {
-        Text(verbatim: "\(PulseFormat.decimal(load, maxFractionDigits: 2)) kg")
+        Text(verbatim: PulseUnits.current.weight(load, maxFractionDigits: 2))
             .font(PulseFont.score(size: scoreSize))
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -146,14 +156,14 @@ struct PlateCalculatorSheet: View {
     }
 
     private func minusButton(_ load: Double, exercise: LiveExercise) -> some View {
-        stepButton(systemImage: "minus", label: String(localized: "Moins 2,5 kilos", bundle: .module)) {
-            Task { await apply(max(0, load - Self.step), exercise: exercise) }
+        stepButton(systemImage: "minus", label: Self.stepSpokenText(sign: -1)) {
+            Task { await apply(Self.stepped(load, sign: -1), exercise: exercise) }
         }
     }
 
     private func plusButton(_ load: Double, exercise: LiveExercise) -> some View {
-        stepButton(systemImage: "plus", label: String(localized: "Plus 2,5 kilos", bundle: .module)) {
-            Task { await apply(load + Self.step, exercise: exercise) }
+        stepButton(systemImage: "plus", label: Self.stepSpokenText(sign: 1)) {
+            Task { await apply(Self.stepped(load, sign: 1), exercise: exercise) }
         }
     }
 
@@ -163,13 +173,6 @@ struct PlateCalculatorSheet: View {
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityLabel(label)
-    }
-
-    /// « Par côté : 25 + 15 kg » ; « Barre seule ».
-    nonisolated static func perSideText(_ loading: PlateLoading) -> String {
-        guard !loading.perSide.isEmpty else { return String(localized: "Barre seule", bundle: .module) }
-        let plates = loading.perSide.map { PulseFormat.decimal($0, maxFractionDigits: 2) }.joined(separator: " + ")
-        return String(localized: "Par côté : \(plates) kg", bundle: .module)
     }
 
     /// « Par côté : 25 kilos, 15 kilos et 1,25 kilo » ; « Barre seule ».
@@ -192,7 +195,7 @@ struct PlateCalculatorSheet: View {
         String(localized: "Charge \(PulseSpoken.kilos(load))", bundle: .module)
     }
 
-    /// Dit après ±2,5 kg ou un choix : « 70 kilos. Par côté : 20 kilos et 5 kilos » ; « 71 kilos. Pas possible exactement avec
+    /// Dit après ±2,5 kg (±5 lb) ou un choix : « 70 kilos. Par côté : 20 kilos et 5 kilos » ; « 71 kilos. Pas possible exactement avec
     /// tes disques ».
     nonisolated static func loadAnnouncement(load: Double, result: PlateResult) -> String {
         let total = PulseSpoken.kilos(load)
@@ -211,7 +214,7 @@ struct PlateCalculatorSheet: View {
 
     /// « 25 kilos, 15 kilos et 1,25 kilo » ; `nil` pour la barre seule.
     private nonisolated static func spokenPlates(_ loading: PlateLoading) -> String? {
-        let plates = loading.perSide.map(PulseSpoken.kilos)
+        let plates = loading.perSide.map { PulseSpoken.kilos($0) }
         guard let last = plates.last else { return nil }
         guard plates.count > 1 else { return last }
         let head = plates.dropLast().joined(separator: ", ")
@@ -224,10 +227,15 @@ struct PlateCalculatorSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             PulseSectionHeader(String(localized: "Barre et disques", bundle: .module))
             Text(String(localized: "Barre", bundle: .module)).pulseEyebrow()
-            ChoicePills(options: Self.barChoices.map { ($0, Self.kilos($0)) }, selection: $barKg,
-                        groupLabel: String(localized: "Barre", bundle: .module), spokenLabel: { Self.plateSpokenText($0) })
+            ChoicePills(options: BarType.allCases.map { ($0, Self.barLabel($0, setup: setup)) }, selection: $bar,
+                        groupLabel: String(localized: "Barre", bundle: .module), spokenLabel: { Self.barSpokenLabel($0, setup: setup) })
+            Text(String(localized: "Retenue pour cet exercice. Le poids de chaque barre se règle dans les Paramètres.",
+                        bundle: .module))
+                .font(.caption)
+                .foregroundStyle(PulsePalette.muted)
+                .fixedSize(horizontal: false, vertical: true)
             Text(String(localized: "Disques disponibles", bundle: .module)).pulseEyebrow()
-            MultiChoicePills(options: Self.plateChoices.map { ($0, Self.kilos($0)) }, selection: $plates,
+            MultiChoicePills(options: Self.plateChoices(selected: plates).map { ($0, Self.kilos($0)) }, selection: $plates,
                              groupLabel: String(localized: "Disques disponibles", bundle: .module),
                              spokenLabel: { Self.plateSpokenText($0) })
             if let message = saveFailureMessage {
@@ -237,34 +245,113 @@ struct PlateCalculatorSheet: View {
             }
         }
         .pulseAnnounceError(saveFailureMessage)
-        .onChange(of: barKg) { save() }
-        .onChange(of: plates) { save() }
+        .onChange(of: bar) { saveBar() }
+        .onChange(of: plates) { savePlates() }
     }
 
     private var saveFailureMessage: String? {
         saveFailed ? String(localized: "Pulse n'a pas pu enregistrer ta barre et tes disques.", bundle: .module) : nil
     }
 
+    /// « 2,5 kg », « 45 lb » : une pilule de disque (en kilos), dans l'unité affichée.
     private static func kilos(_ value: Double) -> String {
-        String(localized: "\(PulseFormat.decimal(value, maxFractionDigits: 2)) kg", bundle: .module)
+        PulseUnits.current.weight(value, maxFractionDigits: 2)
     }
 
     private func load() async {
-        guard !hasLoaded, let current = try? await model.environment.service.barAndPlates() else { return }
-        barKg = current.barKg
+        guard !hasLoaded, let exercise,
+              let current = try? await model.environment.service.barSetup(for: exercise.exercise) else {
+            return
+        }
+        setup = current
+        bar = current.bar
         plates = Set(current.platesKg)
         hasLoaded = true
     }
 
-    private func save() {
-        guard hasLoaded, let barKg else { return }
+    /// N'enregistre la barre que si l'utilisateur en change : l'ouverture du calculateur ne réécrit rien.
+    private func saveBar() {
+        guard hasLoaded, let exercise, let bar = Self.barToSave(bar, setup: setup) else { return }
+        let reference = exercise.exercise
         Task {
             do {
-                try await model.environment.service.saveBarAndPlates(barKg: barKg, platesKg: Array(plates))
+                try await model.environment.service.saveBarType(bar, for: reference)
+                setup?.bar = bar
                 saveFailed = false
             } catch {
                 saveFailed = true
             }
         }
+    }
+
+    private func savePlates() {
+        guard hasLoaded else { return }
+        let plates = Array(plates)
+        Task {
+            do {
+                try await model.environment.service.savePlates(plates)
+                saveFailed = false
+            } catch {
+                saveFailed = true
+            }
+        }
+    }
+}
+
+extension PlateCalculatorSheet {
+    /// La barre à enregistrer : celle choisie, si elle diffère de celle lue ou enregistrée en dernier ; `nil` sinon.
+    static func barToSave(_ bar: BarType?, setup: BarSetup?) -> BarType? {
+        guard let bar, let setup, bar != setup.bar else { return nil }
+        return bar
+    }
+
+    /// « EZ · 10 kg », « EZ · 25 lb » : une puce de barre, à son poids réglé.
+    static func barLabel(_ type: BarType, setup: BarSetup?, units: PulseUnits = .current) -> String {
+        let weight = setup?.weight(of: type) ?? type.defaultWeightKg
+        return String(localized: "\(type.localizedName) · \(units.weight(weight, maxFractionDigits: 2))", bundle: .module)
+    }
+
+    /// « Barre EZ, 10 kilos » ; « Barre EZ, 25 livres » en livres.
+    static func barSpokenLabel(_ type: BarType, setup: BarSetup?) -> String {
+        let weight = setup?.weight(of: type) ?? type.defaultWeightKg
+        let name = type.spokenName.prefix(1).uppercased() + type.spokenName.dropFirst()
+        return String(localized: "\(name), \(PulseSpoken.kilos(weight))", bundle: .module)
+    }
+
+    // MARK: Unité affichée
+
+    /// Le pas de ±, dans l'unité affichée : 2,5 kg ou 5 lb.
+    nonisolated static func step(units: PulseUnits = .current) -> Double {
+        units.weightUnit == .kg ? 2.5 : 5
+    }
+
+    /// La charge (en kilos) après un pas de ±, comptée dans l'unité affichée : 135 lb + 5 lb font 140 lb, stockées en kilos.
+    nonisolated static func stepped(_ loadKg: Double, sign: Int, units: PulseUnits = .current) -> Double {
+        let next = max(0, units.editableWeight(kilograms: loadKg) + Double(sign) * step(units: units))
+        return units.kilograms(displayed: next)
+    }
+
+    /// « Moins 2,5 kilos », « Plus 5 livres » : les boutons de ±.
+    nonisolated static func stepSpokenText(sign: Int, units: PulseUnits = .current) -> String {
+        let amount = PulseSpoken.displayedWeight(step(units: units), units: units)
+        return sign < 0 ? String(localized: "Moins \(amount)", bundle: .module)
+            : String(localized: "Plus \(amount)", bundle: .module)
+    }
+
+    /// Les disques proposés, en kilos (des livres rondes converties en livres), avec ceux déjà choisis hors de la liste, pour
+    /// qu'ils restent visibles et décochables.
+    nonisolated static func plateChoices(selected: Set<Double> = [], units: PulseUnits = .current) -> [Double] {
+        let choices = switch units.weightUnit {
+        case .kg: kilogramPlateChoices
+        case .lb: poundPlateChoices.map { units.kilograms(displayed: $0) }
+        }
+        return (choices + selected.filter { !choices.contains($0) }).sorted(by: >)
+    }
+
+    /// « Par côté : 25 + 15 kg », « Par côté : 45 + 10 lb » ; « Barre seule ».
+    nonisolated static func perSideText(_ loading: PlateLoading, units: PulseUnits = .current) -> String {
+        guard !loading.perSide.isEmpty else { return String(localized: "Barre seule", bundle: .module) }
+        let plates = loading.perSide.map { units.weightNumber($0, maxFractionDigits: 2) }.joined(separator: " + ")
+        return String(localized: "Par côté : \(plates) \(units.weightSymbol)", bundle: .module)
     }
 }

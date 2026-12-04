@@ -1,3 +1,4 @@
+import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
@@ -39,5 +40,27 @@ struct PlateCalculatorTests {
     @Test func withoutPlatesOnlyTheBarIsFeasible() {
         #expect(PlateCalculator.load(targetKg: 60, barKg: 20, availablePlatesKg: [])
                 == .approximate(lower: PlateLoading(totalKg: 20, perSide: []), upper: nil))
+    }
+
+    @Test func poundPlatesComeOutExactInPounds() {
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        let lb = { (value: Double) in pounds.kilograms(displayed: value) }
+        let platesKg = [45.0, 35, 25, 10, 5, 2.5].map(lb)
+        // 135 lb saisies, stockées en kilos puis arrondies au centième de kilo : 61,23 kg.
+        let result = PlateCalculator.load(targetKg: 61.23, barKg: lb(45), availablePlatesKg: platesKg, units: pounds)
+        guard case .exact(let loading) = result else {
+            Issue.record("Chargement attendu exact, obtenu \(result)")
+            return
+        }
+        #expect(loading.perSide.map { pounds.editableWeight(kilograms: $0) } == [45])
+        #expect(pounds.editableWeight(kilograms: loading.totalKg) == 135)
+        #expect(abs(loading.totalKg - lb(135)) < 0.000_001)
+        // 230 lb : 45 + 45 + 2,5 par côté, sans reste.
+        let heavier = PlateCalculator.load(targetKg: lb(230), barKg: lb(45), availablePlatesKg: platesKg, units: pounds)
+        guard case .exact(let other) = heavier else {
+            Issue.record("Chargement attendu exact, obtenu \(heavier)")
+            return
+        }
+        #expect(other.perSide.map { pounds.editableWeight(kilograms: $0) } == [45, 45, 2.5])
     }
 }

@@ -21,16 +21,20 @@ public struct TodayView: View {
     private let onStartRun: (RunLaunch) -> Void
     /// Sans programme, « Créer une routine » : l'app ouvre l'onglet Séance.
     private let onCreateRoutine: () -> Void
+    /// Une séance rattrapée depuis la carte change le plan : l'app replanifie les rappels qui en dépendent.
+    private let onPlanChanged: () -> Void
     /// L'écran Compléments poussé ; l'app le tient pour qu'un rappel touché l'ouvre. Sans lui, l'accueil garde le sien.
     private let showsSupplements: Binding<Bool>?
     @State private var localShowsSupplements = false
     /// Le modèle de l'écran Nuit, créé au toucher de la tuile Sommeil : il garde la nuit affichée tant que l'écran reste poussé.
     @State private var nightModel: NightModel?
+    /// Le carnet, créé au toucher du lien de la carte « Hier soir » : il garde ses pages tant qu'il reste poussé.
+    @State private var carnetModel: CarnetModel?
 
     public init(model: TodayModel, supplements: SupplementsModel? = nil, showsSupplements: Binding<Bool>? = nil,
                 onOpenProfile: @escaping () -> Void, onStartSession: @escaping (SessionLaunch) -> Void,
                 onResumeSession: @escaping () -> Void, onStartRun: @escaping (RunLaunch) -> Void = { _ in },
-                onCreateRoutine: @escaping () -> Void = {}) {
+                onCreateRoutine: @escaping () -> Void = {}, onPlanChanged: @escaping () -> Void = {}) {
         self.model = model
         self.supplements = supplements
         self.showsSupplements = showsSupplements
@@ -39,6 +43,7 @@ public struct TodayView: View {
         self.onResumeSession = onResumeSession
         self.onStartRun = onStartRun
         self.onCreateRoutine = onCreateRoutine
+        self.onPlanChanged = onPlanChanged
     }
 
     public var body: some View {
@@ -64,6 +69,9 @@ public struct TodayView: View {
                 .navigationDestination(isPresented: $model.isShowingNight) {
                     if let nightModel { NightScreen(model: nightModel) }
                 }
+                .navigationDestination(isPresented: $model.isShowingCarnet) {
+                    if let carnetModel { CarnetView(model: carnetModel) }
+                }
         }
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
@@ -75,6 +83,10 @@ public struct TodayView: View {
             if let announcement = TodayModel.scoreAnnouncement(old: old, new: new) {
                 PulseAnnouncement.post(announcement)
             }
+        }
+        // Un rappel de coucher touché ouvre l'écran Nuit ; sans nuit dans le cache, l'accueil reste affiché.
+        .onChange(of: model.nightRequests) {
+            if model.canOpenNight { openNight() }
         }
         // Le retour au premier plan est rafraîchi par la racine de l'app, quel que soit l'onglet affiché.
         .task {
@@ -88,8 +100,9 @@ public struct TodayView: View {
             VStack(spacing: PulseMetrics.spacing) {
                 TodayHeader(model: model, onOpenProfile: onOpenProfile)
                 recoveryOrCheckIn
-                SessionCard(model: model, onWhy: model.showWhy, onResume: onResumeSession, onStartRun: onStartRun,
-                            onCreateRoutine: onCreateRoutine)
+                SessionCard(model: model, onWhy: model.openWhy, onResume: onResumeSession, onStartRun: onStartRun,
+                            onCreateRoutine: onCreateRoutine, onStartWithoutCheckIn: startSession,
+                            onPlanChanged: onPlanChanged)
                 if let offer = model.deloadOffer {
                     DeloadOfferCard(offer: offer, errorMessage: model.deloadErrorMessage) { accepted in
                         Task { await model.decideDeload(accepted) }
@@ -97,6 +110,9 @@ public struct TodayView: View {
                 }
                 if let supplements {
                     SupplementsCard(model: supplements) { isShowingSupplements.wrappedValue = true }
+                }
+                if let journal = model.journal {
+                    JournalCard(model: journal, onOpenCarnet: openCarnet)
                 }
                 PulseSectionHeader(String(localized: "Tendances", bundle: .module))
                 LoadCard(content: model.load)
@@ -124,12 +140,19 @@ public struct TodayView: View {
         model.isShowingNight = true
     }
 
+    /// Pousse le carnet, sur une lecture neuve.
+    private func openCarnet() {
+        carnetModel = model.makeCarnet()
+        model.isShowingCarnet = carnetModel != nil
+    }
+
     private var isShowingSupplements: Binding<Bool> {
         showsSupplements ?? $localShowsSupplements
     }
 
     /// Le libellé du bouton ancré, `nil` quand la séance du jour n'est pas une musculation à lancer, ou tant que le check-in
-    /// attend ses réponses : « Démarrer » ne se superpose pas au formulaire et à son propre bouton.
+    /// attend ses réponses : « Démarrer » ne se superpose pas au formulaire et à son propre bouton. La carte de la séance offre
+    /// alors « Démarrer sans check-in ».
     private var startTitle: String? {
         if case .needsCheckIn = model.score { return nil }
         guard case .strength(let card) = model.card else { return nil }
@@ -154,6 +177,14 @@ public struct TodayView: View {
         onResumeSession()
     }
 
+    /// L'accès à Apple Santé n'a jamais été demandé (étape passée à l'onboarding) : la bannière du check-in offre de le
+    /// connecter ; `nil` sinon, la bannière parle des données de nuit qui manquent.
+    private var healthOffer: CheckInHealthOffer? {
+        guard !model.healthAccessRequested else { return nil }
+        return CheckInHealthOffer(connect: { Task { await model.connectHealth() } }, isConnecting: model.isConnectingHealth,
+                                  errorMessage: model.healthAccessError)
+    }
+
     /// Les données ne suffisent pas : le check-in prend la place de la carte de récupération, la séance reste dessous. L'erreur
     /// d'enregistrement s'affiche juste au-dessus du bouton du check-in.
     @ViewBuilder
@@ -161,15 +192,16 @@ public struct TodayView: View {
         if case .needsCheckIn = model.score {
             VStack(spacing: 12) {
                 CheckInView(form: model.checkIn, scrollable: false, errorMessage: model.errorMessage,
-                            isSubmitting: model.isSubmittingCheckIn) { _ in
+                            isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer) { _ in
                     Task { await model.submitCheckIn() }
                 }
             }
             // Le message apparaît sous le focus, sur un conteneur qui reste là : l'annonce suit son changement.
             .pulseAnnounceError(model.errorMessage)
+            .pulseAnnounceError(model.healthAccessError)
         } else {
             RecoveryCard(score: model.score, factors: model.factors, marker: model.marker, spokenMarker: model.spokenMarker,
-                         onWhy: model.showWhy, isLoading: model.isLoading, scoreFailed: model.scoreFailed)
+                         onWhy: model.openWhy, isLoading: model.isLoading, scoreFailed: model.scoreFailed)
         }
     }
 }

@@ -118,6 +118,27 @@ private func benchSession(day offset: Int, status: SessionStatus, sets: [Workout
     #expect(try await repo.lastSets(for: .content(id: "bench-press-barbell")).map(\.actualReps) == [9, 7])
 }
 
+/// Une séance faite en décharge appliquée n'est pas « la dernière fois » ; refusée, elle a été faite aux charges habituelles
+/// et compte.
+@Test func lastSetsSkipASessionDoneUnderAnAppliedDeload() async throws {
+    let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
+    let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
+    let before = benchSession(day: 1, status: .completed, sets: [benchSet(order: 1, reps: 9), benchSet(order: 2, reps: 7)])
+    var deloaded = benchSession(day: 9, status: .completed, sets: [benchSet(order: 1, reps: 11), benchSet(order: 2, reps: 11)])
+    deloaded.appliedAdjustments = [SessionAdjustment(kind: .rest, reason: "Repos +15 s", value: 15), deload]
+    for session in [before, deloaded] { try await repo.save(session) }
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    #expect(try await repo.lastSets(for: bench).map(\.actualReps) == [9, 7])
+
+    var refused = benchSession(day: 11, status: .completed, sets: [benchSet(order: 1, reps: 6)])
+    refused.refusedAdjustments = [deload]
+    try await repo.save(refused)
+    #expect(try await repo.lastSets(for: bench).map(\.actualReps) == [6])
+    try await repo.delete(id: before.id)
+    try await repo.delete(id: refused.id)
+    #expect(try await repo.lastSets(for: bench).isEmpty, "Sans séance hors décharge, pas de référence")
+}
+
 // MARK: - Séances importées d'Apple Health : magasin local
 
 private func counts(_ container: ModelContainer) throws -> (synced: Int, local: Int) {
@@ -269,4 +290,61 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     let cleared = rows.filter { $0.sessionID == session.id }
     #expect(cleared.count == 2 && cleared.allSatisfy { $0.deletedAt != nil && $0.imageData == nil && $0.thumbnailData == nil })
     #expect(rows.filter { $0.sessionID == other.id }.allSatisfy { $0.deletedAt == nil && $0.imageData != nil })
+}
+
+@Test func completedPulseSessionsAreCountedWithoutTheOthers() async throws {
+    let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
+    let kept = (0..<3).map { Sample.session(startedAt: Fixed.t0.addingTimeInterval(Double($0) * day), sets: 1) }
+    var run = Sample.session(startedAt: Fixed.t0.addingTimeInterval(4 * day), sets: 0)
+    run.kind = .run
+    var imported = Sample.session(startedAt: Fixed.t0.addingTimeInterval(5 * day), sets: 1)
+    imported.source = .hevy
+    let abandoned = Sample.session(startedAt: Fixed.t0.addingTimeInterval(6 * day), status: .abandoned, sets: 1)
+    let deleted = Sample.session(startedAt: Fixed.t0.addingTimeInterval(7 * day), sets: 1)
+    for session in kept + [run, imported, abandoned, deleted] { try await repo.save(session) }
+    try await repo.delete(id: deleted.id)
+    #expect(try await repo.completedPulseSessionCount(kind: .strength) == 3)
+    #expect(try await repo.completedPulseSessionCount(kind: .run) == 1)
+}
+
+/// Le début de l'historique d'entraînement : la plus ancienne séance enregistrée, sans les imports d'Apple Santé ni les
+/// séances supprimées.
+@Test func oldestRecordedStartIgnoresAppleHealthImportsAndDeletedSessions() async throws {
+    let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
+    #expect(try await repo.oldestRecordedStart() == nil)
+    var importedRun = Sample.session(startedAt: Fixed.t0.addingTimeInterval(-90 * day), sets: 0)
+    importedRun.kind = .run
+    importedRun.source = .appleHealth
+    let deleted = Sample.session(startedAt: Fixed.t0.addingTimeInterval(-30 * day), sets: 1)
+    var hevy = Sample.session(startedAt: Fixed.t0.addingTimeInterval(-10 * day), sets: 1)
+    hevy.source = .hevy
+    let recent = Sample.session(startedAt: Fixed.t0, sets: 1)
+    for session in [importedRun, deleted, hevy, recent] { try await repo.save(session) }
+    try await repo.delete(id: deleted.id)
+    #expect(try await repo.oldestRecordedStart() == hevy.startedAt)
+    // La lecture par défaut du protocole, celle des doublures, donne le même jour.
+    let all = try await repo.sessions(from: .distantPast, to: .distantFuture)
+    #expect(all.filter { $0.source != .appleHealth }.map(\.startedAt).min() == hevy.startedAt)
+}
+
+@Test func recentSessionsListTheLatestSessionsWithTheExerciseAndTheirNote() async throws {
+    let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    var old = benchSession(day: 1, status: .completed, sets: [benchSet(order: 1, reps: 10, type: .warmup), benchSet(order: 2, reps: 8)])
+    // Le bench deux fois dans la séance : les deux notes sont reprises.
+    old.exerciseNotes = [ExerciseNote(exercise: bench, text: "Banc cran 3"), ExerciseNote(exercise: bench, text: "Pause en bas")]
+    var deloaded = benchSession(day: 5, status: .abandoned, sets: [benchSet(order: 2, reps: 7), benchSet(order: 1, reps: 9)])
+    deloaded.appliedAdjustments = [SessionAdjustment(kind: .deload, reason: "Décharge")]
+    deloaded.exerciseNotes = [ExerciseNote(exercise: bench, text: "Prise large")]
+    let onlyWarmup = benchSession(day: 7, status: .completed, sets: [benchSet(order: 1, reps: 10, type: .warmup)])
+    let live = benchSession(day: 8, status: .inProgress, sets: [benchSet(order: 1, reps: 8)])
+    let later = benchSession(day: 20, status: .completed, sets: [benchSet(order: 1, reps: 6)])
+    for session in [old, deloaded, onlyWarmup, live, later] { try await repo.save(session) }
+
+    let recent = try await repo.recentSessions(for: bench, startedBefore: Fixed.t0.addingTimeInterval(10 * day), limit: 5)
+    #expect(recent.map(\.startedAt) == [deloaded.startedAt, old.startedAt])
+    #expect(recent.map(\.isDeloaded) == [true, false])
+    #expect(recent.map(\.note) == ["Prise large", "Banc cran 3\nPause en bas"])
+    #expect(recent[0].sets.map(\.actualReps) == [9, 7] && recent[1].sets.map(\.actualReps) == [8])
+    #expect(try await repo.recentSessions(for: bench, startedBefore: .distantFuture, limit: 1).map(\.startedAt) == [later.startedAt])
 }

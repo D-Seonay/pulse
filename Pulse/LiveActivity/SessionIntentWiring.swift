@@ -50,9 +50,12 @@ final class SessionIntentWiring {
         await coordinator?.refresh()
     }
 
-    /// « Valider » coche la série que l'activité affichait, si elle est encore la suivante ; l'écran ouvert relit la séance.
+    /// « Valider » coche la série que l'activité affichait, si elle est encore la suivante ; l'écran ouvert relit la séance. Le
+    /// geste fait, son astuce ne se montre plus (issue #100) : l'intention s'exécute ici, où TipKit est configuré.
     func validate(set setID: UUID) async {
-        _ = try? await service.validateFromActivity(set: setID)
+        if (try? await service.validateFromActivity(set: setID)) != nil {
+            LiveSessionTips.performed(.validateFromActivity)
+        }
         await coordinator?.refresh()
     }
 

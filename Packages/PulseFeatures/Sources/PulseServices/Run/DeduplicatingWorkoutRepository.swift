@@ -18,6 +18,16 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
     }
 
+    /// Les doublons masqués sont des séances de la montre : le compte des séances Pulse est celui du dépôt brut.
+    public func completedPulseSessionCount(kind: SessionKind) async throws -> Int {
+        try await base.completedPulseSessionCount(kind: kind)
+    }
+
+    /// Les doublons masqués viennent d'Apple Santé : ils ne font jamais le début de l'historique, lu au dépôt brut.
+    public func oldestRecordedStart() async throws -> Date? {
+        try await base.oldestRecordedStart()
+    }
+
     /// Une course Pulse se lit avec la FC et le RPE estimé de son doublon, comme dans les listes.
     public func session(id: UUID) async throws -> WorkoutSession? {
         guard let session = try await base.session(id: id), RunDuplicates.isPulseRun(session) else {
@@ -46,5 +56,10 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
 
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) async throws -> [WorkoutSet] {
         try await base.lastSets(for: exercise, startedBefore: date)
+    }
+
+    public func recentSessions(for exercise: ExerciseReference, startedBefore date: Date, limit: Int) async throws
+        -> [RecentExerciseSession] {
+        try await base.recentSessions(for: exercise, startedBefore: date, limit: limit)
     }
 }

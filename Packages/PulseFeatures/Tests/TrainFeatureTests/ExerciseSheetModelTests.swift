@@ -29,6 +29,23 @@ private func benchFixture() async throws -> TrainFixture {
                                                     .content(id: "incline-chest-press-machine")])
 }
 
+@MainActor @Test func sheetShowsTheNoteOfTheLastSessionWithTheExercise() async throws {
+    let fixture = try await benchFixture()
+    let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
+    await model.load()
+    #expect(model.pinnedNote == nil)
+    var last = try await fixture.log(on: TrainClock.date(month: 10, day: 28, hour: 18), sets: [LoggedSet(weightKg: 72.5, reps: 6)])
+    last.exerciseNotes = [ExerciseNote(exercise: bench, text: "Banc cran 3")]
+    try await fixture.environment.workouts.save(last)
+    // Une séance en cours n'est pas « la dernière fois ».
+    var live = try await fixture.log(on: TrainClock.date(month: 10, day: 30, hour: 18), sets: [LoggedSet(weightKg: 75, reps: 5)],
+                                     status: .inProgress)
+    live.exerciseNotes = [ExerciseNote(exercise: bench, text: "Brouillon")]
+    try await fixture.environment.workouts.save(live)
+    await model.load()
+    #expect(model.pinnedNote == "Banc cran 3")
+}
+
 @MainActor @Test func sheetComparesTheOneRepMaxWithThirtyDaysAgo() async throws {
     let fixture = try await benchFixture()
     let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
@@ -278,4 +295,43 @@ private func benchFixture() async throws -> TrainFixture {
     #expect(spoken.label == "2 octobre")
     #expect(spoken.value.hasSuffix(" kilos") && !spoken.value.contains("kg"))
     #expect(model.pointSpoken(ChartPoint(date: first.date, value: 1)).value == "1 kilo")
+}
+
+@MainActor @Test func sheetFlagsAPlateauWithAVariant() async throws {
+    // 80 × 5 (90 kg estimés) le 1er octobre, puis quatre séances sans mieux jusqu'au 29 octobre : 4 semaines.
+    let fixture = TrainFixture()
+    for (day, reps) in [(1, 5), (8, 4), (15, 5), (22, 4), (29, 5)] {
+        try await fixture.log(on: TrainClock.date(month: 10, day: day, hour: 18), sets: [LoggedSet(weightKg: 80, reps: reps)])
+    }
+    let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
+    await model.load()
+    let plateau = try #require(model.plateau)
+    #expect(plateau.bestDate == TrainClock.date(month: 10, day: 1, hour: 18) && plateau.sessionCount == 4)
+    #expect(model.plateauVariant != nil && model.plateauVariant?.reference != bench)
+
+    // Une progression à trois semaines du meilleur : pas de plateau.
+    let progressing = try await benchFixture()
+    let other = ExerciseSheetModel(environment: progressing.environment, reference: bench)
+    await other.load()
+    #expect(other.plateau == nil && other.plateauVariant == nil)
+}
+
+/// RPE coupé sur la fiche (Overload, `SPEC.md` §7.8) : « Dernières séances » ne montre plus le RPE de l'exercice, ni à l'écran
+/// ni à VoiceOver, sans l'effacer ; le réactiver le fait réapparaître.
+@MainActor @Test func sheetHidesTheRPEOfTheRecentSessionsWhenItIsTurnedOff() async throws {
+    let fixture = TrainFixture()
+    try await fixture.log(on: TrainClock.date(month: 10, day: 26, hour: 18), sets: [LoggedSet(weightKg: 70, reps: 5, rpe: 8.5)])
+    let date = TrainClock.date(month: 10, day: 27, hour: 8)
+    try await fixture.environment.exerciseSettings.save(ExerciseSettings(exercise: bench, rpeEnabled: false, createdAt: date,
+                                                                         updatedAt: date))
+    let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
+    await model.load()
+    let line = try #require(model.recentSessions.first)
+    #expect(line.maxRPE == nil)
+    #expect(!TrainText.spokenHistoryLine(line, dateText: "26 octobre").contains("RPE"))
+
+    await model.setRPEEnabled(true)
+    #expect(model.recentSessions.first?.maxRPE == 8.5)
+    await model.setRPEEnabled(false)
+    #expect(model.recentSessions.first?.maxRPE == nil)
 }

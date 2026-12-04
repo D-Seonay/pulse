@@ -6,7 +6,8 @@
     "en": "Runner Strength"
   },
   "summary": {
-    "fr": "Deux séances de force pour les jambes, les hanches et le tronc, autour de trois courses planifiées."
+    "fr": "Deux séances de force pour les jambes, les hanches et le tronc, autour de trois courses planifiées.",
+    "en": "Two strength sessions for legs, hips and core, built around three planned runs."
   },
   "recommendedFor": {
     "focus": "endurance",
@@ -19,7 +20,8 @@
     {
       "id": "easy-run",
       "name": {
-        "fr": "Course facile"
+        "fr": "Course facile",
+        "en": "Easy run"
       },
       "kind": "run",
       "run": {
@@ -30,7 +32,8 @@
     {
       "id": "strength-a",
       "name": {
-        "fr": "Force A"
+        "fr": "Force A",
+        "en": "Strength A"
       },
       "kind": "strength",
       "exercises": [
@@ -87,7 +90,8 @@
     {
       "id": "intervals",
       "name": {
-        "fr": "Fractionné"
+        "fr": "Fractionné",
+        "en": "Intervals"
       },
       "kind": "run",
       "run": {
@@ -98,7 +102,8 @@
     {
       "id": "strength-b",
       "name": {
-        "fr": "Force B"
+        "fr": "Force B",
+        "en": "Strength B"
       },
       "kind": "strength",
       "exercises": [
@@ -155,7 +160,8 @@
     {
       "id": "long-run",
       "name": {
-        "fr": "Sortie longue"
+        "fr": "Sortie longue",
+        "en": "Long run"
       },
       "kind": "run",
       "run": {

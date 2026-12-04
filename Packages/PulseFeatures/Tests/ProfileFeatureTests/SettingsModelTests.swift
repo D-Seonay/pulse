@@ -9,11 +9,15 @@ struct SettingsModelTests {
     let profiles = InMemoryProfileRepository()
     let cache = InMemoryHealthSampleCache()
 
-    /// L'environnement de l'écran ; `refreshHealth`, l'autorisation des notifications et la réponse d'iOS au choix du test.
-    private func environment(notifications: NotificationAuthorizationStatus = .authorized,
-                             permission: StubNotificationAuthorizer = StubNotificationAuthorizer(granted: true),
-                             refreshHealth: @escaping @Sendable () async -> Void = {},
-                             runPreferences: any RunPreferencesStore = InMemoryRunPreferencesStore()) -> ProfileEnvironment {
+    /// L'environnement de l'écran ; `refreshHealth`, l'autorisation des notifications, la réponse d'iOS et la demande d'accès à
+    /// Apple Santé au choix du test.
+    func environment(notifications: NotificationAuthorizationStatus = .authorized,
+                     permission: StubNotificationAuthorizer = StubNotificationAuthorizer(granted: true),
+                     refreshHealth: @escaping @Sendable () async -> Void = {},
+                     runPreferences: any RunPreferencesStore = InMemoryRunPreferencesStore(),
+                     restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(),
+                     sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil },
+                     healthAccess: HealthAccess? = nil) -> ProfileEnvironment {
         let calendar = ProfileTestClock.calendar
         let clock: @Sendable () -> Date = { ProfileTestClock.now }
         let service = ProfileService(profiles: profiles, programs: InMemoryProgramRepository(), workouts: InMemoryWorkoutRepository(),
@@ -27,18 +31,36 @@ struct SettingsModelTests {
             inspector: SilentInspector(), exporter: SilentExporter(), eraser: SilentEraser(),
             notificationStatus: { notifications }, requestNotificationAuthorization: { await permission.requestAuthorization() },
             refreshHealth: refreshHealth, appVersion: "1.0.2 (14)",
-            privacyPolicyURL: nil, calendar: calendar, now: clock, runPreferences: runPreferences)
+            privacyPolicyURL: nil, calendar: calendar, now: clock, runPreferences: runPreferences, sleepPlan: sleepPlan,
+            healthAccess: healthAccess, restSounds: restSounds)
     }
 
-    private func storeProfile() async throws -> UserProfile {
+    func storeProfile() async throws -> UserProfile {
         let created = ProfileTestClock.date(2026, 11, 2, hour: 9)
         let profile = UserProfile(firstName: "Mathéo", onboardingCompletedAt: created, createdAt: created, updatedAt: created)
         try await profiles.save(profile)
         return profile
     }
 
-    private func sample(_ kind: HealthSampleKind, start: Date, end: Date, fetchedAt: Date) -> CachedHealthSample {
+    func sample(_ kind: HealthSampleKind, start: Date, end: Date, fetchedAt: Date) -> CachedHealthSample {
         CachedHealthSample(kind: kind, start: start, end: end, value: 1, fetchedAt: fetchedAt)
+    }
+
+    /// Le chemin de `setWeightUnit(_:)` sans l'unité globale de l'app (que d'autres tests lisent en parallèle) : le profil
+    /// enregistré passe en livres, et ses barres, disques et incréments par défaut prennent les valeurs en livres.
+    @Test func switchingToPoundsSavesTheUnitAndSwapsTheDefaults() async throws {
+        _ = try await storeProfile()
+        var saved: [UserProfile] = []
+        let model = SettingsModel(environment: environment()) { saved.append($0) }
+        await model.load()
+        await model.update { WeightUnitDefaults.switchUnit(of: &$0, to: .lb) }
+        let stored = try #require(try await profiles.load())
+        let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
+        let shown = { (kilograms: Double) in (pounds.displayedWeight(kilograms: kilograms) * 1_000).rounded() / 1_000 }
+        #expect(stored.weightUnit == .lb && model.profile?.weightUnit == .lb && saved.last?.weightUnit == .lb)
+        #expect(shown(stored.barWeightKg) == 45 && shown(stored.womenBarWeightKg) == 35)
+        #expect(stored.availablePlatesKg.map(shown) == [45, 35, 25, 10, 5, 2.5])
+        #expect(shown(stored.upperIncrementKg) == 5 && shown(stored.lowerIncrementKg) == 10)
     }
 
     @Test func announcementsToggleWritesThePreference() async throws {
@@ -269,6 +291,77 @@ struct SettingsModelTests {
     }
 }
 
+// MARK: - Sommeil
+
+extension SettingsModelTests {
+    /// Le plan relu dans le dépôt des profils, avec des réveils à `wake` (minutes après minuit) du lundi 16 au vendredi
+    /// 20 novembre (aucun : pas d'heure habituelle).
+    private func sleepPlan(wake: Int? = nil) -> @Sendable () async -> SleepPlan? {
+        let profiles = profiles
+        let wokeUp = wake.map { wake in
+            (16...20).map { ProfileTestClock.date(2026, 11, $0).addingTimeInterval(TimeInterval(wake * 60)) }
+        } ?? []
+        return { SleepPlan(profile: try? await profiles.load(), wokeUp: wokeUp, calendar: ProfileTestClock.calendar) }
+    }
+
+    @Test func sleepPlanIsReloadedAfterAChange() async throws {
+        _ = try await storeProfile()
+        let model = SettingsModel(environment: environment(sleepPlan: sleepPlan())) { _ in }
+        await model.load()
+        #expect(model.sleepPlan?.goalMinutes == SleepGoal.defaultMinutes)
+
+        await model.update { $0.sleepGoalMinutes = 450 }
+
+        #expect(model.sleepPlan?.goalMinutes == 450, "Le footer suit le nouvel objectif")
+    }
+
+    @Test func followingNightsWritesNothingInTheProfile() async throws {
+        var stored = try await storeProfile()
+        stored.weekdayWakeMinutes = 450
+        try await profiles.save(stored)
+        let model = SettingsModel(environment: environment(sleepPlan: sleepPlan(wake: 420))) { _ in }
+        await model.load()
+        #expect(model.sleepPlan?.habitualWeekdayWake == 420)
+
+        await model.chooseWake(false, weekend: false)
+
+        let saved = try #require(try await profiles.load())
+        #expect(saved.weekdayWakeMinutes == nil, "L'heure mesurée n'est jamais écrite")
+        #expect(model.sleepPlan?.wakeMinutes(weekend: false) == 420)
+    }
+
+    @Test func choosingATimeStartsFromTheFixedDefaultNeverTheHabitualWake() async throws {
+        _ = try await storeProfile()
+        let model = SettingsModel(environment: environment(sleepPlan: sleepPlan(wake: 430))) { _ in }
+        await model.load()
+        #expect(model.sleepPlan?.habitualWeekdayWake == 430 && model.sleepPlan?.habitualWeekendWake == 430)
+
+        await model.chooseWake(true, weekend: false)
+        await model.chooseWake(true, weekend: true)
+        let saved = try #require(try await profiles.load())
+        #expect(saved.weekdayWakeMinutes == 420, "07:00, jamais l'heure tirée d'Apple Santé")
+        #expect(saved.weekendWakeMinutes == 540, "09:00, jamais l'heure tirée d'Apple Santé")
+
+        await model.setWake(553, weekend: true)
+        #expect(try await profiles.load()?.weekendWakeMinutes == 555, "Arrondi à 5 minutes")
+        await model.chooseWake(true, weekend: true)
+        #expect(try await profiles.load()?.weekendWakeMinutes == 555, "Déjà choisie : l'heure reste")
+    }
+
+    @Test func deniedNotificationsTurnTheBedtimeReminderBackOff() async throws {
+        _ = try await storeProfile()
+        let permission = StubNotificationAuthorizer(granted: false)
+        let model = SettingsModel(environment: environment(notifications: .notDetermined, permission: permission)) { _ in }
+        await model.load()
+
+        await model.setNotification(true) { $0.bedtimeReminderEnabled = $1 }
+
+        #expect(try await profiles.load()?.bedtimeReminderEnabled == false)
+        #expect(model.profile?.bedtimeReminderEnabled == false)
+        #expect(model.notificationsDenied)
+    }
+}
+
 /// Les profils reçus par `onProfileSaved`.
 @MainActor
 final class SavedProfiles {
@@ -278,7 +371,7 @@ final class SavedProfiles {
 struct SettingsTextTests {
     @Test func healthKindsAndSexHaveFrenchNames() {
         #expect(HealthSampleKind.allCases.map(ProfileText.healthKind)
-            == ["VFC", "FC au repos", "Sommeil", "Courses", "Vélo", "Poids", "Masse grasse"])
+            == ["VFC", "FC au repos", "Fréquence cardiaque", "Sommeil", "Courses", "Vélo", "Poids", "Masse grasse", "Autres entraînements"])
         #expect(Sex.allCases.map(ProfileText.sex) == ["Femme", "Homme", "Non précisé"])
     }
 

@@ -13,21 +13,22 @@ public struct ProfileSummary: Sendable, Equatable {
     public var morningScore: Double?
     /// Le score du jour est estimé d'après le questionnaire du matin, faute de mesures ; faux sans score.
     public var morningScoreIsEstimated: Bool
-    /// Les levés de base qui ont un record, dans l'ordre de `RecordStats.mainLifts`.
-    public var mainLifts: [StrengthRecordLine]
+    /// Les levés du mur des records (`RecordStats.wall`) : les levés de base qui ont un record, puis les exercices les plus
+    /// pratiqués qui en ont un, quatre au plus.
+    public var wallLifts: [StrengthRecordLine]
     /// Toujours trois lignes, une par distance.
     public var runs: [RunBest]
     public var badges: BadgeShelf
 
     public init(firstName: String?, sessionsTotal: Int, firstSession: Date?, streakWeeks: Int, morningScore: Double?,
-                morningScoreIsEstimated: Bool = false, mainLifts: [StrengthRecordLine], runs: [RunBest], badges: BadgeShelf) {
+                morningScoreIsEstimated: Bool = false, wallLifts: [StrengthRecordLine], runs: [RunBest], badges: BadgeShelf) {
         self.firstName = firstName
         self.sessionsTotal = sessionsTotal
         self.firstSession = firstSession
         self.streakWeeks = streakWeeks
         self.morningScore = morningScore
         self.morningScoreIsEstimated = morningScoreIsEstimated
-        self.mainLifts = mainLifts
+        self.wallLifts = wallLifts
         self.runs = runs
         self.badges = badges
     }
@@ -44,10 +45,14 @@ public struct ProfileService: Sendable {
     let library: ContentLibrary
     let calendar: Calendar
     let now: @Sendable () -> Date
+    /// Les meilleurs segments des courses Pulse, calculés au passage du jour ; sans cache, les records restent à l'allure moyenne.
+    let runEfforts: (any RunBestEffortStore)?
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, workouts: any WorkoutRepository,
                 recoveries: any RecoveryRepository, records: any PersonalRecordRepository, userExercises: any UserExerciseRepository,
-                library: ContentLibrary, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                library: ContentLibrary, calendar: Calendar, now: @escaping @Sendable () -> Date,
+                runEfforts: (any RunBestEffortStore)? = nil) {
+        self.runEfforts = runEfforts
         self.profiles = profiles
         self.programs = programs
         self.workouts = workouts
@@ -74,8 +79,9 @@ public struct ProfileService: Sendable {
         let historyStart = ([profile?.onboardingCompletedAt] + [sessions.map(\.startedAt).min()]).compactMap { $0 }.min()
         let target = WeekStreak.target(program: program, profile: profile)
         let counted = sessions.filter(WeekStreak.counts)
+        let efforts = await runEfforts?.all() ?? [:]
         let recordStats = RecordStats.make(records: personalRecords, sessions: sessions, directory: directory, period: .year,
-                                       now: now, calendar: calendar)
+                                           now: now, calendar: calendar, runEfforts: efforts)
         return ProfileSummary(
             firstName: profile?.firstName,
             sessionsTotal: counted.count,
@@ -84,9 +90,7 @@ public struct ProfileService: Sendable {
                                             calendar: calendar).streak,
             morningScore: recovery?.score,
             morningScoreIsEstimated: recovery?.isEstimated ?? false,
-            mainLifts: recordStats.strength.filter { line in
-                RecordStats.mainLifts.contains { line.exercise == .content(id: $0) }
-            },
+            wallLifts: RecordStats.wall(recordStats.strength, sessions: sessions),
             runs: recordStats.runs,
             badges: Badges.make(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar))
     }

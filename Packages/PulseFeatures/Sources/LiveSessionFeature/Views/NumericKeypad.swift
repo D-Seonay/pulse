@@ -9,6 +9,7 @@ struct NumericKeypad: View {
     let title: String
     let spokenTitle: String
     let field: KeypadField.Kind
+    /// L'incrément de l'exercice, en kilos ; les touches −/+ l'affichent dans l'unité de l'app.
     let increment: Double
     let onKey: (KeypadInput.Key) -> Void
     let onClose: () -> Void
@@ -64,7 +65,7 @@ struct NumericKeypad: View {
     }
 
     private var commaKey: some View {
-        KeypadKey(label: Text(","), spoken: String(localized: "Virgule", bundle: .module),
+        KeypadKey(label: Text(verbatim: KeypadInput.decimalSeparator), spoken: String(localized: "Virgule", bundle: .module),
                   identifier: Self.identifier(for: .comma)) { onKey(.comma) }
             .disabled(field != .weight)
     }
@@ -126,22 +127,25 @@ extension NumericKeypad {
         let fieldName = switch field {
         case .weight: LiveSetRow.weightColumnTitle(for: loadKind)
         case .reps: String(localized: "Répétitions", bundle: .module)
-        case .duration: String(localized: "Secondes", bundle: .module)
+        case .duration: String(localized: "Durée", bundle: .module)
         }
         return String(localized: "\(exercise) · Série \(setIndex + 1) · \(fieldName)", bundle: .module)
     }
 
-    /// Le pas de −/+ : l'incrément de l'exercice pour la charge, 1 répétition, 5 secondes. « +2,5 », « −1 ».
-    nonisolated static func stepText(for field: KeypadField.Kind, increment: Double, sign: Int) -> String {
-        let amount = PulseFormat.decimal(stepSize(for: field, increment: increment), maxFractionDigits: 2)
+    /// Le pas de −/+ : l'incrément de l'exercice (en kilos) dans l'unité affichée pour la charge, 1 répétition, 5 secondes.
+    /// « +2,5 », « −1 » ; « +5 » pour 2,5 kg en livres.
+    nonisolated static func stepText(for field: KeypadField.Kind, increment: Double, sign: Int,
+                                     units: PulseUnits = .current) -> String {
+        let amount = PulseFormat.decimal(stepSize(for: field, increment: increment, units: units), maxFractionDigits: 2)
         return (sign < 0 ? "\u{2212}" : "+") + amount
     }
 
-    /// « Retirer 2,5 kilos », « Ajouter 1 répétition », « Ajouter 5 secondes ».
-    nonisolated static func stepSpokenText(for field: KeypadField.Kind, increment: Double, sign: Int) -> String {
-        let size = stepSize(for: field, increment: increment)
+    /// « Retirer 2,5 kilos », « Ajouter 1 répétition », « Ajouter 5 secondes » ; « Retirer 5 livres » en livres.
+    nonisolated static func stepSpokenText(for field: KeypadField.Kind, increment: Double, sign: Int,
+                                           units: PulseUnits = .current) -> String {
+        let size = stepSize(for: field, increment: increment, units: units)
         let amount = switch field {
-        case .weight: LiveSetRow.kilos(size)
+        case .weight: PulseSpoken.displayedWeight(size, units: units)
         case .reps: PulseSpoken.repetitions(Int(size))
         case .duration: LiveSetRow.seconds(Int(size))
         }
@@ -154,29 +158,28 @@ extension NumericKeypad {
         let fieldName = switch field {
         case .weight:
             switch loadKind {
-            case .external: String(localized: "charge en kilos", bundle: .module)
-            case .bodyweight: String(localized: "lest en kilos", bundle: .module)
-            case .assisted: String(localized: "assistance en kilos", bundle: .module)
+            case .external: String(localized: "charge en \(PulseSpoken.weightUnitName())", bundle: .module)
+            case .bodyweight: String(localized: "lest en \(PulseSpoken.weightUnitName())", bundle: .module)
+            case .assisted: String(localized: "assistance en \(PulseSpoken.weightUnitName())", bundle: .module)
             }
         case .reps: String(localized: "répétitions", bundle: .module)
-        case .duration: String(localized: "secondes", bundle: .module)
+        case .duration: String(localized: "durée", bundle: .module)
         }
         return String(localized: "\(exercise), série \(setIndex + 1), \(fieldName)", bundle: .module)
     }
 
-    /// La valeur du champ après une touche : « 62,5 kilos », « 8 répétitions », « 45 secondes », « 62 virgule » (virgule en
-    /// attente), « vide ».
+    /// La valeur du champ après une touche : « 62,5 kilos » (le tampon est déjà dans l'unité affichée), « 8 répétitions »,
+    /// « 45 secondes », « 62 virgule » (virgule en attente), « vide ».
     nonisolated static func valueAnnouncement(field: KeypadField.Kind, text: String) -> String {
         guard !text.isEmpty else { return String(localized: "vide", bundle: .module) }
         if text.hasSuffix(",") {
             return String(localized: "\(String(text.dropLast())) virgule", bundle: .module)
         }
-        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
-        return switch field {
-        case .weight: LiveSetRow.kilos(value)
-        case .reps: PulseSpoken.repetitions(Int(value))
-        case .duration: LiveSetRow.seconds(Int(value))
+        if field == .duration {
+            return KeypadInput.durationSeconds(text).map(PulseSpoken.duration(seconds:)) ?? text
         }
+        guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
+        return field == .weight ? PulseSpoken.displayedWeight(value) : PulseSpoken.repetitions(Int(value))
     }
 
     /// Ce qu'une touche fait dire : la nouvelle valeur du champ ; `nil` pour « Suivant » (le titre change et s'annonce) ou une
@@ -187,9 +190,9 @@ extension NumericKeypad {
         return valueAnnouncement(field: field, text: after)
     }
 
-    private nonisolated static func stepSize(for field: KeypadField.Kind, increment: Double) -> Double {
+    private nonisolated static func stepSize(for field: KeypadField.Kind, increment: Double, units: PulseUnits) -> Double {
         switch field {
-        case .weight: increment
+        case .weight: units.displayedIncrement(kilograms: increment)
         case .reps: KeypadInput.repsStep
         case .duration: KeypadInput.secondsStep
         }

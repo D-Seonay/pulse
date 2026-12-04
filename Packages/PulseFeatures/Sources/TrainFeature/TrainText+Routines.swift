@@ -2,6 +2,7 @@ import Foundation
 import PulseContent
 import PulseDesignSystem
 import PulseDomain
+import PulseServices
 
 /// Les textes des routines et de leurs exercices, de la correction d'une séance et de la période d'un import.
 extension TrainText {
@@ -11,8 +12,7 @@ extension TrainText {
     static func routineSubtitle(_ routine: RoutineSummary) -> String {
         var parts: [String] = []
         if routine.day.kind == .run {
-            parts.append(routine.day.runType?.localizedName ?? String(localized: "Course", bundle: .module))
-            if let target = runTarget(routine.day) { parts.append(target) }
+            parts.append(runSummary(routine.day))
         } else {
             parts.append(exercises(routine.exerciseCount))
             parts.append(String(localized: "~ \(routine.estimatedMinutes) min", bundle: .module))
@@ -25,8 +25,7 @@ extension TrainText {
     static func routineSubtitleSpoken(_ routine: RoutineSummary) -> String {
         var parts: [String] = []
         if routine.day.kind == .run {
-            parts.append(routine.day.runType?.localizedName ?? String(localized: "Course", bundle: .module))
-            if let target = runTargetSpoken(routine.day) { parts.append(target) }
+            parts.append(runSummarySpoken(routine.day))
         } else {
             parts.append(exercises(routine.exerciseCount))
             parts.append(approximateMinutes(routine.estimatedMinutes))
@@ -35,18 +34,52 @@ extension TrainText {
         return parts.joined(separator: ", ")
     }
 
-    /// « Sortie facile · 40 min » : le type et l'objectif d'une course, sans ses jours.
+    /// « Sortie facile · 40 min » : le type et l'objectif d'une course, sans ses jours. Une course qui porte le nom de son type
+    /// (celles de l'éditeur) ne le répète pas sous son titre : « 40 min », ou « Course » sans objectif.
+    /// Un fractionné guidé donne ses blocs à la place de l'objectif : « 10 min + 6 × 400 m, récup 1 min 30 + 10 min ».
     static func runSummary(_ day: RoutineDay) -> String {
-        var parts = [day.runType?.localizedName ?? String(localized: "Course", bundle: .module)]
-        if let target = runTarget(day) { parts.append(target) }
-        return parts.joined(separator: " · ")
+        runParts(day, goal: runTarget(day)).joined(separator: " · ")
     }
 
     /// « Sortie facile, 40 minutes » : `runSummary` dit en mots.
     static func runSummarySpoken(_ day: RoutineDay) -> String {
-        var parts = [day.runType?.localizedName ?? String(localized: "Course", bundle: .module)]
-        if let target = runTargetSpoken(day) { parts.append(target) }
-        return parts.joined(separator: ", ")
+        runParts(day, goal: runTarget(day, spoken: true)).joined(separator: ", ")
+    }
+
+    /// « Sortie longue · 60 min » : une course dans le menu de la semaine, où deux sorties du même type se distinguent par
+    /// leur objectif ou leurs blocs.
+    static func runMenuTitle(_ day: RoutineDay) -> String {
+        ([day.name] + [runTarget(day)].compactMap { $0 }).joined(separator: " · ")
+    }
+
+    /// Les blocs d'un fractionné guidé, sinon l'objectif ; `nil` sans l'un ni l'autre.
+    private static func runTarget(_ day: RoutineDay, spoken: Bool = false) -> String? {
+        if day.runType == .intervals, let intervals = day.runIntervals {
+            return spoken ? PulseIntervalText.summarySpoken(intervals) : PulseIntervalText.summary(intervals)
+        }
+        let goal = RunDayEditor.goal(of: day)
+        return spoken ? runGoalSpoken(goal) : runGoalValue(goal)
+    }
+
+    /// « 45 min », « 7,5 km » ; `nil` sans objectif.
+    static func runGoalValue(_ goal: RunGoal) -> String? {
+        switch goal {
+        case .none:
+            return nil
+        case .minutes(let minutes):
+            return String(localized: "\(minutes) min", bundle: .module)
+        case .kilometres(let kilometres):
+            return PulseUnits.current.distance(kilometres: kilometres, maxFractionDigits: 1, grouped: true)
+        }
+    }
+
+    /// « 45 minutes », « 7,5 kilomètres » ; `nil` sans objectif.
+    static func runGoalSpoken(_ goal: RunGoal) -> String? {
+        switch goal {
+        case .none: nil
+        case .minutes(let minutes): PulseSpoken.duration(seconds: minutes * 60)
+        case .kilometres(let kilometres): PulseSpoken.kilometres(kilometres)
+        }
     }
 
     /// « environ 55 minutes », « environ 1 heure 5 minutes » : la durée estimée d'une séance.
@@ -105,8 +138,11 @@ extension TrainText {
 
     /// L'en-tête d'un exercice replié : « Développé couché, 3 séries de 8 à 12 répétitions, RPE 8, repos 2 minutes », suivi de
     /// « à corriger » quand ses réglages ont une erreur.
-    static func routineExerciseLabel(name: String, exercise: RoutineExercise, tracksDuration: Bool, hasIssue: Bool) -> String {
-        let label = String(localized: "\(name), \(routineExerciseSpoken(exercise, tracksDuration: tracksDuration))", bundle: .module)
+    /// `supersetLabel` : « A2 » quand l'exercice est dans un super set, dit « super set A2 ».
+    static func routineExerciseLabel(name: String, exercise: RoutineExercise, tracksDuration: Bool, hasIssue: Bool,
+                                     supersetLabel: String? = nil) -> String {
+        var label = String(localized: "\(name), \(routineExerciseSpoken(exercise, tracksDuration: tracksDuration))", bundle: .module)
+        if let supersetLabel { label = String(localized: "\(label), super set \(supersetLabel)", bundle: .module) }
         return hasIssue ? String(localized: "\(label), à corriger", bundle: .module) : label
     }
 
@@ -146,10 +182,12 @@ extension TrainText {
         case duration
     }
 
-    /// « Charge de la série 2, en kilos », « Répétitions de la série 2 », « Durée de la série 2, en secondes ».
-    static func correctionFieldLabel(_ field: CorrectionField, setNumber: Int) -> String {
+    /// « Charge de la série 2, en kilos » (« en livres » en livres), « Répétitions de la série 2 », « Durée de la série 2, en
+    /// secondes ».
+    static func correctionFieldLabel(_ field: CorrectionField, setNumber: Int, units: PulseUnits = .current) -> String {
         switch field {
-        case .weight: String(localized: "Charge de la série \(setNumber), en kilos", bundle: .module)
+        case .weight:
+            String(localized: "Charge de la série \(setNumber), en \(PulseSpoken.weightUnitName(units: units))", bundle: .module)
         case .reps: String(localized: "Répétitions de la série \(setNumber)", bundle: .module)
         case .duration: String(localized: "Durée de la série \(setNumber), en secondes", bundle: .module)
         }
@@ -168,23 +206,22 @@ extension TrainText {
     // MARK: - Interne
 
     private static func repetitionsUnit(_ count: Int) -> String {
-        count <= 1 ? String(localized: "répétition", bundle: .module) : String(localized: "répétitions", bundle: .module)
+        PulseLocale.takesSingular(Double(count))
+            ? String(localized: "répétition", bundle: .module) : String(localized: "répétitions", bundle: .module)
     }
 
     private static func secondsUnit(_ count: Int) -> String {
-        count <= 1 ? String(localized: "seconde", bundle: .module) : String(localized: "secondes", bundle: .module)
+        PulseLocale.takesSingular(Double(count))
+            ? String(localized: "seconde", bundle: .module) : String(localized: "secondes", bundle: .module)
     }
 
-    private static func runTarget(_ day: RoutineDay) -> String? {
-        if let minutes = day.runTargetMinutes { return String(localized: "\(minutes) min", bundle: .module) }
-        guard let km = day.runTargetKm else { return nil }
-        let distance = km.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: "fr_FR")))
-        return String(localized: "\(distance) km", bundle: .module)
-    }
-
-    private static func runTargetSpoken(_ day: RoutineDay) -> String? {
-        if let minutes = day.runTargetMinutes { return PulseSpoken.duration(seconds: minutes * 60) }
-        return day.runTargetKm.map(PulseSpoken.kilometres)
+    /// Le type puis l'objectif d'une course ; le type est omis quand le jour porte déjà son nom, et « Course » tient lieu de
+    /// résumé quand il ne reste rien.
+    private static func runParts(_ day: RoutineDay, goal: String?) -> [String] {
+        let fallback = String(localized: "Course", bundle: .module)
+        let type = day.runType?.localizedName ?? fallback
+        let parts = (type == day.name ? [] : [type]) + [goal].compactMap { $0 }
+        return parts.isEmpty ? [fallback] : parts
     }
 
     /// « lundi, jeudi » ; « hors semaine type » pour une routine qu'aucun jour ne planifie.

@@ -24,13 +24,25 @@ public final class StoredProfile {
     public var lowerIncrementKg: Double = 5
     public var barWeightKg: Double = 20
     public var availablePlatesKg: Data?
+    public var womenBarWeightKg: Double = 15
+    public var ezBarWeightKg: Double = 10
+    public var trapBarWeightKg: Double = 25
+    public var trainingAge: String?
+    public var trainingAgeSetAt: Date?
     public var defaultRestSeconds: Int = 90
     public var autoWarmupEnabled: Bool = true
     public var theme: String = Theme.amber.rawValue
+    /// Ajouté en V13 : un profil d'avant se relit en clair.
+    public var appearance: String = Appearance.light.rawValue
     public var morningScoreNotification: Bool = true
     public var morningScoreDeadlineMinutes: Int?
     public var supplementRemindersEnabled: Bool = true
     public var restTimerNotificationEnabled: Bool = true
+    public var sleepGoalMinutes: Int?
+    public var weekdayWakeMinutes: Int?
+    public var weekendWakeMinutes: Int?
+    public var bedtimeReminderEnabled: Bool = false
+    public var bedtimeReminderLeadMinutes: Int?
     public var onboardingCompletedAt: Date?
     public var activeProgramID: UUID?
     public var deloadWeekStartedAt: Date?
@@ -65,14 +77,25 @@ public final class StoredProfile {
         upperIncrementKg = profile.upperIncrementKg
         lowerIncrementKg = profile.lowerIncrementKg
         barWeightKg = profile.barWeightKg
+        womenBarWeightKg = profile.womenBarWeightKg
+        ezBarWeightKg = profile.ezBarWeightKg
+        trapBarWeightKg = profile.trapBarWeightKg
+        trainingAge = profile.trainingAge?.rawValue
+        trainingAgeSetAt = profile.trainingAgeSetAt
         availablePlatesKg = CodableColumn.encode(profile.availablePlatesKg)
         defaultRestSeconds = profile.defaultRestSeconds
         autoWarmupEnabled = profile.autoWarmupEnabled
         theme = profile.theme.rawValue
+        appearance = profile.appearance.rawValue
         morningScoreNotification = profile.morningScoreNotification
         morningScoreDeadlineMinutes = profile.morningScoreDeadlineMinutes
         supplementRemindersEnabled = profile.supplementRemindersEnabled
         restTimerNotificationEnabled = profile.restTimerNotificationEnabled
+        sleepGoalMinutes = profile.sleepGoalMinutes
+        weekdayWakeMinutes = profile.weekdayWakeMinutes
+        weekendWakeMinutes = profile.weekendWakeMinutes
+        bedtimeReminderEnabled = profile.bedtimeReminderEnabled
+        bedtimeReminderLeadMinutes = profile.bedtimeReminderLeadMinutes
         onboardingCompletedAt = profile.onboardingCompletedAt
         activeProgramID = profile.activeProgramID
         deloadWeekStartedAt = profile.deloadWeekStartedAt
@@ -85,6 +108,7 @@ public final class StoredProfile {
             id: id, firstName: firstName, sex: .stored(sex, default: .unspecified), birthDate: birthDate, heightCm: heightCm,
             weightKg: weightKg,
             strengthLevel: .stored(strengthLevel, default: .beginner), runningLevel: .stored(runningLevel, default: .beginner),
+            trainingAge: trainingAge.flatMap(TrainingAge.init(rawValue:)), trainingAgeSetAt: trainingAgeSetAt,
             focus: focus, trainingDaysPerWeek: trainingDaysPerWeek,
             restWeekdays: CodableColumn.decode([Weekday].self, from: restWeekdays, default: []),
             equipmentAccess: .stored(equipmentAccess, default: .fullGym),
@@ -93,10 +117,14 @@ public final class StoredProfile {
             antiInterferenceRulesDisabled: CodableColumn.decode([AntiInterferenceRule].self, from: antiInterferenceRulesDisabled,
                                                                 default: []),
             upperIncrementKg: upperIncrementKg, lowerIncrementKg: lowerIncrementKg, barWeightKg: barWeightKg,
+            womenBarWeightKg: womenBarWeightKg, ezBarWeightKg: ezBarWeightKg, trapBarWeightKg: trapBarWeightKg,
             availablePlatesKg: CodableColumn.decode([Double].self, from: availablePlatesKg, default: []),
             defaultRestSeconds: defaultRestSeconds, autoWarmupEnabled: autoWarmupEnabled, theme: .stored(theme, default: .amber),
+            appearance: .stored(appearance, default: .light),
             morningScoreNotification: morningScoreNotification, morningScoreDeadlineMinutes: morningScoreDeadlineMinutes,
             supplementRemindersEnabled: supplementRemindersEnabled, restTimerNotificationEnabled: restTimerNotificationEnabled,
+            sleepGoalMinutes: sleepGoalMinutes, weekdayWakeMinutes: weekdayWakeMinutes, weekendWakeMinutes: weekendWakeMinutes,
+            bedtimeReminderEnabled: bedtimeReminderEnabled, bedtimeReminderLeadMinutes: bedtimeReminderLeadMinutes,
             onboardingCompletedAt: onboardingCompletedAt, activeProgramID: activeProgramID,
             deloadWeekStartedAt: deloadWeekStartedAt, deloadDeclinedAt: deloadDeclinedAt, createdAt: createdAt, updatedAt: updatedAt)
     }

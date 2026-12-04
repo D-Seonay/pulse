@@ -2,13 +2,18 @@ import ActivityKit
 import Foundation
 import PulseDomain
 import PulseLiveActivity
+import WidgetFeature
 
 /// La Live Activity de la course au-dessus d'ActivityKit. Elle ne garde rien : les activités en cours sont relues dans
 /// `Activity.activities`, qui survit à un arrêt forcé de l'app. Un refus du système (Live Activities désactivées) laisse la course
 /// sans activité.
 struct RunActivityController: RunActivityControlling {
     func start(_ state: RunActivityState) async {
-        _ = try? Activity.request(attributes: Self.attributes(for: state), content: Self.content(for: state))
+        do {
+            _ = try Activity.request(attributes: Self.attributes(for: state), content: Self.content(for: state))
+        } catch {
+            logger.failure("Live Activity de la course refusée", error)
+        }
     }
 
     /// Met à jour l'activité de la course ; sans elle (fermée par l'utilisateur ou par le système), rien.
@@ -34,10 +39,14 @@ struct RunActivityController: RunActivityControlling {
         PulseRunAttributes(sessionID: state.sessionID)
     }
 
+    /// Le bloc en cours passe à plat par `RunActivityIntervalFields`, que le widget relit de la même façon.
     static func contentState(for state: RunActivityState) -> PulseRunAttributes.ContentState {
-        PulseRunAttributes.ContentState(
+        let interval = RunActivityIntervalFields(state.interval)
+        return PulseRunAttributes.ContentState(
             title: state.title, timerStart: state.timerStart, frozenElapsedSeconds: state.frozenElapsedSeconds,
-            distanceMeters: state.distanceMeters, averagePaceSecondsPerKm: state.averagePaceSecondsPerKm, isPaused: state.isPaused)
+            distanceMeters: state.distanceMeters, averagePaceSecondsPerKm: state.averagePaceSecondsPerKm, isPaused: state.isPaused,
+            intervalKind: interval.kind, intervalRepetition: interval.repetition, intervalRepetitions: interval.repetitions,
+            intervalSeconds: interval.seconds, intervalMeters: interval.meters, intervalEndsAt: interval.endsAt)
     }
 
     private static func content(for state: RunActivityState) -> ActivityContent<PulseRunAttributes.ContentState> {

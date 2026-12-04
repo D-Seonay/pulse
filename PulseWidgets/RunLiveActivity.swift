@@ -4,8 +4,9 @@ import PulseLiveActivity
 import SwiftUI
 import WidgetKit
 
-/// La Live Activity de la course : le temps, la distance GPS filtrée et l'allure moyenne sur l'écran verrouillé et dans la Dynamic
-/// Island, avec Pause et Reprendre. Elle n'affiche rien d'autre que `ContentState`, jamais de fréquence cardiaque.
+/// La Live Activity de la course : le temps, la distance GPS filtrée, l'allure moyenne et, pour un fractionné guidé, le bloc en
+/// cours sur l'écran verrouillé et dans la Dynamic Island, avec Pause et Reprendre. Elle n'affiche rien d'autre que
+/// `ContentState`, jamais de fréquence cardiaque.
 struct RunLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PulseRunAttributes.self) { context in
@@ -53,6 +54,12 @@ extension PulseRunAttributes.ContentState {
         Self(title: "Sortie facile", timerStart: .now.addingTimeInterval(-1_450), distanceMeters: 4_380, averagePaceSecondsPerKm: 332)
     }
 
+    fileprivate static var intervals: Self {
+        Self(title: "Fractionné", timerStart: .now.addingTimeInterval(-1_450), distanceMeters: 4_380, averagePaceSecondsPerKm: 332,
+             intervalKind: "recovery", intervalRepetition: 3, intervalRepetitions: 8, intervalSeconds: 90,
+             intervalEndsAt: .now.addingTimeInterval(72))
+    }
+
     fileprivate static var paused: Self {
         Self(title: "Sortie facile", frozenElapsedSeconds: 1_450, distanceMeters: 4_380, averagePaceSecondsPerKm: 332, isPaused: true)
     }
@@ -68,6 +75,7 @@ extension PulseRunAttributes.ContentState {
     RunLiveActivity()
 } contentStates: {
     PulseRunAttributes.ContentState.running
+    PulseRunAttributes.ContentState.intervals
     PulseRunAttributes.ContentState.paused
 }
 

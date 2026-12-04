@@ -7,6 +7,8 @@ import SwiftUI
 enum TrainDestination: Hashable {
     /// L'éditeur de la routine `day` du programme `program`.
     case routine(program: UUID, day: UUID)
+    /// L'éditeur de la course `day` du programme `program`.
+    case run(program: UUID, day: UUID)
     case programEditor
     case library
     case history
@@ -115,6 +117,12 @@ public struct TrainView: View {
                 TrainTiles(model: model, onOpenToday: onOpenToday,
                            onStart: model.launchToday() == nil ? nil : { start(model.launchToday()) },
                            onStartRun: startRun)
+                if model.hasLoaded && !model.hasHistory {
+                    // Le meilleur moment pour importer : tant que la progression n'a aucune référence.
+                    NavigationLink(value: TrainDestination.hevyImport) { HevyImportOfferLabel() }
+                        .buttonStyle(PressableButtonStyle())
+                        .accessibilityIdentifier(TrainIdentifiers.hevyImportOffer)
+                }
                 routines
                 entries
             }
@@ -171,7 +179,7 @@ public struct TrainView: View {
     private func routineRow(_ routine: RoutineSummary) -> some View {
         let dayID = routine.day.id
         let isStrength = routine.day.kind == .strength
-        return RoutineRow(routine: routine, programID: isStrength ? model.program?.id : nil, onLaunch: {
+        return RoutineRow(routine: routine, programID: model.program?.id, onLaunch: {
             if isStrength {
                 start(model.launch(routine: dayID))
             } else {
@@ -241,6 +249,8 @@ public struct TrainView: View {
         switch destination {
         case .routine(let program, let day):
             RoutineEditorView(model: model.routineEditorModel(programID: program, dayID: day))
+        case .run(let program, let day):
+            RunDayEditorView(model: model.runDayEditorModel(programID: program, dayID: day))
         case .programEditor:
             ProgramEditorView(model: model.programEditorModel())
         case .library:
@@ -263,7 +273,9 @@ private struct TrainHeader: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(String(localized: "Ce que ton corps peut encaisser aujourd'hui", bundle: .module))
                 .pulseEyebrow(PulsePalette.text2)
-            Text(String(localized: "Séance", bundle: .module))
+            // Le titre de l'onglet, sa propre clé : « Séance » en français, « Train » en anglais comme la barre d'onglets, alors
+            // que « Séance » ailleurs se dit « Workout ».
+            Text(String(localized: "Séance (onglet)", defaultValue: "Séance", bundle: .module, comment: "Titre de l'onglet Séance"))
                 .font(PulseFont.title(.largeTitle, weight: .semibold))
                 .tracking(-0.6)
                 .foregroundStyle(PulsePalette.text)

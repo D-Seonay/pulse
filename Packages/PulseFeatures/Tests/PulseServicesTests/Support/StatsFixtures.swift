@@ -12,17 +12,22 @@ struct StatsRepositories: Sendable {
     let recoveries = InMemoryRecoveryRepository(calendar: TestClock.calendar)
     let records = InMemoryPersonalRecordRepository()
     let userExercises = InMemoryUserExerciseRepository()
+    let runEfforts = InMemoryRunBestEffortStore()
+    let exerciseSettings = InMemoryExerciseSettingsRepository()
 
-    func service(now: Date = StatsFixtures.now) -> StatsService {
+    /// `settings` remplace le dépôt des réglages d'exercice, par exemple pour des doublons ou une lecture qui échoue.
+    func service(now: Date = StatsFixtures.now, settings: (any ExerciseSettingsRepository)? = nil) -> StatsService {
         StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries, records: records,
-                     userExercises: userExercises, library: .bundled, calendar: TestClock.calendar, now: { now })
+                     userExercises: userExercises, library: .bundled, calendar: TestClock.calendar, now: { now },
+                     runEfforts: runEfforts, exerciseSettings: settings ?? exerciseSettings)
     }
 }
 
 extension StatsRepositories {
     func profileService(now: Date = StatsFixtures.now) -> ProfileService {
         ProfileService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries, records: records,
-                       userExercises: userExercises, library: .bundled, calendar: TestClock.calendar, now: { now })
+                       userExercises: userExercises, library: .bundled, calendar: TestClock.calendar, now: { now },
+                       runEfforts: runEfforts)
     }
 }
 

@@ -26,8 +26,8 @@ private struct RecoveryWidgetEntryView: View {
     var body: some View {
         content
             .widgetURL(AppLink.today.url)
-            .containerBackground(for: .widget) { background.pulsePaperAppearance(for: family) }
-            .pulsePaperAppearance(for: family)
+            .containerBackground(for: .widget) { background.pulseAppearance(for: family) }
+            .pulseAppearance(for: family)
     }
 
     @ViewBuilder private var content: some View {
