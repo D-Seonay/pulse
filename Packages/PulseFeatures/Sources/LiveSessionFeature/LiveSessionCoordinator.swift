@@ -135,6 +135,7 @@ public final class LiveSessionCoordinator {
     /// la séance » la rouvre sur le même modèle.
     public func minimize() {
         guard current != nil else { return }
+        liveModel?.closeRestFullScreen()
         isPresented = false
     }
 
@@ -146,6 +147,8 @@ public final class LiveSessionCoordinator {
     }
 
     private func dropModels() {
+        // L'écran de séance part avec son modèle : le minuteur en plein écran rend la veille avant.
+        liveModel?.closeRestFullScreen()
         liveModel = nil
         flowModel = nil
     }
