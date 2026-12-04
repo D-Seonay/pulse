@@ -7,8 +7,8 @@ import UIKit
 /// Ce que le minuteur de repos en plein écran (issue #184) demande au téléphone, et le réglage qui l'ouvre tout seul. Le modèle
 /// passe par ce biais pour que les tests vérifient que la veille est rendue sur chaque chemin de fermeture.
 public struct RestScreenControl: Sendable {
-    /// `true` à l'ouverture : l'écran reste allumé et le paysage est permis ; `false` à la fermeture : la veille et le portrait
-    /// reviennent. Appelé une fois par ouverture et une fois par fermeture.
+    /// `true` à l'apparition du plein écran : l'écran reste allumé et le paysage est permis ; `false` à sa disparition : la
+    /// veille et le portrait reviennent. Appelé une fois à chaque apparition et à chaque disparition.
     var setPresented: @MainActor @Sendable (Bool) -> Void
     /// Le réglage « Repos en plein écran automatiquement ».
     var opensAutomatically: @MainActor @Sendable () -> Bool

@@ -66,7 +66,7 @@ public struct LiveSessionView: View {
         .preferredColorScheme(.dark)
     }
 
-    /// Un glissement ou une fermeture sans bouton passe par le modèle, qui rend la veille de l'écran.
+    /// Une fermeture par la vue (`dismiss()`) retire aussi la demande du modèle.
     private var isShowingRestFullScreen: Binding<Bool> {
         Binding(get: { model.isRestFullScreen }, set: { if !$0 { model.closeRestFullScreen() } })
     }

@@ -16,9 +16,16 @@ public final class LiveSessionModel {
     public private(set) var focus: KeypadField?
     public private(set) var keypad = KeypadInput(field: .weight, increment: 2.5)
     public private(set) var errorMessage: String?
-    /// Vrai pendant que le minuteur de repos est en plein écran (issue #184) : l'écran reste allumé. Ouvert et fermé par
+    /// La demande d'ouverture du minuteur de repos en plein écran (issue #184), que la vue présente. Ouvert et fermé par
     /// `openRestFullScreen()` et `closeRestFullScreen()` (`LiveSessionModel+RestFullScreen.swift`).
     public internal(set) var isRestFullScreen = false
+    /// Vrai entre l'apparition et la disparition du plein écran à l'écran : la veille et l'orientation suivent ce drapeau, pas
+    /// la demande.
+    @ObservationIgnored var isRestScreenShown = false
+    /// L'heure de la demande d'ouverture : restée une seconde sans affichage, elle est tenue pour perdue.
+    @ObservationIgnored var restFullScreenRequestedAt: Date?
+    /// La demande refaite au tour suivant quand l'anneau trouve une demande perdue.
+    @ObservationIgnored var restFullScreenReopen: Task<Void, Never>?
     public var isSaving: Bool { pendingChanges > 0 }
     /// Les photos de la séance, prises sous l'identifiant de la séance enregistrée (`ActiveSessionService.finish` le garde). Le
     /// récap reprend ce modèle. `nil` sans service des photos et pour une saisie après coup : la fabrique des séances passées ne

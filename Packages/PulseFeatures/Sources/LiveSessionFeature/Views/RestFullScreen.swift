@@ -8,14 +8,15 @@ import SwiftUI
 /// Passer, qui passent par les mêmes gestes que le bandeau. Noir pur, comme la séance (spec M4 §14.2).
 ///
 /// Il se ferme par ✕, en glissant vers le bas, par le geste d'échappement de VoiceOver, et tout seul à la fin du repos, après la
-/// vibration (`LiveSessionModel.didReachRestEnd`). Tant qu'il est ouvert, l'écran reste allumé et le paysage est permis
-/// (`RestScreenControl`). Il ne poste aucune annonce de début ou de fin : l'écran de séance, resté dessous, les poste une fois.
+/// vibration (`LiveSessionModel.didReachRestEnd`). De son apparition à sa disparition, l'écran reste allumé et le paysage est
+/// permis (`RestScreenControl`). Il ne poste aucune annonce de début ou de fin : l'écran de séance, resté dessous, les poste une fois.
 struct RestFullScreen: View {
     let model: LiveSessionModel
     @State private var dragOffset: CGFloat = 0
     @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
 
     /// Le glissement vers le bas qui ferme l'écran, en points.
     static let dismissDistance: CGFloat = 120
@@ -44,9 +45,18 @@ struct RestFullScreen: View {
         .gesture(dismissDrag)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(LiveSessionIdentifiers.restFullScreen)
-        .accessibilityAction(.escape) { model.closeRestFullScreen() }
-        // La séance finie ou réduite emporte le plein écran : la veille est rendue quoi qu'il arrive.
-        .onDisappear { model.closeRestFullScreen() }
+        .accessibilityAction(.escape) { close() }
+        // La veille et l'orientation suivent le plein écran affiché, pas la demande du modèle.
+        .onAppear {
+            model.restFullScreenDidAppear()
+            // La demande est retombée pendant l'animation d'ouverture (fin du repos) : on repart aussitôt.
+            if !model.isRestFullScreen { dismiss() }
+        }
+        // Une fermeture demandée par le modèle que SwiftUI aurait perdue pendant une animation : la vue se ferme elle-même.
+        .onChange(of: model.isRestFullScreen) { _, requested in
+            if !requested { dismiss() }
+        }
+        .onDisappear { model.restFullScreenDidDisappear() }
         .preferredColorScheme(.dark)
     }
 
@@ -168,7 +178,7 @@ struct RestFullScreen: View {
 
     private var closeButton: some View {
         Button {
-            model.closeRestFullScreen()
+            close()
         } label: {
             Image(systemName: "xmark")
                 .font(.title3.weight(.semibold))
@@ -202,13 +212,20 @@ struct RestFullScreen: View {
             .onEnded { value in
                 let isDownward = value.translation.height > abs(value.translation.width)
                 if isDownward, max(value.translation.height, value.predictedEndTranslation.height) > Self.dismissDistance {
-                    model.closeRestFullScreen()
+                    close()
                 } else {
                     PulseMotion.perform(.spring(response: 0.3, dampingFraction: 0.8), reduceMotion: reduceMotion) {
                         dragOffset = 0
                     }
                 }
             }
+    }
+
+    /// ✕, glissement et échappement ferment toujours : la demande retombe, et `dismiss()` ferme la vue même si le modèle
+    /// n'en demandait déjà plus.
+    private func close() {
+        model.closeRestFullScreen()
+        dismiss()
     }
 
     /// « Revenir à la séance ».

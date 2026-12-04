@@ -41,6 +41,10 @@ final class MutableClock: Sendable {
     func set(_ text: String) {
         value.withLock { $0 = LiveClock.date(text) }
     }
+
+    func advance(by seconds: TimeInterval) {
+        value.withLock { $0 = $0.addingTimeInterval(seconds) }
+    }
 }
 
 /// Compte les retours haptiques demandés par le modèle.
