@@ -6,9 +6,20 @@ import Testing
 import UserNotifications
 
 @Suite struct NotificationRouterTests {
-    @Test func restEndStaysSilentWhileTheAppIsOpen() {
+    /// L'écran de séance voit la fin du repos et joue le son : la notification se tait, pas de son en double.
+    @Test func restEndStaysSilentWhileTheSessionScreenWatchesIt() {
         #expect(UserNotificationScheduler.restTimerIdentifier == "fr.seonay.pulse.rest-timer")
-        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier).isEmpty)
+        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier,
+                                                       sessionWatchesRestEnd: true).isEmpty)
+    }
+
+    /// App ouverte sur un autre onglet, ou séance recouverte (#186) : la notification sonne, avec le son Pulse.
+    @Test func restEndSoundsWhenTheSessionScreenDoesNotWatchIt() {
+        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.restTimerIdentifier,
+                                                       sessionWatchesRestEnd: false) == [.banner, .sound])
+        // Les autres notifications ne dépendent pas de l'écran de séance.
+        #expect(NotificationRouter.presentationOptions(forIdentifier: UserNotificationScheduler.morningScoreIdentifier,
+                                                       sessionWatchesRestEnd: false).isEmpty)
     }
 
     @Test func restEndIsTimeSensitive() {

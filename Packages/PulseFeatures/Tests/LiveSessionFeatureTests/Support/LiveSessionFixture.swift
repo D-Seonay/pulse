@@ -70,12 +70,14 @@ final class HapticLog {
 @MainActor
 final class SoundLog {
     var restEnded = 0
+    var restEndedAfterAnnouncement = 0
     var tick = 0
     var voiceOverRunning = false
 
     var sounds: LiveSessionSounds {
-        LiveSessionSounds(restEnded: { [self] in restEnded += 1 }, tick: { [self] in tick += 1 },
-                          isVoiceOverRunning: { [self] in voiceOverRunning })
+        LiveSessionSounds(restEnded: { [self] in restEnded += 1 },
+                          restEndedAfterAnnouncement: { [self] in restEndedAfterAnnouncement += 1 },
+                          tick: { [self] in tick += 1 }, isVoiceOverRunning: { [self] in voiceOverRunning })
     }
 }
 

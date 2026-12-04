@@ -23,8 +23,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // Avant tout texte : l'unité de poids partagée, en attendant la lecture du profil.
         SharedWeightUnit.restore()
-        let notificationRouter = NotificationRouter(router: router, supplements: dependencies.supplementService,
-                                                    checkIns: dependencies.checkInReminders)
+        let now = dependencies.now
+        // La séance des onglets, posée sur `sessionIntents` par la racine : sans elle, aucun écran de séance ne voit le repos.
+        let notificationRouter = NotificationRouter(
+            router: router, supplements: dependencies.supplementService, checkIns: dependencies.checkInReminders,
+            sessionWatchesRestEnd: { [weak self] in self?.sessionIntents.coordinator?.isWatchingRestEnd(at: now()) ?? false })
         UNUserNotificationCenter.current().delegate = notificationRouter
         UNUserNotificationCenter.current().setNotificationCategories(
             UserNotificationScheduler.supplementCategories.union(UserNotificationScheduler.checkInCategories))

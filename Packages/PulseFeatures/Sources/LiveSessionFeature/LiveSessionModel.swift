@@ -342,6 +342,17 @@ public final class LiveSessionModel {
     }
 }
 
+// MARK: - Fin du repos vue en direct
+
+extension LiveSessionModel {
+    /// Vrai quand l'écran voit le repos en cours finir en direct, et joue donc lui-même le son de fin (`RestSoundCue`) : la
+    /// notification de fin de repos arrivée au premier plan se tait. Faux sans repos, ou quand l'écran ne l'affichait plus.
+    public func isWatchingRestEnd(at now: Date) -> Bool {
+        guard let rest = session.rest else { return false }
+        return restSound.isWatchingEnd(of: rest, at: now)
+    }
+}
+
 // MARK: - Valeurs de la validation
 
 // Hors du corps de la classe, qui touche la limite de longueur de SwiftLint.
