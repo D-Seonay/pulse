@@ -9,14 +9,21 @@
     }
   ],
   "defaultOptions" : {
+    "codeCoverage" : false,
+    "commandLineArgumentEntries" : [
+      {
+        "argument" : "-AppleLanguages (fr)"
+      },
+      {
+        "argument" : "-AppleLocale fr_FR"
+      }
+    ],
     "environmentVariableEntries" : [
       {
         "key" : "TZ",
         "value" : "Europe\/Paris"
       }
     ],
-    "language" : "fr",
-    "region" : "FR",
     "targetForVariableExpansion" : {
       "containerPath" : "container:Pulse.xcodeproj",
       "identifier" : "CF79B1BAD3D70F54153FE0B3",
