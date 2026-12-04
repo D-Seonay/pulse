@@ -1,4 +1,6 @@
 DEST = platform=iOS Simulator,name=iPhone 17
+# Plan de test du schéma Pulse : Pulse (tous les tests) ou PulseUnit (sans les tests d'interface).
+PLAN ?= Pulse
 .PHONY: test test-packages test-app build-app check-versions build-release lint
 test: lint test-packages test-app
 test-packages:
@@ -9,7 +11,7 @@ test-packages:
 	swift test --package-path Packages/PulseDesignSystem
 	swift test --package-path Packages/PulseFeatures
 build-app:
-	xcodebuild build-for-testing -scheme Pulse -destination 'generic/platform=iOS Simulator' -quiet
+	xcodebuild build-for-testing -scheme Pulse -testPlan $(PLAN) -destination 'generic/platform=iOS Simulator' -quiet
 check-versions:
 	@for key in CFBundleShortVersionString CFBundleVersion; do \
 		app=$$(/usr/libexec/PlistBuddy -c "Print :$$key" Pulse/Info.plist) || exit 1; \
@@ -24,8 +26,8 @@ build-release: check-versions
 	swift build -c release --package-path Packages/PulseFeatures
 	xcodebuild build -scheme Pulse -configuration Release -destination 'generic/platform=iOS Simulator' -quiet
 test-app:
-	xcodebuild build-for-testing -scheme Pulse -destination '$(DEST)' -quiet
-	xcodebuild test-without-building -scheme Pulse -destination '$(DEST)' -quiet
+	xcodebuild build-for-testing -scheme Pulse -testPlan $(PLAN) -destination '$(DEST)' -quiet
+	xcodebuild test-without-building -scheme Pulse -testPlan $(PLAN) -destination '$(DEST)' -quiet
 lint:
 	swiftlint lint --strict
 	scripts/check-info-plist.sh

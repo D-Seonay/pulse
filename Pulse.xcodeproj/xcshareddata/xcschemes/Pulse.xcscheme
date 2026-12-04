@@ -29,6 +29,15 @@
       selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
       shouldUseLaunchSchemeArgsEnv = "NO"
       onlyGenerateCoverageForSpecifiedTargets = "NO">
+      <TestPlans>
+         <TestPlanReference
+            reference = "container:Pulse.xctestplan"
+            default = "YES">
+         </TestPlanReference>
+         <TestPlanReference
+            reference = "container:PulseUnit.xctestplan">
+         </TestPlanReference>
+      </TestPlans>
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
@@ -38,183 +47,6 @@
             ReferencedContainer = "container:Pulse.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
-      <Testables>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "26CB5097CD9CC52FD2F253AB"
-               BuildableName = "PulseTests.xctest"
-               BlueprintName = "PulseTests"
-               ReferencedContainer = "container:Pulse.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "AD188051DBF61C8291631068"
-               BuildableName = "PulseUITests.xctest"
-               BlueprintName = "PulseUITests"
-               ReferencedContainer = "container:Pulse.xcodeproj">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulseDomainTests"
-               BuildableName = "PulseDomainTests"
-               BlueprintName = "PulseDomainTests"
-               ReferencedContainer = "container:Packages/PulseDomain">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulseRecoveryEngineTests"
-               BuildableName = "PulseRecoveryEngineTests"
-               BlueprintName = "PulseRecoveryEngineTests"
-               ReferencedContainer = "container:Packages/PulseRecoveryEngine">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulseHealthTests"
-               BuildableName = "PulseHealthTests"
-               BlueprintName = "PulseHealthTests"
-               ReferencedContainer = "container:Packages/PulseHealth">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulseContentTests"
-               BuildableName = "PulseContentTests"
-               BlueprintName = "PulseContentTests"
-               ReferencedContainer = "container:Packages/PulseContent">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulsePersistenceTests"
-               BuildableName = "PulsePersistenceTests"
-               BlueprintName = "PulsePersistenceTests"
-               ReferencedContainer = "container:Packages/PulsePersistence">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulseDesignSystemTests"
-               BuildableName = "PulseDesignSystemTests"
-               BlueprintName = "PulseDesignSystemTests"
-               ReferencedContainer = "container:Packages/PulseDesignSystem">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "PulseServicesTests"
-               BuildableName = "PulseServicesTests"
-               BlueprintName = "PulseServicesTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "CheckInFeatureTests"
-               BuildableName = "CheckInFeatureTests"
-               BlueprintName = "CheckInFeatureTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "LiveSessionFeatureTests"
-               BuildableName = "LiveSessionFeatureTests"
-               BlueprintName = "LiveSessionFeatureTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "OnboardingFeatureTests"
-               BuildableName = "OnboardingFeatureTests"
-               BlueprintName = "OnboardingFeatureTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TodayFeatureTests"
-               BuildableName = "TodayFeatureTests"
-               BlueprintName = "TodayFeatureTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "TrainFeatureTests"
-               BuildableName = "TrainFeatureTests"
-               BlueprintName = "TrainFeatureTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-         <TestableReference
-            skipped = "NO"
-            parallelizable = "NO">
-            <BuildableReference
-               BuildableIdentifier = "primary"
-               BlueprintIdentifier = "WidgetFeatureTests"
-               BuildableName = "WidgetFeatureTests"
-               BlueprintName = "WidgetFeatureTests"
-               ReferencedContainer = "container:Packages/PulseFeatures">
-            </BuildableReference>
-         </TestableReference>
-      </Testables>
-      <CommandLineArguments>
-         <CommandLineArgument
-            argument = "-AppleLanguages (fr)"
-            isEnabled = "YES">
-         </CommandLineArgument>
-         <CommandLineArgument
-            argument = "-AppleLocale fr_FR"
-            isEnabled = "YES">
-         </CommandLineArgument>
-      </CommandLineArguments>
    </TestAction>
    <LaunchAction
       buildConfiguration = "Debug"
