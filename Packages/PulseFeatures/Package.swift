@@ -146,7 +146,7 @@ let package = Package(
         .testTarget(
             name: "LiveSessionFeatureTests",
             dependencies: [localeTesting, "PulseTestSupport", "LiveSessionFeature", "TrainFeature", "PhotosFeature", "PulseServices",
-                           designSystem, domain, recoveryEngine, content],
+                           designSystem, domain, recoveryEngine, content, watchLink],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
