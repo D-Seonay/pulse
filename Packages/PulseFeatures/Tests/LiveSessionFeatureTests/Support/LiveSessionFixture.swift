@@ -45,6 +45,10 @@ final class MutableClock: Sendable {
     func set(_ date: Date) {
         value.withLock { $0 = date }
     }
+
+    func advance(by seconds: TimeInterval) {
+        value.withLock { $0 = $0.addingTimeInterval(seconds) }
+    }
 }
 
 /// Compte les retours haptiques demandés par le modèle.
@@ -81,6 +85,18 @@ final class SoundLog {
     }
 }
 
+/// Ce que le minuteur de repos en plein écran a demandé au téléphone (`true` à l'ouverture, `false` à la fermeture), et le
+/// réglage « Repos en plein écran automatiquement » que le test choisit.
+@MainActor
+final class RestScreenLog {
+    var presented: [Bool] = []
+    var opensAutomatically = false
+
+    var control: RestScreenControl {
+        RestScreenControl(setPresented: { [self] in presented.append($0) }, opensAutomatically: { [self] in opensAutomatically })
+    }
+}
+
 /// Un vrai `ActiveSessionService` sur des dépôts en mémoire, et l'environnement de la séance en direct construit dessus.
 @MainActor
 struct LiveFixture {
@@ -101,6 +117,7 @@ struct LiveFixture {
     let sounds = SoundLog()
     /// Les réglages du son de fin de repos, par défaut : son activé, bips 3-2-1 coupés.
     let soundPreferences = InMemoryRestSoundPreferencesStore()
+    let restScreen: RestScreenLog
     /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
     let photos: SessionPhotoService
 
@@ -137,8 +154,11 @@ struct LiveFixture {
             activeSession: service, calendar: calendar, now: now,
             sessionPhotos: withPhotos ? photos : nil)
         authorizer = StubNotificationAuthorizer(granted: notificationsGranted)
+        let restScreen = RestScreenLog()
+        self.restScreen = restScreen
         environment = LiveSessionEnvironment(service: service, train: train, notifications: authorizer, calendar: calendar,
-                                             now: now, soundPreferences: soundPreferences)
+                                             now: now, restScreen: restScreen.control,
+                                             soundPreferences: soundPreferences)
     }
 
     /// Bench (3 séries de 8 à 12, repos 120 s) puis pec deck (2 séries, repos 60 s).

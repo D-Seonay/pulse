@@ -62,11 +62,27 @@ struct SessionSettingsSection: View {
 
     let model: SettingsModel
     let profile: UserProfile
+    /// Réglage de l'appareil, pas du profil : il tient à la façon de poser ce téléphone en salle.
+    @AppStorage(LiveSessionPreferences.restFullScreenKey) private var restFullScreen = false
 
     var body: some View {
         Section {
             SettingsToggle(title: String(localized: "Échauffement automatique", bundle: .module),
                            isOn: model.binding(profile.autoWarmupEnabled) { $0.autoWarmupEnabled = $1 })
+            let restFullScreenNote = String(localized: "Le minuteur s'ouvre en grand à chaque série validée, écran allumé.",
+                                            bundle: .module)
+            VStack(alignment: .leading, spacing: 4) {
+                SettingsToggle(title: String(localized: "Repos en plein écran automatiquement", bundle: .module),
+                               isOn: $restFullScreen)
+                    .accessibilityHint(restFullScreenNote)
+                // Lue par VoiceOver comme l'indice de l'interrupteur.
+                Text(restFullScreenNote)
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityHidden(true)
+            }
+            .padding(.bottom, 4)
             let restTitle = String(localized: "Repos par défaut", bundle: .module)
             pills(restTitle, spoken: restTitle) { group in
                 ChoicePills(options: SettingsService.restChoices.map { ($0, PulseFormat.restDuration(seconds: $0)) },

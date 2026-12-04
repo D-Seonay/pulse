@@ -6,14 +6,13 @@ import SwiftUI
 /// Le bandeau de repos (spec M4 §15.1) : un anneau et le temps restant, la série suivante, −30 s, +30 s et Passer. Il disparaît
 /// à la fin du repos, qui fait vibrer une fois. Le temps est affiché par `Text(timerInterval:)`, l'anneau par une `TimelineView`.
 /// Le début et la fin du repos sont annoncés par l'écran (`announcement(for:endReached:in:)`), le bandeau étant lu après la
-/// liste.
+/// liste. Toucher l'anneau, ou le bouton « agrandir », ouvre le minuteur en plein écran (`RestFullScreen`, issue #184).
 struct RestBanner: View {
     let model: LiveSessionModel
     let rest: LiveRest
     @ScaledMetric(relativeTo: .headline) private var ringSize = LiveSetRow.targetHeight
     @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         TimelineView(.periodic(from: rest.startedAt, by: 1)) { context in
@@ -38,12 +37,16 @@ struct RestBanner: View {
 
     private func banner(at now: Date) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            if let next = Self.nextSetText(in: model.session) {
-                Text(next)
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel(Self.nextSetSpokenLabel(in: model.session) ?? next)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                if let next = Self.nextSetText(in: model.session) {
+                    Text(next)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityLabel(Self.nextSetSpokenLabel(in: model.session) ?? next)
+                }
+                Spacer(minLength: 0)
+                expandButton
             }
             if typeSize.isAccessibilitySize {
                 VStack(spacing: 6) {
@@ -87,59 +90,54 @@ struct RestBanner: View {
         .accessibilityHidden(true)
     }
 
+    /// L'anneau ouvre le plein écran : VoiceOver le lit comme un bouton, avec le temps restant.
     private func ring(at now: Date) -> some View {
-        let palette = PulsePalette.accent(for: theme)
-        let fraction = Self.remainingFraction(of: rest, at: now)
-        // Les dernières secondes passent au signal, la seule couleur de l'app, et l'anneau bat à chaque seconde.
-        let isEnding = Self.isEnding(rest, at: now)
-        let stroke = isEnding ? AnyShapeStyle(PulsePalette.signal)
-            : AnyShapeStyle(AngularGradient(colors: [Color(palette.accent), Color(palette.accent2)], center: .center))
-        return ZStack {
-            Circle().stroke(PulsePalette.line, lineWidth: 4).accessibilityHidden(true)
-            Circle()
-                .trim(from: 0, to: fraction)
-                .stroke(stroke, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .shadow(color: (isEnding ? PulsePalette.signal : Color(palette.accent2)).opacity(0.6), radius: 4)
-                .rotationEffect(.degrees(-90))
-                .pulseAnimation(.linear(duration: 1), value: fraction)
-                .accessibilityHidden(true)
-            Text(timerInterval: rest.startedAt...rest.endsAt, pauseTime: nil, countsDown: true, showsHours: false)
-                .font(PulseFont.value(.headline))
-                .foregroundStyle(isEnding ? PulsePalette.signal : PulsePalette.text)
-                .minimumScaleFactor(0.5)
-                .lineLimit(1)
-                .padding(6)
+        Button {
+            model.openRestFullScreen()
+        } label: {
+            RestRing(rest: rest, now: now, diameter: ringSize, lineWidth: 4, font: PulseFont.value(.headline))
+                .contentShape(Circle())
         }
-        .frame(width: ringSize, height: ringSize)
-        .phaseAnimator([false, true], trigger: isEnding ? Self.secondsLeft(of: rest, at: now) : 0) { view, phase in
-            view.scaleEffect(phase && isEnding && !reduceMotion ? 1.08 : 1)
-        } animation: { phase in
-            phase ? .spring(response: 0.18, dampingFraction: 0.5) : .easeOut(duration: 0.35)
-        }
-        .pulseAnimation(.easeInOut(duration: 0.3), value: isEnding)
-        // Le temps restant dit en mots, une fois par seconde : « 1 minute 30 ».
-        .accessibilityElement(children: .ignore)
+        .buttonStyle(LivePressStyle(pressedScale: 0.95))
         .accessibilityLabel(String(localized: "Repos restant", bundle: .module))
         .accessibilityValue(Self.remainingSpokenText(of: rest, at: now))
+        .accessibilityHint(Self.expandHint)
         .accessibilityAddTraits(.updatesFrequently)
+        .accessibilityIdentifier(LiveSessionIdentifiers.restRing)
+    }
+
+    /// « Agrandir » : la même ouverture que l'anneau, pour qui ne devine pas qu'il se touche. Le toucher couvre 44 pt, sans
+    /// grandir la ligne de la série suivante.
+    private var expandButton: some View {
+        Button {
+            model.openRestFullScreen()
+        } label: {
+            Image(systemName: "arrow.up.left.and.arrow.down.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(PulsePalette.text2)
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(LivePressStyle(pressedScale: 0.9))
+        .padding(.vertical, -14)
+        .padding(.trailing, -8)
+        .accessibilityLabel(Self.expandLabel)
+        .accessibilityIdentifier(LiveSessionIdentifiers.restExpand)
     }
 
     /// Les trois boutons, en colonne aux tailles d'accessibilité pour que chacun garde la largeur de son texte.
     private var buttons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
         return layout {
-            button(String(localized: "\u{2212}30 s", bundle: .module), spoken: String(localized: "Retirer 30 secondes", bundle: .module),
-                   identifier: LiveSessionIdentifiers.restMinus30) {
-                await model.restMinus30()
-                // −30 s peut finir le repos : le bandeau disparaît, on dit que c'est fini.
-                if model.session.rest == nil {
-                    PulseAnnouncement.post(Self.restEndedText(next: Self.nextSetSpokenText(in: model.session)))
-                }
+            button(Self.minus30Title, spoken: Self.minus30Spoken, identifier: LiveSessionIdentifiers.restMinus30) {
+                await Self.restMinus30(on: model)
             }
-            button(String(localized: "+30 s", bundle: .module), spoken: String(localized: "Ajouter 30 secondes", bundle: .module),
-                   identifier: LiveSessionIdentifiers.restPlus30) { await model.restPlus30() }
-            button(String(localized: "Passer", bundle: .module), spoken: String(localized: "Passer le repos", bundle: .module),
-                   identifier: LiveSessionIdentifiers.restSkip, isProminent: true) { await Self.skipRest(on: model) }
+            button(Self.plus30Title, spoken: Self.plus30Spoken, identifier: LiveSessionIdentifiers.restPlus30) {
+                await model.restPlus30()
+            }
+            button(Self.skipTitle, spoken: Self.skipSpoken, identifier: LiveSessionIdentifiers.restSkip, isProminent: true) {
+                await Self.skipRest(on: model)
+            }
         }
     }
 
@@ -164,15 +162,34 @@ struct RestBanner: View {
     }
 }
 
-// MARK: - Passer
+// MARK: - −30 s, Passer
 
+/// Les gestes du bandeau et du plein écran passent par ici : une seule annonce, quelle que soit la vue touchée.
 extension RestBanner {
-    /// Passe le repos et le dit : le bandeau, qui avait le focus, disparaît.
+    /// Retire 30 s ; si le repos s'arrête, le bandeau (ou le plein écran) disparaît et l'on dit que c'est fini.
+    static func restMinus30(on model: LiveSessionModel) async {
+        await model.restMinus30()
+        guard model.session.rest == nil else { return }
+        PulseAnnouncement.post(restEndedText(next: nextSetSpokenText(in: model.session)))
+    }
+
+    /// Passe le repos et le dit : le bandeau (ou le plein écran), qui avait le focus, disparaît.
     static func skipRest(on model: LiveSessionModel) async {
         await model.skipRest()
         guard model.session.rest == nil else { return }
         PulseAnnouncement.post(restSkippedText(next: nextSetSpokenText(in: model.session)))
     }
+
+    static var minus30Title: String { String(localized: "\u{2212}30 s", bundle: .module) }
+    static var minus30Spoken: String { String(localized: "Retirer 30 secondes", bundle: .module) }
+    static var plus30Title: String { String(localized: "+30 s", bundle: .module) }
+    static var plus30Spoken: String { String(localized: "Ajouter 30 secondes", bundle: .module) }
+    static var skipTitle: String { String(localized: "Passer", bundle: .module) }
+    static var skipSpoken: String { String(localized: "Passer le repos", bundle: .module) }
+    /// Le bouton « agrandir » du bandeau.
+    nonisolated static var expandLabel: String { String(localized: "Minuteur en plein écran", bundle: .module) }
+    /// L'indice de l'anneau du bandeau, qui ouvre le plein écran.
+    nonisolated static var expandHint: String { String(localized: "Ouvre le minuteur en plein écran.", bundle: .module) }
 }
 
 // MARK: - Textes
