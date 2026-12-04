@@ -49,7 +49,8 @@ enum TrainPreviewSupport {
     }
 
     static func environment(profiles: any ProfileRepository, programs: any ProgramRepository,
-                            recovery: any RecoveryRepository, now: Date) -> TrainEnvironment {
+                            recovery: any RecoveryRepository, now: Date,
+                            healthWriter: StubWorkoutHealthWriter? = nil) -> TrainEnvironment {
         let library = ContentLibrary.bundled
         let workouts = InMemoryWorkoutRepository()
         let userExercises = InMemoryUserExerciseRepository()
@@ -63,7 +64,10 @@ enum TrainPreviewSupport {
         let activeSession = ActiveSessionService(
             store: InMemoryActiveSessionStore(), workouts: workouts, profiles: profiles, settings: exerciseSettings,
             userExercises: userExercises, records: records, library: library, restNotifier: StubRestTimerNotifier(),
-            activity: StubSessionActivityController(), calendar: calendar, now: clock)
+            activity: StubSessionActivityController(), calendar: calendar, now: clock,
+            health: healthWriter.map { HealthWorkoutExporter(
+                writer: $0, workouts: workouts, profiles: profiles, measurements: InMemoryBodyMeasurementRepository(),
+                calendar: calendar) })
         return TrainEnvironment(
             profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
             exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,

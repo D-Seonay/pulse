@@ -136,6 +136,11 @@ public struct SessionDetailView: View {
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text2)
                 }
+                if let heartRate = model.heartRateText {
+                    Label(heartRate, systemImage: "heart.fill")
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .accessibilityElement(children: .ignore)

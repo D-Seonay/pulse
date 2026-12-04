@@ -19,6 +19,7 @@ struct DataDebugView: View {
             contentSection
             storeSection
             actionsSection
+            watchSection
         }
         .navigationTitle(String(localized: "Données"))
         .sheet(isPresented: $showsErase) { EraseConfirmationView(model: model, onErased: onErased) }
@@ -30,6 +31,13 @@ struct DataDebugView: View {
             LabeledContent(String(localized: "Version du contenu"), value: model.contentVersion)
             NavigationLink(String(localized: "\(model.exerciseCount) exercices")) { ContentExercisesView(model: model) }
             NavigationLink(String(localized: "\(model.templateCount) modèles")) { ContentTemplatesView(model: model) }
+        }
+    }
+
+    /// L'Apple Watch simulée (spec V2c §8 point 5) : elle pilote la séance en direct par le pont, sans montre.
+    private var watchSection: some View {
+        Section(String(localized: "Apple Watch")) {
+            NavigationLink(String(localized: "Montre simulée")) { SimulatedWatchView(watch: model.simulatedWatch()) }
         }
     }
 

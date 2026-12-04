@@ -103,6 +103,36 @@ struct HealthWorkoutExporterTests {
         #expect(await writer.deleted.count == 1)
     }
 
+    /// L'iPhone ne peut pas supprimer un entraînement écrit par l'app montre (spec V2c §12 a) : la suppression lui est envoyée
+    /// aussi, toujours, sans effet si l'entraînement était celui de l'iPhone.
+    @Test func deletedSessionForwardsItsWorkoutToTheWatch() async throws {
+        let writer = StubWorkoutHealthWriter()
+        let forwarder = RecordingWatchWorkoutDeletionForwarder()
+        let exporter = HealthWorkoutExporter(writer: writer, workouts: workouts, profiles: profiles, measurements: measurements,
+                                             calendar: TestClock.calendar, watchDeletion: forwarder)
+        var linked = session()
+        let watchWorkout = UUID()
+        linked.healthKitUUID = watchWorkout.uuidString
+        await exporter.removeWorkout(of: linked)
+        #expect(await writer.deleted == [watchWorkout])
+        #expect(await forwarder.forwarded == [watchWorkout])
+        // Sans entraînement, rien ne part.
+        await exporter.removeWorkout(of: session())
+        #expect(await forwarder.forwarded == [watchWorkout])
+    }
+
+    @Test func linkingNeverResurrectsADeletedSession() async throws {
+        let writer = StubWorkoutHealthWriter()
+        let saved = session()
+        try await workouts.save(saved)
+        let watchWorkout = UUID()
+        #expect(await exporter(writer).link(saved, workoutID: watchWorkout)?.healthKitUUID == watchWorkout.uuidString)
+        try await workouts.delete(id: saved.id)
+        #expect(await exporter(writer).link(saved, workoutID: watchWorkout) == nil)
+        #expect(try await workouts.session(id: saved.id) == nil)
+        #expect(await writer.saved.isEmpty)
+    }
+
     @Test func finishingALiveSessionWritesItToAppleHealth() async throws {
         let fixture = ActiveSessionFixture()
         let writer = StubWorkoutHealthWriter()

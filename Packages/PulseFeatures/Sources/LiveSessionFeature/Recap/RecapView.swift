@@ -32,6 +32,7 @@ public struct RecapView: View {
                 if let recap = model.recap {
                     header(recap)
                     stats(recap)
+                    if let heartRate = model.heartRateText { heartRateLine(heartRate, spoken: model.heartRateSpokenText) }
                     if let goals = Self.goalsText(recap.goals) { goalsLine(goals, spoken: Self.goalsSpoken(recap.goals)) }
                     ForEach(Array(recap.longTermGoals.enumerated()), id: \.offset) { _, reached in RecapLongTermGoalLine(reached: reached) }
                     if !recap.beatenRecords.isEmpty { records(recap.beatenRecords) }
@@ -62,6 +63,7 @@ public struct RecapView: View {
             .padding(16)
         }
         .scrollDismissesKeyboard(.interactively)
+        .task { await model.observeHeartRate() }
         .pulseAnnounceError(model.errorMessage)
         .pulseAnnounceOnce(Self.recordsAnnouncement(model.recap?.beatenRecords ?? []), id: model.recap?.startedAt,
                            announcesOnAppear: true)

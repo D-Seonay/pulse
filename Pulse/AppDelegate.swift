@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         UNUserNotificationCenter.current().setNotificationCategories(
             UserNotificationScheduler.supplementCategories.union(UserNotificationScheduler.checkInCategories))
         self.notificationRouter = notificationRouter
+        activateWatch()
         sessionIntents.install()
         PulseTips.configure(hidesAll: Self.hidesTips)
         metricKitReports.start()
@@ -55,6 +56,17 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             Task { _ = await runHealthSession.recoverActiveSession() }
         }
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    }
+
+    /// La montre, avant toute intention : une commande ou un compte rendu peut réveiller l'app en arrière-plan. Après chacun,
+    /// l'écran ouvert relit la séance, comme après un bouton de la Live Activity. Les passations de la montre se rattrapent dès
+    /// le lancement, puis après chaque passage du jour (spec V2c §5.6).
+    private func activateWatch() {
+        let sessionIntents = sessionIntents
+        dependencies.watch.activate { @MainActor in await sessionIntents.coordinator?.refresh() }
+        if let handoff = dependencies.watch.handoff {
+            Task { await handoff.catchUp() }
+        }
     }
 
     /// L'app reste en portrait ; seul le minuteur de repos en plein écran permet le paysage, pour le lire téléphone posé à

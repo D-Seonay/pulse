@@ -82,7 +82,10 @@ struct WorkoutHistoryTests {
     @Test func ownWorkoutsAreNotImportedOnAFreshInstall() async throws {
         var own = run("own", at: "2026-11-17T07:30")
         own.sourceBundleID = "fr.seonay.pulse"
-        await source.set(runs: [own])
+        // L'app montre de Pulse écrit sous son propre identifiant (spec V2c §5.6 « Lecture ») : c'est encore Pulse.
+        var fromWatch = run("watch", at: "2026-11-18T07:30")
+        fromWatch.sourceBundleID = "fr.seonay.pulse.watchkitapp"
+        await source.set(runs: [own, fromWatch])
         await historyIgnoringPulse.refresh(now: now)
         #expect(try await imported().isEmpty)
     }

@@ -454,6 +454,67 @@ Source sur l'indexation par pays : la table « App Store localizations » de l'a
 l'English (U.K.) à la France. Les tests publiés par des outils d'ASO (AppTweak, Appfigures) vont dans le même sens. Apple peut
 changer cette règle : vérifie la table avant de coller.
 
+## 5 quater. Apple Watch (V2c) — à coller quand la version avec la montre part
+
+À ajouter à la version qui livre l'app Apple Watch (pas à la 1.0.6 déjà soumise). Rien des sections précédentes n'est réécrit : ce bloc s'y ajoute. Chaque phrase décrit ce que fait le code de la branche `v2c-apple-watch` ; relis-la contre le build envoyé.
+
+### Données non collectées : toujours vrai
+
+La réponse du §1 ne change pas. L'app montre n'a aucun serveur ni SDK. Elle lit la fréquence cardiaque, écrit des entraînements avec leur énergie active dans Apple Santé, et échange l'état de la séance avec l'iPhone directement (WatchConnectivity, d'appareil à appareil). Rien ne part chez le développeur ni chez un tiers. `PulseWatch/PrivacyInfo.xcprivacy` : aucun suivi, aucune donnée collectée ; API `UserDefaults` avec la seule raison `CA92.1` : l'app montre y garde, dans `UserDefaults.standard`, les identifiants des entraînements que l'iPhone lui a demandé de supprimer, tant que HealthKit ne l'a pas fait (montre verrouillée). La FC mesurée ne va jamais dans iCloud ; l'iPhone n'en garde que la moyenne et le maximum en mémoire pour le récap. La politique de confidentialité a un paragraphe « Ton Apple Watch » (`docs/confidentialite/index.html`) : la page est en ligne dès la fusion, donc à fusionner avec cette version.
+
+### Description : paragraphe à ajouter (français)
+
+À placer après « SÉANCES DE MUSCULATION » dans la description française (§5).
+
+```
+APPLE WATCH
+Pendant une séance démarrée sur l'iPhone, ta montre affiche la série à faire et le repos. Tourne la couronne pour régler la charge ou les répétitions, touche « Valider » : la série est notée sur l'iPhone. À la fin du repos, la montre vibre, poignet baissé. Ta montre mesure ta fréquence cardiaque ; Pulse enregistre un seul entraînement dans Apple Santé, avec l'énergie dépensée, la fréquence cardiaque mesurée y étant rattachée. Sans montre, rien ne change.
+```
+
+### Description : paragraphe à ajouter (English, U.S. et U.K.)
+
+À placer après « STRENGTH WORKOUTS » dans la description anglaise (§5 bis ; la fiche English (U.K.) reprend le même texte).
+
+```
+APPLE WATCH
+During a workout you started on your iPhone, your watch shows the set to do and the rest timer. Turn the Digital Crown to adjust the weight or reps, tap "Validate": the set is logged on your iPhone. The watch taps your wrist when the rest ends, even with your wrist down. Your watch measures your heart rate; Pulse saves a single workout to Apple Health, with the energy burned and the measured heart rate attached to it. No watch? Nothing changes.
+```
+
+« Validate » est le libellé anglais du bouton de la montre (catalogue de `PulseWatchLink`). La description reste sous 4 000 caractères (le bloc ajoute environ 400 caractères).
+
+### Notes pour la revue : bloc à ajouter
+
+À coller à la suite des notes du §4 (anglais, puis français pour mémoire). Les notes du §4 font 3 402 caractères pour 4 000 permis : ce bloc fait environ 1 000 caractères en anglais. Si le total dépasse 4 000, raccourcir la ligne « RUN AND SIRI » du §4 plutôt que ce bloc.
+
+```
+APPLE WATCH APP (optional, the app is fully usable without a watch)
+The watch app follows a workout started on the iPhone: it shows the current set and the rest timer, and validates sets. It cannot start or finish a workout, and has no standalone mode. During a workout the watch measures heart rate; the app reads it to display it, and saves one strength workout to Apple Health with the active energy burned, the measured heart rate being attached to it. The "workout-processing" background mode (watch app only, never in the iPhone app) keeps the app alive with the wrist down. Nothing leaves the user's devices: iPhone and watch talk directly over WatchConnectivity.
+HOW TO TEST WITHOUT A WATCH: nothing to do. The iPhone app behaves the same when no watch is paired, and Settings has no "Apple Watch" section.
+HOW TO TEST WITH A WATCH: pair an Apple Watch (watchOS 26), install Pulse from the Watch app if needed. On the iPhone, "Séance" tab > "Séance libre", add an exercise, start. The watch opens Pulse and shows the set (open it by hand if not). Turn the Crown, tap "Valider" ("Validate" on an English watch): the set is checked on the iPhone and the watch shows the rest. Allow Health on the watch at first launch.
+```
+
+```
+APP APPLE WATCH (facultative, l'app marche entièrement sans montre)
+L'app montre suit une séance démarrée sur l'iPhone : elle affiche la série en cours et le repos, et valide les séries. Elle ne démarre ni ne termine une séance, et n'a pas de mode autonome. Pendant la séance, la montre mesure la fréquence cardiaque ; l'app la lit pour l'afficher et enregistre un entraînement de musculation dans Apple Santé, avec l'énergie active dépensée, la FC mesurée y étant rattachée. Le mode d'arrière-plan « workout-processing » (app montre seulement, jamais l'app iPhone) la garde vivante poignet baissé. Rien ne quitte les appareils de l'utilisateur : l'iPhone et la montre se parlent directement par WatchConnectivity.
+POUR TESTER SANS MONTRE : rien à faire. L'app iPhone se comporte pareil sans montre jumelée, et les Réglages n'ont pas de section « Apple Watch ».
+POUR TESTER AVEC UNE MONTRE : jumeler une Apple Watch (watchOS 26), installer Pulse depuis l'app Watch si besoin. Sur l'iPhone, onglet « Séance » > « Séance libre », ajouter un exercice, démarrer. La montre ouvre Pulse et affiche la série (l'ouvrir à la main sinon). Tourner la couronne, toucher « Valider » : la série est cochée sur l'iPhone et la montre affiche le repos. Autoriser Santé sur la montre au premier lancement.
+```
+
+Le relecteur n'a en général pas de montre : le texte l'écrit en tête pour qu'il n'en cherche pas. Les captures montre (ci-dessous) montrent ce qu'il ne verra pas.
+
+### Captures Apple Watch à fournir
+
+App Store Connect demande des captures Apple Watch pour une app qui a une app watchOS. Prends-les depuis les simulateurs jumelés (`docs/app-store/verification-apple-watch.md`, partie 1), avec la montre en français, puis en anglais pour les fiches English.
+
+- **Tailles** : vérifie la liste dans App Store Connect (Captures d'écran, Apple Watch) au moment de les charger. À la date de ce document, une taille suffit pour toutes les montres : Apple Watch Ultra 3 en 422 × 514 px, ou Series 11 en 416 × 496 px (autres formats acceptés : Ultra 2, 410 × 502 px ; Series 9, 396 × 484 px). De 1 à 10 captures, en PNG ou JPEG sans transparence.
+- **Écrans à montrer** (3 à 5, dans cet ordre) :
+  1. la série à faire (« Série 2 sur 4 », charge et répétitions, « Valider ») ;
+  2. la valeur sélectionnée à la couronne (cadre visible) ;
+  3. le repos (anneau et temps restant, « Ensuite ») ;
+  4. l'écran d'attente (« Aucune séance en cours », « Démarre ta séance sur l'iPhone ») ;
+  5. facultatif : « Toutes les séries sont faites ».
+- **Ce qu'elles ne doivent pas montrer** : une FC inventée ou un chiffre qui ne vient pas d'une séance simulée. Le mode de démonstration (`-PulseWatchDemo`) affiche 128 bpm : c'est acceptable pour une capture, tant que la fiche ne promet rien de plus.
+
 ## 6. Avant de soumettre
 
 À cocher par Mathéo (spec M8 §10).

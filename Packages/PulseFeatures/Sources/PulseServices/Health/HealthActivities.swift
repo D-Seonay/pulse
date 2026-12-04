@@ -4,8 +4,8 @@ import PulseRecoveryEngine
 
 /// Les entraînements d'Apple Santé autres que course et vélo (natation, HIIT, sports, musculation d'une autre app…), lus dans le
 /// cache local à chaque calcul : ils comptent dans la charge et s'affichent dans l'assiduité et le mois, sans jamais devenir des
-/// séances. Ne comptent pas, pour ne pas compter deux fois : ceux que Pulse a lui-même écrits dans Apple Santé, et ceux qui
-/// chevauchent une séance enregistrée (la montre lancée pendant une séance Pulse, une séance Hevy importée).
+/// séances. Ne comptent pas, pour ne pas compter deux fois : ceux que Pulse a lui-même écrits dans Apple Santé (iPhone ou
+/// montre), et ceux qui chevauchent une séance enregistrée (la montre lancée pendant une séance Pulse, une séance Hevy importée).
 public struct HealthActivities: Sendable {
     private let cache: any HealthSampleCache
     private let profiles: any ProfileRepository
@@ -57,8 +57,9 @@ public struct HealthActivities: Sendable {
         }
     }
 
+    /// Ce que Pulse a écrit, depuis l'iPhone ou la montre, ne compte pas : c'est déjà une séance.
     static func isCounted(_ sample: CachedHealthSample, ownBundleIdentifier: String?) -> Bool {
-        ownBundleIdentifier == nil || sample.sourceBundleID != ownBundleIdentifier
+        !sample.isWritten(byApp: ownBundleIdentifier)
     }
 
     /// Le temps d'une séance : de son début à sa fin, sinon à son début plus sa durée.

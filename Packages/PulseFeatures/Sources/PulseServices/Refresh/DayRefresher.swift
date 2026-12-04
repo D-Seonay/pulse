@@ -33,6 +33,9 @@ public final class DayRefresher: Sendable {
     private let relocation: (any HealthDataRelocating)?
     /// Les meilleurs segments des courses Pulse, calculés une fois par course pour les records (5 km, 10 km, semi).
     private let runBestEfforts: RunBestEffortIndex?
+    /// Après chaque passage, hors de la file : le rattrapage des passations de la montre (spec V2c §5.6). Une recherche dans
+    /// Santé n'y retient ni le passage suivant ni les écritures du Planning.
+    private let afterPass: (@Sendable () async -> Void)?
     private let calendar: Calendar
     private let now: @Sendable () -> Date
     /// La file des opérations du passage. C'est celle des écritures de `planning` quand il est fourni : un déplacement ou un
@@ -57,7 +60,8 @@ public final class DayRefresher: Sendable {
                 scheduledDays: (any ScheduledDayRepository)? = nil, workoutHistory: WorkoutHistory? = nil,
                 bodyHistory: BodyHistory? = nil, antiInterference: AntiInterferenceService? = nil,
                 planning: PlanningService? = nil, relocation: (any HealthDataRelocating)? = nil,
-                runBestEfforts: RunBestEffortIndex? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                runBestEfforts: RunBestEffortIndex? = nil, afterPass: (@Sendable () async -> Void)? = nil, calendar: Calendar,
+                now: @escaping @Sendable () -> Date) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -74,6 +78,7 @@ public final class DayRefresher: Sendable {
         self.queue = planning?.writes ?? SerialTaskQueue()
         self.relocation = relocation
         self.runBestEfforts = runBestEfforts
+        self.afterPass = afterPass
         self.calendar = calendar
         self.now = now
     }
@@ -81,10 +86,11 @@ public final class DayRefresher: Sendable {
     /// Lit Apple Santé, met le score à jour et publie l'instantané. Au premier plan, note l'ouverture de l'app et retire la
     /// notification du matin ; en arrière-plan, annonce le score une seule fois par jour. Ne fait rien tant que l'onboarding
     /// n'est pas terminé ; au premier plan, il en va de même juste après une suppression totale, jusqu'à la fin du nouvel
-    /// onboarding.
+    /// onboarding. `afterPass` suit chaque passage, qu'il ait tourné ou non.
     public func refresh(origin: Origin) async -> DayRefresh {
         // La file ne lève que ce que lève l'opération, et celle-ci ne lève pas.
         let result = try? await queue.run { await self.pass(origin) }
+        await afterPass?()
         return result ?? .empty(profile: nil)
     }
 

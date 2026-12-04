@@ -4,6 +4,7 @@ import PackageDescription
 let domain = Target.Dependency.product(name: "PulseDomain", package: "PulseDomain")
 let recoveryEngine = Target.Dependency.product(name: "PulseRecoveryEngine", package: "PulseRecoveryEngine")
 let content = Target.Dependency.product(name: "PulseContent", package: "PulseContent")
+let watchLink = Target.Dependency.product(name: "PulseWatchLink", package: "PulseWatchLink")
 let designSystem = Target.Dependency.product(name: "PulseDesignSystem", package: "PulseDesignSystem")
 /// Tests seulement : français fixé dans le processus de test, et lecture en anglais à la demande (#95).
 let localeTesting = Target.Dependency.product(name: "PulseLocaleTesting", package: "PulseDomain")
@@ -34,12 +35,13 @@ let package = Package(
         .package(path: "../PulseDomain"),
         .package(path: "../PulseRecoveryEngine"),
         .package(path: "../PulseContent"),
-        .package(path: "../PulseDesignSystem")
+        .package(path: "../PulseDesignSystem"),
+        .package(path: "../PulseWatchLink")
     ],
     targets: [
         .target(
             name: "PulseServices",
-            dependencies: [domain, recoveryEngine, content],
+            dependencies: [domain, recoveryEngine, content, watchLink],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -133,7 +135,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PulseServicesTests",
-            dependencies: [localeTesting, "PulseTestSupport", "PulseServices", domain, recoveryEngine, content],
+            dependencies: [localeTesting, "PulseTestSupport", "PulseServices", domain, recoveryEngine, content, watchLink],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
@@ -144,7 +146,7 @@ let package = Package(
         .testTarget(
             name: "LiveSessionFeatureTests",
             dependencies: [localeTesting, "PulseTestSupport", "LiveSessionFeature", "TrainFeature", "PhotosFeature", "PulseServices",
-                           designSystem, domain, recoveryEngine, content],
+                           designSystem, domain, recoveryEngine, content, watchLink],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

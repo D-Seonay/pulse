@@ -15,6 +15,7 @@ public struct SwiftDataEraser: DataEraser {
     private let bodyPhotos: (any BodyPhotoStore)?
     private let bodyPhotoExportDirectory: URL?
     private let runGPXDirectory: URL?
+    private let watchWorkouts: (any WatchWorkoutErasing)?
 
     /// `defaultsSuite` nil : `UserDefaults.standard` ; `defaultsDomain` : le domaine à vider (identifiant du bundle, ou la suite).
     /// `widgets` : l'instantané du widget et de l'écran verrouillé, effacé avec le magasin.
@@ -22,9 +23,11 @@ public struct SwiftDataEraser: DataEraser {
     /// `bodyPhotoExportDirectory` : le dossier de l'archive d'export des photos de corps, supprimé avec elles.
     /// `runGPXDirectory` : le dossier du fichier GPX d'une course à partager (un tracé, donc des positions), supprimé avec les
     /// exports.
+    /// `watchWorkouts` : la montre, à qui l'effacement d'Apple Santé demande de supprimer ce qu'elle a écrit ; `nil` sans montre.
     public init(container: ModelContainer, defaultsSuite: String?, defaultsDomain: String, healthEraser: any HealthErasing,
                 notifications: (any NotificationCanceling)?, widgets: (any WidgetPublishing)?, exportsDirectory: URL,
-                bodyPhotos: (any BodyPhotoStore)? = nil, bodyPhotoExportDirectory: URL? = nil, runGPXDirectory: URL? = nil) {
+                bodyPhotos: (any BodyPhotoStore)? = nil, bodyPhotoExportDirectory: URL? = nil, runGPXDirectory: URL? = nil,
+                watchWorkouts: (any WatchWorkoutErasing)? = nil) {
         self.container = container
         self.defaultsSuite = defaultsSuite
         self.defaultsDomain = defaultsDomain
@@ -35,11 +38,17 @@ public struct SwiftDataEraser: DataEraser {
         self.bodyPhotos = bodyPhotos
         self.bodyPhotoExportDirectory = bodyPhotoExportDirectory
         self.runGPXDirectory = runGPXDirectory
+        self.watchWorkouts = watchWorkouts
     }
 
-    /// Une erreur de l'effacement des photos de corps ou d'Apple Santé est relancée après que tout le reste a été fait.
+    /// Une erreur de l'effacement des photos de corps ou d'Apple Santé est relancée après que tout le reste a été fait. Avec
+    /// Apple Santé, les entraînements des séances de musculation sont lus avant de vider le magasin, puis leur suppression est
+    /// envoyée à la montre une fois le magasin vidé : sans effet sur ceux de l'iPhone, que `deleteAllSamplesWrittenByPulse`
+    /// supprime.
     public func eraseEverything(options: EraseOptions) async throws {
-        try await StoreWiper(modelContainer: container).wipeAll()
+        let wiper = StoreWiper(modelContainer: container)
+        let watchWorkoutIDs = options.includeAppleHealth && watchWorkouts != nil ? await wiper.strengthWorkoutIDs() : []
+        try await wiper.wipeAll()
         var bodyPhotosError: (any Error)?
         do {
             try await bodyPhotos?.deleteAll()
@@ -62,6 +71,7 @@ public struct SwiftDataEraser: DataEraser {
         }
         var healthError: (any Error)?
         if options.includeAppleHealth {
+            for workoutID in watchWorkoutIDs { await watchWorkouts?.forwardDeletion(workoutID: workoutID) }
             do {
                 try await healthEraser.deleteAllSamplesWrittenByPulse()
             } catch {

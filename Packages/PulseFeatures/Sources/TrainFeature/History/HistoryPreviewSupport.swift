@@ -6,13 +6,18 @@ import SwiftUI
 /// Des séances en mémoire pour les aperçus : une séance Hevy en septembre, une séance Hevy et une séance Pulse abandonnée en octobre.
 @MainActor
 enum HistoryPreviewSupport {
-    static func environment(withSessions: Bool = true) async -> TrainEnvironment {
+    /// `withHeartRate` : la séance « Push » est liée à un entraînement Santé de l'aperçu, dont la FC se lit comme en vrai.
+    static func environment(withSessions: Bool = true, withHeartRate: Bool = false) async -> TrainEnvironment {
         let now = TrainPreviewSupport.date(day: 2, hour: 9)
+        let writer = StubWorkoutHealthWriter()
+        let workoutID = UUID()
+        if withHeartRate { await writer.setHeartRate(WorkoutHeartRateSummary(average: 118, max: 162), forWorkout: workoutID) }
         let environment = TrainPreviewSupport.environment(
             profiles: InMemoryProfileRepository(), programs: InMemoryProgramRepository(), recovery: InMemoryRecoveryRepository(
-                calendar: TrainPreviewSupport.calendar), now: now)
+                calendar: TrainPreviewSupport.calendar), now: now, healthWriter: withHeartRate ? writer : nil)
         guard withSessions else { return environment }
-        for session in sessions(now: now) {
+        for var session in sessions(now: now) {
+            if withHeartRate, session.id == pushID { session.healthKitUUID = workoutID.uuidString }
             try? await environment.workouts.save(session)
         }
         _ = try? await environment.records.recomputeAll()
@@ -114,6 +119,7 @@ struct HistoryPreviewHost: View {
 /// Affiche le détail de la séance Hevy « Push » de l'aperçu.
 struct SessionDetailPreviewHost: View {
     @State private var model: SessionDetailModel?
+    var withHeartRate = false
 
     var body: some View {
         NavigationStack {
@@ -124,7 +130,7 @@ struct SessionDetailPreviewHost: View {
             }
         }
         .task {
-            let environment = await HistoryPreviewSupport.environment()
+            let environment = await HistoryPreviewSupport.environment(withHeartRate: withHeartRate)
             model = SessionDetailModel(environment: environment, sessionID: HistoryPreviewSupport.pushID ?? UUID())
         }
         .preferredColorScheme(.light)
@@ -150,6 +156,11 @@ struct SessionDetailPreviewHost: View {
 
 #Preview("Détail d'une séance, accessibilité XL") {
     SessionDetailPreviewHost()
+        .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Détail avec la FC de la montre, accessibilité XL") {
+    SessionDetailPreviewHost(withHeartRate: true)
         .dynamicTypeSize(.accessibility3)
 }
 

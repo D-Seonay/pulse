@@ -350,6 +350,47 @@ Le principe : presque tout se vérifie sans montre. Il reste une liste courte et
 | Autonomie de la montre. | Règles du §9, séance HealthKit coupée à la fin ou à l'oubli. Mesure par le testeur. |
 | Deux versions différentes sur l'iPhone et la montre pendant une mise à jour. | Messages versionnés (§5.3). Un message inconnu est ignoré, avec un texte clair. |
 
+### Vérifications (2026-12-03)
+
+Lecture de la documentation Apple (pages du site développeur, fils du forum). Aucun simulateur n'a été lancé. Quand la documentation se tait, c'est écrit, et la décision suit la parade la plus prudente de la table ci-dessus.
+
+**(a) Suppression d'un entraînement écrit par la montre.**
+- La doc dit : « Your app can delete only those objects that it has previously saved to the HealthKit store » ([deleteObjects(of:predicate:)](https://developer.apple.com/documentation/healthkit/hkhealthstore/deleteobjects(of:predicate:withcompletion:))). Elle ne dit pas si l'app watchOS compagnon compte comme « la même app ».
+- Aujourd'hui, `HealthKitWorkoutWriter` supprime avec `HKQuery.predicateForObjects(from: HKSource.default())` (`deleteWorkout(id:)` et `deleteAllSamplesWrittenByPulse()`). `HKSource.default()` est « la source de l'app courante » ([HKSource.default()](https://developer.apple.com/documentation/healthkit/hksource/default())), donc la source de l'iPhone, `fr.seonay.pulse`. Un entraînement écrit par la montre porte l'identifiant `fr.seonay.pulse.watchkitapp`, une source différente. Le prédicat actuel ne le trouverait donc pas.
+- Pas de confirmation côté Apple : le fil du forum [683224](https://developer.apple.com/forums/thread/683224) signale déjà un écart entre `HKSource.default()` sur la montre et la source portée par les entraînements, sans réponse sur la suppression. Un autre développeur n'arrive pas à supprimer depuis l'iPhone des échantillons écrits par sa montre ([question Stack Overflow](https://stackoverflow.com/questions/73059855), sans réponse confirmée).
+- Décision : on suppose que l'iPhone ne peut pas supprimer ce que la montre a écrit. On retient la variante « suppression envoyée à la montre » du tableau ci-dessus. La tâche 2 ajoute `WatchMessage.deleteWorkout(UUID)` (envoyé par `transferUserInfo`, livraison garantie). Les tâches 9 et 13 en gèrent la réception et l'exécution sur la montre (`HKSource.default()` y est la bonne source).
+- L'effacement complet (`deleteAllSamplesWrittenByPulse`) ne couvre alors que l'iPhone. Les données écrites par la montre se suppriment par un message `deleteWorkout` quand elle est jointe, sinon depuis l'app Santé. Un test sur appareil (§13) pourra lever le doute : si l'iPhone sait finalement supprimer, le message reste inoffensif.
+
+**(b) `startWatchApp(with:completion:)`.**
+- Source : [startWatchApp(with:completion:)](https://developer.apple.com/documentation/healthkit/hkhealthstore/startwatchapp(with:completion:)). L'iPhone « lance ou réveille l'app watchOS compagnon » sur la montre jumelée. Le système appelle ensuite `handle(_:)` du délégué de l'app montre avec la `HKWorkoutConfiguration`.
+- La page ne cite aucun droit ni aucune clé d'Info.plist propre à cette méthode. Elle suppose l'autorisation HealthKit habituelle ([Running workout sessions](https://developer.apple.com/documentation/healthkit/running-workout-sessions)) : capacité HealthKit sur les deux cibles, textes `NSHealthShareUsageDescription` et `NSHealthUpdateUsageDescription` sur la montre. L'iPhone a déjà la capacité HealthKit.
+- Les conditions (app montre installée, montre à portée) ne sont pas détaillées. Elles se déduisent de la description. L'échec revient par le `completion`.
+- Décision : aucun droit à ajouter à l'iPhone. La tâche 9 déclare HealthKit et les deux textes (en « vous ») sur la cible montre. `startWatchApp` n'est jamais bloquant : un échec laisse la séance démarrer sans la montre (§5.5).
+
+**(c) `discardWorkout()` et la FC.**
+- La doc dit seulement : « Stops the collection of data and discards the current results without saving the workout » ([discardWorkout()](https://developer.apple.com/documentation/healthkit/hkworkoutbuilder/discardworkout())). Elle ne dit pas si des échantillons déjà enregistrés dans Santé restent. Le fil [112686](https://developer.apple.com/forums/thread/112686) n'a aucune réponse d'Apple. Le fil [853054](https://developer.apple.com/forums/thread/853054) montre que des échantillons liés à une séance (minutes d'exercice, énergie) peuvent survivre à la suppression d'un entraînement.
+- Décision : traiter la FC comme **possiblement conservée** dans Santé après un abandon. Conséquence pour le §5.6, « la montre jette » ne garantit pas l'absence d'échantillons de FC orphelins. On accepte ce cas : ce sont des échantillons de FC normaux, sans entraînement. Aucun code ne les supprime. Le point est ajouté à la vérification sur appareil (§13).
+
+**(d) WatchConnectivity.**
+- `isReachable` côté iPhone est vrai quand « a paired and active Apple Watch is in range, the corresponding WatchKit extension is running, and the WatchKit extension's `isReachable` is true ». Côté montre, il est vrai en avant-plan ou « running with a high priority in the background (for example, during a workout session) » ([isReachable](https://developer.apple.com/documentation/watchconnectivity/wcsession/isreachable)). Une séance d'entraînement active en arrière-plan garde donc la montre joignable, en théorie.
+- `sendMessage` depuis l'iPhone « ne réveille pas » l'app montre ; depuis la montre, il réveille l'iPhone ([sendMessage](https://developer.apple.com/documentation/watchconnectivity/wcsession/sendmessage(_:replyhandler:errorhandler:))). Les messages `transferUserInfo` sont livrés dans l'ordre, même app suspendue ([transferUserInfo](https://developer.apple.com/documentation/watchconnectivity/wcsession/transferuserinfo(_:))).
+- Simulateurs jumelés : Apple décrit le jumelage ([aide Xcode](https://help.apple.com/xcode/mac/9.3/en.lproj/devc98049be4.html)) mais ne documente pas les limites de WatchConnectivity en simulateur. La page de `transferUserInfo` recommande de tester sur appareils jumelés. Les fils du forum ([778532](https://developer.apple.com/forums/thread/778532), [13671](https://developer.apple.com/forums/thread/13671)) rapportent des `isReachable` à faux en simulateur.
+- Décision : ne pas compter sur `isReachable` en simulateur ni pour décider d'un chemin. Le code écoute `activationState`, tente `sendMessage` avec réponse sous 5 s, puis retombe sur « Non envoyé » ou `transferUserInfo` selon le message. Le test sur simulateur jumelé reste un essai à faire par Mathéo (§13), pas une preuve. Le vrai test d'arrière-plan se fait sur appareil (Q2).
+
+**(e) Info.plist d'une app watchOS 26 en une seule cible.**
+- [WKApplication](https://developer.apple.com/documentation/bundleresources/information-property-list/wkapplication) (watchOS 7+, booléen) : `true`. Sa page est vide. Elle marque l'app sans extension WatchKit.
+- [WKCompanionAppBundleIdentifier](https://developer.apple.com/documentation/bundleresources/information-property-list/wkcompanionappbundleidentifier) (chaîne) : l'identifiant de l'app iOS, soit `fr.seonay.pulse`. L'exemple Apple [multi-appareil](https://developer.apple.com/documentation/healthkit/building-a-multidevice-workout-app) demande de le changer à la main.
+- [WKRunsIndependentlyOfCompanionApp](https://developer.apple.com/documentation/bundleresources/information-property-list/wkrunsindependentlyofcompanionapp) (booléen) : `true` signifie que l'app marche sans l'app iOS. La doc ne dit rien de `false`. Pulse n'a pas de séance autonome sur la montre (non-objectif), donc `false`. À confirmer au premier `make build-watch` : si l'installation ou la validation de l'archive échoue, passer à `true`.
+- [WKBackgroundModes](https://developer.apple.com/documentation/bundleresources/information-property-list/wkbackgroundmodes) (tableau) : `workout-processing` seulement. La doc le dit nécessaire pour une séance active en arrière-plan, et la capacité « Background Modes » le pose.
+- La page [Running workout sessions](https://developer.apple.com/documentation/healthkit/running-workout-sessions) ajoute les deux textes HealthKit sur la montre.
+
+**Conséquences pour le plan**
+- Tâche 2 : ajouter `WatchMessage.deleteWorkout(UUID)` (transport `transferUserInfo`), avec test d'aller-retour.
+- Tâches 9 et 13 : la montre supprime l'entraînement demandé avec `HKSource.default()`. Aucun entitlement à ajouter pour `startWatchApp` ; capacité HealthKit et textes « vous » sur la montre.
+- Tâche 12 : Info.plist montre avec `WKApplication` = true, `WKCompanionAppBundleIdentifier` = `fr.seonay.pulse`, `WKRunsIndependentlyOfCompanionApp` = false, `WKBackgroundModes` = [`workout-processing`] ; `check-info-plist.sh` garde l'interdit côté iPhone.
+- §5.6 : une FC peut rester orpheline après `discardWorkout()` ; acceptée, à vérifier sur appareil.
+- `isReachable` reste un indice : côté montre, il grise les commandes comme le dit le §4.4 (la doc le garantit en avant-plan et pendant une séance d'entraînement). Mais aucun résultat n'en dépend : chaque commande attend sa réponse sous 5 s, sinon « Non envoyé » (§5.3). Si les simulateurs jumelés le donnent faux à tort, l'essai se fait sur appareil.
+
 ## 13. Laissé à Mathéo
 - Répondre aux questions du §11.
 - **Portail développeur et Xcode Cloud** : vérifier que l'identifiant de la montre et sa capacité HealthKit existent, puis lancer un premier build Xcode Cloud et vérifier que l'archive contient l'app montre.

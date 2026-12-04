@@ -89,6 +89,8 @@ struct AppDependencies: Sendable {
     let restSounds: any RestSoundPreferencesStore
     /// La course : son seul service, ses tracés, ses réglages et sa séance HealthKit.
     let run: RunDependencies
+    /// L'Apple Watch : le pont WatchConnectivity, son réglage, la FC du récap et la passation Santé.
+    let watch: WatchDependencies
     /// Les photos de séance et de corps, avec le verrou et l'authentification des photos de corps.
     let photos: PhotoDependencies
     let inspector: any StoreInspector
@@ -130,6 +132,8 @@ struct AppDependencies: Sendable {
         /// La course : séance HealthKit, localisation, voix, Live Activity et rappel d'oubli ; des doublures en mode mémoire et
         /// dans les tests.
         var run: RunAdapters
+        /// WatchConnectivity et l'ouverture de l'app montre ; des doublures en mode mémoire et dans les tests.
+        var watch: WatchAdapters
         /// Le dossier des photos de corps de l'app réelle ; en mémoire dans les modes des tests d'interface et dans les tests.
         var bodyPhotos: any BodyPhotoStore
         /// `nil` : la suppression totale n'a aucune notification à retirer.
@@ -182,7 +186,7 @@ struct AppDependencies: Sendable {
                             widgets: AppGroupWidgetPublisher(file: WidgetSnapshotFile.appGroup()),
                             morningScore: scheduler, restNotifier: scheduler, supplementReminders: scheduler, bedtimeReminders: scheduler,
                             bodyPhotoReminders: scheduler, supplementHealth: writer, sessionActivity: SessionActivityController(),
-                            run: .live(healthSession: writer != nil ? HealthKitRunRecorder() : nil, reminders: scheduler),
+                            run: .live(healthSession: writer != nil ? HealthKitRunRecorder() : nil, reminders: scheduler), watch: .live(),
                             bodyPhotos: FileBodyPhotoStore(directory: bodyPhotosDirectory), notificationCanceling: scheduler,
                             backgroundDelivery: launch.healthScenario == nil ? reader.map(HealthKitBackgroundDelivery.init) : nil,
                             inspector: nil, notificationStatus: { await UserNotificationAuthorizer.status() },
@@ -221,7 +225,7 @@ struct AppDependencies: Sendable {
             widgets: StubWidgetPublisher(), morningScore: StubNotificationScheduler(), restNotifier: StubRestTimerNotifier(),
             supplementReminders: StubSupplementReminderScheduler(), bedtimeReminders: StubBedtimeReminderScheduler(),
             bodyPhotoReminders: StubBodyPhotoReminderScheduler(), supplementHealth: nil,
-            sessionActivity: StubSessionActivityController(), run: .stubs, bodyPhotos: InMemoryBodyPhotoStore(),
+            sessionActivity: StubSessionActivityController(), run: .stubs, watch: .stubs, bodyPhotos: InMemoryBodyPhotoStore(),
             notificationCanceling: nil, backgroundDelivery: nil, inspector: inspector, notificationStatus: { .authorized },
             defaultsSuite: testingDefaultsSuite, calendar: calendar, now: now, launch: LaunchOptions())
         guard let dependencies = try? make(wiring, mode: .inMemory, error: storeError) else { crash(nil) }
@@ -254,11 +258,12 @@ struct AppDependencies: Sendable {
         let bodyMeasurements = SwiftDataBodyMeasurementRepository(modelContainer: container)
         let planning = PlanningService(profiles: profiles, programs: programs, workouts: workouts, scheduledDays: scheduledDays,
                                        calendar: calendar, now: wiring.now, activities: HealthActivities(healthCache, profiles, calendar))
+        let watch = WatchDependencies(wiring, workouts: workouts, profiles: profiles, measurements: bodyMeasurements)
         let stores = RefresherStores(
             profiles: profiles, programs: programs, recovery: recovery, storedWorkouts: storedWorkouts, scheduledDays: scheduledDays,
             userExercises: userExercises, bodyMeasurements: bodyMeasurements, healthCache: healthCache, activity: activity,
             planning: planning, container: container, runBestEfforts: UserDefaultsRunBestEffortStore(suiteName: wiring.defaultsSuite))
-        let refresher = makeRefresher(wiring, stores: stores, scores: scores)
+        let refresher = makeRefresher(wiring, stores: stores, scores: scores, watchHandoff: watch.handoff)
         let personalRecords = SwiftDataPersonalRecordRepository(modelContainer: container)
         let records = RecordsService(workouts: workouts, records: personalRecords, userExercises: userExercises,
                                      library: content, now: wiring.now)
@@ -271,7 +276,8 @@ struct AppDependencies: Sendable {
         let liveSession = ActiveSessionService(
             store: activeSession, workouts: workouts, profiles: profiles, settings: exerciseSettings, userExercises: userExercises,
             records: records, library: content, restNotifier: wiring.restNotifier, activity: wiring.sessionActivity, calendar: calendar,
-            now: wiring.now, health: healthExporter(wiring, workouts, profiles, bodyMeasurements), sessionPhotos: photos.sessionRepository)
+            now: wiring.now, watch: watch.bridge, health: watch.health, sessionPhotos: photos.sessionRepository, handoff: watch.handoff)
+        watch.connect(liveSession)
         return AppDependencies(
             health: wiring.health, healthSource: wiring.healthSource, notifications: wiring.notifications,
             liveSessionNotifications: wiring.liveSessionNotifications, checkInReminders: checkIns(wiring, stores, refresher),
@@ -287,9 +293,10 @@ struct AppDependencies: Sendable {
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
             sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
+            watch: watch,
             photos: photos, inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
             cloudSync: wiring.cloudSync, exporter: makeExporter(container: container, content: content),
-            eraser: makeEraser(wiring, container: container, refresher: refresher),
+            eraser: makeEraser(wiring, container: container, refresher: refresher, watch: watch.bridge),
             seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus)
     }
 
@@ -357,44 +364,15 @@ extension AppDependencies {
     /// Efface le magasin, les photos de corps et leur export, les préférences, les notifications, l'instantané du widget, les
     /// exports, le fichier GPX à partager et les rapports de diagnostic. Elle attend la fin d'un rafraîchissement en cours,
     /// qui republierait l'instantané effacé. Le dépôt des photos de corps est celui du câblage, que lit aussi leur service :
-    /// jamais un second sur le même dossier.
-    private static func makeEraser(_ wiring: Wiring, container: ModelContainer, refresher: DayRefresher) -> any DataEraser {
+    /// jamais un second sur le même dossier. Avec Apple Santé, la montre reçoit la suppression de ses entraînements (V2c §12 a).
+    private static func makeEraser(_ wiring: Wiring, container: ModelContainer, refresher: DayRefresher,
+                                   watch: WatchConnectivityBridge) -> any DataEraser {
         let store = SwiftDataEraser(container: container, defaultsSuite: wiring.defaultsSuite,
                                     defaultsDomain: wiring.defaultsSuite ?? Bundle.main.bundleIdentifier ?? "fr.seonay.pulse",
                                     healthEraser: wiring.healthEraser, notifications: wiring.notificationCanceling,
                                     widgets: wiring.widgets, exportsDirectory: SwiftDataExporter.exportsDirectory,
                                     bodyPhotos: wiring.bodyPhotos, bodyPhotoExportDirectory: BodyPhotoService.exportDirectory,
-                                    runGPXDirectory: RunGPXFile.directory)
+                                    runGPXDirectory: RunGPXFile.directory, watchWorkouts: watch)
         return DiagnosticReportsEraser(inner: SerializedDataEraser(refresher: refresher, inner: store), reports: diagnosticReports)
     }
-}
-
-// MARK: - Doublures des tests d'interface
-
-extension AppDependencies.Wiring {
-    #if DEBUG
-    /// Les modes des tests d'interface (mémoire, disque) n'écrivent ni dans les préférences, ni dans le groupe d'apps, ni dans
-    /// les notifications, ni dans le dossier des photos de corps de l'app réelle. L'écran en direct y a l'autorisation ;
-    /// l'onboarding garde le refus.
-    mutating func useMemoryDoubles(defaultsSuite suite: String) {
-        defaultsSuite = suite
-        notifications = StubNotificationAuthorizer(granted: false)
-        liveSessionNotifications = StubNotificationAuthorizer(granted: true)
-        widgets = StubWidgetPublisher()
-        morningScore = StubNotificationScheduler()
-        restNotifier = StubRestTimerNotifier()
-        supplementReminders = StubSupplementReminderScheduler()
-        bedtimeReminders = StubBedtimeReminderScheduler()
-        bodyPhotoReminders = StubBodyPhotoReminderScheduler()
-        sessionActivity = StubSessionActivityController()
-        run = .stubs
-        bodyPhotos = InMemoryBodyPhotoStore()
-        healthWriter = nil
-        supplementHealth = nil
-        healthEraser = StubHealthEraser()
-        notificationCanceling = nil
-        notificationStatus = { .authorized }
-        backgroundDelivery = nil
-    }
-    #endif
 }
