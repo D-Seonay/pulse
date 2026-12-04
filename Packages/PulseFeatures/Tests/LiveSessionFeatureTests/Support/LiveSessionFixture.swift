@@ -41,6 +41,10 @@ final class MutableClock: Sendable {
     func set(_ text: String) {
         value.withLock { $0 = LiveClock.date(text) }
     }
+
+    func set(_ date: Date) {
+        value.withLock { $0 = date }
+    }
 }
 
 /// Compte les retours haptiques demandés par le modèle.
@@ -62,6 +66,19 @@ final class HapticLog {
     }
 }
 
+/// Compte les sons demandés par le modèle ; `voiceOverRunning` fait comme si VoiceOver était allumé.
+@MainActor
+final class SoundLog {
+    var restEnded = 0
+    var tick = 0
+    var voiceOverRunning = false
+
+    var sounds: LiveSessionSounds {
+        LiveSessionSounds(restEnded: { [self] in restEnded += 1 }, tick: { [self] in tick += 1 },
+                          isVoiceOverRunning: { [self] in voiceOverRunning })
+    }
+}
+
 /// Un vrai `ActiveSessionService` sur des dépôts en mémoire, et l'environnement de la séance en direct construit dessus.
 @MainActor
 struct LiveFixture {
@@ -79,6 +96,9 @@ struct LiveFixture {
     let settings: InMemoryExerciseSettingsRepository
     let environment: LiveSessionEnvironment
     let haptics = HapticLog()
+    let sounds = SoundLog()
+    /// Les réglages du son de fin de repos, par défaut : son activé, bips 3-2-1 coupés.
+    let soundPreferences = InMemoryRestSoundPreferencesStore()
     /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
     let photos: SessionPhotoService
 
@@ -116,7 +136,7 @@ struct LiveFixture {
             sessionPhotos: withPhotos ? photos : nil)
         authorizer = StubNotificationAuthorizer(granted: notificationsGranted)
         environment = LiveSessionEnvironment(service: service, train: train, notifications: authorizer, calendar: calendar,
-                                             now: now)
+                                             now: now, soundPreferences: soundPreferences)
     }
 
     /// Bench (3 séries de 8 à 12, repos 120 s) puis pec deck (2 séries, repos 60 s).
@@ -150,7 +170,7 @@ struct LiveFixture {
     /// Un modèle sur une séance déjà démarrée avec `launch`.
     func startedModel(_ launch: SessionLaunch = pushLaunch) async throws -> LiveSessionModel {
         let session = try await service.start(launch)
-        return LiveSessionModel(session: session, environment: environment, haptics: haptics.haptics)
+        return LiveSessionModel(session: session, environment: environment, haptics: haptics.haptics, sounds: sounds.sounds)
     }
 
     func coordinator() -> LiveSessionCoordinator {

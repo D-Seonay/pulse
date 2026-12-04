@@ -52,7 +52,8 @@ struct AdaptationSettingsSection: View {
 
 // MARK: - Séance
 
-/// L'échauffement automatique, le repos par défaut, le poids de chaque barre et les disques disponibles.
+/// L'échauffement automatique, le repos par défaut et ses sons (réglés par appareil), le poids de chaque barre et les disques
+/// disponibles.
 struct SessionSettingsSection: View {
     /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger, en kilos ; en
     /// livres, `ProfileUnits.plateChoices(units:)`. Le poids d'une barre va de 2 à 40 kg par pas de 0,5 kg (de 5 à 90 lb par
@@ -79,6 +80,10 @@ struct SessionSettingsSection: View {
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            SettingsToggle(title: String(localized: "Son de fin de repos", bundle: .module),
+                           isOn: Binding(get: { model.restEndSound }, set: { model.setRestEndSound($0) }))
+            SettingsToggle(title: String(localized: "Bips 3-2-1", bundle: .module),
+                           isOn: Binding(get: { model.countdownBeeps }, set: { model.setCountdownBeeps($0) }))
             ForEach(BarType.allCases, id: \.self) { bar in
                 barStepper(bar)
             }
@@ -90,6 +95,11 @@ struct SessionSettingsSection: View {
             }
         } header: {
             Text(String(localized: "Séance", bundle: .module))
+        } footer: {
+            // Le réglage ne coupe que le son joué dans l'app : la notification garde le sien, réglé dans iOS.
+            Text(String(
+                localized: "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne.",
+                bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
     }

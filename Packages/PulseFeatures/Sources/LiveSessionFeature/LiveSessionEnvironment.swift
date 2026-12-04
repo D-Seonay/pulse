@@ -20,10 +20,14 @@ public struct LiveSessionEnvironment: Sendable {
     /// Ce qui ne se dit qu'une fois par appareil : l'avis « notifications désactivées ». En mémoire par défaut (tests, aperçus,
     /// séance saisie après coup, qui ne demande rien).
     public var once: any OnceLog
+    /// « Son de fin de repos » et « Bips 3-2-1 », réglés par appareil ; en mémoire par défaut (tests, aperçus, séance saisie
+    /// après coup, qui n'a pas de repos).
+    public var soundPreferences: any RestSoundPreferencesStore
 
     public init(service: ActiveSessionService, train: TrainEnvironment, notifications: any NotificationAuthorizing,
                 supplements: SupplementsEnvironment? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date,
-                reviewPrompt: ReviewPrompt? = nil, once: any OnceLog = InMemoryOnceLog()) {
+                reviewPrompt: ReviewPrompt? = nil, once: any OnceLog = InMemoryOnceLog(),
+                soundPreferences: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
         self.service = service
         self.train = train
         self.notifications = notifications
@@ -32,5 +36,6 @@ public struct LiveSessionEnvironment: Sendable {
         self.now = now
         self.reviewPrompt = reviewPrompt
         self.once = once
+        self.soundPreferences = soundPreferences
     }
 }

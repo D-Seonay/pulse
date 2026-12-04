@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseServices
 import UserNotifications
 
 /// La notification du score du matin, envoyée tout de suite, celle de la fin du repos, les rappels de compléments, ceux du
@@ -22,6 +23,8 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
     static let runForgottenIdentifier = "fr.seonay.pulse.run-forgotten"
     /// Le début de l'identifiant d'un rappel de photos de corps, suivi de son rang.
     static let bodyPhotoPrefix = "fr.seonay.pulse.body-photo."
+    /// Le son de fin de repos de Pulse (#186), le même que joue l'écran de séance : `Pulse/Sounds`, à la racine du paquet.
+    static let restEndSoundName = UNNotificationSoundName(PulseSound.restEnd.fileName)
 
     let now: @Sendable () -> Date
 
@@ -64,12 +67,14 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         center.removeDeliveredNotifications(withIdentifiers: [Self.restTimerIdentifier])
     }
 
-    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2).
+    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2), avec
+    /// le son Pulse. Comme tout son de notification, il se tait en mode silencieux ; le réglage « Son de fin de repos » ne le
+    /// coupe pas (il ne vaut que dans l'app), les réglages d'iOS le peuvent.
     static func restEndContent(_ message: RestEndMessage) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
-        content.sound = .default
+        content.sound = UNNotificationSound(named: restEndSoundName)
         content.interruptionLevel = .timeSensitive
         return content
     }
