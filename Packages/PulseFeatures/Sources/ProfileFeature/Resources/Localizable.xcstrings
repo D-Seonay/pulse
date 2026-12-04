@@ -958,6 +958,22 @@
         }
       }
     },
+    "Bips 3-2-1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3-2-1 beeps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bips 3-2-1"
+          }
+        }
+      }
+    },
     "Carte musculaire" : {
       "localizations" : {
         "en" : {
@@ -1882,6 +1898,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le compte iCloud est restreint : la synchronisation est coupée."
+          }
+        }
+      }
+    },
+    "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sound respects silent mode. When the screen is locked, the rest end notification plays instead."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne."
           }
         }
       }
@@ -3306,6 +3338,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sommeil"
+          }
+        }
+      }
+    },
+    "Son de fin de repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest end sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son de fin de repos"
           }
         }
       }

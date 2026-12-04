@@ -5,10 +5,10 @@ import PulseServices
 import UserNotifications
 
 /// Le délégué du centre de notifications : une notification touchée ouvre l'onglet de son lien ; l'app ouverte affiche les autres,
-/// mais tait le score du matin, déjà à l'écran (le passage au premier plan le retire du centre de notifications), et la fin du
-/// repos, que la vibration longue de l'écran de séance annonce déjà (spec M4 §15.2), et le rappel de check-in, que la bannière de
-/// l'accueil demande déjà. L'action « Pris » d'un rappel de complément enregistre la prise sans ouvrir l'app (spec M5 §7), comme
-/// une réponse rapide du rappel de check-in enregistre le check-in.
+/// mais tait le score du matin, déjà à l'écran (le passage au premier plan le retire du centre de notifications), la fin du
+/// repos quand l'écran de séance la voit et l'annonce déjà (vibration longue et son, spec M4 §15.2, #186), et le rappel de
+/// check-in, que la bannière de l'accueil demande déjà. L'action « Pris » d'un rappel de complément enregistre la prise sans
+/// ouvrir l'app (spec M5 §7), comme une réponse rapide du rappel de check-in enregistre le check-in.
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     /// La clé du lien dans `userInfo`, posée par `UserNotificationScheduler`.
     static let linkKey = "link"
@@ -16,11 +16,15 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     private let router: AppRouter
     private let supplements: SupplementService
     private let checkIns: CheckInReminderService?
+    /// Vrai quand l'écran de séance voit le repos finir en direct (`LiveSessionCoordinator.isWatchingRestEnd`).
+    private let sessionWatchesRestEnd: @MainActor @Sendable () -> Bool
 
-    init(router: AppRouter, supplements: SupplementService, checkIns: CheckInReminderService? = nil) {
+    init(router: AppRouter, supplements: SupplementService, checkIns: CheckInReminderService? = nil,
+         sessionWatchesRestEnd: @escaping @MainActor @Sendable () -> Bool = { false }) {
         self.router = router
         self.supplements = supplements
         self.checkIns = checkIns
+        self.sessionWatchesRestEnd = sessionWatchesRestEnd
     }
 
     /// Le jour d'un rappel de check-in ; `nil` pour une autre notification.
@@ -67,16 +71,20 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        Self.presentationOptions(forIdentifier: notification.request.identifier)
+        let identifier = notification.request.identifier
+        let watched = identifier == UserNotificationScheduler.restTimerIdentifier ? await sessionWatchesRestEnd() : false
+        return Self.presentationOptions(forIdentifier: identifier, sessionWatchesRestEnd: watched)
     }
 
-    /// Rien pour le score du matin, la fin du repos et le rappel de check-in, une bannière et un son pour le reste.
-    static func presentationOptions(forIdentifier identifier: String) -> UNNotificationPresentationOptions {
-        silentInForeground.contains(identifier) || identifier.hasPrefix(UserNotificationScheduler.checkInPrefix)
-            ? [] : [.banner, .sound]
+    /// Rien pour le score du matin et le rappel de check-in, ni pour la fin du repos quand l'écran de séance la voit (il joue
+    /// le même son, il n'en faut pas deux) ; une bannière et un son pour le reste, dont la fin du repos vue d'un autre onglet ou
+    /// derrière un écran plein (le son Pulse de la notification, qui respecte le mode silencieux).
+    static func presentationOptions(forIdentifier identifier: String,
+                                    sessionWatchesRestEnd: Bool = false) -> UNNotificationPresentationOptions {
+        if identifier == UserNotificationScheduler.restTimerIdentifier {
+            return sessionWatchesRestEnd ? [] : [.banner, .sound]
+        }
+        return identifier == UserNotificationScheduler.morningScoreIdentifier
+            || identifier.hasPrefix(UserNotificationScheduler.checkInPrefix) ? [] : [.banner, .sound]
     }
-
-    private static let silentInForeground: Set<String> = [
-        UserNotificationScheduler.morningScoreIdentifier, UserNotificationScheduler.restTimerIdentifier
-    ]
 }

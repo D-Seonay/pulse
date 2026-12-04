@@ -42,6 +42,10 @@ final class MutableClock: Sendable {
         value.withLock { $0 = LiveClock.date(text) }
     }
 
+    func set(_ date: Date) {
+        value.withLock { $0 = date }
+    }
+
     func advance(by seconds: TimeInterval) {
         value.withLock { $0 = $0.addingTimeInterval(seconds) }
     }
@@ -63,6 +67,21 @@ final class HapticLog {
                            restEnded: { [self] in restEnded += 1 }, exerciseDone: { [self] in exerciseDone += 1 },
                            sessionDone: { [self] in sessionDone += 1 }, tick: { [self] in tick += 1 },
                            soft: { [self] in soft += 1 })
+    }
+}
+
+/// Compte les sons demandés par le modèle ; `voiceOverRunning` fait comme si VoiceOver était allumé.
+@MainActor
+final class SoundLog {
+    var restEnded = 0
+    var restEndedAfterAnnouncement = 0
+    var tick = 0
+    var voiceOverRunning = false
+
+    var sounds: LiveSessionSounds {
+        LiveSessionSounds(restEnded: { [self] in restEnded += 1 },
+                          restEndedAfterAnnouncement: { [self] in restEndedAfterAnnouncement += 1 },
+                          tick: { [self] in tick += 1 }, isVoiceOverRunning: { [self] in voiceOverRunning })
     }
 }
 
@@ -95,6 +114,9 @@ struct LiveFixture {
     let settings: InMemoryExerciseSettingsRepository
     let environment: LiveSessionEnvironment
     let haptics = HapticLog()
+    let sounds = SoundLog()
+    /// Les réglages du son de fin de repos, par défaut : son activé, bips 3-2-1 coupés.
+    let soundPreferences = InMemoryRestSoundPreferencesStore()
     let restScreen: RestScreenLog
     /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
     let photos: SessionPhotoService
@@ -135,7 +157,8 @@ struct LiveFixture {
         let restScreen = RestScreenLog()
         self.restScreen = restScreen
         environment = LiveSessionEnvironment(service: service, train: train, notifications: authorizer, calendar: calendar,
-                                             now: now, restScreen: restScreen.control)
+                                             now: now, restScreen: restScreen.control,
+                                             soundPreferences: soundPreferences)
     }
 
     /// Bench (3 séries de 8 à 12, repos 120 s) puis pec deck (2 séries, repos 60 s).
@@ -169,7 +192,7 @@ struct LiveFixture {
     /// Un modèle sur une séance déjà démarrée avec `launch`.
     func startedModel(_ launch: SessionLaunch = pushLaunch) async throws -> LiveSessionModel {
         let session = try await service.start(launch)
-        return LiveSessionModel(session: session, environment: environment, haptics: haptics.haptics)
+        return LiveSessionModel(session: session, environment: environment, haptics: haptics.haptics, sounds: sounds.sounds)
     }
 
     func coordinator() -> LiveSessionCoordinator {

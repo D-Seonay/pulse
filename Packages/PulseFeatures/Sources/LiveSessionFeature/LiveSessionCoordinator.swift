@@ -131,6 +131,13 @@ public final class LiveSessionCoordinator {
         return flow
     }
 
+    /// Vrai quand l'écran de séance est présenté et voit le repos finir en direct : il joue alors lui-même le son de fin, et la
+    /// notification de fin de repos se tait au premier plan. Séance réduite (autre onglet) ou bandeau de repos qui ne se
+    /// redessine plus (écran recouvert) : faux, la notification sonne.
+    public func isWatchingRestEnd(at now: Date) -> Bool {
+        isPresented && liveModel?.isWatchingRestEnd(at: now) == true
+    }
+
     /// Le chevron de l'écran de séance : l'écran se ferme, la séance continue (repos, Live Activity) et le bandeau « Reprendre
     /// la séance » la rouvre sur le même modèle.
     public func minimize() {

@@ -51,6 +51,8 @@ public struct ProfileEnvironment: Sendable {
     public var checkInReminders: CheckInReminderService?
     /// La dernière synchronisation iCloud réussie et la dernière erreur, pour « Mes données ».
     public var cloudSync: any CloudSyncMonitoring
+    /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
+    public var restSounds: any RestSoundPreferencesStore
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -69,7 +71,8 @@ public struct ProfileEnvironment: Sendable {
                 bodyPhotoReminders: BodyPhotoReminders? = nil, train: TrainEnvironment? = nil,
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
                 checkInReminders: CheckInReminderService? = nil,
-                cloudSync: any CloudSyncMonitoring = NoCloudSync()) {
+                cloudSync: any CloudSyncMonitoring = NoCloudSync(),
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -94,6 +97,7 @@ public struct ProfileEnvironment: Sendable {
         self.healthAccess = healthAccess
         self.checkInReminders = checkInReminders
         self.cloudSync = cloudSync
+        self.restSounds = restSounds
     }
 }
 
