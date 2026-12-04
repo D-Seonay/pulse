@@ -34,16 +34,20 @@ public final class LiveSessionModel {
     private(set) var reachedRestEnd: Date?
     /// La dernière seconde du compte à rebours qui a fait vibrer : la `TimelineView` peut redessiner deux fois la même seconde.
     @ObservationIgnored private var lastCountdown: RestCountdownMark?
+    /// Le son de fin de repos et les bips 3-2-1 (#186).
+    @ObservationIgnored private var restSound: RestSoundCue
 
     private struct RestCountdownMark: Equatable {
         var restStartedAt: Date
         var second: Int
     }
 
-    init(session: LiveSession, environment: LiveSessionEnvironment, haptics: LiveSessionHaptics = .system) {
+    init(session: LiveSession, environment: LiveSessionEnvironment, haptics: LiveSessionHaptics = .system,
+         sounds: LiveSessionSounds = .system) {
         self.session = session
         self.environment = environment
         self.haptics = haptics
+        restSound = RestSoundCue(sounds: sounds, preferences: environment.soundPreferences)
         photos = session.isPastEntry ? nil : environment.train.sessionPhotos.map {
             SessionPhotosModel(service: $0, sessionID: session.id, calendar: environment.calendar)
         }
@@ -300,6 +304,15 @@ public final class LiveSessionModel {
         self.focus(KeypadField(exercise: exercise.id, set: next.id, kind: field.kind))
     }
 
+    private static var saveFailure: String {
+        String(localized: "Pulse n'a pas pu enregistrer ta séance.", bundle: .module)
+    }
+}
+
+// MARK: - Valeurs de la validation
+
+// Hors du corps de la classe, qui touche la limite de longueur de SwiftLint.
+extension LiveSessionModel {
     /// Le champ à remplir avant de valider : la charge d'un exercice à charge externe, puis les répétitions ou les secondes.
     /// Les valeurs sont celles que la validation prendrait (la proposition tant que la série n'est pas modifiée).
     private static func missingField(of set: LiveSet, in exercise: LiveExercise) -> KeypadField.Kind? {
@@ -316,10 +329,6 @@ public final class LiveSessionModel {
         case .reps: set.reps.map(Double.init)
         case .duration: set.durationSeconds.map(Double.init)
         }
-    }
-
-    private static var saveFailure: String {
-        String(localized: "Pulse n'a pas pu enregistrer ta séance.", bundle: .module)
     }
 }
 
@@ -345,7 +354,8 @@ extension LiveSessionModel {
     }
 
     /// L'écran appelle cette méthode à chaque seconde du repos : un tic sec pour chacune des trois dernières (3, 2, 1), une seule
-    /// fois par seconde et par repos, pour lever la tête du téléphone avant la vibration longue.
+    /// fois par seconde et par repos, pour lever la tête du téléphone avant la vibration longue (et un bip avec « Bips 3-2-1 »).
+    /// Un écran qui affiche le repos doit l'appeler : le son de fin en dépend (`RestSoundCue`).
     public func restCountdown(secondsLeft: Int) {
         guard let rest = session.rest, (1...Self.countdownSeconds).contains(secondsLeft),
               reachedRestEnd != rest.startedAt else { return }
@@ -353,17 +363,19 @@ extension LiveSessionModel {
         guard lastCountdown != mark else { return }
         lastCountdown = mark
         haptics.tick()
+        restSound.countdown(secondsLeft: secondsLeft, of: rest, at: environment.now())
     }
 
     static let countdownSeconds = 3
 
-    /// L'écran appelle cette méthode quand le repos arrive à sa fin : une vibration longue, une seule fois par repos, puis le
-    /// plein écran se ferme. Après +30 s, la nouvelle fin le ferme aussi, sans vibrer une deuxième fois.
+    /// L'écran appelle cette méthode quand le repos arrive à sa fin : une vibration longue et le son de fin, une seule fois par
+    /// repos, puis le plein écran se ferme. Après +30 s, la nouvelle fin le ferme aussi, sans vibrer ni sonner une deuxième fois.
     public func didReachRestEnd() {
         guard let rest = session.rest else { return }
         if reachedRestEnd != rest.startedAt {
             reachedRestEnd = rest.startedAt
             haptics.restEnded()
+            restSound.restEnded(rest, at: environment.now())
         }
         closeRestFullScreen()
     }
