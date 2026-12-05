@@ -46,51 +46,60 @@ struct SupplementDosePerKgTests {
 
     // MARK: - Arrondis
 
-    @Test func gramsRoundToReadableSteps() {
-        #expect(SupplementDosePerKg.rounded(0.34, unit: .gram) == 0.3)
-        #expect(SupplementDosePerKg.rounded(0.35, unit: .gram) == 0.4)
-        #expect(SupplementDosePerKg.rounded(7.48, unit: .gram) == 7.5)
-        #expect(SupplementDosePerKg.rounded(2.16, unit: .gram) == 2)
-        #expect(SupplementDosePerKg.rounded(2.88, unit: .gram) == 3)
-        #expect(SupplementDosePerKg.rounded(30.8, unit: .gram) == 31)
-        #expect(SupplementDosePerKg.rounded(9.9, unit: .gram) == 10)
+    /// Le pas suit la dose : le plus grand pas lisible (0,01, 0,02, 0,05, 0,1, 0,25, 0,5, puis 1, 2,5 et 5 × 10ⁿ) qui reste sous
+    /// 5 % de la valeur. L'erreur d'arrondi ne dépasse donc jamais 2,5 %.
+    @Test func theStepFollowsTheDose() {
+        #expect(SupplementDosePerKg.step(for: 7.48) == 0.25)
+        #expect(SupplementDosePerKg.step(for: 1.24) == 0.05)
+        #expect(SupplementDosePerKg.step(for: 0.35) == 0.01)
+        #expect(SupplementDosePerKg.step(for: 0.42) == 0.02)
+        #expect(SupplementDosePerKg.step(for: 30.8) == 1)
+        #expect(SupplementDosePerKg.step(for: 72.6) == 2.5)
+        #expect(SupplementDosePerKg.step(for: 225) == 10)
+        #expect(SupplementDosePerKg.step(for: 1_125) == 50)
+        #expect(SupplementDosePerKg.step(for: 12_000) == 500)
+        #expect(SupplementDosePerKg.step(for: 0.19) == nil)
     }
 
-    @Test func milligramsAndMicrogramsRoundToReadableSteps() {
-        #expect(SupplementDosePerKg.rounded(225, unit: .mg) == 230)
-        #expect(SupplementDosePerKg.rounded(204, unit: .mg) == 200)
-        #expect(SupplementDosePerKg.rounded(1_234, unit: .mg) == 1_230)
-        #expect(SupplementDosePerKg.rounded(37.4, unit: .mg) == 37)
-        #expect(SupplementDosePerKg.rounded(4.3, unit: .mg) == 4.5)
-        #expect(SupplementDosePerKg.rounded(0.42, unit: .mg) == 0.4)
-        #expect(SupplementDosePerKg.rounded(24.75, unit: .microgram) == 25)
-        #expect(SupplementDosePerKg.rounded(162.4, unit: .microgram) == 160)
+    @Test func dosesRoundToReadableValues() {
+        #expect(SupplementDosePerKg.rounded(7.48) == 7.5)
+        #expect(SupplementDosePerKg.rounded(1.24) == 1.25)
+        #expect(SupplementDosePerKg.rounded(2.16) == 2.2)
+        #expect(SupplementDosePerKg.rounded(9.9) == 10)
+        #expect(SupplementDosePerKg.rounded(0.35) == 0.35)
+        #expect(SupplementDosePerKg.rounded(0.427) == 0.42)
+        #expect(SupplementDosePerKg.rounded(30.8) == 31)
+        #expect(SupplementDosePerKg.rounded(72.6) == 72.5)
+        #expect(SupplementDosePerKg.rounded(225) == 230)
+        #expect(SupplementDosePerKg.rounded(204) == 200)
+        #expect(SupplementDosePerKg.rounded(1_234) == 1_250)
+        #expect(SupplementDosePerKg.rounded(24.75) == 25)
+        #expect(SupplementDosePerKg.rounded(162.4) == 160)
+        #expect(SupplementDosePerKg.rounded(1_125) == 1_150)
+        #expect(SupplementDosePerKg.rounded(437) == 440)
     }
 
-    @Test func internationalUnitsAndMillilitresRoundToReadableSteps() {
-        #expect(SupplementDosePerKg.rounded(1_125, unit: .iu) == 1_150)
-        #expect(SupplementDosePerKg.rounded(1_110, unit: .iu) == 1_100)
-        #expect(SupplementDosePerKg.rounded(437, unit: .iu) == 440)
-        #expect(SupplementDosePerKg.rounded(37.4, unit: .iu) == 37)
-        #expect(SupplementDosePerKg.rounded(7.4, unit: .ml) == 7.5)
-        #expect(SupplementDosePerKg.rounded(15.4, unit: .ml) == 15)
+    /// Aucune dose arrondie ne s'écarte de plus de 2,5 % de la dose calculée, des petites aux grandes valeurs.
+    @Test func roundingNeverMovesTheDoseByMoreThanTwoAndAHalfPercent() throws {
+        var value = 0.2
+        while value < 50_000 {
+            let rounded = try #require(SupplementDosePerKg.rounded(value))
+            #expect(abs(rounded - value) / value <= 0.025 + 1e-9, Comment(rawValue: "\(value) → \(rounded)"))
+            value *= 1.037
+        }
     }
 
-    /// Une dose minuscule ne s'arrondit jamais à zéro.
-    @Test func aTinyDoseNeverRoundsToZero() {
-        #expect(SupplementDosePerKg.rounded(0.02, unit: .gram) == 0.1)
-        #expect(SupplementDosePerKg.rounded(0.004, unit: .mg) == 0.1)
-        #expect(SupplementDosePerKg.rounded(0.3, unit: .iu) == 1)
-    }
-
-    @Test func roundingStepsPerUnit() {
-        #expect(SupplementDosePerKg.step(for: 0.5, unit: .gram) == 0.1)
-        #expect(SupplementDosePerKg.step(for: 5, unit: .gram) == 0.5)
-        #expect(SupplementDosePerKg.step(for: 50, unit: .gram) == 1)
-        #expect(SupplementDosePerKg.step(for: 50, unit: .mg) == 1)
-        #expect(SupplementDosePerKg.step(for: 500, unit: .mg) == 10)
-        #expect(SupplementDosePerKg.step(for: 500, unit: .iu) == 10)
-        #expect(SupplementDosePerKg.step(for: 5_000, unit: .iu) == 50)
+    /// Sous le plus petit pas affichable (0,01), la valeur n'est pas remontée : pas de dose, et une unité plus petite proposée.
+    @Test func aDoseTooSmallToDisplayIsBlockedWithASmallerUnit() {
+        #expect(SupplementDosePerKg.rounded(0.14) == nil)
+        #expect(SupplementDosePerKg.rounded(0.0075) == nil)
+        #expect(SupplementDosePerKg.calculate(ratio: 0.002, weightKg: 70, unit: .gram) == .tooSmall(smallerUnit: .mg))
+        #expect(SupplementDosePerKg.calculate(ratio: 0.0001, weightKg: 75, unit: .mg) == .tooSmall(smallerUnit: .microgram))
+        #expect(SupplementDosePerKg.calculate(ratio: 0.001, weightKg: 75, unit: .microgram) == .tooSmall(smallerUnit: nil))
+        #expect(SupplementDosePerKg.dose(ratio: 0.002, weightKg: 70, unit: .gram) == nil)
+        #expect(SupplementDosePerKg.calculate(ratio: 2, weightKg: 70, unit: .mg) == .dose(140))
+        #expect(SupplementDosePerKg.calculate(ratio: 0.1, weightKg: nil, unit: .gram) == .unavailable)
+        #expect(SupplementDosePerKg.calculate(ratio: 0.1, weightKg: 75, unit: .serving) == .unavailable)
     }
 
     // MARK: - Complément
@@ -106,7 +115,7 @@ struct SupplementDosePerKgTests {
         let creatine = supplement(dose: 7, perKg: 0.1)
         #expect(creatine.doseMode == .perKg(ratio: 0.1))
         #expect(creatine.dose(weightKg: 75) == 7.5)
-        #expect(creatine.resolvingDose(weightKg: 82).dose == 8)
+        #expect(creatine.resolvingDose(weightKg: 82).dose == 8.25)
         #expect(creatine.dose(weightKg: nil) == 7)
         #expect(creatine.resolvingDose(weightKg: nil) == creatine)
     }

@@ -29,9 +29,17 @@ public enum SupplementText {
         dose(supplement.dose, unit: supplement.unit)
     }
 
-    /// « 0,1 g/kg », « 3 mg/kg », « 40 UI/kg » : le ratio d'une dose selon le poids (#182), jusqu'au millième.
+    /// « 0,1 », « 0,0005 », « 1,23 », « 40 » : un ratio avec au moins trois chiffres significatifs, sans zéro superflu ni
+    /// séparateur de milliers. Un petit ratio ne s'affiche jamais « 0 ».
+    public static func ratioNumber(_ ratio: Double) -> String {
+        guard ratio.isFinite, ratio > 0 else { return number(ratio) }
+        let decimals = min(max(0, 2 - Int(log10(ratio).rounded(.down))), 9)
+        return ratio.formatted(.number.locale(appLocale).precision(.fractionLength(0...decimals)).grouping(.never))
+    }
+
+    /// « 0,1 g/kg », « 3 mg/kg », « 40 UI/kg » : le ratio d'une dose selon le poids (#182).
     public static func ratio(_ ratio: Double, unit: DoseUnit) -> String {
-        let value = ratio.formatted(.number.locale(appLocale).precision(.fractionLength(0...3)))
+        let value = ratioNumber(ratio)
         return switch unit {
         case .gram: String(localized: "\(value) g/kg", bundle: .module)
         case .mg: String(localized: "\(value) mg/kg", bundle: .module)

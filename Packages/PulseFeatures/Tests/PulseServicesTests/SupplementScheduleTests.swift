@@ -122,7 +122,6 @@ struct SupplementHealthDoseTests {
         #expect(SupplementHealthDose.amount(dose: 10, unit: .ml, type: .vitaminD) == nil)
         #expect(SupplementHealthDose.amount(dose: 400, unit: .iu, type: .magnesium) == nil)
         #expect(SupplementHealthDose.amount(dose: 0, unit: .mg, type: .caffeine) == nil)
-        #expect(SupplementHealthDose.entryAmount(for: SupplementFixtures.supplement()) == nil)
     }
 }
 

@@ -79,8 +79,26 @@ struct SupplementDosePerKgServiceTests {
         try await service.save(caffeine)
         try await service.take(supplementID: caffeine.id)
 
+        let intake = try #require(try await intakes().first)
+        #expect(intake.dose == 230 && intake.writtenToHealthKit)
         #expect(await health.saved.values.map(\.amount) == [230])
-        #expect(try await intakes().first?.dose == 230)
+        #expect(await health.saved.values.map(\.intakeID) == [intake.id])
+    }
+
+    /// Une écriture Santé réessayée plus tard écrit la dose de la prise, pas celle du nouveau poids.
+    @Test func aRetriedHealthWriteKeepsTheDoseOfTheIntake() async throws {
+        try await weigh(75, at: "2026-11-19T07:30")
+        await health.setFailsOnSave(true)
+        let caffeine = creatine(ratio: 3, dose: 200, health: .caffeine, unit: .mg)
+        try await service.save(caffeine)
+        try await service.take(supplementID: caffeine.id)
+        #expect(await health.saved.isEmpty)
+
+        clock.set("2026-11-20T08:00")
+        try await weigh(105, at: "2026-11-20T07:30")   // tendance 90 kg : 270 mg si la dose était recalculée
+        await health.setFailsOnSave(false)
+        await service.retryHealthWrites()
+        #expect(await health.saved.values.map(\.amount) == [230])
     }
 
     @Test func withoutAnyWeightTheLastSavedDoseIsUsed() async throws {
@@ -109,15 +127,6 @@ struct SupplementDosePerKgServiceTests {
         try await service.take(supplementID: fixed.id)
         #expect(try await service.overview().supplements.first?.dose == 5)
         #expect(try await intakes().first?.dose == 5)
-    }
-
-    /// La dose écrite dans Santé à chaque prise, vue du formulaire : celle du ratio et du poids.
-    @Test func healthEntryAmountUsesTheComputedDose() {
-        let caffeine = creatine(ratio: 3, dose: 200, health: .caffeine, unit: .mg)
-        #expect(SupplementHealthDose.entryAmount(for: caffeine, weightKg: 75) == 230)
-        #expect(SupplementHealthDose.entryAmount(for: caffeine, weightKg: nil) == 200)
-        let vitamin = creatine(ratio: 15, dose: 1_000, health: .vitaminD, unit: .iu)
-        #expect(SupplementHealthDose.entryAmount(for: vitamin, weightKg: 75) == 28.75)  // 1 150 UI ÷ 40
     }
 }
 
@@ -151,11 +160,108 @@ struct SupplementDosePerKgTextTests {
         #expect(SupplementText.ratio(0.2, unit: .ml) == "0,2 ml/kg")
     }
 
+    /// Un petit ratio garde ses chiffres significatifs : jamais « 0 g/kg ».
+    @Test func aSmallRatioKeepsItsSignificantDigits() {
+        #expect(SupplementText.ratio(0.0005, unit: .gram) == "0,0005 g/kg")
+        #expect(SupplementText.ratioNumber(0.000_012_3) == "0,0000123")
+        #expect(SupplementText.ratioNumber(1.2345) == "1,23")
+        #expect(SupplementText.ratioNumber(0.0333) == "0,0333")
+        #expect(SupplementText.ratioNumber(40) == "40")
+        #expect(SupplementText.ratioNumber(2_500) == "2500")
+    }
+
+    /// Une dose trop petite pour être affichée n'a pas d'aperçu : le formulaire propose une unité plus petite.
+    @Test func noPreviewForADoseTooSmallToDisplay() {
+        #expect(SupplementText.perKgPreview(ratio: 0.002, unit: .gram, weightKg: 70, units: PulseUnits(weightUnit: .kg)) == nil)
+    }
+
     @Test func ratioAndPreviewInEnglish() {
         AppLanguage.inEnglish {
             #expect(SupplementText.ratio(40, unit: .iu) == "40 IU/kg")
             #expect(SupplementText.perKgPreview(ratio: 0.1, unit: .gram, weightKg: 74.84, units: PulseUnits(weightUnit: .lb))
                 == "165 lb (74.8 kg) × 0.1 g/kg = 7.5 g")
         }
+    }
+}
+
+/// Le poids des doses se lit sur une fenêtre bornée (30 jours), l'historique complet seulement en repli, et une seule fois par
+/// coche.
+struct SupplementDosePerKgWeightReadTests {
+    private let repository = InMemorySupplementRepository()
+    private let measurements = RecordingBodyMeasurementRepository()
+    private let reminders = StubSupplementReminderScheduler()
+    private let clock = MutableClock("2026-11-20T07:00")
+    private let service: SupplementService
+
+    init() {
+        let clock = clock
+        service = SupplementService(supplements: repository, programs: InMemoryProgramRepository(),
+                                    profiles: InMemoryProfileRepository(), workouts: InMemoryWorkoutRepository(),
+                                    reminders: reminders, health: nil, measurements: measurements, calendar: TestClock.calendar,
+                                    now: { clock.now })
+    }
+
+    private func creatine() -> Supplement {
+        var supplement = SupplementFixtures.supplement("Créatine", dose: 7)
+        supplement.doseMode = .perKg(ratio: 0.1)
+        return supplement
+    }
+
+    @Test func aTakeReadsTheWeighInsOnceOnABoundedWindow() async throws {
+        try await measurements.add(75, at: "2026-11-19T07:30")
+        let supplement = creatine()
+        try await service.save(supplement)
+        await measurements.resetReads()
+
+        #expect(try await service.take(supplementID: supplement.id))
+        let reads = await measurements.reads
+        #expect(reads.count == 1)
+        #expect(!reads.contains(.distantPast))
+        #expect(try await repository.intakes(from: .distantPast, to: .distantFuture).first?.dose == 7.5)
+    }
+
+    @Test func theOverviewReadsOnlyTheRecentWindowWithARecentWeighIn() async throws {
+        try await measurements.add(75, at: "2026-11-19T07:30")
+        try await service.save(creatine())
+        await measurements.resetReads()
+        #expect(try await service.overview().weightKg == 75)
+        #expect(await !measurements.reads.contains(.distantPast))
+    }
+
+    /// Sans pesée récente, la dernière pesée, même ancienne, reste le poids : l'historique complet est lu en repli.
+    @Test func anOldWeighInIsStillFoundInTheFullHistory() async throws {
+        try await measurements.add(80, at: "2026-08-01T07:30")
+        try await service.save(creatine())
+        await measurements.resetReads()
+        #expect(try await service.overview().weightKg == 80)
+        #expect(await measurements.reads.contains(.distantPast))
+    }
+}
+
+/// Des pesées en mémoire qui notent le début de chaque lecture.
+actor RecordingBodyMeasurementRepository: BodyMeasurementRepository {
+    private let base = InMemoryBodyMeasurementRepository()
+    private(set) var reads: [Date] = []
+
+    func add(_ kilograms: Double, at text: String) async throws {
+        let date = TestClock.date(text)
+        try await base.save(BodyMeasurement(date: date, weightKg: kilograms, source: .manual, createdAt: date, updatedAt: date))
+    }
+
+    func resetReads() {
+        reads = []
+    }
+
+    func measurements(from: Date, to: Date) async throws -> [BodyMeasurement] {
+        reads.append(from)
+        return try await base.measurements(from: from, to: to)
+    }
+
+    func save(_ measurement: BodyMeasurement) async throws {
+        try await base.save(measurement)
+    }
+
+    func delete(id: UUID) async throws {
+        try await base.delete(id: id)
     }
 }

@@ -176,8 +176,10 @@ public final class SupplementService: Sendable {
     /// est horodatée maintenant, ou à la dernière minute du jour quand l'action d'un rappel de la veille arrive après minuit.
     @discardableResult
     public func take(supplementID: UUID, day: Date? = nil) async throws -> Bool {
-        let taken = try await queue.run { try await self.recordIntake(supplementID: supplementID, day: day) }
-        if taken { await rescheduleReminders() }
+        // Le poids se lit une fois : il fait la dose de la prise et celle des rappels replanifiés.
+        let weight = await currentWeightKg()
+        let taken = try await queue.run { try await self.recordIntake(supplementID: supplementID, day: day, weightKg: weight) }
+        if taken { await rescheduleReminders(weightKg: weight) }
         return taken
     }
 
@@ -188,7 +190,7 @@ public final class SupplementService: Sendable {
         if removed { await rescheduleReminders() }
     }
 
-    private func recordIntake(supplementID: UUID, day: Date?) async throws -> Bool {
+    private func recordIntake(supplementID: UUID, day: Date?, weightKg: Double?) async throws -> Bool {
         let now = now()
         let dayStart = calendar.startOfDay(for: day ?? now)
         guard var supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
@@ -197,7 +199,7 @@ public final class SupplementService: Sendable {
         guard !existing.contains(where: { $0.supplementID == supplementID }) else { return false }
         let takenAt = now >= dayStart && now < dayEnd ? now : min(now, dayEnd.addingTimeInterval(-60))
         // La dose du jour de la prise : un poids qui change ensuite ne réécrit pas l'historique.
-        let dose = supplement.dose(weightKg: await currentWeightKg())
+        let dose = supplement.dose(weightKg: weightKg)
         var intake = SupplementIntake(supplementID: supplementID, takenAt: takenAt, dose: dose, createdAt: now, updatedAt: now)
         try await supplements.save(intake)
         if let stock = supplement.stockDoses {
@@ -289,7 +291,12 @@ public final class SupplementService: Sendable {
 
     /// Recalcule tous les rappels des 14 prochains jours. Une lecture qui échoue laisse les rappels en place.
     public func rescheduleReminders() async {
-        guard let reminders, let schedule = try? await loadSchedule(weightKg: await currentWeightKg()) else { return }
+        await rescheduleReminders(weightKg: await currentWeightKg())
+    }
+
+    /// Les rappels, avec le poids déjà lu.
+    private func rescheduleReminders(weightKg: Double?) async {
+        guard let reminders, let schedule = try? await loadSchedule(weightKg: weightKg) else { return }
         let enabled = (try? await profiles.load())?.supplementRemindersEnabled ?? true
         await reminders.replaceSupplementReminders(with: SupplementReminderPlanner.reminders(schedule: schedule, now: now(),
                                                                                              enabled: enabled))

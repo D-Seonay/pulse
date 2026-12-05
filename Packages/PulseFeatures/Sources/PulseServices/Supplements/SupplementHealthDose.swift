@@ -32,11 +32,4 @@ public enum SupplementHealthDose {
         case .protein: 0
         }
     }
-
-    /// Ce que le complément écrirait à chaque prise, la dose selon le poids calculée avec `weightKg` (#182) ; `nil` sans type ou
-    /// sans unité convertible.
-    public static func entryAmount(for supplement: Supplement, weightKg: Double? = nil) -> Double? {
-        guard let type = supplement.healthType else { return nil }
-        return amount(dose: supplement.dose(weightKg: weightKg), unit: supplement.unit, type: type)
-    }
 }

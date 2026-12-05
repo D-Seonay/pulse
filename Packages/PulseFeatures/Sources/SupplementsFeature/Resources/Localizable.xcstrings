@@ -673,6 +673,38 @@
         }
       }
     },
+    "Dose trop petite pour être arrondie : vérifie ton ratio." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose too small to round: check your ratio."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose trop petite pour être arrondie : vérifie ton ratio."
+          }
+        }
+      }
+    },
+    "Dose trop petite pour être arrondie en %@ : indique ton ratio en %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose too small to round in %1$@: enter your ratio in %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose trop petite pour être arrondie en %1$@ : indique ton ratio en %2$@."
+          }
+        }
+      }
+    },
     "Doses restantes" : {
       "localizations" : {
         "en" : {
@@ -1517,6 +1549,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Régularité, 30 jours"
+          }
+        }
+      }
+    },
+    "Sans poids, Pulse ne peut pas recalculer ta dose : ajoute ton poids." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without your weight, Pulse can't recalculate your dose: add your weight."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans poids, Pulse ne peut pas recalculer ta dose : ajoute ton poids."
           }
         }
       }

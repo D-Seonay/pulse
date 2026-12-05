@@ -28,9 +28,9 @@ struct SupplementDraftPerKgTests {
     @Test func theSavedSupplementKeepsTheRatioAndTheComputedDose() {
         let supplement = creatine().supplement(existing: nil, order: 0, now: .now, weightKg: 82)
         #expect(supplement.doseMode == .perKg(ratio: 0.1))
-        #expect(supplement.dose == 8)
+        #expect(supplement.dose == 8.25)
         let reopened = SupplementDraft(supplement)
-        #expect(reopened.perKg && reopened.ratio == 0.1 && reopened.dose == 8)
+        #expect(reopened.perKg && reopened.ratio == 0.1 && reopened.dose == 8.25)
     }
 
     @Test func aFixedDoseSavesNoRatio() {
@@ -50,10 +50,10 @@ struct SupplementDraftPerKgTests {
         #expect(draft.problem(weightKg: 75) == "Indique ton ratio par kilo.")
         draft.ratio = 0.1
         #expect(draft.problem(weightKg: nil) == "Ajoute ton poids pour calculer ta dose.")
-        // Un complément déjà enregistré garde sa dernière dose calculée tant qu'aucun poids n'est connu.
+        // Une dose tapée avant n'est pas une dose calculée : sans poids, rien ne s'enregistre.
         draft.dose = 7.5
-        #expect(draft.problem(weightKg: nil) == nil)
-        #expect(draft.effectiveDose(weightKg: nil) == 7.5)
+        #expect(draft.problem(weightKg: nil) == "Ajoute ton poids pour calculer ta dose.")
+        #expect(draft.effectiveDose(weightKg: nil) == nil)
         draft.unit = .serving
         #expect(draft.problem(weightKg: 75) == "Choisis une unité de quantité pour une dose selon ton poids.")
     }
@@ -64,6 +64,75 @@ struct SupplementDraftPerKgTests {
         #expect(draft.availableUnits.contains(.serving))
         draft.setPerKg(true, weightKg: 75)
         #expect(draft.unit == .gram && !draft.availableUnits.contains(.serving))
+    }
+
+    /// Les doses passent au gramme le temps de la dose selon le poids, et reviennent en doses en dose fixe.
+    @Test func servingsComeBackWhenThePerKgDoseIsTurnedOff() {
+        var draft = SupplementDraft()
+        draft.unit = .serving
+        draft.dose = 2
+        draft.setPerKg(true, weightKg: 75)
+        #expect(draft.unit == .gram)
+        draft.setPerKg(false, weightKg: 75)
+        #expect(draft.unit == .serving && draft.dose == 2)
+        // Une unité choisie entre-temps reste.
+        draft.setPerKg(true, weightKg: 75)
+        draft.unit = .mg
+        draft.setPerKg(false, weightKg: 75)
+        #expect(draft.unit == .mg)
+    }
+
+    /// Une suggestion choisie sous un ratio déjà saisi garde l'unité du ratio : 3 mg/kg ne devient pas 3 g/kg.
+    @Test func aSuggestionKeepsTheUnitOfARatio() throws {
+        var draft = SupplementDraft()
+        draft.unit = .mg
+        draft.setPerKg(true, weightKg: 75)
+        draft.ratio = 3
+        let gramSuggestion = try #require(SupplementCatalog.suggestions.first { $0.unit == .gram })
+        draft.apply(gramSuggestion)
+        #expect(draft.unit == .mg && draft.perKg && draft.ratio == 3)
+        #expect(draft.availableUnits.contains(draft.unit))
+    }
+
+    /// Une suggestion en doses sous la dose selon le poids : le sélecteur ne reçoit jamais une unité absente de sa liste, et
+    /// la dose fixe reprend les doses de la suggestion.
+    @Test func aServingSuggestionUnderAPerKgDoseStaysInTheList() throws {
+        let serving = try #require(SupplementCatalog.suggestions.first { $0.unit == .serving })
+        var draft = SupplementDraft()
+        draft.unit = .gram
+        draft.setPerKg(true, weightKg: 75)
+        draft.apply(serving)
+        #expect(draft.availableUnits.contains(draft.unit))
+        draft.setPerKg(false, weightKg: 75)
+        #expect(draft.unit == .serving)
+    }
+
+    /// Sans poids, la dernière dose calculée ne vaut que pour le ratio et l'unité qui l'ont donnée.
+    @Test func withoutWeightAChangedRatioOrUnitCannotBeSaved() {
+        let saved = creatine().supplement(existing: nil, order: 0, now: .now, weightKg: 75)
+        var draft = SupplementDraft(saved)
+        #expect(draft.problem(weightKg: nil) == nil)
+        #expect(draft.effectiveDose(weightKg: nil) == 7.5)
+
+        draft.ratio = 0.2
+        #expect(draft.effectiveDose(weightKg: nil) == nil)
+        #expect(draft.problem(weightKg: nil) == "Sans poids, Pulse ne peut pas recalculer ta dose : ajoute ton poids.")
+        #expect(draft.problem(weightKg: 75) == nil)
+        draft.ratio = 0.1
+        #expect(draft.problem(weightKg: nil) == nil)
+        draft.unit = .mg
+        #expect(draft.problem(weightKg: nil) == "Sans poids, Pulse ne peut pas recalculer ta dose : ajoute ton poids.")
+    }
+
+    /// Une dose trop petite pour être affichée bloque l'enregistrement et propose une unité plus petite.
+    @Test func aDoseTooSmallAsksForASmallerUnit() {
+        var draft = creatine()
+        draft.ratio = 0.002
+        #expect(draft.effectiveDose(weightKg: 70) == nil)
+        #expect(draft.problem(weightKg: 70) == "Dose trop petite pour être arrondie en g : indique ton ratio en mg/kg.")
+        draft.unit = .microgram
+        draft.ratio = 0.001
+        #expect(draft.problem(weightKg: 70) == "Dose trop petite pour être arrondie : vérifie ton ratio.")
     }
 
     /// Aucune suggestion du catalogue ne remplit un ratio ni n'allume la dose selon le poids.
@@ -95,6 +164,16 @@ struct SupplementDraftPerKgTests {
             == "Dose calculée : 7,5 grammes, pour 75 kg à 0,1 gramme par kilo")
         #expect(SupplementLabels.disclaimer.contains("ratio que tu indiques"))
         #expect(SupplementLabels.disclaimer.hasPrefix("Pulse ne propose pas de dose."))
+    }
+
+    /// L'invite de la pesée : un poids type, au séparateur décimal de la langue et dans l'unité de l'app.
+    @Test func theWeighInPromptFollowsTheLocaleAndTheUnit() {
+        #expect(SupplementLabels.weighInPrompt(units: PulseUnits(weightUnit: .kg)) == "78,4")
+        #expect(SupplementLabels.weighInPrompt(units: PulseUnits(weightUnit: .lb)) == "172,8")
+        AppLanguage.inEnglish {
+            #expect(SupplementLabels.weighInPrompt(units: PulseUnits(weightUnit: .kg)) == "78.4")
+            #expect(SupplementLabels.weighInPrompt(units: PulseUnits(weightUnit: .lb)) == "172.8")
+        }
     }
 
     @Test func labelsInEnglish() {

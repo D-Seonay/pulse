@@ -18,7 +18,8 @@ struct SupplementWeighInSheet: View {
             Section {
                 HStack(spacing: 8) {
                     TextField(String(localized: "Poids, en \(PulseSpoken.weightUnitName(units: units))", bundle: .module),
-                              value: $weight, format: .number.locale(PulseLocale.current), prompt: Text(verbatim: "78,4"))
+                              value: $weight, format: .number.locale(PulseLocale.current),
+                              prompt: Text(verbatim: SupplementLabels.weighInPrompt(units: units)))
                         .pulseNumericKeyboard()
                         .focused($isFocused)
                         .font(PulseFont.value(.title2))

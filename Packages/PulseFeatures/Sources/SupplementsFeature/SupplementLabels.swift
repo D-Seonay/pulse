@@ -131,6 +131,12 @@ enum SupplementLabels {
 
     // MARK: - Dose selon le poids (#182)
 
+    /// L'invite du champ de pesée : 78,4 kg dans l'unité de l'app (« 78,4 », « 172,8 » en livres), au séparateur décimal de la
+    /// langue.
+    static func weighInPrompt(units: PulseUnits = .current) -> String {
+        units.displayedWeightNumber(units.editableWeight(kilograms: 78.4), maxFractionDigits: 1)
+    }
+
     /// « g/kg », « UI/kg » : l'unité d'un ratio par kilo, pour le sélecteur.
     static func ratioUnit(_ unit: DoseUnit) -> String {
         switch unit {
@@ -150,8 +156,8 @@ enum SupplementLabels {
 
     /// « Dose calculée : 7,5 grammes, pour 75 kg à 0,1 gramme par kilo » : l'aperçu du calcul dit, sans les symboles.
     static func perKgPreviewSpoken(dose: Double, ratio: Double, unit: DoseUnit, weight: String) -> String {
-        let ratioValue = ratio.formatted(.number.locale(PulseLocale.current).precision(.fractionLength(0...3)))
-        let ratioWord = unitWord(unit, isSingular: PulseLocale.takesSingular((ratio * 1_000).rounded() / 1_000))
+        let ratioValue = SupplementText.ratioNumber(ratio)
+        let ratioWord = unitWord(unit, isSingular: PulseLocale.takesSingular(ratio))
         return String(localized: "Dose calculée : \(doseSpoken(dose, unit: unit)), pour \(weight) à \(ratioValue) \(ratioWord) par kilo",
                       bundle: .module)
     }

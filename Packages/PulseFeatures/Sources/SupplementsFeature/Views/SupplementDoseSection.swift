@@ -26,11 +26,6 @@ struct SupplementDoseSection: View {
             Text(footer)
         }
         .listRowBackground(PulsePalette.surface)
-        .sheet(isPresented: $weighsIn, onDismiss: model.clearWeighInError) {
-            NavigationStack {
-                SupplementWeighInSheet(model: model)
-            }
-        }
     }
 
     private var footer: String {
@@ -82,11 +77,18 @@ struct SupplementDoseSection: View {
                     dose: dose, ratio: ratio, unit: draft.unit,
                     weight: PulseUnits.current.weight(SupplementDosePerKg.calculationWeight(weightKg), maxFractionDigits: 1)))
                 .accessibilityIdentifier(SupplementsIdentifiers.formPreview)
-        } else if model.weightKg == nil, let dose = draft.dose, dose > 0 {
+        } else if model.weightKg == nil, let dose = draft.fallbackDose {
             doseResult(SupplementText.dose(dose, unit: draft.unit),
                        caption: String(localized: "Dernière dose calculée, gardée jusqu'à ta prochaine pesée.", bundle: .module))
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier(SupplementsIdentifiers.formPreview)
+        } else if draft.ratio != nil, let problem = draft.perKgProblem(weightKg: model.weightKg) {
+            // Une dose trop petite (avec l'unité à prendre), ou un ratio changé sans poids pour le recalculer.
+            Text(problem)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.bad)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
         }
     }
 
@@ -118,6 +120,12 @@ struct SupplementDoseSection: View {
                 Button(String(localized: "Ajouter mon poids", bundle: .module)) { weighsIn = true }
                     .frame(minHeight: 44)
                     .accessibilityIdentifier(SupplementsIdentifiers.formAddWeight)
+                    // Sur le bouton : posée sur la section, la feuille s'appliquerait à chacune de ses rangées.
+                    .sheet(isPresented: $weighsIn, onDismiss: model.clearWeighInError) {
+                        NavigationStack {
+                            SupplementWeighInSheet(model: model)
+                        }
+                    }
             }
         }
         .padding(.vertical, 4)
