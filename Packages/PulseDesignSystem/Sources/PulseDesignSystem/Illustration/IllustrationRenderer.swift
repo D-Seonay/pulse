@@ -5,6 +5,22 @@ import SwiftUI
 /// détouré d'un liseré vide pour qu'un bras se lise devant le tronc, et le matériel en trait fin. Les muscles principaux de
 /// l'exercice prennent des points pleins, le reste du corps des points plus petits, les membres de derrière plus petits encore :
 /// le contraste dit ce qui travaille, comme sur la carte musculaire.
+/// Ce qui ne change pas d'une image à l'autre : l'illustration, son matériel, les segments soulignés et le cadre de tout le
+/// mouvement. Préparé une fois par vue, pas à chaque image.
+struct IllustrationScene {
+    let illustration: ExerciseIllustration
+    let equipment: Equipment
+    let highlighted: Set<IllustrationSegment>
+    let bounds: CGRect
+
+    init(illustration: ExerciseIllustration, equipment: Equipment, highlighted: Set<Muscle> = []) {
+        self.illustration = illustration
+        self.equipment = equipment
+        self.highlighted = IllustrationRenderer.segments(for: highlighted)
+        bounds = IllustrationRenderer.bounds(for: illustration, equipment: equipment)
+    }
+}
+
 enum IllustrationRenderer {
     enum Fill {
         case halftone
@@ -49,7 +65,7 @@ enum IllustrationRenderer {
             let joints = PoseKinematics.joints(for: frame, view: illustration.view, anchor: illustration.anchor)
             let parts = IllustrationBody.parts(joints, view: illustration.view, torsoScale: frame.torsoScale ?? 1,
                                                showsLegs: illustration.showsLegs)
-            for shape in parts.flatMap(\.shapes) { bounds = bounds.union(shape.boundingRect) }
+            for part in parts { bounds = bounds.union(part.shape.boundingRect) }
             for stroke in IllustrationEquipment.strokes(for: illustration, joints: joints, equipment: equipment) where stroke.framed {
                 bounds = bounds.union(stroke.path.boundingRect)
             }
@@ -60,57 +76,46 @@ enum IllustrationRenderer {
         return bounds.insetBy(dx: -margin, dy: -margin)
     }
 
-    // swiftlint:disable:next function_parameter_count
-    static func draw(_ illustration: ExerciseIllustration, progress: Double, equipment: Equipment, highlighted: Set<Muscle>, fill: Fill,
-                     in context: inout GraphicsContext, size: CGSize) {
+    /// Dessine `scene` à `progress` : une passe par morceau. Le morceau efface d'abord son liseré (une seule opération de
+    /// fusion), puis se remplit d'un coup avec la trame préparée en motif (`tiledImage`) : plus de calque ni de découpe par forme.
+    static func draw(_ scene: IllustrationScene, progress: Double, fill: Fill, in context: inout GraphicsContext, size: CGSize) {
         guard size.width > 1, size.height > 1 else { return }
-        let transform = transform(fitting: bounds(for: illustration, equipment: equipment), in: size)
-        let scale = transform.a
+        let illustration = scene.illustration
+        let transform = transform(fitting: scene.bounds, in: size)
         let frame = PoseKeyframe.interpolate(illustration.start, illustration.end, progress: progress, view: illustration.view)
         let joints = PoseKinematics.joints(for: frame, view: illustration.view, anchor: illustration.anchor)
         let parts = IllustrationBody.parts(joints, view: illustration.view, torsoScale: frame.torsoScale ?? 1,
                                            showsLegs: illustration.showsLegs)
-        let strokes = IllustrationEquipment.strokes(for: illustration, joints: joints, equipment: equipment)
-        let lit = segments(for: highlighted)
+        let strokes = IllustrationEquipment.strokes(for: illustration, joints: joints, equipment: scene.equipment)
         let ink = PulsePalette.ink
+        // Un pas fixé par la taille du dessin, pas par le zoom : la trame reste la même d'un exercice à l'autre.
+        let spacing = max(1.6, min(size.width, size.height * 1.25) / 85)
+        let resolvedInk = ink.resolve(in: context.environment)
+        var patterns: [Double: GraphicsContext.Shading] = [:]
         context.drawLayer { layer in
             for stroke in strokes where !stroke.front {
                 draw(stroke, in: &layer, transform: transform, color: ink)
             }
             for part in parts {
-                let shapes = part.shapes.map { $0.applying(transform) }
-                clear(shapes, in: &layer, width: gap * 2 * scale)
-                let level = part.depth == .far ? farLevel : (lit.contains(part.segment) ? highlightLevel : bodyLevel)
+                let shape = part.shape.applying(transform)
+                layer.blendMode = .destinationOut
+                layer.fill(shape, with: .color(.black))
+                layer.stroke(shape, with: .color(.black), lineWidth: gap * 2 * transform.a)
+                layer.blendMode = .normal
                 switch fill {
                 case .halftone:
-                    // Un pas fixé par la taille du dessin, pas par le zoom : la trame reste la même d'un exercice à l'autre.
-                    let spacing = max(1.6, min(size.width, size.height * 1.25) / 85)
-                    for shape in shapes {
-                        layer.drawLayer { clipped in
-                            clipped.clip(to: shape)
-                            clipped.fill(dots(in: shape.boundingRect, spacing: spacing, level: level), with: .color(ink))
-                        }
-                    }
+                    let level = part.depth == .far ? farLevel : (scene.highlighted.contains(part.segment) ? highlightLevel : bodyLevel)
+                    let pattern = patterns[level] ?? HalftoneTile(spacing: spacing, level: level).shading(color: resolvedInk)
+                    patterns[level] = pattern
+                    layer.fill(shape, with: pattern)
                 case .solid:
-                    for shape in shapes {
-                        layer.fill(shape, with: .color(ink.opacity(part.depth == .far ? 0.38 : 1)))
-                    }
+                    layer.fill(shape, with: .color(ink.opacity(part.depth == .far ? 0.38 : 1)))
                 }
             }
             for stroke in strokes where stroke.front {
                 draw(stroke, in: &layer, transform: transform, color: ink)
             }
         }
-    }
-
-    /// Efface ce qui est déjà dessiné sous les formes, élargies du liseré.
-    private static func clear(_ shapes: [Path], in context: inout GraphicsContext, width: CGFloat) {
-        context.blendMode = .destinationOut
-        for shape in shapes {
-            context.fill(shape, with: .color(.black))
-            context.stroke(shape, with: .color(.black), lineWidth: width)
-        }
-        context.blendMode = .normal
     }
 
     private static func draw(_ stroke: IllustrationStroke, in context: inout GraphicsContext, transform: CGAffineTransform,
@@ -131,25 +136,46 @@ enum IllustrationRenderer {
         }
     }
 
-    /// Les points de la trame dans `rect`, calés sur la grille de toute la toile (rangées décalées d'un demi-pas) pour que les
-    /// morceaux se raccordent sans couture.
-    static func dots(in rect: CGRect, spacing: CGFloat, level: Double) -> Path {
-        var path = Path()
-        guard spacing > 0, rect.width > 0, rect.height > 0, level > 0 else { return path }
-        let radius = spacing * 0.5 * CGFloat(min(level, 1).squareRoot())
-        let rowStep = spacing * 0.866
-        var row = max(0, Int(((rect.minY - rowStep / 2) / rowStep).rounded(.down)))
-        var y = rowStep / 2 + CGFloat(row) * rowStep
-        while y <= rect.maxY + radius {
-            let shift = row.isMultiple(of: 2) ? spacing / 2 : spacing
-            var x = shift + ((rect.minX - shift) / spacing).rounded(.down) * spacing
-            while x <= rect.maxX + radius {
-                path.addEllipse(in: CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2))
-                x += spacing
+    /// Le motif de la trame : deux rangées de points, la seconde décalée d'un demi-pas comme une vraie trame. Posé en tuiles à
+    /// partir de l'origine de la toile, il cale tous les morceaux sur une seule grille.
+    struct HalftoneTile {
+        let size: CGSize
+        let dots: [CGRect]
+
+        init(spacing: CGFloat, level: Double) {
+            let rowStep = spacing * 0.866
+            size = CGSize(width: spacing, height: rowStep * 2)
+            let radius = spacing * 0.5 * CGFloat(min(max(level, 0), 1).squareRoot())
+            guard spacing > 0, radius >= 0.15 else {
+                dots = []
+                return
             }
-            y += rowStep
-            row += 1
+            let centers = [CGPoint(x: spacing / 2, y: rowStep / 2), CGPoint(x: 0, y: rowStep * 1.5), CGPoint(x: spacing, y: rowStep * 1.5)]
+            dots = centers.map { CGRect(x: $0.x - radius, y: $0.y - radius, width: radius * 2, height: radius * 2) }
         }
-        return path
+
+        /// Le motif en tuiles, dessiné dans `color` (déjà résolue pour l'apparence du `Canvas`) : une petite image tramée une fois,
+        /// en pixels à `pixelScale`, que le `Canvas` répète.
+        func shading(color: Color.Resolved, pixelScale: CGFloat = 3) -> GraphicsContext.Shading {
+            let width = max(1, Int((size.width * pixelScale).rounded()))
+            let height = max(1, Int((size.height * pixelScale).rounded()))
+            guard !dots.isEmpty,
+                  let bitmap = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                         space: CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB(),
+                                         bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+                return .color(.clear)
+            }
+            let scaleX = CGFloat(width) / size.width
+            let scaleY = CGFloat(height) / size.height
+            // CoreGraphics compte y vers le haut : la tuile est retournée pour garder la rangée décalée en bas.
+            bitmap.translateBy(x: 0, y: CGFloat(height))
+            bitmap.scaleBy(x: scaleX, y: -scaleY)
+            bitmap.setFillColor(color.cgColor)
+            for dot in dots {
+                bitmap.fillEllipse(in: dot)
+            }
+            guard let image = bitmap.makeImage() else { return .color(.clear) }
+            return .tiledImage(Image(decorative: image, scale: scaleX), origin: .zero)
+        }
     }
 }

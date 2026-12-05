@@ -19,6 +19,14 @@ struct LiveMovementTests {
         #expect(LiveMovement(reference: .content(id: "does-not-exist"), library: .bundled) == nil)
     }
 
+    @Test func hintFollowsTheToggle() {
+        #expect(LiveExerciseDetails.movementToggleHint(isShowing: false) == "Montre une silhouette qui fait le mouvement")
+        #expect(LiveExerciseDetails.movementToggleHint(isShowing: true) == "Masque la silhouette")
+        AppLanguage.inEnglish {
+            #expect(LiveExerciseDetails.movementToggleHint(isShowing: true) == "Hides the figure")
+        }
+    }
+
     @Test func toggleTextInFrenchAndEnglish() {
         #expect(LiveExerciseDetails.movementToggleText(isShowing: false) == "Voir le mouvement")
         #expect(LiveExerciseDetails.movementToggleText(isShowing: true) == "Masquer le mouvement")

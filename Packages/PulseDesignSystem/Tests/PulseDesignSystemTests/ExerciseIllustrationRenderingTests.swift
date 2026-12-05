@@ -35,6 +35,27 @@ struct ExerciseIllustrationRenderingTests {
         #expect(samples.allSatisfy { (0...1).contains($0) })
     }
 
+    @Test("en séance, la boucle s'arrête après quelques allers-retours ; sans limite, elle continue")
+    func loopLimit() {
+        let period = ExerciseIllustrationView.period
+        #expect(!ExerciseIllustrationView.isFinished(elapsed: period * 2.9, loops: 3))
+        #expect(ExerciseIllustrationView.isFinished(elapsed: period * 3, loops: 3))
+        #expect(!ExerciseIllustrationView.isFinished(elapsed: period * 100, loops: nil))
+    }
+
+    @Test("la trame tient dans un motif de deux rangées, la seconde décalée d'un demi-pas")
+    func halftoneTile() {
+        let tile = IllustrationRenderer.HalftoneTile(spacing: 4, level: 1)
+        #expect(tile.size.width == 4 && abs(tile.size.height - 4 * 0.866 * 2) < 1e-9)
+        let centers = tile.dots.map { CGPoint(x: $0.midX, y: $0.midY) }
+        #expect(centers.contains(CGPoint(x: 2, y: tile.size.height / 4)))
+        let secondRow = tile.size.height * 3 / 4
+        #expect(centers.contains(CGPoint(x: 0, y: secondRow)) && centers.contains(CGPoint(x: 4, y: secondRow)))
+        #expect(tile.dots.allSatisfy { abs($0.width - 4) < 1e-9 })
+        #expect(IllustrationRenderer.HalftoneTile(spacing: 4, level: 0.25).dots.allSatisfy { abs($0.width - 2) < 1e-9 })
+        #expect(IllustrationRenderer.HalftoneTile(spacing: 4, level: 0).dots.isEmpty)
+    }
+
     @Test("le cadre suit le mouvement, matériel compris, sans le montant de la poulie")
     func boundsFollowTheMovement() {
         let still = ExerciseIllustration(id: "still", anchor: .ankleNear, start: pose, end: pose,
@@ -64,18 +85,18 @@ struct ExerciseIllustrationRenderingTests {
         #expect(cable.contains { !$0.framed && $0.style == .line })
     }
 
-    @Test("la trame se cale sur une seule grille et respecte le niveau")
-    func halftoneDots() {
-        let rect = CGRect(x: 10, y: 10, width: 30, height: 20)
-        let full = IllustrationRenderer.dots(in: rect, spacing: 4, level: 1)
-        let faint = IllustrationRenderer.dots(in: rect, spacing: 4, level: 0.25)
-        #expect(!full.isEmpty && full.boundingRect.width > faint.boundingRect.width - 4)
-        #expect(IllustrationRenderer.dots(in: rect, spacing: 4, level: 0).isEmpty)
-        #expect(IllustrationRenderer.dots(in: .zero, spacing: 4, level: 1).isEmpty)
-        let shifted = IllustrationRenderer.dots(in: rect.offsetBy(dx: 2, dy: 0), spacing: 4, level: 1)
-        // Les rangées se décalent d'un demi-pas : deux morceaux voisins tombent toujours sur les mêmes colonnes.
-        let offset = abs(full.boundingRect.minX - shifted.boundingRect.minX)
-        #expect(abs(offset / 2 - (offset / 2).rounded()) < 1e-9)
+    @Test("les morceaux sont tracés dans un seul sens : leur union se remplit sans trou")
+    func partsShareOneOrientation() {
+        let pose = PoseKinematics.joints(for: curl(), progress: 1)
+        let parts = IllustrationBody.parts(pose, view: .side, torsoScale: 1, showsLegs: true)
+        // Le bras de devant : l'épaule (cercle) chevauche la capsule du bras, le point commun reste plein.
+        let upperArm = parts.last { $0.segment == .upperArm }
+        #expect(upperArm?.shape.contains(CGPoint(x: pose[.shoulderNear].x, y: pose[.shoulderNear].y)) == true)
+        let head = parts.first { $0.segment == .head }
+        #expect(head?.shape.contains(CGPoint(x: pose[.head].x, y: pose[.head].y - PoseProportions.headRadius * 0.6)) == true)
+        let torso = parts.first { $0.segment == .torso }
+        let middle = CGPoint(x: (pose[.hip].x + pose[.neck].x) / 2, y: (pose[.hip].y + pose[.neck].y) / 2)
+        #expect(torso?.shape.contains(middle) == true)
     }
 
     @Test("une capsule effilée couvre ses deux bouts")
@@ -84,7 +105,7 @@ struct ExerciseIllustrationRenderingTests {
         #expect(shape.contains(CGPoint(x: -2.5, y: 0)) && shape.contains(CGPoint(x: 11, y: 0)) && shape.contains(CGPoint(x: 5, y: 1.5)))
         #expect(!shape.contains(CGPoint(x: 11, y: 2)))
         let degenerate = IllustrationBody.capsule(PosePoint(x: 0, y: 0), 3, PosePoint(x: 0.5, y: 0), 1)
-        #expect(degenerate.boundingRect.width == 6)
+        #expect(abs(degenerate.boundingRect.width - 6) < 0.01)
     }
 
     @Test("VoiceOver lit la description dans la langue de l'app")

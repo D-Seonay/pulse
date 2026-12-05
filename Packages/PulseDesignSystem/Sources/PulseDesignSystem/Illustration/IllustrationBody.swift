@@ -2,7 +2,8 @@ import PulseDomain
 import SwiftUI
 
 /// Les morceaux de la silhouette d'une illustration, du fond vers l'avant : bras et jambe de derrière, tronc et tête, jambe
-/// puis bras de devant. Chaque morceau est une liste de formes (capsules effilées, cercles) qu'on trame une à une.
+/// puis bras de devant. Chaque morceau est un seul tracé fait de formes (capsules effilées, cercles) toutes orientées dans le
+/// même sens : rempli avec la règle non nulle, il donne leur union, que la trame remplit d'un coup.
 struct IllustrationBodyPart {
     enum Depth {
         case far
@@ -11,7 +12,17 @@ struct IllustrationBodyPart {
 
     let segment: IllustrationSegment
     let depth: Depth
-    let shapes: [Path]
+    let shape: Path
+
+    init(segment: IllustrationSegment, depth: Depth, shapes: [Path]) {
+        self.segment = segment
+        self.depth = depth
+        var shape = Path()
+        for piece in shapes {
+            shape.addPath(piece)
+        }
+        self.shape = shape
+    }
 }
 
 /// Les segments du corps, pour souligner les muscles principaux de l'exercice.
@@ -103,7 +114,13 @@ enum IllustrationBody {
         let points = outline.map { along, offset in
             PosePoint(x: hip.x + axis.x * along * unit + across.x * offset, y: hip.y + axis.y * along * unit + across.y * offset)
         }
-        return smoothClosed(points)
+        // Même sens que les capsules (aire signée négative) : sinon le tronc et un bras qui le croise s'annuleraient.
+        return smoothClosed(signedArea(points) > 0 ? points.reversed() : points)
+    }
+
+    /// L'aire signée d'un polygone (formule du lacet) : son signe dit le sens de parcours.
+    static func signedArea(_ points: [PosePoint]) -> Double {
+        zip(points, points.dropFirst() + points.prefix(1)).reduce(0) { $0 + $1.0.x * $1.1.y - $1.1.x * $1.0.y } / 2
     }
 
     /// Profil du tronc : (part de la longueur, écart vers l'avant), du bas du dos à l'épaule puis de la poitrine au ventre.
@@ -119,8 +136,12 @@ enum IllustrationBody {
 
     // MARK: Formes
 
+    /// Un cercle tracé dans le même sens que les capsules, pour que leur union se remplisse sans trou.
     static func circle(_ center: PosePoint, _ radius: Double) -> Path {
-        Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
+        var path = Path()
+        path.addLines(arc(center: center, radius: radius, from: 0, sweep: -2 * .pi))
+        path.closeSubpath()
+        return path
     }
 
     /// Une capsule effilée : deux cercles reliés par leurs tangentes extérieures.

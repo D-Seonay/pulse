@@ -1661,6 +1661,22 @@
         }
       }
     },
+    "Masque la silhouette" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hides the figure"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masque la silhouette"
+          }
+        }
+      }
+    },
     "Masquer le mouvement" : {
       "localizations" : {
         "en" : {

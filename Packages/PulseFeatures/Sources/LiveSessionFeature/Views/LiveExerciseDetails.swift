@@ -66,8 +66,9 @@ struct LiveExerciseDetails: View {
         if let movement {
             movementToggle
             if isShowingMovement {
+                // Trois allers-retours puis la pose de départ : la séance ne fait pas tourner l'animation sans fin.
                 ExerciseIllustrationView(illustration: movement.illustration, equipment: movement.equipment,
-                                         highlighted: movement.primaryMuscles)
+                                         highlighted: movement.primaryMuscles, loops: Self.movementLoops)
                     .frame(maxWidth: .infinity)
                     .frame(height: 150)
                     .pulseTransition(.opacity)
@@ -92,7 +93,15 @@ struct LiveExerciseDetails: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.borderless)
-        .accessibilityHint(String(localized: "Montre une silhouette qui fait le mouvement", bundle: .module))
+        .accessibilityHint(Self.movementToggleHint(isShowing: isShowingMovement))
+    }
+
+    /// Les allers-retours joués en séance avant que la silhouette s'arrête ; replier puis déplier la relance.
+    static let movementLoops = 3
+
+    nonisolated static func movementToggleHint(isShowing: Bool) -> String {
+        isShowing ? String(localized: "Masque la silhouette", bundle: .module)
+            : String(localized: "Montre une silhouette qui fait le mouvement", bundle: .module)
     }
 
     nonisolated static func movementToggleText(isShowing: Bool) -> String {

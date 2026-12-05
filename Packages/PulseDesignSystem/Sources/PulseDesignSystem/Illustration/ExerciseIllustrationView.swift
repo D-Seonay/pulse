@@ -3,7 +3,8 @@ import SwiftUI
 
 /// L'illustration d'un exercice (#183) : une silhouette en trame de points qui fait le mouvement en boucle, du départ à
 /// l'arrivée et retour. Avec « Réduire les animations », les deux positions côte à côte, fixes. En vignette, la pose de départ
-/// en silhouette pleine, que VoiceOver ignore (la ligne qui la porte se lit déjà).
+/// en silhouette pleine, que VoiceOver ignore (la ligne qui la porte se lit déjà). La boucle se met en pause hors de l'écran
+/// (défilement compris) et, avec `loops`, s'arrête sur la pose de départ après ce nombre d'allers-retours.
 public struct ExerciseIllustrationView: View {
     public enum Style: Sendable {
         case animated
@@ -14,18 +15,20 @@ public struct ExerciseIllustrationView: View {
     /// Un aller-retour complet, pauses comprises.
     nonisolated static let period = 2.8
 
-    private let illustration: ExerciseIllustration
-    private let equipment: Equipment
-    private let highlighted: Set<Muscle>
+    private let scene: IllustrationScene
     private let style: Style
+    private let loops: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    public init(illustration: ExerciseIllustration, equipment: Equipment, highlighted: [Muscle] = [], style: Style = .animated) {
-        self.illustration = illustration
-        self.equipment = equipment
-        self.highlighted = Set(highlighted)
+    /// `loops` : le nombre d'allers-retours avant l'arrêt (en séance) ; `nil` pour boucler tant que la vue est visible.
+    public init(illustration: ExerciseIllustration, equipment: Equipment, highlighted: [Muscle] = [], style: Style = .animated,
+                loops: Int? = nil) {
+        scene = IllustrationScene(illustration: illustration, equipment: equipment, highlighted: Set(highlighted))
         self.style = style
+        self.loops = loops
     }
+
+    private var illustration: ExerciseIllustration { scene.illustration }
 
     public var body: some View {
         switch style {
@@ -56,19 +59,19 @@ public struct ExerciseIllustrationView: View {
                     .aspectRatio(PoseCanvas.width / PoseCanvas.height, contentMode: .fit)
             }
         } else {
-            TimelineView(.animation(minimumInterval: 1.0 / 30)) { timeline in
-                canvas(progress: Self.phase(at: timeline.date.timeIntervalSinceReferenceDate), fill: .halftone)
-            }
-            .aspectRatio(PoseCanvas.width / PoseCanvas.height, contentMode: .fit)
+            IllustrationLoop(scene: scene, loops: loops)
+                .aspectRatio(PoseCanvas.width / PoseCanvas.height, contentMode: .fit)
         }
     }
 
     private func canvas(progress: Double, fill: IllustrationRenderer.Fill) -> some View {
-        Canvas { context, size in
-            IllustrationRenderer.draw(illustration, progress: progress, equipment: equipment, highlighted: highlighted, fill: fill,
-                                      in: &context, size: size)
-        }
-        .clipped()
+        IllustrationCanvas(scene: scene, progress: progress, fill: fill)
+    }
+
+    /// Vrai quand `loops` allers-retours sont joués depuis l'apparition ; jamais sans limite.
+    nonisolated static func isFinished(elapsed: Double, loops: Int?) -> Bool {
+        guard let loops else { return false }
+        return elapsed >= period * Double(loops)
     }
 
     /// Où en est la boucle à `seconds` : une pause au départ, l'aller en douceur, une pause à l'arrivée, le retour.
@@ -103,5 +106,47 @@ private struct SpokenImage: ViewModifier {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(label)
             .accessibilityAddTraits(.isImage)
+    }
+}
+
+private struct IllustrationCanvas: View {
+    let scene: IllustrationScene
+    let progress: Double
+    let fill: IllustrationRenderer.Fill
+
+    var body: some View {
+        Canvas { context, size in
+            IllustrationRenderer.draw(scene, progress: progress, fill: fill, in: &context, size: size)
+        }
+        .clipped()
+    }
+}
+
+/// La boucle animée : l'horloge ne tourne que si la vue est à l'écran et que ses allers-retours ne sont pas épuisés.
+private struct IllustrationLoop: View {
+    let scene: IllustrationScene
+    let loops: Int?
+    @State private var isVisible = true
+    @State private var isFinished = false
+    @State private var start = Date()
+
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !isVisible || isFinished)) { timeline in
+            let elapsed = timeline.date.timeIntervalSince(start)
+            let progress = isFinished || ExerciseIllustrationView.isFinished(elapsed: elapsed, loops: loops)
+                ? 0 : ExerciseIllustrationView.phase(at: elapsed)
+            IllustrationCanvas(scene: scene, progress: progress, fill: .halftone)
+        }
+        .onScrollVisibilityChange(threshold: 0.05) { isVisible = $0 }
+        .onAppear { isVisible = true }
+        .onDisappear { isVisible = false }
+        .task(id: isVisible) {
+            guard isVisible else { return }
+            start = Date()
+            isFinished = false
+            guard let loops else { return }
+            try? await Task.sleep(for: .seconds(ExerciseIllustrationView.period * Double(loops)))
+            if !Task.isCancelled { isFinished = true }
+        }
     }
 }
