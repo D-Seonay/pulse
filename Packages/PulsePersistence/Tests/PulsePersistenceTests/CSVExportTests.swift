@@ -50,6 +50,8 @@ import Testing
     #expect(profile.contains("running_level,training_age,training_age_set_at,focus,"))
     let recoveries = try String(contentsOf: folder.appendingPathComponent("daily_recoveries.csv"), encoding: .utf8)
     #expect(recoveries.contains("frozen_at,original_session_chosen"))
+    let supplements = try String(contentsOf: folder.appendingPathComponent("supplements.csv"), encoding: .utf8)
+    #expect(supplements.hasPrefix("id,name,form,dose,unit,dose_per_kg,timing,"))
 }
 
 @Test func csvCarriesExerciseSettingsAndTheV3Columns() async throws {

@@ -142,7 +142,7 @@ private let v2SyncedModels: [any PersistentModel.Type] = [
     PulseSchemaV7.StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
     PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self, PulseSchemaV2.StoredWorkoutSession.self,
     PulseSchemaV2.StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV8.StoredDailyRecovery.self,
-    PulseSchemaV8.StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self,
+    PulseSchemaV8.StoredCheckIn.self, PulseSchemaV13.StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self,
     StoredPersonalRecord.self
 ]
 
@@ -170,7 +170,7 @@ private func writeV1Store(in directory: URL, profileID: UUID) throws {
         PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self, PulseSchemaV2.StoredWorkoutSession.self,
         PulseSchemaV2.StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV1.StoredDailyRecovery.self,
         PulseSchemaV8.StoredCheckIn.self,
-        StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self
+        PulseSchemaV13.StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self
     ]
     let container = try makeFrozenContainer(PulseSchemaV1.self, synced: synced, in: directory)
     let context = ModelContext(container)

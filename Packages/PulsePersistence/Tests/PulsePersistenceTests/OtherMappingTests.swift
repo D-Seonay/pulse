@@ -57,6 +57,10 @@ private func withoutRawValues(_ recovery: DailyRecovery) -> DailyRecovery {
     bare.stockDoses = nil
     bare.lowStockThreshold = nil
     #expect(StoredSupplement(bare).toDomain() == bare)
+    var perKg = supplement
+    perKg.doseMode = .perKg(ratio: 0.1)
+    #expect(StoredSupplement(perKg).toDomain() == perKg)
+    #expect(StoredSupplement(perKg).dosePerKg == 0.1)
     let intake = Sample.intake(supplementID: supplement.id)
     #expect(StoredSupplementIntake(intake).toDomain() == intake)
 }

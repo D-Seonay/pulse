@@ -14,7 +14,7 @@ public enum PulseSchemaV4: VersionedSchema {
         PulseSchemaV11.StoredRoutineExercise.self, StoredUserExercise.self,
         StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self, PulseSchemaV8.StoredDailyRecovery.self,
         PulseSchemaV8.StoredCheckIn.self,
-        StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
+        PulseSchemaV13.StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
         PulseSchemaV10.StoredExerciseSettings.self
     ]
 
