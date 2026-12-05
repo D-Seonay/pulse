@@ -120,7 +120,39 @@ enum SupplementLabels {
         }
     }
 
-    static let disclaimer = String(localized: """
-        Pulse ne propose pas de dose. Suis la notice du produit ou l'avis d'un professionnel de santé.
-        """, bundle: .module)
+    /// Le pied de page de l'écran et du formulaire : Pulse ne conseille jamais de dose, et ne fait que calculer celle d'un ratio
+    /// saisi (#182).
+    static var disclaimer: String {
+        String(localized: """
+            Pulse ne propose pas de dose. Pour une dose selon ton poids, il calcule à partir du ratio que tu indiques ; il n'en \
+            propose pas. Suis la notice du produit ou l'avis d'un professionnel de santé.
+            """, bundle: .module)
+    }
+
+    // MARK: - Dose selon le poids (#182)
+
+    /// « g/kg », « UI/kg » : l'unité d'un ratio par kilo, pour le sélecteur.
+    static func ratioUnit(_ unit: DoseUnit) -> String {
+        switch unit {
+        case .gram: String(localized: "g/kg", bundle: .module)
+        case .mg: String(localized: "mg/kg", bundle: .module)
+        case .microgram: String(localized: "µg/kg", bundle: .module)
+        case .iu: String(localized: "UI/kg", bundle: .module)
+        case .ml: String(localized: "ml/kg", bundle: .module)
+        case .serving: String(localized: "dose", bundle: .module)
+        }
+    }
+
+    /// « grammes par kilo » : l'unité d'un ratio dite, pour la valeur du sélecteur.
+    static func ratioUnitSpoken(_ unit: DoseUnit) -> String {
+        String(localized: "\(unitSpoken(unit)) par kilo", bundle: .module)
+    }
+
+    /// « Dose calculée : 7,5 grammes, pour 75 kg à 0,1 gramme par kilo » : l'aperçu du calcul dit, sans les symboles.
+    static func perKgPreviewSpoken(dose: Double, ratio: Double, unit: DoseUnit, weight: String) -> String {
+        let ratioValue = ratio.formatted(.number.locale(PulseLocale.current).precision(.fractionLength(0...3)))
+        let ratioWord = unitWord(unit, isSingular: PulseLocale.takesSingular((ratio * 1_000).rounded() / 1_000))
+        return String(localized: "Dose calculée : \(doseSpoken(dose, unit: unit)), pour \(weight) à \(ratioValue) \(ratioWord) par kilo",
+                      bundle: .module)
+    }
 }

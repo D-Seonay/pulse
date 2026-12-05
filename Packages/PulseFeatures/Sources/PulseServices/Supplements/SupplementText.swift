@@ -29,6 +29,30 @@ public enum SupplementText {
         dose(supplement.dose, unit: supplement.unit)
     }
 
+    /// « 0,1 g/kg », « 3 mg/kg », « 40 UI/kg » : le ratio d'une dose selon le poids (#182), jusqu'au millième.
+    public static func ratio(_ ratio: Double, unit: DoseUnit) -> String {
+        let value = ratio.formatted(.number.locale(appLocale).precision(.fractionLength(0...3)))
+        return switch unit {
+        case .gram: String(localized: "\(value) g/kg", bundle: .module)
+        case .mg: String(localized: "\(value) mg/kg", bundle: .module)
+        case .microgram: String(localized: "\(value) µg/kg", bundle: .module)
+        case .iu: String(localized: "\(value) UI/kg", bundle: .module)
+        case .ml: String(localized: "\(value) ml/kg", bundle: .module)
+        case .serving: "\(value)/kg"
+        }
+    }
+
+    /// « 75 kg × 0,1 g/kg = 7,5 g » : le calcul d'une dose selon le poids, avec le poids du calcul (au dixième de kilo). En
+    /// livres, le ratio restant par kilo, le poids lu (en livres) est suivi des kilos du calcul : « 165 lb (74,8 kg) × 0,1 g/kg
+    /// = 7,5 g ». `nil` sans poids, sans ratio, ou en doses.
+    public static func perKgPreview(ratio: Double, unit: DoseUnit, weightKg: Double?, units: PulseUnits) -> String? {
+        guard let weightKg, let dose = SupplementDosePerKg.dose(ratio: ratio, weightKg: weightKg, unit: unit) else { return nil }
+        let kilograms = SupplementDosePerKg.calculationWeight(weightKg)
+        let kilogramText = "\(kilograms.formatted(.number.locale(appLocale).precision(.fractionLength(0...1)))) kg"
+        let weight = units.weightUnit == .kg ? kilogramText : "\(units.weight(weightKg, maxFractionDigits: 1)) (\(kilogramText))"
+        return "\(weight) × \(Self.ratio(ratio, unit: unit)) = \(Self.dose(dose, unit: unit))"
+    }
+
     /// 480 → « 8:00 ».
     public static func time(minutes: Int) -> String {
         let clamped = min(max(0, minutes), 24 * 60 - 1)

@@ -2,12 +2,17 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Le formulaire d'un complément (spec M5 §10), avant enregistrement. Une suggestion préremplit tout sauf la dose.
+/// Le formulaire d'un complément (spec M5 §10), avant enregistrement. Une suggestion préremplit tout sauf la dose (et le ratio).
 public struct SupplementDraft: Sendable, Equatable {
     public var name = ""
     public var form: SupplementForm = .capsule
+    /// La dose fixe saisie ; pour une dose selon le poids, la dernière dose calculée, gardée quand aucun poids n'est connu.
     public var dose: Double?
     public var unit: DoseUnit = .mg
+    /// « Dose selon mon poids » (#182) : la dose vient de `ratio` × le poids, Pulse ne fait que le calcul.
+    public var perKg = false
+    /// Le ratio par kilo saisi par l'utilisateur, dans l'unité du complément (g/kg, mg/kg…). Jamais prérempli.
+    public var ratio: Double?
     public var timing: SupplementTiming = .fixedTime
     /// L'heure d'une prise à heure fixe ou au coucher, en minutes après minuit.
     public var minutes = 8 * 60
@@ -33,6 +38,10 @@ public struct SupplementDraft: Sendable, Equatable {
         form = supplement.form
         dose = supplement.dose
         unit = supplement.unit
+        if case .perKg(let ratio) = supplement.doseMode {
+            perKg = true
+            self.ratio = ratio
+        }
         timing = supplement.timing
         minutes = supplement.timeOfDayMinutes ?? (supplement.timing == .bedtime ? Self.defaultBedtimeMinutes : 8 * 60)
         self.followsNights = supplement.timing == .bedtime && followsNights
@@ -44,7 +53,7 @@ public struct SupplementDraft: Sendable, Equatable {
         threshold = supplement.lowStockThreshold
     }
 
-    /// Préremplit depuis une suggestion ; la dose saisie reste, Pulse n'en propose jamais.
+    /// Préremplit depuis une suggestion ; la dose et le ratio saisis restent, Pulse n'en propose jamais.
     public mutating func apply(_ suggestion: SupplementSuggestion) {
         suggestionID = suggestion.id
         name = suggestion.name
@@ -71,10 +80,21 @@ public struct SupplementDraft: Sendable, Equatable {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Ce qui manque pour enregistrer ; `nil` quand le formulaire est complet.
-    public var problem: String? {
+    /// Ce qui manque pour enregistrer avec ce poids (le poids des calculs, en kilos) ; `nil` quand le formulaire est complet.
+    /// Une dose selon le poids sans poids connu s'enregistre seulement avec une dose déjà calculée (un complément modifié).
+    public func problem(weightKg: Double?) -> String? {
         if trimmedName.isEmpty { return String(localized: "Donne un nom au complément.", bundle: .module) }
-        guard let dose, dose > 0 else { return String(localized: "Indique ta dose par prise.", bundle: .module) }
+        if perKg {
+            guard let ratio, ratio > 0 else { return String(localized: "Indique ton ratio par kilo.", bundle: .module) }
+            guard SupplementDosePerKg.supports(unit) else {
+                return String(localized: "Choisis une unité de quantité pour une dose selon ton poids.", bundle: .module)
+            }
+            guard let dose = effectiveDose(weightKg: weightKg), dose > 0 else {
+                return String(localized: "Ajoute ton poids pour calculer ta dose.", bundle: .module)
+            }
+        } else {
+            guard let dose, dose > 0 else { return String(localized: "Indique ta dose par prise.", bundle: .module) }
+        }
         if days == .custom && weekdays.isEmpty { return String(localized: "Choisis au moins un jour.", bundle: .module) }
         return nil
     }
@@ -94,10 +114,11 @@ public struct SupplementDraft: Sendable, Equatable {
         usesTime && !(savesFollowingNights && habitualBedtime != nil)
     }
 
-    /// Ce qui sera écrit dans Apple Santé à chaque prise, ou pourquoi rien ne le sera ; `nil` sans type.
-    public var healthNote: String? {
+    /// Ce qui sera écrit dans Apple Santé à chaque prise (la dose calculée pour une dose selon le poids), ou pourquoi rien ne
+    /// le sera ; `nil` sans type.
+    public func healthNote(weightKg: Double?) -> String? {
         guard let healthType else { return nil }
-        guard let dose, dose > 0 else {
+        guard let dose = effectiveDose(weightKg: weightKg), dose > 0 else {
             return String(localized: "Chaque prise sera écrite dans Apple Santé.", bundle: .module)
         }
         guard let amount = SupplementHealthDose.amount(dose: dose, unit: unit, type: healthType) else {
@@ -112,13 +133,53 @@ public struct SupplementDraft: Sendable, Equatable {
         return String(localized: "Écrit dans Apple Santé : \(quantity) par prise.", bundle: .module)
     }
 
-    /// Le complément enregistré : `existing` garde son identifiant, son ordre, sa création et son archivage.
-    public func supplement(existing: Supplement?, order: Int, now: Date) -> Supplement {
-        Supplement(id: existing?.id ?? UUID(), name: trimmedName, form: form, dose: dose ?? 0, unit: unit, timing: timing,
-                   timeOfDayMinutes: usesTime ? minutes : nil, days: days,
+    /// Le complément enregistré : `existing` garde son identifiant, son ordre, sa création et son archivage. Une dose selon le
+    /// poids garde son ratio et la dose calculée avec `weightKg`, relue quand aucun poids n'est connu.
+    public func supplement(existing: Supplement?, order: Int, now: Date, weightKg: Double? = nil) -> Supplement {
+        Supplement(id: existing?.id ?? UUID(), name: trimmedName, form: form, dose: effectiveDose(weightKg: weightKg) ?? 0,
+                   unit: unit, dosePerKg: perKg ? ratio : nil, timing: timing, timeOfDayMinutes: usesTime ? minutes : nil, days: days,
                    customWeekdays: days == .custom ? Weekday.allCases.filter(weekdays.contains) : [],
                    stockDoses: stock.map { max(0, $0) }, lowStockThreshold: stock == nil ? nil : threshold.map { max(0, $0) },
                    reminderEnabled: reminder, healthKitType: healthType?.rawValue, isArchived: existing?.isArchived ?? false,
                    order: existing?.order ?? order, createdAt: existing?.createdAt ?? now, updatedAt: now)
+    }
+}
+
+// MARK: - Dose selon le poids (#182)
+
+extension SupplementDraft {
+    /// La dose calculée : le ratio × le poids, arrondie selon l'unité ; `nil` hors dose selon le poids, sans ratio ou sans poids.
+    public func computedDose(weightKg: Double?) -> Double? {
+        guard perKg, let ratio else { return nil }
+        return SupplementDosePerKg.dose(ratio: ratio, weightKg: weightKg, unit: unit)
+    }
+
+    /// La dose qui sera enregistrée : la dose fixe, ou la dose calculée (sans poids, la dernière calculée).
+    public func effectiveDose(weightKg: Double?) -> Double? {
+        guard perKg else { return dose }
+        return computedDose(weightKg: weightKg) ?? dose
+    }
+
+    /// « 75 kg × 0,1 g/kg = 7,5 g », l'aperçu du calcul ; `nil` sans ratio ou sans poids.
+    public func perKgPreview(weightKg: Double?, units: PulseUnits = .current) -> String? {
+        guard perKg, let ratio else { return nil }
+        return SupplementText.perKgPreview(ratio: ratio, unit: unit, weightKg: weightKg, units: units)
+    }
+
+    /// Les unités proposées : toutes pour une dose fixe, les unités de quantité pour une dose selon le poids.
+    var availableUnits: [DoseUnit] {
+        perKg ? DoseUnit.allCases.filter(SupplementDosePerKg.supports) : DoseUnit.allCases
+    }
+
+    /// Passe en dose selon le poids ou en dose fixe. En doses, l'unité passe au gramme (pas de « doses par kilo ») ; revenue en
+    /// dose fixe, la dose calculée remplit un champ vide.
+    public mutating func setPerKg(_ isOn: Bool, weightKg: Double?) {
+        guard isOn != perKg else { return }
+        if isOn {
+            if !SupplementDosePerKg.supports(unit) { unit = .gram }
+        } else if dose == nil {
+            dose = computedDose(weightKg: weightKg)
+        }
+        perKg = isOn
     }
 }

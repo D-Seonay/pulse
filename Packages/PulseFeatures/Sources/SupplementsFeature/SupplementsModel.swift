@@ -20,6 +20,8 @@ public final class SupplementsModel {
     /// L'erreur du formulaire ouvert (un enregistrement raté), affichée dans le formulaire plutôt que derrière lui.
     public private(set) var editorError: String?
     public private(set) var isSaving = false
+    /// L'erreur de la pesée saisie depuis le formulaire (#182), affichée dans sa feuille.
+    public private(set) var weighInError: String?
     /// Vrai après la première lecture : avant, la carte de l'accueil ne montre pas d'état vide.
     public private(set) var hasLoaded = false
     public var editor: Editor?
@@ -138,12 +140,12 @@ public final class SupplementsModel {
     /// Enregistre le formulaire. La première fois, demande l'autorisation des notifications pour un rappel, et l'accès à Apple
     /// Santé pour un type. Vrai quand le complément est enregistré ; un échec garde le formulaire ouvert avec `editorError`.
     public func save(_ draft: SupplementDraft, editing existing: Supplement?) async -> Bool {
-        guard draft.problem == nil, !isSaving else { return false }
+        guard problem(of: draft) == nil, !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
         do {
             let order = existing == nil ? try await environment.service.nextOrder() : 0
-            let supplement = draft.supplement(existing: existing, order: order, now: environment.now())
+            let supplement = draft.supplement(existing: existing, order: order, now: environment.now(), weightKg: weightKg)
             if supplement.reminderEnabled {
                 _ = await environment.notifications.requestAuthorization()
             }
@@ -162,6 +164,61 @@ public final class SupplementsModel {
         editor = nil
         await load()
         return true
+    }
+
+    // MARK: - Dose selon le poids (#182)
+
+    /// Le poids des calculs, en kilos ; `nil` sans poids connu.
+    public var weightKg: Double? { overview.weightKg }
+
+    /// Ce qui manque au formulaire pour être enregistré, avec le poids du jour.
+    public func problem(of draft: SupplementDraft) -> String? {
+        draft.problem(weightKg: weightKg)
+    }
+
+    /// Une pesée peut être ajoutée depuis le formulaire.
+    public var canAddWeight: Bool { environment.body != nil }
+
+    /// Enregistre une pesée manuelle, maintenant, comme l'écran Poids (le profil suit), puis relit le poids et replanifie les
+    /// rappels. Faux avec un poids refusé (hors de 20 à 400 kg) ou une écriture ratée, et `weighInError` le dit.
+    public func addWeight(kilograms: Double) async -> Bool {
+        guard let body = environment.body else { return false }
+        guard BodyService.weightRange.contains(kilograms) else {
+            weighInError = Self.invalidWeightMessage
+            announce(Self.invalidWeightMessage, true)
+            return false
+        }
+        do {
+            try await body.addManual(weightKg: kilograms, date: environment.now())
+        } catch {
+            let message = String(localized: "Pulse n'a pas pu enregistrer ta pesée.", bundle: .module)
+            weighInError = message
+            announce(message, true)
+            return false
+        }
+        weighInError = nil
+        await load()
+        // Les rappels disent la dose : celle d'un complément selon le poids vient de changer.
+        await environment.service.rescheduleReminders()
+        return true
+    }
+
+    /// La feuille de pesée se ferme : son message part avec elle.
+    public func clearWeighInError() {
+        weighInError = nil
+    }
+
+    /// « Entre un poids entre 20 et 400 kilos. », « … entre 45 et 881 livres. » : les bornes de l'écran Poids, dans l'unité de
+    /// l'app, arrondies vers l'intérieur en livres.
+    static var invalidWeightMessage: String {
+        let units = PulseUnits.current
+        let range = BodyService.weightRange
+        let low = units.weightUnit == .kg ? range.lowerBound : units.displayedWeight(kilograms: range.lowerBound).rounded(.up)
+        let high = units.weightUnit == .kg ? range.upperBound : units.displayedWeight(kilograms: range.upperBound).rounded(.down)
+        let lowText = units.displayedWeightNumber(low, maxFractionDigits: 0)
+        let highText = units.displayedWeightNumber(high, maxFractionDigits: 0)
+        let name = PulseSpoken.weightUnitName(units: units)
+        return String(localized: "Entre un poids entre \(lowText) et \(highText) \(name).", bundle: .module)
     }
 
     /// Archive le complément : il quitte la liste et ses rappels, ses prises restent dans l'export.

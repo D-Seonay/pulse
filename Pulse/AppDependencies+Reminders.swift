@@ -8,8 +8,9 @@ import SwiftData
 
 extension AppDependencies {
     /// Le dépôt des compléments et leur service, avec les rappels et l'écriture Apple Santé du câblage. Le service lit le profil,
-    /// le programme et la semaine datée du passage du jour, les séances sans doublons, et les nuits du cache local d'Apple Santé
-    /// pour les compléments « au coucher » qui les suivent (réglage gardé dans la suite de préférences que la suppression vide).
+    /// le programme et la semaine datée du passage du jour, les séances sans doublons, les nuits du cache local d'Apple Santé
+    /// pour les compléments « au coucher » qui les suivent (réglage gardé dans la suite de préférences que la suppression vide),
+    /// et les pesées pour les doses selon le poids (#182).
     static func makeSupplements(_ wiring: Wiring, container: ModelContainer, stores: RefresherStores,
                                 workouts: any WorkoutRepository) -> (SwiftDataSupplementRepository, SupplementService) {
         let supplements = SwiftDataSupplementRepository(modelContainer: container)
@@ -18,7 +19,7 @@ extension AppDependencies {
             reminders: wiring.supplementReminders, health: wiring.supplementHealth, scheduledDays: stores.scheduledDays,
             bedtime: HabitualBedtimeReader(cache: stores.healthCache, calendar: wiring.calendar),
             bedtimeStore: UserDefaultsSupplementBedtimeStore(suiteName: wiring.defaultsSuite),
-            calendar: wiring.calendar, now: wiring.now)
+            measurements: stores.bodyMeasurements, calendar: wiring.calendar, now: wiring.now)
         return (supplements, service)
     }
 

@@ -65,6 +65,22 @@
         }
       }
     },
+    "%@ par kilo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ per kilogram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ par kilo"
+          }
+        }
+      }
+    },
     "%@ pris" : {
       "localizations" : {
         "en" : {
@@ -253,6 +269,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajoute ce que tu prends pour le cocher ici et recevoir un rappel."
+          }
+        }
+      }
+    },
+    "Ajoute ton poids pour calculer ta dose." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your weight to calculate your dose."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoute ton poids pour calculer ta dose."
+          }
+        }
+      }
+    },
+    "Ajouter mon poids" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add my weight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter mon poids"
           }
         }
       }
@@ -465,6 +513,22 @@
         }
       }
     },
+    "Choisis une unité de quantité pour une dose selon ton poids." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a quantity unit for a dose based on your weight."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une unité de quantité pour une dose selon ton poids."
+          }
+        }
+      }
+    },
     "Compléments" : {
       "localizations" : {
         "en" : {
@@ -513,6 +577,22 @@
         }
       }
     },
+    "Dernière dose calculée, gardée jusqu'à ta prochaine pesée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last calculated dose, kept until your next weigh-in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière dose calculée, gardée jusqu'à ta prochaine pesée."
+          }
+        }
+      }
+    },
     "Donne un nom au complément." : {
       "localizations" : {
         "en" : {
@@ -545,6 +625,22 @@
         }
       }
     },
+    "Dose calculée : %@, pour %@ à %@ %@ par kilo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculated dose: %1$@, for %2$@ at %3$@ %4$@ per kilogram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose calculée : %1$@, pour %2$@ à %3$@ %4$@ par kilo"
+          }
+        }
+      }
+    },
     "Dose par prise" : {
       "localizations" : {
         "en" : {
@@ -557,6 +653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dose par prise"
+          }
+        }
+      }
+    },
+    "Dose selon mon poids" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose based on my weight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dose selon mon poids"
           }
         }
       }
@@ -637,6 +749,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Enregistrée maintenant, comme une pesée de l'écran Poids." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved now, like a weigh-in from the Weight screen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrée maintenant, comme une pesée de l'écran Poids."
+          }
+        }
+      }
+    },
+    "Entre un poids entre %@ et %@ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight between %1$@ and %2$@ %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre un poids entre %1$@ et %2$@ %3$@."
           }
         }
       }
@@ -737,6 +881,22 @@
         }
       }
     },
+    "Indique ton ratio par kilo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter your ratio per kilogram."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique ton ratio par kilo."
+          }
+        }
+      }
+    },
     "Jours" : {
       "localizations" : {
         "en" : {
@@ -781,6 +941,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jours pris sur jours prévus, depuis la création du complément."
+          }
+        }
+      }
+    },
+    "Le ratio vient de la notice du produit ou d'un professionnel de santé. Pulse le multiplie par ton poids (la tendance de tes pesées) et arrondit ; chaque prise garde la dose de son jour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ratio comes from the product label or a health professional. Pulse multiplies it by your weight (your weigh-in trend) and rounds it; each intake keeps the dose of its day."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ratio vient de la notice du produit ou d'un professionnel de santé. Pulse le multiplie par ton poids (la tendance de tes pesées) et arrondit ; chaque prise garde la dose de son jour."
           }
         }
       }
@@ -913,6 +1089,22 @@
         }
       }
     },
+    "Nouvelle pesée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "New weigh-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle pesée"
+          }
+        }
+      }
+    },
     "Pas pris" : {
       "localizations" : {
         "en" : {
@@ -957,6 +1149,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personnalisé"
+          }
+        }
+      }
+    },
+    "Poids en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids en %@"
+          }
+        }
+      }
+    },
+    "Poids, en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight, in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poids, en %@"
           }
         }
       }
@@ -1057,6 +1281,22 @@
         }
       }
     },
+    "Pulse n'a pas encore ton poids : la dose selon ton poids a besoin d'une pesée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse doesn't have your weight yet: a dose based on your weight needs a weigh-in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas encore ton poids : la dose selon ton poids a besoin d'une pesée."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu archiver le complément." : {
       "localizations" : {
         "en" : {
@@ -1105,6 +1345,22 @@
         }
       }
     },
+    "Pulse n'a pas pu enregistrer ta pesée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your weigh-in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ta pesée."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu enregistrer ta prise." : {
       "localizations" : {
         "en" : {
@@ -1137,18 +1393,18 @@
         }
       }
     },
-    "Pulse ne propose pas de dose. Suis la notice du produit ou l'avis d'un professionnel de santé." : {
+    "Pulse ne propose pas de dose. Pour une dose selon ton poids, il calcule à partir du ratio que tu indiques ; il n'en propose pas. Suis la notice du produit ou l'avis d'un professionnel de santé." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse doesn't suggest doses. Follow the product label or a health professional's advice."
+            "value" : "Pulse doesn't suggest doses. For a dose based on your weight, it calculates from the ratio you enter; it never suggests one. Follow the product label or a health professional's advice."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse ne propose pas de dose. Suis la notice du produit ou l'avis d'un professionnel de santé."
+            "value" : "Pulse ne propose pas de dose. Pour une dose selon ton poids, il calcule à partir du ratio que tu indiques ; il n'en propose pas. Suis la notice du produit ou l'avis d'un professionnel de santé."
           }
         }
       }
@@ -1181,6 +1437,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rappel après la fin de la séance"
+          }
+        }
+      }
+    },
+    "Ratio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratio"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratio"
+          }
+        }
+      }
+    },
+    "Ratio par kilo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratio per kilogram"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratio par kilo"
           }
         }
       }
@@ -1229,6 +1517,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Régularité, 30 jours"
+          }
+        }
+      }
+    },
+    "Selon ton poids : indique un ratio par kilo, Pulse fait le calcul." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your weight: enter a ratio per kilogram and Pulse does the math."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selon ton poids : indique un ratio par kilo, Pulse fait le calcul."
           }
         }
       }
@@ -1393,6 +1697,22 @@
         }
       }
     },
+    "UI/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IU/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI/kg"
+          }
+        }
+      }
+    },
     "Une notification avec un bouton « Pris », même écran verrouillé." : {
       "localizations" : {
         "en" : {
@@ -1521,6 +1841,22 @@
         }
       }
     },
+    "g/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "g/kg"
+          }
+        }
+      }
+    },
     "gramme" : {
       "localizations" : {
         "en" : {
@@ -1565,6 +1901,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mg"
+          }
+        }
+      }
+    },
+    "mg/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mg/kg"
           }
         }
       }
@@ -1681,6 +2033,22 @@
         }
       }
     },
+    "ml/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ml/kg"
+          }
+        }
+      }
+    },
     "pas encore de jour prévu" : {
       "localizations" : {
         "en" : {
@@ -1773,6 +2141,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "µg"
+          }
+        }
+      }
+    },
+    "µg/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "µg/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "µg/kg"
           }
         }
       }
