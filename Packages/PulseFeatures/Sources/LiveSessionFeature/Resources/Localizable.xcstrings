@@ -1661,6 +1661,22 @@
         }
       }
     },
+    "Masquer le mouvement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the movement"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer le mouvement"
+          }
+        }
+      }
+    },
     "Menu de la séance" : {
       "localizations" : {
         "en" : {
@@ -1737,6 +1753,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monter"
+          }
+        }
+      }
+    },
+    "Montre une silhouette qui fait le mouvement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shows a figure performing the movement"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre une silhouette qui fait le mouvement"
           }
         }
       }
@@ -3753,6 +3785,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "vide"
+          }
+        }
+      }
+    },
+    "Voir le mouvement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the movement"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir le mouvement"
           }
         }
       }
