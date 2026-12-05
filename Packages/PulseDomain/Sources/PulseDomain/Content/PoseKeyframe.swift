@@ -69,15 +69,16 @@ public struct PoseKeyframe: Sendable, Equatable, Codable {
         return PoseKeyframe(at: at, torso: torso, neck: neck ?? 0, torsoScale: torsoScale ?? 1, arms: arms, legs: legs)
     }
 
-    /// La pose à `progress` entre `start` (0) et `end` (1) : chaque angle tourne par le plus court chemin, l'ancrage glisse en
-    /// ligne droite. `progress` est borné à 0…1.
+    /// La pose à `progress` entre `start` (0) et `end` (1) : chaque angle va de sa valeur de départ à sa valeur d'arrivée telles
+    /// qu'écrites, l'ancrage glisse en ligne droite. C'est le JSON qui fixe le sens : un bras de −88 à 100 passe devant (par 6),
+    /// de −88 à −260 il passerait derrière la tête. `progress` est borné à 0…1.
     public static func interpolate(_ start: PoseKeyframe, _ end: PoseKeyframe, progress: Double, view: PoseView) -> PoseKeyframe {
         let from = start.resolved(view: view)
         let to = end.resolved(view: view)
         let amount = progress.isFinite ? min(max(progress, 0), 1) : 0
         func lerp(_ first: Double, _ last: Double) -> Double { first + (last - first) * amount }
-        func turn(_ first: Double, _ last: Double) -> Double { first + PoseAngle.signed(last - first) * amount }
-        func turn(_ first: Double?, _ last: Double?) -> Double { turn(first ?? 0, last ?? first ?? 0) }
+        func turn(_ first: Double, _ last: Double) -> Double { lerp(first, last) }
+        func turn(_ first: Double?, _ last: Double?) -> Double { lerp(first ?? 0, last ?? first ?? 0) }
         func lerp(_ first: Double?, _ last: Double?) -> Double { lerp(first ?? 1, last ?? first ?? 1) }
         let arms = zip(from.arms, to.arms).map { first, last in
             PoseArm(upper: turn(first.upper, last.upper), fore: turn(first.fore, last.fore), hand: turn(first.hand, last.hand),

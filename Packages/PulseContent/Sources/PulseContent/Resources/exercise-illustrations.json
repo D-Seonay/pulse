@@ -23,7 +23,7 @@
       "pivot": [31, 22],
       "props": [{"kind": "pad", "from": [31, 67.6], "to": [47, 67.6], "size": 3.6}, {"kind": "line", "from": [39, 69.4], "to": [39, 78]}, {"kind": "pad", "from": [33.5, 64.8], "to": [33.5, 36], "size": 3.4}],
       "start": {"at": [40, 62], "torso": -95, "arms": [{"upper": 3.2, "fore": -106.7}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
-      "end": {"at": [40, 62], "torso": -95, "arms": [{"upper": -2, "fore": -2}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
+      "end": {"at": [40, 62], "torso": -95, "arms": [{"upper": -2.0, "fore": -2.0}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
       "description": {"fr": "Assis dos au dossier, pousser les poignées droit devant jusqu'aux bras tendus puis revenir sans décoller le dos.", "en": "Seated with your back on the pad, press the handles straight out to full extension, then return without arching."}
     },
     {
@@ -32,7 +32,7 @@
       "pivot": [31, 22],
       "props": [{"kind": "pad", "from": [31, 67.6], "to": [47, 67.6], "size": 3.6}, {"kind": "line", "from": [39, 69.4], "to": [39, 78]}, {"kind": "pad", "from": [33.5, 64.8], "to": [33.5, 36], "size": 3.4}],
       "start": {"at": [40, 62], "torso": -95, "arms": [{"upper": -13.7, "fore": -110.2}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
-      "end": {"at": [40, 62], "torso": -95, "arms": [{"upper": -35, "fore": -35}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
+      "end": {"at": [40, 62], "torso": -95, "arms": [{"upper": -35.0, "fore": -35.0}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
       "description": {"fr": "Assis dos au dossier, pousser les poignées vers l'avant et vers le haut, puis revenir à hauteur de poitrine.", "en": "Seated with your back on the pad, press the handles forward and up, then bring them back to chest height."}
     },
     {
@@ -41,7 +41,7 @@
       "pivot": [31, 22],
       "props": [{"kind": "pad", "from": [31, 67.6], "to": [47, 67.6], "size": 3.6}, {"kind": "line", "from": [39, 69.4], "to": [39, 78]}, {"kind": "pad", "from": [33.5, 64.8], "to": [33.5, 36], "size": 3.4}],
       "start": {"at": [40, 62], "torso": -95, "arms": [{"upper": 26.5, "fore": -101.2}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
-      "end": {"at": [40, 62], "torso": -95, "arms": [{"upper": 25, "fore": 25}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
+      "end": {"at": [40, 62], "torso": -95, "arms": [{"upper": 25.0, "fore": 25.0}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
       "description": {"fr": "Assis dos au dossier, pousser les poignées vers l'avant et vers le bas, puis revenir à hauteur de poitrine.", "en": "Seated with your back on the pad, press the handles forward and down, then bring them back to chest height."}
     },
     {
@@ -56,7 +56,7 @@
       "view": "front",
       "props": [{"kind": "pad", "from": [50, 59], "to": [50, 27], "size": 15}, {"kind": "pad", "from": [40, 63.1], "to": [60, 63.1], "size": 3.6}, {"kind": "line", "from": [50, 64.9], "to": [50, 78]}, {"kind": "pad", "from": "elbowNear", "to": "wristNear", "size": 3, "front": true}, {"kind": "pad", "from": "elbowFar", "to": "wristFar", "size": 3, "front": true}],
       "start": {"at": [50, 57.5], "torso": -90, "arms": [{"upper": 180, "fore": -90}, {"upper": 0, "fore": -90}], "legs": [{"thigh": 112, "shin": 92, "thighScale": 0.35}, {"thigh": 68, "shin": 88, "thighScale": 0.35}]},
-      "end": {"at": [50, 57.5], "torso": -90, "arms": [{"upper": 20, "fore": -92, "upperScale": 0.35}, {"upper": 160, "fore": -88, "upperScale": 0.35}], "legs": [{"thigh": 112, "shin": 92, "thighScale": 0.35}, {"thigh": 68, "shin": 88, "thighScale": 0.35}]},
+      "end": {"at": [50, 57.5], "torso": -90, "arms": [{"upper": 180, "fore": -60, "upperScale": 0.15}, {"upper": 0, "fore": -120, "upperScale": 0.15}], "legs": [{"thigh": 112, "shin": 92, "thighScale": 0.35}, {"thigh": 68, "shin": 88, "thighScale": 0.35}]},
       "description": {"fr": "Assis, bras ouverts contre les coussins, rapprocher les coudes devant la poitrine puis rouvrir lentement.", "en": "Seated with your arms open against the pads, bring your elbows together in front of your chest, then open slowly."}
     },
     {
@@ -101,7 +101,7 @@
       "pivot": [27, 24],
       "props": [{"kind": "pad", "from": [31, 67.6], "to": [47, 67.6], "size": 3.6}, {"kind": "line", "from": [39, 69.4], "to": [39, 78]}, {"kind": "pad", "from": [33.5, 64.8], "to": [33.5, 30], "size": 3.4}],
       "start": {"at": [40, 62], "torso": -90, "arms": [{"upper": 37.3, "fore": -123.6}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
-      "end": {"at": [40, 62], "torso": -90, "arms": [{"upper": -93, "fore": -91}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
+      "end": {"at": [40, 62], "torso": -90, "arms": [{"upper": -93.0, "fore": -91.0}], "legs": [{"thigh": -0.3, "shin": 88.0, "foot": 0}]},
       "description": {"fr": "Assis dos droit contre le dossier, pousser les charges au-dessus de la tête puis redescendre à hauteur d'épaules.", "en": "Seated upright against the backrest, press the weights overhead, then lower them back to shoulder height."}
     },
     {
@@ -146,7 +146,7 @@
       "load": ["handNear"],
       "cables": [[86, 24]],
       "start": {"at": [44, 76.4], "torso": -90, "arms": [{"upper": 14.8, "fore": -39.8}], "legs": [{"thigh": 90, "shin": 90}]},
-      "end": {"at": [44, 76.4], "torso": -90, "arms": [{"upper": -10, "fore": -100, "upperScale": 0.35}], "legs": [{"thigh": 90, "shin": 90}]},
+      "end": {"at": [44, 76.4], "torso": -90, "arms": [{"upper": -10.0, "fore": -100.0, "upperScale": 0.35}], "legs": [{"thigh": 90, "shin": 90}]},
       "description": {"fr": "Debout face à une poulie haute, tirer la corde vers le visage en écartant les mains, coudes hauts.", "en": "Facing a high pulley, pull the rope toward your face, spreading your hands with your elbows high."}
     },
     {
@@ -242,7 +242,7 @@
       "load": ["handNear"],
       "cables": [[10, 22]],
       "start": {"at": [46, 76.4], "torso": -62, "arms": [{"upper": -68, "fore": 132}], "legs": [{"thigh": 68, "shin": 96, "foot": 0}, {"thigh": 118, "shin": 125, "foot": 10}]},
-      "end": {"at": [46, 76.4], "torso": -62, "arms": [{"upper": -68, "fore": -64}], "legs": [{"thigh": 68, "shin": 96, "foot": 0}, {"thigh": 118, "shin": 125, "foot": 10}]},
+      "end": {"at": [46, 76.4], "torso": -62, "arms": [{"upper": -68, "fore": 296}], "legs": [{"thigh": 68, "shin": 96, "foot": 0}, {"thigh": 118, "shin": 125, "foot": 10}]},
       "description": {"fr": "Dos à la poulie, buste penché, bras au-dessus de la tête, tendre les coudes pour pousser la corde vers l'avant.", "en": "Facing away from the pulley, leaning forward with arms overhead, straighten your elbows to drive the rope forward."}
     },
     {
@@ -250,7 +250,7 @@
       "load": ["handNear"],
       "props": [{"kind": "pad", "from": [20, 65.6], "to": [62, 65.6], "size": 3.6}, {"kind": "line", "from": [25, 67.4], "to": [25, 78]}, {"kind": "line", "from": [57, 67.4], "to": [57, 78]}],
       "start": {"at": [54, 60], "torso": 180, "arms": [{"upper": -100, "fore": -100}], "legs": [{"thigh": 7.1, "shin": 87.6, "foot": 0}]},
-      "end": {"at": [54, 60], "torso": 180, "arms": [{"upper": -100, "fore": 128}], "legs": [{"thigh": 7.1, "shin": 87.6, "foot": 0}]},
+      "end": {"at": [54, 60], "torso": 180, "arms": [{"upper": -100, "fore": -232}], "legs": [{"thigh": 7.1, "shin": 87.6, "foot": 0}]},
       "description": {"fr": "Allongé sur un banc, bras tendus au-dessus de la poitrine, plier les coudes pour descendre la barre vers le front puis tendre.", "en": "Lying on a bench with arms straight over your chest, bend your elbows to lower the bar toward your forehead, then extend."}
     },
     {
@@ -291,7 +291,7 @@
       "id": "back-squat",
       "anchor": "ankleNear",
       "load": [{"joint": "neck", "along": -1.2, "across": -3.4}],
-      "start": {"at": [52, 76.4], "torso": -88, "arms": [{"upper": -96.7, "fore": 100.2}], "legs": [{"thigh": 90, "shin": 90}]},
+      "start": {"at": [52, 76.4], "torso": -88, "arms": [{"upper": -96.7, "fore": 100.2}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
       "end": {"at": [52, 76.4], "torso": -52, "arms": [{"upper": -60.7, "fore": 136.2}], "legs": [{"thigh": 14.7, "shin": 93.9, "foot": 0}]},
       "description": {"fr": "Barre sur le haut du dos, descendre en poussant les hanches en arrière, cuisses parallèles au sol, puis remonter.", "en": "Bar across your upper back, sit down and back until your thighs are parallel to the floor, then stand up."}
     },
@@ -299,7 +299,7 @@
       "id": "front-squat",
       "anchor": "ankleNear",
       "load": [{"joint": "neck", "along": -1, "across": 4}],
-      "start": {"at": [52, 76.4], "torso": -90, "arms": [{"upper": -12, "fore": 198}], "legs": [{"thigh": 90, "shin": 90}]},
+      "start": {"at": [52, 76.4], "torso": -90, "arms": [{"upper": -12, "fore": 198}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
       "end": {"at": [52, 76.4], "torso": -70, "arms": [{"upper": 8, "fore": 214}], "legs": [{"thigh": 12.1, "shin": 102.6, "foot": 0}]},
       "description": {"fr": "Barre posée sur l'avant des épaules, coudes hauts, descendre buste droit jusqu'aux cuisses parallèles puis remonter.", "en": "Bar resting on the front of your shoulders with elbows high, squat down with an upright chest, then stand up."}
     },
@@ -307,7 +307,7 @@
       "id": "goblet-squat",
       "anchor": "ankleNear",
       "load": ["handNear"],
-      "start": {"at": [52, 76.4], "torso": -90, "arms": [{"upper": 118.2, "fore": -33.3}], "legs": [{"thigh": 90, "shin": 90}]},
+      "start": {"at": [52, 76.4], "torso": -90, "arms": [{"upper": 118.2, "fore": -33.3}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
       "end": {"at": [52, 76.4], "torso": -66, "arms": [{"upper": 118.2, "fore": -33.3}], "legs": [{"thigh": 8.5, "shin": 103.3, "foot": 0}]},
       "description": {"fr": "Haltère tenu contre la poitrine, descendre entre les genoux buste droit, puis remonter en poussant dans les talons.", "en": "Holding a dumbbell against your chest, squat down between your knees with an upright chest, then drive back up."}
     },
@@ -337,7 +337,7 @@
       "id": "walking-lunge",
       "anchor": "toeFar",
       "load": ["handNear"],
-      "start": {"at": [54.4, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 90, "shin": 90}, {"thigh": 90, "shin": 90}]},
+      "start": {"at": [54.4, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 90.0, "shin": 90.0}, {"thigh": 90, "shin": 90}]},
       "end": {"at": [29.4, 76.6], "torso": -88, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 22.4, "shin": 91.3, "foot": 0}, {"thigh": 105, "shin": 180, "foot": 110}]},
       "description": {"fr": "Haltères en main, faire un grand pas en avant et descendre jusqu'à frôler le sol du genou arrière, puis enchaîner.", "en": "Dumbbells in hand, take a long step forward and lower until your back knee nearly touches the floor, then step through."}
     },
@@ -345,7 +345,7 @@
       "id": "reverse-lunge",
       "anchor": "ankleNear",
       "load": ["handNear"],
-      "start": {"at": [64, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 90, "shin": 90}, {"thigh": 92, "shin": 118, "foot": 40}]},
+      "start": {"at": [64, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 90.0, "shin": 90.0}, {"thigh": 92, "shin": 118, "foot": 40}]},
       "end": {"at": [64, 76.4], "torso": -88, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 22.4, "shin": 91.3, "foot": 0}, {"thigh": 105, "shin": 180, "foot": 110}]},
       "description": {"fr": "Haltères en main, reculer d'un grand pas et descendre jusqu'à frôler le sol du genou arrière, puis revenir.", "en": "Dumbbells in hand, step back into a long lunge until your back knee nearly touches the floor, then return."}
     },
@@ -355,7 +355,7 @@
       "load": ["handNear"],
       "props": [{"kind": "pad", "from": [12, 63.8], "to": [32, 63.8], "size": 3.6}, {"kind": "line", "from": [17, 65.6], "to": [17, 78]}, {"kind": "line", "from": [27, 65.6], "to": [27, 78]}],
       "start": {"at": [64, 76.4], "torso": -88, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 70.1, "shin": 71.1, "foot": 0}, {"thigh": 128.0, "shin": 176.1, "foot": 36.1}]},
-      "end": {"at": [64, 76.4], "torso": -80, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 8.5, "shin": 103.3, "foot": 0}, {"thigh": 135.9, "shin": -138.6, "foot": -278.6}]},
+      "end": {"at": [64, 76.4], "torso": -80, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 8.5, "shin": 103.3, "foot": 0}, {"thigh": 135.9, "shin": 221.4, "foot": 81.4}]},
       "description": {"fr": "Pied arrière posé sur un banc, descendre sur la jambe avant jusqu'à la cuisse parallèle puis remonter.", "en": "Rear foot up on a bench, lower on your front leg until the thigh is parallel to the floor, then stand back up."}
     },
     {
@@ -364,7 +364,7 @@
       "load": ["handNear"],
       "props": [{"kind": "pad", "from": [50, 61.8], "to": [72, 61.8], "size": 3.6}, {"kind": "line", "from": [53, 63.6], "to": [53, 78]}, {"kind": "line", "from": [69, 63.6], "to": [69, 78]}],
       "start": {"at": [60, 58.4], "torso": -82, "arms": [{"upper": 92, "fore": 90}], "legs": [{"thigh": -11.7, "shin": 110.9}, {"thigh": 81.5, "shin": 115.7, "foot": 0}]},
-      "end": {"at": [60, 58.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 81.4, "shin": 93.3}, {"thigh": 96, "shin": 118}]},
+      "end": {"at": [60, 58.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 81.4, "shin": 93.3}, {"thigh": 96.0, "shin": 118.0}]},
       "description": {"fr": "Un pied sur le banc, pousser dans ce talon pour monter debout sur le banc, puis redescendre en contrôle.", "en": "One foot on the bench, drive through that heel to stand up on it, then step back down under control."}
     },
     {
@@ -372,7 +372,7 @@
       "anchor": "ankleNear",
       "load": ["handNear"],
       "start": {"at": [50, 76.4], "torso": -27, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 28.9, "shin": 90.6, "foot": 0}]},
-      "end": {"at": [50, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 90, "shin": 90}]},
+      "end": {"at": [50, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
       "description": {"fr": "Barre au sol contre les tibias, dos plat, pousser dans le sol et tendre hanches et genoux ensemble jusqu'à être debout.", "en": "Bar on the floor against your shins with a flat back, push the floor away and straighten hips and knees together."}
     },
     {
@@ -397,7 +397,7 @@
       "load": [{"joint": "hip", "across": 5.8}],
       "props": [{"kind": "pad", "from": [6, 65.6], "to": [33, 65.6], "size": 3.6}, {"kind": "line", "from": [11, 67.4], "to": [11, 78]}, {"kind": "line", "from": [28, 67.4], "to": [28, 78]}],
       "start": {"at": [68, 76.4], "torso": -147.7, "arms": [{"upper": 62.2, "fore": -33.0}], "legs": [{"thigh": -17.1, "shin": 55.6, "foot": 0}]},
-      "end": {"at": [68, 76.4], "torso": 176.6, "arms": [{"upper": 14.5, "fore": -53.1}], "legs": [{"thigh": 15.5, "shin": 71.7, "foot": 0}]},
+      "end": {"at": [68, 76.4], "torso": -183.4, "arms": [{"upper": 14.5, "fore": -53.1}], "legs": [{"thigh": 15.5, "shin": 71.7, "foot": 0}]},
       "description": {"fr": "Haut du dos contre un banc, barre sur les hanches, monter le bassin jusqu'à l'alignement épaules-genoux puis redescendre.", "en": "Upper back against a bench with the bar across your hips, drive your hips up until shoulders and knees line up, then lower."}
     },
     {
@@ -420,7 +420,7 @@
       "pivot": [30.4, 58],
       "props": [{"kind": "pad", "from": [20, 63.6], "to": [72, 63.6], "size": 3.6}, {"kind": "line", "from": [30, 65.4], "to": [30, 78]}, {"kind": "line", "from": [64, 65.4], "to": [64, 78]}, {"kind": "circle", "from": {"joint": "ankleNear", "along": -1, "across": 3.6}, "size": 2.0, "front": true}],
       "start": {"at": [46, 58], "torso": -5, "arms": [{"upper": 100, "fore": 0, "upperScale": 0.5}], "legs": [{"thigh": 180, "shin": 182}]},
-      "end": {"at": [46, 58], "torso": -5, "arms": [{"upper": 100, "fore": 0, "upperScale": 0.5}], "legs": [{"thigh": 180, "shin": -72}]},
+      "end": {"at": [46, 58], "torso": -5, "arms": [{"upper": 100, "fore": 0, "upperScale": 0.5}], "legs": [{"thigh": 180, "shin": 288}]},
       "description": {"fr": "Allongé sur le ventre, rouleau au-dessus des chevilles, plier les genoux pour ramener les talons vers les fessiers.", "en": "Lying face down with the roller above your ankles, bend your knees to pull your heels toward your glutes."}
     },
     {
@@ -477,7 +477,7 @@
       "anchor": "ankleNear",
       "load": [{"joint": "kneeNear", "along": -1, "across": 2.6}],
       "cables": [[14, 60]],
-      "start": {"at": [54, 76.4], "torso": -90, "arms": [{"upper": 70, "fore": 10}], "legs": [{"thigh": 90, "shin": 90}]},
+      "start": {"at": [54, 76.4], "torso": -90, "arms": [{"upper": 70, "fore": 10}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
       "end": {"at": [54, 76.4], "torso": -70, "arms": [{"upper": 40, "fore": -5}], "legs": [{"thigh": 15.1, "shin": 81.9, "foot": 0}]},
       "description": {"fr": "Élastique tendu derrière les genoux, tibias verticaux, s'asseoir en arrière jusqu'aux cuisses parallèles puis remonter.", "en": "Band pulling back behind your knees, keep your shins vertical and sit back until your thighs are parallel, then stand."}
     },
@@ -625,7 +625,7 @@
     {
       "id": "dead-bug",
       "start": {"at": [52, 73.8], "torso": 180, "arms": [{"upper": -90, "fore": -90}, {"upper": -90, "fore": -90}], "legs": [{"thigh": -90, "shin": 0}, {"thigh": -90, "shin": 0}]},
-      "end": {"at": [52, 73.8], "torso": 180, "arms": [{"upper": 188, "fore": 186}, {"upper": -90, "fore": -90}], "legs": [{"thigh": -90, "shin": 0}, {"thigh": -8, "shin": -6}]},
+      "end": {"at": [52, 73.8], "torso": 180, "arms": [{"upper": -172, "fore": -174}, {"upper": -90, "fore": -90}], "legs": [{"thigh": -90, "shin": 0}, {"thigh": -8, "shin": -6}]},
       "description": {"fr": "Sur le dos, bras vers le plafond et genoux à 90°, allonger un bras derrière la tête et la jambe opposée, dos plaqué au sol.", "en": "On your back with arms up and knees at 90°, reach one arm overhead and extend the opposite leg, keeping your back flat."}
     },
     {

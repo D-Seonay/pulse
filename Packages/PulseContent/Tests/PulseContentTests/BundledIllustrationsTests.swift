@@ -38,11 +38,18 @@ struct BundledIllustrationsTests {
         #expect(missing.isEmpty, Comment(rawValue: missing.joined(separator: ", ")))
     }
 
-    @Test("chaque illustration est plausible et sans NaN tout au long du mouvement")
+    @Test("chaque illustration est plausible et sans NaN tout au long du mouvement, pas seulement au départ et à l'arrivée")
     func posesArePlausibleAndFinite() {
         for illustration in library.illustrations {
             let issues = PosePlausibility.issues(in: illustration)
             #expect(issues.isEmpty, Comment(rawValue: "\(illustration.id) : \(issues.joined(separator: " ; "))"))
+            for step in 1...9 {
+                let frame = PoseKeyframe.interpolate(illustration.start, illustration.end, progress: Double(step) / 10,
+                                                     view: illustration.view)
+                let frameIssues = PosePlausibility.frameIssues(frame, view: illustration.view)
+                let detail = "\(illustration.id) à t = 0,\(step) : \(frameIssues.joined(separator: " ; "))"
+                #expect(frameIssues.isEmpty, Comment(rawValue: detail))
+            }
             for step in 0...10 {
                 let joints = PoseKinematics.joints(for: illustration, progress: Double(step) / 10)
                 #expect(joints.points.count == PoseJoint.allCases.count)
@@ -68,6 +75,21 @@ struct BundledIllustrationsTests {
         let catalogURL = try #require(ContentLibrary.resourceBundle.url(forResource: "exercises", withExtension: "json"))
         let catalog = try JSONDecoder().decode(ExerciseCatalog.self, from: Data(contentsOf: catalogURL))
         #expect(catalog.schemaVersion == 2)
+    }
+
+    @Test("un fichier d'illustrations absent ou illisible donne zéro illustration, pas un plantage")
+    func missingOrBrokenIllustrationsFallBackToNone() throws {
+        #expect(ContentLibrary.loadIllustrations(from: Bundle.main).isEmpty)
+        #expect(ContentLibrary.decodeIllustrations(Data("{ pas du json".utf8)).isEmpty)
+        let url = try #require(ContentLibrary.resourceBundle.url(forResource: "exercise-illustrations", withExtension: "json"))
+        #expect(ContentLibrary.decodeIllustrations(try Data(contentsOf: url)).count == library.illustrations.count)
+    }
+
+    @Test("sans ses illustrations, le catalogue ne passe plus le validateur")
+    func validatorFlagsAMissingIllustrationFile() {
+        let stripped = ContentLibrary(catalog: ExerciseCatalog(schemaVersion: 2, contentVersion: library.contentVersion,
+                                                               exercises: library.exercises), templates: library.programTemplates)
+        #expect(ContentValidator.issues(in: stripped).contains { $0.rule == .illustration })
     }
 
     @Test("les exercices d'un même mouvement partagent leur illustration")

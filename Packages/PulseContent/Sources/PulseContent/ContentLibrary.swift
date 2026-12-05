@@ -76,16 +76,43 @@ public struct ContentLibrary: Sendable {
         }
     }()
 
-    /// Lit `exercises.json`, `hevy-exercises.json`, `exercise-illustrations.json`, `programs.json`, puis `Programs/<id>.json`
-    /// pour chaque identifiant listé.
+    /// Lit `exercises.json`, `hevy-exercises.json`, `programs.json`, puis `Programs/<id>.json` pour chaque identifiant listé, et
+    /// les illustrations, facultatives.
     public static func load(from bundle: Bundle) throws -> ContentLibrary {
         let catalog: ExerciseCatalog = try decode("exercises", from: bundle)
         let index: ProgramIndex = try decode("programs", from: bundle)
         let templates = try index.programs.map { id -> ProgramTemplate in try decode(id, subdirectory: "Programs", from: bundle) }
         let hevy: HevyNameTable = try decode("hevy-exercises", from: bundle)
-        let illustrations: IllustrationCatalog = try decode("exercise-illustrations", from: bundle)
-        return ContentLibrary(catalog: catalog, templates: templates, hevyNames: hevy.names, illustrations: illustrations.illustrations)
+        return ContentLibrary(catalog: catalog, templates: templates, hevyNames: hevy.names, illustrations: loadIllustrations(from: bundle))
     }
+
+    /// Les illustrations du bundle (#183). Elles ne sont qu'un décor : un fichier absent ou illisible est journalisé et donne zéro
+    /// illustration (les écrans se replient sur le symbole du mouvement) au lieu de bloquer le lancement. Le validateur, lui,
+    /// signale chaque référence orpheline, donc les tests échouent.
+    public static func loadIllustrations(from bundle: Bundle) -> [ExerciseIllustration] {
+        guard let url = bundle.url(forResource: "exercise-illustrations", withExtension: "json") else {
+            log.error("exercise-illustrations.json absent du bundle : aucune illustration")
+            return []
+        }
+        do {
+            return decodeIllustrations(try Data(contentsOf: url))
+        } catch {
+            log.failure("Lecture de exercise-illustrations.json", error)
+            return []
+        }
+    }
+
+    /// Les illustrations d'un `exercise-illustrations.json` ; aucune si le fichier ne se décode pas.
+    public static func decodeIllustrations(_ data: Data) -> [ExerciseIllustration] {
+        do {
+            return try JSONDecoder().decode(IllustrationCatalog.self, from: data).illustrations
+        } catch {
+            log.failure("Décodage de exercise-illustrations.json", error)
+            return []
+        }
+    }
+
+    private static let log = PulseLog.logger("content")
 
     private struct HevyNameTable: Decodable {
         var schemaVersion: Int

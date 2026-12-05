@@ -1,8 +1,8 @@
 import Foundation
 
-/// Les garde-fous d'une illustration : des articulations qui plient du bon côté et dans leur amplitude, des segments ni nuls
-/// ni allongés, rien hors de la toile ni sous le sol, pas de NaN. Les bornes sont larges : elles attrapent un genou plié à
-/// l'envers ou un angle tapé de travers, pas un style.
+/// Les garde-fous d'une illustration, au départ, à l'arrivée et tous les dixièmes entre les deux : des articulations qui
+/// plient du bon côté et dans leur amplitude, rien hors de la toile ni sous le sol, pas de NaN. Les bornes sont larges : elles
+/// attrapent un genou plié à l'envers ou un angle tapé de travers, pas un style.
 public enum PosePlausibility {
     /// Flexion du coude et du genou, de profil : 0 tendu, positif plié.
     public static let elbowRange = -8.0...165.0
@@ -26,8 +26,16 @@ public enum PosePlausibility {
             let joints = PoseKinematics.joints(for: frame, view: illustration.view, anchor: illustration.anchor)
             issues += placementIssues(joints, illustration: illustration).map { "\(name) : \($0)" }
         }
-        let middle = PoseKinematics.joints(for: illustration, progress: 0.5)
-        issues += placementIssues(middle, illustration: illustration).map { "milieu : \($0)" }
+        // Les poses intermédiaires aussi : l'interpolation suit les angles tels qu'écrits, un sens mal choisi plie un coude à
+        // l'envers ou fait passer un bras dans la tête en cours de mouvement.
+        for step in 1...9 {
+            let progress = Double(step) / 10
+            let frame = PoseKeyframe.interpolate(illustration.start, illustration.end, progress: progress, view: illustration.view)
+            let label = "t = 0,\(step)"
+            issues += frameIssues(frame, view: illustration.view).map { "\(label) : \($0)" }
+            let joints = PoseKinematics.joints(for: frame, view: illustration.view, anchor: illustration.anchor)
+            issues += placementIssues(joints, illustration: illustration).map { "\(label) : \($0)" }
+        }
         return issues
     }
 

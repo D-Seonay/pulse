@@ -26,14 +26,18 @@ struct ExerciseIllustrationTests {
         #expect(PoseKeyframe.interpolate(standing, curled, progress: .nan, view: .side) == start)
     }
 
-    @Test("un angle tourne par le plus court chemin")
-    func interpolationTakesTheShortestTurn() {
+    @Test("un angle va de sa valeur de départ à celle d'arrivée : le JSON fixe le sens, pas le plus court chemin")
+    func interpolationFollowsTheWrittenDirection() {
         var from = standing
         var to = standing
-        from.torso = 170
-        to.torso = -170
+        // Une traction : bras au-dessus de la tête (−88) jusqu'au long du corps (100), en passant devant (6), pas derrière la tête.
+        from.arms = [PoseArm(upper: -88, fore: -90)]
+        to.arms = [PoseArm(upper: 100, fore: -62)]
         let middle = PoseKeyframe.interpolate(from, to, progress: 0.5, view: .side)
-        #expect(abs(PoseAngle.signed(middle.torso - 180)) < 0.001)
+        #expect(abs(middle.arms[0].upper - 6) < 0.001)
+        from.torso = 170
+        to.torso = 190
+        #expect(abs(PoseKeyframe.interpolate(from, to, progress: 0.5, view: .side).torso - 180) < 0.001)
         let quarter = PoseKeyframe.interpolate(standing, curled, progress: 0.25, view: .side)
         #expect(abs((quarter.arms[0].fore) - (90 - 142 * 0.25)) < 0.001)
     }
@@ -97,6 +101,21 @@ struct ExerciseIllustrationTests {
         #expect(PosePlausibility.kneeFlexion(PoseLeg(thigh: 10, shin: 115)) == 105)
         #expect(PosePlausibility.hipFlexion(PoseLeg(thigh: 0, shin: 90), torso: -90) == 90)
         #expect(PosePlausibility.shoulderFlexion(PoseArm(upper: -90, fore: -90), torso: -90) == 180)
+    }
+
+    @Test("les garde-fous regardent aussi les poses intermédiaires : un bras qui passe derrière la tête est refusé")
+    func intermediatePosesAreChecked() {
+        let hanging = PoseKeyframe(at: PosePoint(x: 54, y: 9), torso: -88, arms: [PoseArm(upper: -88, fore: -90)],
+                                   legs: [PoseLeg(thigh: 100, shin: 140)])
+        var top = hanging
+        top.arms = [PoseArm(upper: 100, fore: -62, upperScale: 0.8)]
+        let forward = ExerciseIllustration(id: "pull-up", anchor: .handNear, start: hanging, end: top,
+                                           description: LocalizedText(fr: "Traction.", en: "Pull-up."))
+        #expect(PosePlausibility.issues(in: forward).isEmpty)
+        var behind = forward
+        behind.end.arms = [PoseArm(upper: -260, fore: -62, upperScale: 0.8)]
+        #expect(PosePlausibility.frameIssues(behind.end, view: .side).isEmpty)
+        #expect(PosePlausibility.issues(in: behind).contains { $0.hasPrefix("t = 0,5 : coude") })
     }
 
     @Test("le JSON se lit : points en tableau, articulations nommées ou décalées, champs facultatifs")
