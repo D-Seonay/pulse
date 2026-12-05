@@ -65,10 +65,7 @@ struct ReplaceExerciseSheet: View {
                     dismiss()
                 }
             } label: {
-                PulseRow(systemImage: option.info.pattern.symbolName, title: option.info.name,
-                         detail: Self.proposalText(option.exercise)) {
-                    RowChevron()
-                }
+                ReplacementRow(info: option.info, detail: Self.proposalText(option.exercise))
             }
             .buttonStyle(PressableButtonStyle())
             .accessibilityLabel(Self.optionSpokenLabel(name: option.info.name, replacement: option.exercise))
@@ -157,5 +154,33 @@ struct ReplaceExerciseSheet: View {
     /// « Développé haltères, 2 séries, 24 kilos, 10 répétitions, charge estimée ».
     nonisolated static func optionSpokenLabel(name: String, replacement: LiveExercise) -> String {
         String(localized: "\(name), \(proposalSpokenText(replacement))", bundle: .module)
+    }
+}
+
+/// Une alternative : sa silhouette (ou le symbole de son mouvement), son nom, la charge proposée et un chevron.
+private struct ReplacementRow: View {
+    let info: ExerciseInfo
+    let detail: String
+
+    var body: some View {
+        ObsidianCard {
+            HStack(spacing: 14) {
+                ExerciseIllustrationChip(illustration: info.illustration, equipment: info.equipment,
+                                         fallbackSystemName: info.pattern.symbolName)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(info.name)
+                        .font(.headline)
+                        .foregroundStyle(PulsePalette.text)
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                RowChevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
     }
 }

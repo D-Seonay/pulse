@@ -31,6 +31,14 @@ struct ExerciseDirectoryTests {
         #expect(info.defaultIncrementKg == exercise.defaultIncrementKg && info.tracksDuration == exercise.tracksDuration)
     }
 
+    @Test func contentInfoCarriesItsIllustrationAndUserInfoNone() throws {
+        let directory = ExerciseDirectory(library: .bundled, userExercises: [Self.shrug])
+        let bench = try #require(directory.info(.content(id: "bench-press-dumbbell")))
+        #expect(bench.illustration?.id == "flat-press")
+        #expect(bench.illustration == ContentLibrary.bundled.illustration(forExerciseID: "bench-press-dumbbell"))
+        #expect(directory.info(.user(id: Self.shrug.id))?.illustration == nil)
+    }
+
     @Test func userInfoCopiesTheCustomExerciseWithoutContent() throws {
         var timed = Self.shrug
         timed.tracksDuration = true

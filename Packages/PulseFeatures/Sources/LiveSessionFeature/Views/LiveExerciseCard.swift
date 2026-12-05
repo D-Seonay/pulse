@@ -116,6 +116,7 @@ struct LiveExerciseCard: View {
 
     private var details: some View {
         LiveExerciseDetails(exercise: exercise, supersetLabel: model.session.supersetLabel(of: exercise.id),
+                            movement: LiveMovement(reference: exercise.exercise, library: model.train.library),
                             onEditNote: editNote) {
             Task { await model.restoreLoads(exercise: exercise.id) }
         }
