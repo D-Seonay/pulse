@@ -25,7 +25,7 @@ private func service(_ journal: InMemoryJournalRepository = InMemoryJournalRepos
 
 private func effect(_ metric: TagImpactMetric, tagged: Double, other: Double, size: Double) -> TagImpactEffect {
     TagImpactEffect(metric: metric, taggedMean: tagged, otherMean: other, relativeChange: (tagged - other) / other,
-                    effectSize: size, taggedCount: 6, otherCount: 20)
+                    effectSize: size, standardError: 0, taggedCount: 6, otherCount: 20)
 }
 
 @MainActor

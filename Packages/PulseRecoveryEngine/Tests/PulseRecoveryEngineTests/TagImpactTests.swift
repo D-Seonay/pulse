@@ -152,6 +152,13 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(hrv.isNotable && hrv.isUnfavorable)
 }
 
+/// Une nuit incomplète (moins de 3 h enregistrées, #197) n'est pas une mesure de sommeil pour le journal.
+@Test func anIncompleteNightIsNotASleepMeasure() {
+    #expect(TagImpactMetric.sleep.value(of: recovery(0, hrv: 50, sleep: 20)) == nil)
+    #expect(TagImpactMetric.sleep.value(of: recovery(0, hrv: 50, sleep: 180)) == 180)
+    #expect(TagImpactMetric.hrv.value(of: recovery(0, hrv: 50, sleep: 20)) == 50)
+}
+
 // MARK: - Soirées notées (#143)
 
 /// Dès 10 soirées notées sans le tag (« Rien de particulier » compris), elles seules servent de comparaison : une soirée

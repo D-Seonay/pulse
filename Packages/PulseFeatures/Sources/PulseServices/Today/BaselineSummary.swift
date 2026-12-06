@@ -36,7 +36,9 @@ public struct BaselineSummary: Sendable, Equatable {
         }
         let hrv = statistics(within(hrvWindowDays).compactMap(\.sdnnMs).filter(HRVBaseline.isValid(sdnnMs:)))
         let heartRate = statistics(within(heartRateWindowDays).compactMap(\.restingHeartRate))
+        // Une nuit incomplète (moins de 3 h enregistrées, #197) ne compte pas dans la moyenne.
         let sleep = within(sleepWindowDays).compactMap { $0.sleep?.asleepMinutes }
+            .filter { !SleepGoal.isIncompleteNight(asleepMinutes: $0) }
         let analyzed = nights.filter { night in
             night.sdnnMs.map(HRVBaseline.isValid(sdnnMs:)) == true || night.restingHeartRate != nil || night.sleep != nil
         }

@@ -18,7 +18,8 @@ public enum TagImpactMetric: String, Sendable, CaseIterable, Identifiable {
         case .score: recovery.score
         case .hrv: recovery.sdnnMs
         case .restingHeartRate: recovery.restingHeartRate
-        case .sleep: recovery.asleepMinutes.map(Double.init)
+        // Une nuit incomplète (moins de 3 h enregistrées, #197) n'est pas une mesure de sommeil.
+        case .sleep: recovery.asleepMinutes.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : Double($0) }
         }
     }
 }
@@ -43,7 +44,7 @@ public struct TagImpactEffect: Sendable, Equatable, Identifiable {
     public var id: TagImpactMetric { metric }
 
     public init(metric: TagImpactMetric, taggedMean: Double, otherMean: Double, relativeChange: Double, effectSize: Double,
-                standardError: Double = 0, taggedCount: Int, otherCount: Int) {
+                standardError: Double, taggedCount: Int, otherCount: Int) {
         self.metric = metric
         self.taggedMean = taggedMean
         self.otherMean = otherMean
@@ -122,9 +123,10 @@ public enum TagImpactAnalyzer {
     public static let windowDays = 90
     /// Au-delà d'une demi-variabilité habituelle, l'écart est dit net, s'il dépasse aussi `notableStandardErrors` erreurs types.
     public static let notableEffectSize = 0.5
-    /// L'écart doit valoir au moins deux erreurs types (#200) : à peu près le seuil usuel de 5 % pour une mesure. Les deux
-    /// conditions s'ajoutent, c'est le choix le plus prudent : un écart n'est dit net que s'il est à la fois assez grand et assez
-    /// sûr.
+    /// L'écart doit valoir au moins deux erreurs types (#200). Sur un grand échantillon, c'est à peu près le seuil usuel de 5 %
+    /// pour une mesure ; à 10 lendemains, le hasard seul le franchit plutôt 7 à 8 fois sur 100, et plus souvent encore sur l'une
+    /// des quatre mesures. Les deux conditions s'ajoutent, c'est le choix le plus prudent : un écart n'est dit net que s'il est à
+    /// la fois assez grand et assez sûr.
     public static let notableStandardErrors = 2.0
     /// La taille d'effet donnée quand les matins de comparaison ne varient pas du tout.
     static let saturatedEffectSize = 99.0
