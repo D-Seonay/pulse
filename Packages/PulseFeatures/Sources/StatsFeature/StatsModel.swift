@@ -11,6 +11,12 @@ public final class StatsModel {
     /// Le nombre de lectures échouées : chaque échec, même au texte identique, s'annonce à VoiceOver.
     public private(set) var failureCount = 0
     public private(set) var hasLoaded = false
+    /// L'âge de forme, relu avec le reste de l'onglet ; `nil` avant la première lecture. Il ne dépend pas de la période.
+    public private(set) var fitnessAge: FitnessAgeReading?
+    /// Vrai quand la dernière lecture de l'âge de forme (ou la demande d'accès) a échoué : la carte garde son dernier état.
+    public private(set) var fitnessAgeFailed = false
+    /// Vrai pendant la demande d'accès à la VO2 max : le bouton ne se retouche pas.
+    public private(set) var isAuthorizingFitnessAge = false
     public var view: StatsView = .load
     /// Changer la période relit les statistiques.
     public var period: StatsPeriod {
@@ -54,6 +60,33 @@ public final class StatsModel {
                 failureCount += 1
             }
         } while requested != period || needsReload
+        await loadFitnessAge()
         hasLoaded = true
+    }
+
+    /// « Autoriser la VO2 max » ou « Connecter Apple Santé » : la demande d'accès à Apple Santé (iOS ne montre que les types
+    /// jamais demandés : la seule VO2 max, ou tous si Apple Santé n'a jamais été demandé), puis la relecture
+    /// de la carte. Jamais appelé sans un geste de la personne.
+    public func authorizeFitnessAge() async {
+        guard !isAuthorizingFitnessAge else { return }
+        isAuthorizingFitnessAge = true
+        defer { isAuthorizingFitnessAge = false }
+        do {
+            try await environment.fitnessAge.authorize()
+        } catch {
+            fitnessAgeFailed = true
+            return
+        }
+        await loadFitnessAge()
+    }
+
+    /// Une lecture qui échoue laisse l'écran s'afficher : seule la carte le dit.
+    private func loadFitnessAge() async {
+        do {
+            fitnessAge = try await environment.fitnessAge.reading()
+            fitnessAgeFailed = false
+        } catch {
+            fitnessAgeFailed = true
+        }
     }
 }

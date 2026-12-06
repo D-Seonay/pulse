@@ -67,7 +67,7 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
 
     // MARK: - Requêtes
 
-    private func quantitySamples(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit, from: Date, to: Date) async throws -> [TimedSample] {
+    func quantitySamples(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit, from: Date, to: Date) async throws -> [TimedSample] {
         let descriptor = HKSampleQueryDescriptor(
             predicates: [.quantitySample(type: HKQuantityType(identifier), predicate: Self.datePredicate(from: from, to: to))],
             sortDescriptors: [SortDescriptor(\.endDate)]
@@ -78,6 +78,9 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
     }
 
     static let beatsPerMinute = HKUnit.count().unitDivided(by: .minute())
+    /// L'unité de la VO2 max : mL/(kg·min).
+    static let millilitersPerKilogramMinute = HKUnit.literUnit(with: .milli)
+        .unitDivided(by: HKUnit.gramUnit(with: .kilo).unitMultiplied(by: .minute()))
 
     private static func datePredicate(from: Date, to: Date) -> NSPredicate {
         HKQuery.predicateForSamples(withStart: from, end: to, options: [])
@@ -94,6 +97,8 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
             return .sample(type: HKQuantityType(.restingHeartRate), predicate: dates)
         case .heartRate:
             return .sample(type: HKQuantityType(.heartRate), predicate: dates)
+        case .vo2Max:
+            return .sample(type: HKQuantityType(.vo2Max), predicate: dates)
         case .bodyMass:
             return .sample(type: HKQuantityType(.bodyMass), predicate: dates)
         case .runningWorkouts:
@@ -120,14 +125,13 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
     static func valueText(for sample: HKSample, type: HealthDataType) -> String {
         switch type {
         case .hrvSDNN:
-            guard let quantity = (sample as? HKQuantitySample)?.quantity else { return "" }
-            return "\(quantity.doubleValue(for: .secondUnit(with: .milli)).formatted(.number.precision(.fractionLength(0)))) ms"
+            return quantityText(sample, unit: .secondUnit(with: .milli), fractionDigits: 0, symbol: "ms")
         case .restingHeartRate, .heartRate:
-            guard let quantity = (sample as? HKQuantitySample)?.quantity else { return "" }
-            return "\(quantity.doubleValue(for: beatsPerMinute).formatted(.number.precision(.fractionLength(0)))) bpm"
+            return quantityText(sample, unit: beatsPerMinute, fractionDigits: 0, symbol: "bpm")
+        case .vo2Max:
+            return quantityText(sample, unit: millilitersPerKilogramMinute, fractionDigits: 1, symbol: "mL/kg/min")
         case .bodyMass:
-            guard let quantity = (sample as? HKQuantitySample)?.quantity else { return "" }
-            return "\(quantity.doubleValue(for: .gramUnit(with: .kilo)).formatted(.number.precision(.fractionLength(1)))) kg"
+            return quantityText(sample, unit: .gramUnit(with: .kilo), fractionDigits: 1, symbol: "kg")
         case .sleepAnalysis:
             let stageName = (sample as? HKCategorySample)
                 .flatMap { HKCategoryValueSleepAnalysis(rawValue: $0.value) }
@@ -141,6 +145,12 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
             }
             return durationText(workout.duration)
         }
+    }
+
+    /// « 52 ms », « 78,4 kg » : la quantité dans son unité, puis son symbole ; vide si l'échantillon n'est pas une quantité.
+    private static func quantityText(_ sample: HKSample, unit: HKUnit, fractionDigits: Int, symbol: String) -> String {
+        guard let quantity = (sample as? HKQuantitySample)?.quantity else { return "" }
+        return "\(quantity.doubleValue(for: unit).formatted(.number.precision(.fractionLength(fractionDigits)))) \(symbol)"
     }
 
     /// « 7 h 30 », « 45 min ».

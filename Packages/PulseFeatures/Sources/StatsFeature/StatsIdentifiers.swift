@@ -2,4 +2,8 @@
 public enum StatsIdentifiers {
     /// Le titre « Statistiques » : présent dès que l'onglet est affiché, il dit qu'on n'est plus sur l'onglet précédent.
     public static let screen = "stats.screen"
+    /// La carte « Âge de forme » de la vue Biométrie, son bouton « Autoriser la VO2 max » et son écran de détail.
+    public static let fitnessAgeCard = "stats.fitnessAge.card"
+    public static let fitnessAgeAuthorize = "stats.fitnessAge.authorize"
+    public static let fitnessAgeDetail = "stats.fitnessAge.detail"
 }

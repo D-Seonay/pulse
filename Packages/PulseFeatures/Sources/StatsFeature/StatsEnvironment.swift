@@ -11,9 +11,12 @@ public struct StatsEnvironment: Sendable {
     public var now: @Sendable () -> Date
     /// Les nuits du cache, pour l'écran Nuit ouvert depuis la carte Sommeil.
     public var nights: NightDetailService
+    /// L'âge de forme de la vue Biométrie : la VO2 max d'Apple Santé, lue à la demande.
+    public var fitnessAge: FitnessAgeService
 
     public init(service: StatsService, train: TrainEnvironment, calendar: Calendar, now: @escaping @Sendable () -> Date,
-                nights: NightDetailService) {
+                nights: NightDetailService, fitnessAge: FitnessAgeService) {
+        self.fitnessAge = fitnessAge
         self.service = service
         self.train = train
         self.calendar = calendar

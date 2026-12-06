@@ -181,7 +181,7 @@ let package = Package(
         ),
         .testTarget(
             name: "StatsFeatureTests",
-            dependencies: [localeTesting, "StatsFeature", "PulseServices", designSystem, domain, content],
+            dependencies: [localeTesting, "StatsFeature", "PulseServices", designSystem, domain, recoveryEngine, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

@@ -5,17 +5,20 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Biométrie (spec M7 §7) : VFC, FC repos, sommeil et score moyens contre la période précédente, puis la VFC face à sa
-/// ligne de base, la FC repos, le sommeil par nuit et les journées par état de forme.
+/// La vue Biométrie (spec M7 §7) : VFC, FC repos, sommeil et score moyens contre la période précédente, l'âge de forme, puis
+/// la VFC face à sa ligne de base, la FC repos, le sommeil par nuit et les journées par état de forme.
 struct BiometrySection: View {
     let biometry: BiometryStats
     let window: StatsWindow
     /// Ouvre l'écran Nuit ; sans lui, la carte Sommeil n'a pas de lien.
     var onOpenNights: (() -> Void)?
+    /// La carte « Âge de forme », sous les tuiles : elle ne dépend pas de la période. Sans elle (aperçus), rien.
+    var fitnessAge: FitnessAgeCard?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             StatsTileGrid(tiles: tiles)
+            if let fitnessAge { fitnessAge }
             BaselineChartCard(title: String(localized: "Variabilité et ligne de base", bundle: .module), unit: "ms",
                               measure: .hrv, points: biometry.hrvPoints, style: .points, window: window)
             BaselineChartCard(title: String(localized: "FC au repos", bundle: .module), unit: "bpm",

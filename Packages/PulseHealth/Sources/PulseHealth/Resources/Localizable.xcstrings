@@ -120,6 +120,16 @@
           }
         }
       }
+    },
+    "VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VO2 max"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
