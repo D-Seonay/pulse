@@ -46,10 +46,22 @@ struct SessionLaunchTests {
         #expect(off.day == day && off.applied.isEmpty && off.refused.isEmpty && off.policy.allowsIncrease)
     }
 
-    @Test func anEstimatedScoreAdjustsButBlocksIncreases() {
-        let launch = SessionLaunch.routine(day, programID: nil, recovery: Fix.recovery(.normal, estimated: true),
-                                           originalChosen: false, profile: nil)
-        #expect(launch.applied.map(\.kind) == [.rest] && !launch.policy.allowsIncrease)
+    /// Un score estimé règle la séance et la hausse comme un score mesuré (issue #201) : sa catégorie décide, sauf douleur
+    /// aiguë ou marquée au check-in, qui bloque la hausse même un jour normal.
+    @Test func anEstimatedScoreAdjustsAndFollowsItsCategoryForIncreases() {
+        func launch(_ category: RecoveryCategory, pain: Int?) -> SessionLaunch {
+            let checkIn = pain.map {
+                CheckIn(day: .t0, answers: CheckInAnswers(sleep: 4, pain: $0, motivation: 4), score: 75, createdAt: .t0, updatedAt: .t0)
+            }
+            return SessionLaunch.routine(day, programID: nil, recovery: Fix.recovery(category, estimated: true),
+                                         originalChosen: false, profile: nil, checkIn: checkIn)
+        }
+        let normal = launch(.normal, pain: 2)
+        #expect(normal.applied.map(\.kind) == [.rest] && normal.policy.allowsIncrease)
+        #expect(!launch(.moderateFatigue, pain: 4).policy.allowsIncrease)
+        #expect(!launch(.normal, pain: 1).policy.allowsIncrease)
+        #expect(!launch(.normal, pain: 0).policy.allowsIncrease)
+        #expect(!launch(.normal, pain: nil).policy.allowsIncrease)
     }
 
     @Test func aFreeSessionHasNoDay() {

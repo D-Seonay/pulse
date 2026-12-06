@@ -161,11 +161,17 @@ extension LiveSession {
 
     /// Un remplacement ne s'applique qu'une fois (issue #204) : un remplaçant déjà dans la séance est ignoré (double appui), de
     /// même qu'un remplaçant arrivé quand l'exercice n'a plus de série de travail à faire (un autre l'a déjà remplacé).
+    /// Le remplaçant reçoit les tours de super set déjà faits par l'exercice (`LiveExercise.roundOffset`).
     private mutating func replace(_ exercise: UUID, with replacement: LiveExercise) {
         guard !exercises.contains(where: { $0.id == replacement.id }),
               let index = exercises.firstIndex(where: { $0.id == exercise }),
               exercises[index].sets.contains(where: { $0.setType != .warmup && $0.completedAt == nil }) else { return }
         exercises[index].sets.removeAll { $0.completedAt == nil }
+        // Dans un super set, le remplaçant reprend le rang de l'exercice : ses tours déjà faits comptent, et la série suivante,
+        // le repos et la Live Activity suivent le tour en cours.
+        var replacement = replacement
+        let doneRounds = (exercises[index].roundOffset ?? 0) + exercises[index].sets.count(where: { $0.setType != .warmup })
+        replacement.roundOffset = doneRounds > 0 ? doneRounds : nil
         if exercises[index].sets.isEmpty {
             exercises[index] = replacement
         } else {

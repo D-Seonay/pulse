@@ -51,6 +51,8 @@ public final class TrainModel {
     /// Le profil et le score du jour de la dernière lecture : ils règlent ce qu'une séance lancée applique.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
+    /// Le check-in du jour : sa réponse sur la douleur règle la hausse d'un score estimé.
+    @ObservationIgnored private var checkInToday: CheckIn?
     /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
     @ObservationIgnored public private(set) var isRefreshing = false
     /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
@@ -90,11 +92,12 @@ public final class TrainModel {
         do {
             let profile = try await environment.profiles.load()
             let program = try await activeProgram(of: profile)
-            let recovery = try await todaysRecovery(now: now)
+            let (recovery, checkIn) = try await todaysRecovery(now: now)
             let overrides = try await overrides(now: now)
             let planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
             self.profile = profile
             scoredToday = recovery
+            checkInToday = checkIn
             self.program = program
             weekday = Weekday(date: now, calendar: environment.calendar)
             today = TodaySession(plannedDay: planned, recovery: recovery,
@@ -160,6 +163,7 @@ public final class TrainModel {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .strength else { return nil }
         return SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
                                      originalChosen: scoredToday?.originalSessionChosen == true, profile: profile,
+                                     checkIn: checkInToday,
                                      deload: Deload.status(profile: profile, now: environment.now(), calendar: environment.calendar))
     }
 
@@ -172,7 +176,8 @@ public final class TrainModel {
     /// Une séance sans routine, sous la règle de hausse du jour.
     public func freeLaunch() -> SessionLaunch {
         let policy = ProgressionPolicy.make(recovery: scoredToday, adaptationEnabled: profile?.adaptationEnabled ?? true,
-                                            startsOriginalAfterOverreach: scoredToday?.category == .overreached)
+                                            startsOriginalAfterOverreach: scoredToday?.category == .overreached,
+                                            checkInPain: checkInToday?.answers.pain)
         return SessionLaunch.free(policy: policy)
     }
 
@@ -226,12 +231,15 @@ public final class TrainModel {
         return try await scheduledDays.days(from: today, to: end)
     }
 
-    /// Le score enregistré pour le jour de `now` ; aucun avant 4 h, l'accueil ne l'ayant pas encore calculé.
-    private func todaysRecovery(now: Date) async throws -> DailyRecovery? {
+    /// Le score enregistré pour le jour de `now`, et son check-in s'il est estimé ; aucun avant 4 h, l'accueil ne l'ayant pas
+    /// encore calculé.
+    private func todaysRecovery(now: Date) async throws -> (DailyRecovery?, CheckIn?) {
         let calendar = environment.calendar
         let day = calendar.startOfDay(for: now)
-        guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
-        return try await environment.recovery.dailyRecoveries(from: day, to: next).first
+        guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return (nil, nil) }
+        let recovery = try await environment.recovery.dailyRecoveries(from: day, to: next).first
+        guard recovery?.isEstimated == true else { return (recovery, nil) }
+        return (recovery, try await environment.recovery.checkIns(from: day, to: next).first)
     }
 
     /// Les jours du programme dans leur ordre, avec les jours de la semaine type où ils tombent.
