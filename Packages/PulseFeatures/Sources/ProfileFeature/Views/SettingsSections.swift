@@ -6,7 +6,8 @@ import SwiftUI
 
 // MARK: - Mon profil
 
-/// Prénom, date de naissance, sexe et taille. Le prénom et la taille s'écrivent à la validation ou quand le champ perd le focus.
+/// Prénom, date de naissance, sexe et taille (`SettingsHeightRow`). Le prénom s'écrit à la validation ou quand le champ perd le
+/// focus.
 struct ProfileSettingsSection: View {
     let model: SettingsModel
     let profile: UserProfile
@@ -33,12 +34,7 @@ struct ProfileSettingsSection: View {
             .tint(PulsePalette.text2)
             .frame(minHeight: 44)
             trainingAge
-            SettingsTextField(title: String(localized: "Taille", bundle: .module), spokenTitle: ProfileText.heightFieldLabel,
-                              prompt: String(localized: "Facultatif", bundle: .module), stored: Self.height(profile.heightCm),
-                              unit: String(localized: "cm", bundle: .module), isNumeric: true) { [model] text in
-                await model.commitHeight(text)
-                return Self.height(model.profile?.heightCm)
-            }
+            SettingsHeightRow(model: model, heightCm: profile.heightCm)
         } header: {
             Text(String(localized: "Mon profil", bundle: .module))
         }
@@ -147,10 +143,6 @@ struct ProfileSettingsSection: View {
         .frame(minHeight: 44)
     }
 
-    /// « 178 », « 178,5 » ; vide sans taille.
-    static func height(_ centimeters: Double?) -> String {
-        centimeters.map { PulseFormat.decimal($0, maxFractionDigits: 1) } ?? ""
-    }
 }
 
 /// Un champ de texte qui n'écrit qu'à la validation ou quand il perd le focus, jamais à chaque frappe. `onCommit` écrit le texte

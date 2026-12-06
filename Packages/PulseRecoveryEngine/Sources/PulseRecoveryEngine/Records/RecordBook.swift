@@ -85,11 +85,15 @@ public enum RecordBook {
         return order.map { ($0, groups[$0] ?? []) }
     }
 
-    /// La charge sur laquelle une série compte : positive en charge externe, lest (ou zéro) sinon.
+    /// La charge sur laquelle une série compte : positive en charge externe, lest (ou zéro) sinon. Au centième de kilo : une
+    /// charge en livres saisie au clavier (150 lb, 68,0389 kg) et la même proposée par le moteur (68,04 kg) sont une seule
+    /// charge, pas deux lignes de répétitions ni un record d'un gramme (issue #196). Deux charges faisables distinctes restent
+    /// distinctes : un quart de livre vaut onze centièmes de kilo.
     private static func weight(of set: WorkoutSet, kind: LoadKind) -> Double? {
+        let weight = PlateRounding.cents(set.actualWeightKg ?? 0)
         switch kind {
-        case .external: (set.actualWeightKg ?? 0) > 0 ? set.actualWeightKg : nil
-        case .bodyweight, .assisted: set.actualWeightKg ?? 0
+        case .external: return weight > 0 ? weight : nil
+        case .bodyweight, .assisted: return weight
         }
     }
 
