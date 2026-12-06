@@ -28,15 +28,23 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
 
     let now: @Sendable () -> Date
 
-    /// Remplace la notification précédente du même identifiant. Un refus du système laisse simplement l'app sans notification.
-    func scheduleMorningScore(_ message: MorningScoreMessage) async {
+    /// Remplace la notification précédente du même identifiant, en attente comprise : une notification planifiée pour plus tard
+    /// (score sans sommeil, #199) ne sonne plus une fois remplacée. Avec `fireDate` à venir, elle part à cette heure locale ;
+    /// sinon tout de suite. Un refus du système laisse simplement l'app sans notification.
+    func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
         content.sound = .default
         content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue]
-        let request = UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: nil)
-        await UNUserNotificationCenter.current().addLogged(request)
+        var trigger: UNNotificationTrigger?
+        if let fireDate, fireDate > now() {
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        }
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.morningScoreIdentifier])
+        await center.addLogged(UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: trigger))
     }
 
     func cancelMorningScore() async {
