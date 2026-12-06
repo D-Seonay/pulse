@@ -3,13 +3,8 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { AppStoreBadge } from "@/components/AppStoreBadge";
-
-const LINKS = [
-  { href: "#score", label: "Le score" },
-  { href: "#fonctionnalites", label: "Fonctionnalités" },
-  { href: "#confidentialite", label: "Confidentialité" },
-  { href: "#faq", label: "FAQ" },
-];
+import { HOME_PATH, type Locale } from "@/lib/i18n";
+import { COPY } from "./copy";
 
 const focusRing =
   "focus-ring rounded-sm";
@@ -20,8 +15,13 @@ const focusRing =
  * menu (button with aria-expanded, Escape closes it and returns focus).
  * `anchorBase="/"` is for the other pages (legal notice, 404): the links lead
  * back to the home sections, and the nav is there at once, no hero sequence.
+ * `locale` picks the language of the labels, of the badge, and the link to the
+ * other version of the home page.
  */
-export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
+export function Nav({ anchorBase = "", locale = "fr" }: { anchorBase?: string; locale?: Locale } = {}) {
+  const copy = COPY[locale].nav;
+  const other = COPY[locale].otherLanguage;
+  const LINKS = copy.links;
   // On other pages than the home, section links and the logo go back to the home page.
   const onHome = anchorBase === "";
   const [scrolled, setScrolled] = useState(false);
@@ -70,11 +70,11 @@ export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
         href="#contenu"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-10 focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-sm focus:text-paper"
       >
-        Aller au contenu
+        {copy.skip}
       </a>
 
       <nav
-        aria-label="Navigation principale"
+        aria-label={copy.label}
         className={`${onHome ? "dev-emerge " : ""}mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-4 sm:px-6 md:h-[4.5rem]`}
         style={onHome ? ({ "--d": "0.95s" } as React.CSSProperties) : undefined}
       >
@@ -98,10 +98,21 @@ export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
               </a>
             </li>
           ))}
+          <li>
+            <a
+              href={HOME_PATH[other.locale]}
+              lang={other.locale}
+              hrefLang={other.locale}
+              aria-label={other.label}
+              className={`font-mono text-[11px] tracking-[0.18em] text-ink/80 uppercase transition-colors hover:text-ink ${focusRing}`}
+            >
+              {other.short}
+            </a>
+          </li>
         </ul>
 
         <div className="hidden md:block">
-          <AppStoreBadge height={40} captionClassName="max-xl:sr-only" placement="nav" />
+          <AppStoreBadge locale={locale} height={40} captionClassName="max-xl:sr-only" placement="nav" />
         </div>
 
         <button
@@ -112,7 +123,7 @@ export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
           onClick={() => setOpen((value) => !value)}
           className={`-mr-2 flex h-11 items-center gap-2 px-2 font-mono text-[11px] uppercase tracking-[0.18em] md:hidden ${focusRing}`}
         >
-          {open ? "Fermer" : "Menu"}
+          {open ? copy.close : copy.open}
           <span aria-hidden="true" className="relative block h-3 w-5">
             <span
               className={`absolute left-0 h-[1.5px] w-full bg-ink transition-transform duration-200 motion-reduce:transition-none ${open ? "top-[5px] rotate-45" : "top-0.5"}`}
@@ -141,9 +152,19 @@ export function Nav({ anchorBase = "" }: { anchorBase?: string } = {}) {
               </a>
             </li>
           ))}
+          <li className="border-b border-rule/70">
+            <a
+              href={HOME_PATH[other.locale]}
+              lang={other.locale}
+              hrefLang={other.locale}
+              className={`block py-3.5 font-mono text-[13px] tracking-[0.18em] uppercase ${focusRing}`}
+            >
+              {other.label}
+            </a>
+          </li>
         </ul>
         <div className="mt-6">
-          <AppStoreBadge height={48} placement="menu" />
+          <AppStoreBadge locale={locale} height={48} placement="menu" />
         </div>
       </div>
     </header>

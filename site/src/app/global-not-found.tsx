@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SITE_URL } from "@/lib/config";
+import { SiteDocument } from "@/components/SiteDocument";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { Grain } from "@/components/visual/Grain";
@@ -7,15 +9,19 @@ import { PulseTrace } from "@/components/visual/PulseTrace";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
 
 export const metadata: Metadata = {
-  title: "Page introuvable",
-  alternates: { canonical: null },
+  metadataBase: new URL(SITE_URL),
+  title: "Page introuvable | Pulse",
   robots: { index: false },
 };
 
-/** The 404: the number in ink dots, a pulse line that stays flat on both sides, and the way home. */
-export default function NotFound() {
+/**
+ * The 404: the number in ink dots, a pulse line that stays flat on both sides, and the way home. With one root
+ * layout per language there is no single layout to render it in: this is the global not-found page
+ * (`experimental.globalNotFound` in next.config.ts), which carries its own document, in French like the root.
+ */
+export default function GlobalNotFound() {
   return (
-    <>
+    <SiteDocument locale="fr">
       <Nav anchorBase="/" />
       <main id="contenu" className="relative isolate flex flex-1 flex-col justify-center overflow-clip border-b border-rule">
         <Grain />
@@ -44,6 +50,6 @@ export default function NotFound() {
         </div>
       </main>
       <Footer anchorBase="/" />
-    </>
+    </SiteDocument>
   );
 }

@@ -29,6 +29,10 @@ test-app:
 	xcodebuild build-for-testing -scheme Pulse -testPlan $(PLAN) -destination '$(DEST)' -quiet
 	xcodebuild test-without-building -scheme Pulse -testPlan $(PLAN) -destination '$(DEST)' -quiet
 lint:
+	@wanted=$$(tr -d '[:space:]' < .swiftlint-version); found=$$(swiftlint version); \
+	if [ "$$found" != "$$wanted" ]; then \
+		echo "warning: SwiftLint $$found sur ce poste, la CI utilise $$wanted (.swiftlint-version)." >&2; \
+	fi
 	swiftlint lint --strict
 	scripts/check-info-plist.sh
 	scripts/check-privacy-manifests.sh

@@ -4,7 +4,7 @@ Issue #97. Ce document dit ce qui vit dans le dépôt, ce qu'il reste à régler
 
 > Les workflows Xcode Cloud ne sont pas des fichiers du dépôt : ils se créent et se modifient dans Xcode ou dans App Store Connect. Le dépôt ne fournit que le schéma, les plans de test et les scripts `ci_scripts/`.
 
-> Ce qui se vérifie sans simulateur tourne déjà sur GitHub Actions (`.github/workflows/ci.yml`) : `make lint`, `make test-packages` et `make build-release`, à chaque pull request et à chaque push sur `master`. Le workflow Xcode Cloud décrit ici couvre le reste : les tests qui demandent un simulateur iOS.
+> Ce qui se vérifie sans simulateur tourne déjà sur GitHub Actions (`.github/workflows/ci.yml`) : `make lint`, `make test-packages`, `make build-release` et `make build-app` (compilation Debug de l'app et de ses cibles de test), à chaque pull request et à chaque push sur `master` qui touche l'app. Le workflow Xcode Cloud décrit ici couvre le reste : les tests qui demandent un simulateur iOS.
 
 ## 1. Ce qui est dans le dépôt
 
@@ -13,7 +13,7 @@ Issue #97. Ce document dit ce qui vit dans le dépôt, ce qu'il reste à régler
 | `Pulse.xcodeproj/xcshareddata/xcschemes/Pulse.xcscheme` | Le schéma partagé `Pulse`. Son action Test ne liste plus les cibles une à une : elle pointe vers les deux plans ci-dessous, `Pulse` par défaut. Ses arguments de langue sont passés dans les plans : avec des plans, Xcode ignore ceux du schéma. |
 | `Pulse.xctestplan` | Plan par défaut, **tous les tests** : `PulseTests`, `PulseUITests` et les 20 cibles de test des packages. C'est celui que lancent `make test-app` et le bouton Test d'Xcode (`make test-app PLAN=PulseUnit` pour l'autre). |
 | `PulseUnit.xctestplan` | Le même plan **sans `PulseUITests`**. Il sert si le plan complet est trop long pour chaque pull request (voir § 3.3). |
-| `ci_scripts/ci_post_clone.sh` | Inchangé : installe SwiftLint et lance `swiftlint lint --strict` après le clonage. Un écart de style fait échouer l'action, tests compris. |
+| `ci_scripts/ci_post_clone.sh` | Installe SwiftLint à la version de `.swiftlint-version` (`scripts/install-swiftlint.sh`, la même que sur GitHub Actions) et lance `swiftlint lint --strict` après le clonage. Un écart de style fait échouer l'action, tests compris. |
 
 Réglages communs aux deux plans :
 
