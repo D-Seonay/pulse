@@ -102,8 +102,9 @@ public final class CustomExerciseModel {
             createdAt: original?.createdAt ?? now, updatedAt: now)
         try await environment.userExercises.save(exercise)
         if let original, original.loadKind != loadKind {
+            // L'exercice est enregistré : les autres onglets se relisent, même si le recalcul des records échoue.
+            defer { environment.onDataChanged() }
             _ = try await environment.records.recomputeAll()
-            environment.onDataChanged()
         }
         return exercise
     }

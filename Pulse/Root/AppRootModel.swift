@@ -187,19 +187,14 @@ final class AppRootModel {
 
     private func reloadAfterDataChange() async {
         guard destination == .main, let today else { return }
-        // L'accueil ignore une demande faite pendant sa lecture : on attend qu'elle finisse, pour relire après l'écriture.
-        await waitForRead(of: today)
+        // Cette relecture vaut celle d'un retour au premier plan : l'enregistrement qui l'a causée, et le score qu'elle
+        // réenregistre, ne font pas tout relire une seconde fois au retour suivant. Si une relecture du retour au premier plan
+        // tourne déjà, elle garde la porte : chaque onglet retient la demande et se relit après sa lecture en cours.
+        let start = dependencies.now()
+        let holdsGate = reloadGate.beginRequestedReload()
         await reloadTabs(today: today)
+        if holdsGate { reloadGate.endReload(at: start) }
         dataChangeReloads += 1
-    }
-
-    /// Attend la fin de la lecture en cours de l'accueil, quelques secondes au plus.
-    private func waitForRead(of today: TodayModel) async {
-        var waits = 0
-        while today.isLoading, waits < 50 {
-            try? await Task.sleep(for: .milliseconds(100))
-            waits += 1
-        }
     }
 
     /// Les statistiques relisent tout l'historique : seulement une fois l'onglet ouvert (son `.task` charge la première fois).
@@ -310,12 +305,8 @@ final class AppRootModel {
                         return
                     }
                     guard goalChanged, let today else { return }
-                    // Une lecture déjà en cours fait revenir `refresh()` tout de suite, peut-être sur l'ancien objectif : on
-                    // l'attend, quelques secondes au plus, comme `MainTabView`, puis on relit.
-                    Task {
-                        await self.waitForRead(of: today)
-                        await today.refresh()
-                    }
+                    // Une lecture déjà en cours, peut-être sur l'ancien objectif, en refait une à la fin.
+                    Task { await today.refresh() }
                 }
                 let liveSession = LiveSessionCoordinator(environment: dependencies.liveSessionEnvironment())
                 self.liveSession = liveSession

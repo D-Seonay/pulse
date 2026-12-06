@@ -2,6 +2,10 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
+#if os(iOS)
+import UIKit
+#endif
+
 /// Les tags du soir en pilules, et la note facultative : enregistrés dès qu'ils changent. La note l'est à la fin de la saisie
 /// (« Terminé », champ quitté), et aussi quand l'app quitte le premier plan ou que l'écran disparaît clavier encore ouvert : une
 /// note en cours d'écriture n'est pas perdue si l'app est fermée ou l'onglet changé (#208).
@@ -50,8 +54,43 @@ struct JournalEditorView: View {
         }
         .pulseAnnounceError(model.errorMessage)
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { Task { await model.commitNote() } }
+            if phase != .active { commitNoteLeavingTheScreen() }
         }
-        .onDisappear { Task { await model.commitNote() } }
+        .onDisappear { commitNoteLeavingTheScreen() }
+    }
+
+    /// Enregistre la note quand l'app ou l'écran s'en va. Sur iOS, l'enregistrement est tenu par une tâche d'arrière-plan : iOS
+    /// ne suspend pas l'app avant qu'il ait fini.
+    private func commitNoteLeavingTheScreen() {
+        #if os(iOS)
+        let background = JournalBackgroundTask()
+        Task {
+            await model.commitNote()
+            background.end()
+        }
+        #else
+        Task { await model.commitNote() }
+        #endif
     }
 }
+
+#if os(iOS)
+/// Une tâche d'arrière-plan d'UIKit, terminée une seule fois : à la fin de l'enregistrement, ou quand iOS reprend le temps
+/// accordé.
+@MainActor
+private final class JournalBackgroundTask {
+    private var identifier: UIBackgroundTaskIdentifier = .invalid
+
+    init() {
+        identifier = UIApplication.shared.beginBackgroundTask(withName: "Note du journal") { [weak self] in
+            self?.end()
+        }
+    }
+
+    func end() {
+        guard identifier != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(identifier)
+        identifier = .invalid
+    }
+}
+#endif

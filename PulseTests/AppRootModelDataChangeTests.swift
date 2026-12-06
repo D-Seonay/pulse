@@ -48,6 +48,22 @@ import TrainFeature
         #expect(model.dataChangeReloads == 2)
     }
 
+    /// La relecture faite après un changement vaut celle d'un retour au premier plan : l'enregistrement qui l'a causée ne fait
+    /// pas tout relire une seconde fois au retour suivant.
+    @Test func aDataChangeReloadIsNotRedoneByTheNextActivation() async throws {
+        let dependencies = AppDependencies.testing()
+        try await dependencies.profiles.save(Self.profile())
+        let model = AppRootModel(dependencies: dependencies, changes: NotificationCenter())
+        await model.load()
+        model.noteDataChange(.save)
+        model.tabsDataChanged()
+        await model.pendingDataChangeReload?.value
+        #expect(model.dataChangeReloads == 1)
+
+        await model.becameActive(at: dependencies.now().addingTimeInterval(30))
+        #expect(model.activationReloads == 0)
+    }
+
     @Test func noReloadOutsideTheTabs() async {
         let model = AppRootModel(dependencies: .testing())
         await model.load()

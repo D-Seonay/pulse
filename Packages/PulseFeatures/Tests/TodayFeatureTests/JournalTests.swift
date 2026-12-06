@@ -23,6 +23,60 @@ private func service(_ journal: InMemoryJournalRepository = InMemoryJournalRepos
                    now: { now })
 }
 
+/// Un journal dont le premier enregistrement attend `release()`, et qui compte les enregistrements.
+private actor GatedJournalRepository: JournalRepository {
+    private let base = InMemoryJournalRepository(calendar: calendar)
+    private(set) var saves = 0
+    private var held: CheckedContinuation<Void, Never>?
+
+    var isHolding: Bool { held != nil }
+
+    func release() {
+        held?.resume()
+        held = nil
+    }
+
+    func entries(from: Date, to: Date) async throws -> [JournalEntry] {
+        try await base.entries(from: from, to: to)
+    }
+
+    func save(_ entry: JournalEntry) async throws {
+        saves += 1
+        if saves == 1 { await withCheckedContinuation { held = $0 } }
+        try await base.save(entry)
+    }
+}
+
+/// L'app quitte le premier plan (inactive, puis arrière-plan) pendant que l'écran disparaît : plusieurs fins de saisie pour une
+/// même note n'en font qu'un enregistrement (#208).
+@MainActor
+@Test func committingTheSameNoteTwiceSavesItOnce() async {
+    let journal = GatedJournalRepository()
+    let model = JournalEditorModel(service: JournalService(journal: journal, recovery: InMemoryRecoveryRepository(calendar: calendar),
+                                                           workouts: InMemoryWorkoutRepository(), calendar: calendar, now: { now }),
+                                   day: yesterday)
+    var calls = 0
+    model.onSaved = { calls += 1 }
+    await model.load()
+    model.note = "Dîner tard"
+    let first = Task { await model.commitNote() }
+    var polls = 0
+    while !(await journal.isHolding), polls < 5_000 {
+        polls += 1
+        try? await Task.sleep(for: .milliseconds(1))
+    }
+    await model.commitNote()
+    await model.commitNote()
+    await journal.release()
+    await first.value
+
+    #expect(await journal.saves == 1 && calls == 1)
+
+    model.note = "Dîner tard, couché tôt"
+    await model.commitNote()
+    #expect(await journal.saves == 2, "Une note changée s'enregistre de nouveau")
+}
+
 private func effect(_ metric: TagImpactMetric, tagged: Double, other: Double, size: Double) -> TagImpactEffect {
     TagImpactEffect(metric: metric, taggedMean: tagged, otherMean: other, relativeChange: (tagged - other) / other,
                     effectSize: size, taggedCount: 6, otherCount: 20)

@@ -29,7 +29,9 @@ struct TodayModelConcurrencyTests {
         }
     }
 
-    @Test func overlappingRefreshesReadTheNightsOnce() async {
+    /// Deux actualisations ne lisent jamais en même temps ; la seconde, arrivée pendant la première (une séance supprimée
+    /// pendant une lecture d'Apple Santé), n'est pas perdue : une relecture la suit, une seule (#207).
+    @Test func overlappingRefreshesNeverReadTogetherAndRereadOnce() async {
         let source = CountingHealthSource(Self.scenarioSource(.goodNight))
         let gate = Gate()
         await source.hold(at: gate)
@@ -44,11 +46,15 @@ struct TodayModelConcurrencyTests {
             secondDone.isSet = true
         }
         await letSecondCallRun(done: secondDone) { await source.nightReads > 1 }
+        #expect(secondDone.isSet, "L'appel pendant la lecture rend la main tout de suite")
+        #expect(await source.nightReads == 1, "Aucune lecture en parallèle")
+        let third = Task { await model.refresh() }
+        await third.value
         await gate.open()
         await first.value
         await second.value
 
-        #expect(await source.nightReads == 1)
+        #expect(await source.nightReads == 2, "Une seule relecture, après la première")
         #expect(!model.isLoading)
         guard case .scored = model.score else {
             Issue.record("Un score était attendu, obtenu \(String(describing: model.score))")
