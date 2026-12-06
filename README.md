@@ -153,6 +153,8 @@ graph TD
 | **`PulseContent`** | 80 exercices et 4 programmes types intégrés au bundle en JSON statique bilingue (FR/EN) avec versionnage stable. |
 | **`PulseDesignSystem`** | Système de design natif : thèmes noir profond et ambre/opale, cartes verre obsidienne, silhouettes musculaires vectorielles SVG 2D. |
 | **`PulseFeatures`** | Écrans SwiftUI modulaires assemblés par onglets : *Aujourd'hui*, *Entraîner*, *Planning*, *Statistiques*, *Profil*. |
+| **`PulseWatchLink`** | Messages versionnés entre l'iPhone et la montre (état de la séance, commandes, compte rendu), codec, pas de la couronne, textes affichés et parlés, machine d'état de la montre. Aucune dépendance : testé sans simulateur. |
+| **`PulseWatch` (App montre)** | App Apple Watch intégrée à l'app iPhone : suit une séance démarrée sur l'iPhone, valide les séries et mesure la FC dans une séance HealthKit. |
 | **`Pulse` (App)** | Point d'entrée de l'application, injection de dépendances racine (`AppDependencies`), navigation. |
 
 ---
@@ -315,13 +317,31 @@ make test-app PLAN=PulseUnit
 
 # Vérifier la conformité du code avec SwiftLint en mode strict
 make lint
+
+# Compiler l'app (et les tests) pour le simulateur iPhone, sans le lancer
+make build-app
+
+# Compiler l'app Apple Watch seule pour le simulateur watchOS, sans le lancer
+make build-watch
+
+# Compiler en Release, après avoir vérifié que les versions de l'app, des widgets et de la montre concordent
+make build-release
 ```
+
+`make test-packages` lance aussi les tests de `PulseWatchLink`.
 
 ### Développement sans Apple Watch ni Montre Connectée
 Pour tester le comportement de l'application sur simulateur ou sans capteur réel, `AppDependencies.preview()` et `StubHealthReader` injectent des profils de données pré-enregistrés :
 - `typicalNight` (nuit complète, récupération optimale).
 - `outOfRangeSDNN` (valeurs atypiques).
 - Scénarios de tests disponibles dans `PulseRecoveryEngine/Tests/.../Fixtures/`.
+
+### Développement sans Apple Watch (l'app montre)
+L'app montre suit une séance démarrée sur l'iPhone. Presque tout se vérifie sans montre :
+- **Logique pure** : `swift test --package-path Packages/PulseWatchLink` (codec, couronne, textes, machine d'état) et `swift test --package-path Packages/PulseFeatures` (service de séance, passation Santé), avec des doublures de la montre.
+- **Montre simulée sur l'iPhone** (build Debug seulement) : Profil › Mes données › Outils de développement › Données (debug) › Apple Watch › Montre simulée. Elle envoie les mêmes commandes que la vraie montre, par le même chemin que le pont WatchConnectivity : Live Activity, notification, passation Santé et rattrapage se voient sans montre.
+- **Simulateurs jumelés** : jumeler un iPhone 17 et une Apple Watch dans Xcode (Window › Devices and Simulators), lancer les schémas `Pulse` et `PulseWatch`. Sans iPhone, la montre démarre sur des données de démonstration avec l'argument de lancement `-PulseWatchDemo` (`idle` ou `set`), comme dans `PulseWatchUITests`.
+- **Vraie montre** : seule elle vérifie la vibration poignet baissé, la FC réelle, l'entraînement unique dans Santé, la suppression depuis l'iPhone et la batterie. La liste est dans [`docs/app-store/verification-apple-watch.md`](docs/app-store/verification-apple-watch.md).
 
 ---
 

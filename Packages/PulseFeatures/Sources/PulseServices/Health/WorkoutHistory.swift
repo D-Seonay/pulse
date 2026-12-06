@@ -13,7 +13,8 @@ public struct WorkoutHistory: Sendable {
     private let profiles: any ProfileRepository
     private let windows: any HealthReadWindowStore
     private let calendar: Calendar
-    /// L'identifiant de l'app : ses propres entraînements, écrits dans Apple Santé, ne sont pas réimportés (spec V2a §5.3).
+    /// L'identifiant de l'app : ses propres entraînements, écrits dans Apple Santé par l'iPhone ou la montre, ne sont pas
+    /// réimportés (spec V2a §5.3, V2c §5.6).
     private let ownBundleIdentifier: String?
 
     public init(source: any HealthWorkoutSource, cache: any HealthSampleCache, workouts: any WorkoutRepository,
@@ -96,9 +97,10 @@ public struct WorkoutHistory: Sendable {
         // Deux appareils qui importent le même entraînement avant de se synchroniser en font deux séances : celle qui porte un RPE
         // ou une note saisis dans Pulse est gardée, sinon la plus ancienne.
         let (byUUID, duplicates) = HealthImportDuplicates.split(imported, uuid: \.healthKitUUID, isPreferred: Self.isPreferred)
-        // Un entraînement écrit par Pulse n'est pas importé, et un entraînement écrit par deux apps ne l'est qu'une fois
-        // (`HealthWorkoutDuplicates`) : la séance déjà importée de l'écarté part comme « disparue », sauf si elle porte une saisie.
-        let own = cached.filter { ownBundleIdentifier == nil || $0.sourceBundleID != ownBundleIdentifier }
+        // Un entraînement écrit par Pulse (iPhone ou montre) n'est pas importé, et un entraînement écrit par deux apps ne l'est
+        // qu'une fois (`HealthWorkoutDuplicates`) : la séance déjà importée de l'écarté part comme « disparue », sauf si elle
+        // porte une saisie.
+        let own = cached.filter { !$0.isWritten(byApp: ownBundleIdentifier) }
         let samples = HealthWorkoutDuplicates.resolve(own) { sample in
             sample.healthKitUUID.flatMap { byUUID[$0] }.map(Self.hasUserData) ?? false
         }

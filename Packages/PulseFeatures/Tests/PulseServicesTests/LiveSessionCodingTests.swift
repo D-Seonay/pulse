@@ -69,4 +69,81 @@ struct LiveSessionCodingTests {
     @Test func theCurrentFormatIsOne() {
         #expect(LiveSession.currentFormat == 1 && session().formatVersion == 1)
     }
+
+    /// Une séance enregistrée avant la montre n'a pas `watchWorkoutBeganAt` : elle se relit, au même format.
+    @Test func snapshotWithoutWatchFieldStillDecodes() throws {
+        let data = Data(frozenSnapshot.utf8)
+        let decoded = try #require(LiveSession.decode(data))
+        #expect(decoded.formatVersion == 1 && decoded.watchWorkoutBeganAt == nil && LiveSession.currentFormat == 1)
+        var withWatch = decoded
+        withWatch.watchWorkoutBeganAt = .t1
+        #expect(LiveSession.decode(try withWatch.encoded())?.watchWorkoutBeganAt == .t1)
+    }
+
+    /// Le JSON d'une séance de la forme d'avant la montre, figé : aucune clé watchWorkoutBeganAt, formatVersion 1.
+    private let frozenSnapshot = #"""
+    {
+      "appliedAdjustments": [
+        {
+          "kind": "rest",
+          "reason": "Repos rallongés de 15 secondes",
+          "value": 15
+        },
+        {
+          "kind": "load",
+          "reason": "Développé couché à la barre : +2,5 kg sur 1 série, 12 répétitions atteintes la dernière fois",
+          "value": 2.5
+        }
+      ],
+      "exercises": [
+        {
+          "barType": "olympic",
+          "dayNote": "Développé couché à la barre : +2,5 kg sur 1 série, 12 répétitions atteintes la dernière fois, repos 1:45",
+          "exercise": {
+            "content": "bench-press-barbell"
+          },
+          "id": "100BB2E9-61DD-438D-B97B-30B2C10FD7DA",
+          "incrementKg": 2.5,
+          "isBarbell": true,
+          "lastTimeSpoken": "Dernière fois : 60 kilos, 12 répétitions, puis 70 kilos, 5 répétitions, puis 5 répétitions",
+          "lastTimeText": "Dernière fois 60 × 12 · 70 × 5 · 5",
+          "loadKind": "external",
+          "name": "Développé couché à la barre",
+          "restSeconds": 105,
+          "sets": [
+            {
+              "goal": {
+                "isIncrease": true,
+                "reps": 10,
+                "weightKg": 62.5
+              },
+              "id": "9EF86F7F-3A09-4A48-8794-16E25B71BE4C",
+              "isEdited": false,
+              "previous": "60 × 12",
+              "previousSpoken": "60 kilos, 12 répétitions",
+              "proposed": {
+                "isIncrease": true,
+                "reps": 10,
+                "weightKg": 62.5
+              },
+              "reps": 10,
+              "setType": "working",
+              "weightKg": 62.5
+            }
+          ],
+          "tracksDuration": false
+        }
+      ],
+      "formatVersion": 1,
+      "id": "F185A153-0816-4CD5-B941-A21605CA5240",
+      "lastActionAt": 815295600,
+      "policy": {
+        "allowsIncrease": true
+      },
+      "refusedAdjustments": [],
+      "routineDayID": "67620DC1-07A8-4E45-AE4B-30A2FC0C8EE6",
+      "startedAt": 815295600,
+      "title": "Push"
+    }
+    """#
 }

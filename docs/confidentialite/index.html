@@ -72,6 +72,22 @@
   <p>Tu peux refuser l'une ou l'autre dans la fenêtre d'autorisation d'Apple Santé. Pulse ne propose aucune dose de complément : les quantités sont celles que tu saisis.</p>
 </section>
 
+<!-- Cette page est en ligne dès sa fusion dans master (GitHub Pages, https://pulserecovery.app/confidentialite). Les paragraphes sur
+     l'Apple Watch ne doivent donc partir qu'avec la version qui livre l'app montre : à fusionner avec cette version. -->
+<section id="apple-watch">
+  <h2>Ton Apple Watch</h2>
+  <p>Si une Apple Watch est jumelée à ton iPhone, Pulse y est installé avec l'app iPhone (installation automatique, ou depuis l'app Watch). La montre suit une séance que tu as démarrée sur l'iPhone : elle ne démarre pas de séance seule.</p>
+  <ul>
+    <li><strong>Ce que la montre mesure</strong> : pendant une séance, ta montre mesure ta fréquence cardiaque ; Pulse la lit pour l'afficher sur la montre, et enregistre l'entraînement de musculation dans Apple Santé, avec l'énergie active dépensée, la fréquence cardiaque mesurée y étant rattachée. La montre te demande l'autorisation au premier lancement ; tu peux la refuser, la montre sert alors seulement de télécommande, sans fréquence cardiaque et sans entraînement mesuré.</li>
+    <li><strong>Ce que l'iPhone et la montre s'échangent</strong> : l'état de la séance (son titre, la série à faire avec sa charge et ses répétitions, le repos, le nombre de séries faites), tes validations de séries, et, à la fin, un compte rendu de la montre. Cet échange passe directement entre les deux appareils, par le système, sans serveur du développeur.</li>
+    <li><strong>Ta fréquence cardiaque</strong> : le compte rendu envoie à l'iPhone ta fréquence cardiaque moyenne et maximale de la séance. L'iPhone ne les garde qu'en mémoire, pour le récapitulatif ; il ne les enregistre pas. Dans le détail d'une séance passée, Pulse les relit dans Apple Santé à l'affichage.</li>
+    <li><strong>Un seul entraînement dans Apple Santé</strong> : par séance, un entraînement est écrit, par la montre quand elle a mesuré toute la séance, sinon par l'iPhone. Si tu supprimes une séance dans Pulse, l'iPhone demande à la montre de supprimer son entraînement, tant que Pulse a toujours l'accès en écriture à Santé sur la montre ; si la montre est hors de portée, la demande attend qu'elle revienne.</li>
+    <li><strong>Rien dans iCloud, rien chez le développeur</strong> : Pulse n'écrit dans iCloud ni la fréquence cardiaque ni l'énergie mesurées par la montre. Seul l'identifiant de l'entraînement, qui sert à relier la séance à Apple Santé, se synchronise comme celui des entraînements écrits par l'iPhone. Rien n'est envoyé au développeur ni à un tiers.</li>
+    <li><strong>Ce qui reste sur chaque appareil</strong> : sur l'iPhone, ton réglage « Ouvrir Pulse sur la montre au début d'une séance » et la liste des entraînements en attente de rapprochement (identifiant de séance et heure de fin, sans mesure de santé). Sur la montre, seulement la liste des entraînements qu'elle doit encore supprimer dans Santé (leurs identifiants, sans mesure de santé), le temps que la suppression aboutisse.</li>
+  </ul>
+  <p>Tu peux couper l'ouverture automatique dans <strong>Profil, Paramètres, Apple Watch</strong> (la section n'apparaît que si une montre est jumelée) et retirer l'accès de Pulse sur la montre dans l'app Santé de l'iPhone (Partage, Apps, Pulse). Ce que la montre a écrit dans Apple Santé s'efface depuis l'app Santé, ou avec la suppression d'une séance dans Pulse (tant que Pulse a toujours l'accès en écriture à Santé sur la montre). « Tout supprimer », en effaçant aussi Apple Santé, efface ce que l'iPhone a écrit et demande à la montre de supprimer les entraînements qu'elle a écrits pour tes séances (si l'app Pulse est sur la montre et qu'elle a toujours l'accès en écriture à Santé ; hors de portée, la demande attend qu'elle revienne) ; sinon, ils se suppriment depuis l'app Santé. Si la montre abandonne un entraînement en cours, quelques mesures de fréquence cardiaque peuvent rester dans Apple Santé, sans entraînement associé.</p>
+</section>
+
 <section id="localisation">
   <h2>Ta position pendant une course</h2>
   <p>Pulse utilise ta position seulement pour une course que tu lances : sur l'écran de départ, app ouverte, pour vérifier le signal GPS avant de partir, puis pendant la course, pour mesurer la distance, ton allure et tracer ton parcours. iOS te demande l'autorisation la première fois que tu ouvres l'écran de départ ; tu peux la refuser, la course enregistre alors seulement le temps.</p>
@@ -137,7 +153,7 @@
   <ul>
     <li><strong>Exporter</strong> une course faite avec Pulse en GPX, depuis son détail dans le Planning (voir plus haut, Ta position pendant une course).</li>
     <li><strong>Exporter</strong> tout en JSON ou en CSV (archive zip), valeurs d'Apple Santé comprises. L'archive CSV contient aussi tes photos de séance. Les photos de corps n'y sont jamais : elles s'exportent à part, depuis <strong>Profil, puis Photos de corps</strong>.</li>
-    <li><strong>Tout supprimer</strong> : les données de Pulse sont effacées sur l'iPhone et dans iCloud (la suppression dans iCloud se termine dès que l'iPhone est en ligne), photos de séance comprises, ainsi que les photos de corps et les rapports de diagnostic de l'iPhone, et un fichier GPX resté dans le dossier temporaire. Tu peux demander d'effacer aussi ce que Pulse a écrit dans Apple Santé. Ce que d'autres apps ou ta montre y ont écrit n'est pas touché.</li>
+    <li><strong>Tout supprimer</strong> : les données de Pulse sont effacées sur l'iPhone et dans iCloud (la suppression dans iCloud se termine dès que l'iPhone est en ligne), photos de séance comprises, ainsi que les photos de corps et les rapports de diagnostic de l'iPhone, et un fichier GPX resté dans le dossier temporaire. Tu peux demander d'effacer aussi ce que Pulse a écrit dans Apple Santé ; pour ce que l'app Pulse de ta montre y a écrit, voir « Ton Apple Watch ». Ce que d'autres apps y ont écrit, celles de ta montre comprises, n'est pas touché.</li>
   </ul>
   <p>Désinstaller Pulse efface les données de l'iPhone, pas celles d'iCloud. Les photos de corps, qui ne vivent que sur l'iPhone, sont alors perdues si tu ne les as pas exportées ; c'est aussi le cas en changeant d'iPhone.</p>
 </section>
@@ -154,7 +170,7 @@
 </section>
 
 <footer>
-  <p class="note">Mise à jour le 28 novembre 2026.</p>
+  <p class="note">Mise à jour le 3 décembre 2026.</p>
 </footer>
 </main>
 </body>

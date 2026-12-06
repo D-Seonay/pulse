@@ -19,26 +19,49 @@ extension ActiveSessionService {
 }
 
 extension LiveSession {
+    /// La série que « Valider » de la Live Activity ou de la montre coche : la suivante de la dernière validée. `nil` pour une
+    /// séance passée ou sans série à faire.
+    var upcomingSet: (exercise: LiveExercise, set: LiveSet)? {
+        guard !isPastEntry, let next = nextSet(after: lastCheckedSet) else { return nil }
+        let exercise = exercises[next.exerciseIndex]
+        return (exercise, exercise.sets[next.setIndex])
+    }
+
     /// La série que « Valider » de la Live Activity coche : la série suivante affichée par l'activité. `nil` pour une séance
     /// passée (sans Live Activity), sans série à faire, ou quand une valeur manque (charge d'un exercice à charge externe,
     /// répétitions ou durée) : l'écran de séance ouvrirait le clavier, l'écran verrouillé ne le peut pas.
     public var activityValidation: (exercise: UUID, set: UUID)? {
-        guard !isPastEntry, let next = nextSet(after: lastCheckedSet) else { return nil }
-        let exercise = exercises[next.exerciseIndex]
-        let set = exercise.sets[next.setIndex]
-        guard set.hasValuesToValidate(in: exercise) else { return nil }
-        return (exercise.id, set.id)
+        guard let upcoming = upcomingSet, upcoming.set.hasValuesToValidate(in: upcoming.exercise) else { return nil }
+        return (upcoming.exercise.id, upcoming.set.id)
+    }
+}
+
+/// Les valeurs d'une série : charge, répétitions, durée.
+struct LiveSetValues: Equatable {
+    var weightKg: Double?
+    var reps: Int?
+    var durationSeconds: Int?
+}
+
+extension LiveExercise {
+    /// Vrai quand ces valeurs suffisent à valider une série de l'exercice : une charge pour un exercice à charge externe, et
+    /// des répétitions, ou une durée pour un exercice chronométré.
+    func validates(_ values: LiveSetValues) -> Bool {
+        if loadKind == .external, values.weightKg == nil { return false }
+        return tracksDuration ? values.durationSeconds != nil : values.reps != nil
     }
 }
 
 extension LiveSet {
-    /// Vrai quand la série se valide telle quelle : ses valeurs (la proposition tant qu'elle n'est pas modifiée) portent une
-    /// charge pour un exercice à charge externe, et des répétitions, ou une durée pour un exercice chronométré.
+    /// Les valeurs effectives de la série : modifiées, sinon proposées.
+    var effectiveValues: LiveSetValues {
+        isEdited
+            ? LiveSetValues(weightKg: weightKg, reps: reps, durationSeconds: durationSeconds)
+            : LiveSetValues(weightKg: proposed.weightKg, reps: proposed.reps, durationSeconds: proposed.durationSeconds)
+    }
+
+    /// Vrai quand la série se valide telle quelle, avec ses valeurs effectives.
     func hasValuesToValidate(in exercise: LiveExercise) -> Bool {
-        let weightKg = isEdited ? self.weightKg : proposed.weightKg
-        if exercise.loadKind == .external, weightKg == nil { return false }
-        return exercise.tracksDuration
-            ? (isEdited ? durationSeconds : proposed.durationSeconds) != nil
-            : (isEdited ? reps : proposed.reps) != nil
+        exercise.validates(effectiveValues)
     }
 }

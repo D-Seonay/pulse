@@ -38,6 +38,8 @@ struct SettingsScreen: View {
         .navigationTitle(String(localized: "Paramètres", bundle: .module))
         .pulseInlineTitle()
         .task { await model.load() }
+        // Jumelage ou installation de la montre qui change pendant que l'écran est ouvert.
+        .task { await model.observeWatchLink() }
         .onChange(of: scenePhase) { _, phase in
             // Au retour des réglages d'iOS, le message sur les notifications suit.
             if phase == .active { Task { await model.refreshNotificationStatus() } }
@@ -59,6 +61,7 @@ struct SettingsScreen: View {
             if let profile = model.profile {
                 ProfileSettingsSection(model: model, profile: profile)
                 HealthSettingsSection(model: model)
+                WatchSettingsSection(model: model)
                 AdaptationSettingsSection(model: model, profile: profile)
                 AntiInterferenceSection(disabled: profile.antiInterferenceRulesDisabled) { rule, enabled in
                     Task { await model.update { $0.setRule(rule, enabled: enabled) } }

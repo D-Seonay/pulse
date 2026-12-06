@@ -1,0 +1,60 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "comment" : "Nom de l'app sous l'icône",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse"
+          }
+        }
+      }
+    },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Autorisation de lecture d'Apple Santé, sur la montre",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse reads your heart rate during a workout to show it on your watch, and its average and maximum at the end of the workout."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse lit votre fréquence cardiaque pendant une séance pour l'afficher sur la montre, et en montrer la moyenne et le maximum à la fin de la séance."
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Autorisation d'écriture dans Apple Santé, sur la montre",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse saves your strength workouts to Apple Health with the active energy burned; the heart rate measured by your watch is attached to them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse enregistre vos séances de musculation dans Apple Santé, avec l'énergie active dépensée ; la fréquence cardiaque mesurée par la montre y est rattachée."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

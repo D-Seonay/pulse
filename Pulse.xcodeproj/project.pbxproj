@@ -32,6 +32,8 @@
 		EFF3DE79CAEEE2351E8EB80C /* WidgetFeature in Frameworks */ = {isa = PBXBuildFile; productRef = 7CBDB83896B464F56F24DBCD /* WidgetFeature */; };
 		F50A07489A5904474C44FB45 /* PulseServices in Frameworks */ = {isa = PBXBuildFile; productRef = 9941CEBC4406D825833E5CB8 /* PulseServices */; };
 		FF152BDE6343A10B8627BC3C /* PulseDomain in Frameworks */ = {isa = PBXBuildFile; productRef = 8C27DDA66D90C7A34759B03B /* PulseDomain */; };
+		FF3D45B626278916B0A850BC /* PulseWatchLink in Frameworks */ = {isa = PBXBuildFile; productRef = 5F44D5F56FF8FBB6FCD67CD5 /* PulseWatchLink */; };
+		747BB33F30AF371CC74D029A /* PulseWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = DDD240168A842A432161454C /* PulseWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +58,20 @@
 			remoteGlobalIDString = CF79B1BAD3D70F54153FE0B3;
 			remoteInfo = Pulse;
 		};
+		350BE9E6EA5D3A9C103228C5 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 84FEC84833EC6BF77563A3F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6480C096CD80E2D57FA66122;
+			remoteInfo = PulseWatch;
+		};
+		EC4C23EE8299AE6D17E9B41F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 84FEC84833EC6BF77563A3F6 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6480C096CD80E2D57FA66122;
+			remoteInfo = PulseWatch;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -68,6 +84,17 @@
 				EACE9CBEB97038B976FC39A3 /* PulseWidgets.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		35FD9A469D4A7FFD1D138D27 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				747BB33F30AF371CC74D029A /* PulseWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -85,6 +112,9 @@
 		C7C03033530D8BA199B06F1B /* PulseFeatures */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PulseFeatures; path = Packages/PulseFeatures; sourceTree = SOURCE_ROOT; };
 		E88E86A74B7F7A81085945C2 /* PulseHealth */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PulseHealth; path = Packages/PulseHealth; sourceTree = SOURCE_ROOT; };
 		FE8D92E6665E742A48BC43D2 /* PulseUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = PulseUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		61762D3FECBAD5CA58167616 /* PulseWatchLink */ = {isa = PBXFileReference; lastKnownFileType = folder; name = PulseWatchLink; path = Packages/PulseWatchLink; sourceTree = SOURCE_ROOT; };
+		DDD240168A842A432161454C /* PulseWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PulseWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D39F0F763F2047E6A8BD0DF6 /* PulseWatchUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PulseWatchUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -101,6 +131,13 @@
 				Info.plist,
 			);
 			target = CF79B1BAD3D70F54153FE0B3 /* Pulse */;
+		};
+		695B96F219AF7E9E76C25A2A /* Exceptions for "PulseWatch" folder in "PulseWatch" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 6480C096CD80E2D57FA66122 /* PulseWatch */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -129,6 +166,19 @@
 				C9BD4A9A33AA4579CDB23D6E /* Exceptions for "Pulse" folder in "Pulse" target */,
 			);
 			path = Pulse;
+			sourceTree = "<group>";
+		};
+		E5E134851BD21D3B52C7E356 /* PulseWatch */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				695B96F219AF7E9E76C25A2A /* Exceptions for "PulseWatch" folder in "PulseWatch" target */,
+			);
+			path = PulseWatch;
+			sourceTree = "<group>";
+		};
+		9F186D19253A47CF76CB697D /* PulseWatchUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = PulseWatchUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -172,6 +222,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BB9990D8AC5F49DB97DC259F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF3D45B626278916B0A850BC /* PulseWatchLink in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -182,6 +240,8 @@
 				4FBA30D234A433E58E16508B /* PulseTests.xctest */,
 				FE8D92E6665E742A48BC43D2 /* PulseUITests.xctest */,
 				9EB175B708FA8903888C60A1 /* PulseWidgets.appex */,
+				DDD240168A842A432161454C /* PulseWatch.app */,
+				D39F0F763F2047E6A8BD0DF6 /* PulseWatchUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -197,6 +257,7 @@
 				2E0436DA77EFA3E3E13C9423 /* PulseLiveActivity */,
 				C038C8A3EE9A6E3AF29E18F4 /* PulsePersistence */,
 				A70D8B0C52E658248BD5D9C9 /* PulseRecoveryEngine */,
+				61762D3FECBAD5CA58167616 /* PulseWatchLink */,
 			);
 			path = Packages;
 			sourceTree = "<group>";
@@ -209,6 +270,8 @@
 				BE553024BFA22B3A91E57AAE /* PulseTests */,
 				F25C064D337B30DFBA7B9655 /* PulseUITests */,
 				52B1409109A07797286C6D2C /* PulseWidgets */,
+				E5E134851BD21D3B52C7E356 /* PulseWatch */,
+				9F186D19253A47CF76CB697D /* PulseWatchUITests */,
 				1FEE830988994786371D8E45 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -268,11 +331,13 @@
 				606EBA1EB03BF3A2D7674713 /* Resources */,
 				1C9078D005D61D91A0E0C7F8 /* Frameworks */,
 				44496BD1ABC9EFB9A195FCD8 /* Embed Foundation Extensions */,
+				35FD9A469D4A7FFD1D138D27 /* Embed Watch Content */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				0AF47B9729F2AC2C8586086B /* PBXTargetDependency */,
+				1B9ABD21E136D5F1C022B2A6 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				F43F5B3DCF8CA4AA62083E92 /* Pulse */,
@@ -330,6 +395,51 @@
 			productReference = 9EB175B708FA8903888C60A1 /* PulseWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		6480C096CD80E2D57FA66122 /* PulseWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A433D8A5123272CED7D41855 /* Build configuration list for PBXNativeTarget "PulseWatch" */;
+			buildPhases = (
+				5A9BE69716B3DA99921C6B49 /* Sources */,
+				C894485E4F889A4B4EC7B022 /* Resources */,
+				BB9990D8AC5F49DB97DC259F /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E5E134851BD21D3B52C7E356 /* PulseWatch */,
+			);
+			name = PulseWatch;
+			packageProductDependencies = (
+				5F44D5F56FF8FBB6FCD67CD5 /* PulseWatchLink */,
+			);
+			productName = PulseWatch;
+			productReference = DDD240168A842A432161454C /* PulseWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		211AC27CBF23E1612926BC23 /* PulseWatchUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CAE0CE84E7515E25010ADFB1 /* Build configuration list for PBXNativeTarget "PulseWatchUITests" */;
+			buildPhases = (
+				CC7B5980111732FEF4156B05 /* Sources */,
+				A1A3F2DAFFEE0BE69836FE54 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A93AD5BFE937E021E4719609 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				9F186D19253A47CF76CB697D /* PulseWatchUITests */,
+			);
+			name = PulseWatchUITests;
+			packageProductDependencies = (
+			);
+			productName = PulseWatchUITests;
+			productReference = D39F0F763F2047E6A8BD0DF6 /* PulseWatchUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -354,6 +464,14 @@
 						DevelopmentTeam = UP9NVJDBKA;
 						ProvisioningStyle = Automatic;
 					};
+					6480C096CD80E2D57FA66122 = {
+						DevelopmentTeam = UP9NVJDBKA;
+						ProvisioningStyle = Automatic;
+					};
+					211AC27CBF23E1612926BC23 = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 6480C096CD80E2D57FA66122;
+					};
 				};
 			};
 			buildConfigurationList = AEADBFB0BC46A63478A94A51 /* Build configuration list for PBXProject "Pulse" */;
@@ -375,6 +493,7 @@
 				BC549EFEBB3ADA4D31B3FD5F /* XCLocalSwiftPackageReference "Packages/PulseLiveActivity" */,
 				4EBDC5E5E84F811AC2F3F612 /* XCLocalSwiftPackageReference "Packages/PulsePersistence" */,
 				A8A3B40E44C020828C72886D /* XCLocalSwiftPackageReference "Packages/PulseRecoveryEngine" */,
+				D2904E1BCB7F5E3552FCD4E2 /* XCLocalSwiftPackageReference "Packages/PulseWatchLink" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 1FEE830988994786371D8E45 /* Products */;
@@ -383,13 +502,22 @@
 			targets = (
 				CF79B1BAD3D70F54153FE0B3 /* Pulse */,
 				DE3AE688686C38C844125D4B /* PulseWidgets */,
+				6480C096CD80E2D57FA66122 /* PulseWatch */,
 				26CB5097CD9CC52FD2F253AB /* PulseTests */,
 				AD188051DBF61C8291631068 /* PulseUITests */,
+				211AC27CBF23E1612926BC23 /* PulseWatchUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A1A3F2DAFFEE0BE69836FE54 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		1269000141C35AF1C1BF380A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -418,9 +546,23 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C894485E4F889A4B4EC7B022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		CC7B5980111732FEF4156B05 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		1469FCE86B2CB9FF2BBF3EB2 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -449,6 +591,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5A9BE69716B3DA99921C6B49 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -467,9 +616,55 @@
 			target = CF79B1BAD3D70F54153FE0B3 /* Pulse */;
 			targetProxy = EE9EFEEC20EB618CA7451ADB /* PBXContainerItemProxy */;
 		};
+		1B9ABD21E136D5F1C022B2A6 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6480C096CD80E2D57FA66122 /* PulseWatch */;
+			targetProxy = 350BE9E6EA5D3A9C103228C5 /* PBXContainerItemProxy */;
+		};
+		A93AD5BFE937E021E4719609 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 6480C096CD80E2D57FA66122 /* PulseWatch */;
+			targetProxy = EC4C23EE8299AE6D17E9B41F /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		C1BA42413DD5CF7F9341BE86 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.seonay.pulse.watchkitapp.uitests;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = PulseWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		27AB0DCE2F94BD165E1FA7AC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.seonay.pulse.watchkitapp.uitests;
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				TEST_TARGET_NAME = PulseWatch;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 		06D1B8F6B37F28F892C685B3 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -749,9 +944,62 @@
 			};
 			name = Debug;
 		};
+		988F773254A4788039EEC0BB /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = PulseWatch/PulseWatch.entitlements;
+				DEVELOPMENT_TEAM = UP9NVJDBKA;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = PulseWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.seonay.pulse.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Debug;
+		};
+		E3D07954E48D69114AC0AFBD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = PulseWatch/PulseWatch.entitlements;
+				DEVELOPMENT_TEAM = UP9NVJDBKA;
+				ENABLE_PREVIEWS = YES;
+				INFOPLIST_FILE = PulseWatch/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = fr.seonay.pulse.watchkitapp;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 26.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		CAE0CE84E7515E25010ADFB1 /* Build configuration list for PBXNativeTarget "PulseWatchUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C1BA42413DD5CF7F9341BE86 /* Debug */,
+				27AB0DCE2F94BD165E1FA7AC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		9608D96881FD5C17BB380FA0 /* Build configuration list for PBXNativeTarget "Pulse" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -797,6 +1045,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
+		A433D8A5123272CED7D41855 /* Build configuration list for PBXNativeTarget "PulseWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				988F773254A4788039EEC0BB /* Debug */,
+				E3D07954E48D69114AC0AFBD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -831,6 +1088,10 @@
 		EAC9E566AAF5AEB23A012043 /* XCLocalSwiftPackageReference "Packages/PulseFeatures" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/PulseFeatures;
+		};
+		D2904E1BCB7F5E3552FCD4E2 /* XCLocalSwiftPackageReference "Packages/PulseWatchLink" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/PulseWatchLink;
 		};
 /* End XCLocalSwiftPackageReference section */
 
@@ -930,6 +1191,10 @@
 		FB9888630E9B4F027086794D /* PulseLiveActivity */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = PulseLiveActivity;
+		};
+		5F44D5F56FF8FBB6FCD67CD5 /* PulseWatchLink */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PulseWatchLink;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

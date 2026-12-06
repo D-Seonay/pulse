@@ -17,6 +17,7 @@ struct ActiveSessionFixture {
     let userExercises = InMemoryUserExerciseRepository()
     let notifier = StubRestTimerNotifier()
     let activity = StubSessionActivityController()
+    let watch = StubSessionWatchPublisher()
     let sessionPhotos = InMemorySessionPhotoRepository()
 
     init(store: (any ActiveSessionStore)? = nil, failingWorkoutSaveAt: Int? = nil) {
@@ -26,14 +27,14 @@ struct ActiveSessionFixture {
     }
 
     /// Un service neuf sur les mêmes dépôts : ce que l'app retrouve après une relance.
-    func makeService() -> ActiveSessionService {
+    func makeService(health: HealthWorkoutExporter? = nil, handoff: WatchHealthHandoff? = nil) -> ActiveSessionService {
         let clock = clock
         let records = RecordsService(workouts: workoutStore, records: InMemoryPersonalRecordRepository(), userExercises: userExercises,
                                      library: .bundled, now: { clock.now })
         return ActiveSessionService(store: store, workouts: workoutStore, profiles: profiles, settings: settings,
                                     userExercises: userExercises, records: records, library: .bundled, restNotifier: notifier,
                                     activity: activity, calendar: TestClock.calendar, now: { clock.now },
-                                    sessionPhotos: sessionPhotos)
+                                    watch: watch, health: health, sessionPhotos: sessionPhotos, handoff: handoff)
     }
 
     /// Une séance terminée la semaine dernière avec ces séries, dans l'ordre.
@@ -73,10 +74,11 @@ struct ActiveSessionFixture {
     }
 }
 
-/// Un snapshot dont on peut faire échouer l'écriture.
+/// Un snapshot dont on peut faire échouer l'écriture ou la lecture.
 actor FailingActiveSessionStore: ActiveSessionStore {
     private let inner = InMemoryActiveSessionStore()
     private var failsOnSave = false
+    private var failsOnLoad = false
 
     struct Failure: Error {}
 
@@ -84,8 +86,13 @@ actor FailingActiveSessionStore: ActiveSessionStore {
         failsOnSave = value
     }
 
+    func setFailsOnLoad(_ value: Bool) {
+        failsOnLoad = value
+    }
+
     func load() async throws -> ActiveSessionSnapshot? {
-        try await inner.load()
+        if failsOnLoad { throw Failure() }
+        return try await inner.load()
     }
 
     func save(_ snapshot: ActiveSessionSnapshot) async throws {

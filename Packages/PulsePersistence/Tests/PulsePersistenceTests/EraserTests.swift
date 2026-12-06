@@ -211,3 +211,34 @@ private struct EraseFixture {
     try await eraser.eraseEverything(options: EraseOptions(includeAppleHealth: false))
     #expect(!FileManager.default.fileExists(atPath: gpx.path))
 }
+
+/// Garde les suppressions envoyées à la montre, dans l'ordre.
+private actor RecordingWatchWorkoutEraser: WatchWorkoutErasing {
+    private(set) var forwarded: [UUID] = []
+    func forwardDeletion(workoutID: UUID) async { forwarded.append(workoutID) }
+}
+
+/// L'iPhone ne peut pas supprimer ce que l'app montre a écrit (spec V2c §12 a) : en effaçant aussi Apple Santé, il demande à la
+/// montre de supprimer l'entraînement de chaque séance de musculation Pulse, lu avant que le magasin soit vidé. Ni une course,
+/// ni une séance importée, ni un effacement sans Apple Santé n'envoient rien.
+@Test func eraseAsksTheWatchToDeleteTheWorkoutsOfStrengthSessions() async throws {
+    for includeAppleHealth in [false, true] {
+        let fixture = try EraseFixture()
+        let repository = SwiftDataWorkoutRepository(modelContainer: fixture.box.container)
+        let watchWorkout = UUID()
+        var strength = Sample.session()
+        strength.healthKitUUID = watchWorkout.uuidString
+        var run = Sample.pulseRun()
+        run.healthKitUUID = UUID().uuidString
+        for session in [strength, run, Sample.session(startedAt: Fixed.t1), Sample.importedRun()] {
+            try await repository.save(session)
+        }
+        let watch = RecordingWatchWorkoutEraser()
+        let eraser = SwiftDataEraser(container: fixture.box.container, defaultsSuite: fixture.suite, defaultsDomain: fixture.suite,
+                                     healthEraser: fixture.health, notifications: nil, widgets: nil,
+                                     exportsDirectory: fixture.exports, watchWorkouts: watch)
+        try await eraser.eraseEverything(options: EraseOptions(includeAppleHealth: includeAppleHealth))
+        #expect(await watch.forwarded == (includeAppleHealth ? [watchWorkout] : []))
+        #expect(try await fixture.counts().values.allSatisfy { $0 == 0 })
+    }
+}

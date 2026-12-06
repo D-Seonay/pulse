@@ -52,6 +52,7 @@ extension ActiveSessionService {
         if state != Self.activityState(for: old) {
             await activity.update(state)
         }
+        await publishToWatch(from: old, to: new)
     }
 
     /// Le réglage « Fin de repos » du profil. Sans profil lisible, la notification garde sa valeur par défaut : activée.
@@ -71,12 +72,8 @@ extension ActiveSessionService {
     /// Le titre, les dates de la séance et du repos, « Développé couché à la barre · série 2 · 70 kg × 5 », la série que « Valider »
     /// coche et le compte des séries de travail : chaque série validée ou dévalidée met l'activité à jour.
     static func activityState(for session: LiveSession) -> SessionActivityState {
-        let nextSet = session.nextSetParts.map { next in
-            next.values.map { String(localized: "\(next.name) · série \(next.number) · \($0)", bundle: .module) }
-                ?? String(localized: "\(next.name) · série \(next.number)", bundle: .module)
-        }
-        return SessionActivityState(sessionID: session.id, title: session.title, startedAt: session.startedAt,
-                                    restStartedAt: session.rest?.startedAt, restEndsAt: session.rest?.endsAt, nextSet: nextSet,
+        SessionActivityState(sessionID: session.id, title: session.title, startedAt: session.startedAt,
+                                    restStartedAt: session.rest?.startedAt, restEndsAt: session.rest?.endsAt, nextSet: session.nextSetText,
                                     nextSetID: session.activityValidation?.set, doneSets: session.doneWorkingSets,
                                     plannedSets: session.plannedWorkingSets)
     }
@@ -104,6 +101,14 @@ extension LiveSession {
         guard !partnerPending else { return nil }
         let seconds = TimeInterval(exercises[exerciseIndex].restSeconds)
         return LiveRest(startedAt: now, endsAt: now.addingTimeInterval(seconds), exerciseID: exerciseID)
+    }
+
+    /// « Développé couché à la barre · série 2 · 70 kg × 5 » : la série suivante, pour la Live Activity et la montre.
+    var nextSetText: String? {
+        nextSetParts.map { next in
+            next.values.map { String(localized: "\(next.name) · série \(next.number) · \($0)", bundle: .module) }
+                ?? String(localized: "\(next.name) · série \(next.number)", bundle: .module)
+        }
     }
 
     /// La série qui suit la dernière validée, telle que la notification et la Live Activity la nomment.

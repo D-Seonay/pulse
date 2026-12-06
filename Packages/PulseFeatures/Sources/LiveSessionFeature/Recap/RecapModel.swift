@@ -4,6 +4,7 @@ import PhotosFeature
 import PulseDomain
 import PulseServices
 import SupplementsFeature
+import TrainFeature
 
 /// L'état du récap de fin de séance (spec M4 §17) : le bilan lu du service, le RPE global pré-placé sur la moyenne des RPE de
 /// série, la note, et les deux sorties « Enregistrer » et « Enregistrer sans noter ». Une erreur laisse le récap ouvert : on
@@ -29,6 +30,9 @@ public final class RecapModel {
     public let photos: SessionPhotosModel?
     /// Vrai une fois la séance enregistrée quand la règle demande une note : la vue appelle alors `requestReview`.
     public private(set) var shouldRequestReview = false
+    /// La FC de la montre, quand son compte rendu est arrivé pendant que le récap était ouvert ; `nil` sinon (la FC se lit alors
+    /// dans le détail de la séance, depuis Apple Santé).
+    public private(set) var heartRate: WorkoutHeartRateSummary?
 
     /// La même échelle que la correction d'une séance enregistrée.
     public static let rpeRange = RoutineRules.overallRPE
@@ -38,6 +42,8 @@ public final class RecapModel {
     @ObservationIgnored private let service: ActiveSessionService
     @ObservationIgnored private let reviewPrompt: ReviewPrompt?
     @ObservationIgnored private let endedAt: Date
+    @ObservationIgnored private let heartRateSource: (any WatchHeartRateSource)?
+    @ObservationIgnored private let sessionID: UUID?
     /// Une séance saisie après coup : elle n'a pas eu de Live Activity, et ne compte pas pour son astuce.
     @ObservationIgnored private let isPastEntry: Bool
     @ObservationIgnored private var isSaved = false
@@ -46,8 +52,11 @@ public final class RecapModel {
 
     /// `reviewPrompt` : la demande de note après l'enregistrement ; `nil` pour ne jamais en faire (saisie après coup, tests).
     public init(service: ActiveSessionService, endedAt: Date, supplements: SupplementsModel? = nil,
-                photos: SessionPhotosModel? = nil, reviewPrompt: ReviewPrompt? = nil, isPastEntry: Bool = false) {
+                photos: SessionPhotosModel? = nil, reviewPrompt: ReviewPrompt? = nil, isPastEntry: Bool = false,
+                sessionID: UUID? = nil, heartRates: (any WatchHeartRateSource)? = nil) {
         self.service = service
+        heartRateSource = heartRates
+        self.sessionID = sessionID
         self.reviewPrompt = reviewPrompt
         self.endedAt = endedAt
         self.isPastEntry = isPastEntry
@@ -59,6 +68,25 @@ public final class RecapModel {
     /// La phrase de charge pour le RPE choisi : « Charge de la séance : 55 min × 7 = 385. » et le ratio d'après la séance.
     public var loadSentence: String {
         recap?.loadSentence(rpe: rpe) ?? ""
+    }
+
+    /// « FC moyenne 118 · max 162 » ; `nil` sans compte rendu de la montre.
+    public var heartRateText: String? {
+        heartRate.flatMap(HeartRateText.line)
+    }
+
+    /// « Fréquence cardiaque moyenne 118 battements par minute, maximale 162 », pour VoiceOver.
+    public var heartRateSpokenText: String? {
+        heartRate.flatMap(HeartRateText.spoken)
+    }
+
+    /// Suit la FC de la montre tant que l'écran est ouvert (la vue l'appelle dans une tâche, annulée à la fermeture) : celle
+    /// qui est déjà là, puis celle du compte rendu qui arrive après « Enregistrer ».
+    public func observeHeartRate() async {
+        guard let heartRateSource, let sessionID else { return }
+        for await summary in heartRateSource.summaries(for: sessionID) {
+            heartRate = summary
+        }
     }
 
     /// « 7 · dur » : le RPE et son libellé, de « très facile » à « maximal ».

@@ -26,6 +26,17 @@ public struct StrengthWorkoutEntry: Sendable, Equatable {
     }
 }
 
+/// La fréquence cardiaque d'un entraînement, en battements par minute ; une valeur est `nil` sans échantillon.
+public struct WorkoutHeartRateSummary: Sendable, Equatable {
+    public var average: Double?
+    public var max: Double?
+
+    public init(average: Double?, max: Double?) {
+        self.average = average
+        self.max = max
+    }
+}
+
 /// L'écriture des séances dans Apple Santé (spec M4 §19.5), derrière un protocole pour les tests.
 public protocol WorkoutHealthWriting: Sendable {
     func writeAccess() async -> HealthWriteAccess
@@ -35,6 +46,12 @@ public protocol WorkoutHealthWriting: Sendable {
     func save(_ entry: StrengthWorkoutEntry) async throws -> UUID
     /// Supprime l'entraînement écrit par Pulse, et son énergie ; sans effet s'il n'existe plus.
     func deleteWorkout(id: UUID) async throws
+    /// L'entraînement écrit par Pulse (iPhone ou montre) dont `HKMetadataKeyExternalUUID` est la séance ;
+    /// le plus récent s'il y en a plusieurs ; `nil` quand il n'y en a pas. Une recherche ratée (iPhone verrouillé) lève :
+    /// elle ne dit pas que la montre n'a rien écrit.
+    func workoutID(forSession sessionID: UUID) async throws -> UUID?
+    /// FC moyenne et maximale des échantillons associés à l'entraînement ; `nil` sans entraînement ou sans lecture permise.
+    func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary?
 }
 
 /// Doublure en mémoire : l'accès se règle, les entraînements écrits et supprimés sont gardés.
@@ -46,6 +63,10 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     public private(set) var saved: [UUID: StrengthWorkoutEntry] = [:]
     public private(set) var deleted: [UUID] = []
     private let failsOnSave: Bool
+    private var failsOnDelete = false
+    private var failsOnLookup = false
+    private var workoutsBySession: [UUID: UUID] = [:]
+    private var heartRates: [UUID: WorkoutHeartRateSummary] = [:]
 
     public init(access: HealthWriteAccess = .authorized, grantedOnRequest: HealthWriteAccess = .authorized,
                 failsOnSave: Bool = false) {
@@ -74,7 +95,37 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     }
 
     public func deleteWorkout(id: UUID) async throws {
+        if failsOnDelete { throw Failure() }
         saved[id] = nil
         deleted.append(id)
+    }
+
+    /// Règle l'entraînement que `workoutID(forSession:)` trouve pour une séance.
+    public func setWorkout(_ workoutID: UUID, forSession sessionID: UUID) {
+        workoutsBySession[sessionID] = workoutID
+    }
+
+    /// Règle la fréquence cardiaque que `heartRateSummary(workoutID:)` rend pour un entraînement.
+    public func setHeartRate(_ summary: WorkoutHeartRateSummary, forWorkout workoutID: UUID) {
+        heartRates[workoutID] = summary
+    }
+
+    /// Fait lever les suppressions qui suivent, ou les laisse passer.
+    public func setFailsOnDelete(_ fails: Bool) {
+        failsOnDelete = fails
+    }
+
+    /// Fait lever les recherches d'entraînement par séance qui suivent, ou les laisse passer.
+    public func setFailsOnLookup(_ fails: Bool) {
+        failsOnLookup = fails
+    }
+
+    public func workoutID(forSession sessionID: UUID) async throws -> UUID? {
+        if failsOnLookup { throw Failure() }
+        return workoutsBySession[sessionID]
+    }
+
+    public func heartRateSummary(workoutID: UUID) async -> WorkoutHeartRateSummary? {
+        heartRates[workoutID]
     }
 }

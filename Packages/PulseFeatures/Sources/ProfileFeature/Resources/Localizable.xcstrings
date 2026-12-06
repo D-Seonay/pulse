@@ -717,23 +717,6 @@
         }
       }
     },
-    "Apparence" : {
-      "comment" : "Paramètres, Affichage : choix Clair, Sombre ou Système",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Appearance"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apparence"
-          }
-        }
-      }
-    },
     "Apple Santé" : {
       "localizations" : {
         "en" : {
@@ -954,22 +937,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barre (kg)"
-          }
-        }
-      }
-    },
-    "Bips 3-2-1" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "3-2-1 beeps"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bips 3-2-1"
           }
         }
       }
@@ -1898,22 +1865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le compte iCloud est restreint : la synchronisation est coupée."
-          }
-        }
-      }
-    },
-    "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The sound respects silent mode. When the screen is locked, the rest end notification plays instead."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne."
           }
         }
       }
@@ -3342,22 +3293,6 @@
         }
       }
     },
-    "Son de fin de repos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rest end sound"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Son de fin de repos"
-          }
-        }
-      }
-    },
     "Soulevé de terre" : {
       "localizations" : {
         "en" : {
@@ -4646,6 +4581,151 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la page de Pulse dans les réglages d'iOS, où se choisit la langue"
+          }
+        }
+      }
+    },
+    "Apple Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch"
+          }
+        }
+      }
+    },
+    "Ouvrir Pulse sur la montre au début d'une séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Pulse on the watch when a workout starts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir Pulse sur la montre au début d'une séance"
+          }
+        }
+      }
+    },
+    "Pulse est installé sur ta montre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse is installed on your watch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse est installé sur ta montre"
+          }
+        }
+      }
+    },
+    "Installe Pulse depuis l'app Watch" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Install Pulse from the Watch app"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installe Pulse depuis l'app Watch"
+          }
+        }
+      }
+    },
+    "Quand tu lances une séance sur l'iPhone, la montre ouvre Pulse pour te montrer la série et le repos. Tu peux aussi l'ouvrir à la main." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you start a workout on your iPhone, the watch opens Pulse to show your set and rest. You can also open it by hand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand tu lances une séance sur l'iPhone, la montre ouvre Pulse pour te montrer la série et le repos. Tu peux aussi l'ouvrir à la main."
+          }
+        }
+      }
+    },
+    "Apparence" : {
+      "comment" : "Paramètres, Affichage : choix Clair, Sombre ou Système",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appearance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparence"
+          }
+        }
+      }
+    },
+    "Bips 3-2-1" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3-2-1 beeps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bips 3-2-1"
+          }
+        }
+      }
+    },
+    "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The sound respects silent mode. When the screen is locked, the rest end notification plays instead."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne."
+          }
+        }
+      }
+    },
+    "Son de fin de repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest end sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son de fin de repos"
           }
         }
       }

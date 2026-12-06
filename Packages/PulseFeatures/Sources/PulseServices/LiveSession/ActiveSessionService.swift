@@ -2,6 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
+import PulseWatchLink
 
 public enum ActiveSessionError: Error, Equatable {
     /// Une séance est déjà enregistrée, lisible ou non : la reprendre ou l'abandonner d'abord.
@@ -31,6 +32,7 @@ public final class ActiveSessionService: Sendable {
     let library: ContentLibrary
     let restNotifier: any RestTimerNotifying
     let activity: any SessionActivityControlling
+    let watch: any SessionWatchPublishing
     let calendar: Calendar
     let now: @Sendable () -> Date
     /// L'écriture des séances terminées dans Apple Santé (spec M4 §19.5) ; `nil` sans Apple Santé. L'historique s'en sert
@@ -39,13 +41,19 @@ public final class ActiveSessionService: Sendable {
     /// Les photos des séances ; `nil` sans photos. Seul l'abandon d'une séance non enregistrée s'en sert, pour effacer les
     /// photos prises pendant la séance.
     let sessionPhotos: (any SessionPhotoRepository)?
+    /// Qui écrit l'entraînement Santé, de la montre ou de l'iPhone (spec V2c §5.6) ; `nil` sans montre, l'iPhone écrit
+    /// comme avant. Le pont de la montre lui passe ses comptes rendus, l'app son rattrapage.
+    public let handoff: WatchHealthHandoff?
     let queue = SerialTaskQueue()
+    /// La dernière révision donnée à la montre, pour qu'elles croissent strictement (`nextWatchRevision()`).
+    let watchRevisions = WatchRevisionClock()
 
     public init(store: any ActiveSessionStore, workouts: any WorkoutRepository, profiles: any ProfileRepository,
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,
                 library: ContentLibrary, restNotifier: any RestTimerNotifying, activity: any SessionActivityControlling,
-                calendar: Calendar, now: @escaping @Sendable () -> Date, health: HealthWorkoutExporter? = nil,
-                sessionPhotos: (any SessionPhotoRepository)? = nil) {
+                calendar: Calendar, now: @escaping @Sendable () -> Date, watch: any SessionWatchPublishing = NoWatch(),
+                health: HealthWorkoutExporter? = nil, sessionPhotos: (any SessionPhotoRepository)? = nil,
+                handoff: WatchHealthHandoff? = nil) {
         self.store = store
         self.workouts = workouts
         self.profiles = profiles
@@ -55,10 +63,12 @@ public final class ActiveSessionService: Sendable {
         self.library = library
         self.restNotifier = restNotifier
         self.activity = activity
+        self.watch = watch
         self.calendar = calendar
         self.now = now
         self.health = health
         self.sessionPhotos = sessionPhotos
+        self.handoff = handoff
     }
 
     /// La séance en cours, ou `nil` sans snapshot lisible. Un repos fini est effacé, enregistré, et sa notification annulée ;
@@ -115,7 +125,10 @@ public final class ActiveSessionService: Sendable {
             session.exercises = try await self.freezingLongTermGoals(of: session.exercises, start: session.startedAt,
                                                                      known: known)
             try await self.save(session, at: session.lastActionAt)
-            if !session.isPastEntry { await self.activity.start(Self.activityState(for: session)) }
+            if !session.isPastEntry {
+                await self.activity.start(Self.activityState(for: session))
+                await self.watch.start(Self.watchState(for: session, revision: self.nextWatchRevision()))
+            }
             return session
         }
     }
@@ -285,16 +298,7 @@ public final class ActiveSessionService: Sendable {
 
     /// Le corps de `apply(_:)`, sur la séance déjà lue, à appeler depuis une opération de la file.
     func apply(_ change: LiveSessionChange, to loaded: LiveSession) async throws -> LiveSession {
-        let now = self.now()
-        var session = loaded
-        session.clearRest(endedBy: now)
-        let before = session
-        session.applyStructure(change, now: now)
-        session.rest = session.isPastEntry ? nil : Self.rest(after: change, before: before, session: session, now: now)
-        session.lastActionAt = now
-        try await save(session, at: now)
-        await publish(from: loaded, to: session)
-        return session
+        try await apply([change], to: loaded)
     }
 
     /// La séance du snapshot, ou `nil` sans snapshot ou s'il est illisible.
@@ -311,6 +315,7 @@ public final class ActiveSessionService: Sendable {
         try await store.clear()
         await activity.endAll(except: nil)
         await restNotifier.cancelRestEnd()
+        await watch.end(nil)
     }
 
     func save(_ session: LiveSession, at date: Date) async throws {
@@ -326,5 +331,24 @@ public final class ActiveSessionService: Sendable {
     /// Les exercices archivés restent connus : une routine ou un historique peut encore les nommer.
     func directory() async throws -> ExerciseDirectory {
         ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
+    }
+}
+
+extension ActiveSessionService {
+    /// Applique les gestes dans l'ordre (la modification puis la validation de la montre), pose `lastActionAt`, enregistre la
+    /// séance une seule fois et publie une seule fois. À appeler depuis une opération de la file.
+    func apply(_ changes: [LiveSessionChange], to loaded: LiveSession) async throws -> LiveSession {
+        let now = self.now()
+        var session = loaded
+        session.clearRest(endedBy: now)
+        for change in changes {
+            let before = session
+            session.applyStructure(change, now: now)
+            session.rest = session.isPastEntry ? nil : Self.rest(after: change, before: before, session: session, now: now)
+        }
+        session.lastActionAt = now
+        try await save(session, at: now)
+        await publish(from: loaded, to: session)
+        return session
     }
 }

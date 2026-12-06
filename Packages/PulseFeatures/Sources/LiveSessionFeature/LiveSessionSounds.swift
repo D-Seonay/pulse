@@ -151,8 +151,8 @@ struct RestSoundCue {
     let preferences: any RestSoundPreferencesStore
     /// Le repos dont l'écran a vu passer la dernière seconde, et quand.
     private var lastSecondSeen: (restStartedAt: Date, at: Date)?
-    /// Le repos dont l'écran a vu la fin en direct.
-    private var endSeenLive: Date?
+    /// Le repos dont l'écran a vu la fin en direct, et quand.
+    private var endSeenLive: (restStartedAt: Date, at: Date)?
 
     init(sounds: LiveSessionSounds, preferences: any RestSoundPreferencesStore) {
         self.sounds = sounds
@@ -169,7 +169,7 @@ struct RestSoundCue {
     /// La fin du repos, une seule fois par repos (le modèle le garantit). Avec VoiceOver, le son attend la fin de l'annonce.
     @MainActor mutating func restEnded(_ rest: LiveRest, at now: Date) {
         guard sawLastSecond(of: rest, before: now) else { return }
-        endSeenLive = rest.startedAt
+        endSeenLive = (rest.startedAt, now)
         guard preferences.restEndSound else { return }
         if sounds.isVoiceOverRunning() {
             sounds.restEndedAfterAnnouncement()
@@ -181,9 +181,20 @@ struct RestSoundCue {
     /// Vrai quand l'écran voit ce repos finir en direct : sa fin vue juste après sa dernière seconde, ou sa dernière seconde
     /// vue il y a moins de `window` (la fin arrive dans l'instant). Le son de fin vient alors de l'écran, quel que soit le
     /// réglage : la notification de fin de repos se tait au premier plan.
-    func isWatchingEnd(of rest: LiveRest, at now: Date) -> Bool {
-        endSeenLive == rest.startedAt || sawLastSecond(of: rest, before: now)
+    ///
+    /// `rest` est le repos de la séance à `now`. Une fin vue il y a moins de `clearedRestWindow` compte aussi quand la séance n'a
+    /// plus ce repos : relue juste après la fin (commande de la montre, bouton de la Live Activity, retour au premier plan), elle
+    /// l'a effacé avant que la notification n'arrive, qui sonnerait sinon par-dessus le son de l'écran.
+    func isWatchingEnd(of rest: LiveRest?, at now: Date) -> Bool {
+        if let end = endSeenLive, end.restStartedAt == rest?.startedAt || now.timeIntervalSince(end.at) <= Self.clearedRestWindow {
+            return true
+        }
+        guard let rest else { return false }
+        return sawLastSecond(of: rest, before: now)
     }
+
+    /// Le retard admis de la notification sur la fin vue par l'écran, quand la séance relue n'a plus le repos.
+    static let clearedRestWindow: TimeInterval = 5
 
     private func sawLastSecond(of rest: LiveRest, before now: Date) -> Bool {
         guard let seen = lastSecondSeen, seen.restStartedAt == rest.startedAt else { return false }

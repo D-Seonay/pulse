@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseWatchLink
 
 /// La fin de la séance (spec M4 §14.6, §16, §17) : le récap, l'enregistrement de la `WorkoutSession`, l'abandon, la séance
 /// oubliée et le ménage après une suppression totale. Chaque méthode tient dans une seule opération de la file et n'appelle
@@ -46,9 +47,12 @@ extension ActiveSessionService {
     }
 
     /// Enregistre la séance terminée avec ses seules séries validées, recalcule les records, efface le snapshot, termine la
-    /// Live Activity et annule la notification de repos, puis écrit l'entraînement dans Apple Santé si c'est permis. La
-    /// `WorkoutSession` garde l'identifiant de la séance en cours : si l'écriture échoue, l'erreur remonte, le snapshot reste,
-    /// et un nouvel appel réécrit la même séance sans doublon. Apple Santé ne retient jamais la séance.
+    /// Live Activity et annule la notification de repos, puis écrit l'entraînement dans Apple Santé si c'est permis. Quand
+    /// la montre a mesuré toute la séance, c'est elle qui l'écrit : la passation est notée avant que la fin lui parte, et
+    /// l'iPhone n'écrit rien (spec V2c §5.6). Sinon l'iPhone écrit dans la file de la passation, où le compte rendu de la
+    /// montre attend la fin de son écriture. La `WorkoutSession` garde l'identifiant de la séance en cours : si l'écriture
+    /// échoue, l'erreur remonte, le snapshot reste, et un nouvel appel réécrit la même séance sans doublon. Apple Santé ne
+    /// retient jamais la séance.
     ///
     /// Sans aucune série validée, rien n'est écrit, ni dans l'historique ni dans Apple Santé : `nothingValidated` remonte et la
     /// séance reste en cours, à abandonner (issue #205).
@@ -58,7 +62,10 @@ extension ActiveSessionService {
             guard session.hasValidatedSet else { throw ActiveSessionError.nothingValidated }
             let saved = try await self.write(session.workoutSession(status: .completed, endedAt: endedAt,
                                                                      overallRPE: overallRPE, note: note, savedAt: self.now()))
-            try await self.clearSession()
+            let delegated = self.handoff?.delegatesToWatch(saved, watchWorkoutBeganAt: session.watchWorkoutBeganAt) ?? false
+            try await self.clearSession(ending: (session, .finished(endedAt: endedAt)))
+            if delegated { return saved }
+            if let handoff = self.handoff { return await handoff.export(saved) }
             return await self.health?.export(saved) ?? saved
         }
     }
@@ -90,6 +97,7 @@ extension ActiveSessionService {
                 try await self.store.clear()
                 await self.activity.endAll(except: nil)
                 await self.restNotifier.cancelRestEnd()
+                await self.watch.end(nil)
                 await self.discardPhotos(of: snapshot.id)
                 return WorkoutSession(id: snapshot.id, startedAt: snapshot.startedAt, endedAt: endedAt, kind: .strength,
                                       source: .pulse, status: .abandoned, title: "", createdAt: self.now(), updatedAt: self.now())
@@ -101,7 +109,7 @@ extension ActiveSessionService {
             } else {
                 await self.discardPhotos(of: session.id)
             }
-            try await self.clearSession()
+            try await self.clearSession(ending: (session, .abandoned))
             return abandoned
         }
     }
@@ -113,6 +121,7 @@ extension ActiveSessionService {
             try? await self.store.clear()
             await self.activity.endAll(except: nil)
             await self.restNotifier.cancelRestEnd()
+            await self.watch.end(nil)
         }
     }
 
@@ -130,12 +139,13 @@ extension ActiveSessionService {
         try? await sessionPhotos?.deleteAll(sessionID: sessionID)
     }
 
-    /// Efface le snapshot, termine la Live Activity et annule la notification de repos. Le service des séances passées n'en
-    /// a pas : ses doublures muettes ignorent ces appels.
-    private func clearSession() async throws {
+    /// Efface le snapshot, termine la Live Activity, annule la notification de repos, puis envoie à la montre l'état final avec
+    /// l'issue de la séance. Le service des séances passées n'en a pas : ses doublures muettes ignorent ces appels.
+    private func clearSession(ending: (session: LiveSession, ending: WatchSessionEnding)) async throws {
         try await store.clear()
         await activity.end()
         await restNotifier.cancelRestEnd()
+        await endWatch(ending.session, ending: ending.ending)
     }
 }
 

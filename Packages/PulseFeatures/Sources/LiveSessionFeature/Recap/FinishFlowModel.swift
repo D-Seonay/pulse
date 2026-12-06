@@ -207,7 +207,8 @@ public final class FinishFlowModel {
             let model = RecapModel(service: live.environment.service, endedAt: endedAt, supplements: supplements,
                                    photos: live.photos,
                                    reviewPrompt: live.session.isPastEntry ? nil : live.environment.reviewPrompt,
-                                   isPastEntry: live.session.isPastEntry)
+                                   isPastEntry: live.session.isPastEntry, sessionID: live.session.id,
+                                   heartRates: live.session.isPastEntry ? nil : live.environment.heartRates)
             recap = model
             await model.load()
         case .abandon:
