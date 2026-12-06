@@ -138,6 +138,14 @@ struct RunTextTests {
         #expect(RunText.signalAnnouncement(from: true, to: nil) == nil)
     }
 
+    @Test func anUnavailablePositionPromisesNothingAndIsAnnouncedOnce() {
+        #expect(RunText.positionUnavailable == "Position indisponible : la course continue au temps.")
+        #expect(RunText.positionAnnouncement(from: false, to: true) == "Position indisponible : la course continue au temps.")
+        #expect(RunText.positionAnnouncement(from: true, to: true) == nil)
+        #expect(RunText.positionAnnouncement(from: true, to: false) == nil)
+        #expect(RunText.positionAnnouncement(from: nil, to: true) == nil)
+    }
+
     @Test func recoveryMessageGivesDistanceAndTime() {
         let offer = RunRecoveryOffer(sessionID: UUID(), distanceMeters: 4_200,
                                      lastPointAt: RunTestClock.date("2026-11-24T07:52"), isStillRecording: false)

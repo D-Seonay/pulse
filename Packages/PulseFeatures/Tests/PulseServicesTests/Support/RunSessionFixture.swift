@@ -84,6 +84,19 @@ final class RunTickSource: Sendable {
     }
 }
 
+/// Les attentes avant chaque relance de la localisation : le test ne dort pas, il note le délai demandé.
+final class RunRestartLog: Sendable {
+    private let recorded = Mutex<[TimeInterval]>([])
+
+    var delays: [TimeInterval] {
+        recorded.withLock { $0 }
+    }
+
+    func wait(_ delay: TimeInterval) {
+        recorded.withLock { $0.append(delay) }
+    }
+}
+
 /// Le service de course et ses doublures, avec une horloge que le test avance point par point.
 struct RunSessionFixture {
     static let start = TestClock.date("2026-11-24T07:00")
@@ -113,6 +126,7 @@ struct RunSessionFixture {
     let preferences = InMemoryRunPreferencesStore()
     let bestEfforts = InMemoryRunBestEffortStore()
     let ticks = RunTickSource()
+    let restarts = RunRestartLog()
     let service: RunSessionService
 
     init(recorder: StubRunWorkoutRecorder = StubRunWorkoutRecorder(),
@@ -124,7 +138,8 @@ struct RunSessionFixture {
         drafts = CountingRunDraftStore(draft)
         service = Self.makeService(recorder: recorder, location: location, announcer: announcer, activity: activity,
                                    reminders: reminders, drafts: drafts, workouts: workouts, tracks: tracks, profiles: profiles,
-                                   preferences: preferences, bestEfforts: bestEfforts, ticks: ticks, clock: clock)
+                                   preferences: preferences, bestEfforts: bestEfforts, ticks: ticks, clock: clock,
+                                   restarts: restarts)
     }
 
     // swiftlint:disable:next function_parameter_count
@@ -133,12 +148,13 @@ struct RunSessionFixture {
                                     drafts: CountingRunDraftStore, workouts: any WorkoutRepository,
                                     tracks: InMemoryRunTrackRepository, profiles: InMemoryProfileRepository,
                                     preferences: InMemoryRunPreferencesStore, bestEfforts: InMemoryRunBestEffortStore,
-                                    ticks: RunTickSource, clock: MutableClock) -> RunSessionService {
+                                    ticks: RunTickSource, clock: MutableClock,
+                                    restarts: RunRestartLog = RunRestartLog()) -> RunSessionService {
         RunSessionService(
             recorder: recorder, location: location, announcer: announcer, activity: activity, reminders: reminders,
             drafts: drafts, workouts: workouts, tracks: tracks, profiles: profiles, preferences: preferences,
             spokenText: Self.spokenText, now: { clock.now }, calendar: TestClock.calendar,
-            keepAliveTicks: { ticks.stream(every: $0) }, bestEfforts: bestEfforts)
+            keepAliveTicks: { ticks.stream(every: $0) }, restartDelay: { restarts.wait($0) }, bestEfforts: bestEfforts)
     }
 
     /// Le service d'un nouveau lancement de l'app, sur les mêmes magasins, après la mort du processus : la séance HealthKit
@@ -161,6 +177,19 @@ struct RunSessionFixture {
             await location.push(point)
             await service.waitUntilHandled(points: handled + index + 1)
         }
+    }
+
+    /// Un état sans point (immobile, indisponible), attendu jusqu'à son traitement.
+    func push(event: RunLocationEvent) async {
+        let handled = await service.handledPointCount
+        await location.push(event: event)
+        await service.waitUntilHandled(points: handled + 1)
+    }
+
+    /// Le système ferme le flux de localisation ; attend que le service ait relancé le suivi `starts` fois en tout.
+    func endLocationStream(untilStarts starts: Int) async {
+        await location.endStream()
+        while await location.startCount < starts { await Task.yield() }
     }
 
     /// Une fréquence cardiaque livrée par la séance HealthKit, attendue jusqu'à son traitement.

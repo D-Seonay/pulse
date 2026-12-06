@@ -9,8 +9,17 @@ struct ActiveRun {
     /// Vrai si une séance HealthKit tourne : refus de Santé ou échec du départ la laissent de côté.
     var recordsHealth: Bool
     var gps = RunGPSQuality.searching
-    /// L'heure du dernier point reçu pendant cette course, à l'horloge du service ; `nil` tant qu'aucun n'est arrivé.
-    var lastPointAt: Date?
+    /// Vrai dès qu'un point est arrivé pendant cette course : avant, elle cherche encore son signal, elle ne l'a pas perdu.
+    var hadFix = false
+    /// Le dernier signe de vie de la localisation, à l'horloge du service : un point, ou la reprise après une pause. Le silence
+    /// se compte depuis là ; `nil` tant qu'aucun point n'est arrivé.
+    var lastSignalAt: Date?
+    /// Le système dit l'appareil immobile et suspend ses points : le silence n'est pas une perte de signal. Un point l'efface.
+    var isStationary = false
+    /// Les relances du flux de localisation depuis le dernier point reçu.
+    var locationRestarts = 0
+    /// Vrai quand le flux de localisation s'est fermé et que les relances sont épuisées : la course continue au temps.
+    var positionUnavailable = false
     var heartRate: Double?
     var lastDraftWrite: Date
     var lastActivityUpdate: Date
@@ -69,14 +78,15 @@ struct ActiveRun {
 
     /// Vrai quand le signal déjà reçu ne donne plus de point : l'état est repassé en recherche.
     var signalLost: Bool {
-        gps == .searching && lastPointAt != nil
+        gps == .searching && hadFix
     }
 
     /// Repasse en recherche du signal si aucun point n'est arrivé depuis `RunSessionService.signalLostAfter` ; vrai si l'état
-    /// vient de changer. Une course qui attend encore son premier point cherche déjà.
+    /// vient de changer. Une course qui attend encore son premier point cherche déjà. Rien n'est déduit du silence en pause
+    /// ni quand le système dit l'appareil immobile : il suspend alors ses points sans que le signal soit perdu.
     mutating func dropSignalIfSilent(at date: Date) -> Bool {
-        guard gps != .searching, let lastPointAt,
-              date.timeIntervalSince(lastPointAt) >= RunSessionService.signalLostAfter else { return false }
+        guard gps != .searching, !isPaused, !isStationary, let lastSignalAt,
+              date.timeIntervalSince(lastSignalAt) >= RunSessionService.signalLostAfter else { return false }
         gps = .searching
         return true
     }
@@ -163,7 +173,7 @@ extension RunSessionService {
             heartRate: active.heartRate,
             targetProgress: active.draft.launch.targetProgress(movingSeconds: moving, distanceMeters: distance), gps: active.gps,
             locationDenied: active.draft.locationDenied, interval: active.intervalProgress(at: date),
-            signalLost: active.signalLost)
+            signalLost: active.signalLost, positionUnavailable: active.positionUnavailable)
     }
 
     /// En mouvement, le chronomètre système part de `date − temps en mouvement` ; en pause, le temps est figé.

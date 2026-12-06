@@ -14,9 +14,10 @@ public protocol RunLocationTracking: Sendable {
     /// Vrai si seule la position approximative est permise (« Position exacte » coupée dans les réglages) : les points, trop
     /// imprécis, ne sont jamais retenus.
     func isAccuracyReduced() async -> Bool
-    /// Démarre le suivi ; le flux rend chaque point livré, jusqu'à `stop()`. `keepsRunningInBackground` garde le suivi écran
-    /// verrouillé ou app en arrière-plan (la flèche de localisation s'affiche) : pour une course, jamais pour l'aperçu du départ.
-    func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunTrackPoint>
+    /// Démarre le suivi ; le flux rend chaque point livré et les états sans point (immobile, indisponible), jusqu'à `stop()`.
+    /// `keepsRunningInBackground` garde le suivi écran verrouillé ou app en arrière-plan (la flèche de localisation s'affiche) :
+    /// pour une course, jamais pour l'aperçu du départ.
+    func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent>
     func stop() async
 }
 
@@ -30,7 +31,7 @@ public actor StubRunLocationTracker: RunLocationTracking {
     public private(set) var backgroundStarts: [Bool] = []
     public private(set) var stopCount = 0
     public private(set) var accuracyReduced: Bool
-    private var continuation: AsyncStream<RunTrackPoint>.Continuation?
+    private var continuation: AsyncStream<RunLocationEvent>.Continuation?
 
     public init(state: RunLocationAuthorization = .authorized, grantedOnRequest: RunLocationAuthorization = .authorized,
                 accuracyReduced: Bool = false) {
@@ -58,11 +59,11 @@ public actor StubRunLocationTracker: RunLocationTracking {
         return state
     }
 
-    public func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunTrackPoint> {
+    public func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent> {
         startCount += 1
         backgroundStarts.append(keepsRunningInBackground)
         continuation?.finish()
-        let (stream, continuation) = AsyncStream.makeStream(of: RunTrackPoint.self)
+        let (stream, continuation) = AsyncStream.makeStream(of: RunLocationEvent.self)
         self.continuation = continuation
         return stream
     }
@@ -75,7 +76,12 @@ public actor StubRunLocationTracker: RunLocationTracking {
 
     /// Livre un point au flux ouvert ; sans effet si le suivi n'est pas démarré.
     public func push(_ point: RunTrackPoint) {
-        continuation?.yield(point)
+        continuation?.yield(.point(point))
+    }
+
+    /// Livre un état sans point (immobile, position indisponible) au flux ouvert.
+    public func push(event: RunLocationEvent) {
+        continuation?.yield(event)
     }
 
     /// Le système ferme le flux sans qu'un arrêt ait été demandé (localisation coupée en pleine course).
