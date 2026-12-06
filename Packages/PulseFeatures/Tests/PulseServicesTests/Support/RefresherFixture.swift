@@ -127,7 +127,7 @@ struct RefresherFixture {
     let widgets = StubWidgetPublisher()
     let notifications: StubNotificationScheduler
     let activity = InMemoryDayActivityLog()
-    let scheduled = InMemoryScheduledDayRepository()
+    let scheduled = InMemoryScheduledDayRepository(calendar: TestClock.calendar)
     let workouts = InMemoryWorkoutRepository()
     let measurements = InMemoryBodyMeasurementRepository()
     let runTracks = InMemoryRunTrackRepository()

@@ -37,7 +37,7 @@ struct BedtimeReminderServiceTests {
         try await programs.save(program)
         let now = now
         return BedtimeReminderService(profiles: profiles, programs: programs,
-                                      scheduledDays: InMemoryScheduledDayRepository(scheduledDays),
+                                      scheduledDays: InMemoryScheduledDayRepository(scheduledDays, calendar: calendar),
                                       bedtime: HabitualBedtimeReader(cache: cache, calendar: calendar), reminders: reminders,
                                       calendar: calendar, now: { now })
     }
