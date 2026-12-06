@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import Synchronization
 
 /// Les compléments du jour, vus par l'écran Compléments, la carte de l'accueil et celle du récap.
 public struct SupplementOverview: Sendable, Equatable {
@@ -76,14 +77,14 @@ public final class SupplementService: Sendable {
     /// Les prises non écrites dans Apple Santé sont réessayées sur 7 jours.
     static let healthRetryDays = 7
 
-    private let supplements: any SupplementRepository
+    let supplements: any SupplementRepository
     private let programs: any ProgramRepository
     private let profiles: any ProfileRepository
     private let workouts: any WorkoutRepository
     /// La semaine datée : un déplacement du Planning change les jours d'entraînement des compléments (spec M6 §4).
     private let scheduledDays: (any ScheduledDayRepository)?
     private let reminders: (any SupplementReminderScheduling)?
-    private let health: (any SupplementHealthWriting)?
+    let health: (any SupplementHealthWriting)?
     /// L'heure habituelle d'endormissement, lue dans le cache local d'Apple Santé ; `nil` : les compléments « au coucher » gardent
     /// leur heure fixe.
     private let bedtime: HabitualBedtimeReader?
@@ -91,9 +92,16 @@ public final class SupplementService: Sendable {
     private let bedtimeStore: (any SupplementBedtimeStore)?
     /// Les pesées, pour le poids des doses selon le poids (#182) ; `nil` : le poids du profil.
     private let measurements: (any BodyMeasurementRepository)?
-    private let calendar: Calendar
-    private let now: @Sendable () -> Date
-    private let queue = SerialTaskQueue()
+    let calendar: Calendar
+    let now: @Sendable () -> Date
+    let queue = SerialTaskQueue()
+    /// Ce que chaque prise de cette session a réellement retiré du stock quand ce n'est pas une dose entière (stock déjà à zéro,
+    /// ou moins d'une dose restante) : la décoche ne remonte que cela (#208). Gardé en mémoire seulement : après une relance,
+    /// une décoche remonte une dose, comme avant.
+    let stockTaken = Mutex<[UUID: Double]>([:])
+    /// La file des poses de rappels, distincte de celle des prises, et le rang du dernier calcul : seul celui-ci est posé.
+    private let reminderPosts = SerialTaskQueue()
+    private let reminderRank = Mutex(0)
 
     public init(supplements: any SupplementRepository, programs: any ProgramRepository, profiles: any ProfileRepository,
                 workouts: any WorkoutRepository, reminders: (any SupplementReminderScheduling)?,
@@ -184,107 +192,10 @@ public final class SupplementService: Sendable {
     }
 
     /// Décoche le complément pour `day` : la dernière prise du jour est supprimée, avec son échantillon Apple Santé, et le
-    /// stock remonte d'une dose.
+    /// stock remonte de ce que la prise lui avait retiré : une dose, ou rien si le stock était déjà à zéro.
     public func untake(supplementID: UUID, day: Date? = nil) async throws {
         let removed = try await queue.run { try await self.removeIntake(supplementID: supplementID, day: day) }
         if removed { await rescheduleReminders() }
-    }
-
-    private func recordIntake(supplementID: UUID, day: Date?, weightKg: Double?) async throws -> Bool {
-        let now = now()
-        let dayStart = calendar.startOfDay(for: day ?? now)
-        guard var supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
-              let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return false }
-        let existing = try await supplements.intakes(from: dayStart, to: dayEnd)
-        guard !existing.contains(where: { $0.supplementID == supplementID }) else { return false }
-        let takenAt = now >= dayStart && now < dayEnd ? now : min(now, dayEnd.addingTimeInterval(-60))
-        // La dose du jour de la prise : un poids qui change ensuite ne réécrit pas l'historique.
-        let dose = supplement.dose(weightKg: weightKg)
-        var intake = SupplementIntake(supplementID: supplementID, takenAt: takenAt, dose: dose, createdAt: now, updatedAt: now)
-        try await supplements.save(intake)
-        if let stock = supplement.stockDoses {
-            supplement.stockDoses = max(0, stock - 1)
-            supplement.updatedAt = now
-            try await supplements.save(supplement)
-        }
-        if let written = await writeToHealth(intake, of: supplement) {
-            intake = written
-            try await supplements.save(intake)
-        }
-        return true
-    }
-
-    private func removeIntake(supplementID: UUID, day: Date?) async throws -> Bool {
-        let now = now()
-        let dayStart = calendar.startOfDay(for: day ?? now)
-        guard let dayEnd = calendar.date(byAdding: .day, value: 1, to: dayStart),
-              let intake = try await supplements.intakes(from: dayStart, to: dayEnd)
-                .filter({ $0.supplementID == supplementID }).max(by: { $0.takenAt < $1.takenAt }) else { return false }
-        try await supplements.delete(intakeID: intake.id)
-        if var supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
-           let stock = supplement.stockDoses {
-            supplement.stockDoses = stock + 1
-            supplement.updatedAt = now
-            try await supplements.save(supplement)
-        }
-        if let health, let sample = intake.healthKitUUID.flatMap(UUID.init(uuidString:)) {
-            // L'échantillon a pu être supprimé dans l'app Santé : la prise est décochée quoi qu'il arrive.
-            do {
-                try await health.deleteSupplementSample(id: sample)
-            } catch {
-                logger.failure("Prise de complément non retirée d'Apple Santé", error)
-            }
-        }
-        return true
-    }
-
-    // MARK: - Apple Santé
-
-    public func healthAccess() async -> HealthWriteAccess {
-        await health?.supplementWriteAccess() ?? .unavailable
-    }
-
-    /// Montre la demande système si elle n'a jamais été faite.
-    public func requestHealthAccess() async -> HealthWriteAccess {
-        await health?.requestSupplementWriteAccess() ?? .unavailable
-    }
-
-    /// Réécrit les prises des 7 derniers jours qu'Apple Santé n'a pas reçues (iPhone verrouillé à la prise).
-    public func retryHealthWrites() async {
-        guard let health, await health.supplementWriteAccess() == .authorized else { return }
-        try? await queue.run {
-            let now = self.now()
-            guard let start = self.calendar.date(byAdding: .day, value: -Self.healthRetryDays, to: now) else { return }
-            let pending = try await self.supplements.intakes(from: start, to: now.addingTimeInterval(1)).filter { !$0.writtenToHealthKit }
-            guard !pending.isEmpty else { return }
-            let byID = Dictionary(try await self.supplements.supplements(includeArchived: true).map { ($0.id, $0) },
-                                  uniquingKeysWith: { first, _ in first })
-            for intake in pending {
-                guard let supplement = byID[intake.supplementID],
-                      let written = await self.writeToHealth(intake, of: supplement) else { continue }
-                try await self.supplements.save(written)
-            }
-        }
-    }
-
-    /// La prise marquée écrite, ou `nil` quand rien n'est à écrire (pas de type, unité non convertible, pas d'accès) ou que
-    /// l'écriture échoue.
-    private func writeToHealth(_ intake: SupplementIntake, of supplement: Supplement) async -> SupplementIntake? {
-        guard let health, let type = supplement.healthType,
-              let amount = SupplementHealthDose.amount(dose: intake.dose, unit: supplement.unit, type: type),
-              await health.supplementWriteAccess() == .authorized else { return nil }
-        let id: UUID
-        do {
-            id = try await health.save(SupplementHealthEntry(intakeID: intake.id, type: type, amount: amount, date: intake.takenAt))
-        } catch {
-            logger.failure("Prise de complément non écrite dans Apple Santé", error)
-            return nil
-        }
-        var written = intake
-        written.writtenToHealthKit = true
-        written.healthKitUUID = id.uuidString
-        written.updatedAt = now()
-        return written
     }
 
     // MARK: - Rappels
@@ -294,12 +205,24 @@ public final class SupplementService: Sendable {
         await rescheduleReminders(weightKg: await currentWeightKg())
     }
 
-    /// Les rappels, avec le poids déjà lu.
+    /// Les rappels, avec le poids déjà lu. Le calcul passe par la file des prises (#216) : il ne lit jamais entre une prise et
+    /// son enregistrement. La pose des notifications, plus lente, se fait hors de cette file, dans la sienne : un « Pris »
+    /// touché pendant la pose n'attend pas. Seul le calcul le plus récent est posé : un calcul d'avant une prise ne repose pas
+    /// le rappel qu'elle vient de retirer.
     private func rescheduleReminders(weightKg: Double?) async {
-        guard let reminders, let schedule = try? await loadSchedule(weightKg: weightKg) else { return }
-        let enabled = (try? await profiles.load())?.supplementRemindersEnabled ?? true
-        await reminders.replaceSupplementReminders(with: SupplementReminderPlanner.reminders(schedule: schedule, now: now(),
-                                                                                             enabled: enabled))
+        guard let reminders else { return }
+        // Les files ne lèvent que ce que lève l'opération, et celles-ci ne lèvent pas.
+        let computed = try? await queue.run { () -> (rank: Int, reminders: [SupplementReminder])? in
+            guard let schedule = try? await self.loadSchedule(weightKg: weightKg) else { return nil }
+            let enabled = (try? await self.profiles.load())?.supplementRemindersEnabled ?? true
+            let planned = SupplementReminderPlanner.reminders(schedule: schedule, now: self.now(), enabled: enabled)
+            return (self.reminderRank.withLock { rank in rank += 1; return rank }, planned)
+        }
+        guard let computed else { return }
+        try? await reminderPosts.run {
+            guard self.reminderRank.withLock({ $0 }) == computed.rank else { return }
+            await reminders.replaceSupplementReminders(with: computed.reminders)
+        }
     }
 
     // MARK: - Interne

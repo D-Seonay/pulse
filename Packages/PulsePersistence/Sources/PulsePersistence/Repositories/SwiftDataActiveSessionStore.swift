@@ -12,11 +12,11 @@ public actor SwiftDataActiveSessionStore: ActiveSessionStore {
     public func save(_ snapshot: ActiveSessionSnapshot) throws {
         try modelContext.delete(model: StoredActiveSessionSnapshot.self)
         modelContext.insert(StoredActiveSessionSnapshot(snapshot))
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func clear() throws {
         try modelContext.delete(model: StoredActiveSessionSnapshot.self)
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }

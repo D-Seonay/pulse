@@ -2,8 +2,20 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Export JSON et CSV depuis le magasin, dans un dossier temporaire vidé avant chaque export.
+/// Export JSON et CSV depuis le magasin, dans un dossier temporaire vidé avant chaque export et au lancement de l'app
+/// (`removeLeftoverExports`). Le dossier demande la protection complète (#216) : ses fichiers, qui portent toutes les données,
+/// sont chiffrés iPhone verrouillé.
 public struct SwiftDataExporter: DataExporter {
+    /// Les attributs du dossier d'export ; les fichiers créés dedans héritent de sa protection.
+    static var directoryAttributes: [FileAttributeKey: Any] { [.protectionKey: FileProtectionType.complete] }
+
+    /// Retire les exports laissés par une session précédente : un export partagé n'a plus à rester sur l'iPhone jusqu'au
+    /// suivant. Un dossier absent n'est pas une erreur ; un échec est noté, l'export suivant videra le dossier.
+    public static func removeLeftoverExports(in directory: URL = SwiftDataExporter.exportsDirectory) {
+        guard FileManager.default.fileExists(atPath: directory.path) else { return }
+        logger.attempt("Exports précédents non retirés") { try FileManager.default.removeItem(at: directory) }
+    }
+
     public static var exportsDirectory: URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("PulseExports", isDirectory: true)
     }
@@ -38,7 +50,7 @@ public struct SwiftDataExporter: DataExporter {
         let metadata = ExportMetadata(appVersion: appVersion, contentVersion: contentVersion, locale: locale, exportedAt: now)
         let document = JSONExportWriter.document(from: snapshot, metadata: metadata, exerciseNames: exerciseNames)
         try resetDirectory()
-        return try JSONExportWriter.write(document, to: directory, date: now, timeZone: timeZone)
+        return try protect(JSONExportWriter.write(document, to: directory, date: now, timeZone: timeZone))
     }
 
     /// Dossier `Pulse-AAAA-MM-JJ-csv/` avec un CSV par table, `README.txt` et les photos de séance dans `photos/`, zippé à côté.
@@ -62,7 +74,7 @@ public struct SwiftDataExporter: DataExporter {
         try CSVTables.readme(for: document).write(to: folder.appendingPathComponent("README.txt"), atomically: true, encoding: .utf8)
         let zip = directory.appendingPathComponent(stem + ".zip")
         try ZipArchiver.zip(directory: folder, to: zip)
-        return zip
+        return try protect(zip)
     }
 
     /// Copie chaque image vivante, octet pour octet, dans `photos/` ; rend le chemin écrit de chaque photo (identifiant -> chemin
@@ -102,6 +114,13 @@ public struct SwiftDataExporter: DataExporter {
         if manager.fileExists(atPath: directory.path) {
             try manager.removeItem(at: directory)
         }
-        try manager.createDirectory(at: directory, withIntermediateDirectories: true)
+        try manager.createDirectory(at: directory, withIntermediateDirectories: true, attributes: Self.directoryAttributes)
+    }
+
+    /// Pose la protection complète sur le fichier rendu : un fichier écrit par remplacement atomique peut ne pas hériter du
+    /// dossier.
+    func protect(_ file: URL) throws -> URL {
+        try FileManager.default.setAttributes(Self.directoryAttributes, ofItemAtPath: file.path)
+        return file
     }
 }
