@@ -103,7 +103,7 @@ describe("HomePage, English version", () => {
       "@graph": Record<string, unknown>[];
     };
     const app = data["@graph"].find((node) => node["@type"] === "MobileApplication")!;
-    expect(app.name).toBe("Pulse - Recovery & Strength");
+    expect(app.name).toBe("Pulse - Recovery & Gym Log");
     const faq = data["@graph"].find((node) => node["@type"] === "FAQPage")!;
     expect(faq.inLanguage).toBe("en");
   });

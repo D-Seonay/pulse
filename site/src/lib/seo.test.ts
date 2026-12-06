@@ -56,7 +56,7 @@ describe("homeJsonLd, English page", () => {
 
   it("describes the same app under its English name, at the address of the English page", () => {
     const app = byType("MobileApplication");
-    expect(app.name).toBe("Pulse - Recovery & Strength");
+    expect(app.name).toBe("Pulse - Recovery & Gym Log");
     expect(app["@id"]).toBe("https://pulse.example/#app");
     expect(app.url).toBe("https://pulse.example/en");
     expect(app.inLanguage).toEqual(["fr", "en"]);

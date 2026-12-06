@@ -24,7 +24,7 @@
 - iPhone avec iOS 26 ou plus récent. Pas d'Android, pas d'iPad.
 - Toute montre qui écrit sommeil, VFC (SDNN) et fréquence cardiaque au repos dans Apple Santé convient (Apple Watch ou autre).
 - Gratuite, sans achat intégré.
-- En français et en anglais depuis la version 1.0.6 : l'app suit la langue de l'iPhone, et s'affiche en anglais dans une autre langue. Nom anglais sur l'App Store : Pulse - Recovery & Strength.
+- En français et en anglais depuis la version 1.0.6 : l'app suit la langue de l'iPhone, et s'affiche en anglais dans une autre langue. Nom anglais sur l'App Store : Pulse - Recovery & Gym Log.
 - Pulse n'est pas un dispositif médical : le score et les ajustements sont des repères d'entraînement, pas un avis médical.
 
 ## Liens
@@ -38,4 +38,4 @@
 - Contact : contact@seonay.com
 
 ## In English
-Pulse (App Store name: Pulse - Recovery & Strength) is a free iPhone app, in English and French, that works out a recovery score every morning from the sleep, heart rate variability (HRV) and resting heart rate read from Apple Health, then adjusts the day's strength workout or run. No account, no subscription, no ads, no Pulse server. It needs an iPhone with iOS 26 or later; there is no Android or iPad version. Pulse is not a medical device. English page: https://pulserecovery.app/en
+Pulse (App Store name: Pulse - Recovery & Gym Log) is a free iPhone app, in English and French, that works out a recovery score every morning from the sleep, heart rate variability (HRV) and resting heart rate read from Apple Health, then adjusts the day's strength workout or run. No account, no subscription, no ads, no Pulse server. It needs an iPhone with iOS 26 or later; there is no Android or iPad version. Pulse is not a medical device. English page: https://pulserecovery.app/en

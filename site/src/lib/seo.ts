@@ -65,8 +65,8 @@ export const PAGE_META: Record<
     features: FEATURE_LIST,
   },
   en: {
-    appName: "Pulse - Recovery & Strength",
-    alternateNames: ["Pulse - Recovery & Strength", "Pulse - Recovery & Gym Log", "Pulse Recovery"],
+    appName: "Pulse - Recovery & Gym Log",
+    alternateNames: ["Pulse - Recovery & Gym Log", "Pulse - Recovery & Strength", "Pulse Recovery"],
     title: "Pulse: recovery score and strength training on iPhone",
     description:
       "Free iPhone app: a recovery score every morning (sleep, HRV, resting heart rate), strength workouts adjusted to it and GPS runs. No subscription.",

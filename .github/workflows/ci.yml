@@ -14,7 +14,9 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Sur master, chaque push est vérifié jusqu'au bout : un push qui ne touche que le site n'annule pas la
+  # compilation du push d'app qui le précède.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -45,7 +47,7 @@ jobs:
           app=false
           site=false
           # Sans base lisible (premier push d'une branche, historique réécrit), tout tourne.
-          if ! files=$(git diff --name-only "$BASE" HEAD 2>/dev/null); then
+          if ! files=$(git diff --name-only --no-renames "$BASE" HEAD 2>/dev/null); then
             app=true
             site=true
             files=""

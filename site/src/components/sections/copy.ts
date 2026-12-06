@@ -170,7 +170,7 @@ const EN: SiteCopy = {
     soon: "Coming soon to the App Store",
   },
   hero: {
-    available: "Available on iPhone",
+    available: "Available on iPhone · not yet in every country's App Store",
     soon: "Coming soon to iPhone",
     title: ["Your night decides", "your workout."],
     lead: "A recovery score every morning, guided strength workouts and your supplements in one place.",
