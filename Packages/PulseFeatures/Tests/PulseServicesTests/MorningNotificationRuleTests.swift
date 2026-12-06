@@ -8,10 +8,10 @@ struct MorningNotificationRuleTests {
     private let calendar = TestClock.calendar
     private let morning = TestClock.date("2026-11-02T07:30")
 
-    private func recovery(_ score: Double = 58.4, _ category: RecoveryCategory = .moderateFatigue,
-                          day: String = "2026-11-02T00:00", estimated: Bool = false) -> DailyRecovery {
+    private func recovery(_ score: Double = 58, _ category: RecoveryCategory = .moderateFatigue,
+                          day: String = "2026-11-02T00:00", estimated: Bool = false, missing: [Factor] = []) -> DailyRecovery {
         DailyRecovery(day: TestClock.date(day), score: score, category: category, isEstimated: estimated,
-                      calibration: .ready, createdAt: morning, updatedAt: morning)
+                      missingFactors: missing, calibration: .ready, createdAt: morning, updatedAt: morning)
     }
 
     private func session(_ recovery: DailyRecovery) throws -> TodaySession {
@@ -67,6 +67,34 @@ struct MorningNotificationRuleTests {
     @Test func oncePerDay() throws {
         #expect(try message(recovery(), lastNotifiedDay: TestClock.date("2026-11-02T00:00")) == nil)
         #expect(try message(recovery(), lastNotifiedDay: TestClock.date("2026-11-01T00:00")) != nil)
+    }
+
+    // MARK: - Score partiel (#199)
+
+    /// Sans le sommeil de la nuit, le score est partiel : il n'est pas annoncé avant la dernière heure d'avant l'heure plafond
+    /// (9 h pour un plafond à 10 h), le temps que le sommeil arrive.
+    @Test func aScoreWithoutSleepWaitsForTheLastHour() throws {
+        let partial = recovery(missing: [.sleep])
+        #expect(try message(partial, now: "2026-11-02T04:10") == nil)
+        #expect(try message(partial, now: "2026-11-02T08:59") == nil)
+        #expect(try message(partial, now: "2026-11-02T09:00") != nil)
+        #expect(try message(partial, now: "2026-11-02T09:59") != nil)
+        #expect(try message(partial, now: "2026-11-02T10:00") == nil)
+        #expect(MorningNotificationRule.partialScoreLeadMinutes == 60)
+    }
+
+    /// Les autres facteurs absents ne retiennent rien : seul le sommeil arrive tard, au réveil.
+    @Test func otherMissingFactorsDoNotDelayTheMessage() throws {
+        #expect(try message(recovery(missing: [.hrv])) != nil)
+        #expect(try message(recovery(missing: [.restingHeartRate])) != nil)
+    }
+
+    @Test func theWaitFollowsACustomDeadline() throws {
+        let profile = UserProfile(morningScoreDeadlineMinutes: 450)
+        let partial = recovery(missing: [.sleep])
+        #expect(try message(partial, profile: profile, now: "2026-11-02T06:29") == nil)
+        #expect(try message(partial, profile: profile, now: "2026-11-02T06:30") != nil)
+        #expect(try message(partial, profile: profile, now: "2026-11-02T07:30") == nil)
     }
 
     @Test func yesterdaysScoreIsNotAnnounced() throws {
