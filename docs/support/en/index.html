@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Pulse — Support</title>
+<meta name="description" content="Frequently asked questions about Pulse: missing score, calibration, export, deletion, new iPhone, language and units.">
+<link rel="alternate" hreflang="fr" href="https://d-seonay.github.io/pulse/support/">
+<link rel="alternate" hreflang="en" href="https://d-seonay.github.io/pulse/support/en/">
+<link rel="alternate" hreflang="x-default" href="https://d-seonay.github.io/pulse/support/">
+<style>
+  :root { --paper: #F4F1EA; --ink: #141414; --muted: #4A463F; --rule: #CFC9BC; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 40em; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  header { border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem; margin-bottom: 2rem; }
+  .brand { font-size: .8125rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 .5rem; }
+  h1 { font-size: 2rem; line-height: 1.15; margin: 0; }
+  h2 { font-size: 1.25rem; line-height: 1.3; margin: 2.25rem 0 .5rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+  p { margin: .5rem 0; }
+  ul { margin: .5rem 0; padding-left: 1.25rem; }
+  li { margin: .35rem 0; }
+  a { color: var(--ink); text-decoration: underline; text-underline-offset: .15em; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .lead { font-size: 1.125rem; }
+  .note { color: var(--muted); font-size: .9375rem; }
+  .lang { margin: .75rem 0 0; font-size: .9375rem; }
+  footer { margin-top: 3rem; border-top: 2px solid var(--ink); padding-top: 1rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="brand">Pulse</p>
+  <h1>Support</h1>
+  <p class="lang"><a href="../" lang="fr" hreflang="fr">Lire cette page en français</a></p>
+</header>
+
+<p class="lead">Answers to the most common questions. If yours isn't here, the contact details are at the bottom of the page.</p>
+
+<section id="score">
+  <h2>Why don't I have a score?</h2>
+  <p>Pulse works out your morning score from your night, with three measurements read from Apple Health: sleep, heart rate variability (HRV) and resting heart rate. It needs at least two. Check these points:</p>
+  <ul>
+    <li><strong>Access to Apple Health.</strong> Open the Health app, then Sharing, Apps, Pulse, and check that sleep, HRV and resting heart rate are allowed. Pulse cannot see for itself whether you declined access.</li>
+    <li><strong>Your watch.</strong> Wear it to bed, and open the Health app in the morning so the night has reached it.</li>
+    <li><strong>Your first days.</strong> Resting heart rate needs at least three values over the last seven days, and HRV needs five nights to have a baseline.</li>
+  </ul>
+  <p>When too many measurements are missing, or if you haven't given access to Apple Health, Pulse asks you a three-question check-in. The score that comes out of it is shown as estimated.</p>
+</section>
+
+<section id="watch">
+  <h2>My watch isn't an Apple Watch</h2>
+  <p>Pulse doesn't talk to your watch: it reads what the watch wrote to Apple Health. If your watch or its app records your sleep, heart rate variability and resting heart rate there, Pulse can use them. Otherwise, it has nothing to read.</p>
+  <p>Pulse reads heart rate variability as SDNN, the form the iPhone and Apple Watch use. A watch that provides another measure (rMSSD, for example) won't give an HRV factor. In that case, the score relies on sleep and resting heart rate, or on the check-in.</p>
+</section>
+
+<section id="calibration">
+  <h2>How long does calibration take?</h2>
+  <p>Pulse builds your HRV baseline over your last 14 nights. HRV can count in your score from 5 nights. The baseline is complete at 14 nights, and the app shows “Calibrating” until then. In the meantime, Pulse doesn't suggest raising your weights.</p>
+</section>
+
+<section id="export">
+  <h2>How do I export my data?</h2>
+  <p>In the app: <strong>Profile, then My data, then Export</strong>. Tap “Everything as JSON” or “Everything as CSV (zip)”, then tap “Share export” (the iOS share sheet). The values read from Apple Health are in the export.</p>
+</section>
+
+<section id="delete">
+  <h2>How do I delete everything?</h2>
+  <p>In the app: <strong>Profile, then My data, then Delete, then “Delete everything”</strong>. You confirm by typing the word you are asked for, then tapping “Delete permanently”. Pulse's data is erased on the iPhone and in iCloud; the iCloud deletion completes as soon as the iPhone is online. An option also erases what Pulse wrote to Apple Health (your strength workouts and their energy, and your supplement intakes). What other apps or your watch wrote there is not touched.</p>
+  <p>After deleting everything, Pulse starts again from the welcome screen. To remove Pulse's access to Apple Health, go to the Health app, Sharing, Apps, Pulse.</p>
+</section>
+
+<section id="new-iphone">
+  <h2>My data on a new iPhone</h2>
+  <ul>
+    <li><strong>iCloud backup of the iPhone, or direct iPhone-to-iPhone transfer</strong>: you get everything back, including the detail of your nights.</li>
+    <li><strong>Uninstalling then reinstalling</strong>: your workouts, supplements, program and scores come back from iCloud. The detail of your nights (HRV, resting heart rate and sleep day by day) does not: these values come from Apple Health, Pulse never writes them to iCloud, and they only existed on the iPhone (and in its backup, if you had turned it on). Runs, rides and weigh-ins from Apple Health are read again from Apple Health over one year, without the RPE or the note you had added to a run. The biometrics charts in Stats start again from the day you reinstall.</li>
+  </ul>
+</section>
+
+<section id="language-units">
+  <h2>Changing the language or the units</h2>
+  <p>Pulse is available in English and French. It follows your iPhone's language; in any language other than French or English, it shows in English. To choose yourself: <strong>Profile, then Settings, then “Language”</strong>, which opens the iOS language choice for Pulse.</p>
+  <p>For weights: <strong>Profile, then Settings, then “Weight unit”</strong>, in kilograms or pounds. Distances and paces follow your iPhone's region, in kilometers or miles.</p>
+</section>
+
+<section id="links">
+  <h2>Privacy policy and contact</h2>
+  <p>Read the <a href="../../confidentialite/en/">privacy policy</a> to see what Pulse reads, writes and stores.</p>
+  <p>For any question or problem, write to <a href="mailto:contact@seonay.com">contact@seonay.com</a>, or open an issue on the repository: <a href="https://github.com/D-Seonay/pulse/issues">github.com/D-Seonay/pulse/issues</a>. Describe what you saw and the version of the app (Profile, Settings). Don't post health data in an issue.</p>
+</section>
+
+<footer>
+  <p class="note">Updated 6 December 2026.</p>
+</footer>
+</main>
+</body>
+</html>

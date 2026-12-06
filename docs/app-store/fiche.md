@@ -309,9 +309,11 @@ Langue principale) et garder le français comme localisation. Tant qu'elle reste
 français et l'app en anglais.
 
 À savoir avant de coller :
-- **Politique de confidentialité et assistance** : les pages `https://pulserecovery.app/confidentialite` et `/support` n'existent
-  qu'en français (pages statiques de `docs/`, et le site `site/` n'a pas de mécanisme de traduction). La fiche anglaise pointe
-  sur les mêmes adresses. Une version anglaise de ces deux pages est un suivi, hors de cette version.
+- **Politique de confidentialité et assistance** : depuis le 6 décembre 2026 (#194), les deux pages existent en anglais,
+  `https://pulserecovery.app/en/privacy` et `https://pulserecovery.app/en/support` (pages statiques `docs/confidentialite/en/`
+  et `docs/support/en/`). Les fiches anglaises pointent encore sur `/confidentialite` et `/support`, dont l'en-tête propose
+  la version anglaise ; les deux adresses anglaises peuvent les remplacer dans App Store Connect (URL d'assistance et URL de
+  confidentialité des fiches English (U.S.) et English (U.K.)).
 - **Captures d'écran** : à prendre avec l'iPhone en anglais (Réglages › Général › Langue et région), mêmes écrans que la fiche
   française (§5, « Captures d'écran à reprendre »).
 - **Unités** : la fiche anglaise parle de livres et de miles ; ils viennent de #132 (unités), livré avec la 1.0.6.

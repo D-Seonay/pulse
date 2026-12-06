@@ -1,11 +1,20 @@
 import Image from "next/image";
-import { APP_STORE_CAMPAIGN_URL, APP_STORE_LIVE } from "@/lib/config";
+import { COPY } from "@/components/sections/copy";
+import { APP_STORE_CAMPAIGN_URLS, APP_STORE_LIVE } from "@/lib/config";
+import type { Locale } from "@/lib/i18n";
 
-/** Apple's official French black badge, embedded unmodified (see site/README.md). */
-const BADGE_SRC = "/badges/app-store-fr.svg";
-const BADGE_RATIO = 126.50751 / 40;
+/**
+ * Apple's official black badges, embedded unmodified (see site/README.md): the French one and the English one,
+ * each with the width of its own artwork for a height of 40.
+ */
+export const BADGES: Record<Locale, { src: string; ratio: number }> = {
+  fr: { src: "/badges/app-store-fr.svg", ratio: 126.50751 / 40 },
+  en: { src: "/badges/app-store-en.svg", ratio: 119.66407 / 40 },
+};
 
 export type AppStoreBadgeProps = {
+  /** The language of the page: the badge artwork, its name and the App Store listing follow it. */
+  locale?: Locale;
   /** Defaults to APP_STORE_LIVE: a real link once Apple has approved the app. */
   live?: boolean;
   /** On-screen height in px. Apple's minimum is 40. */
@@ -23,16 +32,19 @@ export type AppStoreBadgeProps = {
  * crowd it, and the artwork itself is never altered.
  */
 export function AppStoreBadge({
+  locale = "fr",
   live = APP_STORE_LIVE,
   height = 48,
   className,
   captionClassName,
   placement,
 }: AppStoreBadgeProps) {
-  const width = Math.round(height * BADGE_RATIO);
+  const badge = BADGES[locale];
+  const copy = COPY[locale].badge;
+  const width = Math.round(height * badge.ratio);
   const image = (
     <Image
-      src={BADGE_SRC}
+      src={badge.src}
       alt=""
       aria-hidden="true"
       width={width}
@@ -47,8 +59,8 @@ export function AppStoreBadge({
   if (live) {
     return (
       <a
-        href={APP_STORE_CAMPAIGN_URL}
-        aria-label="Télécharger Pulse dans l'App Store"
+        href={APP_STORE_CAMPAIGN_URLS[locale]}
+        aria-label={copy.label}
         data-umami-event="app-store"
         data-umami-event-placement={placement}
         className={[
@@ -79,7 +91,7 @@ export function AppStoreBadge({
           .join(" ")}
         style={{ marginLeft: height / 4 }}
       >
-        Bientôt sur l&apos;App Store
+        {copy.soon}
       </span>
     </div>
   );

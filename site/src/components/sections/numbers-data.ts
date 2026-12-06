@@ -4,24 +4,39 @@
  * numbers-data.test.ts reads those files (the exercise count and the baseline
  * window are recomputed from the catalogue and the calculator).
  */
+import type { Locale } from "@/lib/i18n";
+
 export type NumberFigure = {
   value: string;
   label: string;
+  /** Le même libellé en anglais, pour la page /en. */
+  labelEn: string;
   source: string;
 };
 
 export const NUMBERS: NumberFigure[] = [
-  { value: "0", label: "publicité", source: "docs/app-store/fiche.md" },
-  { value: "0", label: "serveur Pulse", source: "docs/app-store/fiche.md" },
+  { value: "0", label: "publicité", labelEn: "ads", source: "docs/app-store/fiche.md" },
+  { value: "0", label: "serveur Pulse", labelEn: "Pulse servers", source: "docs/app-store/fiche.md" },
   {
     value: "14",
     label: "nuits pour ta ligne de base",
+    labelEn: "nights for your baseline",
     source: "Packages/PulseRecoveryEngine/Sources/PulseRecoveryEngine/Recovery/RecoveryCalculator.swift",
   },
-  { value: "3", label: "mesures lues chaque matin", source: "docs/app-store/fiche.md" },
+  {
+    value: "3",
+    label: "mesures lues chaque matin",
+    labelEn: "measurements read every morning",
+    source: "docs/app-store/fiche.md",
+  },
   {
     value: "93",
     label: "exercices au catalogue",
+    labelEn: "exercises in the library",
     source: "Packages/PulseContent/Sources/PulseContent/Resources/exercises.json",
   },
 ];
+
+/** Les chiffres avec le libellé de la langue demandée. */
+export const numbersFor = (locale: Locale): { value: string; label: string }[] =>
+  NUMBERS.map(({ value, label, labelEn }) => ({ value, label: locale === "en" ? labelEn : label }));

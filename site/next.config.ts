@@ -7,6 +7,10 @@ assertPublishable(process.env, CONTACT_EMAIL);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  experimental: {
+    // Une mise en page racine par langue (app/(fr), app/(en)) : la page 404 est globale, avec son propre document.
+    globalNotFound: true,
+  },
   images: {
     // AVIF first: the raw captures are big, and the hero loads three of them.
     formats: ["image/avif", "image/webp"],
@@ -16,7 +20,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders({ dev: process.env.NODE_ENV === "development" }) }];
   },
-  // pulserecovery.app/confidentialite et /support : les adresses que l'app et la fiche App Store connaissent.
+  // pulserecovery.app/confidentialite et /support, et /en/privacy et /en/support pour leur version anglaise : les
+  // adresses que l'app, la fiche App Store et le site connaissent.
   async redirects() {
     return PUBLIC_PAGE_REDIRECTS.map((redirect) => ({ ...redirect, permanent: false }));
   },
