@@ -29,15 +29,18 @@ public struct HevyImportPreview: Sendable, Equatable {
     /// Du début de la première séance nouvelle au début de la dernière ; `nil` sans séance nouvelle.
     public let period: ClosedRange<Date>?
     public let names: [HevyNameSummary]
+    /// Les séances en base reconnues comme l'import d'une séance de l'export : l'import ne les compte pas une seconde fois
+    /// quand il revérifie les doublons (`HevyDuplicates`).
+    let matchedSessionIDs: Set<UUID>
 }
 
 public enum HevyImportPlanner {
     public static func preview(rows: [HevyRow], existing: [WorkoutSession], library: ContentLibrary, userExercises: [UserExercise],
                                remembered: [String: HevyMappingChoice]) throws -> HevyImportPreview {
         guard !rows.isEmpty else { throw HevyImportError.empty }
-        let imported = Set(existing.filter { $0.source == .hevy }.map { SessionKey(title: $0.title, startedAt: $0.startedAt) })
         let workouts = HevyWorkouts.group(rows)
-        let unseen = workouts.filter { !imported.contains(SessionKey(title: $0.title, startedAt: $0.startedAt)) }
+        let matches = HevyDuplicates.matches(workouts, in: existing)
+        let unseen = zip(workouts, matches).filter { $0.1 == nil }.map(\.0)
         let fresh = unseen.filter { !isCardioOnly($0) }
         let resolver = Resolver(library: library, userExercises: userExercises, remembered: remembered)
         let names = summaries(of: fresh, resolver: resolver)
@@ -48,33 +51,8 @@ public enum HevyImportPlanner {
             cardioSetCount: fresh.reduce(0) { total, workout in
                 total + workout.exercises.filter { cardioNames.contains($0.name) }.reduce(0) { $0 + $1.sets.count }
             },
-            period: starts.min().flatMap { first in starts.max().map { first...$0 } }, names: names)
-    }
-
-    /// La minute où commence `workout` : son import déjà enregistré a commencé dans cet intervalle.
-    static func startMinute(of workout: HevyWorkout) -> Range<Date> {
-        let start = Date(timeIntervalSince1970: Double(minute(workout.startedAt)) * 60)
-        return start..<start.addingTimeInterval(60)
-    }
-
-    /// Vrai quand `session` est l'import de `workout` : source Hevy, même titre, début dans la même minute.
-    static func isImport(_ session: WorkoutSession, of workout: HevyWorkout) -> Bool {
-        let key = SessionKey(title: workout.title, startedAt: workout.startedAt)
-        return session.source == .hevy && SessionKey(title: session.title, startedAt: session.startedAt) == key
-    }
-
-    private struct SessionKey: Hashable {
-        let title: String
-        let minute: Int
-
-        init(title: String, startedAt: Date) {
-            self.title = title
-            minute = HevyImportPlanner.minute(startedAt)
-        }
-    }
-
-    private static func minute(_ date: Date) -> Int {
-        Int((date.timeIntervalSince1970 / 60).rounded(.down))
+            period: starts.min().flatMap { first in starts.max().map { first...$0 } }, names: names,
+            matchedSessionIDs: Set(matches.compactMap { $0 }))
     }
 
     /// Une ligne de cardio : ni charge ni répétitions, mais une durée ou une distance.

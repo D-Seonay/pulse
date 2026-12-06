@@ -35,11 +35,12 @@ public enum HevySessionBuilder {
             createdAt: now, updatedAt: now)
     }
 
-    private static func hasValues(_ row: HevyRow) -> Bool {
+    /// Une ligne que l'import garde : une charge, des répétitions ou une durée.
+    static func hasValues(_ row: HevyRow) -> Bool {
         (row.weightKg ?? 0) > 0 || (row.reps ?? 0) > 0 || (row.durationSeconds ?? 0) > 0
     }
 
-    private static func setType(_ hevyType: String) -> SetType {
+    static func setType(_ hevyType: String) -> SetType {
         switch hevyType.trimmingCharacters(in: .whitespaces).lowercased() {
         case "warmup": .warmup
         case "dropset": .drop
