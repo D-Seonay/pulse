@@ -1,18 +1,12 @@
 import Link from "next/link";
-import { CONTACT_EMAIL, PRIVACY_URL, STUDIO_URL, SUPPORT_URL } from "@/lib/config";
+import { CONTACT_EMAIL, PRIVACY_PATH, STUDIO_URL, SUPPORT_PATH } from "@/lib/config";
+import { HOME_PATH, type Locale } from "@/lib/i18n";
+import { COPY } from "./copy";
 
-export const MEDICAL_DISCLAIMER =
-  "Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical.";
+export const MEDICAL_DISCLAIMER = COPY.fr.footer.disclaimer;
 
 const linkClass =
   "focus-ring rounded-sm text-[15px] text-paper/80 underline decoration-transparent decoration-2 underline-offset-[6px] transition-colors hover:text-paper hover:decoration-paper/60";
-
-const PRODUCT = [
-  { href: "#score", label: "Le score" },
-  { href: "#fonctionnalites", label: "Fonctionnalités" },
-  { href: "#confidentialite", label: "Confidentialité" },
-  { href: "#faq", label: "FAQ" },
-];
 
 function Column({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -29,8 +23,13 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
  * set, never a made-up address), the medical notice, and the name of the app
  * as an end title in halftone dots, cropped by the edge of the page.
  * `anchorBase="/"` makes the section links work from the other pages.
+ * The privacy policy and the support page are linked by the addresses of the
+ * site (/confidentialite, /support, /en/privacy, /en/support), which redirect
+ * to the pages GitHub Pages serves: the footer never shows the repository's name.
  */
-export function Footer({ anchorBase = "" }: { anchorBase?: string } = {}) {
+export function Footer({ anchorBase = "", locale = "fr" }: { anchorBase?: string; locale?: Locale } = {}) {
+  const copy = COPY[locale].footer;
+  const other = COPY[locale].otherLanguage;
   return (
     <footer className="focus-on-ink relative isolate overflow-clip border-t border-paper/15 bg-ink text-paper">
       <div className="relative mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-20">
@@ -42,17 +41,17 @@ export function Footer({ anchorBase = "" }: { anchorBase?: string } = {}) {
               rel="noopener noreferrer"
               className="focus-ring inline-block rounded-sm font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-[1] font-black tracking-[-0.04em] text-balance underline decoration-paper/25 decoration-2 underline-offset-[8px] transition-colors hover:decoration-paper"
             >
-              Pulse par Seonay Studio ↗
+              {copy.signature}
             </a>
-            <p className="mt-6 max-w-[46ch] text-[14px] leading-relaxed text-paper/70">{MEDICAL_DISCLAIMER}</p>
+            <p className="mt-6 max-w-[46ch] text-[14px] leading-relaxed text-paper/70">{copy.disclaimer}</p>
           </div>
 
           <nav
-            aria-label="Pied de page"
+            aria-label={copy.label}
             className={["grid gap-10 sm:gap-8", CONTACT_EMAIL ? "sm:grid-cols-3" : "sm:grid-cols-2"].join(" ")}
           >
-            <Column title="Produit">
-              {PRODUCT.map((link) => (
+            <Column title={copy.product}>
+              {COPY[locale].nav.links.map((link) => (
                 <li key={link.href}>
                   <a href={`${anchorBase}${link.href}`} className={linkClass}>
                     {link.label}
@@ -60,25 +59,25 @@ export function Footer({ anchorBase = "" }: { anchorBase?: string } = {}) {
                 </li>
               ))}
             </Column>
-            <Column title="Légal">
+            <Column title={copy.legal}>
               <li>
                 <Link href="/mentions-legales" className={linkClass}>
-                  Mentions légales
+                  {copy.legalNotice}
                 </Link>
               </li>
               <li>
-                <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  Politique de confidentialité ↗
+                <a href={PRIVACY_PATH[locale]} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {copy.privacyPolicy}
                 </a>
               </li>
               <li>
-                <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className={linkClass}>
-                  Assistance
+                <a href={SUPPORT_PATH[locale]} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                  {copy.support}
                 </a>
               </li>
             </Column>
             {CONTACT_EMAIL ? (
-              <Column title="Contact">
+              <Column title={copy.contact}>
                 <li>
                   <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
                     {CONTACT_EMAIL}
@@ -89,7 +88,12 @@ export function Footer({ anchorBase = "" }: { anchorBase?: string } = {}) {
           </nav>
         </div>
 
-        <p className="mt-14 text-[13px] text-paper/60">© 2026 Pulse par Seonay Studio</p>
+        <p className="mt-14 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-[13px] text-paper/60">
+          <span>{copy.copyright}</span>
+          <a href={HOME_PATH[other.locale]} lang={other.locale} hrefLang={other.locale} className={linkClass}>
+            {other.label}
+          </a>
+        </p>
       </div>
 
       <p aria-hidden="true" className="footer-wordmark">

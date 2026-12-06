@@ -3,9 +3,9 @@ import { act, cleanup, render, screen, within } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CounterBand } from "@/components/visual/CounterBand";
-import { PRIVACY_URL, STUDIO_URL, SUPPORT_URL } from "@/lib/config";
+import { STUDIO_URL } from "@/lib/config";
 import { Faq } from "./Faq";
-import { FAQ } from "./faq-data";
+import { FAQ, FAQ_EN } from "./faq-data";
 import { Footer, MEDICAL_DISCLAIMER } from "./Footer";
 import { NUMBERS } from "./numbers-data";
 import { Privacy } from "./Privacy";
@@ -50,7 +50,15 @@ describe("Privacy", () => {
   it("is the confidentialite anchor, with a link to the privacy policy", () => {
     const { container } = render(<Privacy />);
     expect(container.querySelector("section#confidentialite")).not.toBeNull();
-    expect(screen.getByRole("link", { name: /politique de confidentialité/i })).toHaveAttribute("href", PRIVACY_URL);
+    expect(screen.getByRole("link", { name: /politique de confidentialité/i })).toHaveAttribute("href", "/confidentialite");
+  });
+
+  it("reads in English on the English page, and links the English policy", () => {
+    const { container } = render(<Privacy locale="en" />);
+    expect(screen.getByRole("heading", { level: 2, name: "Your night stays on your iPhone." })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /privacy policy/i })).toHaveAttribute("href", "/en/privacy");
+    expect(container.querySelector(".privacy-strike")).toHaveTextContent("A Pulse server");
+    expect(container).not.toHaveTextContent(/Ta nuit|iCloud privé/);
   });
 
   it("does not claim that Pulse asks for nothing: it asks for Health access and a profile", () => {
@@ -71,7 +79,20 @@ describe("Faq", () => {
       expect(element.textContent).toContain(FAQ[index].question);
       expect(element.textContent).toContain(FAQ[index].answer);
     }
-    expect(doc.querySelector(`a[href="${SUPPORT_URL}"]`)?.textContent).toContain("Toute l'assistance");
+    expect(doc.querySelector('a[href="/support"]')?.textContent).toContain("Toute l'assistance");
+  });
+
+  it("serves the English questions and the English support page on the English page", () => {
+    const html = renderToStaticMarkup(<Faq locale="en" />);
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const details = doc.querySelectorAll("details");
+    expect(details).toHaveLength(FAQ_EN.length);
+    for (const [index, element] of details.entries()) {
+      expect(element.id).toBe(`faq-${FAQ[index].id}`);
+      expect(element.textContent).toContain(FAQ_EN[index].question);
+      expect(element.textContent).toContain(FAQ_EN[index].answer);
+    }
+    expect(doc.querySelector('a[href="/en/support"]')?.textContent).toContain("support page");
   });
 
   it("folds the answers after hydration, and still opens them on click", () => {
@@ -136,16 +157,37 @@ describe("Footer", () => {
     expect(within(footer).getByRole("link", { name: "Mentions légales" })).toHaveAttribute("href", "/mentions-legales");
     // Two different destinations, two different names.
     expect(within(footer).getByRole("link", { name: "Confidentialité" })).toHaveAttribute("href", "#confidentialite");
+    // The addresses of the site, which redirect to GitHub Pages: never the repository's own.
     expect(within(footer).getByRole("link", { name: "Politique de confidentialité ↗" })).toHaveAttribute(
       "href",
-      PRIVACY_URL,
+      "/confidentialite",
     );
-    expect(within(footer).getByRole("link", { name: "Assistance" })).toHaveAttribute("href", SUPPORT_URL);
+    expect(within(footer).getByRole("link", { name: "Assistance" })).toHaveAttribute("href", "/support");
+    expect(footer.querySelector('a[href*="github.io"]')).toBeNull();
+    expect(within(footer).getByRole("link", { name: "English" })).toHaveAttribute("href", "/en");
+    expect(within(footer).getByRole("link", { name: "English" })).toHaveAttribute("hreflang", "en");
     expect(footer).toHaveTextContent(MEDICAL_DISCLAIMER);
     expect(MEDICAL_DISCLAIMER).toBe(
       "Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical.",
     );
     expect(footer).toHaveTextContent("© 2026 Pulse par Seonay Studio");
+  });
+
+  it("is in English on the English page, with the English pages and the way back to French", () => {
+    render(<Footer locale="en" />);
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByRole("link", { name: "Privacy policy ↗" })).toHaveAttribute("href", "/en/privacy");
+    expect(within(footer).getByRole("link", { name: "Support" })).toHaveAttribute("href", "/en/support");
+    expect(within(footer).getByRole("link", { name: "Legal notice (in French)" })).toHaveAttribute(
+      "href",
+      "/mentions-legales",
+    );
+    expect(within(footer).getByRole("link", { name: "Français" })).toHaveAttribute("href", "/");
+    expect(footer).toHaveTextContent(
+      "Pulse is not a medical device. The score and adjustments are training guidance, not medical advice.",
+    );
+    expect(footer).toHaveTextContent("© 2026 Pulse by Seonay Studio");
+    expect(footer.querySelector('a[href*="github.io"]')).toBeNull();
   });
 
   it("has no contact item, and no mailto link, while CONTACT_EMAIL is empty", async () => {

@@ -3,6 +3,8 @@
  * (docs/support/index.html) and the store sheet (docs/app-store/fiche.md): each
  * sentence has to stay true for the published build.
  */
+import type { Locale } from "@/lib/i18n";
+
 export type FaqEntry = {
   id: string;
   question: string;
@@ -44,7 +46,7 @@ export const FAQ: FaqEntry[] = [
     id: "android",
     question: "Pulse existe-t-il sur Android ?",
     answer:
-      "Non. Pulse n'existe que sur iPhone : il lit tes données dans Apple Santé. L'interface est uniquement en français.",
+      "Non. Pulse n'existe que sur iPhone : il lit tes données dans Apple Santé. L'app est en français et en anglais.",
   },
   {
     id: "prix",
@@ -64,3 +66,67 @@ export const FAQ: FaqEntry[] = [
       "Pulse n'a aucun serveur. Les valeurs lues dans Apple Santé restent sur ton iPhone, et dans sa sauvegarde si tu l'as activée. Ce que tu saisis et ce que Pulse calcule se synchronise dans ton iCloud privé. Tu peux tout exporter en JSON ou CSV, ou tout supprimer, depuis Profil, Mes données.",
   },
 ];
+
+/**
+ * Les mêmes questions en anglais, avec les mêmes identifiants et dans le même ordre, dans les mots de la fiche
+ * anglaise (docs/app-store/fiche.md, §5 bis) et de l'app en anglais.
+ */
+export const FAQ_EN: FaqEntry[] = [
+  {
+    id: "pas-de-score",
+    question: "Why don't I have a score?",
+    answer:
+      "Pulse works out your score from three measurements read from Apple Health: sleep, heart rate variability (HRV) and resting heart rate. It needs at least two. Check that Pulse can access this data in the Health app, and wear your watch to bed. Otherwise, a three-question check-in gives you an estimated score.",
+  },
+  {
+    id: "autre-montre",
+    question: "My watch isn't an Apple Watch. Does it work?",
+    answer:
+      "Pulse doesn't talk to your watch: it reads what the watch writes to Apple Health. If it records your sleep, HRV and resting heart rate there, Pulse can use them. HRV is read as SDNN: with another measure, the score relies on the rest or on the check-in.",
+  },
+  {
+    id: "calibration",
+    question: "How long does calibration take?",
+    answer:
+      "Pulse builds your HRV baseline over your last 14 nights. HRV can count in your score from 5 nights, and the baseline is complete at 14. Until then, the app shows “Calibrating” and doesn't suggest raising your weights.",
+  },
+  {
+    id: "course",
+    question: "Do I need a watch to run with Pulse?",
+    answer:
+      "No. Runs are measured with your iPhone's GPS, even with the screen locked. Pulse only uses your location during a run you started, and the route stays on your iPhone, in your private iCloud and in Apple Health. If you decline location access, only the time is recorded.",
+  },
+  {
+    id: "photos",
+    question: "Who can see my photos?",
+    answer:
+      "Only you. Workout photos sync to your private iCloud. Body photos never leave your iPhone: they don't go to iCloud, to the backup or into the general export, and they lock with Face ID.",
+  },
+  {
+    id: "android",
+    question: "Is Pulse available on Android?",
+    answer:
+      "No. Pulse is only on iPhone: it reads your data from Apple Health. The app is available in English and French.",
+  },
+  {
+    id: "prix",
+    question: "How much does it cost?",
+    answer: "Nothing. Pulse is free, with no account, no ads and no in-app purchases.",
+  },
+  {
+    id: "medical",
+    question: "Is Pulse a medical device?",
+    answer:
+      "No. Pulse doesn't diagnose anything. The score and adjustments are training guidance, not medical advice. If you have any doubt about your health, talk to a professional.",
+  },
+  {
+    id: "donnees",
+    question: "Where does my data go?",
+    answer:
+      "Pulse has no server. The values read from Apple Health stay on your iPhone, and in its backup if you turned it on. What you enter and what Pulse calculates syncs to your private iCloud. You can export everything as JSON or CSV, or delete everything, from Profile, My data.",
+  },
+];
+
+const FAQ_BY_LOCALE: Record<Locale, FaqEntry[]> = { fr: FAQ, en: FAQ_EN };
+
+export const faqFor = (locale: Locale): FaqEntry[] => FAQ_BY_LOCALE[locale];

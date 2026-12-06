@@ -1,4 +1,5 @@
 // Port of Adjustments/SessionAdjuster.swift and VolumeReducer.swift (without super sets).
+import type { Locale } from "../i18n";
 import type { Category } from "./engine";
 
 export type Exercise = { name: string; sets: number; reps: number; rpe: number; restSeconds: number };
@@ -11,6 +12,33 @@ export const SAMPLE_PUSH: Exercise[] = [
   { name: "Écarté à la poulie", sets: 3, reps: 12, rpe: 8.5, restSeconds: 60 },
   { name: "Dips", sets: 3, reps: 10, rpe: 8, restSeconds: 90 },
 ];
+
+/** La même séance, avec les noms anglais des exercices. */
+export const SAMPLE_PUSH_EN: Exercise[] = SAMPLE_PUSH.map((exercise, index) => ({
+  ...exercise,
+  name: ["Bench Press", "Overhead Press", "Cable Fly", "Dips"][index],
+}));
+
+export const samplePush = (locale: Locale): Exercise[] => (locale === "en" ? SAMPLE_PUSH_EN : SAMPLE_PUSH);
+
+/** Les raisons affichées, dans les mots de l'app (SessionAdjuster) pour chaque langue. */
+const REASONS: Record<
+  Locale,
+  { rest: (seconds: number) => string; volume: (before: number, after: number) => string; cap: string; mobility: (minutes: number) => string }
+> = {
+  fr: {
+    rest: (seconds) => `Repos rallongés de ${seconds} secondes`,
+    volume: (before, after) => `Volume réduit de ${before} à ${after} séries`,
+    cap: "Effort plafonné à RPE 7,5",
+    mobility: (minutes) => `Séance remplacée par ${minutes} min de mobilité ou du repos, au choix`,
+  },
+  en: {
+    rest: (seconds) => `Rest extended by ${seconds} seconds`,
+    volume: (before, after) => `Volume cut from ${before} to ${after} sets`,
+    cap: "Effort capped at RPE 7.5",
+    mobility: (minutes) => `Workout replaced by ${minutes} min of mobility or rest, your choice`,
+  },
+};
 
 const NORMAL_EXTRA_REST = 15;
 const FATIGUE_EXTRA_REST = 45;
@@ -45,11 +73,9 @@ function withRest(exercises: Exercise[], seconds: number): Exercise[] {
   return exercises.map((e) => ({ ...e, restSeconds: e.restSeconds + seconds }));
 }
 
-function restReason(seconds: number): string {
-  return `Repos rallongés de ${seconds} secondes`;
-}
-
-export function adjustSession(day: Exercise[], category: Category): Adjusted {
+export function adjustSession(day: Exercise[], category: Category, locale: Locale = "fr"): Adjusted {
+  const text = REASONS[locale];
+  const restReason = text.rest;
   switch (category) {
     case "optimal":
       return { exercises: day.map((e) => ({ ...e })), reasons: [], mobility: false };
@@ -64,12 +90,12 @@ export function adjustSession(day: Exercise[], category: Category): Adjusted {
       const before = day.reduce((sum, e) => sum + e.sets, 0);
       const reduced = reduceVolume(day, VOLUME_REDUCTION);
       if (reduced.removedSets > 0) {
-        reasons.push(`Volume réduit de ${before} à ${before - reduced.removedSets} séries`);
+        reasons.push(text.volume(before, before - reduced.removedSets));
       }
       let exercises = reduced.exercises;
       if (exercises.some((e) => e.rpe > FATIGUE_RPE_CAP)) {
         exercises = exercises.map((e) => ({ ...e, rpe: Math.min(e.rpe, FATIGUE_RPE_CAP) }));
-        reasons.push("Effort plafonné à RPE 7,5");
+        reasons.push(text.cap);
       }
       reasons.push(restReason(FATIGUE_EXTRA_REST));
       return { exercises: withRest(exercises, FATIGUE_EXTRA_REST), reasons, mobility: false };
@@ -77,7 +103,7 @@ export function adjustSession(day: Exercise[], category: Category): Adjusted {
     case "overreached":
       return {
         exercises: day.map((e) => ({ ...e })),
-        reasons: [`Séance remplacée par ${MOBILITY_MINUTES} min de mobilité ou du repos, au choix`],
+        reasons: [text.mobility(MOBILITY_MINUTES)],
         mobility: true,
       };
   }

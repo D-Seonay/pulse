@@ -1,3 +1,5 @@
+import type { Locale } from "./i18n";
+
 export const APP_STORE_ID = "6829265826";
 export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id${APP_STORE_ID}`;
 
@@ -6,7 +8,23 @@ export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%
 // Les paramètres vont sur l'adresse de la fiche française : la forme générée par Apple (/app/apple-store/id…, sans pays)
 // répond 404 dans un navigateur d'ordinateur, alors que celle-ci ouvre la fiche partout et garde pt et ct.
 export const APP_STORE_PROVIDER_TOKEN = "129703446";
-export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
+const CAMPAIGN_PARAMETERS = `pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
+export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${CAMPAIGN_PARAMETERS}`;
+
+// La fiche vue depuis la page anglaise : la même fiche, affichée en anglais (`l=en-GB`, la localisation English (U.K.)
+// de docs/app-store/fiche.md §5 ter). L'adresse sans pays (https://apps.apple.com/app/id…) serait plus juste pour un
+// visiteur hors de France, mais elle répond 404 dans un navigateur d'ordinateur tant que l'app n'est pas dans le store
+// américain (issue #193, vérifié le 6 décembre 2026) : à reprendre une fois #193 réglée.
+export const APP_STORE_URL_EN = `${APP_STORE_URL}?l=en-GB`;
+export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}&${CAMPAIGN_PARAMETERS}`;
+
+/** L'adresse canonique de la fiche, pour les données structurées. */
+export const APP_STORE_URLS: Record<Locale, string> = { fr: APP_STORE_URL, en: APP_STORE_URL_EN };
+/** L'adresse des badges, avec les paramètres de campagne. */
+export const APP_STORE_CAMPAIGN_URLS: Record<Locale, string> = {
+  fr: APP_STORE_CAMPAIGN_URL,
+  en: APP_STORE_CAMPAIGN_URL_EN,
+};
 
 // Apple a approuvé l'app le 2026-11-24 : le badge est un vrai lien vers la fiche.
 export const APP_STORE_LIVE = true;
@@ -18,12 +36,20 @@ export const CONTACT_EMAIL: string | null = "contact@seonay.com";
 export const PAGES_BASE_URL = "https://d-seonay.github.io/pulse";
 export const PRIVACY_URL = `${PAGES_BASE_URL}/confidentialite/`;
 export const SUPPORT_URL = `${PAGES_BASE_URL}/support/`;
+export const PRIVACY_URL_EN = `${PRIVACY_URL}en/`;
+export const SUPPORT_URL_EN = `${SUPPORT_URL}en/`;
+
+// Les adresses du site pour ces pages, dans chaque langue : ce sont elles que le site affiche (pied de page, sections).
+export const PRIVACY_PATH: Record<Locale, string> = { fr: "/confidentialite", en: "/en/privacy" };
+export const SUPPORT_PATH: Record<Locale, string> = { fr: "/support", en: "/en/support" };
 
 // Les adresses stables, inscrites dans l'app et dans la fiche App Store : le site y redirige vers les pages ci-dessus
 // (next.config.ts). Si le dépôt change encore de nom, seule PAGES_BASE_URL est à corriger.
 export const PUBLIC_PAGE_REDIRECTS = [
-  { source: "/confidentialite", destination: PRIVACY_URL },
-  { source: "/support", destination: SUPPORT_URL },
+  { source: PRIVACY_PATH.fr, destination: PRIVACY_URL },
+  { source: SUPPORT_PATH.fr, destination: SUPPORT_URL },
+  { source: PRIVACY_PATH.en, destination: PRIVACY_URL_EN },
+  { source: SUPPORT_PATH.en, destination: SUPPORT_URL_EN },
 ] as const;
 export const STUDIO_URL = "https://seonay.com";
 

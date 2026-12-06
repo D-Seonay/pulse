@@ -6,7 +6,9 @@ import { Grain } from "@/components/visual/Grain";
 import { PhoneFrame } from "@/components/visual/PhoneFrame";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
 import { FeatureStep, FeaturesStage, type SwapLayer } from "@/components/visual/ScreenSwap";
-import { FEATURES, type Feature } from "./features-data";
+import type { Locale } from "@/lib/i18n";
+import { COPY } from "./copy";
+import { featuresFor, type Feature } from "./features-data";
 
 const DRAWN: Record<string, (props: { label: string }) => ReactNode> = {
   nuit: NightScreen,
@@ -39,14 +41,15 @@ function BlockPhone({ feature }: { feature: Feature }) {
 }
 
 /** The pinned phone's screens, one layer per feature. */
-const LAYERS: SwapLayer[] = FEATURES.map((feature) => ({
-  key: feature.id,
-  node: feature.screen ? (
-    <Image src={feature.screen} alt={feature.alt} fill sizes="300px" className="object-cover" />
-  ) : (
-    <Drawn feature={feature} />
-  ),
-}));
+const layersFor = (features: Feature[]): SwapLayer[] =>
+  features.map((feature) => ({
+    key: feature.id,
+    node: feature.screen ? (
+      <Image src={feature.screen} alt={feature.alt} fill sizes="300px" className="object-cover" />
+    ) : (
+      <Drawn feature={feature} />
+    ),
+  }));
 
 /**
  * Fonctionnalités, 01 to 09. From 1024 px (motion allowed) an iPhone stays
@@ -56,7 +59,9 @@ const LAYERS: SwapLayer[] = FEATURES.map((feature) => ({
  * the five captures on a strip of 35 mm film. Every title and body is in the
  * served HTML.
  */
-export function Features() {
+export function Features({ locale = "fr" }: { locale?: Locale } = {}) {
+  const copy = COPY[locale].features;
+  const FEATURES = featuresFor(locale);
   return (
     <section
       id="fonctionnalites"
@@ -71,23 +76,23 @@ export function Features() {
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
               <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
-              Fonctionnalités
+              {copy.eyebrow}
             </p>
             <h2
               id="features-title"
               className="mt-5 font-display text-[clamp(2.5rem,1rem+5vw,4.75rem)] leading-[0.9] font-black tracking-[-0.05em] text-balance text-ink"
             >
-              Du réveil à la dernière série.
+              {copy.title}
             </h2>
           </div>
           <p className="max-w-[54ch] text-[17px] leading-relaxed text-muted lg:pb-2">
-            Le score du matin décide, le reste suit : ta nuit en détail, ta soirée, ta séance, ta course, ton programme, tes
-            statistiques, tes compléments et tes widgets.
+            {copy.intro}
+            {copy.screensNote && <span className="mt-3 block text-[15px]">{copy.screensNote}</span>}
           </p>
         </header>
 
         <div className="mt-12 lg:mt-8">
-          <FeaturesStage layers={LAYERS} captions={FEATURES.map((feature) => feature.eyebrow)}>
+          <FeaturesStage layers={layersFor(FEATURES)} captions={FEATURES.map((feature) => feature.eyebrow)}>
             {FEATURES.map((feature, index) => (
               <FeatureStep key={feature.id} index={index} className="feature-step">
                 <div className="feature-copy">
@@ -114,20 +119,20 @@ export function Features() {
 
         <div className="mt-20 grid gap-4 border-t-2 border-ink pt-8 sm:mt-24 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-end md:gap-14">
           <div>
-            <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">Planche contact</p>
+            <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">{copy.sheetEyebrow}</p>
             <h3 className="mt-3 font-display text-[clamp(2rem,1.2rem+2.6vw,3.25rem)] leading-[0.95] font-black tracking-[-0.045em] text-ink">
-              Toute la pellicule.
+              {copy.sheetTitle}
             </h3>
           </div>
           <p className="max-w-[46ch] text-[15px] leading-relaxed text-muted md:pb-1">
-            Cinq écrans de l&apos;app, posés sur la table lumineuse.{" "}
-            <span className="[@media(hover:hover)]:hidden">Fais glisser la bande pour tout voir.</span>
-            <span className="hidden [@media(hover:hover)]:inline">Survole une vue pour la regarder à la loupe.</span>
+            {copy.sheetIntro}{" "}
+            <span className="[@media(hover:hover)]:hidden">{copy.sheetTouch}</span>
+            <span className="hidden [@media(hover:hover)]:inline">{copy.sheetHover}</span>
           </p>
         </div>
       </div>
 
-      <ContactSheet className="mt-6 pb-24 sm:pb-28 lg:pb-32" />
+      <ContactSheet locale={locale} className="mt-6 pb-24 sm:pb-28 lg:pb-32" />
     </section>
   );
 }

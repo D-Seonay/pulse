@@ -4,31 +4,23 @@ import Image from "next/image";
 import { useRef, useState, type PointerEvent } from "react";
 import { useInView } from "@/components/motion/useInView";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
-import { TODAY_SCREEN_ALT } from "@/components/sections/features-data";
+import { COPY } from "@/components/sections/copy";
+import { todayScreenAlt } from "@/components/sections/features-data";
+import type { Locale } from "@/lib/i18n";
 
-/** The five raw captures, in the order of the roll. */
-export const CONTACT_FRAMES = [
-  {
-    src: "/screens/today.jpg",
-    alt: TODAY_SCREEN_ALT,
-  },
-  {
-    src: "/screens/workout.jpg",
-    alt: "Le récap d'une séance Push : durée, séries, volume, record et muscles sollicités.",
-  },
-  {
-    src: "/screens/planning.jpg",
-    alt: "Le planning de la semaine, avec la séance prévue chaque jour.",
-  },
-  {
-    src: "/screens/stats.jpg",
-    alt: "Les statistiques de biométrie sur 90 jours : FC au repos, sommeil moyen et récupération moyenne.",
-  },
-  {
-    src: "/screens/profile.jpg",
-    alt: "Le profil : séances, score du matin, poids et records.",
-  },
-] as const;
+/** The five raw captures, in the order of the roll, described in the language of the page. */
+export const contactFrames = (locale: Locale) => {
+  const alt = COPY[locale].features.frames;
+  return [
+    { src: "/screens/today.jpg", alt: todayScreenAlt(locale) },
+    { src: "/screens/workout.jpg", alt: alt.workout },
+    { src: "/screens/planning.jpg", alt: alt.planning },
+    { src: "/screens/stats.jpg", alt: alt.stats },
+    { src: "/screens/profile.jpg", alt: alt.profile },
+  ];
+};
+
+export const CONTACT_FRAMES = contactFrames("fr");
 
 /** The frame the editor picked: the morning score. */
 const CIRCLED = 0;
@@ -48,7 +40,8 @@ const FELT_PATH =
  * mouse, hovering a frame brings a loupe over it, as on a light table. The
  * strip scrolls inside its own box, by keyboard, wheel or finger, never the page.
  */
-export function ContactSheet({ className }: { className?: string }) {
+export function ContactSheet({ className, locale = "fr" }: { className?: string; locale?: Locale }) {
+  const frames = contactFrames(locale);
   const reduced = useReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, "0px 0px -25% 0px");
@@ -72,7 +65,7 @@ export function ContactSheet({ className }: { className?: string }) {
     <div
       ref={ref}
       role="region"
-      aria-label="Planche contact : cinq écrans de Pulse"
+      aria-label={COPY[locale].features.sheetLabel}
       tabIndex={0}
       className={[
         "contact-scroller focus-ring overflow-x-auto overscroll-x-contain rounded-sm",
@@ -91,7 +84,7 @@ export function ContactSheet({ className }: { className?: string }) {
         <div className="film-strip">
           <div aria-hidden="true" className="film-perfs" />
           <ol className="film-frames">
-            {CONTACT_FRAMES.map((frame, index) => {
+            {frames.map((frame, index) => {
               const number = index + 1;
               return (
                 <li key={frame.src} className="film-cell">
