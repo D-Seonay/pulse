@@ -38,11 +38,12 @@ public struct SessionLaunch: Sendable, Equatable {
     /// Avec un score et l'adaptation activée, le jour est ajusté par la catégorie. « Séance d'origine » (ou le surmenage,
     /// qui n'a pas d'autre séance) démarre le jour prévu et refuse les ajustements de la catégorie. Pendant une semaine de
     /// décharge acceptée, le jour perd 40 % de ses séries avant tout le reste, ses charges baissent de 10 % et ne montent pas ;
-    /// refusée, la décharge est notée parmi les ajustements refusés (spec M6 §10).
+    /// refusée, la décharge est notée parmi les ajustements refusés (spec M6 §10). `checkIn` est le check-in du jour : avec
+    /// un score estimé, sa réponse sur la douleur règle la hausse (`ProgressionPolicy.make`).
     public static func routine(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
-                               profile: UserProfile?, deload: DeloadStatus = .none) -> SessionLaunch {
+                               profile: UserProfile?, checkIn: CheckIn? = nil, deload: DeloadStatus = .none) -> SessionLaunch {
         var launch = adapted(day, programID: programID, recovery: recovery, originalChosen: originalChosen, profile: profile,
-                             base: deload.isActive ? DeloadAdjuster.apply(day).day : day)
+                             checkIn: checkIn, base: deload.isActive ? DeloadAdjuster.apply(day).day : day)
         switch deload {
         case .active(let since, _):
             launch.applied.insert(DeloadAdjuster.adjustment, at: 0)
@@ -60,11 +61,11 @@ public struct SessionLaunch: Sendable, Equatable {
     // swiftlint:disable function_parameter_count
     /// Le lancement de `base` (le jour prévu, ou déjà allégé par la décharge) avec les ajustements de la catégorie.
     private static func adapted(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
-                                profile: UserProfile?, base: RoutineDay) -> SessionLaunch {
+                                profile: UserProfile?, checkIn: CheckIn?, base: RoutineDay) -> SessionLaunch {
         let adaptationEnabled = profile?.adaptationEnabled ?? true
         let overreached = recovery?.category == .overreached
         let policy = ProgressionPolicy.make(recovery: recovery, adaptationEnabled: adaptationEnabled,
-                                            startsOriginalAfterOverreach: overreached)
+                                            startsOriginalAfterOverreach: overreached, checkInPain: checkIn?.answers.pain)
         guard adaptationEnabled, let recovery else {
             return SessionLaunch(title: day.name, day: base, plannedDay: day, programID: programID, policy: policy)
         }

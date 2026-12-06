@@ -337,18 +337,18 @@
         }
       }
     },
-    "Un score estimé compte comme un score mesuré : les charges ne montent pas un jour de fatigue." : {
+    "Avec un score estimé, les charges ne montent ni un jour de fatigue, ni avec des douleurs marquées ou aiguës." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An estimated score counts like a measured one: loads don't go up on a fatigue day."
+            "value" : "With an estimated score, loads don't go up on a fatigue day or with severe or sharp pain."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un score estimé compte comme un score mesuré : les charges ne montent pas un jour de fatigue."
+            "value" : "Avec un score estimé, les charges ne montent ni un jour de fatigue, ni avec des douleurs marquées ou aiguës."
           }
         }
       }

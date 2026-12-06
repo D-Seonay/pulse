@@ -28,7 +28,7 @@ export const FAQ: FaqEntry[] = [
     id: "calibration",
     question: "Combien de temps dure la calibration ?",
     answer:
-      "Pulse construit ta ligne de base de VFC sur tes 14 dernières nuits. Le facteur VFC peut entrer dans ton score dès 5 nuits, la ligne de base est complète à 14. Jusque-là, l'app affiche « En calibration » et ne te propose pas d'augmenter tes charges.",
+      "Pulse construit ta ligne de base de VFC sur tes 14 dernières nuits. Le facteur VFC peut entrer dans ton score dès 5 nuits, la ligne de base est complète à 14. Jusque-là, l'app affiche « En calibration ». Les hausses de charge restent proposées les jours où ta récupération est normale ou optimale.",
   },
   {
     id: "course",
@@ -88,7 +88,7 @@ export const FAQ_EN: FaqEntry[] = [
     id: "calibration",
     question: "How long does calibration take?",
     answer:
-      "Pulse builds your HRV baseline over your last 14 nights. HRV can count in your score from 5 nights, and the baseline is complete at 14. Until then, the app shows “Calibrating” and doesn't suggest raising your weights.",
+      "Pulse builds your HRV baseline over your last 14 nights. HRV can count in your score from 5 nights, and the baseline is complete at 14. Until then, the app shows “Calibrating”. Weight increases are still suggested on days when your recovery is normal or optimal.",
   },
   {
     id: "course",
