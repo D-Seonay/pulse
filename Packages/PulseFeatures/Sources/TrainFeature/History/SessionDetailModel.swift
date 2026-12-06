@@ -161,6 +161,8 @@ public final class SessionDetailModel {
         let corrected = correction.applied(to: fresh, loadKind: directory.loadKind(of:), now: environment.now())
         guard corrected != fresh else { return }
         try await environment.workouts.save(corrected)
+        // La séance est corrigée : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
+        defer { environment.onDataChanged() }
         _ = try await environment.records.recomputeAll()
         await load()
     }
@@ -170,6 +172,8 @@ public final class SessionDetailModel {
     public func delete() async throws {
         let deleted = try await environment.workouts.session(id: sessionID)
         try await environment.workouts.delete(id: sessionID)
+        // La séance n'existe plus : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
+        defer { environment.onDataChanged() }
         if let deleted { await environment.activeSession.health?.removeWorkout(of: deleted) }
         _ = try await environment.records.recomputeAll()
         session = nil

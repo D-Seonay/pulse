@@ -45,13 +45,33 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         return await supplementWriteAccess()
     }
 
+    /// Un échantillon déjà écrit pour la même prise est rendu au lieu d'en écrire un second (#216) : l'app tuée entre
+    /// l'écriture et la marque « écrite » de la prise ne double plus la dose au nouvel essai.
     public func save(_ entry: SupplementHealthEntry) async throws -> UUID {
+        if let existing = await savedSupplementSample(for: entry) { return existing }
         let sample = HKQuantitySample(type: Self.quantityType(entry.type),
                                       quantity: HKQuantity(unit: Self.unit(entry.type), doubleValue: entry.amount),
                                       start: entry.date, end: entry.date,
                                       metadata: [HKMetadataKeyExternalUUID: entry.intakeID.uuidString])
         try await store.save(sample)
         return sample.uuid
+    }
+
+    /// L'échantillon que Pulse a déjà écrit pour la prise, repéré par son identifiant externe ; `nil` si la lecture échoue ou
+    /// ne trouve rien.
+    private func savedSupplementSample(for entry: SupplementHealthEntry) async -> UUID? {
+        let ownSample = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [entry.intakeID.uuidString]),
+            HKQuery.predicateForObjects(from: HKSource.default())
+        ])
+        let descriptor = HKSampleQueryDescriptor(predicates: [.quantitySample(type: Self.quantityType(entry.type), predicate: ownSample)],
+                                                 sortDescriptors: [], limit: 1)
+        do {
+            return try await descriptor.result(for: store).first?.uuid
+        } catch {
+            logger.failure("Lecture de la prise déjà écrite en échec", error)
+            return nil
+        }
     }
 
     public func deleteSupplementSample(id: UUID) async throws {

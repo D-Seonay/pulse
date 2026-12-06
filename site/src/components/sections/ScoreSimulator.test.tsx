@@ -153,3 +153,36 @@ describe("spoken slider values", () => {
     expect(rhrValueText(-1)).toBe("1 battement sous ta normale");
   });
 });
+
+describe("ScoreSimulator, English page", () => {
+  it("names its sliders and speaks their values in English", () => {
+    render(<ScoreSimulator locale="en" />);
+    expect(screen.getByRole("slider", { name: "Sleep" })).toHaveAttribute("aria-valuetext", "7 h 30 min");
+    expect(screen.getByRole("slider", { name: "Heart rate variability" })).toHaveAttribute(
+      "aria-valuetext",
+      "5% below your normal",
+    );
+    expect(screen.getByRole("slider", { name: "Resting heart rate" })).toHaveAttribute(
+      "aria-valuetext",
+      "2 beats above your normal",
+    );
+    expect(screen.queryByRole("slider", { name: "Sommeil" })).not.toBeInTheDocument();
+  });
+
+  it("shows the same score as the French page, with the English sample workout", () => {
+    render(<ScoreSimulator locale="en" />);
+    expect(screen.getByTestId("score-value")).toHaveTextContent(new RegExp(`^${simulate(INITIAL).displayScore}$`));
+    const session = screen.getByRole("list", { name: "Sample workout: Push" });
+    expect(within(session).getByText("Bench Press")).toBeInTheDocument();
+    expect(within(session).getByText("4 sets of 8 reps")).toBeInTheDocument();
+    expect(screen.getAllByText("out of 100").length).toBeGreaterThan(0);
+  });
+
+  it("writes the spoken values in English, with their singular and their zero", () => {
+    expect(sleepValueText(8, "en")).toBe("8 h");
+    expect(sleepValueText(6.25, "en")).toBe("6 h 15 min");
+    expect(hrvValueText(0, "en")).toBe("at your normal");
+    expect(hrvValueText(12, "en")).toBe("12% above your normal");
+    expect(rhrValueText(-1, "en")).toBe("1 beat below your normal");
+  });
+});

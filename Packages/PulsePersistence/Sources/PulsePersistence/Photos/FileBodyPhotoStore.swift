@@ -71,6 +71,12 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         return PhotoImage(image: image, thumbnail: thumbnail)
     }
 
+    /// Le seul fichier de la vignette (quelques dizaines de Ko), pas l'image entière (environ 600 Ko) : la liste des photos en
+    /// lit une par photo. Même dossier protégé, même lecture au premier plan ; `nil` si la vignette ne se lit pas.
+    public func thumbnail(of photoID: UUID) async throws -> Data? {
+        logger.attempt("Vignette illisible", { try Data(contentsOf: thumbnailURL(photoID)) })
+    }
+
     public func save(_ photo: BodyPhoto, image: PhotoImage) async throws {
         var entries = try writableEntries()
         try prepareDirectory()

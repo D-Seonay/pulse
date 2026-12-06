@@ -60,17 +60,17 @@ struct ReplaceExerciseSheet: View {
         }
         ForEach(options) { option in
             Button {
+                // Un seul remplacement part : un second appui avant la fermeture de la feuille ne fait rien (issue #204).
+                guard !model.isReplacing else { return }
                 Task {
                     await model.replace(exercise.id, with: option.exercise)
                     dismiss()
                 }
             } label: {
-                PulseRow(systemImage: option.info.pattern.symbolName, title: option.info.name,
-                         detail: Self.proposalText(option.exercise)) {
-                    RowChevron()
-                }
+                ReplacementRow(info: option.info, detail: Self.proposalText(option.exercise))
             }
             .buttonStyle(PressableButtonStyle())
+            .disabled(model.isReplacing)
             .accessibilityLabel(Self.optionSpokenLabel(name: option.info.name, replacement: option.exercise))
             .accessibilityHint(String(localized: "Remplace \(exercise.name) pour les séries restantes", bundle: .module))
         }
@@ -80,13 +80,14 @@ struct ReplaceExerciseSheet: View {
             Label(String(localized: "Chercher un autre exercice", bundle: .module), systemImage: "magnifyingglass")
         }
         .buttonStyle(SecondaryButtonStyle())
+        .disabled(model.isReplacing)
     }
 
     private var library: some View {
         NavigationStack {
             LibraryView(model: LibraryModel(environment: model.train, mode: .pick(multiple: false))) { references in
                 isSearching = false
-                guard let picked = references.first, let reason else { return }
+                guard let picked = references.first, let reason, !model.isReplacing else { return }
                 Task {
                     await model.replace(exercise.id, withPicked: picked, reason: reason)
                     dismiss()
@@ -157,5 +158,33 @@ struct ReplaceExerciseSheet: View {
     /// « Développé haltères, 2 séries, 24 kilos, 10 répétitions, charge estimée ».
     nonisolated static func optionSpokenLabel(name: String, replacement: LiveExercise) -> String {
         String(localized: "\(name), \(proposalSpokenText(replacement))", bundle: .module)
+    }
+}
+
+/// Une alternative : sa silhouette (ou le symbole de son mouvement), son nom, la charge proposée et un chevron.
+private struct ReplacementRow: View {
+    let info: ExerciseInfo
+    let detail: String
+
+    var body: some View {
+        ObsidianCard {
+            HStack(spacing: 14) {
+                ExerciseIllustrationChip(illustration: info.illustration, equipment: info.equipment,
+                                         fallbackSystemName: info.pattern.symbolName)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(info.name)
+                        .font(.headline)
+                        .foregroundStyle(PulsePalette.text)
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                RowChevron()
+            }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
     }
 }

@@ -8,8 +8,9 @@ import { Grain } from "@/components/visual/Grain";
 import { HalftoneField } from "@/components/visual/HalftoneField";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
 import { ScoreDial, clampScore } from "@/components/visual/ScoreDial";
+import type { Locale } from "@/lib/i18n";
 import {
-  CATEGORY_LABEL,
+  CATEGORY_LABELS,
   DEEP_SHARE,
   HRV_RANGE,
   RHR_RANGE,
@@ -19,7 +20,10 @@ import {
   type Category,
   type SimulatorInput,
 } from "@/lib/score/engine";
-import { SAMPLE_PUSH, adjustSession, type Exercise } from "@/lib/score/session";
+import { adjustSession, samplePush, type Exercise } from "@/lib/score/session";
+import { COPY, type SiteCopy } from "./copy";
+
+type SimulatorCopy = SiteCopy["simulator"];
 
 const INITIAL: SimulatorInput = { sleepHours: 7.5, hrvPercent: -5, rhrDeltaBpm: 2 };
 
@@ -34,33 +38,44 @@ const MINUS = "−";
 
 // ---------- Spoken values ----------
 
-export function sleepValueText(hours: number): string {
+/** « 7 h 30 » en français, « 7 h 30 min » en anglais, où « 7 h 30 » ne se dit pas. */
+export function sleepValueText(hours: number, locale: Locale = "fr"): string {
   const whole = Math.floor(hours);
   const minutes = Math.round((hours - whole) * 60);
-  return minutes === 0 ? `${whole} h` : `${whole} h ${String(minutes).padStart(2, "0")}`;
+  if (minutes === 0) return `${whole} h`;
+  const padded = String(minutes).padStart(2, "0");
+  return locale === "en" ? `${whole} h ${padded} min` : `${whole} h ${padded}`;
 }
 
-function relation(value: number): string {
+function relation(value: number, locale: Locale = "fr"): string {
+  if (locale === "en") {
+    if (value === 0) return "at your normal";
+    return value < 0 ? "below your normal" : "above your normal";
+  }
   if (value === 0) return "dans ta normale";
   return value < 0 ? "sous ta normale" : "au-dessus de ta normale";
 }
 
-export function hrvValueText(percent: number): string {
-  if (percent === 0) return relation(0);
-  return `${Math.abs(percent)} % ${relation(percent)}`;
+/** « 5 % » en français, « 5% » en anglais. */
+const percentText = (value: string, locale: Locale) => (locale === "en" ? `${value}%` : `${value} %`);
+
+export function hrvValueText(percent: number, locale: Locale = "fr"): string {
+  if (percent === 0) return relation(0, locale);
+  return `${percentText(String(Math.abs(percent)), locale)} ${relation(percent, locale)}`;
 }
 
-export function rhrValueText(delta: number): string {
-  if (delta === 0) return relation(0);
+export function rhrValueText(delta: number, locale: Locale = "fr"): string {
+  if (delta === 0) return relation(0, locale);
   const beats = Math.abs(delta);
-  return `${beats} ${beats === 1 ? "battement" : "battements"} ${relation(delta)}`;
+  const unit = locale === "en" ? (beats === 1 ? "beat" : "beats") : beats === 1 ? "battement" : "battements";
+  return `${beats} ${unit} ${relation(delta, locale)}`;
 }
 
 const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `${MINUS}${Math.abs(value)}` : "0");
 
-function announcement(displayScore: number, category: Category, reasons: string[]): string {
-  const head = `Récupération ${displayScore} sur 100, ${CATEGORY_LABEL[category].toLowerCase()}.`;
-  return reasons.length === 0 ? `${head} Séance sans changement.` : `${head} ${reasons.join(". ")}.`;
+function announcement(copy: SimulatorCopy, displayScore: number, categoryName: string, reasons: string[]): string {
+  const head = copy.announce(displayScore, categoryName);
+  return reasons.length === 0 ? `${head} ${copy.unchanged}` : `${head} ${reasons.join(". ")}.`;
 }
 
 // ---------- Motion helpers ----------
@@ -76,9 +91,11 @@ const formatRest = (seconds: number) => {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 };
 
-const formatRpe = (rpe: number) => {
+/** « 7,5 » en français, « 7.5 » en anglais. */
+const formatRpe = (locale: Locale) => (rpe: number) => {
   const tenth = Math.round(rpe * 10) / 10;
-  return Number.isInteger(tenth) ? String(tenth) : tenth.toFixed(1).replace(".", ",");
+  if (Number.isInteger(tenth)) return String(tenth);
+  return locale === "en" ? tenth.toFixed(1) : tenth.toFixed(1).replace(".", ",");
 };
 
 // ---------- Sliders ----------
@@ -163,13 +180,13 @@ function Slider({ label, hint, range, value, onChange, valueText, display, origi
 // ---------- Dial card ----------
 
 const FACTORS = [
-  { key: "sleep", label: "Sommeil", weight: WEIGHTS.sleep },
-  { key: "hrv", label: "Variabilité", weight: WEIGHTS.hrv },
-  { key: "restingHeartRate", label: "FC repos", weight: WEIGHTS.restingHeartRate },
+  { key: "sleep", weight: WEIGHTS.sleep },
+  { key: "hrv", weight: WEIGHTS.hrv },
+  { key: "restingHeartRate", weight: WEIGHTS.restingHeartRate },
 ] as const;
 
 /** The category name, changing through a halftone dissolve: the old word breaks into dots as the new one fills in. */
-function CategoryWord({ category, reduced }: { category: Category; reduced: boolean }) {
+function CategoryWord({ category, reduced, locale }: { category: Category; reduced: boolean; locale: Locale }) {
   const words = usePresence([category], (value) => value, reduced, 500);
   return (
     <div aria-hidden="true" className="grid justify-items-center">
@@ -182,7 +199,7 @@ function CategoryWord({ category, reduced }: { category: Category; reduced: bool
           {item === "overreached" && (
             <span className="mr-[0.22em] mb-[0.1em] inline-block size-[0.24em] rounded-full bg-signal align-middle" />
           )}
-          {CATEGORY_LABEL[item]}
+          {CATEGORY_LABELS[locale][item]}
         </p>
       ))}
     </div>
@@ -217,7 +234,18 @@ function SetDots({ planned, kept, reduced }: { planned: number; kept: number; re
   );
 }
 
-function SessionRow({ planned, exercise, reduced }: { planned: Exercise; exercise: Exercise; reduced: boolean }) {
+function SessionRow({
+  planned,
+  exercise,
+  reduced,
+  locale,
+}: {
+  planned: Exercise;
+  exercise: Exercise;
+  reduced: boolean;
+  locale: Locale;
+}) {
+  const copy = COPY[locale].simulator;
   return (
     <li className="py-3.5 sm:grid sm:grid-cols-[minmax(0,1fr)_7.5rem_4.5rem_5rem] sm:items-center sm:gap-x-4">
       <span className="block text-[16px] font-medium text-ink">{exercise.name}</span>
@@ -226,7 +254,7 @@ function SessionRow({ planned, exercise, reduced }: { planned: Exercise; exercis
           <SetDots planned={planned.sets} kept={exercise.sets} reduced={reduced} />
           <span className="text-muted">
             <span className="sr-only">
-              {exercise.sets} séries de {exercise.reps} répétitions
+              {copy.setsOfReps(exercise.sets, exercise.reps)}
             </span>
             <span aria-hidden="true">
               {exercise.sets}×{exercise.reps}
@@ -235,10 +263,10 @@ function SessionRow({ planned, exercise, reduced }: { planned: Exercise; exercis
         </span>
         <span className="text-ink">
           <span className="text-muted">RPE </span>
-          <Counter value={exercise.rpe} reduced={reduced} format={formatRpe} />
+          <Counter value={exercise.rpe} reduced={reduced} format={formatRpe(locale)} />
         </span>
         <span className="text-ink sm:text-right">
-          <span className="text-muted">repos </span>
+          <span className="text-muted">{copy.rest} </span>
           <Counter value={exercise.restSeconds} reduced={reduced} format={formatRest} />
         </span>
       </span>
@@ -347,11 +375,13 @@ function Reasons({ reasons, reduced }: { reasons: string[]; reduced: boolean }) 
  * The section's halftone field gets lighter as the score rises, like the
  * score slab in the app. Under reduced motion every value lands at once.
  */
-export function ScoreSimulator() {
+export function ScoreSimulator({ locale = "fr" }: { locale?: Locale } = {}) {
+  const copy = COPY[locale].simulator;
+  const planned = samplePush(locale);
   const reduced = useReducedMotion();
   const [input, setInput] = useState<SimulatorInput>(INITIAL);
   const result = useMemo(() => simulate(input), [input]);
-  const session = useMemo(() => adjustSession(SAMPLE_PUSH, result.category), [result.category]);
+  const session = useMemo(() => adjustSession(planned, result.category, locale), [planned, result.category, locale]);
 
   const cross = usePresence(session.mobility ? ["cross"] : [], (value) => value, reduced, 300);
 
@@ -359,7 +389,7 @@ export function ScoreSimulator() {
   const light = clampScore(shown) / 100;
 
   // The live region speaks the settled result once the visitor stops moving.
-  const settled = announcement(result.displayScore, result.category, session.reasons);
+  const settled = announcement(copy, result.displayScore, CATEGORY_LABELS[locale][result.category], session.reasons);
   const [announced, setAnnounced] = useState(settled);
   useEffect(() => {
     const id = window.setTimeout(() => setAnnounced(settled), ANNOUNCE_DELAY_MS);
@@ -378,76 +408,72 @@ export function ScoreSimulator() {
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
               <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
-              Le score, en direct
+              {copy.eyebrow}
             </p>
             <h2
               id="score-title"
               className="mt-5 font-display text-[clamp(2.5rem,1rem+5vw,4.75rem)] leading-[0.9] font-black tracking-[-0.05em] text-balance text-ink"
             >
-              Règle ta nuit. Regarde ta séance changer.
+              {copy.title}
             </h2>
           </div>
           <p className="max-w-[54ch] text-[17px] leading-relaxed text-muted lg:pb-2">
-            Chaque matin, Pulse compare ton sommeil, ta variabilité cardiaque et ta fréquence cardiaque au repos à ta
-            normale. Bouge les curseurs : le score sur 100 se recalcule et la séance du jour s&apos;ajuste.
+            {copy.intro}
           </p>
         </header>
 
         <div className="mt-14 grid gap-10 lg:mt-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14">
           {/* Controls */}
-          <div className="flex flex-col gap-9 lg:pt-4" role="group" aria-label="Ta nuit et ton matin">
+          <div className="flex flex-col gap-9 lg:pt-4" role="group" aria-label={copy.controls}>
             <Slider
-              label="Sommeil"
-              hint={`Sommeil profond fixé à ${Math.round(DEEP_SHARE * 100)} % de la nuit.`}
+              label={copy.sleep}
+              hint={copy.deepHint(Math.round(DEEP_SHARE * 100))}
               range={SLEEP_RANGE}
               value={input.sleepHours}
               onChange={set("sleepHours")}
-              valueText={sleepValueText(input.sleepHours)}
-              display={{ value: sleepValueText(input.sleepHours) }}
+              valueText={sleepValueText(input.sleepHours, locale)}
+              display={{ value: sleepValueText(input.sleepHours, locale) }}
               origin={SLEEP_RANGE.min}
               marks={[
                 { at: 3, label: "3 h" },
-                { at: 8, label: "cible 8 h" },
+                { at: 8, label: copy.sleepGoalMark },
                 { at: 10, label: "10 h" },
               ]}
             />
             <Slider
-              label="Variabilité cardiaque"
-              hint="Ta VFC du matin, par rapport à ta normale."
+              label={copy.hrv}
+              hint={copy.hrvHint}
               range={HRV_RANGE}
               value={input.hrvPercent}
               onChange={set("hrvPercent")}
-              valueText={hrvValueText(input.hrvPercent)}
-              display={{ value: `${signed(input.hrvPercent)} %`, meaning: relation(input.hrvPercent) }}
+              valueText={hrvValueText(input.hrvPercent, locale)}
+              display={{ value: percentText(signed(input.hrvPercent), locale), meaning: relation(input.hrvPercent, locale) }}
               origin={0}
               marks={[
-                { at: -40, label: `${MINUS}40 %` },
-                { at: 0, label: "ta normale" },
-                { at: 30, label: "+30 %" },
+                { at: -40, label: percentText(`${MINUS}40`, locale) },
+                { at: 0, label: copy.normalMark },
+                { at: 30, label: percentText("+30", locale) },
               ]}
             />
             <Slider
-              label="Fréquence cardiaque au repos"
-              hint="Ta FC au repos du matin, par rapport à ta normale."
+              label={copy.rhr}
+              hint={copy.rhrHint}
               range={RHR_RANGE}
               value={input.rhrDeltaBpm}
               onChange={set("rhrDeltaBpm")}
-              valueText={rhrValueText(input.rhrDeltaBpm)}
-              display={{ value: `${signed(input.rhrDeltaBpm)} bpm`, meaning: relation(input.rhrDeltaBpm) }}
+              valueText={rhrValueText(input.rhrDeltaBpm, locale)}
+              display={{ value: `${signed(input.rhrDeltaBpm)} bpm`, meaning: relation(input.rhrDeltaBpm, locale) }}
               origin={0}
               marks={[
                 { at: -5, label: `${MINUS}5` },
-                { at: 0, label: "ta normale" },
+                { at: 0, label: copy.normalMark },
                 { at: 15, label: "+15 bpm" },
               ]}
             />
 
             <p className="flex gap-3 border-t border-rule pt-5 text-[13.5px] leading-relaxed text-muted">
               <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-signal" />
-              <span>
-                Simulation avec les mêmes formules que l&apos;app. Dans Pulse, tes valeurs sont comparées à ta propre
-                ligne de base.
-              </span>
+              <span>{copy.note}</span>
             </p>
           </div>
 
@@ -461,32 +487,37 @@ export function ScoreSimulator() {
               aria-hidden="true"
               className="inline-flex items-center rounded-full border border-ink/10 bg-card px-3 py-1.5 font-mono text-[11px] tracking-[0.18em] text-muted uppercase"
             >
-              Récupération
+              {copy.recovery}
             </p>
 
-            <ScoreDial value={shown} category={result.category} className="mx-auto mt-3 max-w-[400px]" />
+            <ScoreDial
+              value={shown}
+              category={result.category}
+              outOf={copy.outOf100}
+              className="mx-auto mt-3 max-w-[400px]"
+            />
 
             <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
               {announced}
             </div>
 
             <div className="mt-1 sm:mt-2">
-              <CategoryWord category={result.category} reduced={reduced} />
+              <CategoryWord category={result.category} reduced={reduced} locale={locale} />
             </div>
 
             <dl className="mt-8 grid grid-cols-3 gap-3 border-t border-ink/10 pt-5">
               {FACTORS.map((factor) => (
                 <div key={factor.key} className="min-w-0">
-                  <dt className="font-mono text-[10.5px] tracking-[0.14em] text-muted uppercase">{factor.label}</dt>
+                  <dt className="font-mono text-[10.5px] tracking-[0.14em] text-muted uppercase">{copy.factors[factor.key]}</dt>
                   <dd className="mt-1.5 text-[26px] leading-none font-light tracking-[-0.03em] text-ink tabular-nums">
                     <Counter
                       value={result.factors[factor.key]}
                       reduced={reduced}
                       format={(v) => String(Math.round(clampScore(v)))}
                     />
-                    <span className="sr-only"> sur 100</span>
+                    <span className="sr-only"> {copy.outOf100}</span>
                   </dd>
-                  <dd className="mt-1.5 text-[12px] text-muted">{Math.round(factor.weight * 100)} % du score</dd>
+                  <dd className="mt-1.5 text-[12px] text-muted">{copy.shareOfScore(Math.round(factor.weight * 100))}</dd>
                 </div>
               ))}
             </dl>
@@ -498,22 +529,28 @@ export function ScoreSimulator() {
           <div>
             <h3 className="flex items-baseline justify-between gap-4">
               <span className="font-display text-[26px] leading-none font-black tracking-[-0.035em] text-ink">
-                Séance d&apos;exemple : Push
+                {copy.sample}
               </span>
               <span className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
-                {session.mobility ? "remplacée" : `${session.exercises.reduce((n, e) => n + e.sets, 0)} séries`}
+                {session.mobility ? copy.replaced : copy.sets(session.exercises.reduce((n, e) => n + e.sets, 0))}
               </span>
             </h3>
             <div className="relative mt-3">
               <ul
-                aria-label="Séance d'exemple : Push"
+                aria-label={copy.sample}
                 className={[
                   "divide-y divide-rule border-y border-rule transition-opacity duration-500 motion-reduce:transition-none",
                   session.mobility ? "opacity-35" : "",
                 ].join(" ")}
               >
                 {session.exercises.map((exercise, index) => (
-                  <SessionRow key={exercise.name} planned={SAMPLE_PUSH[index]} exercise={exercise} reduced={reduced} />
+                  <SessionRow
+                    key={exercise.name}
+                    planned={planned[index]}
+                    exercise={exercise}
+                    reduced={reduced}
+                    locale={locale}
+                  />
                 ))}
               </ul>
               {cross.map(({ key, phase }) => (
@@ -523,9 +560,9 @@ export function ScoreSimulator() {
           </div>
 
           <div>
-            <h3 className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">Ce que Pulse change</h3>
+            <h3 className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">{copy.changes}</h3>
             <Reasons
-              reasons={session.reasons.length > 0 ? session.reasons : ["Rien : la séance reste telle que prévue."]}
+              reasons={session.reasons.length > 0 ? session.reasons : [copy.noChange]}
               reduced={reduced}
             />
           </div>

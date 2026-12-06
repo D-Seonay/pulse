@@ -58,10 +58,10 @@ public enum PersistenceStack {
     }
 
     /// Migre jusqu'à la dernière version, puis donne leur clé de jour civil aux lignes qui n'en ont pas et retire les doublons d'un
-    /// même jour (V9). Une réparation qui échoue n'empêche pas l'ouverture : les lectures dédoublonnent déjà, et elle repassera
-    /// au lancement suivant.
+    /// même jour (V9 ; semaine datée en V15). Une réparation qui échoue n'empêche pas l'ouverture : les lectures dédoublonnent
+    /// déjà, et elle repassera au lancement suivant.
     private static func makeContainer(configurations: [ModelConfiguration]) throws -> ModelContainer {
-        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV13.self), migrationPlan: PulseMigrationPlan.self,
+        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV15.self), migrationPlan: PulseMigrationPlan.self,
                                            configurations: configurations)
         do {
             try DayKeyRepair.run(in: ModelContext(container), calendar: .autoupdatingCurrent, now: Date())

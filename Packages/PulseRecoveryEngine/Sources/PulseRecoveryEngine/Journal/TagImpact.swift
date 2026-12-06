@@ -18,7 +18,8 @@ public enum TagImpactMetric: String, Sendable, CaseIterable, Identifiable {
         case .score: recovery.score
         case .hrv: recovery.sdnnMs
         case .restingHeartRate: recovery.restingHeartRate
-        case .sleep: recovery.asleepMinutes.map(Double.init)
+        // Une nuit incomplète (moins de 3 h enregistrées, #197) n'est pas une mesure de sommeil.
+        case .sleep: recovery.asleepMinutes.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : Double($0) }
         }
     }
 }
@@ -33,6 +34,9 @@ public struct TagImpactEffect: Sendable, Equatable, Identifiable {
     public var relativeChange: Double
     /// L'écart rapporté à la variabilité habituelle (écart type des autres matins) : la taille d'effet.
     public var effectSize: Double
+    /// L'erreur type de l'écart entre les deux moyennes (Welch : `√(s²ₜ/nₜ + s²ₒ/nₒ)`) : ce dont l'écart bougerait par le seul
+    /// hasard du tirage, d'autant plus grand que les lendemains sont peu nombreux ou dispersés. 0 quand rien ne varie.
+    public var standardError: Double
     /// Le nombre de lendemains tagués et d'autres matins où cette mesure existe.
     public var taggedCount: Int
     public var otherCount: Int
@@ -40,18 +44,23 @@ public struct TagImpactEffect: Sendable, Equatable, Identifiable {
     public var id: TagImpactMetric { metric }
 
     public init(metric: TagImpactMetric, taggedMean: Double, otherMean: Double, relativeChange: Double, effectSize: Double,
-                taggedCount: Int, otherCount: Int) {
+                standardError: Double, taggedCount: Int, otherCount: Int) {
         self.metric = metric
         self.taggedMean = taggedMean
         self.otherMean = otherMean
         self.relativeChange = relativeChange
         self.effectSize = effectSize
+        self.standardError = standardError
         self.taggedCount = taggedCount
         self.otherCount = otherCount
     }
 
-    /// Vrai quand l'écart dépasse nettement la variabilité habituelle : sinon « peu d'effet ».
-    public var isNotable: Bool { abs(effectSize) >= TagImpactAnalyzer.notableEffectSize }
+    /// Vrai quand l'écart est net : il dépasse la demi-variabilité habituelle (il compte) et au moins deux erreurs types (il ne
+    /// tient pas au hasard de quelques matins). Sinon « peu d'effet ».
+    public var isNotable: Bool {
+        abs(effectSize) >= TagImpactAnalyzer.notableEffectSize
+            && abs(taggedMean - otherMean) >= TagImpactAnalyzer.notableStandardErrors * standardError
+    }
 
     /// Vrai quand l'écart va dans le mauvais sens (VFC, score ou sommeil plus bas, FC au repos plus haute).
     public var isUnfavorable: Bool { metric.higherIsBetter ? taggedMean < otherMean : taggedMean > otherMean }
@@ -106,12 +115,19 @@ public struct TagImpact: Sendable, Equatable, Identifiable {
 /// La comparaison se fait avec les lendemains des soirées notées sans ce tag ; tant qu'il y en a moins que le minimum, avec
 /// tous les autres matins mesurés (issue #143).
 public enum TagImpactAnalyzer {
-    /// Il faut au moins ce nombre de lendemains tagués, et de matins de comparaison, pour comparer.
-    public static let minimumCount = 5
+    /// Il faut au moins ce nombre de lendemains tagués, et de matins de comparaison, pour comparer. 10 et non plus 5 (#200) :
+    /// avec 5 matins, le hasard seul franchissait le seuil sur l'une des quatre mesures plus d'une fois sur deux. En dessous,
+    /// l'écran dit « pas encore assez de soirées ».
+    public static let minimumCount = 10
     /// La période lue, en jours.
     public static let windowDays = 90
-    /// Au-delà d'une demi-variabilité habituelle, l'écart est dit net.
+    /// Au-delà d'une demi-variabilité habituelle, l'écart est dit net, s'il dépasse aussi `notableStandardErrors` erreurs types.
     public static let notableEffectSize = 0.5
+    /// L'écart doit valoir au moins deux erreurs types (#200). Sur un grand échantillon, c'est à peu près le seuil usuel de 5 %
+    /// pour une mesure ; à 10 lendemains, le hasard seul le franchit plutôt 7 à 8 fois sur 100, et plus souvent encore sur l'une
+    /// des quatre mesures. Les deux conditions s'ajoutent, c'est le choix le plus prudent : un écart n'est dit net que s'il est à
+    /// la fois assez grand et assez sûr.
+    public static let notableStandardErrors = 2.0
     /// La taille d'effet donnée quand les matins de comparaison ne varient pas du tout.
     static let saturatedEffectSize = 99.0
 
@@ -174,6 +190,9 @@ public enum TagImpactAnalyzer {
         let otherMean = mean(otherValues)
         guard otherMean > 0 else { return nil }
         let spread = standardDeviation(otherValues, mean: otherMean)
+        let taggedSpread = standardDeviation(taggedValues, mean: taggedMean)
+        let standardError = (taggedSpread * taggedSpread / Double(taggedValues.count)
+            + spread * spread / Double(otherValues.count)).squareRoot()
         let effectSize: Double
         if spread > 0 {
             effectSize = (taggedMean - otherMean) / spread
@@ -183,7 +202,7 @@ public enum TagImpactAnalyzer {
         }
         return TagImpactEffect(metric: metric, taggedMean: taggedMean, otherMean: otherMean,
                                relativeChange: (taggedMean - otherMean) / otherMean, effectSize: effectSize,
-                               taggedCount: taggedValues.count, otherCount: otherValues.count)
+                               standardError: standardError, taggedCount: taggedValues.count, otherCount: otherValues.count)
     }
 
     private static func mean(_ values: [Double]) -> Double {

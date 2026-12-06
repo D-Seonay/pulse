@@ -23,12 +23,14 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
     public var tracksDuration: Bool
     /// Un exercice retiré n'est plus proposé mais reste résoluble par les anciennes séries.
     public var retired: Bool
+    /// L'identifiant de son illustration dans `exercise-illustrations.json` (#183) ; `nil` quand il n'en a pas encore.
+    public var illustration: String?
 
     public init(id: String, name: LocalizedText, primaryMuscles: [Muscle], secondaryMuscles: [Muscle],
                 equipment: Equipment, pattern: MovementPattern, region: BodyRegion, isCompound: Bool,
                 isUnilateral: Bool, loadKind: LoadKind, defaultIncrementKg: Double, defaultRestSeconds: Int,
                 cues: LocalizedList, mistakes: LocalizedList, alternatives: [String], riskAreas: [PainArea] = [],
-                tracksDuration: Bool = false, retired: Bool = false) {
+                tracksDuration: Bool = false, retired: Bool = false, illustration: String? = nil) {
         self.id = id
         self.name = name
         self.primaryMuscles = primaryMuscles
@@ -47,6 +49,7 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
         self.riskAreas = riskAreas
         self.tracksDuration = tracksDuration
         self.retired = retired
+        self.illustration = illustration
     }
 
     public init(from decoder: any Decoder) throws {
@@ -69,6 +72,7 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
         riskAreas = try container.decodeIfPresent([PainArea].self, forKey: .riskAreas) ?? []
         tracksDuration = try container.decodeIfPresent(Bool.self, forKey: .tracksDuration) ?? false
         retired = try container.decodeIfPresent(Bool.self, forKey: .retired) ?? false
+        illustration = try container.decodeIfPresent(String.self, forKey: .illustration)
     }
 }
 

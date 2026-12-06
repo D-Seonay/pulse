@@ -23,7 +23,7 @@ public actor SwiftDataExerciseSettingsRepository: ExerciseSettingsRepository {
         } else {
             modelContext.insert(StoredExerciseSettings(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Enregistrements actifs de l'exercice, le plus récemment modifié d'abord.

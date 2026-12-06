@@ -10,7 +10,8 @@ public struct ExerciseDirectory: Sendable {
     public let active: [ExerciseInfo]
 
     public init(library: ContentLibrary, userExercises: [UserExercise]) {
-        let infos = library.exercises.map(ExerciseInfo.init(content:)) + userExercises.map(ExerciseInfo.init(user:))
+        let content = library.exercises.map { ExerciseInfo(content: $0, illustration: library.illustration(for: $0)) }
+        let infos = content + userExercises.map(ExerciseInfo.init(user:))
         byReference = Dictionary(infos.map { ($0.reference, $0) }, uniquingKeysWith: { first, _ in first })
         active = infos.filter(\.isActive)
     }

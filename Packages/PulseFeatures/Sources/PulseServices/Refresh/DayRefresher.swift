@@ -191,13 +191,19 @@ public final class DayRefresher: Sendable {
                           session: session, checkIn: await checkIn(of: scored, now: now))
     }
 
-    /// Annonce le score du matin si la règle le permet, puis retient le jour pour que la livraison suivante se taise.
+    /// Annonce le score du matin si la règle le permet, puis retient le jour pour que la livraison suivante se taise. Un score
+    /// sans sommeil est planifié pour plus tard (#199) : son heure est retenue, et une livraison suivante peut encore le remplacer.
     private func notifyIfDue(_ scored: DailyRecovery, session: TodaySession, profile: UserProfile, now: Date) async {
-        guard let message = MorningNotificationRule.message(
+        guard let announcement = MorningNotificationRule.announcement(
             recovery: scored, session: session, profile: profile, lastOpenedAt: activity.lastOpenedAt(),
-            lastNotifiedDay: activity.lastNotifiedDay(), now: now, calendar: calendar) else { return }
-        await notifications.scheduleMorningScore(message)
-        activity.markNotified(day: scored.day)
+            lastNotifiedDay: activity.lastNotifiedDay(), pendingAt: activity.pendingMorningScoreDate(), now: now,
+            calendar: calendar) else { return }
+        await notifications.scheduleMorningScore(announcement.message, at: announcement.fireDate)
+        if let fireDate = announcement.fireDate {
+            activity.markMorningScorePending(at: fireDate)
+        } else {
+            activity.markNotified(day: scored.day)
+        }
     }
 
     private func publish(_ scored: DailyRecovery, plan: DayPlan) async {

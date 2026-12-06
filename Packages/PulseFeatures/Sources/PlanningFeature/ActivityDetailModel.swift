@@ -97,6 +97,8 @@ public final class ActivityDetailModel {
             try await environment.train.workouts.save(fresh)
             session = fresh
             errorMessage = nil
+            // Le RPE de la séance compte dans la charge : l'accueil et les stats se relisent.
+            environment.train.onDataChanged()
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer tes corrections.", bundle: .module)
         }

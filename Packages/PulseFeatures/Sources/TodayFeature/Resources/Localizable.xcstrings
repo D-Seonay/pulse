@@ -403,6 +403,22 @@
         }
       }
     },
+    "nuit incomplète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "incomplete night"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nuit incomplète"
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu rattraper la séance d'hier." : {
       "localizations" : {
         "en" : {
@@ -607,6 +623,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu calculer ton score. Tire l'écran vers le bas pour réessayer."
+          }
+        }
+      }
+    },
+    "Seulement %@ de sommeil enregistrées, trop peu pour compter. Le score repose sur la variabilité et la fréquence au repos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ of sleep recorded, too little to count. The score relies on HRV and resting heart rate."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement %@ de sommeil enregistrées, trop peu pour compter. Le score repose sur la variabilité et la fréquence au repos."
           }
         }
       }

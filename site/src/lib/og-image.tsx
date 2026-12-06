@@ -2,10 +2,25 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { cacheLife } from "next/cache";
 import { ImageResponse } from "next/og";
+import type { Locale } from "./i18n";
 
-export const alt = "Pulse : ta nuit décide de ta séance. Un score de récupération chaque matin.";
-export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+export const OG_SIZE = { width: 1200, height: 630 };
+export const OG_CONTENT_TYPE = "image/png";
+const size = OG_SIZE;
+
+/** Le titre du héros et sa légende, dans chaque langue, et le texte alternatif de la carte. */
+export const OG_TEXT: Record<Locale, { alt: string; title: [string, string]; caption: string }> = {
+  fr: {
+    alt: "Pulse : ta nuit décide de ta séance. Un score de récupération chaque matin.",
+    title: ["Ta nuit décide", "de ta séance."],
+    caption: "Ton score de récupération, chaque matin.",
+  },
+  en: {
+    alt: "Pulse: your night decides your workout. A recovery score every morning.",
+    title: ["Your night decides", "your workout."],
+    caption: "Your recovery score, every morning.",
+  },
+};
 
 const PAPER = "#efece5";
 const INK = "#141414";
@@ -16,6 +31,8 @@ const SIGNAL = "#ff4f2e";
  * Open Graph card, drawn at build time. No remote font or image: the icon is
  * read from public/ and the type is the default face bundled with next/og.
  * Paper, a halftone screen swelling toward the right, the icon, the hero title.
+ * Each language has its route (app/(fr)/opengraph-image.tsx, app/(en)/en/opengraph-image.tsx),
+ * which calls `ogImage` with its locale.
  */
 const CELL = 24;
 const DOTS = (() => {
@@ -42,8 +59,9 @@ async function readIcon() {
   return `data:image/png;base64,${icon.toString("base64")}`;
 }
 
-export default async function Image() {
+export async function ogImage(locale: Locale) {
   const iconSrc = await readIcon();
+  const text = OG_TEXT[locale];
 
   return new ImageResponse(
     (
@@ -85,6 +103,8 @@ export default async function Image() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+            {/* next/og dessine avec des balises HTML : next/image n'y a pas cours. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={iconSrc} width={88} height={88} alt="" style={{ borderRadius: 20 }} />
             <div style={{ display: "flex", fontSize: 52, letterSpacing: -2, WebkitTextStroke: `1.5px ${INK}` }}>
               Pulse
@@ -102,12 +122,12 @@ export default async function Image() {
                 WebkitTextStroke: `3px ${INK}`,
               }}
             >
-              <div style={{ display: "flex" }}>Ta nuit décide</div>
-              <div style={{ display: "flex" }}>de ta séance.</div>
+              <div style={{ display: "flex" }}>{text.title[0]}</div>
+              <div style={{ display: "flex" }}>{text.title[1]}</div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 36, fontSize: 30, color: MUTED }}>
               <div style={{ display: "flex", width: 16, height: 16, borderRadius: 8, background: SIGNAL }} />
-              <div style={{ display: "flex" }}>Ton score de récupération, chaque matin.</div>
+              <div style={{ display: "flex" }}>{text.caption}</div>
             </div>
           </div>
         </div>

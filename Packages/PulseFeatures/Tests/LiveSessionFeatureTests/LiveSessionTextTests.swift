@@ -163,6 +163,22 @@ import Testing
         #expect(RestBanner.nextSetText(in: live) == nil)
     }
 
+    /// Issue #203 : dans un super set, l'échauffement d'un exercice passe avant le premier tour. Le bandeau et la surbrillance
+    /// restent sur cet exercice, puis le tour alterne sur les séries de travail.
+    @Test func aSupersetWarmupKeepsTheBannerOnItsExercise() {
+        var live = session()
+        live.exercises[0].supersetGroup = 1
+        live.exercises[1].supersetGroup = 1
+        live.exercises[0].sets.insert(set(weight: 40, reps: 8, type: .warmup), at: 0)
+        live.exercises[0].sets[0].completedAt = LiveClock.date("2026-11-02T08:05")
+        #expect(RestBanner.nextSetText(in: live) == "Développé couché, série 2 : 70 kg × 5")
+        #expect(RestBanner.nextSetSpokenText(in: live) == "Développé couché, série 2 : 70 kilos, 5 répétitions")
+        #expect(live.upcomingSetID == live.exercises[0].sets[1].id)
+        live.exercises[0].sets[1].completedAt = LiveClock.date("2026-11-02T08:10")
+        #expect(RestBanner.nextSetText(in: live) == "Gainage, série 1 : 0:45")
+        #expect(live.upcomingSetID == live.exercises[1].sets[0].id)
+    }
+
     @Test func nextSetStartsFromTheLastSetChecked() {
         var live = session()
         live.exercises[1].sets.append(LiveSet(proposed: ProposedSet(durationSeconds: 60), previous: nil))

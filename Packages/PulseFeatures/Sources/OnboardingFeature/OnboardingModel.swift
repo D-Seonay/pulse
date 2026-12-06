@@ -47,7 +47,11 @@ public final class OnboardingModel {
     public init(environment: OnboardingEnvironment) {
         self.environment = environment
         adopter = ProgramAdopter(library: environment.library)
-        profile = UserProfile(createdAt: environment.now())
+        // Un brouillon neuf prend l'unité de poids de la région et son matériel (issue #195) ; `start()` le remplace par le
+        // brouillon déjà enregistré, qui garde la sienne.
+        var draft = UserProfile(createdAt: environment.now())
+        WeightUnitDefaults.applyRegionDefaults(to: &draft, measurementSystem: environment.measurementSystem)
+        profile = draft
     }
 
     // MARK: - Reprise
@@ -56,6 +60,8 @@ public final class OnboardingModel {
         defer { hasStarted = true }
         let stored = try? await environment.profiles.load()
         if let stored, stored.onboardingCompletedAt != nil {
+            // Le profil retenu remplace le brouillon neuf : la racine lit son unité de poids, pas celle de la région.
+            profile = stored
             isFinished = true
             return
         }
@@ -72,7 +78,8 @@ public final class OnboardingModel {
         }
     }
 
-    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés.
+    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés, et `profile`
+    /// devient le profil restauré (son unité de poids est celle que l'app applique, pas celle du brouillon).
     public func checkForRestoredProfile() async -> Bool {
         guard let restored = try? await environment.profiles.load(),
               restored.onboardingCompletedAt != nil, restored.id != profile.id else { return false }
@@ -81,6 +88,7 @@ public final class OnboardingModel {
         }
         try? await environment.profiles.delete(id: profile.id)
         environment.stepStore.clear()
+        profile = restored
         isFinished = true
         return true
     }
@@ -126,7 +134,7 @@ public final class OnboardingModel {
 
     public func continueFromProfile() async {
         errorMessage = nil
-        let increments = profile.strengthLevel.defaultIncrementsKg
+        let increments = profile.strengthLevel.defaultIncrementsKg(in: profile.weightUnit)
         profile.upperIncrementKg = increments.upper
         profile.lowerIncrementKg = increments.lower
         // Valider l'étape vaut accord pour les valeurs proposées par Apple Santé : elles partent avec le brouillon.

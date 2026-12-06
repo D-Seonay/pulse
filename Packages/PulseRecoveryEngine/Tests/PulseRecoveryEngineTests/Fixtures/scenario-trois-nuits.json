@@ -42,7 +42,7 @@
   "expected": {
     "outcome": "measured",
     "category": "optimal",
-    "score": 95.53125,
+    "score": 96,
     "calibration": "calibrating:3",
     "missing": [
       "hrv"

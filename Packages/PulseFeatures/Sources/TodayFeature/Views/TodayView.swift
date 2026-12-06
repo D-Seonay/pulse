@@ -67,7 +67,11 @@ public struct TodayView: View {
                     if let supplements { SupplementsView(model: supplements) }
                 }
                 .navigationDestination(isPresented: $model.isShowingNight) {
-                    if let nightModel { NightScreen(model: nightModel) }
+                    if let nightModel {
+                        NightScreen(model: nightModel)
+                            // Le passage du jour vient de relire Apple Santé : la nuit arrivée entre-temps s'affiche (#208).
+                            .onChange(of: model.lastSync) { Task { await nightModel.load() } }
+                    }
                 }
                 .navigationDestination(isPresented: $model.isShowingCarnet) {
                     if let carnetModel { CarnetView(model: carnetModel) }

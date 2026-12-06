@@ -9,11 +9,12 @@ import SwiftData
 public enum PulseSchemaV12: VersionedSchema {
     public static let versionIdentifier = Schema.Version(12, 0, 0)
 
-    /// Les 18 modèles synchronisés, figés en V13 : `StoredProfile`, qui gagne l'apparence en V13, par sa copie figée.
+    /// Les 18 modèles synchronisés, figés en V13 : `StoredProfile`, qui gagne l'apparence en V13, par sa copie figée ;
+    /// `StoredSupplement`, qui gagne le ratio par kilo en V14, par sa copie figée en V13.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV12.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
-        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
-        StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
+        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, PulseSchemaV14.StoredScheduledDay.self,
+        StoredDailyRecovery.self, StoredCheckIn.self, PulseSchemaV13.StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self
     ]

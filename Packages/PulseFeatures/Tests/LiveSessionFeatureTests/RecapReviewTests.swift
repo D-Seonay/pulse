@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Les séries du bench validées dans l'ordre, au RPE donné.
+/// Les séries du premier exercice validées dans l'ordre, au RPE donné.
 @MainActor
 private func validateBench(_ model: LiveSessionModel, rpes: [Double?]) async {
     for (index, rpe) in rpes.enumerated() {
@@ -27,7 +27,7 @@ private func seedFourSessions(_ fixture: LiveFixture) async throws {
 @MainActor @Test func aFirstSessionWithoutRecordAsksForNoReview() async throws {
     let fixture = LiveFixture()
     let store = InMemoryReviewRequestStore()
-    let live = try await fixture.startedModel()
+    let live = try await fixture.startedModel(LiveFixture.plankLaunch)
     await validateBench(live, rpes: [8])
     let model = RecapModel(service: fixture.service, endedAt: LiveClock.date("2026-11-02T08:50"),
                            reviewPrompt: ReviewPrompt(store: store, appVersion: "1.0.4"))
@@ -42,7 +42,7 @@ private func seedFourSessions(_ fixture: LiveFixture) async throws {
     let fixture = LiveFixture()
     try await seedFourSessions(fixture)
     let store = InMemoryReviewRequestStore()
-    let live = try await fixture.startedModel()
+    let live = try await fixture.startedModel(LiveFixture.plankLaunch)
     await validateBench(live, rpes: [8])
     let model = RecapModel(service: fixture.service, endedAt: LiveClock.date("2026-11-02T08:50"),
                            reviewPrompt: ReviewPrompt(store: store, appVersion: "1.0.4"))
@@ -55,7 +55,7 @@ private func seedFourSessions(_ fixture: LiveFixture) async throws {
     // Déjà demandé pour 1.0.4 : la séance suivante ne redemande pas.
     let next = LiveFixture()
     try await seedFourSessions(next)
-    let again = try await next.startedModel()
+    let again = try await next.startedModel(LiveFixture.plankLaunch)
     await validateBench(again, rpes: [8])
     let repeated = RecapModel(service: next.service, endedAt: LiveClock.date("2026-11-02T08:50"),
                               reviewPrompt: ReviewPrompt(store: store, appVersion: "1.0.4"))
@@ -70,7 +70,7 @@ private func seedFourSessions(_ fixture: LiveFixture) async throws {
     try await seedFourSessions(fixture)
     var environment = fixture.environment
     environment.reviewPrompt = ReviewPrompt(store: InMemoryReviewRequestStore(), appVersion: "1.0.4")
-    let session = try await fixture.service.start(LiveFixture.pushLaunch)
+    let session = try await fixture.service.start(LiveFixture.plankLaunch)
     let live = LiveSessionModel(session: session, environment: environment, haptics: fixture.haptics.haptics)
     await validateBench(live, rpes: [8])
     var wanted = 0

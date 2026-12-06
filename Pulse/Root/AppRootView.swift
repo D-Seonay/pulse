@@ -14,7 +14,8 @@ struct AppRootView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init(dependencies: AppDependencies, router: AppRouter, sessionIntents: SessionIntentWiring? = nil) {
-        _model = State(initialValue: AppRootModel(dependencies: dependencies, sessionIntents: sessionIntents))
+        _model = State(initialValue: AppRootModel(dependencies: dependencies, sessionIntents: sessionIntents,
+                                                  launchAppearance: dependencies.launchAppearance))
         self.router = router
     }
 

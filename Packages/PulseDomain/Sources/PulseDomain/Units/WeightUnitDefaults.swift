@@ -50,6 +50,20 @@ public enum WeightUnitDefaults {
         }
     }
 
+    /// Les incréments par défaut (haut, bas du corps) d'un niveau, en kilos, pour l'unité donnée : le couple fin pour un niveau
+    /// avancé. En livres, des livres rondes converties en kilos (5 et 10 lb, ou 2,5 et 5 lb).
+    public static func incrementsKg(advanced: Bool, in unit: WeightUnit) -> (upper: Double, lower: Double) {
+        let pair = incrementPairs(in: unit)[advanced ? 1 : 0]
+        return (upper: kilograms(pair.upper, unit: unit), lower: kilograms(pair.lower, unit: unit))
+    }
+
+    /// Un profil neuf (brouillon de l'onboarding) prend l'unité de poids de la région et le matériel par défaut de cette unité
+    /// (issue #195) : aux États-Unis, des livres, une barre de 45 lb, des disques et des incréments en livres. À n'appeler que
+    /// sur un profil qui vient d'être créé : un profil existant garde son réglage.
+    public static func applyRegionDefaults(to profile: inout UserProfile, measurementSystem: Locale.MeasurementSystem) {
+        switchUnit(of: &profile, to: .regionDefault(for: measurementSystem))
+    }
+
     /// Change l'unité de poids du profil. Les barres, les disques et les incréments encore égaux aux valeurs par défaut de
     /// l'ancienne unité prennent celles de la nouvelle ; une valeur réglée à la main reste telle quelle. Chaque groupe est jugé
     /// à part : des disques personnalisés n'empêchent pas les barres par défaut de changer.

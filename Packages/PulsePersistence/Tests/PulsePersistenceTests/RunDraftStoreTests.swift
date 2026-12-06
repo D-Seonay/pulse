@@ -126,3 +126,31 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
     print("Brouillon à 2 h : avant \(before) (\(row.payload?.count ?? 0) octets réécrits), après \(after)")
     #expect(try await store.load() == last)
 }
+
+/// Un paquet illisible (#216) ne fait plus perdre la course : les paquets lisibles sont gardés, dans l'ordre, et le brouillon
+/// est réécrit avec eux, pour que les sauvegardes suivantes le prolongent sans trou caché.
+@Test func anUnreadableChunkKeepsTheReadableOnes() async throws {
+    let container = try TestContainer.make()
+    let store = SwiftDataRunDraftStore(modelContainer: container)
+    let id = UUID()
+    for seconds in [10, 20, 30] { try await store.save(draft(id: id, seconds: seconds)) }
+    let context = ModelContext(container)
+    let chunks = try context.fetch(FetchDescriptor<StoredRunDraftChunk>(sortBy: [SortDescriptor(\.order)]))
+    #expect(chunks.count == 3)
+    chunks[1].points = Data("illisible".utf8)
+    try context.save()
+
+    let recovered = try #require(try await SwiftDataRunDraftStore(modelContainer: container).load())
+    let full = draft(id: id, seconds: 30)
+    #expect(recovered.points == Array(full.points[0..<10] + full.points[20..<30]))
+    #expect(recovered.heartRates == full.heartRates)
+    #expect(recovered.sessionID == id && recovered.launch == full.launch)
+
+    // La course continue : le brouillon relu, prolongé, se sauvegarde et se relit entier.
+    var next = recovered
+    next.points += (30..<40).map(point)
+    next.updatedAt = Fixed.t0.addingTimeInterval(40)
+    let resumed = SwiftDataRunDraftStore(modelContainer: container)
+    try await resumed.save(next)
+    #expect(try await SwiftDataRunDraftStore(modelContainer: container).load() == next)
+}

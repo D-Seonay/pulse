@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "contentVersion": "1.2.0",
+  "schemaVersion": 2,
+  "contentVersion": "1.3.0",
   "exercises": [
     {
       "id": "bench-press-barbell",
@@ -51,7 +51,8 @@
         "chest-press-machine",
         "bench-press-dumbbell",
         "incline-chest-press-machine"
-      ]
+      ],
+      "illustration": "flat-press"
     },
     {
       "id": "bench-press-dumbbell",
@@ -100,7 +101,8 @@
         "bench-press-barbell",
         "chest-press-machine",
         "push-up"
-      ]
+      ],
+      "illustration": "flat-press"
     },
     {
       "id": "incline-bench-press-dumbbell",
@@ -149,7 +151,8 @@
         "incline-chest-press-machine",
         "bench-press-dumbbell",
         "chest-press-machine"
-      ]
+      ],
+      "illustration": "incline-press"
     },
     {
       "id": "chest-press-machine",
@@ -198,7 +201,8 @@
         "bench-press-dumbbell",
         "incline-chest-press-machine",
         "bench-press-barbell"
-      ]
+      ],
+      "illustration": "seated-chest-press"
     },
     {
       "id": "incline-chest-press-machine",
@@ -247,7 +251,8 @@
         "chest-press-machine",
         "incline-bench-press-dumbbell",
         "bench-press-dumbbell"
-      ]
+      ],
+      "illustration": "seated-incline-press"
     },
     {
       "id": "push-up",
@@ -300,7 +305,8 @@
       ],
       "riskAreas": [
         "wrists"
-      ]
+      ],
+      "illustration": "push-up"
     },
     {
       "id": "pec-deck-machine",
@@ -348,7 +354,8 @@
         "cable-crossover",
         "dumbbell-fly",
         "low-to-high-cable-fly"
-      ]
+      ],
+      "illustration": "pec-deck"
     },
     {
       "id": "cable-crossover",
@@ -396,7 +403,8 @@
         "pec-deck-machine",
         "low-to-high-cable-fly",
         "dumbbell-fly"
-      ]
+      ],
+      "illustration": "cable-crossover"
     },
     {
       "id": "dumbbell-fly",
@@ -447,7 +455,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "dumbbell-fly"
     },
     {
       "id": "low-to-high-cable-fly",
@@ -495,7 +504,8 @@
         "cable-crossover",
         "pec-deck-machine",
         "dumbbell-fly"
-      ]
+      ],
+      "illustration": "low-to-high-fly"
     },
     {
       "id": "overhead-press-barbell",
@@ -549,7 +559,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "standing-overhead-press"
     },
     {
       "id": "seated-dumbbell-shoulder-press",
@@ -601,7 +612,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "seated-overhead-press"
     },
     {
       "id": "shoulder-press-machine",
@@ -653,7 +665,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "seated-overhead-press"
     },
     {
       "id": "arnold-press",
@@ -705,7 +718,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "seated-overhead-press"
     },
     {
       "id": "lateral-raise-machine",
@@ -753,7 +767,8 @@
         "lateral-raise-dumbbell",
         "lateral-raise-cable",
         "face-pull-cable"
-      ]
+      ],
+      "illustration": "lateral-raise-machine"
     },
     {
       "id": "lateral-raise-dumbbell",
@@ -801,7 +816,8 @@
         "lateral-raise-machine",
         "lateral-raise-cable",
         "reverse-pec-deck-machine"
-      ]
+      ],
+      "illustration": "lateral-raise"
     },
     {
       "id": "lateral-raise-cable",
@@ -849,7 +865,8 @@
         "lateral-raise-machine",
         "lateral-raise-dumbbell",
         "face-pull-cable"
-      ]
+      ],
+      "illustration": "cable-lateral-raise"
     },
     {
       "id": "reverse-pec-deck-machine",
@@ -898,7 +915,8 @@
         "face-pull-cable",
         "lateral-raise-cable",
         "lateral-raise-machine"
-      ]
+      ],
+      "illustration": "reverse-pec-deck"
     },
     {
       "id": "face-pull-cable",
@@ -947,7 +965,8 @@
         "reverse-pec-deck-machine",
         "lateral-raise-cable",
         "lateral-raise-machine"
-      ]
+      ],
+      "illustration": "face-pull"
     },
     {
       "id": "lat-pulldown-machine",
@@ -996,7 +1015,8 @@
         "lat-pulldown-cable",
         "assisted-pull-up-machine",
         "pull-up"
-      ]
+      ],
+      "illustration": "lat-pulldown"
     },
     {
       "id": "lat-pulldown-cable",
@@ -1045,7 +1065,8 @@
         "lat-pulldown-machine",
         "assisted-pull-up-machine",
         "pull-up"
-      ]
+      ],
+      "illustration": "lat-pulldown"
     },
     {
       "id": "pull-up",
@@ -1095,7 +1116,8 @@
         "assisted-pull-up-machine",
         "lat-pulldown-machine",
         "lat-pulldown-cable"
-      ]
+      ],
+      "illustration": "pull-up"
     },
     {
       "id": "assisted-pull-up-machine",
@@ -1144,7 +1166,8 @@
         "lat-pulldown-machine",
         "lat-pulldown-cable",
         "pull-up"
-      ]
+      ],
+      "illustration": "assisted-pull-up"
     },
     {
       "id": "seated-row-machine-iso-lateral",
@@ -1194,7 +1217,8 @@
         "seated-cable-row",
         "chest-supported-row-machine",
         "one-arm-dumbbell-row"
-      ]
+      ],
+      "illustration": "chest-supported-row"
     },
     {
       "id": "seated-cable-row",
@@ -1244,7 +1268,8 @@
         "seated-row-machine-iso-lateral",
         "chest-supported-row-machine",
         "barbell-row"
-      ]
+      ],
+      "illustration": "seated-cable-row"
     },
     {
       "id": "barbell-row",
@@ -1298,7 +1323,8 @@
       ],
       "riskAreas": [
         "lowerBack"
-      ]
+      ],
+      "illustration": "bent-over-row"
     },
     {
       "id": "one-arm-dumbbell-row",
@@ -1348,7 +1374,8 @@
         "seated-row-machine-iso-lateral",
         "chest-supported-row-machine",
         "seated-cable-row"
-      ]
+      ],
+      "illustration": "one-arm-row"
     },
     {
       "id": "chest-supported-row-machine",
@@ -1398,7 +1425,8 @@
         "seated-row-machine-iso-lateral",
         "seated-cable-row",
         "barbell-row"
-      ]
+      ],
+      "illustration": "chest-supported-row"
     },
     {
       "id": "preacher-curl-machine",
@@ -1446,7 +1474,8 @@
         "cable-curl",
         "ez-bar-preacher-curl",
         "hammer-curl-dumbbell"
-      ]
+      ],
+      "illustration": "preacher-curl"
     },
     {
       "id": "hammer-curl-dumbbell",
@@ -1493,7 +1522,8 @@
         "cable-curl",
         "preacher-curl-machine",
         "barbell-curl"
-      ]
+      ],
+      "illustration": "standing-curl"
     },
     {
       "id": "barbell-curl",
@@ -1544,7 +1574,8 @@
       ],
       "riskAreas": [
         "wrists"
-      ]
+      ],
+      "illustration": "standing-curl"
     },
     {
       "id": "ez-bar-preacher-curl",
@@ -1592,7 +1623,8 @@
         "preacher-curl-machine",
         "barbell-curl",
         "cable-curl"
-      ]
+      ],
+      "illustration": "preacher-curl"
     },
     {
       "id": "cable-curl",
@@ -1640,7 +1672,8 @@
         "preacher-curl-machine",
         "hammer-curl-dumbbell",
         "ez-bar-preacher-curl"
-      ]
+      ],
+      "illustration": "standing-curl"
     },
     {
       "id": "triceps-pushdown-cable",
@@ -1686,7 +1719,8 @@
         "overhead-triceps-extension-cable",
         "skull-crusher-ez-bar",
         "dips"
-      ]
+      ],
+      "illustration": "pushdown"
     },
     {
       "id": "overhead-triceps-extension-cable",
@@ -1732,7 +1766,8 @@
         "triceps-pushdown-cable",
         "skull-crusher-ez-bar",
         "close-grip-bench-press"
-      ]
+      ],
+      "illustration": "overhead-extension"
     },
     {
       "id": "skull-crusher-ez-bar",
@@ -1778,7 +1813,8 @@
         "overhead-triceps-extension-cable",
         "triceps-pushdown-cable",
         "close-grip-bench-press"
-      ]
+      ],
+      "illustration": "skull-crusher"
     },
     {
       "id": "close-grip-bench-press",
@@ -1827,7 +1863,8 @@
         "dips",
         "triceps-pushdown-cable",
         "skull-crusher-ez-bar"
-      ]
+      ],
+      "illustration": "flat-press"
     },
     {
       "id": "dips",
@@ -1879,7 +1916,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "dips"
     },
     {
       "id": "wrist-curl-cable",
@@ -1925,7 +1963,8 @@
         "wrist-curl-barbell",
         "reverse-wrist-curl-barbell",
         "reverse-curl-ez-bar"
-      ]
+      ],
+      "illustration": "wrist-curl"
     },
     {
       "id": "wrist-curl-barbell",
@@ -1974,7 +2013,8 @@
       ],
       "riskAreas": [
         "wrists"
-      ]
+      ],
+      "illustration": "wrist-curl"
     },
     {
       "id": "reverse-wrist-curl-barbell",
@@ -2023,7 +2063,8 @@
       ],
       "riskAreas": [
         "wrists"
-      ]
+      ],
+      "illustration": "wrist-curl"
     },
     {
       "id": "reverse-curl-ez-bar",
@@ -2071,7 +2112,8 @@
         "wrist-curl-cable",
         "wrist-curl-barbell",
         "reverse-wrist-curl-barbell"
-      ]
+      ],
+      "illustration": "standing-curl"
     },
     {
       "id": "back-squat-barbell",
@@ -2125,7 +2167,8 @@
       ],
       "riskAreas": [
         "lowerBack"
-      ]
+      ],
+      "illustration": "back-squat"
     },
     {
       "id": "front-squat-barbell",
@@ -2179,7 +2222,8 @@
       "riskAreas": [
         "lowerBack",
         "wrists"
-      ]
+      ],
+      "illustration": "front-squat"
     },
     {
       "id": "goblet-squat",
@@ -2228,7 +2272,8 @@
         "leg-press-machine",
         "hack-squat-machine",
         "back-squat-barbell"
-      ]
+      ],
+      "illustration": "goblet-squat"
     },
     {
       "id": "hack-squat-machine",
@@ -2276,7 +2321,8 @@
         "leg-press-machine",
         "back-squat-barbell",
         "front-squat-barbell"
-      ]
+      ],
+      "illustration": "hack-squat"
     },
     {
       "id": "leg-press-machine",
@@ -2325,7 +2371,8 @@
         "hack-squat-machine",
         "back-squat-barbell",
         "goblet-squat"
-      ]
+      ],
+      "illustration": "leg-press"
     },
     {
       "id": "walking-lunge-dumbbell",
@@ -2378,7 +2425,8 @@
       ],
       "riskAreas": [
         "knees"
-      ]
+      ],
+      "illustration": "walking-lunge"
     },
     {
       "id": "bulgarian-split-squat",
@@ -2431,7 +2479,8 @@
       ],
       "riskAreas": [
         "knees"
-      ]
+      ],
+      "illustration": "bulgarian-split-squat"
     },
     {
       "id": "reverse-lunge-dumbbell",
@@ -2483,7 +2532,8 @@
       ],
       "riskAreas": [
         "knees"
-      ]
+      ],
+      "illustration": "reverse-lunge"
     },
     {
       "id": "step-up-dumbbell",
@@ -2533,7 +2583,8 @@
         "bulgarian-split-squat",
         "reverse-lunge-dumbbell",
         "walking-lunge-dumbbell"
-      ]
+      ],
+      "illustration": "step-up"
     },
     {
       "id": "deadlift-barbell",
@@ -2588,7 +2639,8 @@
       ],
       "riskAreas": [
         "lowerBack"
-      ]
+      ],
+      "illustration": "deadlift"
     },
     {
       "id": "romanian-deadlift-barbell",
@@ -2641,7 +2693,8 @@
       ],
       "riskAreas": [
         "lowerBack"
-      ]
+      ],
+      "illustration": "romanian-deadlift"
     },
     {
       "id": "romanian-deadlift-dumbbell",
@@ -2691,7 +2744,8 @@
         "romanian-deadlift-barbell",
         "single-leg-romanian-deadlift",
         "hip-thrust-barbell"
-      ]
+      ],
+      "illustration": "romanian-deadlift"
     },
     {
       "id": "single-leg-romanian-deadlift",
@@ -2742,7 +2796,8 @@
         "romanian-deadlift-dumbbell",
         "romanian-deadlift-barbell",
         "hip-thrust-barbell"
-      ]
+      ],
+      "illustration": "single-leg-rdl"
     },
     {
       "id": "hip-thrust-barbell",
@@ -2791,7 +2846,8 @@
         "romanian-deadlift-barbell",
         "romanian-deadlift-dumbbell",
         "deadlift-barbell"
-      ]
+      ],
+      "illustration": "hip-thrust"
     },
     {
       "id": "lying-leg-curl-machine",
@@ -2840,7 +2896,8 @@
         "seated-leg-curl-machine",
         "stability-ball-leg-curl",
         "nordic-hamstring-curl"
-      ]
+      ],
+      "illustration": "lying-leg-curl"
     },
     {
       "id": "seated-leg-curl-machine",
@@ -2888,7 +2945,8 @@
         "lying-leg-curl-machine",
         "stability-ball-leg-curl",
         "nordic-hamstring-curl"
-      ]
+      ],
+      "illustration": "seated-leg-curl"
     },
     {
       "id": "nordic-hamstring-curl",
@@ -2937,7 +2995,8 @@
         "lying-leg-curl-machine",
         "seated-leg-curl-machine",
         "stability-ball-leg-curl"
-      ]
+      ],
+      "illustration": "nordic-curl"
     },
     {
       "id": "stability-ball-leg-curl",
@@ -2986,7 +3045,8 @@
         "lying-leg-curl-machine",
         "seated-leg-curl-machine",
         "nordic-hamstring-curl"
-      ]
+      ],
+      "illustration": "ball-leg-curl"
     },
     {
       "id": "leg-extension-machine",
@@ -3035,7 +3095,8 @@
       ],
       "riskAreas": [
         "knees"
-      ]
+      ],
+      "illustration": "leg-extension"
     },
     {
       "id": "single-leg-extension-machine",
@@ -3084,7 +3145,8 @@
       ],
       "riskAreas": [
         "knees"
-      ]
+      ],
+      "illustration": "single-leg-extension"
     },
     {
       "id": "sissy-squat",
@@ -3135,7 +3197,8 @@
       ],
       "riskAreas": [
         "knees"
-      ]
+      ],
+      "illustration": "sissy-squat"
     },
     {
       "id": "spanish-squat-band",
@@ -3183,7 +3246,8 @@
         "leg-extension-machine",
         "sissy-squat",
         "single-leg-extension-machine"
-      ]
+      ],
+      "illustration": "spanish-squat"
     },
     {
       "id": "hip-abduction-machine",
@@ -3230,7 +3294,8 @@
         "cable-hip-abduction",
         "band-lateral-walk",
         "side-lying-hip-abduction"
-      ]
+      ],
+      "illustration": "hip-abduction-machine"
     },
     {
       "id": "cable-hip-abduction",
@@ -3279,7 +3344,8 @@
         "hip-abduction-machine",
         "band-lateral-walk",
         "side-lying-hip-abduction"
-      ]
+      ],
+      "illustration": "cable-hip-abduction"
     },
     {
       "id": "band-lateral-walk",
@@ -3328,7 +3394,8 @@
         "hip-abduction-machine",
         "cable-hip-abduction",
         "side-lying-hip-abduction"
-      ]
+      ],
+      "illustration": "band-lateral-walk"
     },
     {
       "id": "side-lying-hip-abduction",
@@ -3375,7 +3442,8 @@
         "hip-abduction-machine",
         "cable-hip-abduction",
         "band-lateral-walk"
-      ]
+      ],
+      "illustration": "side-lying-abduction"
     },
     {
       "id": "hip-adduction-machine",
@@ -3421,7 +3489,8 @@
         "cable-hip-adduction",
         "copenhagen-plank",
         "side-lying-hip-adduction"
-      ]
+      ],
+      "illustration": "hip-adduction-machine"
     },
     {
       "id": "cable-hip-adduction",
@@ -3469,7 +3538,8 @@
         "hip-adduction-machine",
         "copenhagen-plank",
         "side-lying-hip-adduction"
-      ]
+      ],
+      "illustration": "cable-hip-adduction"
     },
     {
       "id": "copenhagen-plank",
@@ -3519,7 +3589,8 @@
         "cable-hip-adduction",
         "side-lying-hip-adduction"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "copenhagen-plank"
     },
     {
       "id": "side-lying-hip-adduction",
@@ -3565,7 +3636,8 @@
         "hip-adduction-machine",
         "cable-hip-adduction",
         "copenhagen-plank"
-      ]
+      ],
+      "illustration": "side-lying-adduction"
     },
     {
       "id": "seated-calf-raise-machine",
@@ -3611,7 +3683,8 @@
         "standing-calf-raise-machine",
         "leg-press-calf-raise",
         "single-leg-calf-raise-dumbbell"
-      ]
+      ],
+      "illustration": "seated-calf-raise"
     },
     {
       "id": "standing-calf-raise-machine",
@@ -3657,7 +3730,8 @@
         "seated-calf-raise-machine",
         "leg-press-calf-raise",
         "single-leg-calf-raise-dumbbell"
-      ]
+      ],
+      "illustration": "standing-calf-raise"
     },
     {
       "id": "leg-press-calf-raise",
@@ -3703,7 +3777,8 @@
         "seated-calf-raise-machine",
         "standing-calf-raise-machine",
         "single-leg-calf-raise-dumbbell"
-      ]
+      ],
+      "illustration": "leg-press-calf-raise"
     },
     {
       "id": "single-leg-calf-raise-dumbbell",
@@ -3749,7 +3824,8 @@
         "seated-calf-raise-machine",
         "standing-calf-raise-machine",
         "leg-press-calf-raise"
-      ]
+      ],
+      "illustration": "single-leg-calf-raise"
     },
     {
       "id": "crunch-machine",
@@ -3797,7 +3873,8 @@
         "cable-crunch",
         "reverse-crunch",
         "hanging-leg-raise"
-      ]
+      ],
+      "illustration": "machine-crunch"
     },
     {
       "id": "cable-crunch",
@@ -3845,7 +3922,8 @@
         "crunch-machine",
         "reverse-crunch",
         "hanging-leg-raise"
-      ]
+      ],
+      "illustration": "cable-crunch"
     },
     {
       "id": "hanging-leg-raise",
@@ -3895,7 +3973,8 @@
         "reverse-crunch",
         "cable-crunch",
         "crunch-machine"
-      ]
+      ],
+      "illustration": "hanging-leg-raise"
     },
     {
       "id": "reverse-crunch",
@@ -3943,7 +4022,8 @@
         "hanging-leg-raise",
         "cable-crunch",
         "crunch-machine"
-      ]
+      ],
+      "illustration": "reverse-crunch"
     },
     {
       "id": "plank",
@@ -3994,7 +4074,8 @@
         "dead-bug",
         "pallof-press-cable"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "plank"
     },
     {
       "id": "side-plank",
@@ -4045,7 +4126,8 @@
         "dead-bug",
         "pallof-press-cable"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "side-plank"
     },
     {
       "id": "dead-bug",
@@ -4094,7 +4176,8 @@
         "plank",
         "side-plank",
         "pallof-press-cable"
-      ]
+      ],
+      "illustration": "dead-bug"
     },
     {
       "id": "pallof-press-cable",
@@ -4143,7 +4226,8 @@
         "plank",
         "side-plank",
         "dead-bug"
-      ]
+      ],
+      "illustration": "pallof-press"
     },
     {
       "id": "assisted-dips-machine",
@@ -4195,7 +4279,8 @@
       ],
       "riskAreas": [
         "shoulders"
-      ]
+      ],
+      "illustration": "assisted-dips"
     },
     {
       "id": "close-grip-lat-pulldown-cable",
@@ -4246,7 +4331,8 @@
         "lat-pulldown-cable",
         "lat-pulldown-machine",
         "assisted-pull-up-machine"
-      ]
+      ],
+      "illustration": "lat-pulldown"
     },
     {
       "id": "dumbbell-curl",
@@ -4294,7 +4380,8 @@
         "hammer-curl-dumbbell",
         "cable-curl",
         "preacher-curl-machine"
-      ]
+      ],
+      "illustration": "standing-curl"
     },
     {
       "id": "rope-pushdown-cable",
@@ -4340,7 +4427,8 @@
         "triceps-pushdown-cable",
         "overhead-triceps-extension-cable",
         "triceps-extension-machine"
-      ]
+      ],
+      "illustration": "pushdown"
     },
     {
       "id": "triceps-extension-machine",
@@ -4386,7 +4474,8 @@
         "triceps-pushdown-cable",
         "rope-pushdown-cable",
         "assisted-dips-machine"
-      ]
+      ],
+      "illustration": "machine-triceps-extension"
     },
     {
       "id": "decline-chest-press-machine",
@@ -4437,7 +4526,8 @@
         "chest-press-machine",
         "incline-chest-press-machine",
         "bench-press-dumbbell"
-      ]
+      ],
+      "illustration": "seated-decline-press"
     },
     {
       "id": "back-extension-machine",
@@ -4489,7 +4579,8 @@
       ],
       "riskAreas": [
         "lowerBack"
-      ]
+      ],
+      "illustration": "back-extension-machine"
     },
     {
       "id": "hyperextension",
@@ -4541,7 +4632,8 @@
       ],
       "riskAreas": [
         "lowerBack"
-      ]
+      ],
+      "illustration": "hyperextension"
     },
     {
       "id": "seated-wrist-curl-dumbbell",
@@ -4590,7 +4682,8 @@
       ],
       "riskAreas": [
         "wrists"
-      ]
+      ],
+      "illustration": "wrist-curl"
     }
   ]
 }

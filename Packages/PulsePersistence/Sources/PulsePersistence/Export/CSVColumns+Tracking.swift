@@ -47,7 +47,8 @@ extension CSVColumns {
 
     static let supplements: [CSVColumn<Supplement>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "name") { item, _ in item.name }, .init(name: "form") { $1.raw($0.form) },
-        .init(name: "dose") { $1.num($0.dose) }, .init(name: "unit") { $1.raw($0.unit) }, .init(name: "timing") { $1.raw($0.timing) },
+        .init(name: "dose") { $1.num($0.dose) }, .init(name: "unit") { $1.raw($0.unit) },
+        .init(name: "dose_per_kg") { $1.num($0.dosePerKg) }, .init(name: "timing") { $1.raw($0.timing) },
         .init(name: "time_of_day_minutes") { $1.int($0.timeOfDayMinutes) }, .init(name: "days") { $1.raw($0.days) },
         .init(name: "custom_weekdays") { $1.list($0.customWeekdays) }, .init(name: "stock_doses") { $1.num($0.stockDoses) },
         .init(name: "low_stock_threshold") { $1.num($0.lowStockThreshold) },

@@ -2,10 +2,12 @@
  * The nine features: the six of the spec (§6.3, point 4), with the Nuit
  * screen after the score and the GPS run after the session (version 1.0.3),
  * the evening journal after the night (version 1.0.5), and the rest of the
- * news of 1.0.4 and 1.0.5 in a sentence each. Every sentence is a short rewrite of the App Store
+ * news of 1.0.4, 1.0.5 and 1.0.6 (pounds, guided intervals) in a sentence each. Every sentence is a short rewrite of the App Store
  * description (docs/app-store/fiche.md, §5): nothing here may promise more than the
  * published build does.
  */
+import type { Locale } from "@/lib/i18n";
+
 export type Feature = {
   id: string;
   index: string;
@@ -60,7 +62,7 @@ export const FEATURES: Feature[] = [
     index: "04",
     eyebrow: "Musculation",
     title: "Chaque série compte.",
-    body: "Chrono de repos, séries, records et récap : la séance se suit en direct. Ajoute jusqu'à six photos à une séance. Tu peux aussi faire une séance libre, saisir une séance passée ou importer ton historique depuis Hevy. Une cible marque chaque série qui atteint l'objectif du jour, Pulse repère un exercice qui plafonne, et ta séance se partage en story en une touche.",
+    body: "Chrono de repos, séries, records et récap : la séance se suit en direct, en kilos ou en livres. Ajoute jusqu'à six photos à une séance. Tu peux aussi faire une séance libre, saisir une séance passée ou importer ton historique depuis Hevy. Une cible marque chaque série qui atteint l'objectif du jour, Pulse repère un exercice qui plafonne, et ta séance se partage en story en une touche.",
     screen: "/screens/workout.jpg",
     alt: "Le récap d'une séance Push dans Pulse : 1 h 15, 13 séries, 6 280 kg, un record, et les muscles sollicités sur la silhouette.",
   },
@@ -69,7 +71,7 @@ export const FEATURES: Feature[] = [
     index: "05",
     eyebrow: "Course GPS",
     title: "Cours, téléphone en poche.",
-    body: "Lance ta course depuis Pulse : temps, distance et allure en direct, une annonce vocale à chaque kilomètre, et la course sur l'écran verrouillé. Le récap montre ton tracé et tes temps au kilomètre. La course part dans Apple Santé avec son parcours et compte dans ta charge, et ton tracé s'exporte en GPX.",
+    body: "Lance ta course depuis Pulse : temps, distance et allure en direct, une annonce vocale à chaque kilomètre, et la course sur l'écran verrouillé. Le fractionné guidé t'emmène de l'échauffement au retour au calme, avec une annonce vocale à chaque bloc. Le récap montre ton tracé et tes temps au kilomètre. La course part dans Apple Santé avec son parcours et compte dans ta charge, et ton tracé s'exporte en GPX.",
     screen: null,
     alt: "Dessin de l'écran Course : footing facile avec un objectif de 30 minutes, 24:13 de course, 4,38 km, une allure de 5'31\" au kilomètre en cours et 5'32\" en moyenne, l'objectif atteint à 81 %, les annonces vocales activées, et les boutons Pause et Terminer.",
   },
@@ -110,3 +112,104 @@ export const FEATURES: Feature[] = [
     alt: "Dessin d'un écran verrouillé : le widget du score de récupération, celui de la séance du jour, et la Live Activity d'une séance en cours pendant un repos.",
   },
 ];
+
+/**
+ * Les captures et les dessins montrent l'app en français : la page anglaise garde les mêmes images (les captures
+ * anglaises restent à prendre sur l'iPhone, docs/app-store/fiche.md §5 bis) et le dit dans chaque texte alternatif.
+ */
+export const TODAY_SCREEN_ALT_EN =
+  "Pulse's Today screen, shown in French: a recovery score of 58 out of 100, moderate fatigue, estimated. Under the score, what's missing: no sleep or resting heart rate data for last night, and the variability baseline still building.";
+
+/**
+ * Les neuf mêmes fonctionnalités en anglais, mêmes identifiants et même ordre : une réécriture courte de la
+ * description anglaise de la fiche (docs/app-store/fiche.md, §5 bis), avec ses mots (workout, PRs, baseline…).
+ */
+export const FEATURES_EN: Feature[] = [
+  {
+    id: "score",
+    index: "01",
+    eyebrow: "Recovery",
+    title: "Your score, every morning.",
+    body: "Pulse reads your sleep, heart rate variability and resting heart rate from Apple Health, and compares them with your own baseline. You see what explains the score, and what's missing when a measurement is absent. No watch? A three-question check-in takes over.",
+    screen: "/screens/today.jpg",
+    alt: TODAY_SCREEN_ALT_EN,
+  },
+  {
+    id: "nuit",
+    index: "02",
+    eyebrow: "Sleep",
+    title: "Your night, stage by stage.",
+    body: "The Night screen shows your hypnogram and how your night splits between deep, REM, core and awake, next to your average. Move from one night to the next, and your stats stack every night by stage. Pick your sleep goal: Pulse works out your bedtime and can remind you.",
+    screen: null,
+    alt: "Drawing of the Night screen, shown in French: the night of 23 to 24 November, 7 h 12 min asleep, from 23:10 to 06:50 with 2 awakenings. The hypnogram alternates the stages, then the breakdown: deep 1 h 25 min, core 4 h 02 min, REM 1 h 45 min, awake 28 min.",
+  },
+  {
+    id: "journal",
+    index: "03",
+    eyebrow: "Evening journal",
+    title: "What weighs on your nights.",
+    body: "On Today, the Last night card logs your evening in one tap: alcohol, stress, late meal, screens, nap, soreness, or nothing special, with a note if you like. The Log brings back each day with your score, your workouts and your evening. After five evenings with the same tag, Pulse compares the mornings after: you see what really weighs on your recovery. Your score itself doesn't change.",
+    screen: null,
+    alt: "Drawing of the Log screen, shown in French. What weighs on your recovery: after 8 evenings with alcohol, HRV 14% lower and sleep 6% shorter the next day on average; late screens, sleep 9% shorter; a big workout, detected, little visible effect. Then day by day: Monday 30 November, score 58, moderate fatigue, a Push workout and a stressful evening; Sunday 29 November, score 81, a run and an evening with alcohol and late screens.",
+  },
+  {
+    id: "seance",
+    index: "04",
+    eyebrow: "Strength",
+    title: "Every set counts.",
+    body: "Rest timer, sets, PRs and recap: follow your workout live, in kilograms or pounds. Add up to six photos to a workout. You can also do a free workout, log a past workout or import your history from Hevy. A target marks each set that hits the day's goal, Pulse spots an exercise that has stalled, and your workout shares as a story in one tap.",
+    screen: "/screens/workout.jpg",
+    alt: "The recap of a Push workout in Pulse, shown in French: 1 h 15 min, 13 sets, 6,280 kg, one PR, and the muscles worked on the body map.",
+  },
+  {
+    id: "course",
+    index: "05",
+    eyebrow: "GPS runs",
+    title: "Run, phone in your pocket.",
+    body: "Start your run from Pulse: time, distance and pace live, voice announcements along the way, and the run on your Lock Screen. Guided intervals take you from warm-up to cool-down, with a voice cue at each block. The recap shows your route and your splits. The run goes to Apple Health with its route and counts toward your load, and your route exports as GPX.",
+    screen: null,
+    alt: "Drawing of the Run screen, shown in French: an easy run with a 30-minute goal, 24:13 of running, 4.38 km, a pace of 5'31\" per kilometre for the current kilometre and 5'32\" on average, the goal 81% done, voice announcements on, and the Pause and Finish buttons.",
+  },
+  {
+    id: "programme",
+    index: "06",
+    eyebrow: "Program",
+    title: "A program that fits you.",
+    body: "Fitted to your level, your equipment and your pain or limitations. Pulse adjusts today's workout to your recovery, and only raises the weights when your baseline allows it. After more than four weeks off, you start back lighter.",
+    screen: "/screens/planning.jpg",
+    alt: "Pulse's Planning screen, shown in French: the week of 16 November, with the workout planned for each day (Push, Pull, Legs).",
+  },
+  {
+    id: "stats",
+    index: "07",
+    eyebrow: "Planning and stats",
+    title: "Your trends, without the noise.",
+    body: "Your training load over 28 days, your HRV and heart rate trends, the muscles you worked and your consistency. Your PRs keep your best weight at 1, 3, 5, 8, 10 and 12 reps, and the Workouts tab shows your rep ranges and your average RPE. Runs and rides from Apple Health count toward your load.",
+    screen: "/screens/stats.jpg",
+    alt: "Pulse's Stats screen, Biometrics tab, shown in French: resting heart rate of 68 bpm, average sleep of 6 h 25 min and average recovery of 79.",
+  },
+  {
+    id: "complements",
+    index: "08",
+    eyebrow: "Supplements",
+    title: "Checked off in one tap.",
+    body: "Track your vitamin D, magnesium, caffeine and protein, your stock and your consistency, with reminders. Pulse never recommends a dose.",
+    screen: null,
+    alt: "Drawing of the Supplements screen, shown in French: 2 of 4 taken today, the next intake with its Taken button, the intakes checked off for the morning, around the workout and the evening, and consistency over 30 days.",
+  },
+  {
+    id: "widgets",
+    index: "09",
+    eyebrow: "Widgets and Live Activity",
+    title: "Without opening the app.",
+    body: "Your score and today's workout on the Home Screen and Lock Screen, and your ongoing workout or run as a Live Activity, where you check off your sets. Ask Siri for your score, or start your workout and your run with a shortcut.",
+    screen: null,
+    alt: "Drawing of a Lock Screen, shown in French: the recovery score widget, today's workout widget, and the Live Activity of a workout in progress during a rest.",
+  },
+];
+
+const FEATURES_BY_LOCALE: Record<Locale, Feature[]> = { fr: FEATURES, en: FEATURES_EN };
+
+export const featuresFor = (locale: Locale): Feature[] => FEATURES_BY_LOCALE[locale];
+
+export const todayScreenAlt = (locale: Locale): string => (locale === "en" ? TODAY_SCREEN_ALT_EN : TODAY_SCREEN_ALT);

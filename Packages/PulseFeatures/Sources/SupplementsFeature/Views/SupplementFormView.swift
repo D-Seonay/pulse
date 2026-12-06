@@ -3,9 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le formulaire d'un complément (spec M5 §10, maquette `supplement-new`) : suggestions, nom, forme, dose, moment, jours,
-/// rappel, Apple Santé, stock. À présenter dans une `NavigationStack` : il fournit « Annuler » et « Enregistrer ». Un brouillon
-/// modifié ne se perd ni d'un glissé ni d'« Annuler » sans confirmation ; un enregistrement raté s'affiche dans le formulaire.
+/// Le formulaire d'un complément (spec M5 §10, maquette `supplement-new`) : suggestions, nom, forme, dose (fixe ou selon le
+/// poids, #182), moment, jours, rappel, Apple Santé, stock. À présenter dans une `NavigationStack` : il fournit « Annuler » et
+/// « Enregistrer ». Un brouillon modifié ne se perd ni d'un glissé ni d'« Annuler » sans confirmation ; un enregistrement raté
+/// s'affiche dans le formulaire.
 struct SupplementFormView: View {
     let model: SupplementsModel
     let editing: Supplement?
@@ -31,6 +32,7 @@ struct SupplementFormView: View {
         Form {
             if editing == nil { suggestions }
             identity
+            SupplementDoseSection(draft: $draft, model: model)
             moment
             Section {
                 Toggle(String(localized: "Rappel", bundle: .module), isOn: $draft.reminder)
@@ -42,7 +44,7 @@ struct SupplementFormView: View {
             health
             stock
             if let editing { archiveSection(editing) }
-            if let problem = draft.problem, draft != SupplementDraft() {
+            if let problem = model.problem(of: draft), draft != SupplementDraft() {
                 Section {
                     Text(problem).font(.footnote).foregroundStyle(PulsePalette.bad)
                 }
@@ -76,7 +78,7 @@ struct SupplementFormView: View {
                 Button(String(localized: "Enregistrer", bundle: .module)) {
                     Task { _ = await model.save(draft, editing: editing) }
                 }
-                .disabled(draft.problem != nil || model.isSaving)
+                .disabled(model.problem(of: draft) != nil || model.isSaving)
                 .accessibilityIdentifier(SupplementsIdentifiers.formSave)
             }
         }
@@ -122,45 +124,8 @@ struct SupplementFormView: View {
                 ForEach(SupplementForm.allCases, id: \.self) { Text(SupplementLabels.form($0)).tag($0) }
             }
             .frame(minHeight: 44)
-            doseRow
         }
         .listRowBackground(PulsePalette.surface)
-    }
-
-    /// « Dose par prise », le champ et l'unité : trois éléments liés. Le titre est lu par le champ, l'unité est la valeur du sélecteur.
-    private var doseRow: some View {
-        let title = String(localized: "Dose par prise", bundle: .module)
-        // Le titre est lu par VoiceOver ; l'invite visible reste courte, pour ne pas être coupée dans la rangée.
-        let field = TextField(title, value: $draft.dose, format: .number.locale(PulseLocale.current),
-                              prompt: Text(String(localized: "Dose", bundle: .module)))
-            .pulseNumericKeyboard()
-            .accessibilityIdentifier(SupplementsIdentifiers.formDose)
-        let unit = Picker(String(localized: "Unité", bundle: .module), selection: $draft.unit) {
-            ForEach(DoseUnit.allCases, id: \.self) { Text(SupplementLabels.unit($0)).tag($0) }
-        }
-        .labelsHidden()
-        .pickerStyle(.menu)
-        .accessibilityLabel(String(localized: "Unité", bundle: .module))
-        .accessibilityValue(SupplementLabels.unitSpoken(draft.unit))
-        return Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(title).accessibilityHidden(true)
-                    HStack {
-                        field.frame(maxWidth: .infinity, alignment: .leading)
-                        unit
-                    }
-                }
-            } else {
-                HStack {
-                    Text(title).accessibilityHidden(true)
-                    Spacer()
-                    field.multilineTextAlignment(.trailing).frame(maxWidth: 100)
-                    unit
-                }
-            }
-        }
-        .frame(minHeight: 44)
     }
 
     private var moment: some View {
@@ -230,7 +195,7 @@ struct SupplementFormView: View {
             }
             .frame(minHeight: 44)
         } footer: {
-            Text(draft.healthNote ?? String(localized: """
+            Text(draft.healthNote(weightKg: model.weightKg) ?? String(localized: """
                 Apple Santé a un type pour la vitamine D, le magnésium, la caféine et les protéines. Les autres restent dans Pulse.
                 """, bundle: .module))
         }

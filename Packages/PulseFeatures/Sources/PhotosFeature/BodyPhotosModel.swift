@@ -13,7 +13,12 @@ public final class BodyPhotosModel {
     /// Vrai dès que la scène n'est plus active (sélecteur d'apps, centre de contrôle, appel) : le cache couvre la section.
     public private(set) var isCovered = false
     public private(set) var days: [BodyPhotoDay] = []
-    public private(set) var thumbnails: [UUID: Data] = [:]
+    public private(set) var thumbnails: [UUID: Data] = [:] {
+        // Une vignette oubliée (reverrouillage, suppression) emporte son image décodée : rien ne reste en mémoire sans elle.
+        didSet { decoded.keep(Set(thumbnails.keys)) }
+    }
+    /// Les vignettes décodées, pour les cases de la liste ; jamais plus que les vignettes détenues.
+    @ObservationIgnored let decoded = DecodedPhotoCache()
     /// Vrai tant que l'apparition n'a pas dit le contraire : sans code, ni verrou ni chiffrement. Sans authentificateur, il reste
     /// vrai : la section reste verrouillée plutôt que de s'ouvrir.
     public private(set) var hasPasscode = true

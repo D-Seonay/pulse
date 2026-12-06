@@ -225,6 +225,22 @@
         }
       }
     },
+    "%@ UI/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ IU/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ UI/kg"
+          }
+        }
+      }
+    },
     "%@ cette semaine." : {
       "localizations" : {
         "en" : {
@@ -301,6 +317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ g"
+          }
+        }
+      }
+    },
+    "%@ g/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ g/kg"
           }
         }
       }
@@ -385,6 +417,22 @@
         }
       }
     },
+    "%@ mg/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mg/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ mg/kg"
+          }
+        }
+      }
+    },
     "%@ ml" : {
       "localizations" : {
         "en" : {
@@ -401,6 +449,22 @@
         }
       }
     },
+    "%@ ml/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ml/kg"
+          }
+        }
+      }
+    },
     "%@ µg" : {
       "localizations" : {
         "en" : {
@@ -413,6 +477,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ µg"
+          }
+        }
+      }
+    },
+    "%@ µg/kg" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ µg/kg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ µg/kg"
           }
         }
       }

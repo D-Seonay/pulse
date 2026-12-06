@@ -6,8 +6,8 @@ import PulseServices
 import SupplementsFeature
 
 /// La suite de « Terminer » et d'« Abandonner » (spec M4 §14.6, §16) : la confirmation, l'heure de fin d'une séance oubliée, puis
-/// le récap (terminer) ou l'abandon. Chaque étape est une propriété que la vue lit ; `onFinished` ferme la séance une fois
-/// enregistrée ou abandonnée.
+/// le récap (terminer) ou l'abandon. Une séance sans série validée ne va jamais au récap : elle s'abandonne. Chaque étape est
+/// une propriété que la vue lit ; `onFinished` ferme la séance une fois enregistrée ou abandonnée.
 @MainActor
 @Observable
 public final class FinishFlowModel {
@@ -21,6 +21,8 @@ public final class FinishFlowModel {
         /// « Il reste N séries prévues » : terminer quand même ?
         case unfinished(remaining: Int)
         case abandon
+        /// « Terminer » sans aucune série validée (issue #205) : rien à enregistrer, l'abandon est proposé à la place du récap.
+        case nothingValidated
     }
 
     /// La séance est restée ouverte plus de 3 h : l'heure de fin proposée, celle de la dernière série plus son repos. À la
@@ -65,9 +67,14 @@ public final class FinishFlowModel {
 
     // MARK: Gestes de l'écran
 
-    /// « Terminer » : une confirmation s'il reste des séries de travail prévues non validées, sinon la suite.
+    /// « Terminer » : une confirmation s'il reste des séries de travail prévues non validées, sinon la suite. Sans aucune série
+    /// validée, il n'y a rien à enregistrer : l'abandon est proposé à la place du récap (issue #205).
     public func finishTapped() async {
         guard isIdle else { return }
+        guard live.session.hasValidatedSet else {
+            confirmation = .nothingValidated
+            return
+        }
         let remaining = live.session.plannedWorkingSets - live.session.doneWorkingSets
         if remaining > 0 {
             confirmation = .unfinished(remaining: remaining)
@@ -95,7 +102,7 @@ public final class FinishFlowModel {
     public func confirm() -> Task<Void, Never>? {
         guard let pending = confirmation, !isProceeding else { return nil }
         confirmation = nil
-        let intent: Intent = pending == .abandon ? .abandon : .finish
+        let intent: Intent = if case .unfinished = pending { .finish } else { .abandon }
         return run { await $0.start(intent) }
     }
 
@@ -105,6 +112,12 @@ public final class FinishFlowModel {
     public func offerToClose(at suggestedEnd: Date) {
         guard isIdle, !isStillContinued else { return }
         forgotten = ForgottenPrompt(intent: .finish, suggestedEnd: suggestedEnd, isOnResume: true)
+    }
+
+    /// Vrai quand clore la séance oubliée l'abandonne : sans série validée, rien ne s'enregistre, et le bouton de l'alerte dit
+    /// « Abandonner » au lieu de « Clore à… ».
+    public var closingForgottenAbandons: Bool {
+        !live.session.hasValidatedSet
     }
 
     /// Vrai quand « Continuer la séance » vaut encore : la séance n'a pas bougé depuis, et la réponse a moins de 3 h.
@@ -183,8 +196,10 @@ public final class FinishFlowModel {
         }
     }
 
+    /// Sans série validée, terminer revient à abandonner : une séance oubliée et vide, close à l'heure proposée, n'ouvre pas de
+    /// récap et n'écrit rien.
     private func complete(_ intent: Intent, endedAt: Date) async {
-        switch intent {
+        switch live.session.hasValidatedSet ? intent : .abandon {
         case .finish:
             // Les compléments de la séance ne concernent qu'une séance faite aujourd'hui, pas une saisie après coup.
             let supplements = live.session.isPastEntry ? nil : live.environment.supplements.map(SupplementsModel.init)
@@ -215,6 +230,15 @@ extension FinishFlowModel {
     /// « 08:41 », en heure du calendrier de l'app ; « 8:41 AM » aux États-Unis.
     nonisolated static func timeText(_ date: Date, calendar: Calendar) -> String {
         PulseDateText.time(date, calendar: calendar)
+    }
+
+    /// Le titre et le message de la confirmation d'une séance sans série validée.
+    nonisolated static var nothingValidatedTitle: String {
+        String(localized: "Aucune série validée", bundle: .module)
+    }
+
+    nonisolated static var nothingValidatedMessage: String {
+        String(localized: "Sans série validée, rien n'est enregistré.", bundle: .module)
     }
 
     /// « Il reste 1 série prévue », « Il reste 3 séries prévues ».

@@ -31,6 +31,9 @@ final class EnglishLocalizationUITests: XCTestCase {
     @MainActor
     func testNoFrenchTextInEnglish() {
         let app = XCUIApplication()
+        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de New York, accordé à la région
+        // États-Unis et au décalage de `-PulseNow`, garde le lundi 8 h quel que soit le fuseau du Mac (Xcode Cloud compris).
+        app.launchEnvironment["TZ"] = "America/New_York"
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseSeed", "onboardedPPL",

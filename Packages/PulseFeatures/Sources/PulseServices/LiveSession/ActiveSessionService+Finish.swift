@@ -53,9 +53,13 @@ extension ActiveSessionService {
     /// montre attend la fin de son écriture. La `WorkoutSession` garde l'identifiant de la séance en cours : si l'écriture
     /// échoue, l'erreur remonte, le snapshot reste, et un nouvel appel réécrit la même séance sans doublon. Apple Santé ne
     /// retient jamais la séance.
+    ///
+    /// Sans aucune série validée, rien n'est écrit, ni dans l'historique ni dans Apple Santé : `nothingValidated` remonte et la
+    /// séance reste en cours, à abandonner (issue #205).
     public func finish(overallRPE: Int, note: String?, endedAt: Date) async throws -> WorkoutSession {
         try await queue.run {
             guard let session = try await self.loadSession() else { throw ActiveSessionError.noSession }
+            guard session.hasValidatedSet else { throw ActiveSessionError.nothingValidated }
             let saved = try await self.write(session.workoutSession(status: .completed, endedAt: endedAt,
                                                                      overallRPE: overallRPE, note: note, savedAt: self.now()))
             let delegated = self.handoff?.delegatesToWatch(saved, watchWorkoutBeganAt: session.watchWorkoutBeganAt) ?? false

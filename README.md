@@ -191,7 +191,18 @@ fitness/
 
 ### Où en est l'app
 
-**1.0.3** est en ligne sur l'App Store. **1.0.4** (Live Activity, balayage des séries, vibrations et animations) attend la revue d'Apple depuis le 24/11/2026.
+**1.0.6** est en ligne sur l'App Store depuis le 03/12/2026, en français et en anglais. Le dépôt est en **1.0.7**, la version en cours, dont les builds partent sur TestFlight.
+
+Ce qui a changé depuis la 1.0.3 (le détail est dans [docs/app-store/fiche.md](docs/app-store/fiche.md), « Nouveautés ») :
+
+| Version | Ce qu'elle apporte |
+| :---: | :--- |
+| **1.0.4** | Séance en direct repensée (série à faire mise en avant, anneau de progression par exercice), balayage d'une série pour la valider ou la supprimer, séries suivies dans la Dynamic Island et sur l'écran verrouillé. |
+| **1.0.5** | Journal du soir et Carnet, objectif de sommeil et rappel de coucher, progression plus fine (reprise allégée, plateau), objectifs par série, records à 1, 3, 5, 8, 10 et 12 répétitions, onglet Séances des statistiques, partage en image ou en sticker, raccourcis Siri, export GPX et records de course, rappel de photo de corps. |
+| **1.0.6** (en ligne) | Pulse en anglais (app, Siri, widgets, annonces vocales, bibliothèque d'exercices), fractionné guidé avec annonces vocales, kilos ou livres et kilomètres ou miles, rattrapage d'une séance manquée, « Je n'ai pas de montre », astuces sur les gestes cachés, une icône par exercice. |
+| **1.0.7** (en cours) | Apparence Clair, Sombre ou Système, minuteur de repos en plein écran et son de fin de repos, pastille « Collagène », dose d'un complément selon le poids, illustration animée de chaque exercice. |
+
+Le site vitrine ([pulserecovery.app](https://pulserecovery.app), dossier `site/`) existe en français et en anglais (`/en`) ; la politique de confidentialité et l'assistance (`docs/`) aussi.
 
 | Jalon | Intitulé | Statut | Ce qui est livré |
 | :---: | :--- | :---: | :--- |
@@ -260,7 +271,7 @@ Relevé des « suivis connus » des PR et des revues. Chaque point est à revér
 ### Hors code
 
 - [ ] Déployer les schémas CloudKit **V5** (tracés de course) et **V6** (photos de séance) en production. V7 (sommeil) est local et n'a rien à déployer.
-- [ ] Lancer les tests jamais exécutés : les tests d'interface `LiveSessionResumeUITests`, `SupplementsUITests`, `AccessibilityAuditUITests`, et dans `PulseTests` les tests de câblage de la course (`SessionIntentWiringTests`, fin d'`AppRootModelTests`), compilés mais lancés seulement sur simulateur.
+- [ ] Créer le workflow Xcode Cloud « Tests » (plan de test `Pulse` sur simulateur iOS, étapes dans [docs/ci/xcode-cloud-tests.md](docs/ci/xcode-cloud-tests.md)), puis corriger ou désactiver avec un ticket ce qui est rouge au premier passage. Jamais lancés jusqu'ici : les tests d'interface `LiveSessionResumeUITests` (dont le repos en plein écran), `SupplementsUITests` (dont la pastille « Collagène »), `AccessibilityAuditUITests`, et dans `PulseTests` les tests de câblage de la course (`SessionIntentWiringTests`, fin d'`AppRootModelTests`) et `restEndPlaysThePulseSound`.
 - [ ] Faire les vérifications sur iPhone listées dans les PR #22 (course), #23 (photos), #24 (passe UI/UX), #26 (Nuit), #40 (Dynamic Island), #43 et #78 (partage) et #79 à #84 (passe « reste à faire »).
 - [ ] Faire pointer les épingles Pinterest vers la fiche App Store au lieu de la page support.
 
@@ -298,8 +309,11 @@ make test
 # Lancer uniquement les tests unitaires ultra-rapides des packages Swift (sans simulateur)
 make test-packages
 
-# Lancer les tests de l'application sur le simulateur iPhone
+# Lancer le plan de test Pulse sur le simulateur iPhone (PulseTests, PulseUITests et tests des packages)
 make test-app
+
+# Le même sans les tests d'interface
+make test-app PLAN=PulseUnit
 
 # Vérifier la conformité du code avec SwiftLint en mode strict
 make lint
@@ -336,7 +350,22 @@ L'app montre suit une séance démarrée sur l'iPhone. Presque tout se vérifie 
 Pulse applique les plus hauts standards de rigueur logicielle :
 - **Swift Testing (`import Testing`)** : Utilisation exclusive du nouveau framework de test natif Swift (`@Test`, `@Suite`, tests paramétrés `#expect`).
 - **Fixtures Physiologiques** : Le moteur est validé contre des jeux de données réels sérialisés au format JSON (`bonne-nuit.json`, `mauvaise-nuit.json`, `vfc-manquante.json`, `huit-nuits.json`, etc.).
-- **Intégration Continue (CI)** : À chaque pull request et à chaque push sur `master`, **GitHub Actions** (`.github/workflows/ci.yml`) lance `make lint`, `make test-packages` et `make build-release`, sur le même Xcode que les builds envoyés à TestFlight. Les tests de la cible app et les tests d'interface demandent un simulateur : ils ne tournent pas encore en CI (issue #97). Les builds TestFlight sont archivés et envoyés depuis le poste de développement.
+- **Plans de test** : le schéma `Pulse` lance `Pulse.xctestplan` (tous les tests, par défaut) ou `PulseUnit.xctestplan` (les mêmes sans les tests d'interface). Les tests unitaires y tournent en français, région France, fuseau Europe/Paris ; les tests d'interface posent eux-mêmes leur langue et leur fuseau.
+- **Intégration Continue (CI)** : À chaque pull request et à chaque push sur `master`, **GitHub Actions** (`.github/workflows/ci.yml`) lance `make lint`, `make test-packages`, `make build-release` et `make build-app` (compilation Debug de l'app et de toutes ses cibles de test, sans simulateur), sur le même Xcode que les builds envoyés à TestFlight, et, pour le site, `npm ci`, le lint, le typage, les tests Vitest et le build. Un premier job trie les fichiers modifiés : les jobs de l'app ne tournent pas pour un changement limité au site ou à la documentation, et inversement. SwiftLint est figé à la version de `.swiftlint-version`, installée par `scripts/install-swiftlint.sh` sur GitHub Actions comme sur Xcode Cloud. Les tests de la cible app et les tests d'interface demandent un simulateur : ils reviennent à **Xcode Cloud**, qui exécute `ci_scripts/ci_post_clone.sh` (SwiftLint en mode strict, à la même version) après le clonage, puis, dans le workflow « Tests » à créer dans Xcode ou App Store Connect, lance le plan `Pulse` sur simulateur et échoue si un test échoue : voir [docs/ci/xcode-cloud-tests.md](docs/ci/xcode-cloud-tests.md). Les builds TestFlight sont archivés et envoyés depuis le poste de développement.
+
+Quels tests tournent où :
+
+| Tests | Sur un Mac | GitHub Actions | Xcode Cloud |
+| :--- | :--- | :--- | :--- |
+| SwiftLint `--strict` | `make lint` | `make lint` | `ci_post_clone.sh`, avant chaque build |
+| Packages sous macOS (`swift test`, sans `PulseHealth`, qui ne vise qu'iOS) | `make test-packages` | `make test-packages` | Non |
+| Compilation Release de l'app | `make build-release` | `make build-release` | Non |
+| Compilation Debug de l'app et des cibles de test (`PulseTests`, `PulseUITests`, packages, `PulseHealthTests` compris), sans rien exécuter | `make build-app` | `make build-app` | Non |
+| Site (`site/`) : lint, typage, Vitest, build | `npm run lint`, `typecheck`, `test`, `build` | Job « Site » | Non |
+| Site : Playwright | `npm run e2e` | Non | Non |
+| Packages sur simulateur iOS (les 20 cibles de test) | `make test-app` | Non | Workflow « Tests », plans `Pulse` et `PulseUnit` |
+| `PulseTests` (app hôte) | `make test-app` | Non | Workflow « Tests », plans `Pulse` et `PulseUnit` |
+| `PulseUITests` (tests d'interface) | `make test-app` | Non | Workflow « Tests », plan `Pulse` seulement |
 
 ---
 

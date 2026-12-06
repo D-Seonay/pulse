@@ -12,6 +12,9 @@ final class SupplementsUITests: XCTestCase {
     @MainActor
     func testCreateASupplementThenTakeIt() {
         let app = XCUIApplication()
+        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
+        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        app.launchEnvironment["TZ"] = "Europe/Paris"
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseSeed", "onboardedPPL",
@@ -47,6 +50,9 @@ final class SupplementsUITests: XCTestCase {
     @MainActor
     func testCollagenPillFillsTheForm() {
         let app = XCUIApplication()
+        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
+        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        app.launchEnvironment["TZ"] = "Europe/Paris"
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseSeed", "onboardedPPL",
@@ -71,6 +77,54 @@ final class SupplementsUITests: XCTestCase {
 
         XCTAssertEqual(app.textFields["supplements.form.name"].value as? String, "Collagène")
         XCTAssertFalse(app.buttons["supplements.form.save"].isEnabled, "Sans dose, « Enregistrer » reste inactif")
+    }
+
+    /// #182 : sans poids, « Dose selon mon poids » est grisé ; une pesée ajoutée depuis le formulaire l'active, et le ratio saisi
+    /// donne la dose calculée (75 kg × 0,1 g/kg = 7,5 g).
+    @MainActor
+    func testPerKgDoseNeedsAWeighInThenComputesTheDose() {
+        let app = XCUIApplication()
+        app.launchEnvironment["TZ"] = "Europe/Paris"
+        app.launchArguments = [
+            "-PulseStore", "inMemory",
+            "-PulseSeed", "onboardedPPL",
+            "-PulseHealthScenario", "goodNight",
+            "-PulseNow", "2026-11-02T07:00:00+01:00",
+            "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
+        ]
+        app.launch()
+
+        tapWhenHittable(app.buttons["supplements.card"], in: app, timeout: 15)
+        tapWhenHittable(app.buttons["supplements.add"], in: app)
+        let name = app.textFields["supplements.form.name"]
+        tapWhenHittable(name, in: app)
+        name.typeText("Créatine")
+
+        let perKg = app.switches["supplements.form.perKg"]
+        XCTAssertTrue(perKg.waitForExistence(timeout: 5))
+        XCTAssertFalse(perKg.isEnabled, "Sans poids, la dose selon le poids reste grisée")
+        tapWhenHittable(app.buttons["supplements.form.addWeight"], in: app)
+        let weight = app.textFields["supplements.weighIn.field"]
+        tapWhenHittable(weight, in: app)
+        weight.typeText("75")
+        tapWhenHittable(app.buttons["supplements.weighIn.save"], in: app)
+
+        XCTAssertTrue(perKg.waitForExistence(timeout: 5))
+        let enabled = NSPredicate(format: "isEnabled == true")
+        expectation(for: enabled, evaluatedWith: perKg)
+        waitForExpectations(timeout: 5)
+        // Un interrupteur de formulaire se touche par son bouton, à droite de la ligne.
+        perKg.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+        let ratio = app.textFields["supplements.form.ratio"]
+        tapWhenHittable(ratio, in: app)
+        ratio.typeText("0,1")
+
+        let preview = app.descendants(matching: .any).matching(identifier: "supplements.form.preview").firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 5), "Aperçu du calcul introuvable")
+        XCTAssertTrue(preview.label.contains("7,5"), "Dose calculée inattendue : \(preview.label)")
+        tapWhenHittable(app.buttons["supplements.form.save"], in: app)
+        let check = app.descendants(matching: .any).matching(identifier: "supplements.check.Créatine").firstMatch
+        XCTAssertTrue(check.waitForExistence(timeout: 10))
     }
 
     @MainActor

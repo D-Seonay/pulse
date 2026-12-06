@@ -86,29 +86,21 @@ extension LiveSession {
     }
 
     /// Le repos lancé par la validation de la série : aucun après la dernière série de la séance, ni tant qu'un autre exercice
-    /// du même super set n'a pas fait la série de ce tour.
+    /// du même super set n'a pas fait sa série de travail de ce tour. Un échauffement, hors tour, lance toujours ses 60 s.
     fileprivate func restStarted(byValidating setID: UUID, of exerciseID: UUID, now: Date) -> LiveRest? {
         guard let exerciseIndex = exercises.firstIndex(where: { $0.id == exerciseID }),
-              let round = exercises[exerciseIndex].sets.firstIndex(where: { $0.id == setID }),
+              let setIndex = exercises[exerciseIndex].sets.firstIndex(where: { $0.id == setID }),
               nextSet != nil else { return nil }
+        guard let round = round(ofSet: setIndex, in: exerciseIndex) else {
+            return LiveRest(startedAt: now, endsAt: now.addingTimeInterval(ActiveSessionService.warmUpRestSeconds),
+                            exerciseID: exerciseID)
+        }
         let partnerPending = block(containing: exerciseIndex).contains { index in
-            index != exerciseIndex && round < exercises[index].sets.count && exercises[index].sets[round].completedAt == nil
+            index != exerciseIndex && isRoundPending(round, in: index)
         }
         guard !partnerPending else { return nil }
-        let exercise = exercises[exerciseIndex]
-        let seconds = exercise.sets[round].setType == .warmup
-            ? ActiveSessionService.warmUpRestSeconds : TimeInterval(exercise.restSeconds)
+        let seconds = TimeInterval(exercises[exerciseIndex].restSeconds)
         return LiveRest(startedAt: now, endsAt: now.addingTimeInterval(seconds), exerciseID: exerciseID)
-    }
-
-    /// L'exercice seul, ou les exercices voisins du même super set.
-    private func block(containing index: Int) -> Range<Int> {
-        guard let group = exercises[index].supersetGroup else { return index..<(index + 1) }
-        var start = index
-        while start > 0, exercises[start - 1].supersetGroup == group { start -= 1 }
-        var end = index + 1
-        while end < exercises.count, exercises[end].supersetGroup == group { end += 1 }
-        return start..<end
     }
 
     /// « Développé couché à la barre · série 2 · 70 kg × 5 » : la série suivante, pour la Live Activity et la montre.

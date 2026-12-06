@@ -124,6 +124,13 @@ struct NightTextTests {
         #expect(NightText.goalGap(asleepMinutes: 430, goalMinutes: 480) == "Objectif 8 h · 50 min de moins")
     }
 
+    /// Moins de 3 h enregistrées (#197) : pas d'« il manque 7 h 40 », la nuit ne se mesure pas à l'objectif.
+    @Test func goalGapOfAnIncompleteNightSaysItDoesNotCount() {
+        #expect(NightText.goalGap(asleepMinutes: 20, goalMinutes: 480) == "Trop peu de sommeil enregistré pour compter")
+        #expect(NightText.spokenGoalGap(asleepMinutes: 179, goalMinutes: 480) == "Trop peu de sommeil enregistré pour compter")
+        #expect(NightText.goalGap(asleepMinutes: 180, goalMinutes: 480) == "Objectif 8 h · 5 h de moins")
+    }
+
     @Test func goalGapSaysWhenTheGoalIsMet() {
         #expect(NightText.goalGap(asleepMinutes: 480, goalMinutes: 480) == "Objectif 8 h atteint")
         #expect(NightText.goalGap(asleepMinutes: 500, goalMinutes: 480) == "Objectif 8 h atteint")

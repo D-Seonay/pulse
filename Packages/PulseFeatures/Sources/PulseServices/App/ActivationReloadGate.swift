@@ -50,6 +50,17 @@ public struct ActivationReloadGate: Sendable {
         return due
     }
 
+    /// La relecture demandée par un écran qui vient d'écrire (une séance supprimée, un check-in) : elle part toujours, sans
+    /// attendre d'échéance. Faux quand une relecture tourne déjà : celle-là garde la porte, et l'appelant relit sans elle.
+    /// Finie par `endReload`, elle vaut une relecture du retour au premier plan : l'enregistrement qui l'a causée ne fait pas
+    /// tout relire une seconde fois au retour suivant.
+    public mutating func beginRequestedReload() -> Bool {
+        guard !isReloading else { return false }
+        isReloading = true
+        hasPendingExternalChange = false
+        return true
+    }
+
     /// La relecture commencée à `start` est finie. Les enregistrements notés pendant qu'elle tournait sont les siens (le score du
     /// jour qu'elle vient d'enregistrer) : ils sont oubliés. Un import iCloud ou un changement de fuseau arrivé entre-temps reste
     /// noté : le prochain retour relit.

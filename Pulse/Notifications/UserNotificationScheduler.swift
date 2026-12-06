@@ -17,6 +17,9 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
     static let supplementTakeAction = "fr.seonay.pulse.supplement.take"
     static let supplementIDKey = "supplementID"
     static let supplementDayKey = "day"
+    /// Le jour civil du rappel, « 2026-11-20 » (#216) : `supplementDayKey`, un instant absolu, change de jour avec le fuseau.
+    /// Il reste écrit pour une version d'avant qui relirait la notification.
+    static let supplementCivilDayKey = "civilDay"
     /// Le début de l'identifiant d'un rappel de coucher, suivi du jour du soir concerné.
     static let bedtimePrefix = "fr.seonay.pulse.bedtime."
     /// Un seul identifiant : chaque report du rappel remplace le précédent.
@@ -28,15 +31,23 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
 
     let now: @Sendable () -> Date
 
-    /// Remplace la notification précédente du même identifiant. Un refus du système laisse simplement l'app sans notification.
-    func scheduleMorningScore(_ message: MorningScoreMessage) async {
+    /// Remplace la notification précédente du même identifiant, en attente comprise : une notification planifiée pour plus tard
+    /// (score sans sommeil, #199) ne sonne plus une fois remplacée. Avec `fireDate` à venir, elle part à cette heure locale ;
+    /// sinon tout de suite. Un refus du système laisse simplement l'app sans notification.
+    func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
         content.sound = .default
         content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue]
-        let request = UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: nil)
-        await UNUserNotificationCenter.current().addLogged(request)
+        var trigger: UNNotificationTrigger?
+        if let fireDate, fireDate > now() {
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        }
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.morningScoreIdentifier])
+        await center.addLogged(UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: trigger))
     }
 
     func cancelMorningScore() async {
@@ -102,7 +113,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         for reminder in reminders {
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
             let request = UNNotificationRequest(identifier: Self.supplementIdentifier(reminder, calendar: calendar),
-                                                content: Self.supplementContent(reminder),
+                                                content: Self.supplementContent(reminder, calendar: calendar),
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
             await center.addLogged(request)
         }
@@ -115,7 +126,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return "\(supplementPrefix)\(reminder.supplementID.uuidString).\(day)"
     }
 
-    static func supplementContent(_ reminder: SupplementReminder) -> UNMutableNotificationContent {
+    static func supplementContent(_ reminder: SupplementReminder, calendar: Calendar = .current) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body
@@ -124,7 +135,8 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         content.userInfo = [
             NotificationRouter.linkKey: AppLink.supplements.rawValue,
             supplementIDKey: reminder.supplementID.uuidString,
-            supplementDayKey: reminder.day.timeIntervalSince1970
+            supplementDayKey: reminder.day.timeIntervalSince1970,
+            supplementCivilDayKey: ReminderDay.key(for: reminder.day, calendar: calendar)
         ]
         return content
     }
