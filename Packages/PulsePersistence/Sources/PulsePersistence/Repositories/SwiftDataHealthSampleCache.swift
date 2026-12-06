@@ -17,13 +17,13 @@ public actor SwiftDataHealthSampleCache: HealthSampleCache {
         for sample in samples {
             modelContext.insert(StoredCachedHealthSample(sample))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func apply(_ changes: HealthSampleChanges) throws {
         do {
             try stage(changes)
-            try modelContext.save()
+            try modelContext.saveOrRollback()
         } catch {
             // Un enregistrement raté ne doit pas laisser ses suppressions et insertions en attente pour l'écriture suivante.
             modelContext.rollback()
@@ -77,7 +77,7 @@ public actor SwiftDataHealthSampleCache: HealthSampleCache {
 
     public func saveAnchor(_ data: Data, for kind: HealthSampleKind) throws {
         try upsertAnchor(data, for: kind)
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     private func upsertAnchor(_ data: Data, for kind: HealthSampleKind) throws {
@@ -93,6 +93,6 @@ public actor SwiftDataHealthSampleCache: HealthSampleCache {
     public func clear() throws {
         try modelContext.delete(model: StoredCachedHealthSample.self)
         try modelContext.delete(model: StoredHealthQueryAnchor.self)
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }

@@ -3,6 +3,7 @@ import HealthKit
 import HealthKitUI
 import LiveSessionFeature
 import PulseDesignSystem
+import PulsePersistence
 import PulseServices
 import UIKit
 import UserNotifications
@@ -19,6 +20,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     private var notificationRouter: NotificationRouter?
     /// Les rapports de plantage et de lenteur de MetricKit, gardés sur l'iPhone pour l'écran Diagnostic.
     private let metricKitReports = MetricKitReportCollector()
+    /// Le passage du jour en arrière-plan, partagé (#214) : les trois rappels d'une livraison Apple Santé (VFC, FC de repos,
+    /// sommeil) et le déverrouillage n'en lancent qu'un, au lieu d'en empiler trois.
+    private lazy var backgroundPass: SharedPass = { [dependencies] in
+        SharedPass { await Self.refreshInBackground(dependencies) }
+    }()
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -37,12 +43,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         PulseTips.configure(hidesAll: Self.hidesTips)
         metricKitReports.start()
         installShortcuts()
-        let dependencies = dependencies
+        let backgroundPass = backgroundPass
         dependencies.backgroundDelivery?.start {
             // L'app ouverte lit elle-même au premier plan : une lecture d'arrière-plan l'annoncerait pendant qu'on la regarde.
             guard await Self.isInBackground() else { return }
-            await Self.refreshInBackground(dependencies)
+            // Chaque rappel attend la fin du passage qu'il partage : HealthKit est prévenu pour chacun.
+            await backgroundPass.run()
         }
+        // Les exports d'une session précédente ne restent pas sur l'iPhone jusqu'à l'export suivant (#216).
+        Task.detached(priority: .utility) { SwiftDataExporter.removeLeftoverExports() }
         return true
     }
 
@@ -67,8 +76,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// Une livraison reçue iPhone verrouillé n'a rien pu lire : la lecture est refaite au déverrouillage.
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
         guard Self.isInBackground() else { return }
-        let dependencies = dependencies
-        Task { await Self.refreshInBackground(dependencies) }
+        let backgroundPass = backgroundPass
+        Task { await backgroundPass.run() }
     }
 
     /// Le passage du jour en arrière-plan, puis les rappels de compléments et du coucher : les règles anti-interférence du passage

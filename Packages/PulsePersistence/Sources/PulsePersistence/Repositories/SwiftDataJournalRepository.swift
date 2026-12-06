@@ -57,7 +57,7 @@ public actor SwiftDataJournalRepository: ModelActor, JournalRepository {
                 modelContext.insert(row)
             }
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     private func markDeleted<Rows: Sequence>(_ rows: Rows, at date: Date) where Rows.Element == StoredJournalEntry {

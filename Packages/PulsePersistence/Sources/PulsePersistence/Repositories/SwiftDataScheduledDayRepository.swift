@@ -20,7 +20,7 @@ public actor SwiftDataScheduledDayRepository: ScheduledDayRepository {
         } else {
             modelContext.insert(StoredScheduledDay(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
@@ -28,6 +28,6 @@ public actor SwiftDataScheduledDayRepository: ScheduledDayRepository {
             return
         }
         stored.deletedAt = Date()
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }

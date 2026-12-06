@@ -26,7 +26,7 @@ public actor SwiftDataProgramRepository: ProgramRepository {
         } else {
             modelContext.insert(StoredProgram(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
@@ -39,6 +39,6 @@ public actor SwiftDataProgramRepository: ProgramRepository {
         for day in stored.days ?? [] where day.deletedAt == nil {
             day.markDeleted()
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }
