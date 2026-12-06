@@ -29,7 +29,7 @@ extension RunSessionService {
         let builder = RunTrackBuilder.replay(startedAt: draft.startedAt, points: draft.points, pauses: draft.pauses)
         var active = ActiveRun(draft: draft, builder: builder, recordsHealth: true, at: date)
         let events = active.isPaused ? [] : active.intervalEvents(at: date)
-        var points: AsyncStream<RunTrackPoint>?
+        var points: AsyncStream<RunLocationEvent>?
         if !draft.locationDenied { points = await location.start(keepsRunningInBackground: true) }
         run = active
         consume(points: points, heartRates: nil)

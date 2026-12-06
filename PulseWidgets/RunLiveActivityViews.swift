@@ -12,16 +12,21 @@ enum RunActivityStyle {
     static let accentInk = Color(PulsePalette.liveBackgroundRGBA)
 }
 
-/// L'état affiché de l'activité de course : l'identifiant vient des attributs, le reste de `ContentState`.
+/// L'état affiché de l'activité de course : l'identifiant vient des attributs, le reste de `ContentState`. Une activité périmée
+/// hors pause (`staleDate` dépassée : plus aucune mise à jour, l'app a été arrêtée) est « interrompue » : le temps se fige sur
+/// la dernière mise à jour et le bouton Pause laisse la place à une invitation à ouvrir Pulse.
 struct RunActivityModel {
     let sessionID: UUID
     let content: PulseRunAttributes.ContentState
+    var isStale = false
 
     var title: String { content.title }
     var isPaused: Bool { content.isPaused }
+    var isInterrupted: Bool { RunActivityText.isInterrupted(isStale: isStale, isPaused: isPaused) }
 
-    /// Le minuteur système part de cette date ; `nil` en pause (ou sans date, par prudence : on affiche alors le temps figé).
-    var timerStart: Date? { isPaused ? nil : content.timerStart }
+    /// Le minuteur système part de cette date ; `nil` en pause ou interrompue (ou sans date, par prudence) : on affiche alors
+    /// le temps figé.
+    var timerStart: Date? { isPaused || isInterrupted ? nil : content.timerStart }
 
     var state: RunActivityState {
         RunActivityState(sessionID: sessionID, title: title, timerStart: content.timerStart,
@@ -44,7 +49,19 @@ struct RunActivityModel {
     var paceText: String { RunActivityText.pace(content.averagePaceSecondsPerKm) }
 
     /// Ce que VoiceOver lit pour le titre, la distance et l'allure ; le minuteur système lit lui-même le temps en marche.
-    var spokenLabel: String { RunActivityText.accessibilityLabel(state) }
+    var spokenLabel: String { RunActivityText.accessibilityLabel(state, isInterrupted: isInterrupted) }
+
+    /// « En pause » ou « Interrompue », sous le temps figé ; `nil` quand la course tourne.
+    var statusTitle: String? {
+        if isPaused { return RunActivityText.pausedTitle }
+        return isInterrupted ? RunActivityText.interruptedTitle : nil
+    }
+
+    /// L'icône de la Dynamic Island compacte et minimale quand le temps est figé ; `nil` quand la course tourne.
+    var statusSymbol: String? {
+        if isPaused { return "pause.fill" }
+        return isInterrupted ? "exclamationmark.triangle.fill" : nil
+    }
 }
 
 /// Le temps de la course : minuteur système en mouvement, temps figé en pause.
@@ -91,10 +108,12 @@ struct RunToggleButton: View {
     }
 }
 
-/// « En pause », sous le temps figé.
-struct RunPausedBadge: View {
+/// « En pause » ou « Interrompue », sous le temps figé.
+struct RunStatusBadge: View {
+    let title: String
+
     var body: some View {
-        Text(RunActivityText.pausedTitle)
+        Text(title)
             .font(.caption.weight(.semibold))
             .foregroundStyle(RunActivityStyle.accent)
             .lineLimit(1)
@@ -115,7 +134,7 @@ struct RunTitleAndMetrics: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                if let endsAt = state.interval?.endsAt {
+                if !state.isInterrupted, let endsAt = state.interval?.endsAt {
                     // Le compte à rebours du bloc en temps, tenu par le système entre deux mises à jour.
                     Text(timerInterval: min(Date.now, endsAt)...endsAt, countsDown: true, showsHours: false)
                         .font(.headline.monospacedDigit())
@@ -135,8 +154,8 @@ struct RunTitleAndMetrics: View {
     }
 }
 
-/// Le temps et, en pause, « En pause » dessous : un seul élément pour VoiceOver en pause (le temps figé est déjà dans le libellé
-/// des métriques), le minuteur système en marche.
+/// Le temps et, en pause ou interrompue, son état dessous : un seul élément pour VoiceOver quand le temps est figé (il est déjà
+/// dans le libellé des métriques), le minuteur système en marche.
 struct RunClockBlock: View {
     let state: RunActivityModel
     let font: Font
@@ -146,10 +165,35 @@ struct RunClockBlock: View {
             RunClockText(state: state)
                 .font(font)
                 .foregroundStyle(RunActivityStyle.accent)
-                .accessibilityHidden(state.isPaused)
-            if state.isPaused {
-                RunPausedBadge()
+                .accessibilityHidden(state.statusTitle != nil)
+            if let title = state.statusTitle {
+                RunStatusBadge(title: title)
             }
+        }
+    }
+}
+
+/// Sous une activité interrompue, à la place du bouton : plus rien n'enregistre la course, Pulse la retrouve à l'ouverture.
+struct RunInterruptedHint: View {
+    var body: some View {
+        Text(RunActivityText.interruptedHint)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.white.opacity(0.75))
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    }
+}
+
+/// Le bouton Pause ou Reprendre ; interrompue, l'invitation à ouvrir Pulse.
+struct RunActivityAction: View {
+    let state: RunActivityModel
+
+    var body: some View {
+        if state.isInterrupted {
+            RunInterruptedHint()
+        } else {
+            RunToggleButton(isPaused: state.isPaused)
         }
     }
 }
@@ -170,7 +214,7 @@ struct RunLockScreenView: View {
                 Spacer(minLength: 8)
                 RunClockBlock(state: state, font: PulseFont.value(.largeTitle))
             }
-            RunToggleButton(isPaused: state.isPaused)
+            RunActivityAction(state: state)
         }
         .padding(16)
         // L'écran verrouillé de la Live Activity plafonne à 160 pt de haut : au-delà, le bouton serait rogné.
@@ -190,7 +234,7 @@ struct RunIslandLeading: View {
     }
 }
 
-/// À droite de la Dynamic Island étendue : le temps, et « En pause » en pause.
+/// À droite de la Dynamic Island étendue : le temps, et son état en pause ou interrompue.
 struct RunIslandTrailing: View {
     let state: RunActivityModel
 
@@ -207,7 +251,7 @@ struct RunIslandBottom: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             RunTitleAndMetrics(state: state, spacing: 2)
-            RunToggleButton(isPaused: state.isPaused)
+            RunActivityAction(state: state)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -215,15 +259,15 @@ struct RunIslandBottom: View {
     }
 }
 
-/// À droite de la Dynamic Island compacte : le temps (ou une icône de pause en pause).
+/// À droite de la Dynamic Island compacte : le temps, ou l'icône de son état en pause ou interrompue.
 struct RunCompactTime: View {
     let state: RunActivityModel
 
     var body: some View {
         Group {
-            if state.isPaused {
-                Image(systemName: "pause.fill")
-                    .accessibilityLabel(RunActivityText.pausedTitle)
+            if let symbol = state.statusSymbol {
+                Image(systemName: symbol)
+                    .accessibilityLabel(state.statusTitle ?? "")
             } else {
                 RunClockText(state: state)
                     .font(.caption.weight(.bold))
@@ -236,12 +280,12 @@ struct RunCompactTime: View {
     }
 }
 
-/// La Dynamic Island minimale : l'icône de la course, ou de pause.
+/// La Dynamic Island minimale : l'icône de la course, de pause ou d'interruption.
 struct RunMinimalView: View {
     let state: RunActivityModel
 
     var body: some View {
-        Image(systemName: state.isPaused ? "pause.fill" : "figure.run")
+        Image(systemName: state.statusSymbol ?? "figure.run")
             .foregroundStyle(RunActivityStyle.accent)
             .accessibilityLabel(state.spokenLabel)
             .sessionActivityDark()

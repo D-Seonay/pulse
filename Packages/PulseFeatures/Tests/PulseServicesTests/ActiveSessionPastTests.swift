@@ -107,6 +107,9 @@ struct ActiveSessionPastTests {
             userExercises: fixture.userExercises, records: records, library: .bundled, calendar: TestClock.calendar,
             now: { clock.now })
         let entry = try await past.start(pastLaunch)
+        // Une séance sans série validée ne s'enregistre pas (issue #205).
+        let exercise = try #require(entry.exercises.first)
+        _ = try await past.apply(.validate(exercise: exercise.id, set: exercise.sets[0].id))
         _ = try await past.finish(overallRPE: 7, note: nil, endedAt: interval.end)
         #expect(try await fixture.stored()?.id == live.id)
         #expect(try await fixture.workouts.session(id: entry.id) != nil)
