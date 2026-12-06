@@ -1,13 +1,16 @@
-# Ce qui se vérifie sans simulateur : le lint, les tests des packages et la compilation Release de l'app.
+# Ce qui se vérifie sans simulateur : le lint, les tests des packages, la compilation de l'app (Release, puis Debug avec ses
+# cibles de test) et le site (lint, typage, tests, build).
 # Les tests de la cible app et les tests d'interface demandent un simulateur : ils restent à Xcode Cloud (issue #97).
+#
+# Le workflow se déclenche toujours, et le job « Fichiers modifiés » décide quels jobs tournent : un job écarté par son `if`
+# est rapporté « skipped », ce que la protection de branche compte comme réussi. Un filtre `paths` sur le workflow, lui,
+# laisserait un contrôle requis en attente pour toujours sur une pull request qui ne touche pas ses fichiers.
 name: CI
 
 on:
   pull_request:
-    paths-ignore: ["site/**", "docs/**", "assets/**", "**/*.md", "*.html"]
   push:
     branches: [master]
-    paths-ignore: ["site/**", "docs/**", "assets/**", "**/*.md", "*.html"]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,14 +24,69 @@ env:
   DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
 
 jobs:
+  changes:
+    name: Fichiers modifiés
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      app: ${{ steps.filter.outputs.app }}
+      site: ${{ steps.filter.outputs.site }}
+    steps:
+      # actions/checkout v5.1.0, épinglé par SHA : une étiquette peut être déplacée, pas un commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - name: Trier les fichiers modifiés
+        id: filter
+        env:
+          # Pull request : la base de la branche. Push : le commit d'avant le push.
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          app=false
+          site=false
+          # Sans base lisible (premier push d'une branche, historique réécrit), tout tourne.
+          if ! files=$(git diff --name-only "$BASE" HEAD 2>/dev/null); then
+            app=true
+            site=true
+            files=""
+          fi
+          while IFS= read -r file; do
+            [ -n "$file" ] || continue
+            # Le site, et ce que ses tests lisent hors de site/ : les pages de docs/, la fiche App Store, le catalogue
+            # d'exercices, la fenêtre de la ligne de base et l'adresse de confidentialité de l'app.
+            case "$file" in
+              site/* | docs/* | .github/workflows/ci.yml | Pulse/Info.plist | \
+              Packages/PulseContent/Sources/PulseContent/Resources/exercises.json | \
+              Packages/PulseRecoveryEngine/Sources/PulseRecoveryEngine/Recovery/RecoveryCalculator.swift)
+                site=true ;;
+            esac
+            # L'app : tout le reste, sauf le site, la documentation, les images et les maquettes HTML de la racine.
+            case "$file" in
+              site/* | docs/* | assets/* | *.md) ;;
+              */*) app=true ;;
+              *.html) ;;
+              *) app=true ;;
+            esac
+          done <<EOF
+          $files
+          EOF
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
+          echo "app=$app site=$site"
+
   packages:
     name: Lint et tests des packages
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: Installer SwiftLint
-        run: brew install swiftlint
+        # La version de .swiftlint-version, pas la dernière de Homebrew : le lint est --strict.
+        run: |
+          scripts/install-swiftlint.sh "$RUNNER_TEMP/swiftlint"
+          echo "$RUNNER_TEMP/swiftlint" >> "$GITHUB_PATH"
       - name: Lint
         run: make lint
       - name: Tests des packages
@@ -37,9 +95,54 @@ jobs:
 
   app:
     name: Compilation Release de l'app
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
     runs-on: xcode-27
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: Compiler en Release
         run: make build-release
+
+  app-debug:
+    name: Compilation Debug de l'app et de ses tests
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Compiler en Debug, avec les cibles de test
+        # build-for-testing sur une destination générique : le code sous #if DEBUG, PulseTests, PulseUITests et les tests
+        # des packages (PulseHealthTests compris, que `swift test` ne peut pas compiler sous macOS) sont compilés, sans
+        # simulateur. Rien n'est exécuté : c'est le rôle d'Xcode Cloud (issue #97).
+        run: make build-app
+
+  site:
+    name: Site
+    needs: changes
+    if: needs.changes.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      # actions/setup-node v7.2.0, épinglé par SHA.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Installer les dépendances
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typage
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Build
+        # Le build que Vercel fera au déploiement de master : une page qui ne se génère plus s'arrête ici.
+        run: npm run build
