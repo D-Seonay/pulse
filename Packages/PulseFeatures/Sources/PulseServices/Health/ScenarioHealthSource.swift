@@ -4,12 +4,17 @@ import PulseDomain
 /// Source Apple Santé factice et déterministe : 60 nuits finissant au jour de `now`, selon un `HealthScenario`.
 ///
 /// L'ancre est le jour des données générées, en texte (`"2026-11-02"`) : la même ancre ne ramène rien, une autre ramène tout.
-/// Les scénarios à historique complet ont aussi une course de 45 minutes par semaine, jamais le jour même.
-public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource {
+/// Les scénarios à historique complet ont aussi une course de 45 minutes par semaine, jamais le jour même, et une mesure de
+/// VO2 max par semaine sur 180 jours.
+public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource {
     static let nightCount = 60
 
     /// Le poids et la masse grasse rendus en lecture complète : vide par défaut, un test ou un scénario les remplit.
     public var bodySamples: [BodySignal: [CachedHealthSample]] = [:]
+    /// Les mesures de VO2 max, en mL/kg/min : celles du scénario, qu'un test ou un aperçu remplace.
+    public var vo2Max: [TimedSample]
+    /// Vrai : la lecture de la VO2 max n'a pas encore été demandée (une installation d'avant l'âge de forme).
+    public var needsVO2MaxRequest = false
 
     private let samples: [HealthSampleKind: [CachedHealthSample]]
     private let dayAnchor: Data
@@ -29,6 +34,30 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         samples = builder.samples
         dayAnchor = Data(Self.dayText(today, calendar: calendar).utf8)
         hints = scenario == .noData ? HealthProfileHints() : Self.hints(calendar: calendar)
+        vo2Max = Self.vo2MaxHistory(for: scenario, today: today, calendar: calendar)
+    }
+
+    public func needsVO2MaxAuthorization() async -> Bool {
+        needsVO2MaxRequest
+    }
+
+    public func vo2MaxSamples(from: Date, to: Date) async throws -> [TimedSample] {
+        vo2Max.filter { $0.date >= from && $0.date <= to }
+    }
+
+    /// Une mesure par semaine à 8 h 15, la dernière il y a 3 jours : autour de 46,5 mL/kg/min sur les 90 derniers jours, de
+    /// 45,6 sur les 90 d'avant.
+    private static func vo2MaxHistory(for scenario: HealthScenario, today: Date, calendar: Calendar) -> [TimedSample] {
+        switch scenario {
+        case .noData, .threeNights:
+            return []
+        case .goodNight, .badNight, .missingHRV:
+            return stride(from: 178, through: 3, by: -7).enumerated().compactMap { index, daysAgo in
+                guard let day = calendar.date(byAdding: .day, value: -daysAgo, to: today),
+                      let date = calendar.date(byAdding: .minute, value: 495, to: day) else { return nil }
+                return TimedSample(date: date, value: (daysAgo < 90 ? 46.5 : 45.6) + 0.2 * Double(index % 3 - 1))
+            }
+        }
     }
 
     public func requestAuthorization() async throws {}
