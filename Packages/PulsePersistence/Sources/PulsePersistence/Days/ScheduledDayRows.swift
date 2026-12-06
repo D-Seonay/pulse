@@ -19,7 +19,8 @@ enum ScheduledDayRows {
     }
 
     /// Donne leurs clés aux lignes qui n'en ont pas et rend les doublons à retirer. Une ligne dont le jour n'est qu'estimé
-    /// (écrite à minuit d'un autre fuseau) n'est pas touchée, et le jour d'origine d'un déplacement non plus.
+    /// (écrite à minuit d'un autre fuseau) n'est pas touchée ; le jour d'origine d'un déplacement suit la même règle, et ne
+    /// prend sa clé que s'il est un minuit de `calendar`.
     static func repair(_ rows: [StoredScheduledDay], calendar: Calendar) -> [StoredScheduledDay] {
         var duplicates: [StoredScheduledDay] = []
         for (key, group) in byDay(rows, calendar: calendar, guesses: false) {
