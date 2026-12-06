@@ -321,6 +321,38 @@
         }
       }
     },
+    "Interrompue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrupted"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interrompue"
+          }
+        }
+      }
+    },
+    "interrompue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interrupted"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "interrompue"
+          }
+        }
+      }
+    },
     "Mettre la course en pause" : {
       "localizations" : {
         "en" : {
@@ -397,6 +429,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre Pulse pour la mettre à jour"
+          }
+        }
+      }
+    },
+    "Ouvre Pulse pour retrouver ta course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Pulse to get back to your run"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre Pulse pour retrouver ta course"
           }
         }
       }

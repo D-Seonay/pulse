@@ -60,6 +60,8 @@ struct ReplaceExerciseSheet: View {
         }
         ForEach(options) { option in
             Button {
+                // Un seul remplacement part : un second appui avant la fermeture de la feuille ne fait rien (issue #204).
+                guard !model.isReplacing else { return }
                 Task {
                     await model.replace(exercise.id, with: option.exercise)
                     dismiss()
@@ -68,6 +70,7 @@ struct ReplaceExerciseSheet: View {
                 ReplacementRow(info: option.info, detail: Self.proposalText(option.exercise))
             }
             .buttonStyle(PressableButtonStyle())
+            .disabled(model.isReplacing)
             .accessibilityLabel(Self.optionSpokenLabel(name: option.info.name, replacement: option.exercise))
             .accessibilityHint(String(localized: "Remplace \(exercise.name) pour les séries restantes", bundle: .module))
         }
@@ -77,13 +80,14 @@ struct ReplaceExerciseSheet: View {
             Label(String(localized: "Chercher un autre exercice", bundle: .module), systemImage: "magnifyingglass")
         }
         .buttonStyle(SecondaryButtonStyle())
+        .disabled(model.isReplacing)
     }
 
     private var library: some View {
         NavigationStack {
             LibraryView(model: LibraryModel(environment: model.train, mode: .pick(multiple: false))) { references in
                 isSearching = false
-                guard let picked = references.first, let reason else { return }
+                guard let picked = references.first, let reason, !model.isReplacing else { return }
                 Task {
                     await model.replace(exercise.id, withPicked: picked, reason: reason)
                     dismiss()

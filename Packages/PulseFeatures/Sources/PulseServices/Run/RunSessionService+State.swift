@@ -9,6 +9,17 @@ struct ActiveRun {
     /// Vrai si une séance HealthKit tourne : refus de Santé ou échec du départ la laissent de côté.
     var recordsHealth: Bool
     var gps = RunGPSQuality.searching
+    /// Vrai dès qu'un point est arrivé pendant cette course : avant, elle cherche encore son signal, elle ne l'a pas perdu.
+    var hadFix = false
+    /// Le dernier signe de vie de la localisation, à l'horloge du service : un point, ou la reprise après une pause. Le silence
+    /// se compte depuis là ; `nil` tant qu'aucun point n'est arrivé.
+    var lastSignalAt: Date?
+    /// Le système dit l'appareil immobile et suspend ses points : le silence n'est pas une perte de signal. Un point l'efface.
+    var isStationary = false
+    /// Les relances du flux de localisation depuis le dernier point reçu.
+    var locationRestarts = 0
+    /// Vrai quand le flux de localisation s'est fermé et que les relances sont épuisées : la course continue au temps.
+    var positionUnavailable = false
     var heartRate: Double?
     var lastDraftWrite: Date
     var lastActivityUpdate: Date
@@ -63,6 +74,21 @@ struct ActiveRun {
     /// qu'à son départ.
     var watchesForgetting: Bool {
         !draft.locationDenied && !builder.accepted.isEmpty
+    }
+
+    /// Vrai quand le signal déjà reçu ne donne plus de point : l'état est repassé en recherche.
+    var signalLost: Bool {
+        gps == .searching && hadFix
+    }
+
+    /// Repasse en recherche du signal si aucun point n'est arrivé depuis `RunSessionService.signalLostAfter` ; vrai si l'état
+    /// vient de changer. Une course qui attend encore son premier point cherche déjà. Rien n'est déduit du silence en pause
+    /// ni quand le système dit l'appareil immobile : il suspend alors ses points sans que le signal soit perdu.
+    mutating func dropSignalIfSilent(at date: Date) -> Bool {
+        guard gps != .searching, !isPaused, !isStationary, let lastSignalAt,
+              date.timeIntervalSince(lastSignalAt) >= RunSessionService.signalLostAfter else { return false }
+        gps = .searching
+        return true
     }
 
     /// Vrai tant qu'un fractionné guidé n'est pas terminé, d'après le dernier bloc annoncé.
@@ -146,19 +172,27 @@ extension RunSessionService {
             averagePace: distance == nil ? nil : active.builder.averagePace(pauses: pauses, at: date),
             heartRate: active.heartRate,
             targetProgress: active.draft.launch.targetProgress(movingSeconds: moving, distanceMeters: distance), gps: active.gps,
-            locationDenied: active.draft.locationDenied, interval: active.intervalProgress(at: date))
+            locationDenied: active.draft.locationDenied, interval: active.intervalProgress(at: date),
+            signalLost: active.signalLost, positionUnavailable: active.positionUnavailable)
     }
 
     /// En mouvement, le chronomètre système part de `date − temps en mouvement` ; en pause, le temps est figé.
+    ///
+    /// La péremption glisse : `activityStaleAfter` après cette mise à jour. Tant que la course tourne, les points ou le top de
+    /// maintien la repoussent ; après un arrêt forcé de l'app, l'activité se dit interrompue au lieu de laisser tourner le
+    /// chrono. Pas de péremption en pause (rien ne tourne) ni sans localisation : rien ne garde alors l'app éveillée en
+    /// arrière-plan, et l'activité se dirait interrompue à tort.
     func activityState(of active: ActiveRun, at date: Date) -> RunActivityState {
         let pauses = active.draft.pauses
         let moving = RunClock.movingSeconds(from: active.draft.startedAt, pauses: pauses, at: date)
+        let goesStale = !active.isPaused && !active.draft.locationDenied
         return RunActivityState(
             sessionID: active.sessionID, title: active.draft.launch.title,
             timerStart: active.isPaused ? nil : date.addingTimeInterval(-moving), frozenElapsedSeconds: Int(moving),
             distanceMeters: active.distance,
             averagePaceSecondsPerKm: active.distance == nil ? nil : active.builder.averagePace(pauses: pauses, at: date),
-            isPaused: active.isPaused, interval: activityInterval(of: active, moving: moving, at: date))
+            isPaused: active.isPaused, interval: activityInterval(of: active, moving: moving, at: date),
+            staleDate: goesStale ? date.addingTimeInterval(Self.activityStaleAfter) : nil)
     }
 
     /// Le bloc en cours pour la Live Activity, avec sa fin prévue hors pause s'il se mesure en temps ; `nil` pour une course libre

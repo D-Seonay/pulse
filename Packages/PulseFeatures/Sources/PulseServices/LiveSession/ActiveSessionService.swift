@@ -10,6 +10,8 @@ public enum ActiveSessionError: Error, Equatable {
     case noSession
     /// Le changement n'a pas pu être enregistré : la séance enregistrée reste celle d'avant, sans notification ni Live Activity.
     case notStored
+    /// « Terminer » sans aucune série validée : rien à enregistrer, la séance s'abandonne (issue #205).
+    case nothingValidated
 }
 
 /// Le seul chemin vers la séance en cours (spec M4 §14 à §16) : l'écran de séance, les boutons de la Live Activity et la reprise

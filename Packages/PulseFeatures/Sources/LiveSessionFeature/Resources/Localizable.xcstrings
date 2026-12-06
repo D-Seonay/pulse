@@ -913,6 +913,22 @@
         }
       }
     },
+    "Aucune série validée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets completed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série validée"
+          }
+        }
+      }
+    },
     "Automatique" : {
       "localizations" : {
         "en" : {
@@ -2889,6 +2905,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Saisis une charge pour voir les disques."
+          }
+        }
+      }
+    },
+    "Sans série validée, rien n'est enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing is saved without a completed set."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans série validée, rien n'est enregistré."
           }
         }
       }
