@@ -41,6 +41,31 @@ struct NightModelTests {
         #expect(model.current?.night.day == NightFixtures.date(2026, 11, 18))
     }
 
+    /// Au retour au premier plan l'écran se relit (#208) : la nuit qu'on regardait reste affichée, et la nuit arrivée entre-temps
+    /// prend la place quand on regardait la plus récente.
+    @Test func reloadKeepsTheShownNightAndFollowsTheLatest() async throws {
+        let cache = InMemoryHealthSampleCache()
+        try await cache.insert([16, 17, 18].flatMap { NightFixtures.samples(wakingOn: 2026, 11, $0, now: now) })
+        let now = now
+        let service = NightDetailService(cache: cache, calendar: NightFixtures.calendar, now: { now })
+        let model = NightModel(service: service, initialDay: NightFixtures.date(2026, 11, 18, 9, 0), calendar: NightFixtures.calendar)
+        await model.load()
+        model.goBack()
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 17))
+
+        try await cache.insert(NightFixtures.samples(wakingOn: 2026, 11, 19, now: now))
+        await model.load()
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 17), "Une nuit choisie reste affichée")
+        #expect(model.canGoForward)
+
+        model.goForward()
+        model.goForward()
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 19))
+        try await cache.insert(NightFixtures.samples(wakingOn: 2026, 11, 20, now: now))
+        await model.load()
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 20), "Sur la plus récente, l'écran suit la nouvelle nuit")
+    }
+
     @Test func emptyServiceLeavesNoCurrentNight() async throws {
         let model = try await model(wakingOn: [], initialDay: now)
         #expect(model.hasLoaded)

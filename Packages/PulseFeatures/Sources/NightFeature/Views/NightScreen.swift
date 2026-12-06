@@ -7,6 +7,7 @@ import SwiftUI
 /// l'hypnogramme, les autres blocs comptés, puis la répartition par phase (ou la phrase qui dit que la source n'en donne pas).
 public struct NightScreen: View {
     private let model: NightModel
+    @Environment(\.scenePhase) private var scenePhase
 
     public init(model: NightModel) {
         self.model = model
@@ -45,6 +46,10 @@ public struct NightScreen: View {
         .accessibilityIdentifier(NightIdentifiers.screen)
         .task {
             if !model.hasLoaded { await model.load() }
+        }
+        // L'écran resté ouvert d'un jour sur l'autre : au retour au premier plan, il relit le cache des nuits (#208).
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, model.hasLoaded { Task { await model.load() } }
         }
     }
 }

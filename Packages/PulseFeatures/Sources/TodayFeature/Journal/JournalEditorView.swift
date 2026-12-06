@@ -2,10 +2,13 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Les tags du soir en pilules, et la note facultative : enregistrés dès qu'ils changent (la note à la fin de la saisie).
+/// Les tags du soir en pilules, et la note facultative : enregistrés dès qu'ils changent. La note l'est à la fin de la saisie
+/// (« Terminé », champ quitté), et aussi quand l'app quitte le premier plan ou que l'écran disparaît clavier encore ouvert : une
+/// note en cours d'écriture n'est pas perdue si l'app est fermée ou l'onglet changé (#208).
 struct JournalEditorView: View {
     let model: JournalEditorModel
     @FocusState private var isNoteFocused: Bool
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var model = model
@@ -46,5 +49,9 @@ struct JournalEditorView: View {
             }
         }
         .pulseAnnounceError(model.errorMessage)
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { Task { await model.commitNote() } }
+        }
+        .onDisappear { Task { await model.commitNote() } }
     }
 }
