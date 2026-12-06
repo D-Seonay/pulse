@@ -98,17 +98,41 @@ struct FitnessAgeTests {
     }
 
     @Test func theChangeComparesWithThe90DaysBefore() throws {
-        // Aujourd'hui 45,3 (30 ans) ; entre 90 et 180 jours en arrière 43,0 (35 ans).
-        let better = try #require(estimate([Self.sample(45.3, daysAgo: 5), Self.sample(43, daysAgo: 100), Self.sample(43, daysAgo: 179)]))
+        // Aujourd'hui 45,3 (30 ans) ; entre 90 et 180 jours en arrière 43,0 (35 ans). Deux mesures de chaque côté.
+        let recent = [Self.sample(45.3, daysAgo: 5), Self.sample(45.3, daysAgo: 40)]
+        let better = try #require(estimate(recent + [Self.sample(43, daysAgo: 100), Self.sample(43, daysAgo: 179)]))
         #expect(better.change == -5)
         // Rien entre 90 et 180 jours : pas d'évolution. Une mesure de plus de 180 jours ne compte pas.
-        let alone = try #require(estimate([Self.sample(45.3, daysAgo: 5), Self.sample(43, daysAgo: 181)]))
+        let alone = try #require(estimate(recent + [Self.sample(43, daysAgo: 181), Self.sample(43, daysAgo: 200)]))
         #expect(alone.change == nil)
-        let same = try #require(estimate([Self.sample(45.3, daysAgo: 5), Self.sample(45.3, daysAgo: 120)]))
+        let same = try #require(estimate(recent + [Self.sample(45.3, daysAgo: 120), Self.sample(45.3, daysAgo: 130)]))
         #expect(same.change == 0)
         // Une borne atteinte, hier ou aujourd'hui : l'écart n'a pas de valeur exacte.
-        let bounded = try #require(estimate([Self.sample(60, daysAgo: 5), Self.sample(43, daysAgo: 120)]))
+        let bounded = try #require(estimate([Self.sample(60, daysAgo: 5), Self.sample(60, daysAgo: 9), Self.sample(43, daysAgo: 120),
+                                             Self.sample(43, daysAgo: 130)]))
         #expect(bounded.change == nil)
+    }
+
+    @Test func theChangeNeedsTwoMeasuresOnEachSide() throws {
+        let before = [Self.sample(43, daysAgo: 100), Self.sample(43, daysAgo: 150)]
+        let oneRecent = try #require(estimate([Self.sample(45.3, daysAgo: 5)] + before))
+        #expect(oneRecent.change == nil)
+        let oneBefore = try #require(estimate([Self.sample(45.3, daysAgo: 5), Self.sample(45.3, daysAgo: 40), before[0]]))
+        #expect(oneBefore.change == nil)
+    }
+
+    @Test func theChangeNeedsThirtyDaysBetweenTheLatestMeasures() throws {
+        // Deux relevés à J−89 et J−91 ne sont pas « il y a trois mois » l'un de l'autre.
+        let close = try #require(estimate([Self.sample(44, daysAgo: 89), Self.sample(44, daysAgo: 88), Self.sample(44.5, daysAgo: 91),
+                                           Self.sample(44.5, daysAgo: 95)]))
+        #expect(close.change == nil)
+        // 29 jours entre les deux dernières mesures : rien ; 30 jours : l'évolution.
+        let short = try #require(estimate([Self.sample(45.3, daysAgo: 62), Self.sample(45.3, daysAgo: 70), Self.sample(43, daysAgo: 91),
+                                           Self.sample(43, daysAgo: 95)]))
+        #expect(short.change == nil)
+        let enough = try #require(estimate([Self.sample(45.3, daysAgo: 61), Self.sample(45.3, daysAgo: 70), Self.sample(43, daysAgo: 91),
+                                            Self.sample(43, daysAgo: 95)]))
+        #expect(enough.change == -5)
     }
 
     // MARK: - Âge civil
@@ -140,6 +164,20 @@ struct FitnessAgeTests {
         #expect(FitnessAgeCalculator.chronologicalAge(birthDate: Self.date(1996, 12, 6), now: Self.now, calendar: calendar) == 30)
         #expect(FitnessAgeCalculator.chronologicalAge(birthDate: Self.date(1996, 12, 6, hour: 23), now: Self.now, calendar: calendar) == 30)
         #expect(FitnessAgeCalculator.chronologicalAge(birthDate: Self.date(1996, 12, 5), now: Self.now, calendar: calendar) == 30)
+    }
+
+    @Test func aPersonBornOnFebruary29AgesOnMarch1InCommonYears() {
+        let calendar = Self.calendar
+        let birth = Self.date(2004, 2, 29)
+        func age(_ year: Int, _ month: Int, _ day: Int) -> Int? {
+            FitnessAgeCalculator.chronologicalAge(birthDate: birth, now: Self.date(year, month, day), calendar: calendar)
+        }
+        // Année commune : 21 ans jusqu'au 28 février, 22 ans le 1er mars.
+        #expect(age(2026, 2, 28) == 21)
+        #expect(age(2026, 3, 1) == 22)
+        // Année bissextile : l'anniversaire tombe le 29 février.
+        #expect(age(2028, 2, 28) == 23)
+        #expect(age(2028, 2, 29) == 24)
     }
 
     @Test func aBoundOnlyGivesAGapOnItsOwnSide() throws {

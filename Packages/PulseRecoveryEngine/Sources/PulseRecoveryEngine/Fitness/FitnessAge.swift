@@ -107,8 +107,8 @@ public struct FitnessAgeEstimate: Sendable, Equatable {
     public var gap: Int?
     /// La VO2 max moyenne des gens de son âge et de son sexe ; `nil` sans date de naissance.
     public var referenceVO2Max: Double?
-    /// Âge de forme d'aujourd'hui − celui des 90 jours d'avant ; `nil` sans mesure sur cette période, ou si l'un des deux âges
-    /// touche une borne.
+    /// Âge de forme d'aujourd'hui − celui des 90 jours d'avant ; `nil` quand la comparaison ne tient pas (moins de deux mesures
+    /// d'un côté, dernières mesures à moins de 30 jours l'une de l'autre) ou si l'un des deux âges touche une borne.
     public var change: Int?
 
     public init(age: FitnessAge, sex: Sex, vo2Max: Double, measuredAt: Date, sampleCount: Int, chronologicalAge: Int? = nil,
@@ -149,19 +149,40 @@ public enum FitnessAgeCalculator {
                 atAge: Double(min(max(years, range.lowerBound), range.upperBound)), sex: sex)
         }
         let previous = usable.filter { $0.date > previousStart && $0.date <= recentStart }
-        if let before = median(previous.map(\.value)).map({ FitnessAge(vo2Max: $0, sex: sex) }), before.bound == nil, age.bound == nil {
-            estimate.change = age.years - before.years
-        }
+        estimate.change = change(from: previous, to: recent, age: age, sex: sex, calendar: calendar)
         return estimate
     }
 
-    /// L'âge civil en années révolues : il augmente le jour de l'anniversaire. `nil` pour une date de naissance dans le futur.
+    /// Le nombre de mesures qu'il faut dans chaque fenêtre pour donner une évolution, et l'écart minimal, en jours, entre la
+    /// dernière mesure de l'ancienne fenêtre et la dernière de la fenêtre courante.
+    public static let changeMinimumSamples = 2
+    public static let changeMinimumDays = 30
+
+    /// Âge d'aujourd'hui − âge des 90 jours d'avant. `nil` quand la comparaison ne tient pas : moins de deux mesures d'un côté
+    /// (0,1 mL/kg/min pèse jusqu'à 0,4 an : une mesure seule ferait bouger l'âge par simple arrondi), moins de 30 jours entre
+    /// les dernières mesures des deux fenêtres (deux relevés voisins de part et d'autre de la limite ne sont pas « il y a
+    /// trois mois »), ou un âge qui touche une borne.
+    private static func change(from previous: [TimedSample], to recent: [TimedSample], age: FitnessAge, sex: Sex,
+                               calendar: Calendar) -> Int? {
+        guard previous.count >= changeMinimumSamples, recent.count >= changeMinimumSamples,
+              let before = median(previous.map(\.value)).map({ FitnessAge(vo2Max: $0, sex: sex) }),
+              before.bound == nil, age.bound == nil,
+              let lastBefore = previous.map(\.date).max(), let last = recent.map(\.date).max(),
+              let earliest = calendar.date(byAdding: .day, value: changeMinimumDays, to: lastBefore), last >= earliest else { return nil }
+        return age.years - before.years
+    }
+
+    /// L'âge civil en années révolues : il augmente le jour de l'anniversaire. Une personne née un 29 février a un an de plus
+    /// le 1er mars des années communes (le calcul de Foundation le lui donnerait dès le 28 février). `nil` pour une date de
+    /// naissance dans le futur.
     public static func chronologicalAge(birthDate: Date, now: Date, calendar: Calendar) -> Int? {
-        let birthDay = calendar.dateComponents([.year, .month, .day], from: birthDate)
+        let birth = calendar.dateComponents([.year, .month, .day], from: birthDate)
         let today = calendar.dateComponents([.year, .month, .day], from: now)
-        guard let years = calendar.dateComponents([.year], from: birthDay, to: today).year, years >= 0,
-              calendar.startOfDay(for: birthDate) <= now else { return nil }
-        return years
+        guard let birthYear = birth.year, let birthMonth = birth.month, let birthDay = birth.day,
+              let year = today.year, let month = today.month, let day = today.day else { return nil }
+        let hadBirthday = (month, day) >= (birthMonth, birthDay)
+        let years = year - birthYear - (hadBirthday ? 0 : 1)
+        return years >= 0 ? years : nil
     }
 
     private static func gap(age: FitnessAge, chronologicalAge: Int) -> Int? {
