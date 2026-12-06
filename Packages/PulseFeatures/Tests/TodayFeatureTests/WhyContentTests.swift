@@ -117,6 +117,22 @@ struct WhyContentTests {
             "Pas de sommeil enregistré cette nuit : le score repose sur la variabilité et la fréquence au repos."))
     }
 
+    /// La montre remise au poignet à l'aube : 20 minutes enregistrées, facteur sommeil absent. L'écran dit que la nuit est
+    /// incomplète, pas qu'elle n'a pas été enregistrée ni qu'elle a été courte (#197).
+    @Test func anIncompleteNightIsSaid() throws {
+        let night = WhyFixture.recovery {
+            $0.sleepScore = nil
+            $0.asleepMinutes = 20
+            $0.missingFactors = [.sleep]
+        }
+        let content = try WhyFixture.content(night)
+        #expect(content.reading.contains("Nuit incomplète : la montre n'a enregistré que 20 min de sommeil, trop peu pour compter. "
+            + "Le score repose sur la variabilité et la fréquence au repos."))
+        #expect(!content.reading.contains("tu n'as dormi que"))
+        #expect(!content.reading.contains("Pas de sommeil enregistré"))
+        #expect(content.spokenReading.contains("la montre n'a enregistré que 20 minutes de sommeil"))
+    }
+
     @Test func calibrationIsSaid() throws {
         let content = try WhyFixture.content(WhyFixture.recovery { $0.calibration = .calibrating(nights: 9) })
         #expect(content.reading.contains("Ta ligne de base se construit encore : 9 nuits sur 14. Ton système nerveux"))

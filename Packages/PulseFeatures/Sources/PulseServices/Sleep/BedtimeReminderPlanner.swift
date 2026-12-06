@@ -23,7 +23,8 @@ public enum BedtimeReminderPlanner {
                   let tomorrow = calendar.date(byAdding: .day, value: 1, to: evening),
                   let wake = plan.wakeMinutes(weekend: SleepPlan.wakesOnWeekend(afterEvening: evening, calendar: calendar))
             else { return nil }
-            let lastNight = nightAsleepMinutes(evening)
+            // Une nuit incomplète (moins de 3 h enregistrées) vaut une nuit inconnue : ni « nuit courte », ni écart à l'objectif.
+            let lastNight = nightAsleepMinutes(evening).flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : $0 }
             let shortNight = lastNight.flatMap { SleepGoal.isShortNight(asleepMinutes: $0, goalMinutes: plan.goalMinutes) ? $0 : nil }
             let lastNightGap = max(0, plan.goalMinutes - (lastNight ?? plan.goalMinutes))
             let debt = sleepDebtMinutes(evening).flatMap {

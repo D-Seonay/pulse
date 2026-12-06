@@ -49,7 +49,10 @@ public enum FactorFormatter {
     private static func sleep(_ recovery: DailyRecovery) -> FactorDisplay {
         let title = String(localized: "Sommeil", bundle: .module)
         guard let minutes = recovery.asleepMinutes, !recovery.missingFactors.contains(.sleep) else {
-            return missing(.sleep, title: title, spokenTitle: title, detail: noDataDetail)
+            // Du sommeil enregistré mais pas de facteur : la nuit est incomplète (moins de 3 h, `SleepGoal.isIncompleteNight`).
+            let incomplete = recovery.asleepMinutes.map(SleepGoal.isIncompleteNight(asleepMinutes:)) == true
+            let detail = incomplete ? String(localized: "nuit incomplète", bundle: .module) : noDataDetail
+            return missing(.sleep, title: title, spokenTitle: title, detail: detail)
         }
         let detail: String
         let spokenDetail: String
