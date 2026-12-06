@@ -1,17 +1,23 @@
+import PulseContent
 import PulseDesignSystem
 import PulseDomain
 import PulseServices
 import SwiftUI
 
 /// Sous le nom d'un exercice : sa note (reprise de la dernière fois, en tête, modifiable d'un appui), son super set, « Dernière
-/// fois », la baisse du jour avec « Remettre », ce que le jour a changé et le RPE plafond.
+/// fois », la baisse du jour avec « Remettre », ce que le jour a changé, le RPE plafond, puis « Voir le mouvement », qui déplie
+/// la silhouette de l'exercice (#183).
 struct LiveExerciseDetails: View {
     let exercise: LiveExercise
     /// « A2 » : le repère de l'exercice dans son super set, `nil` hors groupe.
     var supersetLabel: String?
+    /// L'illustration de l'exercice et ce qu'elle souligne ; `nil` pour un exercice sans illustration.
+    var movement: LiveMovement?
     let onEditNote: () -> Void
     let onRestore: () -> Void
+    @State private var isShowingMovement = false
     @Environment(\.pulseTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let accent = Color(PulsePalette.accent(for: theme).accent)
@@ -57,6 +63,50 @@ struct LiveExerciseDetails: View {
         if let cap = exercise.rpeCap {
             Text(LiveExerciseCard.rpeCapText(cap)).font(.footnote.weight(.semibold)).foregroundStyle(PulsePalette.warn)
         }
+        if let movement {
+            movementToggle
+            if isShowingMovement {
+                // Trois allers-retours puis la pose de départ : la séance ne fait pas tourner l'animation sans fin.
+                ExerciseIllustrationView(illustration: movement.illustration, equipment: movement.equipment,
+                                         highlighted: movement.primaryMuscles, loops: Self.movementLoops)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 150)
+                    .pulseTransition(.opacity)
+            }
+        }
+    }
+
+    /// « Voir le mouvement » / « Masquer le mouvement » : la silhouette reste repliée pour ne pas allonger la liste.
+    private var movementToggle: some View {
+        Button {
+            PulseMotion.perform(.snappy(duration: 0.25), reduceMotion: reduceMotion) { isShowingMovement.toggle() }
+        } label: {
+            Label {
+                Text(Self.movementToggleText(isShowing: isShowingMovement))
+            } icon: {
+                Image(systemName: isShowingMovement ? "chevron.up" : "figure.strengthtraining.traditional")
+                    .accessibilityHidden(true)
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(PulsePalette.text2)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint(Self.movementToggleHint(isShowing: isShowingMovement))
+    }
+
+    /// Les allers-retours joués en séance avant que la silhouette s'arrête ; replier puis déplier la relance.
+    static let movementLoops = 3
+
+    nonisolated static func movementToggleHint(isShowing: Bool) -> String {
+        isShowing ? String(localized: "Masque la silhouette", bundle: .module)
+            : String(localized: "Montre une silhouette qui fait le mouvement", bundle: .module)
+    }
+
+    nonisolated static func movementToggleText(isShowing: Bool) -> String {
+        isShowing ? String(localized: "Masquer le mouvement", bundle: .module)
+            : String(localized: "Voir le mouvement", bundle: .module)
     }
 
     /// « Reprise après 5 semaines : −15 % » et « Remettre 80 kg » : la baisse reste une proposition.
@@ -94,5 +144,21 @@ struct LiveExerciseDetails: View {
     nonisolated static func restoreText(_ drop: LiveLoadDrop, units: PulseUnits = .current) -> String {
         guard let weight = drop.originalWeightKg else { return String(localized: "Remettre les charges", bundle: .module) }
         return String(localized: "Remettre \(units.weight(weight, maxFractionDigits: 2))", bundle: .module)
+    }
+}
+
+/// Ce que la séance montre du mouvement d'un exercice du catalogue : son illustration, son matériel, ses muscles principaux.
+struct LiveMovement: Equatable {
+    let illustration: ExerciseIllustration
+    let equipment: Equipment
+    let primaryMuscles: [Muscle]
+
+    /// Le mouvement d'un exercice du catalogue qui a une illustration ; `nil` pour un exercice de l'utilisateur ou sans dessin.
+    init?(reference: ExerciseReference, library: ContentLibrary) {
+        guard let id = reference.contentID, let exercise = library.exercise(id: id),
+              let illustration = library.illustration(for: exercise) else { return nil }
+        self.illustration = illustration
+        equipment = exercise.equipment
+        primaryMuscles = exercise.primaryMuscles
     }
 }

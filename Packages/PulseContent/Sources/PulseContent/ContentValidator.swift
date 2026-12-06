@@ -28,6 +28,7 @@ public enum ContentRule: String, Sendable, CaseIterable {
     case sessionsPerWeek
     case dayID
     case hevyNames
+    case illustration
 }
 
 /// Un problème de contenu, avec l'identifiant concerné et un message lisible.
@@ -75,6 +76,7 @@ public enum ContentValidator {
         }
         issues += patternPopulationIssues(in: library)
         issues += hevyNameIssues(in: library)
+        issues += IllustrationRules.issues(in: library)
         for template in library.programTemplates {
             issues += TemplateRules.issues(for: template, in: library)
         }

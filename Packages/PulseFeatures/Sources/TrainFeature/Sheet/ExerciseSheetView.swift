@@ -102,8 +102,9 @@ private extension ExerciseSheetTab {
 
 // MARK: - Technique
 
-/// La carte musculaire, le matériel et le plan de mouvement, puis les consignes, les erreurs à éviter et le rappel des douleurs.
-/// Un exercice perso n'a que ce qu'il possède : ni consignes ni erreurs.
+/// La silhouette qui fait le mouvement (#183), la carte musculaire, le matériel et le plan de mouvement, puis les consignes, les
+/// erreurs à éviter et le rappel des douleurs. Un exercice perso n'a que ce qu'il possède : ni illustration, ni consignes, ni
+/// erreurs.
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
     @Environment(\.pulseTheme) private var theme
@@ -111,6 +112,14 @@ private struct TechniquePane: View {
     var body: some View {
         if let info = model.info {
             VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
+                if let illustration = info.illustration {
+                    ObsidianCard {
+                        ExerciseIllustrationView(illustration: illustration, equipment: info.equipment,
+                                                 highlighted: info.primaryMuscles)
+                            .frame(maxWidth: .infinity)
+                            .frame(height: 210)
+                    }
+                }
                 muscleCard(info)
                 facts(info)
                 if let content = info.content {

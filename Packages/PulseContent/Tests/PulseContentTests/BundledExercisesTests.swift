@@ -85,7 +85,7 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
 @Test func catalogHas93ValidExercises() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     #expect(lib.exercises.count == 93)
-    #expect(lib.contentVersion == "1.2.0")
+    #expect(lib.contentVersion == "1.3.0")
     #expect(ContentValidator.issues(in: lib).isEmpty)
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)

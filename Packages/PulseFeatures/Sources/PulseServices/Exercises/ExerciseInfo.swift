@@ -22,6 +22,9 @@ public struct ExerciseInfo: Sendable, Equatable, Identifiable {
     public var isActive: Bool
     /// L'entrée du catalogue (consignes, erreurs, alternatives, zones à risque) ; nul pour un exercice de l'utilisateur.
     public var content: Exercise?
+    /// La silhouette qui montre le mouvement (#183) ; nulle pour un exercice de l'utilisateur ou sans illustration, l'écran se
+    /// replie alors sur le symbole du mouvement.
+    public var illustration: ExerciseIllustration?
 
     public var id: ExerciseReference { reference }
 
@@ -30,7 +33,7 @@ public struct ExerciseInfo: Sendable, Equatable, Identifiable {
         primaryMuscles.first.map(MuscleGroup.init) ?? .core
     }
 
-    public init(content exercise: Exercise) {
+    public init(content exercise: Exercise, illustration: ExerciseIllustration? = nil) {
         reference = .content(id: exercise.id)
         name = exercise.name.localized
         englishName = exercise.name.en
@@ -47,6 +50,7 @@ public struct ExerciseInfo: Sendable, Equatable, Identifiable {
         tracksDuration = exercise.tracksDuration
         isActive = !exercise.retired
         content = exercise
+        self.illustration = illustration
     }
 
     public init(user exercise: UserExercise) {
@@ -66,5 +70,6 @@ public struct ExerciseInfo: Sendable, Equatable, Identifiable {
         tracksDuration = exercise.tracksDuration
         isActive = !exercise.isArchived
         content = nil
+        illustration = nil
     }
 }

@@ -205,7 +205,8 @@ private struct ExerciseRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                IconChip(systemName: info.pattern.symbolName)
+                ExerciseIllustrationChip(illustration: info.illustration, equipment: info.equipment,
+                                         fallbackSystemName: info.pattern.symbolName)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(info.name)
                         .font(.headline)

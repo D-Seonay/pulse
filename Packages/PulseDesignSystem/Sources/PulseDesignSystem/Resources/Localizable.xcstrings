@@ -795,6 +795,22 @@
         }
       }
     },
+    "Illustration du mouvement : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement illustration: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration du mouvement : %@"
+          }
+        }
+      }
+    },
     "Retour au calme" : {
       "localizations" : {
         "fr" : {

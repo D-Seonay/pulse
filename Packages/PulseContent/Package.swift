@@ -20,6 +20,7 @@ let package = Package(
             resources: [
                 .process("Resources/Localizable.xcstrings"),
                 .process("Resources/exercises.json"),
+                .process("Resources/exercise-illustrations.json"),
                 .process("Resources/hevy-exercises.json"),
                 .process("Resources/programs.json"),
                 .copy("Resources/Programs")
