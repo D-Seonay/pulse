@@ -8,13 +8,16 @@ import PulseServices
 enum LoadPreview {
     // swiftlint:disable function_parameter_count
     /// Les ajustements de charge du jour ; vide si aucun exercice ne change. Quand la hausse est fermée (fatigue modérée,
-    /// score estimé, calibration en cours), seulement les baisses, qui ont lieu quand même : une reprise, un plateau, des échecs
+    /// mesurée ou estimée, ou douleur aiguë ou marquée au check-in d'un score estimé), seulement les
+    /// baisses, qui ont lieu quand même : une reprise, un plateau, des échecs
     /// répétés. `nil` quand l'écran n'a rien à dire des charges : une journée sans musculation, un jour de surmenage (séance
     /// remplacée), ou une hausse fermée sans aucune baisse.
-    static func adjustments(session: TodaySession, recovery: DailyRecovery, profile: UserProfile?, reading: LiveReading,
+    static func adjustments(session: TodaySession, recovery: DailyRecovery, checkIn: CheckIn?, profile: UserProfile?,
+                            reading: LiveReading,
                             directory: ExerciseDirectory, now: Date, calendar: Calendar) -> [SessionAdjustment]? {
         guard recovery.category != .overreached, case .strength(let day) = session.plannedDay else { return nil }
         let launch = SessionLaunch.routine(day, programID: nil, recovery: recovery, originalChosen: false, profile: profile,
+                                           checkIn: checkIn,
                                            deload: session.isDeload ? .active(since: now, until: now) : .none)
         let planned = LiveSessionPlanner.session(for: launch, directory: directory, history: reading.history,
                                                  settings: reading.settings, profile: profile, now: now, recent: reading.recent,

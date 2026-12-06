@@ -82,7 +82,7 @@ public struct CheckInView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             submitButton
-            Text(String(localized: "Un score estimé n'autorise jamais de surcharge progressive.", bundle: .module))
+            Text(Self.increaseNote)
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.muted)
                 .multilineTextAlignment(.center)
@@ -91,6 +91,12 @@ public struct CheckInView: View {
         .pulseAnimation(.snappy, value: noWatch)
         // L'estimation change sous le focus à chaque réponse : on la dit dès qu'elle est disponible, puis quand elle change.
         .pulseAnnounce(CheckInText.announcement(score: form.estimatedScore, category: category))
+    }
+
+    /// Ce qu'un score estimé change pour les charges : la règle de `ProgressionPolicy.make`.
+    private static var increaseNote: String {
+        String(localized: "Avec un score estimé, les charges ne montent ni un jour de fatigue, ni avec des douleurs marquées ou aiguës.",
+               bundle: .module)
     }
 
     private var banner: some View {
