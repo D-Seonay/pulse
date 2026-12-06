@@ -198,6 +198,10 @@ final class AppRootModel {
 
     /// L'onboarding a enregistré le profil terminé : on passe aux onglets et on relit le profil pour l'ambiance.
     func onboardingFinished() {
+        // Le parcours terminé porte le profil retenu : le brouillon devenu profil, dans l'unité de la région (issue #195), ou le
+        // profil restauré depuis iCloud, dans la sienne. Son unité devient celle de l'app avant que les onglets lisent leurs
+        // textes ; celle d'un brouillon écarté n'est jamais appliquée.
+        if let onboarding, onboarding.isFinished { SharedWeightUnit.apply(onboarding.profile.weightUnit) }
         show(.main)
         // L'onboarding vient de demander l'accès à Apple Santé : les observateurs lancés au démarrage, avant, ont échoué.
         dependencies.backgroundDelivery?.restart()

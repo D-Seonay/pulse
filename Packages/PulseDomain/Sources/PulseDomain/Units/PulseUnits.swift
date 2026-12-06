@@ -8,8 +8,8 @@ public enum DistanceUnit: String, Sendable, CaseIterable {
 }
 
 /// Les unités d'affichage (prérequis de la version anglaise, #95). Tout est stocké en kilos et en mètres ; seuls l'affichage et
-/// la saisie convertissent. Le poids suit `UserProfile.weightUnit`, la distance le système de mesure de la région
-/// (`Locale.current.measurementSystem`) : aucun champ de profil en plus. Les nombres suivent la locale de l'app (`PulseLocale`),
+/// la saisie convertissent. Le poids suit `UserProfile.weightUnit`, la distance et la saisie de la taille le système de mesure de
+/// la région (`Locale.current.measurementSystem`) : aucun champ de profil en plus. Les nombres suivent la locale de l'app (`PulseLocale`),
 /// sans décimale superflue, comme `PulseFormat` : en français avec les réglages par défaut, rien ne change à l'écran.
 public struct PulseUnits: Sendable, Equatable {
     static let poundsPerKilogram = 2.204_622_621_848_776
@@ -19,12 +19,15 @@ public struct PulseUnits: Sendable, Equatable {
 
     public let weightUnit: WeightUnit
     public let distanceUnit: DistanceUnit
+    /// L'unité de la taille saisie : pieds et pouces là où les distances sont en miles, centimètres ailleurs.
+    public let heightUnit: HeightUnit
     let locale: Locale
 
     public init(weightUnit: WeightUnit = .kg, measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem,
                 locale: Locale = PulseLocale.current) {
         self.weightUnit = weightUnit
         distanceUnit = measurementSystem == .metric ? .km : .mi
+        heightUnit = measurementSystem == .metric ? .centimeters : .feetAndInches
         self.locale = locale
     }
 
