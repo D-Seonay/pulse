@@ -792,6 +792,22 @@
           }
         }
       }
+    },
+    "Trop peu de sommeil enregistré pour compter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too little sleep recorded to count"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop peu de sommeil enregistré pour compter"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

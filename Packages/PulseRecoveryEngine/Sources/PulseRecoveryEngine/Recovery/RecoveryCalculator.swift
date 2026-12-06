@@ -51,6 +51,7 @@ public struct RecoveryCalculator: Sendable {
         }
         let measured = Self.weightedScore(present.map { ($0.factor, $0.score) })
         let feeling = checkIn.map { FeelingAdjustment.apply(measured: measured, checkInScore: CheckInScorer.score($0)) }
+        // `measured` et le ressenti sont déjà en points entiers (`RecoveryScore`) : la catégorie se lit sur le nombre affiché.
         let score = feeling?.score ?? measured
         let insight = RecoveryInsight(hrvBaselineNights: hrv.nights.used, hrvSetAsideNights: hrv.nights.setAside,
                                       restingHeartRateSource: restingHeartRate?.source,
@@ -71,11 +72,12 @@ public struct RecoveryCalculator: Sendable {
                                                              goalMinutes: sleepGoalMinutes).debtMinutes)
     }
 
-    /// Le score pondéré des sous-scores présents : poids nominaux renormalisés sur eux. Le même calcul relit un score enregistré.
+    /// Le score pondéré des sous-scores présents : poids nominaux renormalisés sur eux, arrondi à l'entier (`RecoveryScore`) :
+    /// c'est ici, et seulement ici, que le score mesuré est arrondi. Le même calcul relit un score enregistré.
     public static func weightedScore(_ scores: [(factor: Factor, score: Double)]) -> Double {
         let total = scores.reduce(0) { $0 + nominalWeight(for: $1.factor) }
         guard total > 0 else { return 0 }
-        return scores.reduce(0) { $0 + $1.score * nominalWeight(for: $1.factor) / total }
+        return RecoveryScore.rounded(scores.reduce(0) { $0 + $1.score * nominalWeight(for: $1.factor) / total })
     }
 
     /// Nombre de jours calendaires entre la nuit et le jour calculé.
