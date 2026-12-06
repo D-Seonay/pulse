@@ -110,6 +110,33 @@ struct StatsModelTests {
         #expect(await workouts.reads == 2)
     }
 
+    /// Une séance supprimée ou importée pendant que les stats se lisent : la demande de relecture n'est pas perdue (#207).
+    @Test func loadDuringALoadRereadsOnceAfterIt() async {
+        let model = StatsModel(environment: environment)
+        await workouts.armGate()
+        let first = Task { await model.load() }
+        var polls = 0
+        while !(await workouts.isSuspended) {
+            polls += 1
+            guard polls < 10_000 else {
+                Issue.record("La lecture ne s'est jamais suspendue")
+                await workouts.releaseGate()
+                await first.value
+                return
+            }
+            await Task.yield()
+        }
+
+        await model.load()
+        await model.load()
+        #expect(await workouts.reads == 1, "Les appels suivants rendent la main sans lire")
+        await workouts.releaseGate()
+        await first.value
+
+        #expect(await workouts.reads == 2, "Une seule relecture, après la première")
+        #expect(model.errorMessage == nil && model.hasLoaded)
+    }
+
     @Test func changingPeriodDuringALoadReloadsAfterIt() async {
         let model = StatsModel(environment: environment)
         await workouts.armGate()

@@ -1,0 +1,75 @@
+import Foundation
+@testable import Pulse
+import PulseDomain
+import PulseServices
+import Testing
+import TrainFeature
+
+/// Ce que la racine fait quand un écran change des données que d'autres onglets affichent (#207), et l'apparence montrée avant
+/// que le profil ne soit lu (#208).
+@MainActor
+@Suite struct AppRootModelDataChangeTests {
+    private static let day = Date(timeIntervalSince1970: 1_793_000_000)
+
+    private static func profile(appearance: Appearance = .system) -> UserProfile {
+        var profile = UserProfile(firstName: "Mathéo", onboardingCompletedAt: day, createdAt: day)
+        profile.appearance = appearance
+        return profile
+    }
+
+    /// Une séance supprimée dans l'historique d'un onglet : l'environnement de l'onglet prévient la racine, qui relit les onglets.
+    @Test func aChangeInOneTabReloadsTheTabs() async throws {
+        let dependencies = AppDependencies.testing()
+        try await dependencies.profiles.save(Self.profile())
+        let model = AppRootModel(dependencies: dependencies, changes: NotificationCenter())
+        await model.load()
+        let train = try #require(model.train)
+        let session = WorkoutSession(startedAt: Self.day, endedAt: Self.day.addingTimeInterval(3_600), kind: .strength,
+                                     source: .pulse, status: .completed, title: "Séance", createdAt: Self.day, updatedAt: Self.day)
+        try await dependencies.workouts.save(session)
+        #expect(model.dataChangeReloads == 0)
+
+        try await train.sessionDetailModel(sessionID: session.id).delete()
+        await model.pendingDataChangeReload?.value
+        #expect(model.dataChangeReloads == 1)
+    }
+
+    /// Deux changements pendant une relecture n'en valent qu'une de plus.
+    @Test func changesDuringAReloadAreCoalesced() async throws {
+        let dependencies = AppDependencies.testing()
+        try await dependencies.profiles.save(Self.profile())
+        let model = AppRootModel(dependencies: dependencies, changes: NotificationCenter())
+        await model.load()
+
+        model.tabsDataChanged()
+        model.tabsDataChanged()
+        model.tabsDataChanged()
+        await model.pendingDataChangeReload?.value
+        #expect(model.dataChangeReloads == 2)
+    }
+
+    @Test func noReloadOutsideTheTabs() async {
+        let model = AppRootModel(dependencies: .testing())
+        await model.load()
+        model.tabsDataChanged()
+        #expect(model.pendingDataChangeReload == nil && model.dataChangeReloads == 0)
+    }
+
+    /// Le temps de lire le profil, l'apparence retenue au dernier lancement ; ensuite celle du profil, ou Clair sans profil.
+    @Test func launchAppearanceShowsOnlyWhileLoading() async throws {
+        let onboarding = AppRootModel(dependencies: .testing(), launchAppearance: .dark)
+        #expect(onboarding.appearance == .dark)
+        await onboarding.load()
+        #expect(onboarding.destination == .onboarding && onboarding.appearance == .light)
+
+        let dependencies = AppDependencies.testing()
+        try await dependencies.profiles.save(Self.profile(appearance: .system))
+        let main = AppRootModel(dependencies: dependencies, launchAppearance: .dark)
+        await main.load()
+        #expect(main.appearance == .system)
+    }
+
+    @Test func testStoresNeverReadTheSharedAppearance() {
+        #expect(AppDependencies.testing().launchAppearance == .light)
+    }
+}

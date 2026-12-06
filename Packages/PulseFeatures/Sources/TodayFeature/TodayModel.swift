@@ -184,6 +184,7 @@ public final class TodayModel {
                                    createdAt: estimated.createdAt, updatedAt: estimated.updatedAt)
             applyWritten(estimated)
             await environment.checkInReminders?.reschedule()
+            environment.onDataChanged()
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer ton check-in.", bundle: .module)
         }
@@ -221,7 +222,8 @@ public final class TodayModel {
                                         calendar: environment.calendar)
             show(day.session)
         } else {
-            // Le calcul a échoué : le score affiché reste, la séance suit le programme relu.
+            // Le calcul a échoué : le score affiché reste s'il est du jour, la séance suit le programme relu.
+            dropScoreOfAnotherDay()
             show(TodaySession(plannedDay: day.plannedDay, recovery: scoredToday, deload: session?.isDeload == true))
         }
     }
@@ -303,8 +305,17 @@ public final class TodayModel {
         let day = environment.calendar.startOfDay(for: now)
         if let lastRefreshDay, lastRefreshDay != day {
             checkIn.selection = [:]
+            feeling.selection = [:]
         }
         lastRefreshDay = day
+    }
+
+    /// Un score calculé un autre jour ne passe pas pour celui d'aujourd'hui : sans lui, la carte dit que le calcul a échoué.
+    private func dropScoreOfAnotherDay() {
+        guard let shown = scoredToday, !environment.calendar.isDate(shown.day, inSameDayAs: environment.now()) else { return }
+        score = nil
+        factors = []
+        marker = nil
     }
 
     private func apply(_ updated: TodayScore) {

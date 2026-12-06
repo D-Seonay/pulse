@@ -87,7 +87,10 @@ public final class CustomExerciseModel {
         follow(equipment: equipment, region: newValue)
     }
 
-    /// Enregistre l'exercice (nouveau, ou le même `id` s'il est modifié) et le rend.
+    /// Enregistre l'exercice (nouveau, ou le même `id` s'il est modifié) et le rend. Un type de charge changé change ce que
+    /// valent les séries déjà enregistrées (une charge externe devient un lest ou une assistance) : les records sont recalculés,
+    /// et les onglets qui montrent records et tonnage se relisent. Si le recalcul échoue, l'erreur remonte : l'exercice est
+    /// enregistré, et « Enregistrer » de nouveau refait le recalcul.
     public func save() async throws -> UserExercise {
         guard canSave else { throw CustomExerciseError.invalid }
         let now = environment.now()
@@ -98,6 +101,10 @@ public final class CustomExerciseModel {
             loadKind: loadKind, isCompound: isCompound, tracksDuration: tracksDuration, isArchived: original?.isArchived ?? false,
             createdAt: original?.createdAt ?? now, updatedAt: now)
         try await environment.userExercises.save(exercise)
+        if let original, original.loadKind != loadKind {
+            _ = try await environment.records.recomputeAll()
+            environment.onDataChanged()
+        }
         return exercise
     }
 
