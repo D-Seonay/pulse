@@ -2601,34 +2601,34 @@
         }
       }
     },
-    "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ouvre l'app pour en savoir plus." : {
+    "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ferme puis rouvre Pulse, puis recommence." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse couldn't open its storage: nothing was read or saved. Open the app to find out more."
+            "value" : "Pulse couldn't open its storage: nothing was read or saved. Close and reopen Pulse, then try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ouvre l'app pour en savoir plus."
+            "value" : "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ferme puis rouvre Pulse, puis recommence."
           }
         }
       }
     },
-    "Pulse n'a pas pu ouvrir son stockage. Ouvre l'app, puis recommence." : {
+    "Pulse n'a pas pu ouvrir son stockage. Ferme puis rouvre Pulse, puis recommence." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse couldn't open its storage. Open the app, then try again."
+            "value" : "Pulse couldn't open its storage. Close and reopen Pulse, then try again."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse n'a pas pu ouvrir son stockage. Ouvre l'app, puis recommence."
+            "value" : "Pulse n'a pas pu ouvrir son stockage. Ferme puis rouvre Pulse, puis recommence."
           }
         }
       }

@@ -54,7 +54,9 @@ public enum TrainingShortcut {
 
     /// Les séances que lisent les records du mois de `now`, sans charger tout l'historique (#214) : celles du mois donnent les
     /// exercices, et les records d'un exercice ne dépendent que des séances qui le contiennent. Un exercice absent du mois n'y
-    /// a aucun record : `monthRecords(sessions:…)` rend la même phrase sur ces séances que sur l'historique entier.
+    /// a aucun record : `monthRecords(sessions:…)` rend la même phrase sur ces séances que sur l'historique entier. Les deux
+    /// lectures s'arrêtent avant `now`, comme la lecture de tout l'historique qu'elles remplacent (`[…, now)`) : une séance
+    /// commencée à l'instant même n'était pas lue non plus, le `<= now` de `monthRecords` ne la voit donc jamais.
     public static func monthRecordSessions(in workouts: any WorkoutRepository, now: Date,
                                            calendar: Calendar) async throws -> [WorkoutSession] {
         guard let month = calendar.dateInterval(of: .month, for: now) else { return [] }

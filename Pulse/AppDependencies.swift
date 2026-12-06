@@ -66,6 +66,7 @@ struct AppDependencies: Sendable {
     let exerciseSettings: any ExerciseSettingsRepository
     /// Le seul recalcul des records : l'import Hevy et les écrans de l'historique le partagent, ses recalculs passent par une même file.
     let records: RecordsService
+    let recordsRepair: RecordsRepair
     /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide.
     let hevyMappings: UserDefaultsHevyMappingStore
     let hevyImporter: HevyImporter
@@ -280,7 +281,8 @@ struct AppDependencies: Sendable {
             profiles: profiles, programs: programs, userExercises: userExercises, workouts: workouts, scheduledDays: scheduledDays,
             planning: planning, recovery: recovery, scores: scores, supplements: supplements, supplementService: supplementService,
             settings: settings, bedtimeReminderService: bedtimeReminderService, bodyMeasurements: bodyMeasurements,
-            personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records, hevyMappings: hevyMappings,
+            personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records,
+            recordsRepair: recordsRepair(wiring, records), hevyMappings: hevyMappings,
             hevyImporter: hevyImporter, healthCache: healthCache, activity: activity,
             once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
             catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite), refresher: refresher,
@@ -321,10 +323,6 @@ struct AppDependencies: Sendable {
         }
     }
     #endif
-
-    private static func crash(_ error: (any Error)?) -> Never {
-        fatalError("Impossible de créer le conteneur SwiftData : \(error.map { String(describing: $0) } ?? "inconnu")")
-    }
 }
 
 // MARK: - Données

@@ -11,6 +11,18 @@ extension AppDependencies {
         return String(localized: "Le stockage n'a pas pu être ouvert ; les données ne seront pas conservées.")
     }
 
+    static func crash(_ error: (any Error)?) -> Never {
+        fatalError("Impossible de créer le conteneur SwiftData : \(error.map { String(describing: $0) } ?? "inconnu")")
+    }
+
+    /// Le recalcul complet des records, une fois par version de l'app et après un import iCloud (#214) ; la version réparée
+    /// vit dans la suite de préférences que la suppression totale vide.
+    static func recordsRepair(_ wiring: Wiring, _ records: RecordsService) -> RecordsRepair {
+        RecordsRepair(store: UserDefaultsRecordsRepairStore(suiteName: wiring.defaultsSuite), appVersion: appVersion) {
+            _ = try await records.recomputeAll()
+        }
+    }
+
     /// Vrai quand le magasin préféré ne s'est pas ouvert : les dépôts sont ceux d'un magasin de secours en mémoire, vide, que
     /// seule une relance remplace. Rien ne doit s'y écrire en arrière-plan en laissant croire que c'est enregistré (#216).
     var isStorageUnavailable: Bool { storeError != nil }

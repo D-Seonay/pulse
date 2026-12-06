@@ -15,7 +15,7 @@ public enum StorageUnavailableText {
 
     /// La réponse d'un raccourci Siri, qu'il lise ou qu'il écrive : le magasin de secours est vide, toute réponse serait fausse.
     public static var shortcutReply: String {
-        String(localized: "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ouvre l'app pour en savoir plus.",
+        String(localized: "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ferme puis rouvre Pulse, puis recommence.",
                bundle: .module)
     }
 
@@ -27,8 +27,9 @@ public enum StorageUnavailableText {
         }
     }
 
-    /// Le corps de cette notification : quoi faire.
+    /// Le corps de cette notification : quoi faire. Ouvrir l'app ne suffit pas, le magasin de secours reste en place jusqu'à
+    /// la relance.
     public static var noticeBody: String {
-        String(localized: "Pulse n'a pas pu ouvrir son stockage. Ouvre l'app, puis recommence.", bundle: .module)
+        String(localized: "Pulse n'a pas pu ouvrir son stockage. Ferme puis rouvre Pulse, puis recommence.", bundle: .module)
     }
 }
