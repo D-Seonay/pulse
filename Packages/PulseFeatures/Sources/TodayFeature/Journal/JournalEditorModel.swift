@@ -22,6 +22,8 @@ final class JournalEditorModel {
     @ObservationIgnored private var savedNote = ""
     @ObservationIgnored private var isSaving = false
     @ObservationIgnored private var needsSave = false
+    /// La note de l'enregistrement en cours : une seconde fin de saisie pour la même note ne l'enregistre pas deux fois.
+    @ObservationIgnored private var savingNote: String?
 
     init(service: JournalService, day: Date) {
         self.service = service
@@ -67,7 +69,7 @@ final class JournalEditorModel {
 
     /// Enregistre la note si elle a changé (fin de saisie, champ quitté).
     func commitNote() async {
-        guard JournalEntry.cleanedNote(note) != JournalEntry.cleanedNote(savedNote) else { return }
+        guard JournalEntry.cleanedNote(note) != JournalEntry.cleanedNote(savingNote ?? savedNote) else { return }
         await save()
     }
 
@@ -79,6 +81,8 @@ final class JournalEditorModel {
         while needsSave {
             needsSave = false
             let currentNote = note
+            savingNote = currentNote
+            defer { savingNote = nil }
             do {
                 try await service.save(day: day, tags: orderedTags, note: currentNote)
                 savedNote = currentNote

@@ -23,13 +23,17 @@ public struct TrainEnvironment: Sendable {
     public var sessionPhotos: SessionPhotoService?
     public var calendar: Calendar
     public var now: @Sendable () -> Date
+    /// Appelé après une écriture que d'autres onglets affichent : une séance supprimée ou corrigée, un import Hevy, le type de
+    /// charge d'un exercice perso changé. La racine de l'app relit alors ses onglets (#207) ; rien par défaut.
+    public var onDataChanged: DataChangeHandler
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, recovery: any RecoveryRepository,
                 workouts: any WorkoutRepository, userExercises: any UserExerciseRepository,
                 exerciseSettings: any ExerciseSettingsRepository, personalRecords: any PersonalRecordRepository,
                 records: RecordsService, importer: HevyImporter, library: ContentLibrary,
                 activeSession: ActiveSessionService, scheduledDays: (any ScheduledDayRepository)? = nil, calendar: Calendar,
-                now: @escaping @Sendable () -> Date, sessionPhotos: SessionPhotoService? = nil) {
+                now: @escaping @Sendable () -> Date, sessionPhotos: SessionPhotoService? = nil,
+                onDataChanged: @escaping DataChangeHandler = {}) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -45,5 +49,6 @@ public struct TrainEnvironment: Sendable {
         self.sessionPhotos = sessionPhotos
         self.calendar = calendar
         self.now = now
+        self.onDataChanged = onDataChanged
     }
 }

@@ -61,12 +61,20 @@ final class AppRootModel {
     @ObservationIgnored private(set) var activationReloads = 0
     /// Prévient la porte d'un enregistrement SwiftData, d'un import iCloud ou d'un changement de fuseau.
     @ObservationIgnored private var changeObserver: DataChangeObserver?
+    /// L'apparence retenue au dernier lancement, montrée le temps de lire le profil.
+    @ObservationIgnored private let launchAppearance: Appearance
+    /// La relecture des onglets demandée par un écran qui a changé des données ; une à la fois (#207).
+    @ObservationIgnored private lazy var tabsReload = CoalescedReload { [weak self] in await self?.reloadAfterDataChange() }
+    /// Les relectures des onglets faites après un changement de données dans un écran, pour les tests.
+    @ObservationIgnored private(set) var dataChangeReloads = 0
 
     /// `changes` : le centre de notifications observé ; un centre à part dans les tests, que les enregistrements des autres tests
-    /// ne touchent pas.
-    init(dependencies: AppDependencies, sessionIntents: SessionIntentWiring? = nil, changes: NotificationCenter = .default) {
+    /// ne touchent pas. `launchAppearance` : l'apparence à montrer avant que le profil ne soit lu.
+    init(dependencies: AppDependencies, sessionIntents: SessionIntentWiring? = nil, changes: NotificationCenter = .default,
+         launchAppearance: Appearance = .light) {
         self.dependencies = dependencies
         self.sessionIntents = sessionIntents
+        self.launchAppearance = launchAppearance
         changeObserver = DataChangeObserver(center: changes) { [weak self] kind in
             Task { @MainActor in self?.noteDataChange(kind) }
         }
@@ -86,9 +94,11 @@ final class AppRootModel {
         profile?.theme ?? .amber
     }
 
-    /// L'apparence du profil ; clair sans profil (chargement, onboarding), comme l'app avant ce réglage.
+    /// L'apparence du profil. Le temps de le lire, celle retenue au dernier lancement : un profil en sombre ne s'ouvre pas sur
+    /// un éclair clair (#208). Clair sans profil une fois la lecture faite (onboarding, stockage indisponible).
     var appearance: Appearance {
-        profile?.appearance ?? .light
+        if let profile { return profile.appearance }
+        return destination == .loading ? launchAppearance : .light
     }
 
     /// La silhouette des cartes musculaires : celle du sexe du profil, de femme sans profil ou pour « Autre ».
@@ -163,6 +173,28 @@ final class AppRootModel {
 
     private func refresh(_ train: TrainModel?) async {
         await train?.refresh()
+    }
+
+    /// Un écran a changé des données que d'autres onglets affichent (séance supprimée ou corrigée, import Hevy, check-in) : les
+    /// onglets se relisent. Une demande arrivée pendant cette relecture en vaut une seconde, une seule (#207).
+    func tabsDataChanged() {
+        guard destination == .main else { return }
+        tabsReload.request()
+    }
+
+    /// La relecture en cours, que les tests attendent.
+    var pendingDataChangeReload: Task<Void, Never>? { tabsReload.task }
+
+    private func reloadAfterDataChange() async {
+        guard destination == .main, let today else { return }
+        // Cette relecture vaut celle d'un retour au premier plan : l'enregistrement qui l'a causée, et le score qu'elle
+        // réenregistre, ne font pas tout relire une seconde fois au retour suivant. Si une relecture du retour au premier plan
+        // tourne déjà, elle garde la porte : chaque onglet retient la demande et se relit après sa lecture en cours.
+        let start = dependencies.now()
+        let holdsGate = reloadGate.beginRequestedReload()
+        await reloadTabs(today: today)
+        if holdsGate { reloadGate.endReload(at: start) }
+        dataChangeReloads += 1
     }
 
     /// Les statistiques relisent tout l'historique : seulement une fois l'onglet ouvert (son `.task` charge la première fois).
@@ -258,13 +290,15 @@ final class AppRootModel {
         case .main:
             onboarding = nil
             if destination != .main || today == nil {
-                today = TodayModel(environment: dependencies.todayEnvironment())
-                train = TrainModel(environment: dependencies.trainEnvironment())
-                planning = PlanningModel(environment: dependencies.planningEnvironment())
-                stats = StatsModel(environment: dependencies.statsEnvironment())
+                // Une séance supprimée ou corrigée, un import Hevy, un check-in : tous les onglets se relisent (#207).
+                let changed: DataChangeHandler = { [weak self] in self?.tabsDataChanged() }
+                today = TodayModel(environment: dependencies.todayEnvironment(onDataChanged: changed))
+                train = TrainModel(environment: dependencies.trainEnvironment(onDataChanged: changed))
+                planning = PlanningModel(environment: dependencies.planningEnvironment(onDataChanged: changed))
+                stats = StatsModel(environment: dependencies.statsEnvironment(onDataChanged: changed))
                 // Un réglage enregistré (ambiance, apparence, prénom) s'applique tout de suite à la racine ; un nouvel objectif de
                 // sommeil recalcule tout de suite le score du jour pas encore figé.
-                profileModel = ProfileModel(environment: dependencies.profileEnvironment()) { [weak self] saved in
+                profileModel = ProfileModel(environment: dependencies.profileEnvironment(onDataChanged: changed)) { [weak self] saved in
                     guard let self else { return }
                     let goalChanged = saved.sleepGoalMinutes != profile?.sleepGoalMinutes
                     let unitChanged = profile.map { $0.weightUnit != saved.weightUnit } ?? false
@@ -275,16 +309,8 @@ final class AppRootModel {
                         return
                     }
                     guard goalChanged, let today else { return }
-                    // Une lecture déjà en cours fait revenir `refresh()` tout de suite, peut-être sur l'ancien objectif : on
-                    // l'attend, quelques secondes au plus, comme `MainTabView`, puis on relit.
-                    Task {
-                        var waits = 0
-                        while today.isLoading, waits < 50 {
-                            try? await Task.sleep(for: .milliseconds(100))
-                            waits += 1
-                        }
-                        await today.refresh()
-                    }
+                    // Une lecture déjà en cours, peut-être sur l'ancien objectif, en refait une à la fin.
+                    Task { await today.refresh() }
                 }
                 let liveSession = LiveSessionCoordinator(environment: dependencies.liveSessionEnvironment())
                 self.liveSession = liveSession

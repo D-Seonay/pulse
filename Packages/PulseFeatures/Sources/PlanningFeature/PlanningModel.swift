@@ -18,23 +18,32 @@ public final class PlanningModel {
 
     @ObservationIgnored let environment: PlanningEnvironment
     @ObservationIgnored private var isLoading = false
+    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    @ObservationIgnored private var needsReload = false
 
     public init(environment: PlanningEnvironment) {
         self.environment = environment
     }
 
-    /// Relit la semaine et la série. Un appel pendant une lecture est ignoré ; si la lecture échoue, l'écran garde son dernier
+    /// Relit la semaine et la série. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours en refait
+    /// une à la fin (une séance supprimée ou importée entre-temps est vue) ; si la lecture échoue, l'écran garde son dernier
     /// état et affiche une erreur.
     public func load() async {
-        guard !isLoading else { return }
+        guard !isLoading else {
+            needsReload = true
+            return
+        }
         isLoading = true
         defer { isLoading = false }
-        do {
-            overview = try await environment.service.overview()
-            errorMessage = nil
-        } catch {
-            errorMessage = String(localized: "Pulse n'a pas pu lire ton planning.", bundle: .module)
-        }
+        repeat {
+            needsReload = false
+            do {
+                overview = try await environment.service.overview()
+                errorMessage = nil
+            } catch {
+                errorMessage = String(localized: "Pulse n'a pas pu lire ton planning.", bundle: .module)
+            }
+        } while needsReload
         hasLoaded = true
     }
 

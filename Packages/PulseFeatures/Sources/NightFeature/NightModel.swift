@@ -49,11 +49,21 @@ public final class NightModel {
         return details[index + 1]
     }
 
+    /// Lit les nuits du cache. À la première lecture, l'écran s'ouvre sur `initialDay`, sinon sur la nuit la plus récente. Aux
+    /// suivantes (retour au premier plan), la nuit regardée reste affichée ; quand c'était la plus récente, l'écran suit la
+    /// nouvelle nuit arrivée entre-temps.
     public func load() async {
+        let shown = current?.night.day
+        let wasOnLatest = index.map { $0 == details.count - 1 } ?? true
         details = await service.nights()
         goalMinutes = await service.sleepGoalMinutes()
-        let wanted = initialDay.map { calendar.startOfDay(for: $0) }
-        index = details.firstIndex { $0.night.day == wanted } ?? (details.isEmpty ? nil : details.count - 1)
+        let latest = details.isEmpty ? nil : details.count - 1
+        if hasLoaded {
+            index = wasOnLatest ? latest : details.firstIndex { $0.night.day == shown } ?? latest
+        } else {
+            let wanted = initialDay.map { calendar.startOfDay(for: $0) }
+            index = details.firstIndex { $0.night.day == wanted } ?? latest
+        }
         hasLoaded = true
     }
 

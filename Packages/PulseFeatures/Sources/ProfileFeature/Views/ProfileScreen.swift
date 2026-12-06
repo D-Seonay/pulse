@@ -111,7 +111,7 @@ public struct ProfileScreen: View {
             SupplementsView(model: supplements)
         case .weight:
             // Chaque pesée enregistrée ou supprimée relit la page : tuile et carte Poids suivent.
-            WeightScreen(environment: model.environment) { [model] in await model.load() }
+            WeightScreen(environment: model.environment, profileBody: model.body) { [model] in await model.load() }
         case .bodyPhotos:
             if let service = model.environment.bodyPhotos, let authentication = model.environment.ownerAuthentication {
                 BodyPhotosScreen(service: service, authentication: authentication,

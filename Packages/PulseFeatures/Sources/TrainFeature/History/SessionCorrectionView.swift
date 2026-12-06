@@ -50,7 +50,8 @@ struct SessionCorrectionView: View {
                 Text(String(localized: "Ressenti", bundle: .module))
             }
             .listRowBackground(PulsePalette.surface)
-            ForEach(blocks, id: \.name) { block in
+            // Par les séries, pas par le nom : deux exercices de même nom (un exercice perso homonyme) restent distincts (#208).
+            ForEach(blocks, id: \.setIDs) { block in
                 let indices = block.setIDs.compactMap { id in visibleIndex(of: id) }
                 if !indices.isEmpty {
                     Section {
