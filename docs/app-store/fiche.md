@@ -23,7 +23,7 @@ Les rapports de plantage et de lenteur de MetricKit (livrés par iOS au lancemen
 Cohérence avec le build :
 - `Pulse/PrivacyInfo.xcprivacy` et celui de l'extension widgets : `NSPrivacyTracking` faux, aucun domaine de suivi, `NSPrivacyCollectedDataTypes` vide, API `UserDefaults` avec deux raisons. `CA92.1` : les réglages locaux de l'app sont dans `UserDefaults.standard` (le coucher déduit des nuits, le rappel de photo ou la demande de note de la 1.0.5, par exemple ; les autres suites nommées ne servent qu'aux tests d'interface en debug). `1C8F.1` : l'app et l'extension des widgets ouvrent les préférences du groupe d'apps `group.fr.seonay.pulse` (`WidgetThemeStore` et `WidgetUnitsStore`, pour le thème et l'unité de poids des widgets et des Live Activities) ; les widgets lisent aussi un fichier de ce groupe. `make lint` vérifie ces deux raisons dans les deux manifestes (`scripts/check-privacy-manifests.sh`).
 - `Pulse/Pulse.entitlements` porte `aps-environment` (capacité Push Notifications) : CloudKit s'en sert pour ses notifications silencieuses, qui importent les écritures d'un autre appareil sans rouvrir l'app (mode d'arrière-plan `remote-notification`). Pulse n'envoie aucune notification push lui-même et n'a pas de serveur : la réponse « Données non collectées » reste vraie. Le fichier porte `development`, comme Xcode l'écrit ; la signature de distribution le remplace par `production`, à contrôler sur l'archive (`codesign -d --entitlements - Pulse.app`). `make lint` vérifie la présence du droit.
-- Texte d'autorisation de lecture d'Apple Santé (`NSHealthShareUsageDescription`, en français dans `Pulse/Info.plist`, en français et en anglais dans `Pulse/InfoPlist.xcstrings`) : il cite tout ce que `HealthKitTypes.read` demande (sommeil, variabilité et fréquence cardiaques, entraînements avec leur distance et leur tracé, poids, masse grasse, taille, date de naissance, sexe) et dit, comme la politique de confidentialité, que ce qui est lu dans Apple Santé reste sur l'iPhone alors que ce que l'utilisateur saisit ou valide et les scores calculés se synchronisent par son iCloud privé. Si un type lu s'ajoute, reprends ce texte et la politique.
+- Texte d'autorisation de lecture d'Apple Santé (`NSHealthShareUsageDescription`, en français dans `Pulse/Info.plist`, en français et en anglais dans `Pulse/InfoPlist.xcstrings`) : il cite tout ce que `HealthKitTypes.read` demande (sommeil, variabilité et fréquence cardiaques, VO2 max, entraînements avec leur distance et leur tracé, poids, masse grasse, taille, date de naissance, sexe) et dit, comme la politique de confidentialité, que ce qui est lu dans Apple Santé reste sur l'iPhone alors que ce que l'utilisateur saisit ou valide et les scores calculés se synchronisent par son iCloud privé. Si un type lu s'ajoute, reprends ce texte et la politique.
 - `PrivacyInfo.xcprivacy` relu pour la course GPS : la localisation, la voix et la séance d'entraînement ne sont pas des API à raison déclarée. Rien à ajouter.
 - `PrivacyInfo.xcprivacy` relu pour les photos : l'appareil photo, le sélecteur de photos, Face ID et la protection des fichiers ne sont pas des API à raison déclarée. L'index JSON garde les dates des photos de corps ; seule sa réparation (index abîmé) lit la date de création des fichiers du conteneur de l'app, d'où `NSPrivacyAccessedAPICategoryFileTimestamp` avec la raison `C617.1`, déclarée dans le manifeste de l'app.
 - `PrivacyInfo.xcprivacy` relu pour la 1.0.5 : les raccourcis Siri (App Intents), l'export GPX et `requestReview` ne sont pas des API à raison déclarée, et aucun ne demande de clé dans `Info.plist` (les App Shortcuts n'ont pas besoin de `NSSiriUsageDescription`). Rien à ajouter.
@@ -69,7 +69,7 @@ Autres cases :
 Pulse is a fitness and recovery app in English and French: it follows the device language, with English as the fallback (labels below are given in English, French in parentheses). There is no account, no sign-in and no server.
 
 HEALTH DATA
-Pulse reads from Apple Health: sleep, HRV (SDNN), resting heart rate, heart rate, workouts (all activity types, counted in training load), body mass, body fat and, once at onboarding to prefill the profile, height, date of birth and sex. It writes: strength workouts (with estimated active energy), runs recorded with Pulse (GPS distance and route) and supplement intakes. Every permission is optional.
+Pulse reads from Apple Health: sleep, HRV (SDNN), resting heart rate, heart rate, VO2 max (read on demand for the fitness age, a training benchmark, never stored), workouts (all activity types, counted in training load), body mass, body fat and, once at onboarding to prefill the profile, height, date of birth and sex. It writes: strength workouts (with estimated active energy), runs recorded with Pulse (GPS distance and route) and supplement intakes. Every permission is optional.
 
 LOCATION AND BACKGROUND MODES
 Location ("While Using the App") is used only for a run the user starts in Pulse: to check GPS on the run's start screen, then to measure distance and draw the route. The "location" background mode keeps that run tracking while the screen is locked, until the run ends. The "audio" mode is only for spoken announcements during a run (each kilometre, and each block of a guided interval run). Without location, a run records time only. GPX export happens only when the user taps "Export as GPX".
@@ -102,7 +102,7 @@ Pulse is not a medical device; the notice appears at onboarding and in Settings.
 Pulse est une app de forme et de récupération en français. Il n'y a ni compte, ni connexion, ni serveur.
 
 DONNÉES DE SANTÉ
-Pulse lit dans Apple Santé : le sommeil, la VFC (SDNN), la fréquence cardiaque au repos, la fréquence cardiaque, les entraînements (tous types, comptés dans la charge), le poids, la masse grasse et, une seule fois à l'accueil pour préremplir le profil, la taille, la date de naissance et le sexe. Pulse écrit : les séances de musculation (avec l'énergie active estimée), les courses faites avec Pulse (distance GPS et tracé) et les prises de compléments. Chaque autorisation est facultative.
+Pulse lit dans Apple Santé : le sommeil, la VFC (SDNN), la fréquence cardiaque au repos, la fréquence cardiaque, la VO2 max (lue à la demande pour l'âge de forme, un repère d'entraînement, jamais stockée), les entraînements (tous types, comptés dans la charge), le poids, la masse grasse et, une seule fois à l'accueil pour préremplir le profil, la taille, la date de naissance et le sexe. Pulse écrit : les séances de musculation (avec l'énergie active estimée), les courses faites avec Pulse (distance GPS et tracé) et les prises de compléments. Chaque autorisation est facultative.
 
 LOCALISATION ET MODES D'ARRIÈRE-PLAN
 La localisation (« Lorsque l'app est active ») ne sert qu'à une course lancée dans Pulse : vérifier le GPS sur l'écran de départ, puis mesurer la distance et tracer le parcours. Le mode d'arrière-plan « location » garde le suivi écran verrouillé jusqu'à la fin de la course. Le mode « audio » ne sert qu'aux annonces vocales des kilomètres. Sans localisation, la course n'enregistre que le temps. L'export GPX n'a lieu que si l'utilisateur touche « Exporter en GPX ».
@@ -457,6 +457,24 @@ Source sur l'indexation par pays : la table « App Store localizations » de l'a
 (https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations), qui associe
 l'English (U.K.) à la France. Les tests publiés par des outils d'ASO (AppTweak, Appfigures) vont dans le même sens. Apple peut
 changer cette règle : vérifie la table avant de coller.
+
+## 5 quater. Prochaine soumission : âge de forme
+
+Note du 6 décembre 2026, à reprendre avec la première version qui contient l'âge de forme (carte de Stats, vue Biométrie).
+
+- **Nouveau type lu dans Apple Santé : la VO2 max** (`HKQuantityType(.vo2Max)`), lue à la demande sur 180 jours, jamais
+  stockée ni synchronisée. Le texte d'autorisation (`NSHealthShareUsageDescription`, français et anglais), la politique de
+  confidentialité (`docs/confidentialite/`, française et anglaise, datées du 6 décembre 2026) et les notes pour la revue (§4)
+  la citent déjà. Les réponses de confidentialité (§1) ne changent pas : rien ne quitte l'iPhone.
+- **Notes pour la revue** : recoller le paragraphe « HEALTH DATA » du §4, qui cite maintenant la VO2 max.
+- **Vocabulaire** : « âge de forme » en français, « Fitness age » en anglais, toujours présenté comme un repère d'entraînement,
+  pas un avis médical. Ne jamais écrire « âge biologique », « âge du cœur » ni « âge réel » dans la fiche, les nouveautés ou
+  les captures : Pulse n'est pas un dispositif médical (règle 1.4.1).
+- **Nouveautés, proposition** : « Âge de forme : Pulse compare ta VO2 max d'Apple Santé à la moyenne des gens de chaque âge.
+  Un repère d'entraînement, dans Stats, vue Biométrie. » / "Fitness age: Pulse compares your Apple Health VO2 max with the
+  average for each age. A training benchmark, in Stats, Biometrics."
+- **Source à citer si la revue la demande** : registre FRIEND (Kaminsky et al., Mayo Clinic Proceedings, 2015), VO2 max
+  moyenne par décennie et par sexe, tests sur tapis aux États-Unis. Elle est écrite dans l'écran de détail.
 
 ## 6. Avant de soumettre
 
