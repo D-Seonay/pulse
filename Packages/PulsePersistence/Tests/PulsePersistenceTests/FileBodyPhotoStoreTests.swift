@@ -47,6 +47,20 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(try await store.image(of: photo.id) == image)
     }
 
+    /// La vignette se lit seule : l'image entière n'est pas ouverte (ici, elle n'existe même plus).
+    @Test func thumbnailIsReadWithoutTheFullImage() async throws {
+        let directory = temporaryDirectory()
+        let store = FileBodyPhotoStore(directory: directory)
+        let photo = bodyPhoto(.front)
+        let image = Sample.photoImage(seed: 3)
+        try await store.save(photo, image: image)
+        #expect(try await store.thumbnail(of: photo.id) == image.thumbnail)
+
+        try FileManager.default.removeItem(at: directory.appendingPathComponent("\(photo.id.uuidString).jpg"))
+        #expect(try await store.thumbnail(of: photo.id) == image.thumbnail)
+        #expect(try await store.thumbnail(of: UUID()) == nil, "Une photo inconnue n'a pas de vignette")
+    }
+
     @Test func saveWithSameIDReplaces() async throws {
         let store = FileBodyPhotoStore(directory: temporaryDirectory())
         let photo = bodyPhoto(.front)

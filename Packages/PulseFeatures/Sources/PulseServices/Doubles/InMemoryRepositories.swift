@@ -289,6 +289,8 @@ public actor InMemorySessionPhotoRepository: SessionPhotoRepository {
 /// Les photos de corps en mémoire : `save` remplace la photo de même identifiant, `deleteAll` vide tout.
 public actor InMemoryBodyPhotoStore: BodyPhotoStore {
     private var stored: [UUID: (photo: BodyPhoto, image: PhotoImage)] = [:]
+    /// Les lectures d'images entières, pour vérifier qu'une liste de vignettes n'en fait aucune.
+    public private(set) var imageReads = 0
 
     public init() {}
 
@@ -297,7 +299,12 @@ public actor InMemoryBodyPhotoStore: BodyPhotoStore {
     }
 
     public func image(of photoID: UUID) async throws -> PhotoImage? {
-        stored[photoID]?.image
+        imageReads += 1
+        return stored[photoID]?.image
+    }
+
+    public func thumbnail(of photoID: UUID) async throws -> Data? {
+        stored[photoID]?.image.thumbnail
     }
 
     public func save(_ photo: BodyPhoto, image: PhotoImage) async throws {
