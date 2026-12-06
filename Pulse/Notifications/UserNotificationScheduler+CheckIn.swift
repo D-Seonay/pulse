@@ -14,6 +14,8 @@ extension UserNotificationScheduler: CheckInReminderScheduling {
     /// Le début de l'identifiant d'une réponse rapide, suivi de `CheckInQuickAnswer.rawValue`.
     static let checkInAnswerPrefix = "fr.seonay.pulse.check-in.answer."
     static let checkInDayKey = "checkInDay"
+    /// Le jour civil du rappel, « 2026-11-20 » (#216) ; `checkInDayKey` reste écrit pour une version d'avant.
+    static let checkInCivilDayKey = "checkInCivilDay"
 
     /// La catégorie des rappels de check-in, avec ses trois réponses : à enregistrer au lancement.
     static var checkInCategories: Set<UNNotificationCategory> {
@@ -42,9 +44,9 @@ extension UserNotificationScheduler: CheckInReminderScheduling {
         for reminder in reminders {
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
             let request = UNNotificationRequest(identifier: Self.checkInIdentifier(reminder, calendar: calendar),
-                                                content: Self.checkInContent(reminder),
+                                                content: Self.checkInContent(reminder, calendar: calendar),
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
-            try? await center.add(request)
+            await center.addLogged(request)
         }
     }
 
@@ -54,13 +56,14 @@ extension UserNotificationScheduler: CheckInReminderScheduling {
         return checkInPrefix + String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
     }
 
-    static func checkInContent(_ reminder: CheckInReminder) -> UNMutableNotificationContent {
+    static func checkInContent(_ reminder: CheckInReminder, calendar: Calendar = .current) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body
         content.sound = .default
         content.categoryIdentifier = checkInCategory
-        content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue, checkInDayKey: reminder.day.timeIntervalSince1970]
+        content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue, checkInDayKey: reminder.day.timeIntervalSince1970,
+                            checkInCivilDayKey: ReminderDay.key(for: reminder.day, calendar: calendar)]
         return content
     }
 }

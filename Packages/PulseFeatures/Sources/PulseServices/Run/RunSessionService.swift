@@ -187,7 +187,12 @@ public actor RunSessionService {
         consume(points: points, heartRates: heartRates)
 
         await activity.start(activityState(of: active, at: startedAt))
-        try? await drafts.save(draft)
+        // Un premier brouillon non écrit ne retient pas le départ : la sauvegarde suivante, 10 s plus tard, le réécrit en entier.
+        do {
+            try await drafts.save(draft)
+        } catch {
+            logger.failure("Premier brouillon de course non enregistré", error)
+        }
         // Pas de rappel d'oubli au départ : il attend le premier point retenu (voir `ActiveRun.watchesForgetting`).
         publish()
         // Le premier bloc d'un fractionné guidé est dit dès le départ.

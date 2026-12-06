@@ -41,7 +41,11 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         return await writeAccess()
     }
 
+    /// Un entraînement déjà écrit pour la même séance est rendu au lieu d'en écrire un second (#216) : l'app tuée entre
+    /// l'écriture dans Apple Santé et l'enregistrement de son identifiant dans Pulse ne laisse plus d'entraînement orphelin au
+    /// nouvel essai.
     public func save(_ entry: StrengthWorkoutEntry) async throws -> UUID {
+        if let existing = await savedWorkout(for: entry.sessionID) { return existing }
         let configuration = HKWorkoutConfiguration()
         configuration.activityType = .traditionalStrengthTraining
         let builder = HKWorkoutBuilder(healthStore: store, configuration: configuration, device: .local())
@@ -56,6 +60,22 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         try await builder.endCollection(at: entry.end)
         guard let workout = try await builder.finishWorkout() else { throw WriteError.notSaved }
         return workout.uuid
+    }
+
+    /// L'entraînement que Pulse a déjà écrit pour la séance `sessionID`, repéré par son identifiant externe, comme
+    /// `HealthKitRunRecorder` ; `nil` si la lecture échoue (iPhone verrouillé) ou ne trouve rien.
+    private func savedWorkout(for sessionID: UUID) async -> UUID? {
+        let ownWorkout = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForObjects(withMetadataKey: HKMetadataKeyExternalUUID, allowedValues: [sessionID.uuidString]),
+            HKQuery.predicateForObjects(from: HKSource.default())
+        ])
+        let descriptor = HKSampleQueryDescriptor(predicates: [.workout(ownWorkout)], sortDescriptors: [], limit: 1)
+        do {
+            return try await descriptor.result(for: store).first?.uuid
+        } catch {
+            logger.failure("Lecture de la séance déjà écrite en échec", error)
+            return nil
+        }
     }
 
     public func deleteWorkout(id: UUID) async throws {

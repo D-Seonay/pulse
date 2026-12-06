@@ -17,6 +17,9 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
     static let supplementTakeAction = "fr.seonay.pulse.supplement.take"
     static let supplementIDKey = "supplementID"
     static let supplementDayKey = "day"
+    /// Le jour civil du rappel, « 2026-11-20 » (#216) : `supplementDayKey`, un instant absolu, change de jour avec le fuseau.
+    /// Il reste écrit pour une version d'avant qui relirait la notification.
+    static let supplementCivilDayKey = "civilDay"
     /// Le début de l'identifiant d'un rappel de coucher, suivi du jour du soir concerné.
     static let bedtimePrefix = "fr.seonay.pulse.bedtime."
     /// Un seul identifiant : chaque report du rappel remplace le précédent.
@@ -102,7 +105,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         for reminder in reminders {
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
             let request = UNNotificationRequest(identifier: Self.supplementIdentifier(reminder, calendar: calendar),
-                                                content: Self.supplementContent(reminder),
+                                                content: Self.supplementContent(reminder, calendar: calendar),
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
             await center.addLogged(request)
         }
@@ -115,7 +118,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return "\(supplementPrefix)\(reminder.supplementID.uuidString).\(day)"
     }
 
-    static func supplementContent(_ reminder: SupplementReminder) -> UNMutableNotificationContent {
+    static func supplementContent(_ reminder: SupplementReminder, calendar: Calendar = .current) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body
@@ -124,7 +127,8 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         content.userInfo = [
             NotificationRouter.linkKey: AppLink.supplements.rawValue,
             supplementIDKey: reminder.supplementID.uuidString,
-            supplementDayKey: reminder.day.timeIntervalSince1970
+            supplementDayKey: reminder.day.timeIntervalSince1970,
+            supplementCivilDayKey: ReminderDay.key(for: reminder.day, calendar: calendar)
         ]
         return content
     }
