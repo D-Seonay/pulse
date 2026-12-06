@@ -1,4 +1,5 @@
 import Foundation
+import PulseDesignSystem
 import PulseDomain
 import PulseLocaleTesting
 import PulseRecoveryEngine
@@ -40,19 +41,37 @@ struct FitnessAgeTextTests {
         }
     }
 
+    @Test func theNumberAndItsUnitAreSplitForTheCard() {
+        func parts(_ years: Int, _ bound: FitnessAge.Bound? = nil) -> [String] {
+            let parts = FitnessAgeText.ageParts(FitnessAge(years: years, bound: bound))
+            return [parts.number, parts.unit]
+        }
+        #expect(parts(32) == ["32", "ans"])
+        #expect(parts(20, .lower) == ["20", "ans ou moins"])
+        #expect(parts(80, .upper) == ["80", "ans ou plus"])
+        // Le pluriel suit le mécanisme du catalogue, même hors de l'échelle.
+        #expect(parts(1) == ["1", "an"])
+        AppLanguage.inEnglish {
+            #expect(parts(32) == ["32", "years"])
+            #expect(parts(1) == ["1", "year"])
+            #expect(parts(20, .lower) == ["20", "years or younger"])
+            #expect(parts(80, .upper) == ["80", "years or older"])
+        }
+    }
+
     @Test func theGapIsSaidAgainstTheChronologicalAge() {
         #expect(FitnessAgeText.gap(estimate(32, gap: -4)) == "4 ans de moins que ton âge")
         #expect(FitnessAgeText.gap(estimate(37, gap: 1)) == "1 an de plus que ton âge")
         #expect(FitnessAgeText.gap(estimate(35, gap: -1)) == "1 an de moins que ton âge")
         #expect(FitnessAgeText.gap(estimate(38, gap: 2)) == "2 ans de plus que ton âge")
-        #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "ton âge")
+        #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "C'est ton âge")
         #expect(FitnessAgeText.gap(estimate(20, bound: .lower, gap: -16)) == "au moins 16 ans de moins que ton âge")
         #expect(FitnessAgeText.gap(estimate(80, bound: .upper, civil: 79, gap: 1)) == "au moins 1 an de plus que ton âge")
         #expect(FitnessAgeText.gap(estimate(32, civil: nil, gap: nil)) == nil)
         AppLanguage.inEnglish {
             #expect(FitnessAgeText.gap(estimate(32, gap: -4)) == "4 years younger than your age")
             #expect(FitnessAgeText.gap(estimate(37, gap: 1)) == "1 year older than your age")
-            #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "your age")
+            #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "Same as your age")
             #expect(FitnessAgeText.gap(estimate(20, bound: .lower, gap: -16)) == "at least 16 years younger than your age")
         }
     }
@@ -130,6 +149,71 @@ struct FitnessAgeTextTests {
             #expect(FitnessAgeText.referenceCaption(estimate(20, bound: .lower, civil: 17)) == "Average for men aged 20 years or younger")
             #expect(FitnessAgeText.measures(estimate(32, count: 1), calendar: Self.calendar, today: today)
                 == "1 measurement in 90 days, on Dec 3")
+        }
+    }
+
+    // MARK: - Carte en trame de points
+
+    @Test func theGapIsWrittenOnTwoLinesNextToTheNumber() {
+        #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)) == ["4 ans de moins", "que ton âge"])
+        #expect(FitnessAgeText.gapLines(estimate(37, gap: 1)) == ["1 an de plus", "que ton âge"])
+        #expect(FitnessAgeText.gapLines(estimate(20, bound: .lower, gap: -16)) == ["au moins 16 ans de moins", "que ton âge"])
+        #expect(FitnessAgeText.gapLines(estimate(80, bound: .upper, civil: 79, gap: 1)) == ["au moins 1 an de plus", "que ton âge"])
+        #expect(FitnessAgeText.gapLines(estimate(36, gap: 0)) == ["C'est ton âge"])
+        #expect(spoken(estimate(36, gap: 0)).hasPrefix("Âge de forme, 36 ans, C'est ton âge, 13 mesures"))
+        #expect(FitnessAgeText.gapLines(estimate(32, civil: nil, gap: nil)).isEmpty)
+        // Les deux lignes disent la même chose que la phrase de VoiceOver.
+        #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)).joined(separator: " ") == FitnessAgeText.gap(estimate(32, gap: -4)))
+        AppLanguage.inEnglish {
+            #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)) == ["4 years younger", "than your age"])
+            #expect(FitnessAgeText.gapLines(estimate(36, gap: 0)) == ["Same as your age"])
+            #expect(FitnessAgeText.gapLines(estimate(37, gap: 1)) == ["1 year older", "than your age"])
+            #expect(FitnessAgeText.gapLines(estimate(20, bound: .lower, gap: -16)) == ["at least 16 years younger", "than your age"])
+            #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)).joined(separator: " ") == FitnessAgeText.gap(estimate(32, gap: -4)))
+        }
+    }
+
+    @Test func aSingleMeasureIsAReserveOnTheCard() {
+        func reserves(_ estimate: FitnessAgeEstimate) -> [String] {
+            FitnessAgeText.reserves(estimate, calendar: Self.calendar, today: Self.today)
+        }
+        let single = "Une seule mesure, le 3 déc. Le chiffre se précisera avec les prochaines sorties."
+        #expect(reserves(estimate(32, count: 1)) == [single])
+        #expect(reserves(estimate(32, count: 2)).isEmpty)
+        #expect(reserves(estimate(32, sex: .unspecified)) == [FitnessAgeText.unspecifiedSexNote])
+        #expect(reserves(estimate(32, sex: .unspecified, count: 1)) == [single, FitnessAgeText.unspecifiedSexNote])
+        AppLanguage.inEnglish {
+            #expect(reserves(estimate(32, count: 1)) == ["Only one measurement, on Dec 3. The number will sharpen with your next outings."])
+        }
+    }
+
+    @Test func theLegendNamesTheFilledDotAndTheRing() {
+        #expect(FitnessAgeText.title == "Âge de forme")
+        #expect(FitnessAgeText.ownAgeLegend(years: 36) == "Ton âge, 36 ans")
+        #expect(FitnessAgeText.ownAgeLegend(years: 21) == "Ton âge, 21 ans")
+        AppLanguage.inEnglish {
+            #expect(FitnessAgeText.ownAgeLegend(years: 36) == "Your age, 36")
+        }
+    }
+
+    @Test func theScaleRunsFrom20To80EveryTwoYears() {
+        let scale = FitnessAgeScale.dots(estimate(32))
+        #expect(scale.count == 31)
+        #expect(scale.prefix(7).allSatisfy { $0 == .filled } && scale[8] == .ring && scale[7] == .faint)
+        #expect(FitnessAgeScale.labels.map(\.index) == [0, 10, 20, 30])
+        #expect(FitnessAgeScale.labels.map(\.text) == ["20", "40", "60", "80 ans"])
+        // Les bornes : le premier point seul, ou toute la rangée.
+        #expect(FitnessAgeScale.dots(estimate(20, bound: .lower)).filter { $0 == .filled }.count == 1)
+        #expect(FitnessAgeScale.dots(estimate(80, bound: .upper, civil: 60)).filter { $0 == .faint }.isEmpty)
+        // Sans date de naissance ou hors de 20 à 80 ans : pas d'anneau, et la légende ne cite pas l'âge.
+        for civil in [nil, 17, 84] as [Int?] {
+            let estimate = estimate(32, civil: civil)
+            #expect(FitnessAgeScale.dots(estimate).allSatisfy { $0 == .filled || $0 == .faint })
+            #expect(FitnessAgeScale.ownAge(estimate) == nil)
+        }
+        #expect(FitnessAgeScale.ownAge(estimate(32)) == 36)
+        AppLanguage.inEnglish {
+            #expect(FitnessAgeScale.labels.map(\.text) == ["20", "40", "60", "80 years"])
         }
     }
 
