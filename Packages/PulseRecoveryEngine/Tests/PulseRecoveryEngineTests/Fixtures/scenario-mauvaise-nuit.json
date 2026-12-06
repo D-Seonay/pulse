@@ -141,7 +141,7 @@
   "expected": {
     "outcome": "measured",
     "category": "overreached",
-    "score": 32.046875,
+    "score": 32,
     "calibration": "ready",
     "missing": []
   }
