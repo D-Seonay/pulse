@@ -733,6 +733,16 @@
         }
       }
     },
+    "%lld mesures, la dernière le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld measurements, the latest on %@"
+          }
+        }
+      }
+    },
     "%lld reps" : {
       "localizations" : {
         "en" : {
@@ -1019,6 +1029,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 measurement in 90 days, on %@"
+          }
+        }
+      }
+    },
+    "1 mesure, le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 measurement, on %@"
           }
         }
       }
@@ -1853,6 +1873,16 @@
         }
       }
     },
+    "Connecter Apple Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Apple Health"
+          }
+        }
+      }
+    },
     "Course" : {
       "localizations" : {
         "en" : {
@@ -2329,6 +2359,16 @@
         }
       }
     },
+    "Hommes et femmes confondus : précise ton sexe dans ton profil pour un repère plus juste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Men and women together: add your sex in your profile for a closer benchmark."
+          }
+        }
+      }
+    },
     "Il ouvre la progression de l'exercice. Garde le doigt sur un record de force ou de course pour le partager." : {
       "localizations" : {
         "fr" : {
@@ -2469,12 +2509,12 @@
         }
       }
     },
-    "L'Apple Watch mesure ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes." : {
+    "L'Apple Watch estime ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple Watch measures your VO2 max during an outdoor walk, run or hike of at least 20 minutes."
+            "value" : "Apple Watch estimates your VO2 max during an outdoor walk, run or hike of at least 20 minutes."
           }
         }
       }
@@ -2737,86 +2777,32 @@
         }
       }
     },
-    "Moyenne des femmes de %lld ans" : {
+    "Moyenne des femmes de %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average for women aged %lld"
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Moyenne des femmes de %lld an"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Moyenne des femmes de %lld ans"
-                }
-              }
-            }
+            "value" : "Average for women aged %@"
           }
         }
       }
     },
-    "Moyenne des hommes de %lld ans" : {
+    "Moyenne des hommes de %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average for men aged %lld"
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Moyenne des hommes de %lld an"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Moyenne des hommes de %lld ans"
-                }
-              }
-            }
+            "value" : "Average for men aged %@"
           }
         }
       }
     },
-    "Moyenne des hommes et des femmes de %lld ans" : {
+    "Moyenne des hommes et des femmes de %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Average for men and women aged %lld"
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Moyenne des hommes et des femmes de %lld an"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Moyenne des hommes et des femmes de %lld ans"
-                }
-              }
-            }
+            "value" : "Average for men and women aged %@"
           }
         }
       }
@@ -3187,22 +3173,22 @@
         }
       }
     },
-    "Pulse compare ta VO2 max, mesurée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge (hommes et femmes confondus : ton profil ne précise pas ton sexe)." : {
+    "Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge (hommes et femmes confondus : ton profil ne précise pas ton sexe)." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse compares your VO2 max, measured by Apple Watch and read from Apple Health, with the average VO2 max of people of each age (men and women together: your profile doesn't give your sex)."
+            "value" : "Pulse compares your VO2 max, estimated by Apple Watch and read from Apple Health, with the average VO2 max of people of each age (men and women together: your profile doesn't give your sex)."
           }
         }
       }
     },
-    "Pulse compare ta VO2 max, mesurée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, du même sexe que toi." : {
+    "Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, du même sexe que toi." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse compares your VO2 max, measured by Apple Watch and read from Apple Health, with the average VO2 max of people of each age and of your sex."
+            "value" : "Pulse compares your VO2 max, estimated by Apple Watch and read from Apple Health, with the average VO2 max of people of each age and of your sex."
           }
         }
       }
@@ -3213,6 +3199,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse works it out from the VO2 max in Apple Health. Allow Pulse to read it to see yours."
+          }
+        }
+      }
+    },
+    "Pulse le calcule à partir de la VO2 max d'Apple Santé. Connecte Apple Santé pour l'afficher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse works it out from the VO2 max in Apple Health. Connect Apple Health to see yours."
           }
         }
       }

@@ -50,15 +50,30 @@ enum FitnessAgeText {
         String(localized: "Renseigne ta date de naissance dans les paramètres de ton profil pour comparer avec ton âge.", bundle: .module)
     }
 
-    /// Les lignes sous le chiffre : l'écart (ou l'invitation à renseigner la date de naissance), puis l'évolution.
-    static func details(_ estimate: FitnessAgeEstimate) -> [String] {
-        let first = estimate.chronologicalAge == nil ? birthDateInvite : gap(estimate)
-        return [first, change(estimate)].compactMap { $0 }
+    /// « 1 mesure, le 8 sept. », « 6 mesures, la dernière le 2 déc. » : ce sur quoi repose le chiffre.
+    static func basis(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> String {
+        let date = StatsText.shortDate(estimate.measuredAt, calendar: calendar, today: today)
+        return estimate.sampleCount == 1
+            ? String(localized: "1 mesure, le \(date)", bundle: .module)
+            : String(localized: "\(estimate.sampleCount) mesures, la dernière le \(date)", bundle: .module)
     }
 
-    /// Ce que VoiceOver dit de la carte, d'une phrase : le titre, le chiffre, l'écart et l'évolution.
-    static func spoken(_ estimate: FitnessAgeEstimate) -> String {
-        ([title, age(estimate.age)] + details(estimate)).joined(separator: ", ")
+    /// Sans sexe dans le profil, l'âge est comparé à la moyenne des deux courbes : l'écart avec la courbe d'un sexe est grand.
+    static var unspecifiedSexNote: String {
+        String(localized: "Hommes et femmes confondus : précise ton sexe dans ton profil pour un repère plus juste.", bundle: .module)
+    }
+
+    /// Les lignes sous le chiffre : l'écart (ou l'invitation à renseigner la date de naissance), l'évolution, les mesures
+    /// retenues, puis la réserve sur le sexe quand le profil ne le précise pas.
+    static func details(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> [String] {
+        let first = estimate.chronologicalAge == nil ? birthDateInvite : gap(estimate)
+        let sexNote = estimate.sex == .unspecified ? unspecifiedSexNote : nil
+        return [first, change(estimate), basis(estimate, calendar: calendar, today: today), sexNote].compactMap { $0 }
+    }
+
+    /// Ce que VoiceOver dit de la carte, d'une phrase : le titre, le chiffre, l'écart, l'évolution, les mesures et la mention.
+    static func spoken(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> String {
+        ([title, age(estimate.age)] + details(estimate, calendar: calendar, today: today) + [disclaimer]).joined(separator: ", ")
     }
 
     static var emptyTitle: String { String(localized: "Pas encore d'âge de forme", bundle: .module) }
@@ -66,10 +81,15 @@ enum FitnessAgeText {
         String(localized: "Pulse le calcule à partir de la VO2 max d'Apple Santé. Autorise sa lecture pour l'afficher.", bundle: .module)
     }
     static var authorize: String { String(localized: "Autoriser la VO2 max", bundle: .module) }
+    /// Apple Santé jamais demandé : la feuille d'iOS montrera tous les types lus, pas la seule VO2 max.
+    static var healthAccessReason: String {
+        String(localized: "Pulse le calcule à partir de la VO2 max d'Apple Santé. Connecte Apple Santé pour l'afficher.", bundle: .module)
+    }
+    static var connectHealth: String { String(localized: "Connecter Apple Santé", bundle: .module) }
     static var noMeasurement: String { String(localized: "Aucune mesure de VO2 max sur les 90 derniers jours.", bundle: .module) }
     static var watchHint: String {
         String(localized: """
-        L'Apple Watch mesure ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes.
+        L'Apple Watch estime ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes.
         """, bundle: .module)
     }
     static var accessHint: String {
@@ -108,13 +128,18 @@ enum FitnessAgeText {
             : String(localized: "Médiane de \(estimate.sampleCount) mesures sur 90 jours. Dernière mesure le \(date)", bundle: .module)
     }
 
-    /// « Moyenne des hommes de 36 ans » ; `nil` sans date de naissance.
+    /// « Moyenne des hommes de 36 ans » ; hors de 20–80 ans, la valeur est celle de la borne et la légende le dit (« de 20 ans
+    /// ou moins », « de 80 ans ou plus »). `nil` sans date de naissance.
     static func referenceCaption(_ estimate: FitnessAgeEstimate) -> String? {
         guard let years = estimate.chronologicalAge, estimate.referenceVO2Max != nil else { return nil }
+        let range = FitnessAge.range
+        let shown: FitnessAge = years < range.lowerBound ? FitnessAge(years: range.lowerBound, bound: .lower)
+            : years > range.upperBound ? FitnessAge(years: range.upperBound, bound: .upper) : FitnessAge(years: years)
+        let ageText = age(shown)
         switch estimate.sex {
-        case .male: return String(localized: "Moyenne des hommes de \(years) ans", bundle: .module)
-        case .female: return String(localized: "Moyenne des femmes de \(years) ans", bundle: .module)
-        case .unspecified: return String(localized: "Moyenne des hommes et des femmes de \(years) ans", bundle: .module)
+        case .male: return String(localized: "Moyenne des hommes de \(ageText)", bundle: .module)
+        case .female: return String(localized: "Moyenne des femmes de \(ageText)", bundle: .module)
+        case .unspecified: return String(localized: "Moyenne des hommes et des femmes de \(ageText)", bundle: .module)
         }
     }
 
@@ -122,11 +147,11 @@ enum FitnessAgeText {
     static func method(sex: Sex) -> String {
         let reference = sex == .unspecified
             ? String(localized: """
-            Pulse compare ta VO2 max, mesurée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge \
+            Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge \
             (hommes et femmes confondus : ton profil ne précise pas ton sexe).
             """, bundle: .module)
             : String(localized: """
-            Pulse compare ta VO2 max, mesurée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, \
+            Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, \
             du même sexe que toi.
             """, bundle: .module)
         let example = String(localized: """

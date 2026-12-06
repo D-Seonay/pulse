@@ -17,6 +17,12 @@ struct FitnessAgeTextTests {
     private static let measuredAt = DateComponents(calendar: calendar, timeZone: calendar.timeZone, year: 2026, month: 12, day: 3,
                                                    hour: 8).date ?? .distantPast
 
+    private static let today = measuredAt.addingTimeInterval(3 * 86_400)
+
+    private func spoken(_ estimate: FitnessAgeEstimate) -> String {
+        FitnessAgeText.spoken(estimate, calendar: Self.calendar, today: Self.today)
+    }
+
     private func estimate(_ years: Int, bound: FitnessAge.Bound? = nil, sex: Sex = .male, count: Int = 13, civil: Int? = 36,
                           gap: Int? = nil, reference: Double? = 42.54, change: Int? = nil) -> FitnessAgeEstimate {
         FitnessAgeEstimate(age: FitnessAge(years: years, bound: bound), sex: sex, vo2Max: 44.84, measuredAt: Self.measuredAt,
@@ -65,17 +71,44 @@ struct FitnessAgeTextTests {
 
     @Test func voiceOverReadsTheCardInOneSentence() {
         let full = estimate(32, gap: -4, change: -1)
-        #expect(FitnessAgeText.spoken(full) == "Âge de forme, 32 ans, 4 ans de moins que ton âge, 1 an de moins qu'il y a trois mois")
-        #expect(FitnessAgeText.spoken(estimate(32, civil: nil))
-            == "Âge de forme, 32 ans, \(FitnessAgeText.birthDateInvite)")
+        #expect(spoken(full) == """
+        Âge de forme, 32 ans, 4 ans de moins que ton âge, 1 an de moins qu'il y a trois mois, 13 mesures, la dernière le 3 déc., \
+        Repère d'entraînement, pas un avis médical.
+        """)
+        #expect(spoken(estimate(32, civil: nil)).hasPrefix("Âge de forme, 32 ans, \(FitnessAgeText.birthDateInvite), 13 mesures"))
         AppLanguage.inEnglish {
-            #expect(FitnessAgeText.spoken(full)
-                == "Fitness age, 32 years, 4 years younger than your age, 1 year younger than three months ago")
+            #expect(spoken(full) == """
+            Fitness age, 32 years, 4 years younger than your age, 1 year younger than three months ago, 13 measurements, \
+            the latest on Dec 3, A training benchmark, not medical advice.
+            """)
+        }
+    }
+
+    @Test func theCardSaysWhatTheNumberRestsOn() {
+        func basis(_ estimate: FitnessAgeEstimate) -> String {
+            FitnessAgeText.basis(estimate, calendar: Self.calendar, today: Self.today)
+        }
+        #expect(basis(estimate(32, count: 1)) == "1 mesure, le 3 déc.")
+        #expect(basis(estimate(32, count: 6)) == "6 mesures, la dernière le 3 déc.")
+        AppLanguage.inEnglish {
+            #expect(basis(estimate(32, count: 1)) == "1 measurement, on Dec 3")
+            #expect(basis(estimate(32, count: 6)) == "6 measurements, the latest on Dec 3")
+        }
+    }
+
+    @Test func anUnspecifiedSexIsSaidOnTheCard() {
+        let note = "Hommes et femmes confondus : précise ton sexe dans ton profil pour un repère plus juste."
+        let lines = FitnessAgeText.details(estimate(24, sex: .unspecified, gap: -12), calendar: Self.calendar, today: Self.today)
+        #expect(lines == ["12 ans de moins que ton âge", "13 mesures, la dernière le 3 déc.", note])
+        #expect(spoken(estimate(24, sex: .unspecified, gap: -12)).contains(note))
+        #expect(!spoken(estimate(24, sex: .female, gap: -12)).contains(note))
+        AppLanguage.inEnglish {
+            #expect(FitnessAgeText.unspecifiedSexNote == "Men and women together: add your sex in your profile for a closer benchmark.")
         }
     }
 
     @Test func theDetailGivesTheMeasureItsDateAndTheReference() {
-        let today = Self.measuredAt.addingTimeInterval(3 * 86_400)
+        let today = Self.today
         #expect(FitnessAgeText.vo2Max(44.84) == "44,8 mL/kg/min")
         #expect(FitnessAgeText.vo2MaxSpoken(44.84) == "44,8 millilitres par kilo et par minute")
         #expect(FitnessAgeText.measures(estimate(32), calendar: Self.calendar, today: today)
@@ -86,9 +119,15 @@ struct FitnessAgeTextTests {
         #expect(FitnessAgeText.referenceCaption(estimate(32, sex: .female)) == "Moyenne des femmes de 36 ans")
         #expect(FitnessAgeText.referenceCaption(estimate(32, sex: .unspecified)) == "Moyenne des hommes et des femmes de 36 ans")
         #expect(FitnessAgeText.referenceCaption(estimate(32, civil: nil, reference: nil)) == nil)
+        // Hors de 20–80 ans, la valeur affichée est celle de la borne : la légende ne cite pas l'âge réel.
+        #expect(FitnessAgeText.referenceCaption(estimate(20, bound: .lower, civil: 17)) == "Moyenne des hommes de 20 ans ou moins")
+        #expect(FitnessAgeText.referenceCaption(estimate(60, sex: .female, civil: 84)) == "Moyenne des femmes de 80 ans ou plus")
+        #expect(FitnessAgeText.referenceCaption(estimate(32, civil: 20)) == "Moyenne des hommes de 20 ans")
+        #expect(FitnessAgeText.referenceCaption(estimate(32, civil: 80)) == "Moyenne des hommes de 80 ans")
         AppLanguage.inEnglish {
             #expect(FitnessAgeText.vo2Max(44.84) == "44.8 mL/kg/min")
-            #expect(FitnessAgeText.referenceCaption(estimate(32, sex: .female)) == "Average for women aged 36")
+            #expect(FitnessAgeText.referenceCaption(estimate(32, sex: .female)) == "Average for women aged 36 years")
+            #expect(FitnessAgeText.referenceCaption(estimate(20, bound: .lower, civil: 17)) == "Average for men aged 20 years or younger")
             #expect(FitnessAgeText.measures(estimate(32, count: 1), calendar: Self.calendar, today: today)
                 == "1 measurement in 90 days, on Dec 3")
         }
@@ -98,7 +137,8 @@ struct FitnessAgeTextTests {
     @Test func noTextSoundsLikeADiagnosis() {
         let texts = [FitnessAgeText.title, FitnessAgeText.disclaimer, FitnessAgeText.method(sex: .male),
                      FitnessAgeText.method(sex: .unspecified), FitnessAgeText.source, FitnessAgeText.whatMovesIt,
-                     FitnessAgeText.noMeasurement, FitnessAgeText.watchHint, FitnessAgeText.authorizationReason]
+                     FitnessAgeText.noMeasurement, FitnessAgeText.watchHint, FitnessAgeText.authorizationReason,
+                     FitnessAgeText.healthAccessReason, FitnessAgeText.unspecifiedSexNote]
         let forbidden = ["biologique", "âge du cœur", "âge réel", "espérance", "biological", "heart age", "real age", "expectancy"]
         let english = AppLanguage.inEnglish {
             [FitnessAgeText.title, FitnessAgeText.disclaimer, FitnessAgeText.method(sex: .male), FitnessAgeText.source,
@@ -110,6 +150,17 @@ struct FitnessAgeTextTests {
         }
         #expect(FitnessAgeText.disclaimer == "Repère d'entraînement, pas un avis médical.")
         #expect(FitnessAgeText.watchHint
-            == "L'Apple Watch mesure ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes.")
+            == "L'Apple Watch estime ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes.")
+    }
+
+    /// La VO2 max de l'Apple Watch est une estimation : aucun texte ne dit qu'elle la mesure.
+    @Test func theWatchEstimatesTheVO2Max() {
+        let french = [FitnessAgeText.method(sex: .male), FitnessAgeText.method(sex: .unspecified), FitnessAgeText.watchHint]
+        let english = AppLanguage.inEnglish {
+            [FitnessAgeText.method(sex: .male), FitnessAgeText.method(sex: .unspecified), FitnessAgeText.watchHint]
+        }
+        #expect(french.allSatisfy { $0.contains("estim") && !$0.contains("mesurée par") && !$0.contains("mesure ta") })
+        #expect(english.allSatisfy { $0.contains("estimate") && !$0.contains("measure") })
+        #expect(FitnessAgeText.connectHealth == "Connecter Apple Santé" && FitnessAgeText.authorize == "Autoriser la VO2 max")
     }
 }

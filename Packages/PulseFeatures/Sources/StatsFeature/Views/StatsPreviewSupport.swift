@@ -64,7 +64,8 @@ enum StatsPreviewSupport {
         let health = ScenarioHealthSource(scenario: withHistory ? .goodNight : .noData, now: now, calendar: calendar)
         return StatsEnvironment(service: service, train: train, calendar: calendar, now: clock,
                                 nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock),
-                                fitnessAge: FitnessAgeService(profiles: profiles, source: health, requestAccess: {}, calendar: calendar,
+                                fitnessAge: FitnessAgeService(profiles: profiles, source: health, healthWasRequested: { true },
+                                                              requestAccess: {}, calendar: calendar,
                                                               now: clock))
     }
 

@@ -34,8 +34,8 @@ extension StatsModelTests {
 
     private func model(source: any HealthFitnessSource, requestAccess: @escaping @Sendable () async throws -> Void = {}) -> StatsModel {
         var environment = environment
-        environment.fitnessAge = FitnessAgeService(profiles: InMemoryProfileRepository(), source: source, requestAccess: requestAccess,
-                                                   calendar: environment.calendar, now: environment.now)
+        environment.fitnessAge = FitnessAgeService(profiles: InMemoryProfileRepository(), source: source, healthWasRequested: { true },
+                                                   requestAccess: requestAccess, calendar: environment.calendar, now: environment.now)
         return StatsModel(environment: environment)
     }
 

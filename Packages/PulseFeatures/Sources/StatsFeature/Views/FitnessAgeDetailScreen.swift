@@ -18,6 +18,7 @@ struct FitnessAgeDetailScreen: View {
                 } else {
                     // La mesure a disparu pendant que l'écran était ouvert (relecture) : la carte dit quoi faire.
                     FitnessAgeCard(reading: model.fitnessAge, failed: model.fitnessAgeFailed, isAuthorizing: model.isAuthorizingFitnessAge,
+                                   calendar: model.environment.calendar, today: model.environment.now(),
                                    onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: {})
                 }
             }
@@ -32,14 +33,15 @@ struct FitnessAgeDetailScreen: View {
     @ViewBuilder
     private func content(_ estimate: FitnessAgeEstimate) -> some View {
         let calendar = model.environment.calendar
+        let today = model.environment.now()
         ObsidianCard {
-            FitnessAgeSummary(estimate: estimate)
+            FitnessAgeSummary(estimate: estimate, calendar: calendar, today: today)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(FitnessAgeText.spoken(estimate))
+                .accessibilityLabel(FitnessAgeText.spoken(estimate, calendar: calendar, today: today))
         }
         StatsChartCard(title: FitnessAgeText.vo2MaxTitle) {
             measure(value: estimate.vo2Max,
-                    caption: FitnessAgeText.measures(estimate, calendar: calendar, today: model.environment.now()))
+                    caption: FitnessAgeText.measures(estimate, calendar: calendar, today: today))
             if let reference = estimate.referenceVO2Max, let caption = FitnessAgeText.referenceCaption(estimate) {
                 Rectangle().fill(PulsePalette.line).frame(height: 1)
                 Text(FitnessAgeText.referenceTitle)

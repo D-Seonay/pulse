@@ -83,7 +83,7 @@ struct StatsModelTests {
             nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock),
             fitnessAge: FitnessAgeService(
                 profiles: profiles, source: ScenarioHealthSource(scenario: .goodNight, now: now, calendar: calendar),
-                requestAccess: {}, calendar: calendar, now: clock))
+                healthWasRequested: { true }, requestAccess: {}, calendar: calendar, now: clock))
     }
 
     @Test func loadFillsSnapshot() async {

@@ -8,11 +8,11 @@ struct FitnessAgeServiceTests {
     private let now = TestClock.date("2026-12-06T12:00")
     private let profiles = InMemoryProfileRepository()
 
-    private func service(_ source: any HealthFitnessSource,
+    private func service(_ source: any HealthFitnessSource, healthWasRequested: Bool = true,
                          requestAccess: @escaping @Sendable () async throws -> Void = {}) -> FitnessAgeService {
         let now = now
-        return FitnessAgeService(profiles: profiles, source: source, requestAccess: requestAccess, calendar: TestClock.calendar,
-                                 now: { now })
+        return FitnessAgeService(profiles: profiles, source: source, healthWasRequested: { healthWasRequested },
+                                 requestAccess: requestAccess, calendar: TestClock.calendar, now: { now })
     }
 
     private func source(_ scenario: HealthScenario = .noData) -> ScenarioHealthSource {
@@ -27,7 +27,7 @@ struct FitnessAgeServiceTests {
         try await profiles.save(UserProfile(sex: .female, birthDate: TestClock.date("1990-03-14T00:00"), createdAt: now, updatedAt: now))
         var source = source()
         // Femmes : 30,9 est la moyenne à 35 ans, 27,9 à 45 ans.
-        source.vo2Max = [sample(30.9, daysAgo: 4), sample(27.9, daysAgo: 120)]
+        source.vo2Max = [sample(30.9, daysAgo: 4), sample(30.9, daysAgo: 30), sample(27.9, daysAgo: 120), sample(27.9, daysAgo: 150)]
 
         guard case .estimate(let estimate) = try await service(source).reading() else {
             Issue.record("Une mesure récente donne un âge de forme")
@@ -59,6 +59,14 @@ struct FitnessAgeServiceTests {
         source.vo2Max = [sample(43, daysAgo: 2)]
         source.needsVO2MaxRequest = true
         #expect(try await service(source).reading() == .needsAuthorization)
+        // Apple Santé jamais demandé : la demande ouvrira la feuille complète, la carte le dit.
+        #expect(try await service(source, healthWasRequested: false).reading() == .needsHealthAccess)
+        // La VO2 max déjà demandée : rien à proposer, même si Pulse n'a pas retenu la demande d'accès.
+        source.needsVO2MaxRequest = false
+        guard case .estimate = try await service(source, healthWasRequested: false).reading() else {
+            Issue.record("Un type déjà demandé est lu")
+            return
+        }
     }
 
     @Test func authorizeGoesThroughTheAccessRequest() async throws {

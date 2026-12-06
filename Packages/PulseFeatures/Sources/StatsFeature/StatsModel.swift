@@ -64,7 +64,8 @@ public final class StatsModel {
         hasLoaded = true
     }
 
-    /// « Autoriser la VO2 max » : la demande d'accès à Apple Santé (iOS ne montre que les types jamais demandés), puis la relecture
+    /// « Autoriser la VO2 max » ou « Connecter Apple Santé » : la demande d'accès à Apple Santé (iOS ne montre que les types
+    /// jamais demandés : la seule VO2 max, ou tous si Apple Santé n'a jamais été demandé), puis la relecture
     /// de la carte. Jamais appelé sans un geste de la personne.
     public func authorizeFitnessAge() async {
         guard !isAuthorizingFitnessAge else { return }

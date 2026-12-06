@@ -79,15 +79,23 @@ extension AppDependencies {
         return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
                                 now: now,
                                 nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
-                                fitnessAge: fitnessAge)
+                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged))
     }
 
-    /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo), et
-    /// « Autoriser la VO2 max » passe par la demande d'accès de l'app, qui relance les observateurs.
-    var fitnessAge: FitnessAgeService {
+    /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo). Le bouton
+    /// de la carte passe par la demande d'accès de l'app, qui porte sur tous les types lus et relance les observateurs : la carte
+    /// l'appelle « Connecter Apple Santé » tant qu'Apple Santé n'a jamais été demandé, « Autoriser la VO2 max » ensuite. La
+    /// demande passée, les onglets se relisent (`onAccessRequested`) : la bannière « Connecter Apple Santé » de l'accueil suit.
+    func fitnessAge(onAccessRequested: @escaping DataChangeHandler = {}) -> FitnessAgeService {
         let access = healthAccess
-        return FitnessAgeService(profiles: profiles, source: (healthSource as? any HealthFitnessSource) ?? UnavailableHealthSource(),
-                                 requestAccess: { try await access.request() }, calendar: calendar, now: now)
+        return FitnessAgeService(
+            profiles: profiles, source: (healthSource as? any HealthFitnessSource) ?? UnavailableHealthSource(),
+            healthWasRequested: { await access.wasRequested() },
+            requestAccess: {
+                try await access.request()
+                await onAccessRequested()
+            },
+            calendar: calendar, now: now)
     }
 
     /// L'onglet Profil : le résumé et les pesées relisent les dépôts à chaque lecture, les réglages passent par le service partagé,
