@@ -114,6 +114,12 @@ public final class FinishFlowModel {
         forgotten = ForgottenPrompt(intent: .finish, suggestedEnd: suggestedEnd, isOnResume: true)
     }
 
+    /// Vrai quand clore la séance oubliée l'abandonne : sans série validée, rien ne s'enregistre, et le bouton de l'alerte dit
+    /// « Abandonner » au lieu de « Clore à… ».
+    public var closingForgottenAbandons: Bool {
+        !live.session.hasValidatedSet
+    }
+
     /// Vrai quand « Continuer la séance » vaut encore : la séance n'a pas bougé depuis, et la réponse a moins de 3 h.
     private var isStillContinued: Bool {
         guard let continued, live.session.lastActionAt == continued.lastActionAt else { return false }

@@ -918,7 +918,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No completed set"
+            "value" : "No sets completed"
           }
         },
         "fr" : {
@@ -2914,7 +2914,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With no completed set, nothing is saved."
+            "value" : "Nothing is saved without a completed set."
           }
         },
         "fr" : {

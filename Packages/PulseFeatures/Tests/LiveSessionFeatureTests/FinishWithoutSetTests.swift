@@ -47,6 +47,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     await live.tap(set: live.session.exercises[0].sets[0].id)
     await flow.finishTapped()
     #expect(flow.confirmation == .unfinished(remaining: 4))
+    #expect(!flow.closingForgottenAbandons)
 }
 
 @MainActor @Test func aValidatedWarmupIsEnoughToReachTheRecap() async throws {
@@ -70,6 +71,8 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     let flow = FinishFlowModel(live: live, onFinished: { finished += 1 })
     // À la reprise d'une séance oubliée, « Clore à 08:00 » ne mène pas au récap d'une séance vide.
     flow.offerToClose(at: LiveClock.date("2026-11-02T08:00"))
+    // Le bouton de l'alerte dit ce qu'il fait : « Abandonner », pas « Clore à 08:00 ».
+    #expect(flow.closingForgottenAbandons)
     await flow.chooseEnd(usingSuggestion: true)?.value
     #expect(flow.recap == nil)
     #expect(finished == 1)
