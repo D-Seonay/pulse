@@ -16,6 +16,10 @@ struct RecoveryScoreIntent: AppIntent {
     @Dependency private var dependencies: AppDependencies
 
     func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
+        // Sans magasin ouvert, « pas encore prêt » serait faux : le score existe, il n'est pas lisible (#216).
+        if let refusal = dependencies.storageRefusal {
+            return .result(dialog: IntentDialog("\(refusal)"), view: RecoveryScoreSnippet(recovery: nil, reply: refusal))
+        }
         let now = dependencies.now()
         let calendar = dependencies.calendar
         let dayStart = calendar.startOfDay(for: now)

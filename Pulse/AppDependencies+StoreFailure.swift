@@ -1,5 +1,7 @@
+import AppIntents
 import Foundation
 import PulseDomain
+import PulseServices
 
 extension AppDependencies {
     /// Le magasin préféré ne s'ouvre pas : l'erreur est journalisée (sinon rien ne la montrerait, l'app repart en mémoire),
@@ -8,4 +10,24 @@ extension AppDependencies {
         logger.failure("Magasin SwiftData non ouvert, repli en mémoire", error)
         return String(localized: "Le stockage n'a pas pu être ouvert ; les données ne seront pas conservées.")
     }
+
+    /// Vrai quand le magasin préféré ne s'est pas ouvert : les dépôts sont ceux d'un magasin de secours en mémoire, vide, que
+    /// seule une relance remplace. Rien ne doit s'y écrire en arrière-plan en laissant croire que c'est enregistré (#216).
+    var isStorageUnavailable: Bool { storeError != nil }
+
+    /// Ce qu'un raccourci Siri répond alors au lieu de lire ou d'écrire dans le magasin de secours ; `nil` magasin ouvert.
+    var storageRefusal: String? {
+        isStorageUnavailable ? StorageUnavailableText.shortcutReply : nil
+    }
+
+    /// Lève l'erreur que Siri dit, magasin non ouvert : les recherches de compléments et d'exercices d'un raccourci ne
+    /// répondent pas « introuvable » sur le magasin de secours.
+    func requireStorage() throws {
+        if isStorageUnavailable { throw StorageUnavailableError() }
+    }
+}
+
+/// L'erreur d'un raccourci quand le magasin ne s'est pas ouvert, dite par Siri et l'app Raccourcis dans la langue de l'app.
+struct StorageUnavailableError: Error, CustomLocalizedStringResourceConvertible {
+    var localizedStringResource: LocalizedStringResource { "\(StorageUnavailableText.shortcutReply)" }
 }

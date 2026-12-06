@@ -82,4 +82,50 @@ import UserNotifications
         #expect(UserNotificationScheduler.restEndDelay(until: now.addingTimeInterval(0.2), now: now) == 1)
         #expect(UserNotificationScheduler.restEndDelay(until: now.addingTimeInterval(-30), now: now) == 1)
     }
+
+    // MARK: Stockage indisponible (#216)
+
+    /// Magasin non ouvert : « Pris » et la réponse rapide au check-in sont refusés ; toucher la notification ouvre encore l'app.
+    @Test func backgroundWritesAreRefusedWhenTheStoreDidNotOpen() {
+        let supplement: [AnyHashable: Any] = [UserNotificationScheduler.supplementIDKey: UUID().uuidString,
+                                              UserNotificationScheduler.supplementCivilDayKey: "2026-11-20"]
+        let checkIn: [AnyHashable: Any] = [UserNotificationScheduler.checkInCivilDayKey: "2026-11-20"]
+        let take = UserNotificationScheduler.supplementTakeAction
+        let answer = UserNotificationScheduler.checkInCategories.flatMap(\.actions).map(\.identifier)
+        #expect(NotificationRouter.supplementIntake(from: supplement) != nil && NotificationRouter.checkInDay(from: checkIn) != nil)
+
+        #expect(NotificationRouter.refusedWrite(action: take, userInfo: supplement, storageUnavailable: true) == .supplementIntake)
+        #expect(answer.count == 3)
+        for identifier in answer {
+            #expect(NotificationRouter.refusedWrite(action: identifier, userInfo: checkIn, storageUnavailable: true) == .checkIn)
+            #expect(NotificationRouter.refusedWrite(action: identifier, userInfo: checkIn, storageUnavailable: false) == nil)
+        }
+        #expect(NotificationRouter.refusedWrite(action: take, userInfo: supplement, storageUnavailable: false) == nil)
+        // Toucher la notification n'écrit rien : l'app s'ouvre sur l'écran « stockage indisponible ».
+        #expect(NotificationRouter.refusedWrite(action: UNNotificationDefaultActionIdentifier, userInfo: supplement,
+                                                storageUnavailable: true) == nil)
+        #expect(NotificationRouter.refusedWrite(action: take, userInfo: [:], storageUnavailable: true) == nil)
+    }
+
+    /// Le refus est dit par une notification immédiate, qui ouvre l'app.
+    @Test func aRefusalIsSaidByANotification() {
+        for refusal in StorageUnavailableText.Refusal.allCases {
+            let request = NotificationRouter.refusalRequest(refusal)
+            #expect(request.identifier == NotificationRouter.storageRefusalIdentifier && request.trigger == nil)
+            #expect(request.content.title == StorageUnavailableText.noticeTitle(refusal))
+            #expect(request.content.body == StorageUnavailableText.noticeBody)
+            #expect(NotificationRouter.link(from: request.content.userInfo) == .today)
+            #expect(NotificationRouter.presentationOptions(forIdentifier: request.identifier) == [.banner, .sound])
+        }
+    }
+
+    /// Les raccourcis Siri répondent par le refus au lieu de lire le magasin de secours.
+    @Test func shortcutsRefuseWhenTheStoreDidNotOpen() {
+        let failed = AppDependencies.testing(storeError: "Le stockage n'a pas pu être ouvert")
+        #expect(failed.isStorageUnavailable && failed.storageRefusal == StorageUnavailableText.shortcutReply)
+        #expect(throws: StorageUnavailableError.self) { try failed.requireStorage() }
+        let opened = AppDependencies.testing()
+        #expect(!opened.isStorageUnavailable && opened.storageRefusal == nil)
+        #expect(throws: Never.self) { try opened.requireStorage() }
+    }
 }

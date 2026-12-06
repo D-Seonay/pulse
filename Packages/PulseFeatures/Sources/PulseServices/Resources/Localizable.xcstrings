@@ -1897,6 +1897,22 @@
         }
       }
     },
+    "Check-in non enregistré" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in not saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in non enregistré"
+          }
+        }
+      }
+    },
     "Collagène" : {
       "localizations" : {
         "en" : {
@@ -2537,6 +2553,22 @@
         }
       }
     },
+    "Prise non enregistrée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intake not saved"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prise non enregistrée"
+          }
+        }
+      }
+    },
     "Prise prévue à %@. La caféine prise après 16 h peut réduire ton sommeil profond, qui compte dans ton score du lendemain." : {
       "localizations" : {
         "en" : {
@@ -2565,6 +2597,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse estime ton 1RM avec la formule de Brzycki et garde la meilleure série de chaque séance. Ton meilleur 1RM estimé des 3 derniers mois : %@ le %@. Les %lld séances suivantes, sur %@, n'ont pas fait mieux (au mieux %@)."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ouvre l'app pour en savoir plus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't open its storage: nothing was read or saved. Open the app to find out more."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu ouvrir son stockage : rien n'a été lu ni enregistré. Ouvre l'app pour en savoir plus."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu ouvrir son stockage. Ouvre l'app, puis recommence." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't open its storage. Open the app, then try again."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu ouvrir son stockage. Ouvre l'app, puis recommence."
           }
         }
       }
