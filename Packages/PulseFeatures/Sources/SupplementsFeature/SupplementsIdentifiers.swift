@@ -5,6 +5,12 @@ public enum SupplementsIdentifiers {
     public static let add = "supplements.add"
     public static let formName = "supplements.form.name"
     public static let formDose = "supplements.form.dose"
+    public static let formPerKg = "supplements.form.perKg"
+    public static let formRatio = "supplements.form.ratio"
+    public static let formPreview = "supplements.form.preview"
+    public static let formAddWeight = "supplements.form.addWeight"
+    public static let weighInField = "supplements.weighIn.field"
+    public static let weighInSave = "supplements.weighIn.save"
     public static let formSave = "supplements.form.save"
     public static let summary = "supplements.summary"
 

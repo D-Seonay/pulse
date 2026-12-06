@@ -129,21 +129,21 @@ struct SupplementDraftTests {
 
     @Test func problemsAndHealthNote() {
         var draft = SupplementDraft()
-        #expect(draft.problem != nil)
+        #expect(draft.problem(weightKg: nil) != nil)
         draft.name = "Vitamine D3"
         draft.dose = 1_000
         draft.unit = .iu
-        #expect(draft.problem == nil)
+        #expect(draft.problem(weightKg: nil) == nil)
         draft.days = .custom
-        #expect(draft.problem != nil)
+        #expect(draft.problem(weightKg: nil) != nil)
         draft.weekdays = [.monday]
-        #expect(draft.problem == nil)
+        #expect(draft.problem(weightKg: nil) == nil)
 
-        #expect(draft.healthNote == nil)
+        #expect(draft.healthNote(weightKg: nil) == nil)
         draft.healthType = .vitaminD
-        #expect(draft.healthNote?.contains("25") == true)
+        #expect(draft.healthNote(weightKg: nil)?.contains("25") == true)
         draft.unit = .ml
-        #expect(draft.healthNote?.contains("cette unité") == true)
+        #expect(draft.healthNote(weightKg: nil)?.contains("cette unité") == true)
     }
 
     @Test func savedSupplementDropsFieldsThatDoNotApply() {

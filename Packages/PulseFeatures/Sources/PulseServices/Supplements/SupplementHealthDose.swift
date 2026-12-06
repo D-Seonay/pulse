@@ -32,10 +32,4 @@ public enum SupplementHealthDose {
         case .protein: 0
         }
     }
-
-    /// Ce que le complément écrirait à chaque prise ; `nil` sans type ou sans unité convertible.
-    public static func entryAmount(for supplement: Supplement) -> Double? {
-        guard let type = supplement.healthType else { return nil }
-        return amount(dose: supplement.dose, unit: supplement.unit, type: type)
-    }
 }

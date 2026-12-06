@@ -133,9 +133,12 @@ extension AppDependencies {
     }
 
     /// Les compléments demandent l'autorisation des notifications comme l'écran en direct : par l'autorisateur de l'app (une
-    /// doublure dans les modes des tests d'interface et dans les tests).
+    /// doublure dans les modes des tests d'interface et dans les tests). Une pesée ajoutée depuis le formulaire (dose selon le
+    /// poids, #182) passe par le même service que l'écran Poids.
     func supplementsEnvironment() -> SupplementsEnvironment {
-        SupplementsEnvironment(service: supplementService, notifications: liveSessionNotifications, calendar: calendar, now: now)
+        SupplementsEnvironment(service: supplementService, notifications: liveSessionNotifications,
+                               body: BodyService(measurements: bodyMeasurements, profiles: profiles, calendar: calendar, now: now),
+                               calendar: calendar, now: now)
     }
 
     /// La saisie d'une séance passée (spec M4 §19.4) : un service à part, en mémoire, sans notification ni Live Activity, pour

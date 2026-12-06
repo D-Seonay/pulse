@@ -17,10 +17,13 @@ public struct SupplementOverview: Sendable, Equatable {
     public var habitualBedtimeMinutes: Int?
     /// Les compléments « au coucher » qui suivent les nuits, pour l'interrupteur du formulaire.
     public var followingNights: Set<UUID>
+    /// Le poids des calculs (tendance, dernière pesée ou profil), en kilos ; `nil` sans poids connu. Il fait la dose des
+    /// compléments selon le poids (#182), déjà appliquée à `items`, `supplements` et `archived`.
+    public var weightKg: Double?
 
     public init(day: Date, items: [SupplementDueItem], supplements: [Supplement], regularity: [UUID: SupplementRegularity],
                 advice: [SupplementAdvice], archived: [Supplement] = [], habitualBedtimeMinutes: Int? = nil,
-                followingNights: Set<UUID> = []) {
+                followingNights: Set<UUID> = [], weightKg: Double? = nil) {
         self.day = day
         self.items = items
         self.supplements = supplements
@@ -29,6 +32,7 @@ public struct SupplementOverview: Sendable, Equatable {
         self.archived = archived
         self.habitualBedtimeMinutes = habitualBedtimeMinutes
         self.followingNights = followingNights
+        self.weightKg = weightKg
     }
 
     public static func empty(day: Date) -> SupplementOverview {
@@ -85,6 +89,8 @@ public final class SupplementService: Sendable {
     private let bedtime: HabitualBedtimeReader?
     /// « Suivre mes nuits », par complément et par appareil.
     private let bedtimeStore: (any SupplementBedtimeStore)?
+    /// Les pesées, pour le poids des doses selon le poids (#182) ; `nil` : le poids du profil.
+    private let measurements: (any BodyMeasurementRepository)?
     private let calendar: Calendar
     private let now: @Sendable () -> Date
     private let queue = SerialTaskQueue()
@@ -92,8 +98,8 @@ public final class SupplementService: Sendable {
     public init(supplements: any SupplementRepository, programs: any ProgramRepository, profiles: any ProfileRepository,
                 workouts: any WorkoutRepository, reminders: (any SupplementReminderScheduling)?,
                 health: (any SupplementHealthWriting)?, scheduledDays: (any ScheduledDayRepository)? = nil,
-                bedtime: HabitualBedtimeReader? = nil, bedtimeStore: (any SupplementBedtimeStore)? = nil, calendar: Calendar,
-                now: @escaping @Sendable () -> Date) {
+                bedtime: HabitualBedtimeReader? = nil, bedtimeStore: (any SupplementBedtimeStore)? = nil,
+                measurements: (any BodyMeasurementRepository)? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date) {
         self.supplements = supplements
         self.programs = programs
         self.profiles = profiles
@@ -103,25 +109,28 @@ public final class SupplementService: Sendable {
         self.health = health
         self.bedtime = bedtime
         self.bedtimeStore = bedtimeStore
+        self.measurements = measurements
         self.calendar = calendar
         self.now = now
     }
 
     // MARK: - Lecture
 
-    /// Les compléments d'aujourd'hui, leur régularité et les conseils.
+    /// Les compléments d'aujourd'hui, leur régularité et les conseils, la dose selon le poids calculée avec le poids du jour.
     public func overview() async throws -> SupplementOverview {
-        let schedule = try await loadSchedule()
+        let weight = await currentWeightKg()
+        let schedule = try await loadSchedule(weightKg: weight)
         let today = calendar.startOfDay(for: now())
         let items = schedule.items(on: today)
         let regularity = Dictionary(uniqueKeysWithValues: schedule.supplements.map {
             ($0.id, SupplementRegularity.compute(for: $0, schedule: schedule, today: today))
         })
         let archived = try await supplements.supplements(includeArchived: true).filter(\.isArchived)
+            .map { $0.resolvingDose(weightKg: weight) }
         return SupplementOverview(day: today, items: items, supplements: schedule.supplements, regularity: regularity,
                                   advice: SupplementCatalog.advice(for: items), archived: archived,
                                   habitualBedtimeMinutes: schedule.habitualBedtimeMinutes,
-                                  followingNights: schedule.followingNights)
+                                  followingNights: schedule.followingNights, weightKg: weight)
     }
 
     // MARK: - Enregistrement
@@ -167,8 +176,10 @@ public final class SupplementService: Sendable {
     /// est horodatée maintenant, ou à la dernière minute du jour quand l'action d'un rappel de la veille arrive après minuit.
     @discardableResult
     public func take(supplementID: UUID, day: Date? = nil) async throws -> Bool {
-        let taken = try await queue.run { try await self.recordIntake(supplementID: supplementID, day: day) }
-        if taken { await rescheduleReminders() }
+        // Le poids se lit une fois : il fait la dose de la prise et celle des rappels replanifiés.
+        let weight = await currentWeightKg()
+        let taken = try await queue.run { try await self.recordIntake(supplementID: supplementID, day: day, weightKg: weight) }
+        if taken { await rescheduleReminders(weightKg: weight) }
         return taken
     }
 
@@ -179,7 +190,7 @@ public final class SupplementService: Sendable {
         if removed { await rescheduleReminders() }
     }
 
-    private func recordIntake(supplementID: UUID, day: Date?) async throws -> Bool {
+    private func recordIntake(supplementID: UUID, day: Date?, weightKg: Double?) async throws -> Bool {
         let now = now()
         let dayStart = calendar.startOfDay(for: day ?? now)
         guard var supplement = try await supplements.supplements(includeArchived: true).first(where: { $0.id == supplementID }),
@@ -187,8 +198,9 @@ public final class SupplementService: Sendable {
         let existing = try await supplements.intakes(from: dayStart, to: dayEnd)
         guard !existing.contains(where: { $0.supplementID == supplementID }) else { return false }
         let takenAt = now >= dayStart && now < dayEnd ? now : min(now, dayEnd.addingTimeInterval(-60))
-        var intake = SupplementIntake(supplementID: supplementID, takenAt: takenAt, dose: supplement.dose, createdAt: now,
-                                      updatedAt: now)
+        // La dose du jour de la prise : un poids qui change ensuite ne réécrit pas l'historique.
+        let dose = supplement.dose(weightKg: weightKg)
+        var intake = SupplementIntake(supplementID: supplementID, takenAt: takenAt, dose: dose, createdAt: now, updatedAt: now)
         try await supplements.save(intake)
         if let stock = supplement.stockDoses {
             supplement.stockDoses = max(0, stock - 1)
@@ -279,7 +291,12 @@ public final class SupplementService: Sendable {
 
     /// Recalcule tous les rappels des 14 prochains jours. Une lecture qui échoue laisse les rappels en place.
     public func rescheduleReminders() async {
-        guard let reminders, let schedule = try? await loadSchedule() else { return }
+        await rescheduleReminders(weightKg: await currentWeightKg())
+    }
+
+    /// Les rappels, avec le poids déjà lu.
+    private func rescheduleReminders(weightKg: Double?) async {
+        guard let reminders, let schedule = try? await loadSchedule(weightKg: weightKg) else { return }
         let enabled = (try? await profiles.load())?.supplementRemindersEnabled ?? true
         await reminders.replaceSupplementReminders(with: SupplementReminderPlanner.reminders(schedule: schedule, now: now(),
                                                                                              enabled: enabled))
@@ -289,8 +306,9 @@ public final class SupplementService: Sendable {
 
     /// Les compléments, les prises des 30 derniers jours, les jours d'entraînement du programme actif avec les déplacements de la
     /// semaine datée sur la régularité et les rappels, les séances des 60 derniers jours, et l'heure habituelle d'endormissement
-    /// des 14 dernières nuits (recalculée à chaque fois, jamais enregistrée).
-    private func loadSchedule() async throws -> SupplementSchedule {
+    /// des 14 dernières nuits (recalculée à chaque fois, jamais enregistrée). Les compléments selon le poids y ont la dose de
+    /// `weightKg`.
+    private func loadSchedule(weightKg: Double?) async throws -> SupplementSchedule {
         let now = now()
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
@@ -298,7 +316,8 @@ public final class SupplementService: Sendable {
         let sessionsStart = calendar.date(byAdding: .day, value: -SupplementSchedule.habitualWindowDays, to: today) ?? today
         let profile = try await profiles.load()
         let program = try await profile?.activeProgramID.asyncFlatMap { try await programs.program(id: $0) }
-        return SupplementSchedule(supplements: try await supplements.supplements(includeArchived: false),
+        return SupplementSchedule(supplements: try await supplements.supplements(includeArchived: false)
+                                      .map { $0.resolvingDose(weightKg: weightKg) },
                                   intakes: try await supplements.intakes(from: intakesStart, to: tomorrow),
                                   trainingWeekdays: SupplementSchedule.trainingWeekdays(of: program),
                                   plannedTrainingDays: SupplementSchedule.plannedTrainingDays(
@@ -310,6 +329,13 @@ public final class SupplementService: Sendable {
 }
 
 extension SupplementService {
+    /// Le poids des doses selon le poids : celui des autres calculs de Pulse (tendance des pesées des 30 derniers jours, sinon
+    /// la dernière pesée, sinon le poids du profil) ; sans dépôt de pesées, le poids du profil.
+    private func currentWeightKg() async -> Double? {
+        guard let measurements else { return (try? await profiles.load())?.weightKg }
+        return await ProfileWeightSync.currentWeight(measurements: measurements, profiles: profiles, now: now(), calendar: calendar)
+    }
+
     /// Les lignes de la semaine datée de `from` à la fin de l'horizon des rappels ; aucune si leur lecture échoue : les jours
     /// suivent alors la semaine type.
     private func overrides(from start: Date, today: Date) async -> [ScheduledDay] {
