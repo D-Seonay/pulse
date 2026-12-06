@@ -6,6 +6,10 @@ public protocol WorkoutRepository: Sendable {
     /// Les mêmes séances, dans le même ordre, sans leurs séries (`sets` vide) : pour qui ne lit que l'en-tête (date, genre,
     /// statut, durée, RPE, distance). Le magasin SwiftData ne charge alors aucune série.
     func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession]
+    /// Les séances de `[from, to)` qui ont au moins une série d'un des `exercises`, entières (avec toutes leurs séries, celles
+    /// des autres exercices comprises) et dans l'ordre de `sessions(from:to:)` : exactement ce que rendrait cette lecture une
+    /// fois filtrée. Les records, les plateaus et le récap d'un exercice ne lisent que ses séances (#214).
+    func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession]
     func session(id: UUID) async throws -> WorkoutSession?
     /// Enregistre la séance et ses séries.
     func save(_ session: WorkoutSession) async throws
@@ -26,6 +30,9 @@ public protocol WorkoutRepository: Sendable {
     /// Le début de la plus ancienne séance non supprimée qui ne vient pas d'Apple Santé, ou `nil` sans aucune : le début de
     /// l'historique d'entraînement, que l'accueil lit à chaque passage.
     func oldestRecordedStart() async throws -> Date?
+    /// Le même début, lu sur les seules séances commencées avant `date` et sans la séance `excluded` : le récap d'une séance
+    /// passée ne voit que ce qui la précède, et une séance déjà écrite ne compte pas pour elle-même.
+    func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date?
 }
 
 extension WorkoutRepository {
@@ -37,6 +44,17 @@ extension WorkoutRepository {
     /// Par défaut, lit toutes les séances ; le magasin SwiftData ne lit que la plus ancienne.
     public func oldestRecordedStart() async throws -> Date? {
         try await sessions(from: .distantPast, to: .distantFuture).lazy.filter { $0.source != .appleHealth }.map(\.startedAt).min()
+    }
+
+    /// Par défaut, lit les en-têtes d'avant `date` ; le magasin SwiftData ne lit que les deux plus anciennes.
+    public func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date? {
+        try await sessionHeaders(from: .distantPast, to: date).lazy
+            .filter { $0.source != .appleHealth && $0.id != excluded }.map(\.startedAt).min()
+    }
+
+    /// Par défaut, lit les séances entières puis les filtre ; le magasin SwiftData part des séries de ces exercices.
+    public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
+        try await sessions(from: from, to: to).filter { session in session.sets.contains { exercises.contains($0.exercise) } }
     }
 
     /// Par défaut, compte les séances lues ; le magasin SwiftData compte sans les charger.

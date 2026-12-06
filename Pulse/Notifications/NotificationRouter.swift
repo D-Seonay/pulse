@@ -18,13 +18,53 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     private let checkIns: CheckInReminderService?
     /// Vrai quand l'écran de séance voit le repos finir en direct (`LiveSessionCoordinator.isWatchingRestEnd`).
     private let sessionWatchesRestEnd: @MainActor @Sendable () -> Bool
+    /// Vrai quand le magasin ne s'est pas ouvert : les services écrivent alors dans un magasin de secours en mémoire (#216).
+    private let storageUnavailable: Bool
+    /// Dit le refus d'une action d'arrière-plan : une notification, le seul moyen sans ouvrir l'app.
+    private let announceRefusal: @Sendable (StorageUnavailableText.Refusal) async -> Void
 
     init(router: AppRouter, supplements: SupplementService, checkIns: CheckInReminderService? = nil,
+         storageUnavailable: Bool = false,
+         announceRefusal: @escaping @Sendable (StorageUnavailableText.Refusal) async -> Void = NotificationRouter.postRefusal,
          sessionWatchesRestEnd: @escaping @MainActor @Sendable () -> Bool = { false }) {
         self.router = router
         self.supplements = supplements
         self.checkIns = checkIns
+        self.storageUnavailable = storageUnavailable
+        self.announceRefusal = announceRefusal
         self.sessionWatchesRestEnd = sessionWatchesRestEnd
+    }
+
+    /// L'identifiant de la notification d'un refus : un seul, le dernier refus remplace le précédent.
+    static let storageRefusalIdentifier = "fr.seonay.pulse.storage-unavailable"
+
+    /// L'écriture que l'action d'une notification ferait sans ouvrir l'app, refusée quand le magasin ne s'est pas ouvert :
+    /// « Pris » ne trouverait pas le complément dans le magasin de secours, vide, et la prise serait perdue sans un mot ; la
+    /// réponse au check-in s'y écrirait, perdue à la relance. `nil` magasin ouvert, ou pour une action qui n'écrit rien.
+    static func refusedWrite(action: String, userInfo: [AnyHashable: Any],
+                             storageUnavailable: Bool) -> StorageUnavailableText.Refusal? {
+        guard storageUnavailable else { return nil }
+        if action == UserNotificationScheduler.supplementTakeAction, supplementIntake(from: userInfo) != nil {
+            return .supplementIntake
+        }
+        if UserNotificationScheduler.checkInAnswer(fromAction: action) != nil, checkInDay(from: userInfo) != nil {
+            return .checkIn
+        }
+        return nil
+    }
+
+    /// La notification d'un refus, immédiate : la toucher ouvre l'app, qui montre l'écran « stockage indisponible ».
+    static func refusalRequest(_ refusal: StorageUnavailableText.Refusal) -> UNNotificationRequest {
+        let content = UNMutableNotificationContent()
+        content.title = StorageUnavailableText.noticeTitle(refusal)
+        content.body = StorageUnavailableText.noticeBody
+        content.sound = .default
+        content.userInfo = [linkKey: AppLink.today.rawValue]
+        return UNNotificationRequest(identifier: storageRefusalIdentifier, content: content, trigger: nil)
+    }
+
+    static let postRefusal: @Sendable (StorageUnavailableText.Refusal) async -> Void = { refusal in
+        await UNUserNotificationCenter.current().addLogged(refusalRequest(refusal))
     }
 
     /// Le jour d'un rappel de check-in ; `nil` pour une autre notification. Le jour civil écrit dans le rappel est relu dans
@@ -50,6 +90,12 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let userInfo = response.notification.request.content.userInfo
+        if let refusal = Self.refusedWrite(action: response.actionIdentifier, userInfo: userInfo,
+                                           storageUnavailable: storageUnavailable) {
+            logger.notice("Action de notification refusée : le magasin ne s'est pas ouvert")
+            await announceRefusal(refusal)
+            return
+        }
         if response.actionIdentifier == UserNotificationScheduler.supplementTakeAction,
            let intake = Self.supplementIntake(from: userInfo) {
             // Une prise déjà cochée, ou un complément supprimé entre-temps, ne compte pas : rien d'autre à faire.

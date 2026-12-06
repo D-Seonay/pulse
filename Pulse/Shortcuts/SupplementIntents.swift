@@ -32,6 +32,7 @@ struct SupplementEntityQuery: EntityStringQuery {
     /// Archivés compris : un raccourci enregistré avant l'archivage se résout, et l'intention dit que le complément n'est plus
     /// dans Pulse plutôt qu'une erreur.
     func entities(for identifiers: [UUID]) async throws -> [SupplementEntity] {
+        try dependencies.requireStorage()
         let overview = try await dependencies.supplementService.overview()
         return SupplementShortcut.entities(for: identifiers, in: overview).map(SupplementEntity.init)
     }
@@ -45,7 +46,8 @@ struct SupplementEntityQuery: EntityStringQuery {
     }
 
     private func supplements() async throws -> [Supplement] {
-        SupplementShortcut.suggestions(try await dependencies.supplementService.overview())
+        try dependencies.requireStorage()
+        return SupplementShortcut.suggestions(try await dependencies.supplementService.overview())
     }
 }
 
@@ -64,6 +66,8 @@ struct TakeSupplementIntent: AppIntent {
     @Dependency private var router: AppRouter
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Sans magasin ouvert, le complément serait inconnu du magasin de secours : la prise est refusée, et dite (#216).
+        if let refusal = dependencies.storageRefusal { return .result(dialog: IntentDialog("\(refusal)")) }
         let service = dependencies.supplementService
         // Un complément archivé depuis l'enregistrement du raccourci n'est pas coché : le service accepterait la prise.
         if let refusal = SupplementShortcut.refusal(supplementID: supplement.id, in: try await service.overview()) {

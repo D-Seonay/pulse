@@ -47,7 +47,9 @@ struct ExerciseEntityQuery: EntityStringQuery {
     }
 
     private func directory() async throws -> ExerciseDirectory {
-        ExerciseDirectory(library: dependencies.content, userExercises: try await dependencies.userExercises.all(includeArchived: true))
+        try dependencies.requireStorage()
+        return ExerciseDirectory(library: dependencies.content,
+                                 userExercises: try await dependencies.userExercises.all(includeArchived: true))
     }
 
     private func records() async throws -> [PersonalRecord] {
@@ -68,6 +70,7 @@ struct OneRepMaxIntent: AppIntent {
     @Dependency private var dependencies: AppDependencies
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let refusal = dependencies.storageRefusal { return .result(dialog: IntentDialog("\(refusal)")) }
         let records = try await dependencies.personalRecords.records(for: nil)
         let reply = ExerciseReference(shortcutID: exercise.id).map {
             TrainingShortcut.oneRepMax(of: $0, name: exercise.name, records: records, calendar: dependencies.calendar)
@@ -77,7 +80,7 @@ struct OneRepMaxIntent: AppIntent {
 }
 
 /// « Mes records du mois » : compte les records battus depuis le début du mois et nomme les plus récents. Les records sont
-/// recalculés sur tout l'historique, comme le récap de fin de séance : un premier essai n'en bat aucun.
+/// recalculés sur tout l'historique des exercices du mois, comme le récap de fin de séance : un premier essai n'en bat aucun.
 struct MonthRecordsIntent: AppIntent {
     static let title: LocalizedStringResource = "Records du mois"
     static let description = IntentDescription("Dit les records battus ce mois-ci dans Pulse.")
@@ -86,8 +89,10 @@ struct MonthRecordsIntent: AppIntent {
     @Dependency private var dependencies: AppDependencies
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let refusal = dependencies.storageRefusal { return .result(dialog: IntentDialog("\(refusal)")) }
         let now = dependencies.now()
-        let sessions = try await dependencies.workouts.sessions(from: .distantPast, to: now)
+        let sessions = try await TrainingShortcut.monthRecordSessions(in: dependencies.workouts, now: now,
+                                                                      calendar: dependencies.calendar)
         let directory = ExerciseDirectory(library: dependencies.content,
                                           userExercises: try await dependencies.userExercises.all(includeArchived: true))
         let reply = TrainingShortcut.monthRecords(sessions: sessions, loadKind: directory.loadKind(of:), now: now,
@@ -105,6 +110,7 @@ struct WeekSessionsIntent: AppIntent {
     @Dependency private var dependencies: AppDependencies
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
+        if let refusal = dependencies.storageRefusal { return .result(dialog: IntentDialog("\(refusal)")) }
         let now = dependencies.now()
         let calendar = dependencies.calendar
         let week = calendar.dateInterval(of: .weekOfYear, for: now)

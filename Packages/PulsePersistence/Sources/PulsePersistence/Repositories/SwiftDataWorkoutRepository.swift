@@ -24,6 +24,30 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         return (synced + imported).sorted { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }
     }
 
+    /// Part des séries de ces exercices, puis de leurs séances : aucune autre séance n'est chargée (#214). Les séances
+    /// importées d'Apple Santé n'ont pas de série. La date reste hors du prédicat, comme dans `lastSets`.
+    public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) throws -> [WorkoutSession] {
+        // Une série dont les colonnes d'exercice sont illisibles se lit `.content(id: "")` : aucune colonne ne la retrouve.
+        guard !exercises.contains(.content(id: "")) else {
+            return try sessions(from: from, to: to).filter { session in session.sets.contains { exercises.contains($0.exercise) } }
+        }
+        var found: [PersistentIdentifier: StoredWorkoutSession] = [:]
+        for exercise in exercises {
+            let contentID = exercise.contentID
+            let userID = exercise.userID
+            let descriptor = FetchDescriptor<StoredWorkoutSet>(predicate: #Predicate {
+                $0.deletedAt == nil && $0.contentExerciseID == contentID && $0.userExerciseID == userID
+                    && $0.session != nil && $0.session?.deletedAt == nil
+            })
+            for stored in try modelContext.fetch(descriptor) {
+                guard let session = stored.session, session.startedAt >= from, session.startedAt < to else { continue }
+                found[session.persistentModelID] = session
+            }
+        }
+        return try RunHealthSummaryJoin.fill(found.values.map { $0.toDomain() }, in: modelContext)
+            .sorted { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }
+    }
+
     public func session(id: UUID) throws -> WorkoutSession? {
         if let synced = try modelContext.first(StoredWorkoutSession.self, where: #Predicate { $0.id == id && $0.deletedAt == nil }) {
             return try RunHealthSummaryJoin.fill([synced.toDomain()], in: modelContext).first
@@ -49,6 +73,16 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
             predicate: #Predicate { $0.deletedAt == nil && $0.source != health }, sortBy: [SortDescriptor(\.startedAt)])
         descriptor.fetchLimit = 1
         return try modelContext.fetch(descriptor).first?.startedAt
+    }
+
+    /// Deux lignes lues au plus : la plus ancienne d'avant `date`, ou la suivante quand la plus ancienne est `excluded`.
+    public func oldestRecordedStart(before date: Date, excluding excluded: UUID?) throws -> Date? {
+        let health = SessionSource.appleHealth.rawValue
+        var descriptor = FetchDescriptor<StoredWorkoutSession>(
+            predicate: #Predicate { $0.deletedAt == nil && $0.source != health && $0.startedAt < date },
+            sortBy: [SortDescriptor(\.startedAt)])
+        descriptor.fetchLimit = 2
+        return try modelContext.fetch(descriptor).first { $0.id != excluded }?.startedAt
     }
 
     /// Une séance importée d'Apple Health (`source == .appleHealth`) va dans le magasin local, les autres dans le magasin synchronisé.
