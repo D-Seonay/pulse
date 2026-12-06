@@ -75,6 +75,12 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.setType != .warmup && $0.completedAt != nil }.count }
     }
 
+    /// Vrai dès qu'une série est validée, échauffement compris : c'est ce qu'une séance terminée ou abandonnée enregistre. Sans
+    /// aucune, il n'y a rien à enregistrer (issue #205).
+    public var hasValidatedSet: Bool {
+        exercises.contains { $0.sets.contains { $0.completedAt != nil } }
+    }
+
     /// Le tonnage des séries validées (spec M4 §8.2).
     public var tonnageKg: Double {
         exercises.reduce(0) { total, exercise in

@@ -2,9 +2,9 @@ import PulseDesignSystem
 import SwiftUI
 
 /// L'écran de la séance avec la suite de « Terminer » et d'« Abandonner » (spec M4 §14.6, §16, §17) : la confirmation s'il reste
-/// des séries prévues, l'alerte de la séance oubliée avec l'heure proposée, puis le récap en plein écran, qu'on ferme en
-/// enregistrant ou en revenant à la séance. `onFinished` est appelé une fois la séance enregistrée ou abandonnée
-/// (`LiveSessionCoordinator.didFinish`).
+/// des séries prévues, l'abandon proposé quand aucune série n'est validée, l'alerte de la séance oubliée avec l'heure proposée,
+/// puis le récap en plein écran, qu'on ferme en enregistrant ou en revenant à la séance. `onFinished` est appelé une fois la
+/// séance enregistrée ou abandonnée (`LiveSessionCoordinator.didFinish`).
 public struct FinishFlow: View {
     private let model: LiveSessionModel
     @State private var flow: FinishFlowModel
@@ -25,11 +25,7 @@ public struct FinishFlow: View {
             .confirmationDialog(confirmationTitle, isPresented: isShowingConfirmation, titleVisibility: .visible) {
                 confirmationActions
             } message: {
-                if flow.confirmation == .abandon {
-                    Text(model.session.isPastEntry
-                        ? String(localized: "Rien n'est enregistré.", bundle: .module)
-                        : String(localized: "Les séries validées sont gardées, les autres ne sont pas enregistrées.", bundle: .module))
-                }
+                if let message = confirmationMessage { Text(message) }
             }
             .alert(forgottenTitle, isPresented: isShowingForgotten) {
                 forgottenActions
@@ -57,6 +53,7 @@ public struct FinishFlow: View {
     private var confirmationTitle: String {
         switch flow.confirmation {
         case .unfinished(let remaining): FinishFlowModel.remainingText(remaining)
+        case .nothingValidated: FinishFlowModel.nothingValidatedTitle
         case .abandon, nil:
             if model.session.isPastEntry {
                 String(localized: "Annuler la saisie ?", bundle: .module)
@@ -66,9 +63,24 @@ public struct FinishFlow: View {
         }
     }
 
+    /// Ce que le oui fait perdre : rien n'est enregistré sans série validée ni pour une saisie annulée ; un abandon garde les
+    /// séries validées.
+    private var confirmationMessage: String? {
+        switch flow.confirmation {
+        case .nothingValidated: FinishFlowModel.nothingValidatedMessage
+        case .abandon:
+            if model.session.isPastEntry {
+                String(localized: "Rien n'est enregistré.", bundle: .module)
+            } else {
+                String(localized: "Les séries validées sont gardées, les autres ne sont pas enregistrées.", bundle: .module)
+            }
+        case .unfinished, nil: nil
+        }
+    }
+
     @ViewBuilder
     private var confirmationActions: some View {
-        if flow.confirmation == .abandon {
+        if flow.confirmation == .abandon || flow.confirmation == .nothingValidated {
             Button(model.session.isPastEntry ? String(localized: "Annuler la saisie", bundle: .module)
                     : String(localized: "Abandonner", bundle: .module), role: .destructive) { flow.confirm() }
         } else {
