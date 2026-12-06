@@ -65,9 +65,9 @@ struct HoldingNotificationScheduler: NotificationScheduling {
     let inner: StubNotificationScheduler
     let gate: Gate
 
-    func scheduleMorningScore(_ message: MorningScoreMessage) async {
+    func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         await gate.pass()
-        await inner.scheduleMorningScore(message)
+        await inner.scheduleMorningScore(message, at: fireDate)
     }
 
     func cancelMorningScore() async {
@@ -127,7 +127,7 @@ struct RefresherFixture {
     let widgets = StubWidgetPublisher()
     let notifications: StubNotificationScheduler
     let activity = InMemoryDayActivityLog()
-    let scheduled = InMemoryScheduledDayRepository()
+    let scheduled = InMemoryScheduledDayRepository(calendar: TestClock.calendar)
     let workouts = InMemoryWorkoutRepository()
     let measurements = InMemoryBodyMeasurementRepository()
     let runTracks = InMemoryRunTrackRepository()

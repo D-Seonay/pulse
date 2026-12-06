@@ -67,6 +67,19 @@ struct RunActivityTextTests {
                 == "Course Sortie facile, en pause, 10 minutes, 4,4 kilomètres, 5 minutes 32 par kilomètre")
     }
 
+    /// Issue #206 : une activité périmée hors pause se dit interrompue et lit le temps figé de la dernière mise à jour, pas un
+    /// chrono qui tourne encore.
+    @Test func anInterruptedActivitySaysSoAndReadsTheFrozenTime() {
+        #expect(RunActivityText.interruptedTitle == "Interrompue")
+        #expect(RunActivityText.interruptedHint == "Ouvre Pulse pour retrouver ta course")
+        #expect(RunActivityText.accessibilityLabel(state(frozen: 600), isInterrupted: true)
+                == "Course Sortie facile, interrompue, 10 minutes, 4,4 kilomètres, 5 minutes 32 par kilomètre")
+        #expect(RunActivityText.isInterrupted(isStale: true, isPaused: false))
+        #expect(!RunActivityText.isInterrupted(isStale: false, isPaused: false))
+        // En pause, le temps figé est juste : l'activité reste « en pause ».
+        #expect(!RunActivityText.isInterrupted(isStale: true, isPaused: true))
+    }
+
     @Test func intervalBlockIsShownAndSpoken() {
         var running = state()
         running.title = "Fractionné"

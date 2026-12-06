@@ -38,7 +38,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Pulse utilise Face ID pour protéger vos photos de corps.</string>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pulse lit votre sommeil, votre variabilité cardiaque et votre fréquence cardiaque, pendant la nuit et au repos, pour calculer votre score de récupération du matin, ainsi que vos entraînements, votre poids et votre masse grasse pour suivre votre progression. Ces données restent sur votre iPhone : elles ne sont ni synchronisées ni partagées.</string>
+	<string>Pulse lit votre sommeil, votre variabilité cardiaque et votre fréquence cardiaque, pendant la nuit et au repos, pour calculer votre score de récupération du matin ; vos entraînements, avec leur distance et leur tracé, votre poids et votre masse grasse pour suivre votre progression ; votre taille, votre date de naissance et votre sexe pour vous les proposer dans votre profil. Ce que Pulse lit dans Apple Santé reste sur votre iPhone. Ce que vous saisissez ou validez dans Pulse et les scores qu'il calcule se synchronisent par votre iCloud privé, auquel le développeur n'a pas accès.</string>
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Pulse enregistre vos séances de musculation, vos courses avec leur tracé et vos prises de compléments dans Apple Santé.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

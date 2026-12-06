@@ -9,10 +9,15 @@ import SwiftUI
 /// supprime par balayage ; une mesure Apple Santé n'a ni l'un ni l'autre.
 struct WeightScreen: View {
     @State private var model: WeightModel
+    /// Les pesées telles que la page Profil vient de les relire : quand elles changent (une pesée d'Apple Santé lue au retour
+    /// au premier plan), l'écran se relit aussi.
+    private let profileBody: BodyOverview?
+    @Environment(\.scenePhase) private var scenePhase
 
     /// `onChanged` part après chaque écriture : la page Profil se recharge.
-    init(environment: ProfileEnvironment, onChanged: @escaping @MainActor () async -> Void) {
+    init(environment: ProfileEnvironment, profileBody: BodyOverview? = nil, onChanged: @escaping @MainActor () async -> Void) {
         _model = State(initialValue: WeightModel(environment: environment, onChanged: onChanged))
+        self.profileBody = profileBody
     }
 
     var body: some View {
@@ -54,6 +59,14 @@ struct WeightScreen: View {
             }
         }
         .task { await model.load() }
+        // L'écran resté ouvert : au retour au premier plan il relit les pesées (#208), puis une fois encore quand le passage du
+        // jour a fini de lire Apple Santé et que la page Profil s'est relue.
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, model.hasLoaded { Task { await model.load() } }
+        }
+        .onChange(of: profileBody) {
+            if model.hasLoaded { Task { await model.load() } }
+        }
     }
 
     private var calendar: Calendar { model.environment.calendar }

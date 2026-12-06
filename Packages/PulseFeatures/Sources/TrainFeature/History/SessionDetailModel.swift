@@ -156,20 +156,14 @@ public final class SessionDetailModel {
         session.map(SessionCorrection.init(session:))
     }
 
-    /// Les exercices de la séance et leurs séries corrigeables, dans l'ordre, pour la feuille de correction.
-    public var correctableBlocks: [(name: String, setIDs: [UUID])] {
-        blocks.compactMap { block in
-            let ids = block.sets.filter { $0.type != .warmup }.map(\.id)
-            return ids.isEmpty ? nil : (block.name, ids)
-        }
-    }
-
     /// Enregistre la séance corrigée, relue à l'instant, puis recalcule les records et relit le détail (spec M6 §8).
     public func save(_ correction: SessionCorrection) async throws {
         guard let fresh = try await environment.workouts.session(id: sessionID) else { throw SessionDetailError.missing }
         let corrected = correction.applied(to: fresh, loadKind: directory.loadKind(of:), now: environment.now())
         guard corrected != fresh else { return }
         try await environment.workouts.save(corrected)
+        // La séance est corrigée : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
+        defer { environment.onDataChanged() }
         _ = try await environment.records.recomputeAll()
         await load()
     }
@@ -179,6 +173,8 @@ public final class SessionDetailModel {
     public func delete() async throws {
         let deleted = try await environment.workouts.session(id: sessionID)
         try await environment.workouts.delete(id: sessionID)
+        // La séance n'existe plus : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
+        defer { environment.onDataChanged() }
         if let deleted { await environment.activeSession.health?.removeWorkout(of: deleted) }
         _ = try await environment.records.recomputeAll()
         session = nil
@@ -383,5 +379,15 @@ public final class SessionDetailModel {
             for muscle in info.secondaryMuscles where !info.primaryMuscles.contains(muscle) { weights[muscle, default: 0] += 0.5 }
         }
         return weights
+    }
+}
+
+extension SessionDetailModel {
+    /// Les exercices de la séance et leurs séries corrigeables, dans l'ordre, pour la feuille de correction.
+    public var correctableBlocks: [(name: String, setIDs: [UUID])] {
+        blocks.compactMap { block in
+            let ids = block.sets.filter { $0.type != .warmup }.map(\.id)
+            return ids.isEmpty ? nil : (block.name, ids)
+        }
     }
 }

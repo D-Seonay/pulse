@@ -23,8 +23,8 @@ public struct SampleDataSeeder: Sendable {
         try await SwiftDataExerciseSettingsRepository(modelContainer: container).save(benchSettings)
         let session = session(startedAt: yesterday, program: program, now: now)
         try await SwiftDataWorkoutRepository(modelContainer: container).save(session)
-        try await SwiftDataScheduledDayRepository(modelContainer: container).save(scheduledDay(date: yesterday, program: program,
-                                                                                                session: session, now: now))
+        try await SwiftDataScheduledDayRepository(modelContainer: container, calendar: calendar)
+            .save(scheduledDay(date: yesterday, program: program, session: session, now: now))
         let recovery = SwiftDataRecoveryRepository(modelContainer: container, calendar: calendar)
         try await recovery.save(measuredRecovery(day: yesterday, now: now))
         try await recovery.save(estimatedRecovery(day: now))

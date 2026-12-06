@@ -15,7 +15,9 @@ public final class LiveSessionModel {
     /// Le champ édité par le clavier ; `nil` clavier fermé.
     public private(set) var focus: KeypadField?
     public private(set) var keypad = KeypadInput(field: .weight, increment: 2.5)
-    public private(set) var errorMessage: String?
+    public internal(set) var errorMessage: String?
+    /// Vrai pendant un remplacement d'exercice : un second appui dans « Remplacer » est ignoré (issue #204).
+    public internal(set) var isReplacing = false
     /// La demande d'ouverture du minuteur de repos en plein écran (issue #184), que la vue présente. Ouvert et fermé par
     /// `openRestFullScreen()` et `closeRestFullScreen()` (`LiveSessionModel+RestFullScreen.swift`).
     public internal(set) var isRestFullScreen = false
@@ -233,39 +235,10 @@ public final class LiveSessionModel {
         await perform(.setRemainingLoad(exercise: exercise, weightKg: weightKg))
     }
 
-    // MARK: Remplacer
-
-    /// Les alternatives à l'exercice, planifiées avec leur charge proposée (spec M4 §19.3) ; aucune si la lecture échoue.
-    public func replacementOptions(for exercise: UUID, reason: ReplacementReason) async -> [ReplacementOption] {
-        do {
-            return try await environment.service.replacementOptions(for: exercise, reason: reason)
-        } catch {
-            errorMessage = Self.saveFailure
-            return []
-        }
-    }
-
-    /// Remplace l'exercice par une alternative déjà planifiée.
-    public func replace(_ exercise: UUID, with replacement: LiveExercise) async {
-        focus(nil)
-        await perform(.replaceExercise(exercise, with: replacement))
-    }
-
-    /// Remplace l'exercice par un exercice choisi dans la bibliothèque.
-    public func replace(_ exercise: UUID, withPicked reference: ExerciseReference, reason: ReplacementReason) async {
-        do {
-            guard let replacement = try await environment.service.replacement(for: exercise, with: reference,
-                                                                              reason: reason) else { return }
-            await replace(exercise, with: replacement)
-        } catch {
-            errorMessage = Self.saveFailure
-        }
-    }
-
     // MARK: Interne
 
     @discardableResult
-    private func perform(_ change: LiveSessionChange) async -> Bool {
+    func perform(_ change: LiveSessionChange) async -> Bool {
         pendingChanges += 1
         defer { pendingChanges -= 1 }
         do {
@@ -311,7 +284,7 @@ public final class LiveSessionModel {
         self.focus(KeypadField(exercise: exercise.id, set: next.id, kind: field.kind))
     }
 
-    private static var saveFailure: String {
+    static var saveFailure: String {
         String(localized: "Pulse n'a pas pu enregistrer ta séance.", bundle: .module)
     }
 }

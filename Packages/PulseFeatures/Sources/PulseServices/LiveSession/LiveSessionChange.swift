@@ -37,7 +37,8 @@ public enum LiveSessionChange: Sendable, Equatable {
     /// modifiées, recalcule l'échauffement, et retire la ligne de la baisse.
     case restoreLoads(exercise: UUID)
     /// Remplace l'exercice (spec M4 §19.3) : ses séries validées restent, les autres disparaissent, et `replacement` se place
-    /// juste après lui. Un exercice sans série validée laisse toute sa place au remplaçant.
+    /// juste après lui. Un exercice sans série validée laisse toute sa place au remplaçant. Sans effet si le remplaçant est
+    /// déjà dans la séance ou si l'exercice n'a plus de série de travail à faire.
     case replaceExercise(UUID, with: LiveExercise)
     case restMinus30
     case restPlus30
@@ -158,8 +159,12 @@ extension LiveSession {
         return set
     }
 
+    /// Un remplacement ne s'applique qu'une fois (issue #204) : un remplaçant déjà dans la séance est ignoré (double appui), de
+    /// même qu'un remplaçant arrivé quand l'exercice n'a plus de série de travail à faire (un autre l'a déjà remplacé).
     private mutating func replace(_ exercise: UUID, with replacement: LiveExercise) {
-        guard let index = exercises.firstIndex(where: { $0.id == exercise }) else { return }
+        guard !exercises.contains(where: { $0.id == replacement.id }),
+              let index = exercises.firstIndex(where: { $0.id == exercise }),
+              exercises[index].sets.contains(where: { $0.setType != .warmup && $0.completedAt == nil }) else { return }
         exercises[index].sets.removeAll { $0.completedAt == nil }
         if exercises[index].sets.isEmpty {
             exercises[index] = replacement

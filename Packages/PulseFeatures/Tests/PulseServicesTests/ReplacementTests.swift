@@ -118,6 +118,48 @@ struct ReplacementTests {
         #expect(session.exercises[0].sets.count == 1 && session.exercises[0].sets[0].completedAt != nil)
     }
 
+    /// Issue #204 : un double appui applique deux fois le même remplacement. Le remplaçant déjà dans la séance est ignoré.
+    @Test func replacingTwiceWithTheSameReplacementInsertsItOnce() throws {
+        var session = benchSession()
+        let bench = session.exercises[0].id
+        let replacement = try #require(ReplacementPlanner.replacement(
+            of: session.exercises[0], with: dumbbellBench, reason: .machineBusy, directory: Fix.directory, history: [],
+            settings: nil, profile: Fix.profile(), policy: session.policy))
+        session.applyStructure(.replaceExercise(bench, with: replacement), now: .t0)
+        let once = session
+        session.applyStructure(.replaceExercise(bench, with: replacement), now: .t0)
+        #expect(session == once)
+        #expect(session.exercises.map(\.exercise) == [Fix.bench, dumbbellBench])
+    }
+
+    /// Deux remplaçants planifiés avant le premier remplacement (deux choix dans la bibliothèque) : le second n'a plus rien à
+    /// remplacer, l'exercice d'origine ne garde que ses séries validées.
+    @Test func aSecondReplacementOfAnExerciseWithNothingLeftIsIgnored() throws {
+        var session = benchSession()
+        let bench = session.exercises[0]
+        func planned(_ reference: ExerciseReference) throws -> LiveExercise {
+            try #require(ReplacementPlanner.replacement(
+                of: bench, with: reference, reason: .machineBusy, directory: Fix.directory, history: [], settings: nil,
+                profile: Fix.profile(), policy: session.policy))
+        }
+        let (first, second) = (try planned(dumbbellBench), try planned(chestPress))
+        session.applyStructure(.replaceExercise(bench.id, with: first), now: .t0)
+        session.applyStructure(.replaceExercise(bench.id, with: second), now: .t0)
+        #expect(session.exercises.map(\.exercise) == [Fix.bench, dumbbellBench])
+    }
+
+    @Test func replacingInPlaceTwiceKeepsOneReplacement() throws {
+        var session = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench, order: 0), Fix.exercise(Fix.pecDeck, order: 1)]),
+                                             nil), history: [Fix.bench: flatBench])
+        let bench = session.exercises[0].id
+        let replacement = try #require(ReplacementPlanner.replacement(
+            of: session.exercises[0], with: chestPress, reason: .pain, directory: Fix.directory, history: [],
+            settings: nil, profile: Fix.profile(), policy: session.policy))
+        session.applyStructure(.replaceExercise(bench, with: replacement), now: .t0)
+        session.applyStructure(.replaceExercise(bench, with: replacement), now: .t0)
+        #expect(session.exercises.map(\.exercise) == [chestPress, Fix.pecDeck])
+    }
+
     @Test func anUntouchedExerciseIsReplacedInPlace() throws {
         let session0 = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench, order: 0), Fix.exercise(Fix.pecDeck, order: 1)]),
                                               nil), history: [Fix.bench: flatBench])

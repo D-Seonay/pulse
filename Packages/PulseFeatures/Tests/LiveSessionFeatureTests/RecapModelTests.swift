@@ -338,7 +338,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
 @MainActor @Test func theFirstSaveExplainsAppleHealthBeforeAskingThenWrites() async throws {
     let writer = StubWorkoutHealthWriter(access: .notDetermined, grantedOnRequest: .authorized)
     let fixture = LiveFixture(healthWriter: writer)
-    let live = try await fixture.startedModel()
+    let live = try await fixture.startedModel(LiveFixture.plankLaunch)
     await validateBench(live, rpes: [8])
     let model = RecapModel(service: fixture.service, endedAt: LiveClock.date("2026-11-02T09:00"))
     await model.load()
@@ -373,7 +373,7 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
 @MainActor @Test func aRefusedAccessSavesWithoutAskingAndSaysSo() async throws {
     let writer = StubWorkoutHealthWriter(access: .denied)
     let fixture = LiveFixture(healthWriter: writer)
-    let live = try await fixture.startedModel()
+    let live = try await fixture.startedModel(LiveFixture.plankLaunch)
     await validateBench(live, rpes: [nil])
     let model = RecapModel(service: fixture.service, endedAt: LiveClock.date("2026-11-02T09:00"))
     await model.load()

@@ -141,7 +141,7 @@
   "expected": {
     "outcome": "measured",
     "category": "optimal",
-    "score": 98.59375,
+    "score": 99,
     "calibration": "ready",
     "missing": []
   }

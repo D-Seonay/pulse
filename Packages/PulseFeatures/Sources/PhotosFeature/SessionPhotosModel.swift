@@ -8,7 +8,11 @@ import PulseServices
 @MainActor @Observable
 public final class SessionPhotosModel {
     public private(set) var photos: [SessionPhoto] = []
-    public private(set) var thumbnails: [UUID: Data] = [:]
+    public private(set) var thumbnails: [UUID: Data] = [:] {
+        didSet { decoded.keep(Set(thumbnails.keys)) }
+    }
+    /// Les vignettes décodées, pour les cases de la section ; jamais plus que les vignettes détenues.
+    @ObservationIgnored let decoded = DecodedPhotoCache()
     /// Vrai tant qu'au moins un ajout est en cours : la vue montre une case « en cours ».
     public private(set) var isAdding = false
     public private(set) var errorMessage: String?

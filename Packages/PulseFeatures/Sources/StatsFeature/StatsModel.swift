@@ -22,6 +22,8 @@ public final class StatsModel {
 
     @ObservationIgnored let environment: StatsEnvironment
     @ObservationIgnored private var isLoading = false
+    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    @ObservationIgnored private var needsReload = false
     /// La relecture lancée par le dernier changement de période ; les tests l'attendent.
     @ObservationIgnored var reloadTask: Task<Void, Never>?
 
@@ -30,14 +32,19 @@ public final class StatsModel {
         self.period = period
     }
 
-    /// Relit les statistiques de la période. Un appel pendant une lecture est ignoré (la lecture en cours reprend si la période
-    /// a changé entre-temps) ; si la lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// Relit les statistiques de la période. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours
+    /// en refait une à la fin (une séance supprimée ou importée entre-temps est vue), comme si la période a changé entre-temps ;
+    /// si la lecture échoue, l'écran garde son dernier état et affiche une erreur.
     public func load() async {
-        guard !isLoading else { return }
+        guard !isLoading else {
+            needsReload = true
+            return
+        }
         isLoading = true
         defer { isLoading = false }
         var requested: StatsPeriod
         repeat {
+            needsReload = false
             requested = period
             do {
                 snapshot = try await environment.service.snapshot(for: requested)
@@ -46,7 +53,7 @@ public final class StatsModel {
                 errorMessage = String(localized: "Pulse n'a pas pu lire tes statistiques.", bundle: .module)
                 failureCount += 1
             }
-        } while requested != period
+        } while requested != period || needsReload
         hasLoaded = true
     }
 }

@@ -101,10 +101,12 @@ extension RecoveryCalculator {
 
     // MARK: - Sommeil
 
-    /// 70 % la dernière nuit (`SleepScorer`), 30 % la dette des 7 nuits (`SleepDebt`), la dernière comprise.
+    /// 70 % la dernière nuit (`SleepScorer`), 30 % la dette des 7 nuits (`SleepDebt`), la dernière comprise. Une dernière nuit
+    /// incomplète (`SleepGoal.isIncompleteNight`, moins de 3 h enregistrées) vaut une nuit sans donnée : pas de facteur, pas de
+    /// dette ; les nuits incomplètes de la semaine sortent de la dette (`SleepDebt.minutes`).
     func sleepFactor(day: Date, today: NightSample, history: [NightSample],
                      goalMinutes: Int) -> (score: PartialFactor?, debtMinutes: Int?) {
-        guard let sleep = today.sleep else { return (nil, nil) }
+        guard let sleep = today.sleep, !SleepGoal.isIncompleteNight(asleepMinutes: sleep.asleepMinutes) else { return (nil, nil) }
         let lastNight = SleepScorer.score(asleepMinutes: sleep.asleepMinutes, deepMinutes: sleep.deepMinutes, targetMinutes: goalMinutes)
         let previous = nights(of: history, before: day, days: SleepDebt.windowNights - 1).compactMap { night -> SleepDebt.Night? in
             guard let asleep = night.sleep?.asleepMinutes, let age = offset(from: night, to: day) else { return nil }

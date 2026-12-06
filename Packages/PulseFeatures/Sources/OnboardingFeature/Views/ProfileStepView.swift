@@ -24,10 +24,16 @@ struct ProfileStepView: View {
                 nameField
                 sexField
                 birthDateField
-                pair {
+                if model.units.heightUnit == .feetAndInches {
+                    // Deux menus (pieds, pouces) ne tiennent pas dans une demi-largeur : la taille prend sa ligne.
                     heightField
-                } second: {
                     weightField
+                } else {
+                    pair {
+                        heightField
+                    } second: {
+                        weightField
+                    }
                 }
                 trainingAgeField
                 levelField(
@@ -119,17 +125,25 @@ struct ProfileStepView: View {
         }
     }
 
+    /// En centimètres, ou en pieds et pouces dans une région au système américain ou britannique : deux menus, la taille reste
+    /// stockée en centimètres.
     private var heightField: some View {
-        OnboardingField(title: String(localized: "Taille", bundle: .module)) {
-            measureInput(
-                title: String(localized: "Taille", bundle: .module), value: $model.profile.heightCm,
-                unit: String(localized: "cm", bundle: .module), spokenUnit: .centimeters, field: .height)
+        let title = String(localized: "Taille", bundle: .module)
+        return OnboardingField(title: title) {
+            if model.units.heightUnit == .feetAndInches {
+                ImperialHeightPicker(title: title, centimeters: model.profile.heightCm) { model.profile.heightCm = $0 }
+                    .onboardingInput()
+            } else {
+                measureInput(
+                    title: title, value: $model.profile.heightCm,
+                    unit: String(localized: "cm", bundle: .module), spokenUnit: .centimeters, field: .height)
+            }
         }
     }
 
     private var weightField: some View {
         OnboardingField(title: String(localized: "Poids actuel", bundle: .module)) {
-            let units = PulseUnits.current
+            let units = model.units
             measureInput(
                 title: String(localized: "Poids actuel", bundle: .module), value: weightBinding(units: units),
                 unit: units.weightSymbol, spokenUnit: OnboardingCopy.MeasureUnit(weightIn: units), field: .weight)
@@ -193,7 +207,7 @@ struct ProfileStepView: View {
 
     // MARK: - Liens
 
-    /// Le poids dans l'unité de l'app ; le profil le garde en kilos.
+    /// Le poids dans l'unité du brouillon (celle de la région) ; le profil le garde en kilos.
     private func weightBinding(units: PulseUnits) -> Binding<Double?> {
         Binding(get: { OnboardingCopy.displayedBodyWeight(model.profile.weightKg, units: units) },
                 set: { model.profile.weightKg = OnboardingCopy.storedBodyWeight($0, units: units) })

@@ -31,4 +31,5 @@ test-app:
 lint:
 	swiftlint lint --strict
 	scripts/check-info-plist.sh
+	scripts/check-privacy-manifests.sh
 	scripts/check-localizations.py

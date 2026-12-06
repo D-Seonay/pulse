@@ -42,9 +42,9 @@ public actor BodyPhotoService {
         try await store.photos()
     }
 
-    /// La vignette de la photo (JPEG) ; `nil` si elle n'existe pas.
+    /// La vignette de la photo (JPEG), lue seule, sans l'image entière ; `nil` si elle n'existe pas.
     public func thumbnail(of photoID: UUID) async throws -> Data? {
-        try await store.image(of: photoID)?.thumbnail
+        try await store.thumbnail(of: photoID)
     }
 
     /// L'image de la photo (JPEG) ; `nil` si elle n'existe pas.

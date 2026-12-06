@@ -53,6 +53,8 @@ public final class TrainModel {
     @ObservationIgnored private var scoredToday: DailyRecovery?
     /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
     @ObservationIgnored public private(set) var isRefreshing = false
+    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    @ObservationIgnored private var needsRefresh = false
 
     public init(environment: TrainEnvironment) {
         self.environment = environment
@@ -60,11 +62,22 @@ public final class TrainModel {
     }
 
     /// Relit le profil, le programme actif, le score du jour et les exercices de l'utilisateur. Un appel pendant une lecture
-    /// est ignoré ; si une lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// rend la main tout de suite, et la lecture en cours en refait une à la fin (un check-in, une séance supprimée ou importée
+    /// entre-temps est vu) ; si une lecture échoue, l'écran garde son dernier état et affiche une erreur.
     public func refresh() async {
-        guard !isRefreshing else { return }
+        guard !isRefreshing else {
+            needsRefresh = true
+            return
+        }
         isRefreshing = true
         defer { isRefreshing = false }
+        repeat {
+            needsRefresh = false
+            await read()
+        } while needsRefresh
+    }
+
+    private func read() async {
         let now = environment.now()
         await refreshDirectory()
         let active = await environment.activeSession.current()
