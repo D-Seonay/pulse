@@ -21,14 +21,14 @@ public actor SwiftDataPersonalRecordRepository: PersonalRecordRepository {
         } else {
             modelContext.insert(StoredPersonalRecord(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
         let predicate: Predicate<StoredPersonalRecord> = #Predicate { $0.id == id && $0.deletedAt == nil }
         guard let stored = try modelContext.first(StoredPersonalRecord.self, where: predicate) else { return }
         stored.deletedAt = Date()
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func replaceAll(with records: [PersonalRecord]) throws {
@@ -46,7 +46,7 @@ public actor SwiftDataPersonalRecordRepository: PersonalRecordRepository {
             }
         }
         for leftover in unmatched.values.joined() { leftover.deletedAt = now }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Identité d'un record d'un recalcul à l'autre : la série, le type et la charge.

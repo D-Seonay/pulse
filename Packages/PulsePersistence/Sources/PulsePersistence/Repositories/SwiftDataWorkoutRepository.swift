@@ -7,9 +7,18 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
     /// Fusionne les séances Pulse (magasin synchronisé) et les séances importées d'Apple Health (magasin local).
     /// Les courses Pulse retrouvent leur FC et leur RPE estimé dans le résumé local.
     public func sessions(from: Date, to: Date) throws -> [WorkoutSession] {
+        try read(from: from, to: to) { $0.toDomain() }
+    }
+
+    /// Les mêmes séances sans leurs séries : la relation `sets` n'est jamais touchée, aucune série n'est chargée (#214).
+    public func sessionHeaders(from: Date, to: Date) throws -> [WorkoutSession] {
+        try read(from: from, to: to) { $0.toHeader() }
+    }
+
+    private func read(from: Date, to: Date, _ domain: (StoredWorkoutSession) -> WorkoutSession) throws -> [WorkoutSession] {
         let rows = try modelContext.fetch(FetchDescriptor<StoredWorkoutSession>(
             predicate: #Predicate { $0.deletedAt == nil && $0.startedAt >= from && $0.startedAt < to }))
-        let synced = try RunHealthSummaryJoin.fill(rows.map { $0.toDomain() }, in: modelContext)
+        let synced = try RunHealthSummaryJoin.fill(rows.map(domain), in: modelContext)
         let imported = try modelContext.fetch(FetchDescriptor<StoredImportedWorkout>(
             predicate: #Predicate { $0.deletedAt == nil && $0.startedAt >= from && $0.startedAt < to })).map { $0.toDomain() }
         return (synced + imported).sorted { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }
@@ -68,7 +77,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
                 modelContext.insert(StoredWorkoutSession(stamped))
             }
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Une séance Pulse emporte son résumé cardio local, son tracé et ses photos (suppression logique, comme la séance).
@@ -90,7 +99,7 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         } else {
             return
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Séries hors échauffement de la dernière séance terminée ou abandonnée contenant l'exercice et commencée avant `date`,
@@ -151,5 +160,21 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
 
     private static func isEarlier(_ lhs: StoredWorkoutSession, _ rhs: StoredWorkoutSession) -> Bool {
         (lhs.startedAt, lhs.createdAt) < (rhs.startedAt, rhs.createdAt)
+    }
+}
+
+extension StoredWorkoutSession {
+    /// L'en-tête de la séance : les mêmes colonnes que `toDomain()`, sans lire la relation `sets`. Un test compare les deux.
+    func toHeader() -> WorkoutSession {
+        WorkoutSession(id: id, startedAt: startedAt, endedAt: endedAt, kind: .stored(kind, default: .strength),
+                       source: .stored(source, default: .pulse), status: .stored(status, default: .inProgress),
+                       programID: programID, routineDayID: routineDayID, title: title,
+                       appliedAdjustments: CodableColumn.decodeList(SessionAdjustment.self, from: appliedAdjustments),
+                       refusedAdjustments: CodableColumn.decodeList(SessionAdjustment.self, from: refusedAdjustments),
+                       overallRPE: overallRPE, note: note, tonnageKg: tonnageKg, durationMinutes: durationMinutes,
+                       distanceMeters: distanceMeters, averageHeartRate: averageHeartRate, estimatedRPE: estimatedRPE,
+                       healthKitUUID: healthKitUUID,
+                       exerciseNotes: CodableColumn.decode([ExerciseNote].self, from: exerciseNotes, default: []),
+                       sets: [], createdAt: createdAt, updatedAt: updatedAt)
     }
 }

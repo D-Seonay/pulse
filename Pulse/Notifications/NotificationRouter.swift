@@ -27,16 +27,20 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         self.sessionWatchesRestEnd = sessionWatchesRestEnd
     }
 
-    /// Le jour d'un rappel de check-in ; `nil` pour une autre notification.
-    static func checkInDay(from userInfo: [AnyHashable: Any]) -> Date? {
-        (userInfo[UserNotificationScheduler.checkInDayKey] as? TimeInterval).map(Date.init(timeIntervalSince1970:))
+    /// Le jour d'un rappel de check-in ; `nil` pour une autre notification. Le jour civil écrit dans le rappel est relu dans
+    /// le fuseau du moment (#216) : touché après un voyage, le rappel du 20 reste celui du 20.
+    static func checkInDay(from userInfo: [AnyHashable: Any], calendar: Calendar = .current) -> Date? {
+        ReminderDay.day(key: userInfo[UserNotificationScheduler.checkInCivilDayKey],
+                        legacyTimestamp: userInfo[UserNotificationScheduler.checkInDayKey], calendar: calendar)
     }
 
-    /// Le complément et le jour d'un rappel ; `nil` pour une autre notification.
-    static func supplementIntake(from userInfo: [AnyHashable: Any]) -> (id: UUID, day: Date)? {
+    /// Le complément et le jour d'un rappel ; `nil` pour une autre notification. Le jour se relit comme celui du check-in.
+    static func supplementIntake(from userInfo: [AnyHashable: Any], calendar: Calendar = .current) -> (id: UUID, day: Date)? {
         guard let id = (userInfo[UserNotificationScheduler.supplementIDKey] as? String).flatMap(UUID.init(uuidString:)),
-              let day = userInfo[UserNotificationScheduler.supplementDayKey] as? TimeInterval else { return nil }
-        return (id, Date(timeIntervalSince1970: day))
+              let day = ReminderDay.day(key: userInfo[UserNotificationScheduler.supplementCivilDayKey],
+                                        legacyTimestamp: userInfo[UserNotificationScheduler.supplementDayKey],
+                                        calendar: calendar) else { return nil }
+        return (id, day)
     }
 
     /// Le lien de la notification ; « Aujourd'hui » quand il manque ou est inconnu.

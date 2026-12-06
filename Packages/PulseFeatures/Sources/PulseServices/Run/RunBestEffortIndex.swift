@@ -34,7 +34,8 @@ public struct RunBestEffortIndex: Sendable {
         // Le cache est lu avant les séances : une course finie entre les deux lectures, déjà rangée dans le cache avec ses points
         // bruts, n'est pas prise pour une séance disparue.
         let cached = await store.all()
-        guard let sessions = try? await workouts.sessions(from: .distantPast, to: .distantFuture) else { return 0 }
+        // Les en-têtes suffisent (genre, statut, source, distance, dates) : aucune série n'est lue à chaque passage (#214).
+        guard let sessions = try? await workouts.sessionHeaders(from: .distantPast, to: .distantFuture) else { return 0 }
         let completed = sessions.filter { $0.kind == .run && $0.status == .completed }
         let runs = completed.filter { $0.source == .pulse }
         let healthRuns = health == nil ? [] : completed.filter { $0.source == .appleHealth && $0.healthKitUUID != nil }

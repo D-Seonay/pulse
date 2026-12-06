@@ -43,7 +43,7 @@ public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository
             modelContext.insert(row)
             try markDuplicatesDeleted(of: row, at: stamped.updatedAt)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
@@ -51,7 +51,7 @@ public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository
             return
         }
         stored.deletedAt = Date()
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Marque supprimées les autres lignes du jour civil et du programme de `row` devant lesquelles elle fait foi

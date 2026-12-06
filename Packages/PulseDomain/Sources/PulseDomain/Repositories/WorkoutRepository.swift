@@ -3,6 +3,9 @@ import Foundation
 public protocol WorkoutRepository: Sendable {
     /// Séances dont `startedAt` est dans `[from, to)`, triées par date croissante.
     func sessions(from: Date, to: Date) async throws -> [WorkoutSession]
+    /// Les mêmes séances, dans le même ordre, sans leurs séries (`sets` vide) : pour qui ne lit que l'en-tête (date, genre,
+    /// statut, durée, RPE, distance). Le magasin SwiftData ne charge alors aucune série.
+    func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession]
     func session(id: UUID) async throws -> WorkoutSession?
     /// Enregistre la séance et ses séries.
     func save(_ session: WorkoutSession) async throws
@@ -26,6 +29,11 @@ public protocol WorkoutRepository: Sendable {
 }
 
 extension WorkoutRepository {
+    /// Par défaut, lit les séances entières puis retire leurs séries ; le magasin SwiftData ne les charge pas.
+    public func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession] {
+        try await sessions(from: from, to: to).map(\.header)
+    }
+
     /// Par défaut, lit toutes les séances ; le magasin SwiftData ne lit que la plus ancienne.
     public func oldestRecordedStart() async throws -> Date? {
         try await sessions(from: .distantPast, to: .distantFuture).lazy.filter { $0.source != .appleHealth }.map(\.startedAt).min()

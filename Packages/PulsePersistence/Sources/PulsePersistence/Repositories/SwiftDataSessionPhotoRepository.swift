@@ -25,7 +25,7 @@ public actor SwiftDataSessionPhotoRepository: SessionPhotoRepository {
 
     public func add(_ photo: SessionPhoto, image: PhotoImage) throws {
         modelContext.insert(StoredSessionPhoto(photo, image: image))
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(photoID: UUID) throws {
@@ -36,12 +36,12 @@ public actor SwiftDataSessionPhotoRepository: SessionPhotoRepository {
         for row in rows {
             row.markDeleted(at: now)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func deleteAll(sessionID: UUID) throws {
         guard try modelContext.markSessionPhotosDeleted(sessionID: sessionID, at: Date()) else { return }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }
 
