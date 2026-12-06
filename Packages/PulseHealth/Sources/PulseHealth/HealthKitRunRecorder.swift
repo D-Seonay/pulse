@@ -1,3 +1,6 @@
+// La séance d'entraînement HealthKit n'existe pas sur le Mac : ce fichier ne se compile que pour l'iPhone, ce qui laisse
+// les tests du package tourner sous macOS (issue #217).
+#if os(iOS)
 import CoreLocation
 import Foundation
 import HealthKit
@@ -328,3 +331,4 @@ extension HealthKitRunRecorder: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDe
 
     public func workoutBuilderDidCollectEvent(_ workoutBuilder: HKLiveWorkoutBuilder) {}
 }
+#endif

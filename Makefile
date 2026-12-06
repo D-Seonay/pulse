@@ -10,6 +10,7 @@ test-packages:
 	swift test --package-path Packages/PulsePersistence
 	swift test --package-path Packages/PulseDesignSystem
 	swift test --package-path Packages/PulseFeatures
+	swift test --package-path Packages/PulseHealth
 build-app:
 	xcodebuild build-for-testing -scheme Pulse -testPlan $(PLAN) -destination 'generic/platform=iOS Simulator' -quiet
 check-versions:

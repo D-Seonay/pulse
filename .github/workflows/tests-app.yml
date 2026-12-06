@@ -1,0 +1,61 @@
+# Les tests qui demandent un simulateur iOS (issue #97) : ceux de la cible app et des packages sur simulateur (plan PulseUnit),
+# puis les tests d'interface. Ils sont longs : ils tournent chaque nuit, à la demande, et sur une pull request qui touche
+# les tests de l'app, les plans de test ou ce fichier. Ce workflow n'est pas un contrôle requis pour fusionner.
+name: Tests de l'app
+
+on:
+  schedule:
+    # 3 h UTC, chaque nuit, sur master.
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/tests-app.yml"
+      - "*.xctestplan"
+      - "PulseTests/**"
+      - "PulseUITests/**"
+      - "Pulse.xcodeproj/xcshareddata/**"
+
+concurrency:
+  group: tests-app-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # Le Xcode du poste de développement (27.0) : le même compilateur que les builds envoyés à TestFlight.
+  DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+  DEST: platform=iOS Simulator,name=iPhone 17
+
+jobs:
+  unit:
+    name: Tests de l'app et des packages sur simulateur
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      # actions/checkout v5.1.0, épinglé par SHA : une étiquette peut être déplacée, pas un commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Simulateurs disponibles
+        run: xcrun simctl list devices available | grep -i iphone || true
+      - name: Plan PulseUnit
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme Pulse -testPlan PulseUnit -destination "$DEST" \
+            -resultBundlePath "$RUNNER_TEMP/PulseUnit.xcresult" 2>&1 | tee "$RUNNER_TEMP/unit.log" | grep -E "^(Test (Case|Suite)|✘|✔|◇ Test run|\*\*|error:|.*(recorded an issue|failed|passed) )" || true
+          tail -5 "$RUNNER_TEMP/unit.log"
+          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/unit.log"
+
+  ui:
+    name: Tests d'interface
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Tests d'interface (PulseUITests)
+        run: |
+          set -o pipefail
+          xcodebuild test -scheme Pulse -testPlan Pulse -only-testing:PulseUITests -destination "$DEST" \
+            -resultBundlePath "$RUNNER_TEMP/PulseUI.xcresult" 2>&1 | tee "$RUNNER_TEMP/ui.log" | grep -E "^(Test (Case|Suite)|\*\*|error:|.*(failed|passed) )" || true
+          tail -5 "$RUNNER_TEMP/ui.log"
+          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/ui.log"
