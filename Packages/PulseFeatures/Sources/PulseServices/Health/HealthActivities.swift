@@ -4,8 +4,9 @@ import PulseRecoveryEngine
 
 /// Les entraînements d'Apple Santé autres que course et vélo (natation, HIIT, sports, musculation d'une autre app…), lus dans le
 /// cache local à chaque calcul : ils comptent dans la charge et s'affichent dans l'assiduité et le mois, sans jamais devenir des
-/// séances. Ne comptent pas, pour ne pas compter deux fois : ceux que Pulse a lui-même écrits dans Apple Santé, et ceux qui
-/// chevauchent une séance enregistrée (la montre lancée pendant une séance Pulse, une séance Hevy importée).
+/// séances. Ne comptent pas, pour ne pas compter deux fois : ceux que Pulse a lui-même écrits dans Apple Santé, ceux qui
+/// chevauchent une séance enregistrée (la montre lancée pendant une séance Pulse, une séance Hevy importée), et le double d'un
+/// entraînement écrit par deux apps (`HealthWorkoutDuplicates`).
 public struct HealthActivities: Sendable {
     private let cache: any HealthSampleCache
     private let profiles: any ProfileRepository
@@ -31,8 +32,7 @@ public struct HealthActivities: Sendable {
 
     /// Les débuts des entraînements commencés entre `from` et `to`, dans l'ordre.
     public func starts(from: Date, to: Date) async -> [Date] {
-        await samples(from: from, to: to).filter { Self.isCounted($0, ownBundleIdentifier: ownBundleIdentifier) }
-            .map(\.start).sorted()
+        Self.counted(await samples(from: from, to: to), ownBundleIdentifier: ownBundleIdentifier).map(\.start).sorted()
     }
 
     private func samples(from: Date, to: Date) async -> [CachedHealthSample] {
@@ -47,7 +47,7 @@ public struct HealthActivities: Sendable {
     public static func loadSessions(of samples: [CachedHealthSample], excluding sessions: [WorkoutSession] = [],
                                     ownBundleIdentifier: String?, birthDate: Date?, calendar: Calendar) -> [LoadSession] {
         let taken = sessions.filter { $0.status == .completed || $0.status == .abandoned }.map(interval)
-        return samples.filter { isCounted($0, ownBundleIdentifier: ownBundleIdentifier) }.compactMap { sample in
+        return counted(samples, ownBundleIdentifier: ownBundleIdentifier).compactMap { sample in
             let minutes = sample.durationMinutes ?? sample.end.timeIntervalSince(sample.start) / 60
             guard minutes > 0, !taken.contains(where: { overlaps(sample, $0) }) else { return nil }
             let maxHeartRate = EstimatedRPE.maxHeartRate(birthDate: birthDate, at: sample.start, calendar: calendar)
@@ -59,6 +59,11 @@ public struct HealthActivities: Sendable {
 
     static func isCounted(_ sample: CachedHealthSample, ownBundleIdentifier: String?) -> Bool {
         ownBundleIdentifier == nil || sample.sourceBundleID != ownBundleIdentifier
+    }
+
+    /// Les entraînements qui comptent : pas ceux de Pulse, et un seul de ceux que deux apps ont écrits.
+    static func counted(_ samples: [CachedHealthSample], ownBundleIdentifier: String?) -> [CachedHealthSample] {
+        HealthWorkoutDuplicates.resolve(samples.filter { isCounted($0, ownBundleIdentifier: ownBundleIdentifier) })
     }
 
     /// Le temps d'une séance : de son début à sa fin, sinon à son début plus sa durée.
