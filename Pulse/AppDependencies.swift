@@ -249,7 +249,7 @@ struct AppDependencies: Sendable {
         // Tout le monde lit les séances sans les doublons de la montre, sauf `WorkoutHistory` (spec V2a §5.3).
         let storedWorkouts = SwiftDataWorkoutRepository(modelContainer: container)
         let workouts = DeduplicatingWorkoutRepository(base: storedWorkouts)
-        let scheduledDays = SwiftDataScheduledDayRepository(modelContainer: container)
+        let scheduledDays = SwiftDataScheduledDayRepository(modelContainer: container, calendar: calendar)
         let userExercises = SwiftDataUserExerciseRepository(modelContainer: container)
         let bodyMeasurements = SwiftDataBodyMeasurementRepository(modelContainer: container)
         let planning = PlanningService(profiles: profiles, programs: programs, workouts: workouts, scheduledDays: scheduledDays,

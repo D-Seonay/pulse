@@ -12,7 +12,7 @@ public enum PulseSchemaV13: VersionedSchema {
     /// Les 18 modèles synchronisés, figés en V14 : `StoredSupplement`, qui gagne le ratio par kilo en V14, par sa copie figée.
     static let syncedModels: [any PersistentModel.Type] = [
         StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
-        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
+        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, PulseSchemaV14.StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, PulseSchemaV13.StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self

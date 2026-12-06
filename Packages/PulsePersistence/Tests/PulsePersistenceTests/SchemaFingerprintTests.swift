@@ -216,6 +216,23 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v15SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV15.self), against: "schema-v15")
+}
+
+/// La V15 n'ajoute que les deux clés de jour civil de la semaine datée (#210), synchronisées : du texte optionnel, sans
+/// contrainte d'unicité (CloudKit les refuse). Une ligne d'avant garde ses dates et prend ses clés à la réparation.
+@Test func v15OnlyAddsTheScheduledDayKeys() {
+    let v14 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV14.self)))
+    let v15 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV15.self)))
+    #expect(v14.subtracting(v15).isEmpty)
+    let added = v15.subtracting(v14)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredScheduledDay.dayKey", "StoredScheduledDay.movedFromDayKey"])
+    #expect(added.allSatisfy { $0.contains("Optional<String>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

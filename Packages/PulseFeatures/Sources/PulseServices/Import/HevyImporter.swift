@@ -23,8 +23,8 @@ public struct HevyImportResult: Sendable, Equatable {
 
 /// Importe l'historique Hevy (spec M4 §13) : lit l'export, crée les exercices perso choisis, enregistre les séances nouvelles,
 /// retient les choix de correspondance pour l'import suivant et recalcule les records. Un import interrompu se reprend sans
-/// doublon : la règle de doublon est revérifiée en base avant chaque séance. Les imports et les suppressions passent l'un après
-/// l'autre par la même file.
+/// doublon : la règle de doublon (`HevyDuplicates`) est revérifiée en base avant d'enregistrer. Les imports et les suppressions
+/// passent l'un après l'autre par la même file.
 public final class HevyImporter: Sendable {
     private let workouts: any WorkoutRepository
     private let userExercises: any UserExerciseRepository
@@ -83,8 +83,10 @@ public final class HevyImporter: Sendable {
         let directory = ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
         let references = resolution.choices.compactMapValues(\.reference)
         var (imported, skipped) = (0, 0)
+        let saved = try await savedSince(preview)
+        var written: Set<String> = []
         for (index, workout) in preview.newWorkouts.enumerated() {
-            if try await !isSaved(workout) {
+            if !saved[index], written.insert(HevyDuplicates.sameMinuteKey(of: workout)).inserted {
                 if let session = HevySessionBuilder.session(from: workout, references: references, directory: directory, now: now) {
                     try await workouts.save(session)
                     imported += 1
@@ -138,11 +140,15 @@ public final class HevyImporter: Sendable {
         return exercises.first { !$0.isArchived && SearchText.fold($0.name) == folded }?.id
     }
 
-    /// Vrai quand la séance est déjà en base : source Hevy, même titre, début dans la même minute.
-    private func isSaved(_ workout: HevyWorkout) async throws -> Bool {
-        let minute = HevyImportPlanner.startMinute(of: workout)
-        return try await workouts.sessions(from: minute.lowerBound, to: minute.upperBound)
-            .contains { HevyImportPlanner.isImport($0, of: workout) }
+    /// Pour chaque séance nouvelle de l'aperçu, vrai si elle est arrivée en base depuis : import repris après une interruption,
+    /// aperçu relancé, ou même fichier importé entre-temps par un autre appareil, d'un autre fuseau. Les séances que l'aperçu
+    /// avait déjà reconnues ne comptent pas une seconde fois.
+    private func savedSince(_ preview: HevyImportPreview) async throws -> [Bool] {
+        let starts = preview.newWorkouts.map(\.startedAt)
+        guard let first = starts.min(), let last = starts.max() else { return [] }
+        let existing = try await workouts.sessions(from: first.addingTimeInterval(-HevyDuplicates.maxShift - 60),
+                                                   to: last.addingTimeInterval(HevyDuplicates.maxShift + 60))
+        return HevyDuplicates.matches(preview.newWorkouts, in: existing, claimed: preview.matchedSessionIDs).map { $0 != nil }
     }
 }
 
