@@ -50,6 +50,33 @@ import Testing
         #expect(tomorrow == [sleep[2]])
     }
 
+    /// Un sommeil sans phases, en un seul intervalle (iPhone seul) : commencé dans la fenêtre de la nuit et fini après midi, il
+    /// appartient à la nuit du jour, et à elle seule.
+    @Test func aSingleIntervalRunningPastNoonBelongsToTheDay() {
+        for (start, end) in [(d(2026, 11, 20, 7, 0), d(2026, 11, 20, 14, 0)), (d(2026, 11, 19, 23, 0), d(2026, 11, 20, 12, 30))] {
+            let sleep = [SleepInterval(start: start, end: end, stage: .asleepUnspecified)]
+            #expect(NightWindow.retainedAsleep(for: day, in: sleep, calendar: calendar) == sleep)
+            #expect(NightWindow.retainedAsleep(for: next, in: sleep, calendar: calendar).isEmpty)
+            let night = NightAggregator(calendar: calendar).night(for: day, sdnn: [], restingHeartRate: [], sleep: sleep)
+            #expect(night.sleep?.asleepMinutes == Int(end.timeIntervalSince(start) / 60))
+        }
+        // Commencé après midi, ou fini à 18 h et au-delà : pas la nuit du jour.
+        let afternoon = [SleepInterval(start: d(2026, 11, 20, 12, 30), end: d(2026, 11, 20, 17, 0), stage: .asleepUnspecified)]
+        #expect(NightWindow.retainedAsleep(for: day, in: afternoon, calendar: calendar).isEmpty)
+        let long = [SleepInterval(start: d(2026, 11, 20, 9, 0), end: d(2026, 11, 20, 18, 30), stage: .asleepUnspecified)]
+        #expect(NightWindow.retainedAsleep(for: day, in: long, calendar: calendar).isEmpty)
+    }
+
+    /// Une nuit ordinaire puis une sieste commencée avant midi, plus d'une heure après le réveil : la sieste reste hors de la
+    /// nuit, le total de la nuit ne bouge pas.
+    @Test func aLateMorningNapAfterAnOrdinaryNightStaysOut() {
+        let nightSleep = [SleepInterval(start: d(2026, 11, 19, 23, 0), end: d(2026, 11, 20, 7, 0), stage: .asleepUnspecified)]
+        let nap = SleepInterval(start: d(2026, 11, 20, 11, 30), end: d(2026, 11, 20, 12, 30), stage: .asleepUnspecified)
+        #expect(NightWindow.retainedAsleep(for: day, in: nightSleep + [nap], calendar: calendar) == nightSleep)
+        let night = NightAggregator(calendar: calendar).night(for: day, sdnn: [], restingHeartRate: [], sleep: nightSleep + [nap])
+        #expect(night.sleep?.asleepMinutes == 480)
+    }
+
     // MARK: - Semaine de la tendance
 
     private let bench = ExerciseReference.content(id: "bench-press-barbell")

@@ -8,7 +8,7 @@ import Testing
 struct SupplementServiceAuditTests {
     private typealias Fixture = SupplementFixtures
     private let repository: ScriptedSupplementRepository
-    private let reminders = StubSupplementReminderScheduler()
+    private let reminders = HoldingReminderScheduler()
     private let health = StubSupplementHealthWriter()
     private let clock = MutableClock("2026-11-20T09:00")
     private let service: SupplementService
@@ -91,6 +91,49 @@ struct SupplementServiceAuditTests {
         await stale.value
         #expect(try await take.value)
         #expect(await !reminders.reminders.contains { $0.supplementID == creatine.id && $0.day == today })
+    }
+
+    /// La pose des notifications ne tient pas la file des prises : un « Pris » touché pendant qu'un recalcul pose ses rappels
+    /// est enregistré sans attendre, et les rappels posés en dernier sont ceux d'après la prise.
+    @Test func anIntakeDoesNotWaitForRemindersBeingPosted() async throws {
+        let creatine = Fixture.supplement(minutes: 20 * 60)
+        try await service.save(creatine)
+        let today = TestClock.calendar.startOfDay(for: clock.now)
+        await reminders.holdNextReplace()
+        let slow = Task { await service.rescheduleReminders() }
+        while await !reminders.isHolding { await Task.yield() }
+        let take = Task { try await service.take(supplementID: creatine.id) }
+        for _ in 0..<500 where await repository.intakeCount == 0 { try await Task.sleep(for: .milliseconds(1)) }
+        #expect(await repository.intakeCount == 1)
+        await reminders.release()
+        await slow.value
+        #expect(try await take.value)
+        #expect(await !reminders.reminders.contains { $0.supplementID == creatine.id && $0.day == today })
+    }
+}
+
+/// Des rappels en mémoire dont une pose peut être retenue, comme un centre de notifications lent.
+private actor HoldingReminderScheduler: SupplementReminderScheduling {
+    private(set) var reminders: [SupplementReminder] = []
+    private(set) var isHolding = false
+    private var holdsNext = false
+    private var gate: CheckedContinuation<Void, Never>?
+
+    func holdNextReplace() { holdsNext = true }
+
+    func release() {
+        gate?.resume()
+        gate = nil
+    }
+
+    func replaceSupplementReminders(with reminders: [SupplementReminder]) async {
+        if holdsNext {
+            holdsNext = false
+            isHolding = true
+            await withCheckedContinuation { gate = $0 }
+            isHolding = false
+        }
+        self.reminders = reminders
     }
 }
 

@@ -56,6 +56,33 @@ struct SharedPassTests {
         #expect(await passes.started == 2)
     }
 
+    /// Un passage mis en attente pendant qu'un autre tourne ne démarre pas si, à son tour, la condition n'est plus vraie
+    /// (l'app revenue au premier plan lit elle-même) ; ses appelants reviennent tout de même.
+    @Test func aWaitingPassIsSkippedWhenItsConditionNoLongerHolds() async {
+        let passes = Passes()
+        let allowed = Allowed()
+        let shared = SharedPass(delay: .zero, shouldRun: { await allowed.value }, operation: { await passes.run() })
+        await passes.hold()
+        let first = Task { await shared.run() }
+        while await passes.started == 0 { await Task.yield() }
+        let second = Task { await shared.run() }
+        try? await Task.sleep(for: .milliseconds(20))
+        await allowed.set(false)
+        await passes.release()
+        await first.value
+        await second.value
+        #expect(await passes.started == 1)
+        // La condition redevenue vraie, le passage suivant tourne.
+        await allowed.set(true)
+        await shared.run()
+        #expect(await passes.started == 2)
+    }
+
+    private actor Allowed {
+        private(set) var value = true
+        func set(_ value: Bool) { self.value = value }
+    }
+
     /// Deux demandes éloignées font deux passages.
     @Test func separateRequestsEachRun() async {
         let passes = Passes()

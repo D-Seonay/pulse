@@ -23,7 +23,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     /// Le passage du jour en arrière-plan, partagé (#214) : les trois rappels d'une livraison Apple Santé (VFC, FC de repos,
     /// sommeil) et le déverrouillage n'en lancent qu'un, au lieu d'en empiler trois.
     private lazy var backgroundPass: SharedPass = { [dependencies] in
-        SharedPass { await Self.refreshInBackground(dependencies) }
+        // L'arrière-plan est retesté quand le passage commence : resté en attente derrière un autre, il ne tourne pas si
+        // l'app est revenue au premier plan entre-temps, où elle lit elle-même.
+        SharedPass(shouldRun: { await Self.isInBackground() }, operation: { await Self.refreshInBackground(dependencies) })
     }()
 
     func application(_ application: UIApplication,

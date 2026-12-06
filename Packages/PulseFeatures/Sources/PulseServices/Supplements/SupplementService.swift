@@ -99,6 +99,9 @@ public final class SupplementService: Sendable {
     /// ou moins d'une dose restante) : la décoche ne remonte que cela (#208). Gardé en mémoire seulement : après une relance,
     /// une décoche remonte une dose, comme avant.
     let stockTaken = Mutex<[UUID: Double]>([:])
+    /// La file des poses de rappels, distincte de celle des prises, et le rang du dernier calcul : seul celui-ci est posé.
+    private let reminderPosts = SerialTaskQueue()
+    private let reminderRank = Mutex(0)
 
     public init(supplements: any SupplementRepository, programs: any ProgramRepository, profiles: any ProfileRepository,
                 workouts: any WorkoutRepository, reminders: (any SupplementReminderScheduling)?,
@@ -202,16 +205,23 @@ public final class SupplementService: Sendable {
         await rescheduleReminders(weightKg: await currentWeightKg())
     }
 
-    /// Les rappels, avec le poids déjà lu. Le recalcul passe par la file des prises (#216) : deux recalculs ne s'entrelacent
-    /// plus entre la lecture et la pose, et un recalcul lu avant une prise ne repose pas le rappel qu'elle vient de retirer.
+    /// Les rappels, avec le poids déjà lu. Le calcul passe par la file des prises (#216) : il ne lit jamais entre une prise et
+    /// son enregistrement. La pose des notifications, plus lente, se fait hors de cette file, dans la sienne : un « Pris »
+    /// touché pendant la pose n'attend pas. Seul le calcul le plus récent est posé : un calcul d'avant une prise ne repose pas
+    /// le rappel qu'elle vient de retirer.
     private func rescheduleReminders(weightKg: Double?) async {
         guard let reminders else { return }
-        // La file ne lève que ce que lève l'opération, et celle-ci ne lève pas.
-        try? await queue.run {
-            guard let schedule = try? await self.loadSchedule(weightKg: weightKg) else { return }
+        // Les files ne lèvent que ce que lève l'opération, et celles-ci ne lèvent pas.
+        let computed = try? await queue.run { () -> (rank: Int, reminders: [SupplementReminder])? in
+            guard let schedule = try? await self.loadSchedule(weightKg: weightKg) else { return nil }
             let enabled = (try? await self.profiles.load())?.supplementRemindersEnabled ?? true
-            await reminders.replaceSupplementReminders(with: SupplementReminderPlanner.reminders(schedule: schedule, now: self.now(),
-                                                                                                 enabled: enabled))
+            let planned = SupplementReminderPlanner.reminders(schedule: schedule, now: self.now(), enabled: enabled)
+            return (self.reminderRank.withLock { rank in rank += 1; return rank }, planned)
+        }
+        guard let computed else { return }
+        try? await reminderPosts.run {
+            guard self.reminderRank.withLock({ $0 }) == computed.rank else { return }
+            await reminders.replaceSupplementReminders(with: computed.reminders)
         }
     }
 

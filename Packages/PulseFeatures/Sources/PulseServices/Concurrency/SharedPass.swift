@@ -7,15 +7,20 @@ import Foundation
 /// revient quand un passage commencé après sa demande est fini.
 public actor SharedPass {
     private let delay: Duration
+    private let shouldRun: @Sendable () async -> Bool
     private let operation: @Sendable () async -> Void
     /// Le passage qui attend son tour : pas encore commencé, il se partage.
     private var waiting: Task<Void, Never>?
     /// Le dernier passage commencé ; le suivant attend sa fin.
     private var running: Task<Void, Never>?
 
-    /// `delay` : le temps laissé aux demandes rapprochées pour rejoindre le passage avant qu'il ne commence.
-    public init(delay: Duration = .milliseconds(300), operation: @escaping @Sendable () async -> Void) {
+    /// `delay` : le temps laissé aux demandes rapprochées pour rejoindre le passage avant qu'il ne commence. `shouldRun` est
+    /// relu au moment où le passage commence, pas à la demande : un passage resté en attente derrière un autre ne tourne pas si
+    /// sa raison d'être a disparu entre-temps (l'app revenue au premier plan). Ses appelants reviennent tout de même.
+    public init(delay: Duration = .milliseconds(300), shouldRun: @escaping @Sendable () async -> Bool = { true },
+                operation: @escaping @Sendable () async -> Void) {
         self.delay = delay
+        self.shouldRun = shouldRun
         self.operation = operation
     }
 
@@ -27,11 +32,12 @@ public actor SharedPass {
     private func pending() -> Task<Void, Never> {
         if let waiting { return waiting }
         let previous = running
-        let task = Task { [delay, operation] in
+        let task = Task { [delay, shouldRun, operation] in
             await previous?.value
             // Une attente interrompue ne retient pas le passage.
             try? await Task.sleep(for: delay)
             self.begin()
+            guard await shouldRun() else { return }
             await operation()
         }
         waiting = task

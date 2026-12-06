@@ -45,7 +45,7 @@ private func readOnlyContainer() throws -> ModelContainer {
     #expect(try await repo.sessions(from: .distantPast, to: .distantFuture).isEmpty)
 }
 
-/// De même pour un complément et sa prise, une ligne de la semaine datée et un profil.
+/// De même pour un complément et sa prise.
 @Test func otherRepositoriesReportARefusedSaveAndDropIt() async throws {
     let container = try readOnlyContainer()
     let supplements = SwiftDataSupplementRepository(modelContainer: container)
