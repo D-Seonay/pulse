@@ -461,6 +461,46 @@
         }
       }
     },
+    "%lld ans de moins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de moins"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de moins"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld ans de moins qu'il y a trois mois" : {
       "localizations" : {
         "en" : {
@@ -534,6 +574,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld ans de moins que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de plus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de plus"
                 }
               }
             }
@@ -1353,6 +1433,46 @@
         }
       }
     },
+    "au moins %lld ans de moins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year younger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years younger"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de moins"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de moins"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "au moins %lld ans de moins que ton âge" : {
       "localizations" : {
         "en" : {
@@ -1386,6 +1506,46 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "au moins %lld ans de moins que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "au moins %lld ans de plus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year older"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years older"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de plus"
                 }
               }
             }
@@ -2545,6 +2705,16 @@
         }
       }
     },
+    "Le chiffre se précisera avec les prochaines sorties." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number will sharpen with your next outings."
+          }
+        }
+      }
+    },
     "Le ratio aigu / chronique s'affiche après 28 jours d'historique (encore %lld jours)" : {
       "localizations" : {
         "en" : {
@@ -3251,6 +3421,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Période"
+          }
+        }
+      }
+    },
+    "que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "than your age"
           }
         }
       }
@@ -4003,6 +4183,34 @@
         }
       }
     },
+    "Ton âge, %lld ans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your age, %lld"
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton âge, %lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton âge, %lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Tonnage" : {
       "localizations" : {
         "en" : {
@@ -4067,6 +4275,16 @@
         }
       }
     },
+    "Une seule mesure, le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only one measurement, on %@"
+          }
+        }
+      }
+    },
     "Variabilité et ligne de base" : {
       "localizations" : {
         "en" : {
@@ -4111,16 +4329,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variabilité, en millisecondes"
-          }
-        }
-      }
-    },
-    "Voir le détail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "See details"
           }
         }
       }

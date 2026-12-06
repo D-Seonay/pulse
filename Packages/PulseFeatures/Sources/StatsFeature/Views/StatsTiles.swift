@@ -145,12 +145,14 @@ struct StatsEmptyNote: View {
     }
 }
 
-/// La carte d'un graphique : son étiquette d'instrument, une valeur à droite, puis le graphique. Aux tailles d'accessibilité,
+/// La carte d'un graphique : son étiquette d'instrument, une valeur ou un chevron à droite, puis le graphique. Aux tailles d'accessibilité,
 /// la valeur passe sous le titre. `spokenTitle` dit le titre quand il porte une abréviation (« FC au repos »).
 struct StatsChartCard<Content: View>: View {
     let title: String
     var spokenTitle: String?
     var trailing: String?
+    /// Un chevron à droite du titre : toute la carte ouvre un détail.
+    var showsChevron = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -178,6 +180,12 @@ struct StatsChartCard<Content: View>: View {
                 Text(trailing)
                     .font(PulseFont.value(.headline))
                     .foregroundStyle(PulsePalette.text)
+            }
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(PulsePalette.muted)
+                    .accessibilityHidden(true)
             }
         }
     }

@@ -37,6 +37,43 @@ enum FitnessAgeText {
         return String(localized: "ton âge", bundle: .module)
     }
 
+    /// L'écart sur deux lignes, à droite du chiffre : « 4 ans de moins » / « que ton âge ». « ton âge » tient en une ligne ;
+    /// vide sans écart à dire. Les deux lignes mises bout à bout redonnent la phrase de `gap`.
+    static func gapLines(_ estimate: FitnessAgeEstimate) -> [String] {
+        guard let gap = estimate.gap else { return [] }
+        guard gap != 0 else { return [String(localized: "ton âge", bundle: .module)] }
+        let years = abs(gap)
+        let bounded = estimate.age.bound != nil
+        let first: String
+        if gap < 0 {
+            first = bounded ? String(localized: "au moins \(years) ans de moins", bundle: .module)
+                : String(localized: "\(years) ans de moins", bundle: .module)
+        } else {
+            first = bounded ? String(localized: "au moins \(years) ans de plus", bundle: .module)
+                : String(localized: "\(years) ans de plus", bundle: .module)
+        }
+        return [first, String(localized: "que ton âge", bundle: .module)]
+    }
+
+    /// « Ton âge, 36 ans » : la légende de l'anneau.
+    static func ownAgeLegend(years: Int) -> String {
+        String(localized: "Ton âge, \(years) ans", bundle: .module)
+    }
+
+    /// Les réserves de la carte, seulement quand elles changent la lecture du chiffre : une seule mesure, un sexe non précisé.
+    static func reserves(_ estimate: FitnessAgeEstimate, calendar: Calendar, today: Date) -> [String] {
+        var reserves: [String] = []
+        if estimate.sampleCount == 1 {
+            let date = StatsText.shortDate(estimate.measuredAt, calendar: calendar, today: today)
+            // « 8 sept. » finit déjà par un point : la phrase ne le double pas.
+            let single = String(localized: "Une seule mesure, le \(date)", bundle: .module)
+            let next = String(localized: "Le chiffre se précisera avec les prochaines sorties.", bundle: .module)
+            reserves.append(single.hasSuffix(".") ? "\(single) \(next)" : "\(single). \(next)")
+        }
+        if estimate.sex == .unspecified { reserves.append(unspecifiedSexNote) }
+        return reserves
+    }
+
     /// « 1 an de moins qu'il y a trois mois » ; `nil` sans mesure entre 90 et 180 jours en arrière.
     static func change(_ estimate: FitnessAgeEstimate) -> String? {
         guard let change = estimate.change else { return nil }
@@ -100,7 +137,6 @@ enum FitnessAgeText {
         String(localized: "Pulse n'a pas pu lire ta VO2 max dans Apple Santé. Tire l'écran vers le bas pour réessayer.", bundle: .module)
     }
     static var loading: String { String(localized: "Chargement de l'âge de forme", bundle: .module) }
-    static var openDetail: String { String(localized: "Voir le détail", bundle: .module) }
     static var openDetailHint: String { String(localized: "Ouvre le détail du calcul", bundle: .module) }
 
     // MARK: - Détail
@@ -173,5 +209,30 @@ enum FitnessAgeText {
         L'endurance régulière : marcher vite, courir, rouler, nager, semaine après semaine. Le chiffre bouge lentement, sur des \
         semaines : une seule séance ne le change pas.
         """, bundle: .module)
+    }
+}
+
+/// L'échelle de la carte : 31 points de 20 à 80 ans, un tous les deux ans. Pleins jusqu'à l'âge de forme compris, l'âge réel
+/// en anneau quand il est sur l'échelle.
+enum FitnessAgeScale {
+    static let step = 2
+
+    /// L'âge réel à montrer en anneau et dans la légende : `nil` sans date de naissance ou hors de 20 à 80 ans.
+    static func ownAge(_ estimate: FitnessAgeEstimate) -> Int? {
+        estimate.chronologicalAge.flatMap { FitnessAge.range.contains($0) ? $0 : nil }
+    }
+
+    /// « 20 ans ou moins » : le premier point seul ; « 80 ans ou plus » : toute la rangée.
+    static func dots(_ estimate: FitnessAgeEstimate) -> [DotScaleDot] {
+        DotScaleGeometry.dots(filledThrough: estimate.age.years, marker: ownAge(estimate), range: FitnessAge.range, step: step)
+    }
+
+    /// « 20 », « 40 », « 60 », « 80 ans », sous les 1er, 11e, 21e et 31e points.
+    static var labels: [DotScaleLabel] {
+        let range = FitnessAge.range
+        return stride(from: range.lowerBound, through: range.upperBound, by: 20).map { years in
+            DotScaleLabel(index: DotScaleGeometry.index(of: years, range: range, step: step),
+                          text: years == range.upperBound ? String(localized: "\(years) ans", bundle: .module) : "\(years)")
+        }
     }
 }
