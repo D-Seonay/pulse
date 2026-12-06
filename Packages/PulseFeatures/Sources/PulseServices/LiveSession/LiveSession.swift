@@ -154,9 +154,13 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     }
 
     /// Les tours du super set déjà faits avant la première série de travail de l'exercice : 0, sauf pour un remplaçant.
+    /// Borné des deux côtés : une valeur négative ou énorme, lue d'un JSON abîmé, ne casse ni ne ralentit l'ordre des séries.
     private func roundOffset(of exerciseIndex: Int) -> Int {
-        max(0, exercises[exerciseIndex].roundOffset ?? 0)
+        min(max(0, exercises[exerciseIndex].roundOffset ?? 0), Self.maxRoundOffset)
     }
+
+    /// Aucun super set ne fait autant de tours.
+    static let maxRoundOffset = 100
 
     private func isWorking(_ setIndex: Int, of exerciseIndex: Int) -> Bool {
         exercises[exerciseIndex].sets[setIndex].setType != .warmup

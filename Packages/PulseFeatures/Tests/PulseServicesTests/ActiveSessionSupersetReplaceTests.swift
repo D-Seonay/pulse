@@ -134,4 +134,95 @@ struct ActiveSessionSupersetReplaceTests {
         #expect(done.rest == nil)
         #expect(done.nextSet(after: done.lastCheckedSet).map { [$0.exerciseIndex, $0.setIndex] } == [3, 2])
     }
+
+    /// Un groupe de trois : après A1, B1, C1 et A2, remplacer B. B′ reprend au tour 2, entre A et C.
+    @Test func aTriSetReplacementKeepsItsPlaceBetweenItsPartners() async throws {
+        let service = fixture.makeService()
+        let day = Fix.day([Fix.exercise(Fix.bench, order: 0, rest: 120, superset: 1),
+                           Fix.exercise(Fix.pecDeck, order: 1, rest: 75, superset: 1),
+                           Fix.exercise(Fix.pullUp, order: 2, rest: 90, superset: 1)])
+        let session = try await service.start(Fix.launch(day, nil))
+        let (bench, pecDeck, pullUp) = (session.exercises[0], session.exercises[1], session.exercises[2])
+        for exercise in [bench, pecDeck, pullUp] { _ = try await validate(service, exercise, 0) }
+        _ = try await validate(service, bench, 1)
+
+        var replaced = try await replace(service, pecDeck, with: .content(id: "push-up"))
+        #expect(replaced.exercises.map(\.exercise) == [Fix.bench, Fix.pecDeck, .content(id: "push-up"), Fix.pullUp])
+        let pushUp = replaced.exercises[2]
+        #expect(pushUp.roundOffset == 1)
+        let next = try #require(replaced.nextSet(after: replaced.lastCheckedSet))
+        #expect(next.exerciseIndex == 2 && next.setIndex == 0)
+        // B′1 est du tour 2 : le repos attend C2.
+        #expect(try await validate(service, pushUp, 0).rest == nil)
+        #expect(try await validate(service, pullUp, 1).rest?.exerciseID == pullUp.id)
+        replaced = try #require(try await fixture.stored())
+        var order: [[Int]] = []
+        while let next = replaced.nextSet {
+            order.append([next.exerciseIndex, next.setIndex])
+            replaced.exercises[next.exerciseIndex].sets[next.setIndex].completedAt = fixture.clock.now
+        }
+        #expect(order == [[0, 2], [2, 1], [3, 2]])
+    }
+
+    /// Le dernier exercice du groupe remplacé après A1, B1, A2 : B′ fait la série du tour 2, qui lance le repos du tour.
+    @Test func replacingTheLastExerciseOfTheGroupClosesTheCurrentRound() async throws {
+        let (service, session) = try await startSuperset()
+        let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
+        _ = try await validate(service, bench, 0)
+        _ = try await validate(service, pecDeck, 0)
+        _ = try await validate(service, bench, 1)
+
+        let replaced = try await replace(service, pecDeck, with: .content(id: "push-up"))
+        let pushUp = try #require(replaced.exercises.last)
+        #expect(replaced.exercises.count == 3 && pushUp.roundOffset == 1)
+        let next = try #require(replaced.nextSet(after: replaced.lastCheckedSet))
+        #expect(next.exerciseIndex == 2 && next.setIndex == 0)
+        let rested = try await validate(service, pushUp, 0)
+        #expect(rested.rest?.exerciseID == pushUp.id)
+        #expect(await announced(bench, set: 3))
+    }
+
+    // MARK: Format enregistré
+
+    /// Une séance enregistrée avant ce champ se relit sans lui, et le champ fait l'aller-retour.
+    @Test func roundOffsetIsOptionalInTheStoredSession() async throws {
+        let (service, session) = try await startSuperset()
+        let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
+        _ = try await validate(service, bench, 0)
+        _ = try await validate(service, pecDeck, 0)
+        let replaced = try await replace(service, bench)
+        #expect(replaced.exercises.map(\.roundOffset) == [nil, 1, nil])
+        let data = try replaced.encoded()
+        #expect(LiveSession.decode(data) == replaced)
+
+        // Le même JSON sans le champ : c'est ce qu'une version d'avant a écrit.
+        var json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
+        var exercises = try #require(json["exercises"] as? [[String: Any]])
+        #expect(exercises[1]["roundOffset"] as? Int == 1)
+        for index in exercises.indices { exercises[index]["roundOffset"] = nil }
+        json["exercises"] = exercises
+        let old = try #require(LiveSession.decode(try JSONSerialization.data(withJSONObject: json)))
+        #expect(old.exercises.map(\.roundOffset) == [nil, nil, nil])
+        #expect(old.exercises.map(\.id) == replaced.exercises.map(\.id))
+    }
+
+    /// Un décalage illisible (négatif, ou énorme dans un JSON abîmé) est borné : l'ordre des séries reste calculable et
+    /// aucune série n'est perdue.
+    @Test func anOutOfRangeRoundOffsetIsClamped() async throws {
+        let (service, session) = try await startSuperset()
+        let (bench, pecDeck) = (session.exercises[0], session.exercises[1])
+        _ = try await validate(service, bench, 0)
+        _ = try await validate(service, pecDeck, 0)
+        var replaced = try await replace(service, bench)
+        for offset in [Int.max, -5] {
+            replaced.exercises[1].roundOffset = offset
+            var walked = replaced
+            var count = 0
+            while let next = walked.nextSet {
+                walked.exercises[next.exerciseIndex].sets[next.setIndex].completedAt = fixture.clock.now
+                count += 1
+            }
+            #expect(count == 4)
+        }
+    }
 }
