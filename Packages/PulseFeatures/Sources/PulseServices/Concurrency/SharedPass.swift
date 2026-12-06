@@ -31,7 +31,7 @@ public actor SharedPass {
             await previous?.value
             // Une attente interrompue ne retient pas le passage.
             try? await Task.sleep(for: delay)
-            await self.begin()
+            self.begin()
             await operation()
         }
         waiting = task
