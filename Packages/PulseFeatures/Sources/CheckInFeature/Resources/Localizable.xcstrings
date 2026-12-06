@@ -337,18 +337,18 @@
         }
       }
     },
-    "Un score estimé n'autorise jamais de surcharge progressive." : {
+    "Un score estimé compte comme un score mesuré : les charges ne montent pas un jour de fatigue." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "An estimated score never allows progressive overload."
+            "value" : "An estimated score counts like a measured one: loads don't go up on a fatigue day."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un score estimé n'autorise jamais de surcharge progressive."
+            "value" : "Un score estimé compte comme un score mesuré : les charges ne montent pas un jour de fatigue."
           }
         }
       }

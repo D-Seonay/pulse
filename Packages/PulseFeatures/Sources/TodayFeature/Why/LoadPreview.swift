@@ -8,7 +8,7 @@ import PulseServices
 enum LoadPreview {
     // swiftlint:disable function_parameter_count
     /// Les ajustements de charge du jour ; vide si aucun exercice ne change. Quand la hausse est fermée (fatigue modérée,
-    /// score estimé, calibration en cours), seulement les baisses, qui ont lieu quand même : une reprise, un plateau, des échecs
+    /// mesurée ou estimée), seulement les baisses, qui ont lieu quand même : une reprise, un plateau, des échecs
     /// répétés. `nil` quand l'écran n'a rien à dire des charges : une journée sans musculation, un jour de surmenage (séance
     /// remplacée), ou une hausse fermée sans aucune baisse.
     static func adjustments(session: TodaySession, recovery: DailyRecovery, profile: UserProfile?, reading: LiveReading,

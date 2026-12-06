@@ -82,7 +82,8 @@ public struct CheckInView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             submitButton
-            Text(String(localized: "Un score estimé n'autorise jamais de surcharge progressive.", bundle: .module))
+            Text(String(localized: "Un score estimé compte comme un score mesuré : les charges ne montent pas un jour de fatigue.",
+                        bundle: .module))
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.muted)
                 .multilineTextAlignment(.center)

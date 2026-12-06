@@ -46,10 +46,14 @@ struct SessionLaunchTests {
         #expect(off.day == day && off.applied.isEmpty && off.refused.isEmpty && off.policy.allowsIncrease)
     }
 
-    @Test func anEstimatedScoreAdjustsButBlocksIncreases() {
+    /// Un score estimé règle la séance et la hausse comme un score mesuré (issue #201) : sa catégorie décide.
+    @Test func anEstimatedScoreAdjustsAndFollowsItsCategoryForIncreases() {
         let launch = SessionLaunch.routine(day, programID: nil, recovery: Fix.recovery(.normal, estimated: true),
                                            originalChosen: false, profile: nil)
-        #expect(launch.applied.map(\.kind) == [.rest] && !launch.policy.allowsIncrease)
+        #expect(launch.applied.map(\.kind) == [.rest] && launch.policy.allowsIncrease)
+        let tired = SessionLaunch.routine(day, programID: nil, recovery: Fix.recovery(.moderateFatigue, estimated: true),
+                                          originalChosen: false, profile: nil)
+        #expect(!tired.policy.allowsIncrease)
     }
 
     @Test func aFreeSessionHasNoDay() {

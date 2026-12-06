@@ -15,10 +15,10 @@ struct ProgressionPolicyTests {
                                        startsOriginalAfterOverreach: false).allowsIncrease)
         #expect(!ProgressionPolicy.make(recovery: .measured(score: 55), adaptationEnabled: true,
                                         startsOriginalAfterOverreach: false).allowsIncrease)
-        #expect(!ProgressionPolicy.make(recovery: .estimated(score: 92), adaptationEnabled: true,
-                                        startsOriginalAfterOverreach: false).allowsIncrease)
-        #expect(!ProgressionPolicy.make(recovery: .measured(score: 92, calibrating: 8), adaptationEnabled: true,
-                                        startsOriginalAfterOverreach: false).allowsIncrease)
+        #expect(ProgressionPolicy.make(recovery: .estimated(score: 92), adaptationEnabled: true,
+                                       startsOriginalAfterOverreach: false).allowsIncrease)
+        #expect(ProgressionPolicy.make(recovery: .measured(score: 92, calibrating: 8), adaptationEnabled: true,
+                                       startsOriginalAfterOverreach: false).allowsIncrease)
         #expect(!ProgressionPolicy.make(recovery: .measured(score: 30), adaptationEnabled: true,
                                         startsOriginalAfterOverreach: true).allowsIncrease)
         #expect(ProgressionPolicy.make(recovery: .measured(score: 55), adaptationEnabled: false,
@@ -37,8 +37,23 @@ struct ProgressionPolicyTests {
         #expect(!allowsIncrease(.measured(score: 80), original: true))
     }
 
-    @Test func calibrationBlocksTheIncreaseEvenWithAnOptimalScore() {
-        #expect(!allowsIncrease(.measured(score: 95, calibrating: 1)))
+    /// Une calibration en cours ne bloque plus la hausse (issue #201) : une montre portée trois nuits par semaine ne la finit
+    /// jamais. Elle compte comme un facteur manquant : la catégorie du jour décide.
+    @Test func calibrationFollowsTheCategoryLikeAMissingFactor() {
+        #expect(allowsIncrease(.measured(score: 95, calibrating: 1)))
+        #expect(allowsIncrease(.measured(score: 65, calibrating: 13)))
+        #expect(allowsIncrease(.measured(score: 72, missing: [.hrv], calibrating: 0)))
+        #expect(!allowsIncrease(.measured(score: 55, calibrating: 8)))
+        #expect(!allowsIncrease(.measured(score: 30, calibrating: 8)))
+        #expect(!allowsIncrease(.measured(score: 80, calibrating: 8), original: true))
+    }
+
+    /// Un score estimé par le check-in suit sa catégorie, lui aussi : un ressenti défavorable bloque, un bon ressenti non.
+    @Test func anEstimatedScoreFollowsItsCategory() {
+        #expect(allowsIncrease(.estimated(score: 92)))
+        #expect(allowsIncrease(.estimated(score: 65)))
+        #expect(!allowsIncrease(.estimated(score: 55)))
+        #expect(!allowsIncrease(.estimated(score: 30)))
     }
 
     @Test func disabledAdaptationAlwaysAllowsTheIncrease() {

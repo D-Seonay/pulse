@@ -105,7 +105,7 @@ enum WhyChanges {
     // MARK: - Charges
 
     /// Les jours optimaux et normaux de musculation disent les hausses du jour, ou pourquoi il n'y en a pas ; sans calcul des
-    /// charges (hausse bloquée par un score estimé), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi. Une
+    /// charges (aucune lecture de l'historique), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi. Une
     /// baisse du jour (reprise, plateau, échecs répétés) se dit toujours, même hausse fermée : elle remplace « Charges
     /// inchangées », qui serait faux pour l'exercice baissé.
     private static func loadChanges(_ category: RecoveryCategory, plannedDay: PlannedDay,
