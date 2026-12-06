@@ -34,6 +34,16 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         try await base.oldestRecordedStart()
     }
 
+    public func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date? {
+        try await base.oldestRecordedStart(before: date, excluding: excluded)
+    }
+
+    /// Les séances qui ont des séries sont de la musculation : aucune n'est un doublon de course ni n'en emprunte la FC, la
+    /// lecture du dépôt brut est déjà celle que rendrait `sessions(from:to:)` filtrée.
+    public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
+        try await base.sessions(containing: exercises, from: from, to: to)
+    }
+
     /// Une course Pulse se lit avec la FC et le RPE estimé de son doublon, comme dans les listes.
     public func session(id: UUID) async throws -> WorkoutSession? {
         guard let session = try await base.session(id: id), RunDuplicates.isPulseRun(session) else {

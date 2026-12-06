@@ -32,9 +32,25 @@ public actor SwiftDataPersonalRecordRepository: PersonalRecordRepository {
     }
 
     public func replaceAll(with records: [PersonalRecord]) throws {
+        try replace(try active(), with: records)
+    }
+
+    /// Seuls les records enregistrés de ces exercices sont comparés : ceux des autres ne peuvent pas être supprimés ici.
+    public func replace(with records: [PersonalRecord], for exercises: Set<ExerciseReference>) throws {
+        try replace(try active().filter { exercises.contains($0.toDomain().exercise) },
+                    with: records.filter { exercises.contains($0.exercise) })
+    }
+
+    /// Les records non supprimés, du plus ancien enregistrement au plus récent.
+    private func active() throws -> [StoredPersonalRecord] {
+        try modelContext.fetch(FetchDescriptor<StoredPersonalRecord>(
+            predicate: #Predicate { $0.deletedAt == nil }, sortBy: [SortDescriptor(\.createdAt)]))
+    }
+
+    /// Un record dont la clé existe dans `existing` garde son enregistrement, le reste de `existing` est marqué supprimé.
+    private func replace(_ existing: [StoredPersonalRecord], with records: [PersonalRecord]) throws {
         let now = Date()
-        var unmatched = Dictionary(grouping: try modelContext.fetch(FetchDescriptor<StoredPersonalRecord>(
-            predicate: #Predicate { $0.deletedAt == nil }, sortBy: [SortDescriptor(\.createdAt)])), by: Key.init)
+        var unmatched = Dictionary(grouping: existing, by: Key.init)
         for record in records {
             var stamped = record
             stamped.updatedAt = now

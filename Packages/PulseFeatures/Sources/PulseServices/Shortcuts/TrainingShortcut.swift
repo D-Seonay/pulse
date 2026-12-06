@@ -52,8 +52,19 @@ public enum TrainingShortcut {
         return String(localized: "\(name) : ton 1RM estimé est de \(weight), le \(date) (formule de Brzycki).", bundle: .module)
     }
 
-    /// Les records du mois de `now`, recalculés sur `sessions` (tout l'historique) comme le récap de fin de séance : voir
-    /// `monthRecords(_:now:calendar:)`.
+    /// Les séances que lisent les records du mois de `now`, sans charger tout l'historique (#214) : celles du mois donnent les
+    /// exercices, et les records d'un exercice ne dépendent que des séances qui le contiennent. Un exercice absent du mois n'y
+    /// a aucun record : `monthRecords(sessions:…)` rend la même phrase sur ces séances que sur l'historique entier.
+    public static func monthRecordSessions(in workouts: any WorkoutRepository, now: Date,
+                                           calendar: Calendar) async throws -> [WorkoutSession] {
+        guard let month = calendar.dateInterval(of: .month, for: now) else { return [] }
+        let exercises = Set(try await workouts.sessions(from: month.start, to: now).flatMap { $0.sets.map(\.exercise) })
+        guard !exercises.isEmpty else { return [] }
+        return try await workouts.sessions(containing: exercises, from: .distantPast, to: now)
+    }
+
+    /// Les records du mois de `now`, recalculés sur `sessions` (tout l'historique, ou `monthRecordSessions`) comme le récap de
+    /// fin de séance : voir `monthRecords(_:now:calendar:)`.
     public static func monthRecords(sessions: [WorkoutSession], loadKind: (ExerciseReference) -> LoadKind, now: Date,
                                     calendar: Calendar) -> String {
         let book = RecordBook.compute(sessions: sessions.filter { $0.startedAt <= now }, loadKind: loadKind, now: now)

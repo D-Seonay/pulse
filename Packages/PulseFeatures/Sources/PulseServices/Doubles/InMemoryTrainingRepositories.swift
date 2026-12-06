@@ -4,7 +4,9 @@ import Synchronization
 
 /// Doublures en mémoire des dépôts d'entraînement de SwiftData : exercices de l'utilisateur, réglages par exercice et records.
 
-/// `save` remplace l'exercice du même `id` ; `delete` est logique et `all` trie par date de création puis par nom.
+/// `save` remplace l'exercice du même `id`, `delete` le retire des lectures et `all` trie comme le dépôt SwiftData : par nom
+/// (comme le Finder, sans casse ni accents) puis par date de création. `updatedAt` reste celui qu'on lui donne, là où le vrai
+/// dépôt pose l'heure de l'écriture : les tests des services le comparent à leur horloge (`RepositoryContract`, #216).
 public actor InMemoryUserExerciseRepository: UserExerciseRepository {
     private var stored: [UUID: UserExercise] = [:]
 
@@ -13,7 +15,10 @@ public actor InMemoryUserExerciseRepository: UserExerciseRepository {
     public func all(includeArchived: Bool) async throws -> [UserExercise] {
         stored.values
             .filter { includeArchived || !$0.isArchived }
-            .sorted { lhs, rhs in lhs.createdAt != rhs.createdAt ? lhs.createdAt < rhs.createdAt : lhs.name < rhs.name }
+            .sorted { lhs, rhs in
+                let order = lhs.name.localizedStandardCompare(rhs.name)
+                return order != .orderedSame ? order == .orderedAscending : lhs.createdAt < rhs.createdAt
+            }
     }
 
     public func save(_ exercise: UserExercise) async throws {
@@ -76,7 +81,17 @@ public actor InMemoryPersonalRecordRepository: PersonalRecordRepository {
     }
 
     public func replaceAll(with records: [PersonalRecord]) async throws {
-        var unmatched = stored.sorted { $0.createdAt < $1.createdAt }
+        stored = Self.replacing(stored, with: records)
+    }
+
+    public func replace(with records: [PersonalRecord], for exercises: Set<ExerciseReference>) async throws {
+        let untouched = stored.filter { !exercises.contains($0.exercise) }
+        stored = untouched + Self.replacing(stored.filter { exercises.contains($0.exercise) },
+                                            with: records.filter { exercises.contains($0.exercise) })
+    }
+
+    private static func replacing(_ existing: [PersonalRecord], with records: [PersonalRecord]) -> [PersonalRecord] {
+        var unmatched = existing.sorted { $0.createdAt < $1.createdAt }
         var result: [PersonalRecord] = []
         for record in records {
             var replacement = record
@@ -88,7 +103,7 @@ public actor InMemoryPersonalRecordRepository: PersonalRecordRepository {
             }
             result.append(replacement)
         }
-        stored = result
+        return result
     }
 
     /// Vrai si le recalcul n'apporte rien de nouveau : seule la date de mise à jour diffère.
