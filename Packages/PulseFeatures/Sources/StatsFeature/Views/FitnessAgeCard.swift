@@ -126,17 +126,15 @@ struct FitnessAgeScaleSummary: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Le chiffre et, à sa droite, l'écart sur deux lignes ; l'écart passe sous le chiffre aux très grandes tailles. Sans date
-    /// de naissance, l'invitation à la renseigner prend la place de l'écart, sous le chiffre.
+    /// Le chiffre, son unité en petit et, à leur droite, l'écart sur deux lignes ; l'écart passe sous le chiffre aux très
+    /// grandes tailles. Sans date de naissance, l'invitation à la renseigner prend la place de l'écart, sous le chiffre.
     @ViewBuilder private var headline: some View {
         let lines = FitnessAgeText.gapLines(estimate)
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 14))
         layout {
-            Text(FitnessAgeText.age(estimate.age))
-                .font(PulseFont.score(size: valueSize))
-                .foregroundStyle(PulsePalette.text)
+            ageText
                 .fixedSize(horizontal: false, vertical: true)
             if !lines.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
@@ -155,6 +153,23 @@ struct FitnessAgeScaleSummary: View {
                 .foregroundStyle(PulsePalette.text2)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// « 32 » en grand chiffre fin et « ans » en petit, sur la même ligne de base : un seul texte attribué, qui passe à la ligne
+    /// sans se couper aux très grandes tailles. L'app n'a pas de composant « valeur + petite unité » : chaque écran les pose à
+    /// la main.
+    private var ageText: Text {
+        let parts = FitnessAgeText.ageParts(estimate.age)
+        var text = AttributedString(parts.number)
+        text.font = PulseFont.score(size: valueSize)
+        text.foregroundColor = PulsePalette.text
+        if !parts.unit.isEmpty {
+            var unit = AttributedString("\u{00A0}" + parts.unit)
+            unit.font = .body
+            unit.foregroundColor = PulsePalette.text2
+            text.append(unit)
+        }
+        return Text(text)
     }
 
     /// « ● Âge de forme » et « ○ Ton âge, 36 ans », sur une ligne tant qu'elles tiennent. Sans anneau sur l'échelle (pas de date

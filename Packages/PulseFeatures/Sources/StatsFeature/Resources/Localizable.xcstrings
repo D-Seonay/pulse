@@ -1801,6 +1801,16 @@
         }
       }
     },
+    "C'est ton âge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as your age"
+          }
+        }
+      }
+    },
     "Ce qui fait bouger le chiffre" : {
       "localizations" : {
         "en" : {
@@ -4169,16 +4179,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your VO2 max"
-          }
-        }
-      }
-    },
-    "ton âge" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "your age"
           }
         }
       }

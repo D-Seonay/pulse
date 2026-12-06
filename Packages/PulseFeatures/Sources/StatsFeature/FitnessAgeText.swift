@@ -20,7 +20,17 @@ enum FitnessAgeText {
         }
     }
 
-    /// « 4 ans de moins que ton âge », « 2 ans de plus que ton âge », « ton âge » ; « au moins… » quand l'âge touche une borne.
+    /// Le nombre et son unité, pour la carte : « 32 » en grand, « ans » en petit ; « 20 » et « ans ou moins ». L'unité est ce qui
+    /// suit le nombre dans le texte de `age`, pluriel du catalogue compris ; si une langue ne commençait pas par le nombre, le
+    /// texte entier resterait en grand.
+    static func ageParts(_ age: FitnessAge) -> (number: String, unit: String) {
+        let full = self.age(age)
+        let number = "\(age.years)"
+        guard full.hasPrefix(number) else { return (full, "") }
+        return (number, full.dropFirst(number.count).trimmingCharacters(in: .whitespaces))
+    }
+
+    /// « 4 ans de moins que ton âge », « 2 ans de plus que ton âge », « C'est ton âge » ; « au moins… » quand l'âge touche une borne.
     /// `nil` sans date de naissance, ou quand la borne ne permet pas de le dire.
     static func gap(_ estimate: FitnessAgeEstimate) -> String? {
         guard let gap = estimate.gap else { return nil }
@@ -34,14 +44,14 @@ enum FitnessAgeText {
             return bounded ? String(localized: "au moins \(years) ans de plus que ton âge", bundle: .module)
                 : String(localized: "\(years) ans de plus que ton âge", bundle: .module)
         }
-        return String(localized: "ton âge", bundle: .module)
+        return String(localized: "C'est ton âge", bundle: .module)
     }
 
-    /// L'écart sur deux lignes, à droite du chiffre : « 4 ans de moins » / « que ton âge ». « ton âge » tient en une ligne ;
+    /// L'écart sur deux lignes, à droite du chiffre : « 4 ans de moins » / « que ton âge ». « C'est ton âge » tient en une ligne ;
     /// vide sans écart à dire. Les deux lignes mises bout à bout redonnent la phrase de `gap`.
     static func gapLines(_ estimate: FitnessAgeEstimate) -> [String] {
         guard let gap = estimate.gap else { return [] }
-        guard gap != 0 else { return [String(localized: "ton âge", bundle: .module)] }
+        guard gap != 0 else { return [String(localized: "C'est ton âge", bundle: .module)] }
         let years = abs(gap)
         let bounded = estimate.age.bound != nil
         let first: String

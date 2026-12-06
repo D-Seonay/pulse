@@ -41,19 +41,37 @@ struct FitnessAgeTextTests {
         }
     }
 
+    @Test func theNumberAndItsUnitAreSplitForTheCard() {
+        func parts(_ years: Int, _ bound: FitnessAge.Bound? = nil) -> [String] {
+            let parts = FitnessAgeText.ageParts(FitnessAge(years: years, bound: bound))
+            return [parts.number, parts.unit]
+        }
+        #expect(parts(32) == ["32", "ans"])
+        #expect(parts(20, .lower) == ["20", "ans ou moins"])
+        #expect(parts(80, .upper) == ["80", "ans ou plus"])
+        // Le pluriel suit le mécanisme du catalogue, même hors de l'échelle.
+        #expect(parts(1) == ["1", "an"])
+        AppLanguage.inEnglish {
+            #expect(parts(32) == ["32", "years"])
+            #expect(parts(1) == ["1", "year"])
+            #expect(parts(20, .lower) == ["20", "years or younger"])
+            #expect(parts(80, .upper) == ["80", "years or older"])
+        }
+    }
+
     @Test func theGapIsSaidAgainstTheChronologicalAge() {
         #expect(FitnessAgeText.gap(estimate(32, gap: -4)) == "4 ans de moins que ton âge")
         #expect(FitnessAgeText.gap(estimate(37, gap: 1)) == "1 an de plus que ton âge")
         #expect(FitnessAgeText.gap(estimate(35, gap: -1)) == "1 an de moins que ton âge")
         #expect(FitnessAgeText.gap(estimate(38, gap: 2)) == "2 ans de plus que ton âge")
-        #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "ton âge")
+        #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "C'est ton âge")
         #expect(FitnessAgeText.gap(estimate(20, bound: .lower, gap: -16)) == "au moins 16 ans de moins que ton âge")
         #expect(FitnessAgeText.gap(estimate(80, bound: .upper, civil: 79, gap: 1)) == "au moins 1 an de plus que ton âge")
         #expect(FitnessAgeText.gap(estimate(32, civil: nil, gap: nil)) == nil)
         AppLanguage.inEnglish {
             #expect(FitnessAgeText.gap(estimate(32, gap: -4)) == "4 years younger than your age")
             #expect(FitnessAgeText.gap(estimate(37, gap: 1)) == "1 year older than your age")
-            #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "your age")
+            #expect(FitnessAgeText.gap(estimate(36, gap: 0)) == "Same as your age")
             #expect(FitnessAgeText.gap(estimate(20, bound: .lower, gap: -16)) == "at least 16 years younger than your age")
         }
     }
@@ -141,12 +159,14 @@ struct FitnessAgeTextTests {
         #expect(FitnessAgeText.gapLines(estimate(37, gap: 1)) == ["1 an de plus", "que ton âge"])
         #expect(FitnessAgeText.gapLines(estimate(20, bound: .lower, gap: -16)) == ["au moins 16 ans de moins", "que ton âge"])
         #expect(FitnessAgeText.gapLines(estimate(80, bound: .upper, civil: 79, gap: 1)) == ["au moins 1 an de plus", "que ton âge"])
-        #expect(FitnessAgeText.gapLines(estimate(36, gap: 0)) == ["ton âge"])
+        #expect(FitnessAgeText.gapLines(estimate(36, gap: 0)) == ["C'est ton âge"])
+        #expect(spoken(estimate(36, gap: 0)).hasPrefix("Âge de forme, 36 ans, C'est ton âge, 13 mesures"))
         #expect(FitnessAgeText.gapLines(estimate(32, civil: nil, gap: nil)).isEmpty)
         // Les deux lignes disent la même chose que la phrase de VoiceOver.
         #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)).joined(separator: " ") == FitnessAgeText.gap(estimate(32, gap: -4)))
         AppLanguage.inEnglish {
             #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)) == ["4 years younger", "than your age"])
+            #expect(FitnessAgeText.gapLines(estimate(36, gap: 0)) == ["Same as your age"])
             #expect(FitnessAgeText.gapLines(estimate(37, gap: 1)) == ["1 year older", "than your age"])
             #expect(FitnessAgeText.gapLines(estimate(20, bound: .lower, gap: -16)) == ["at least 16 years younger", "than your age"])
             #expect(FitnessAgeText.gapLines(estimate(32, gap: -4)).joined(separator: " ") == FitnessAgeText.gap(estimate(32, gap: -4)))
