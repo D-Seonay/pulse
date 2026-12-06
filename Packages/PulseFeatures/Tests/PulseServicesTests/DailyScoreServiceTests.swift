@@ -113,8 +113,8 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         let now = TestClock.date("2026-11-02T08:00")
         let answers = CheckInAnswers(sleep: 4, pain: 2, motivation: 0)
         let recovery = try await fixture.service.saveCheckIn(answers, now: now)
-        let expected: Double = 100 * 0.40 + 50 * 0.35
-        #expect(recovery.score == expected)
+        // 100 × 0,40 + 50 × 0,35 = 57,5 : le score estimé est entier, comme le score mesuré (#202).
+        #expect(recovery.score == 58)
         #expect(recovery.isEstimated && recovery.frozenAt == nil)
         #expect(recovery.missingFactors == Factor.allCases)
         #expect(recovery.calibration == .calibrating(nights: 0))

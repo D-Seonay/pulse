@@ -65,9 +65,9 @@ struct HoldingNotificationScheduler: NotificationScheduling {
     let inner: StubNotificationScheduler
     let gate: Gate
 
-    func scheduleMorningScore(_ message: MorningScoreMessage) async {
+    func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         await gate.pass()
-        await inner.scheduleMorningScore(message)
+        await inner.scheduleMorningScore(message, at: fireDate)
     }
 
     func cancelMorningScore() async {

@@ -29,6 +29,17 @@ struct SleepDebtWindowTests {
                                         calendar: calendar) == 0)
     }
 
+    /// Une nuit incomplète (moins de 3 h enregistrées, #197) vaut une nuit inconnue : hors dette dans la semaine, et pas de dette
+    /// du tout quand c'est la dernière.
+    @Test func anIncompleteNightIsLeftOut() {
+        let week = [night("2026-11-20", asleep: 480), night("2026-11-19", asleep: 20)]
+        #expect(SleepDebtWindow.minutes(endingAt: TestClock.date("2026-11-20T00:00"), nights: week, goalMinutes: 480,
+                                        calendar: calendar) == 0)
+        let lastNight = [night("2026-11-20", asleep: 20), night("2026-11-19", asleep: 330)]
+        #expect(SleepDebtWindow.minutes(endingAt: TestClock.date("2026-11-20T00:00"), nights: lastNight, goalMinutes: 480,
+                                        calendar: calendar) == nil)
+    }
+
     @Test func unknownEndingNightGivesNoDebt() {
         let nights = [night("2026-11-19", asleep: 300)]
         #expect(SleepDebtWindow.minutes(endingAt: TestClock.date("2026-11-20T00:00"), nights: nights, goalMinutes: 480,

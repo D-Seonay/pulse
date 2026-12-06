@@ -50,6 +50,12 @@ struct BaselineSummaryTests {
         #expect(summary.nightsAnalyzed == 2)
     }
 
+    /// Une nuit incomplète (moins de 3 h enregistrées, #197) ne tire pas la moyenne de sommeil vers le bas.
+    @Test func anIncompleteNightIsLeftOutOfTheSleepMean() {
+        let nights = [night(daysAgo: 1, sleep: 420), night(daysAgo: 2, sleep: 20), night(daysAgo: 3, sleep: 480)]
+        #expect(BaselineSummary.make(nights: nights, day: today, calendar: calendar).sleepMeanMinutes == 450)
+    }
+
     @Test func noNights() {
         let summary = BaselineSummary.make(nights: [], day: today, calendar: calendar)
         #expect(summary.hrvMeanMs == nil && summary.sleepMeanMinutes == nil)

@@ -25,6 +25,13 @@ struct BiometryStatsTests {
         BiometryStats.make(recoveries: recoveries, period: period, now: now, calendar: calendar)
     }
 
+    /// Une nuit incomplète (moins de 3 h enregistrées, #197) ne compte pas dans le sommeil moyen ; sa barre reste au graphique.
+    @Test func anIncompleteNightIsLeftOutOfTheSleepAverage() {
+        let result = stats([recovery(daysAgo: 1, asleep: 420), recovery(daysAgo: 2, asleep: 20), recovery(daysAgo: 3, asleep: 480)])
+        #expect(result.sleepMinutes?.value == 450)
+        #expect(result.sleepPoints.count == 3)
+    }
+
     @Test func averagesSkipEstimatedDays() {
         let result = stats([
             recovery(daysAgo: 1, sdnn: 50), recovery(daysAgo: 2, sdnn: 60), recovery(daysAgo: 3, sdnn: 70),

@@ -2,11 +2,11 @@ import PulseDomain
 
 /// Le ressenti du matin quand le score est mesuré : un léger modificateur, le score mesuré reste le cœur.
 ///
-/// - Le modificateur vaut un dixième de l'écart entre le score du check-in et le score mesuré, plafonné à ± `cap` points.
+/// - Le modificateur vaut un dixième de l'écart entre le score du check-in et le score mesuré, plafonné à ± `cap` points et
+///   compté en points entiers : le score reste un entier (`RecoveryScore`), celui qui s'affiche.
 /// - Il peut faire baisser la catégorie (se sentir mal rend la séance plus prudente), jamais la faire monter : un ressenti
-///   meilleur que la mesure monte le score au plus jusqu'au plus haut score entier de sa catégorie (64 pour la fatigue modérée),
-///   pour que le score affiché, arrondi, n'en sorte pas non plus (64,9 s'afficherait « 65 »). Un jour rouge ne passe donc
-///   jamais au vert.
+///   meilleur que la mesure monte le score au plus jusqu'au plus haut score de sa catégorie (64 pour la fatigue modérée). Un
+///   jour rouge ne passe donc jamais au vert.
 public enum FeelingAdjustment {
     /// Le plafond du modificateur, en points.
     public static let cap = 5.0
@@ -22,11 +22,13 @@ public enum FeelingAdjustment {
         public var score: Double { measured + points }
     }
 
+    /// `measured` est le score mesuré déjà arrondi ; un score lu avec ses décimales (enregistré avant #202) est d'abord ramené
+    /// à l'entier affiché, pour que la catégorie de départ soit celle que l'écran montrait.
     public static func apply(measured: Double, checkInScore: Double) -> Result {
+        let measured = RecoveryScore.rounded(measured)
         let raw = min(cap, max(-cap, (checkInScore - measured) * share))
-        var adjusted = min(100, max(0, measured + raw))
-        let category = RecoveryCategory(score: measured)
-        if adjusted > measured, let ceiling = category.ceiling, adjusted.rounded() > ceiling {
+        var adjusted = RecoveryScore.rounded(measured + raw)
+        if adjusted > measured, let ceiling = RecoveryCategory(score: measured).ceiling, adjusted > ceiling {
             adjusted = max(measured, ceiling)
         }
         return Result(measured: measured, points: adjusted - measured)

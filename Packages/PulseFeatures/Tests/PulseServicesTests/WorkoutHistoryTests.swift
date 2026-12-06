@@ -305,3 +305,58 @@ struct WorkoutHistoryTests {
         #expect(windows.days(for: .ride) == nil)
     }
 }
+
+/// Un entraînement écrit par deux apps (#198) : l'import n'en fait qu'une séance.
+struct WorkoutHistorySourceDuplicatesTests {
+    private let source = ScriptedWorkoutSource()
+    private let workouts = InMemoryWorkoutRepository()
+    private let now = TestClock.date("2026-11-20T12:00")
+
+    private var history: WorkoutHistory {
+        WorkoutHistory(source: source, cache: InMemoryHealthSampleCache(), workouts: workouts, profiles: InMemoryProfileRepository(),
+                       windows: InMemoryHealthReadWindowStore(), calendar: TestClock.calendar)
+    }
+
+    private func run(_ uuid: String, at text: String, bundle: String, heartRate: Double? = nil,
+                     distance: Double? = nil) -> CachedHealthSample {
+        let start = TestClock.date(text)
+        return CachedHealthSample(kind: .run, start: start, end: start.addingTimeInterval(45 * 60), distanceMeters: distance,
+                                  averageHeartRate: heartRate, durationMinutes: 45, healthKitUUID: uuid, sourceBundleID: bundle,
+                                  fetchedAt: start)
+    }
+
+    private func imported() async throws -> [String] {
+        try await workouts.sessions(from: .distantPast, to: .distantFuture).sorted { $0.startedAt < $1.startedAt }
+            .compactMap(\.healthKitUUID)
+    }
+
+    @Test func aRunWrittenByTwoAppsBecomesOneSession() async throws {
+        await source.set(runs: [run("garmin", at: "2026-11-17T07:30", bundle: "com.garmin.connect.mobile"),
+                                run("strava", at: "2026-11-17T07:30", bundle: "com.strava.stravaride", heartRate: 150, distance: 8_200),
+                                run("other-day", at: "2026-11-18T07:30", bundle: "com.garmin.connect.mobile")])
+        await history.refresh(now: now)
+        #expect(try await imported() == ["strava", "other-day"])
+    }
+
+    /// Les deux séances importées avant la correction : la plus pauvre part, sauf si elle porte une note ou un RPE saisis.
+    @Test func anAlreadyImportedDuplicateIsRemovedUnlessItCarriesUserData() async throws {
+        let start = TestClock.date("2026-11-17T07:30")
+        func session(_ uuid: String, note: String? = nil) -> WorkoutSession {
+            WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(45 * 60), kind: .run, source: .appleHealth,
+                           status: .completed, title: "Course", note: note, healthKitUUID: uuid, createdAt: start, updatedAt: start)
+        }
+        try await workouts.save(session("garmin"))
+        try await workouts.save(session("strava"))
+        let samples = [run("garmin", at: "2026-11-17T07:30", bundle: "com.garmin.connect.mobile"),
+                       run("strava", at: "2026-11-17T07:30", bundle: "com.strava.stravaride", heartRate: 150, distance: 8_200)]
+        await source.set(runs: samples)
+
+        #expect(await history.refresh(now: now))
+        #expect(try await imported() == ["strava"])
+
+        try await workouts.save(session("garmin", note: "Jambes lourdes"))
+        await source.set(alwaysFullRead: true)
+        await history.refresh(now: now)
+        #expect(try await imported() == ["garmin"], "La séance annotée reste, son double sans saisie part")
+    }
+}
