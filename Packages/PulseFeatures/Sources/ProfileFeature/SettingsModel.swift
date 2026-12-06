@@ -125,6 +125,16 @@ public final class SettingsModel {
         await update { $0.heightCm = height }
     }
 
+    /// La taille choisie en pieds et pouces, déjà convertie en centimètres ; `nil` l'efface. Hors limites, le refus se dit en
+    /// pieds et pouces, pas en centimètres.
+    public func commitImperialHeight(_ centimeters: Double?) async {
+        if let centimeters, !SettingsService.heightRange.contains(centimeters) {
+            fail(String(localized: "Entre une taille entre 3 pieds 4 pouces et 8 pieds 2 pouces.", bundle: .module))
+            return
+        }
+        await update { $0.heightCm = centimeters }
+    }
+
     /// « Relire maintenant » : lance le passage du jour, puis relit l'état depuis le cache. Un appel pendant une relecture est ignoré.
     public func refreshHealth() async {
         guard !isRefreshingHealth else { return }

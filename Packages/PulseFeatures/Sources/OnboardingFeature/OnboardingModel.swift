@@ -47,7 +47,11 @@ public final class OnboardingModel {
     public init(environment: OnboardingEnvironment) {
         self.environment = environment
         adopter = ProgramAdopter(library: environment.library)
-        profile = UserProfile(createdAt: environment.now())
+        // Un brouillon neuf prend l'unité de poids de la région et son matériel (issue #195) ; `start()` le remplace par le
+        // brouillon déjà enregistré, qui garde la sienne.
+        var draft = UserProfile(createdAt: environment.now())
+        WeightUnitDefaults.applyRegionDefaults(to: &draft, measurementSystem: environment.measurementSystem)
+        profile = draft
     }
 
     // MARK: - Reprise
@@ -126,7 +130,7 @@ public final class OnboardingModel {
 
     public func continueFromProfile() async {
         errorMessage = nil
-        let increments = profile.strengthLevel.defaultIncrementsKg
+        let increments = profile.strengthLevel.defaultIncrementsKg(in: profile.weightUnit)
         profile.upperIncrementKg = increments.upper
         profile.lowerIncrementKg = increments.lower
         // Valider l'étape vaut accord pour les valeurs proposées par Apple Santé : elles partent avec le brouillon.

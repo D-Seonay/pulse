@@ -4681,6 +4681,22 @@
           }
         }
       }
+    },
+    "Entre une taille entre 3 pieds 4 pouces et 8 pieds 2 pouces." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a height between 3 ft 4 in and 8 ft 2 in."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre une taille entre 3 pieds 4 pouces et 8 pieds 2 pouces."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

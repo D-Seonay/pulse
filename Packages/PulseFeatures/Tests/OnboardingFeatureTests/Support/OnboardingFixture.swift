@@ -70,7 +70,7 @@ struct OnboardingFixture {
     init(scenario: HealthScenario = .goodNight, notificationsGranted: Bool = true, health: (any HealthSampleSource)? = nil,
          profiles: any ProfileRepository = InMemoryProfileRepository(),
          programs: any ProgramRepository = InMemoryProgramRepository(),
-         recovery: (any RecoveryRepository)? = nil) {
+         recovery: (any RecoveryRepository)? = nil, measurementSystem: Locale.MeasurementSystem = .metric) {
         self.profiles = profiles
         self.programs = programs
         let recovery = recovery ?? InMemoryRecoveryRepository(calendar: OnboardingClock.calendar)
@@ -84,7 +84,8 @@ struct OnboardingFixture {
             profiles: profiles, programs: programs, health: source,
             nightHistory: NightHistory(source: source, cache: InMemoryHealthSampleCache(), calendar: calendar),
             scores: DailyScoreService(recovery: recovery, calendar: calendar), notifications: notifications,
-            library: .bundled, stepStore: stepStore, calendar: calendar, now: { OnboardingClock.now })
+            library: .bundled, stepStore: stepStore, calendar: calendar, now: { OnboardingClock.now },
+            measurementSystem: measurementSystem)
     }
 
     func makeModel() -> OnboardingModel {
