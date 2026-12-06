@@ -1549,18 +1549,18 @@
         }
       }
     },
-    "Incrément" : {
+    "Incrément de charge" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Increment"
+            "value" : "Load increment"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Incrément"
+            "value" : "Incrément de charge"
           }
         }
       }
@@ -3993,6 +3993,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre le minuteur en plein écran."
+          }
+        }
+      }
+    },
+    "Pas des boutons − et + et des hausses de charge proposées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step for the − and + buttons and for suggested load increases"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas des boutons − et + et des hausses de charge proposées"
           }
         }
       }
