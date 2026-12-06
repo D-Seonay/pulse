@@ -2,7 +2,8 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Un dépôt de séances qui retient chaque lecture : entière (avec les séries) ou « en-têtes », et sa fenêtre.
+/// Un dépôt de séances qui retient chaque lecture : entière (avec les séries), « en-têtes » ou limitée à des exercices, et sa
+/// fenêtre.
 actor ReadCountingWorkoutRepository: WorkoutRepository {
     struct Read: Equatable {
         var from: Date
@@ -12,6 +13,8 @@ actor ReadCountingWorkoutRepository: WorkoutRepository {
     private let inner: InMemoryWorkoutRepository
     private(set) var fullReads: [Read] = []
     private(set) var headerReads: [Read] = []
+    /// Les lectures limitées aux séances de certains exercices (#214).
+    private(set) var exerciseReads: [Set<ExerciseReference>] = []
 
     init(inner: InMemoryWorkoutRepository = InMemoryWorkoutRepository()) {
         self.inner = inner
@@ -20,6 +23,19 @@ actor ReadCountingWorkoutRepository: WorkoutRepository {
     func reset() {
         fullReads = []
         headerReads = []
+        exerciseReads = []
+    }
+
+    /// Vrai si une lecture entière a remonté tout l'historique, avec ses séries.
+    var readTheWholeHistory: Bool { fullReads.contains { $0.from == .distantPast } }
+
+    func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
+        exerciseReads.append(exercises)
+        return try await inner.sessions(containing: exercises, from: from, to: to)
+    }
+
+    func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date? {
+        try await inner.oldestRecordedStart(before: date, excluding: excluded)
     }
 
     func sessions(from: Date, to: Date) async throws -> [WorkoutSession] {

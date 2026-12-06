@@ -1,7 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Doublures en mémoire des dépôts SwiftData, avec la même sémantique observable.
+/// Doublures en mémoire des dépôts SwiftData, avec la même sémantique observable : `RepositoryContract` fait tourner les mêmes
+/// vérifications sur elles et sur les vrais dépôts (#216). Deux écarts restent, voulus ou hors de portée d'une doublure :
+/// `updatedAt` reste celui qu'on leur donne (le vrai dépôt y pose l'heure de l'écriture, les tests des services le comparent à
+/// leur horloge), et supprimer une séance n'emporte ni son tracé ni ses photos, qui vivent dans d'autres doublures.
 
 public actor InMemoryProfileRepository: ProfileRepository {
     private var profiles: [UserProfile] = []

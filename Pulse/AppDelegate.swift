@@ -25,7 +25,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     private lazy var backgroundPass: SharedPass = { [dependencies] in
         // L'arrière-plan est retesté quand le passage commence : resté en attente derrière un autre, il ne tourne pas si
         // l'app est revenue au premier plan entre-temps, où elle lit elle-même.
-        SharedPass(shouldRun: { await Self.isInBackground() }, operation: { await Self.refreshInBackground(dependencies) })
+        // Sans magasin ouvert, le passage lirait et écrirait un magasin de secours vide (#216) : il ne tourne pas.
+        SharedPass(shouldRun: { await Self.runsBackgroundPass(dependencies) }, operation: { await Self.refreshInBackground(dependencies) })
     }()
 
     func application(_ application: UIApplication,
@@ -36,6 +37,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         // La séance des onglets, posée sur `sessionIntents` par la racine : sans elle, aucun écran de séance ne voit le repos.
         let notificationRouter = NotificationRouter(
             router: router, supplements: dependencies.supplementService, checkIns: dependencies.checkInReminders,
+            storageUnavailable: dependencies.isStorageUnavailable,
             sessionWatchesRestEnd: { [weak self] in self?.sessionIntents.coordinator?.isWatchingRestEnd(at: now()) ?? false })
         UNUserNotificationCenter.current().delegate = notificationRouter
         UNUserNotificationCenter.current().setNotificationCategories(
@@ -111,6 +113,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         #else
         return false
         #endif
+    }
+
+    /// Le passage d'arrière-plan tourne en arrière-plan, et seulement sur le vrai magasin.
+    private static func runsBackgroundPass(_ dependencies: AppDependencies) async -> Bool {
+        guard !dependencies.isStorageUnavailable else { return false }
+        return await isInBackground()
     }
 
     private static func isInBackground() -> Bool {

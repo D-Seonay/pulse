@@ -25,6 +25,7 @@ private struct UnwritableRecords: PersonalRecordRepository {
     func save(_ record: PersonalRecord) async throws { throw Failure() }
     func delete(id: UUID) async throws { throw Failure() }
     func replaceAll(with records: [PersonalRecord]) async throws { throw Failure() }
+    func replace(with records: [PersonalRecord], for exercises: Set<ExerciseReference>) async throws { throw Failure() }
 }
 
 @MainActor

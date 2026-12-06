@@ -133,7 +133,8 @@ let package = Package(
         ),
         .testTarget(
             name: "PulseServicesTests",
-            dependencies: [localeTesting, "PulseTestSupport", "PulseServices", domain, recoveryEngine, content],
+            dependencies: [localeTesting, .product(name: "PulseRepositoryContracts", package: "PulseDomain"), "PulseTestSupport",
+                           "PulseServices", domain, recoveryEngine, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

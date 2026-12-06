@@ -67,6 +67,8 @@ final class AppRootModel {
     @ObservationIgnored private lazy var tabsReload = CoalescedReload { [weak self] in await self?.reloadAfterDataChange() }
     /// Les relectures des onglets faites après un changement de données dans un écran, pour les tests.
     @ObservationIgnored private(set) var dataChangeReloads = 0
+    /// Le dernier recalcul complet des records lancé en tâche de fond, pour les tests.
+    @ObservationIgnored private(set) var recordsRepairTask: Task<Bool, Never>?
 
     /// `changes` : le centre de notifications observé ; un centre à part dans les tests, que les enregistrements des autres tests
     /// ne touchent pas. `launchAppearance` : l'apparence à montrer avant que le profil ne soit lu.
@@ -86,7 +88,11 @@ final class AppRootModel {
     func noteDataChange(_ kind: DataChangeObserver.Kind = .external) {
         switch kind {
         case .save: reloadGate.noteSave()
-        case .external: reloadGate.noteExternalChange()
+        case .external:
+            reloadGate.noteExternalChange()
+            // Un import iCloud a pu apporter des séances : les records sont refaits en entier au prochain passage (#214).
+            let repair = dependencies.recordsRepair
+            Task { await repair.noteExternalChange() }
         }
     }
 
@@ -131,6 +137,15 @@ final class AppRootModel {
         await refreshLiveSession()
         await run?.refresh()
         await refreshSupplementReminders()
+        repairRecords()
+    }
+
+    /// Le recalcul complet des records, une fois par version de l'app ou après un import iCloud (#214), en tâche de fond : il
+    /// ne retient ni le lancement ni l'écran. Sans profil terminé, il n'y a pas d'historique à refaire.
+    private func repairRecords() {
+        guard destination == .main else { return }
+        let repair = dependencies.recordsRepair
+        recordsRepairTask = Task.detached(priority: .utility) { await repair.runIfNeeded() }
     }
 
     /// Au retour au premier plan : toujours la séance en cours et la course (les boutons de la Live Activity ont pu les changer).
@@ -140,6 +155,7 @@ final class AppRootModel {
         // L'accès à Apple Santé a pu être accordé dans Réglages pendant que l'app était en arrière-plan.
         dependencies.backgroundDelivery?.restartIfStopped()
         guard destination == .main, let today else { return }
+        repairRecords()
         await refreshLiveSession()
         // Une course interrompue à proposer, ou une course rattachée dont l'écran se rouvre.
         await run?.refresh()
