@@ -39,9 +39,16 @@ done
 
 entitlements=Pulse/Pulse.entitlements
 environment=$("$buddy" -c "Print :aps-environment" "$entitlements" 2>/dev/null)
-if [ -z "$environment" ]; then
+case "$environment" in
+development | production) ;;
+"")
 	echo "erreur : $entitlements n'a pas le droit aps-environment (push CloudKit)." >&2
 	status=1
-fi
+	;;
+*)
+	echo "erreur : aps-environment vaut « $environment » dans $entitlements ; attendu : development ou production." >&2
+	status=1
+	;;
+esac
 
 exit $status

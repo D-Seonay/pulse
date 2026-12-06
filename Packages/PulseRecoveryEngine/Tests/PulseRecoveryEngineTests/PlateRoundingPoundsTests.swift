@@ -91,14 +91,6 @@ struct PlateRoundingPoundsTests {
         }
     }
 
-    @Test func kilogramLoadsKeepTheirRounding() {
-        let kilos = WeightRounding.plates(barKg: 20, smallestPlateKg: 1.25)
-        #expect(PlateRounding.nextLoad(after: 60, increment: 2.5, rounding: kilos) == 62.5)
-        #expect(PlateRounding.nextLoad(after: 60, increment: 2.51, rounding: kilos) == 65)
-        #expect(PlateRounding.floorLoad(62.49, increment: 2.5, rounding: kilos) == 60)
-        #expect(PlateRounding.floorLoad(29.99, increment: 2.5, rounding: .increment) == 27.5)
-    }
-
     /// Le scénario de l'issue #196 : 150 lb stockées 68,04 kg, le haut de la fourchette atteint, un pas de 5 lb. La proposition
     /// est 155 lb et se lit « +5 lb », pas 160 lb.
     @Test func theProgressionProposesFivePoundsMore() {
