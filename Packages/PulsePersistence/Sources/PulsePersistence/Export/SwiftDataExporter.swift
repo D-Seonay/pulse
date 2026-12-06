@@ -118,9 +118,15 @@ public struct SwiftDataExporter: DataExporter {
     }
 
     /// Pose la protection complète sur le fichier rendu : un fichier écrit par remplacement atomique peut ne pas hériter du
-    /// dossier.
+    /// dossier. Sur l'iPhone, un échec fait échouer l'export : un fichier sans protection ne sort pas. Sur le Mac, où seuls
+    /// les tests tournent, le volume d'une machine de CI refuse l'attribut : il est posé au mieux.
     func protect(_ file: URL) throws -> URL {
+        #if os(iOS)
         try FileManager.default.setAttributes(Self.directoryAttributes, ofItemAtPath: file.path)
+        #else
+        // swiftlint:disable:next silent_try - Mac (tests) : protection posée au mieux, documenté
+        try? FileManager.default.setAttributes(Self.directoryAttributes, ofItemAtPath: file.path)
+        #endif
         return file
     }
 }
