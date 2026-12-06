@@ -36,6 +36,17 @@ struct BodyPhotoServiceTests {
         #expect(try await service.thumbnail(of: second.id) != nil)
     }
 
+    /// La liste des photos ne lit que les vignettes : aucune image entière n'est ouverte (#208).
+    @Test func thumbnailsDoNotReadTheFullImages() async throws {
+        let service = makeService()
+        let processed = try processed()
+        let photo = try await service.save(processed, pose: .front, takenAt: TestClock.date("2026-11-01T08:00"))
+        let before = await store.imageReads
+        #expect(try await service.thumbnail(of: photo.id) == processed.image.thumbnail)
+        #expect(await store.imageReads == before)
+        #expect(try await service.thumbnail(of: UUID()) == nil)
+    }
+
     /// Seule la photo confirmée part : les autres photos du même créneau (cachées par la frise, qui n'en montre qu'une) restent.
     @Test func saveDeletesOnlyTheConfirmedPhotoOfTheSlot() async throws {
         let service = makeService()

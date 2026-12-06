@@ -30,13 +30,17 @@ public struct TodayEnvironment: Sendable {
     public var planning: PlanningService?
     /// Les questions de rattrapage que l'utilisateur a écartées (« Garder »).
     public var catchUpDismissals: any CatchUpDismissals
+    /// Appelé après un check-in ou un ressenti enregistré : le score du jour a changé, la racine de l'app relit ses onglets
+    /// (#207) ; rien par défaut.
+    public var onDataChanged: DataChangeHandler
 
     public init(refresher: DayRefresher, workouts: any WorkoutRepository, userExercises: any UserExerciseRepository,
                 exerciseSettings: any ExerciseSettingsRepository, activeSession: ActiveSessionService, library: ContentLibrary,
                 calendar: Calendar, now: @escaping @Sendable () -> Date, nights: NightDetailService,
                 healthAccess: HealthAccess? = nil, activities: HealthActivities? = nil,
                 checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil,
-                planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals()) {
+                planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals(),
+                onDataChanged: @escaping DataChangeHandler = {}) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -52,5 +56,6 @@ public struct TodayEnvironment: Sendable {
         self.journal = journal
         self.planning = planning
         self.catchUpDismissals = catchUpDismissals
+        self.onDataChanged = onDataChanged
     }
 }

@@ -39,12 +39,16 @@ extension AppDependencies {
         HealthActivities(healthCache, profiles, calendar)
     }
 
-    func todayEnvironment() -> TodayEnvironment {
+    /// `onDataChanged` : ce que la racine fait quand un écran change des données que d'autres onglets affichent (un check-in ici ;
+    /// une séance supprimée ou corrigée, un import Hevy dans les environnements qui suivent). Rien par défaut (onboarding, séance
+    /// en direct, tests).
+    func todayEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> TodayEnvironment {
         TodayEnvironment(refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
                          activeSession: liveSession, library: content, calendar: calendar, now: now,
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
-                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals)
+                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals,
+                         onDataChanged: onDataChanged)
     }
 
     /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
@@ -54,31 +58,33 @@ extension AppDependencies {
                        workouts: workouts, calendar: calendar, now: now)
     }
 
-    func trainEnvironment() -> TrainEnvironment {
+    func trainEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> TrainEnvironment {
         TrainEnvironment(profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
                          exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
                          importer: hevyImporter, library: content, activeSession: liveSession, scheduledDays: scheduledDays,
-                         calendar: calendar, now: now, sessionPhotos: photos.sessions)
+                         calendar: calendar, now: now, sessionPhotos: photos.sessions, onDataChanged: onDataChanged)
     }
 
-    func planningEnvironment() -> PlanningEnvironment {
-        PlanningEnvironment(service: planning, train: trainEnvironment(), calendar: calendar, now: now, tracks: run.tracks)
+    func planningEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> PlanningEnvironment {
+        PlanningEnvironment(service: planning, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar, now: now,
+                            tracks: run.tracks)
     }
 
     /// Le service des statistiques ne garde rien (il relit les dépôts à chaque lecture) : on le construit ici, avec les dépôts de l'app.
-    func statsEnvironment() -> StatsEnvironment {
+    func statsEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> StatsEnvironment {
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                    records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
                                    now: now, runEfforts: run.bestEfforts, activities: healthActivities,
                                    exerciseSettings: exerciseSettings)
-        return StatsEnvironment(service: service, train: trainEnvironment(), calendar: calendar, now: now,
+        return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
+                                now: now,
                                 nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now))
     }
 
     /// L'onglet Profil : le résumé et les pesées relisent les dépôts à chaque lecture, les réglages passent par le service partagé,
     /// et « Relire maintenant » lance le passage du jour comme un retour au premier plan. Les photos de corps arrivent avec leur
     /// authentification : sans elle, la ligne n'est pas proposée.
-    func profileEnvironment() -> ProfileEnvironment {
+    func profileEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> ProfileEnvironment {
         let profile = ProfileService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                      records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
                                      now: now, runEfforts: run.bestEfforts)
@@ -93,7 +99,8 @@ extension AppDependencies {
             refreshHealth: { _ = await refresher.refresh(origin: .foreground) },
             appVersion: Self.appVersion, privacyPolicyURL: Self.privacyPolicyURL, calendar: calendar, now: now,
             runPreferences: run.preferences, bodyPhotos: photos.body, ownerAuthentication: photos.ownerAuthentication,
-            bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders, train: trainEnvironment(),
+            bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
+            train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
             cloudSync: cloudSync, restSounds: restSounds)
     }
