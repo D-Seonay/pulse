@@ -90,7 +90,7 @@ struct TodayFixture {
     let once = InMemoryOnceLog()
     /// Les questions de rattrapage refusées : partagées par tous les modèles de la fixture, comme sur l'appareil.
     let dismissals = InMemoryCatchUpDismissals()
-    let scheduledDays = InMemoryScheduledDayRepository()
+    let scheduledDays = InMemoryScheduledDayRepository(calendar: TodayClock.calendar)
     let planning: PlanningService
     let environment: TodayEnvironment
 

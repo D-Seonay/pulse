@@ -39,7 +39,7 @@ struct TrainFixture {
     let profiles: any ProfileRepository
     let programs = InMemoryProgramRepository()
     /// Les lignes de la semaine datée : un jour déplacé ou retiré s'y écrit.
-    let scheduled = InMemoryScheduledDayRepository()
+    let scheduled = InMemoryScheduledDayRepository(calendar: TrainClock.calendar)
     let recovery = InMemoryRecoveryRepository(calendar: TrainClock.calendar)
     let environment: TrainEnvironment
     let activeSession: ActiveSessionService
