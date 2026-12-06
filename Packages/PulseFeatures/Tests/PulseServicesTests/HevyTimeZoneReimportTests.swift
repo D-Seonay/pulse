@@ -76,6 +76,17 @@ struct HevyTimeZoneReimportTests {
         #expect(try await run(csv(push(day: 3), push(day: 4), push(day: 5)), in: paris).importedSessions == 0)
     }
 
+    /// Deux séances identiques à 24 h d'écart, importées à Tokyo puis réimportées à Los Angeles (17 h de décalage) : la plus
+    /// proche de la première est celle du lendemain. L'appariement suit le décalage commun au fichier, pas la plus proche.
+    @Test func identicalSessionsReimportedMoreThanTwelveHoursAwayDoNotCross() async throws {
+        let (tokyo, losAngeles) = (Self.calendar("Asia/Tokyo"), Self.calendar("America/Los_Angeles"))
+        try await run(csv(push(day: 3), push(day: 4)), in: tokyo)
+        let preview = try await importer(in: losAngeles).preview(Data(csv(push(day: 3), push(day: 4)).utf8))
+        #expect(preview.newWorkouts.isEmpty && preview.duplicateCount == 2)
+        #expect(try await run(csv(push(day: 3), push(day: 4), push(day: 5)), in: losAngeles).importedSessions == 1)
+        #expect(try await sessionCount() == 3)
+    }
+
     /// Même titre, à quelques heures d'écart, mais d'autres séries : c'est une autre séance, pas un réimport décalé.
     @Test func aShiftedSessionWithOtherSetsIsNew() async throws {
         try await run(csv(push(day: 3)), in: paris)

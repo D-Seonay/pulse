@@ -6,8 +6,10 @@ import PulseDomain
 /// Une séance est donc reconnue de deux façons :
 /// - même titre et début dans la même minute : l'import fait dans ce fuseau ;
 /// - sinon, même titre, début décalé d'un écart de fuseau (un multiple de 15 min, 26 h au plus) et mêmes séries : l'import fait
-///   depuis un autre fuseau. Chaque séance en base ne sert alors qu'une fois, la plus proche d'abord : deux séances identiques
-///   deux jours de suite retrouvent chacune la leur, et une troisième, nouvelle, reste à importer.
+///   depuis un autre fuseau. L'écart retenu est celui que partage le plus de séances du fichier, pas le plus proche de chacune :
+///   deux séances identiques à 24 h d'écart, réimportées à 17 h de décalage, ne se croisent pas. Les écarts suivants servent
+///   ensuite ce qui reste (l'écart entre deux fuseaux change d'une heure avec l'heure d'été). Chaque séance en base ne sert
+///   qu'une fois : une séance nouvelle, identique à une autre, reste à importer.
 enum HevyDuplicates {
     /// Le plus grand écart entre deux fuseaux (UTC−12 à UTC+14).
     static let maxShift: TimeInterval = 26 * 3_600
@@ -24,13 +26,31 @@ enum HevyDuplicates {
         }
         var result = workouts.map { byMinute[SessionKey(title: $0.title, startedAt: $0.startedAt)] }
         var taken = claimed.union(result.compactMap { $0 })
+        var pairs: [Int: [(workout: Int, session: UUID)]] = [:]
         for (index, workout) in workouts.enumerated() where result[index] == nil {
-            let candidates = imported.filter { !taken.contains($0.id) && isShiftedImport($0, of: workout) }
-            guard let nearest = candidates.min(by: { distance($0, workout) < distance($1, workout) }) else { continue }
-            result[index] = nearest.id
-            taken.insert(nearest.id)
+            for session in imported where !taken.contains(session.id) && isShiftedImport(session, of: workout) {
+                pairs[minute(session.startedAt) - minute(workout.startedAt), default: []].append((index, session.id))
+            }
+        }
+        // Le décalage qui apparie le plus de séances d'abord (à égalité, le plus petit), puis les suivants sur ce qui reste.
+        while let best = pairs.map({ (shift: $0.key, found: free($0.value, result, taken)) })
+            .max(by: { ($0.found.count, -abs($0.shift), $0.shift) < ($1.found.count, -abs($1.shift), $1.shift) }),
+            !best.found.isEmpty {
+            for pair in best.found {
+                result[pair.workout] = pair.session
+                taken.insert(pair.session)
+            }
+            pairs[best.shift] = nil
         }
         return result
+    }
+
+    /// Les paires d'un même décalage encore possibles, une séance de l'export et une séance en base ne servant qu'une fois.
+    private static func free(_ pairs: [(workout: Int, session: UUID)], _ result: [UUID?],
+                             _ taken: Set<UUID>) -> [(workout: Int, session: UUID)] {
+        var (workouts, sessions): (Set<Int>, Set<UUID>) = ([], taken)
+        return pairs.filter { result[$0.workout] == nil && !workouts.contains($0.workout) && !sessions.contains($0.session) }
+            .filter { workouts.insert($0.workout).inserted && sessions.insert($0.session).inserted }
     }
 
     /// Le titre et la minute de début d'une séance de l'export : deux séances qui les partagent n'en font qu'une en base.
