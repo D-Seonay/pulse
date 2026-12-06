@@ -78,7 +78,16 @@ extension AppDependencies {
                                    exerciseSettings: exerciseSettings)
         return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
                                 now: now,
-                                nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now))
+                                nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
+                                fitnessAge: fitnessAge)
+    }
+
+    /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo), et
+    /// « Autoriser la VO2 max » passe par la demande d'accès de l'app, qui relance les observateurs.
+    var fitnessAge: FitnessAgeService {
+        let access = healthAccess
+        return FitnessAgeService(profiles: profiles, source: (healthSource as? any HealthFitnessSource) ?? UnavailableHealthSource(),
+                                 requestAccess: { try await access.request() }, calendar: calendar, now: now)
     }
 
     /// L'onglet Profil : le résumé et les pesées relisent les dépôts à chaque lecture, les réglages passent par le service partagé,

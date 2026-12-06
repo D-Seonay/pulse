@@ -16,6 +16,8 @@ public struct StatsScreen: View {
     @State private var showsNights = false
     /// Le modèle de l'écran Nuit, créé au toucher du lien : il garde la nuit affichée tant que l'écran reste poussé.
     @State private var nightModel: NightModel?
+    /// Vrai quand le détail de l'âge de forme est poussé depuis sa carte de la vue Biométrie.
+    @State private var showsFitnessAge = false
     /// Une astuce au plus par ouverture : celle de la vue choisie, si elle n'a pas déjà été vue (issue #100). L'onglet reste en
     /// mémoire : la place se rouvre chaque fois qu'il redevient visible, par exemple après « Revoir les astuces ».
     @State private var tipPlace = PulseTipPlace(.firstAvailable) {
@@ -37,6 +39,9 @@ public struct StatsScreen: View {
                 }
                 .navigationDestination(isPresented: $showsNights) {
                     if let nightModel { NightScreen(model: nightModel) }
+                }
+                .navigationDestination(isPresented: $showsFitnessAge) {
+                    FitnessAgeDetailScreen(model: model)
                 }
         }
         .onAppear {
@@ -70,6 +75,11 @@ public struct StatsScreen: View {
     private func openNights() {
         nightModel = NightModel(service: model.environment.nights, initialDay: nil, calendar: model.environment.calendar)
         showsNights = true
+    }
+
+    private var fitnessAgeCard: FitnessAgeCard {
+        FitnessAgeCard(reading: model.fitnessAge, failed: model.fitnessAgeFailed, isAuthorizing: model.isAuthorizingFitnessAge,
+                       onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: { showsFitnessAge = true })
     }
 
     private func applyStoredPeriod() {
@@ -156,7 +166,7 @@ public struct StatsScreen: View {
         case .load:
             LoadSection(load: snapshot.load, window: window)
         case .biometry:
-            BiometrySection(biometry: snapshot.biometry, window: window, onOpenNights: openNights)
+            BiometrySection(biometry: snapshot.biometry, window: window, onOpenNights: openNights, fitnessAge: fitnessAgeCard)
         case .muscles:
             MusclesSection(muscles: snapshot.muscles, window: window)
         case .attendance:

@@ -219,6 +219,16 @@
         }
       }
     },
+    "%@ millilitres par kilo et par minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ milliliters per kilogram per minute"
+          }
+        }
+      }
+    },
     "%@ par rapport aux %lld jours précédents" : {
       "localizations" : {
         "en" : {
@@ -407,6 +417,226 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld / %lld séries"
+          }
+        }
+      }
+    },
+    "%lld ans" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de moins qu'il y a trois mois" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger than three months ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger than three months ago"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de moins qu'il y a trois mois"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de moins qu'il y a trois mois"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de moins que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de moins que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de moins que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de plus qu'il y a trois mois" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older than three months ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older than three months ago"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de plus qu'il y a trois mois"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de plus qu'il y a trois mois"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de plus que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de plus que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de plus que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans ou moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld years or younger"
+          }
+        }
+      }
+    },
+    "%lld ans ou plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld years or older"
           }
         }
       }
@@ -783,6 +1013,16 @@
         }
       }
     },
+    "1 mesure sur 90 jours, le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 measurement in 90 days, on %@"
+          }
+        }
+      }
+    },
     "1 séance" : {
       "localizations" : {
         "en" : {
@@ -1051,6 +1291,16 @@
         }
       }
     },
+    "Âge de forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness age"
+          }
+        }
+      }
+    },
     "Allure" : {
       "localizations" : {
         "en" : {
@@ -1079,6 +1329,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assiduité"
+          }
+        }
+      }
+    },
+    "au moins %lld ans de moins que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year younger than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years younger than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de moins que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de moins que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "au moins %lld ans de plus que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year older than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years older than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de plus que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de plus que ton âge"
+                }
+              }
+            }
           }
         }
       }
@@ -1143,6 +1473,16 @@
         }
       }
     },
+    "Aucune mesure de VO2 max sur les 90 derniers jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No VO2 max measurement in the last 90 days."
+          }
+        }
+      }
+    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {
@@ -1187,6 +1527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aussi : %@."
+          }
+        }
+      }
+    },
+    "Autoriser la VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow VO2 max"
           }
         }
       }
@@ -1267,6 +1617,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bras peu sollicités"
+          }
+        }
+      }
+    },
+    "Ce qui fait bouger le chiffre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What moves the number"
           }
         }
       }
@@ -1447,6 +1807,16 @@
         }
       }
     },
+    "Chargement de l'âge de forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading fitness age"
+          }
+        }
+      }
+    },
     "Chargement des statistiques" : {
       "localizations" : {
         "en" : {
@@ -1459,6 +1829,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement des statistiques"
+          }
+        }
+      }
+    },
+    "comme il y a trois mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "same as three months ago"
+          }
+        }
+      }
+    },
+    "Comment c'est calculé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it is worked out"
           }
         }
       }
@@ -2079,6 +2469,26 @@
         }
       }
     },
+    "L'Apple Watch mesure ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch measures your VO2 max during an outdoor walk, run or hike of at least 20 minutes."
+          }
+        }
+      }
+    },
+    "L'endurance régulière : marcher vite, courir, rouler, nager, semaine après semaine. Le chiffre bouge lentement, sur des semaines : une seule séance ne le change pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular endurance work: brisk walking, running, cycling, swimming, week after week. The number moves slowly, over weeks: a single session won't change it."
+          }
+        }
+      }
+    },
     "La date et les valeurs du point touché s'affichent au-dessus de la courbe." : {
       "localizations" : {
         "fr" : {
@@ -2183,6 +2593,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lundi en haut"
+          }
+        }
+      }
+    },
+    "Médiane de %lld mesures sur 90 jours. Dernière mesure le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median of %lld measurements over 90 days. Last measurement on %@"
           }
         }
       }
@@ -2303,6 +2723,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moins"
+          }
+        }
+      }
+    },
+    "Moyenne à ton âge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average at your age"
+          }
+        }
+      }
+    },
+    "Moyenne des femmes de %lld ans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average for women aged %lld"
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moyenne des femmes de %lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moyenne des femmes de %lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Moyenne des hommes de %lld ans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average for men aged %lld"
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moyenne des hommes de %lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moyenne des hommes de %lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Moyenne des hommes et des femmes de %lld ans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average for men and women aged %lld"
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moyenne des hommes et des femmes de %lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Moyenne des hommes et des femmes de %lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Moyennes de référence : registre FRIEND (Kaminsky et al., Mayo Clinic Proceedings, 2015), tests d'effort sur tapis aux États-Unis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference averages: FRIEND registry (Kaminsky et al., Mayo Clinic Proceedings, 2015), treadmill exercise tests in the United States."
           }
         }
       }
@@ -2451,6 +2975,16 @@
         }
       }
     },
+    "Ouvre le détail du calcul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens how it is worked out"
+          }
+        }
+      }
+    },
     "Partager ce record" : {
       "localizations" : {
         "en" : {
@@ -2495,6 +3029,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore couru"
+          }
+        }
+      }
+    },
+    "Pas encore d'âge de forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fitness age yet"
           }
         }
       }
@@ -2643,6 +3187,46 @@
         }
       }
     },
+    "Pulse compare ta VO2 max, mesurée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge (hommes et femmes confondus : ton profil ne précise pas ton sexe)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse compares your VO2 max, measured by Apple Watch and read from Apple Health, with the average VO2 max of people of each age (men and women together: your profile doesn't give your sex)."
+          }
+        }
+      }
+    },
+    "Pulse compare ta VO2 max, mesurée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, du même sexe que toi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse compares your VO2 max, measured by Apple Watch and read from Apple Health, with the average VO2 max of people of each age and of your sex."
+          }
+        }
+      }
+    },
+    "Pulse le calcule à partir de la VO2 max d'Apple Santé. Autorise sa lecture pour l'afficher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse works it out from the VO2 max in Apple Health. Allow Pulse to read it to see yours."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire ta VO2 max dans Apple Santé. Tire l'écran vers le bas pour réessayer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your VO2 max from Apple Health. Pull down to try again."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu lire tes statistiques." : {
       "localizations" : {
         "en" : {
@@ -2671,6 +3255,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Période"
+          }
+        }
+      }
+    },
+    "Renseigne ta date de naissance dans les paramètres de ton profil pour comparer avec ton âge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your date of birth in your profile settings to compare with your age."
+          }
+        }
+      }
+    },
+    "Repère d'entraînement, pas un avis médical." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A training benchmark, not medical advice."
           }
         }
       }
@@ -3043,6 +3647,26 @@
         }
       }
     },
+    "Si la tienne est celle d'une personne moyenne de 32 ans, ton âge de forme est 32 ans. Il va de 20 à 80 ans : au-delà, Pulse écrit « 20 ans ou moins » ou « 80 ans ou plus »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If yours matches the average 32-year-old, your fitness age is 32 years. It runs from 20 to 80 years: beyond that, Pulse writes “20 years or younger” or “80 years or older”."
+          }
+        }
+      }
+    },
+    "Si tu en as fait récemment, vérifie que Pulse peut lire la VO2 max dans Réglages › Santé › Accès aux données." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you did one recently, check that Pulse can read VO2 max in Settings › Health › Data Access."
+          }
+        }
+      }
+    },
     "Sommeil" : {
       "localizations" : {
         "en" : {
@@ -3363,6 +3987,26 @@
         }
       }
     },
+    "Ta VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your VO2 max"
+          }
+        }
+      }
+    },
+    "ton âge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your age"
+          }
+        }
+      }
+    },
     "Tonnage" : {
       "localizations" : {
         "en" : {
@@ -3471,6 +4115,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Variabilité, en millisecondes"
+          }
+        }
+      }
+    },
+    "Voir le détail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See details"
           }
         }
       }

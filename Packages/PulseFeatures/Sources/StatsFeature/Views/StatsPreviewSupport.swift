@@ -40,8 +40,9 @@ enum StatsPreviewSupport {
         let records = RecordsService(workouts: workouts, records: personalRecords, userExercises: userExercises, library: library,
                                      now: clock)
         let onboarded = withHistory ? day(-historyDays, hour: 9) : now
-        try? await profiles.save(UserProfile(firstName: "Mathéo", onboardingCompletedAt: onboarded, createdAt: onboarded,
-                                             updatedAt: onboarded))
+        let birth = calendar.date(from: DateComponents(year: 1998, month: 3, day: 14))
+        try? await profiles.save(UserProfile(firstName: "Mathéo", sex: .male, birthDate: birth, onboardingCompletedAt: onboarded,
+                                             createdAt: onboarded, updatedAt: onboarded))
         if withHistory {
             for session in sessions() { try? await workouts.save(session) }
             for night in nights() { try? await recoveries.save(night) }
@@ -60,8 +61,11 @@ enum StatsPreviewSupport {
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries,
                                    records: personalRecords, userExercises: userExercises, library: library, calendar: calendar,
                                    now: clock, exerciseSettings: settings)
+        let health = ScenarioHealthSource(scenario: withHistory ? .goodNight : .noData, now: now, calendar: calendar)
         return StatsEnvironment(service: service, train: train, calendar: calendar, now: clock,
-                                nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock))
+                                nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock),
+                                fitnessAge: FitnessAgeService(profiles: profiles, source: health, requestAccess: {}, calendar: calendar,
+                                                              now: clock))
     }
 
     /// Le jour `offset` (0 = aujourd'hui, négatif = passé) à l'heure donnée.
