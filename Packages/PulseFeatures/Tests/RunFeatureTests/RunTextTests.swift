@@ -126,6 +126,18 @@ struct RunTextTests {
         #expect(RunText.kilometerPassed(from: nil, to: 2_100) == nil)
     }
 
+    /// Issue #206 : la perte du signal en pleine course s'écrit, et VoiceOver la dit une fois, comme son retour.
+    @Test func signalLossIsWrittenAndAnnouncedOnce() {
+        #expect(RunText.signalLost == "Signal GPS perdu : la distance reprend dès qu'il revient.")
+        #expect(RunText.signalAnnouncement(from: false, to: true) == "Signal GPS perdu")
+        #expect(RunText.signalAnnouncement(from: true, to: true) == nil)
+        #expect(RunText.signalAnnouncement(from: true, to: false) == "Signal GPS retrouvé")
+        #expect(RunText.signalAnnouncement(from: false, to: false) == nil)
+        // Le premier état, ou la fin de la course : rien à dire.
+        #expect(RunText.signalAnnouncement(from: nil, to: false) == nil)
+        #expect(RunText.signalAnnouncement(from: true, to: nil) == nil)
+    }
+
     @Test func recoveryMessageGivesDistanceAndTime() {
         let offer = RunRecoveryOffer(sessionID: UUID(), distanceMeters: 4_200,
                                      lastPointAt: RunTestClock.date("2026-11-24T07:52"), isStillRecording: false)

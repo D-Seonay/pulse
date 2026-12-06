@@ -45,6 +45,10 @@ struct RunView: View {
             // Le changement de bloc est dit à VoiceOver, seulement sans annonces vocales.
             if previous != nil, previous != current, let text = model.intervalAnnouncement() { PulseAnnouncement.post(text) }
         }
+        .onChange(of: model.snapshot?.signalLost) { previous, current in
+            // Le signal perdu en pleine course, puis retrouvé, est dit à VoiceOver une fois par changement.
+            if let text = RunText.signalAnnouncement(from: previous, to: current) { PulseAnnouncement.post(text) }
+        }
         .task {
             // Le premier bloc d'un fractionné guidé est dit au départ, comme par la voix, seulement sans annonces vocales.
             if let text = model.takeStartAnnouncement() { PulseAnnouncement.post(text) }
@@ -112,6 +116,9 @@ struct RunView: View {
             RunNoticeLine(text: notice, systemImage: "location.slash")
         } else if let notice = model.approximateNotice {
             RunApproximateLocationNotice(text: notice)
+        } else if snapshot.signalLost {
+            // Le signal reçu puis perdu : la distance n'avance plus, l'écran le dit au lieu de rester sur « Prêt ».
+            RunNoticeLine(text: RunText.signalLost, systemImage: "location.slash")
         } else if snapshot.gps != .ready {
             RunNoticeLine(text: RunText.gpsStatus(snapshot.gps), systemImage: "location")
         }

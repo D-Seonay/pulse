@@ -51,11 +51,16 @@ actor CoreLocationRunTracker: RunLocationTracking {
             do {
                 for try await update in CLLocationUpdate.liveUpdates(.fitness) {
                     guard !Task.isCancelled else { break }
-                    // Une mise à jour sans position dit seulement l'état du service (refus, position indisponible).
+                    // Une mise à jour sans position dit seulement l'état du service (refus, position indisponible) : le service
+                    // de course voit le silence et repasse en recherche du signal.
                     guard let location = update.location else { continue }
                     continuation.yield(Self.point(from: location))
                 }
-            } catch {}
+                // Un arrêt demandé annule la tâche ; sans annulation, c'est le système qui a fermé le flux.
+                if !Task.isCancelled { logger.error("Flux de localisation de la course terminé par le système") }
+            } catch {
+                if !Task.isCancelled { logger.failure("Flux de localisation de la course interrompu", error) }
+            }
             continuation.finish()
         }
         return stream

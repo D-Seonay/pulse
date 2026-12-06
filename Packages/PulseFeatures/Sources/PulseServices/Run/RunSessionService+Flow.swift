@@ -7,8 +7,11 @@ extension RunSessionService {
 
     func consume(points: AsyncStream<RunTrackPoint>?, heartRates: AsyncStream<Double>?) {
         if let points {
+            let sessionID = run?.sessionID
             pointTask = Task { [weak self] in
                 for await point in points { await self?.handle(point) }
+                // Un arrêt demandé (fin, abandon) annule la tâche avant de fermer le flux ; sinon, c'est le système.
+                if !Task.isCancelled { await self?.handlePointsEnded(for: sessionID) }
             }
         }
         if let heartRates {
@@ -57,6 +60,7 @@ extension RunSessionService {
         let date = now()
         active.draft.points.append(point)
         active.gps = RunGPSQuality(accuracy: point.horizontalAccuracy)
+        active.lastPointAt = date
         let wasWatching = active.watchesForgetting
         let kilometer = active.builder.add(point, isPaused: active.isPaused)
         active.refreshSamples()
@@ -106,19 +110,42 @@ extension RunSessionService {
         publish()
     }
 
-    /// Hors pause, le brouillon est réécrit si 10 s ont passé depuis la dernière écriture ; en pause, il est figé depuis la pause.
-    /// Un fractionné guidé qui change de bloc l'annonce, met à jour la Live Activity et l'écran.
+    /// Le flux de localisation s'est terminé sans qu'un arrêt ait été demandé (localisation coupée dans les réglages, erreur du
+    /// système) : c'est journalisé, et la course encore en cours repasse en recherche du signal. Elle continue avec son temps.
+    func handlePointsEnded(for sessionID: UUID?) {
+        guard var active = run, active.sessionID == sessionID else { return }
+        logger.error("Course : flux de localisation terminé avant la fin de la course")
+        // Sans point reçu, l'écran dit déjà « Recherche du signal ».
+        guard active.lastPointAt != nil, active.gps != .searching else { return }
+        active.gps = .searching
+        run = active
+        publish()
+    }
+
+    /// Le top de maintien. Sans point depuis `signalLostAfter`, le signal repasse en recherche, même en pause, et l'écran le
+    /// dit. Hors pause, le brouillon est réécrit si 10 s ont passé depuis la dernière écriture (en pause, il est figé depuis la
+    /// pause), et la Live Activity est remise à jour si 15 s ont passé sans point : sa péremption glisse tant que la course
+    /// tourne. Un fractionné guidé qui change de bloc l'annonce, met à jour la Live Activity et l'écran.
     func handleTick() async {
         defer {
             handledTickCount += 1
             resumeWaiters()
         }
-        guard var active = run, !active.isPaused else { return }
+        guard var active = run else { return }
         let date = now()
+        let lostSignal = active.dropSignalIfSilent(at: date)
+        if lostSignal { logger.notice("Course : plus de point GPS, retour en recherche du signal") }
+        guard !active.isPaused else {
+            if lostSignal {
+                run = active
+                publish()
+            }
+            return
+        }
         var effects = RunEffects(generation: active.generation)
         let events = active.intervalEvents(at: date)
-        if !events.isEmpty {
-            if preferences.announcesKilometres { effects.texts = events.map(spokenText) }
+        if !events.isEmpty, preferences.announcesKilometres { effects.texts = events.map(spokenText) }
+        if !events.isEmpty || date.timeIntervalSince(active.lastActivityUpdate) >= Self.activityInterval {
             active.lastActivityUpdate = date
             effects.updatesActivity = true
         }
@@ -126,11 +153,11 @@ extension RunSessionService {
             active.markDraftWritten(at: date)
             effects.savesDraft = true
         }
-        guard effects.savesDraft || effects.updatesActivity else { return }
+        guard effects.savesDraft || effects.updatesActivity || lostSignal else { return }
         run = active
         if !events.isEmpty { refreshKeepAlive() }
         await apply(effects, for: active.sessionID)
-        if !events.isEmpty { publish() }
+        if !events.isEmpty || lostSignal { publish() }
     }
 
     /// Les effets d'un changement, joués seulement si la course est toujours celle en cours : une fin pendant l'attente ne doit

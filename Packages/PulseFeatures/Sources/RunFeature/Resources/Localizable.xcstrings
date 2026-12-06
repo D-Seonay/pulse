@@ -1217,6 +1217,38 @@
         }
       }
     },
+    "Signal GPS perdu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal lost"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal GPS perdu"
+          }
+        }
+      }
+    },
+    "Signal GPS perdu : la distance reprend dès qu'il revient." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal lost: distance resumes when it comes back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal GPS perdu : la distance reprend dès qu'il revient."
+          }
+        }
+      }
+    },
     "Signal GPS prêt" : {
       "localizations" : {
         "en" : {
@@ -1245,6 +1277,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signal faible"
+          }
+        }
+      }
+    },
+    "Signal GPS retrouvé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal back"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal GPS retrouvé"
           }
         }
       }

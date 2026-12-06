@@ -16,6 +16,11 @@ public actor RunSessionService {
     /// La cadence des tops pendant un fractionné guidé : un bloc en temps se termine à la seconde près, même sans point GPS. Une
     /// fois le fractionné terminé, les tops reviennent à `draftInterval`.
     public static let intervalTick: TimeInterval = 1
+    /// Sans point GPS pendant ce temps, le signal est tenu pour perdu : l'état repasse en recherche (issue #206).
+    public static let signalLostAfter: TimeInterval = 10
+    /// La Live Activity est périmée si rien ne l'a mise à jour depuis ce temps : huit cadences de mise à jour, pour qu'un
+    /// ralentissement du système ne la dise pas interrompue à tort.
+    public static let activityStaleAfter: TimeInterval = 120
     /// Le rappel d'oubli n'est reprogrammé que si le dernier déplacement a avancé de plus que cela.
     static let reminderStep: TimeInterval = 60
 

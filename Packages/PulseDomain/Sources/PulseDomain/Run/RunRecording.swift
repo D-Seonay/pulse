@@ -77,6 +77,12 @@ public actor StubRunLocationTracker: RunLocationTracking {
     public func push(_ point: RunTrackPoint) {
         continuation?.yield(point)
     }
+
+    /// Le système ferme le flux sans qu'un arrêt ait été demandé (localisation coupée en pleine course).
+    public func endStream() {
+        continuation?.finish()
+        continuation = nil
+    }
 }
 
 /// Un entraînement de course à écrire dans Apple Santé.
@@ -287,10 +293,14 @@ public struct RunActivityState: Sendable, Equatable, Codable {
     public var isPaused: Bool
     /// Le bloc en cours d'un fractionné guidé ; `nil` pour une course libre ou un fractionné terminé.
     public var interval: RunActivityInterval?
+    /// Sans mise à jour d'ici là, l'activité est périmée : elle se dit interrompue au lieu de laisser tourner le chrono d'une
+    /// course que plus rien n'enregistre (app arrêtée de force). Chaque mise à jour la repousse. `nil` en pause, où rien ne
+    /// tourne, et sans localisation, où rien ne garde l'app éveillée en arrière-plan.
+    public var staleDate: Date?
 
     public init(sessionID: UUID, title: String, timerStart: Date? = nil, frozenElapsedSeconds: Int = 0,
                 distanceMeters: Double? = nil, averagePaceSecondsPerKm: Int? = nil, isPaused: Bool = false,
-                interval: RunActivityInterval? = nil) {
+                interval: RunActivityInterval? = nil, staleDate: Date? = nil) {
         self.sessionID = sessionID
         self.title = title
         self.timerStart = timerStart
@@ -299,6 +309,7 @@ public struct RunActivityState: Sendable, Equatable, Codable {
         self.averagePaceSecondsPerKm = averagePaceSecondsPerKm
         self.isPaused = isPaused
         self.interval = interval
+        self.staleDate = staleDate
     }
 }
 
