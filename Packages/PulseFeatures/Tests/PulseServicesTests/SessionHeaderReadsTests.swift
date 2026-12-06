@@ -11,7 +11,7 @@ struct SessionHeaderReadsTests {
     private let programs = InMemoryProgramRepository()
     private let stored = InMemoryWorkoutRepository()
     private let workouts: ReadCountingWorkoutRepository
-    private let scheduled = InMemoryScheduledDayRepository()
+    private let scheduled = InMemoryScheduledDayRepository(calendar: TestClock.calendar)
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-18T12:00")
     private let service: PlanningService
