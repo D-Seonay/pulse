@@ -60,6 +60,8 @@ public final class OnboardingModel {
         defer { hasStarted = true }
         let stored = try? await environment.profiles.load()
         if let stored, stored.onboardingCompletedAt != nil {
+            // Le profil retenu remplace le brouillon neuf : la racine lit son unité de poids, pas celle de la région.
+            profile = stored
             isFinished = true
             return
         }
@@ -76,7 +78,8 @@ public final class OnboardingModel {
         }
     }
 
-    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés.
+    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés, et `profile`
+    /// devient le profil restauré (son unité de poids est celle que l'app applique, pas celle du brouillon).
     public func checkForRestoredProfile() async -> Bool {
         guard let restored = try? await environment.profiles.load(),
               restored.onboardingCompletedAt != nil, restored.id != profile.id else { return false }
@@ -85,6 +88,7 @@ public final class OnboardingModel {
         }
         try? await environment.profiles.delete(id: profile.id)
         environment.stepStore.clear()
+        profile = restored
         isFinished = true
         return true
     }

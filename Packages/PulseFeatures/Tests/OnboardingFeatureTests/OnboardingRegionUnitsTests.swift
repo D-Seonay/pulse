@@ -91,4 +91,40 @@ struct OnboardingRegionUnitsTests {
         await model.continueFromProfile()
         #expect(model.profile.upperIncrementKg == 2.5 && model.profile.lowerIncrementKg == 5)
     }
+
+    /// Le parcours terminé porte le profil retenu : la racine applique son unité, jamais celle d'un brouillon écarté.
+    @Test func aFinishedDraftInTheUSCarriesPounds() async {
+        let model = OnboardingFixture(measurementSystem: .us).makeModel()
+        await OnboardingFixture.adoptRecommended(model)
+        await model.finish()
+        #expect(model.isFinished)
+        #expect(model.profile.weightUnit == .lb)
+    }
+
+    /// Un profil en kilos restauré depuis iCloud pendant l'onboarding, en région États-Unis : le brouillon en livres est écarté,
+    /// et le profil du modèle est le profil restauré, en kilos.
+    @Test func aRestoredProfileReplacesTheDraftAndItsUnit() async throws {
+        let fixture = OnboardingFixture(measurementSystem: .us)
+        let model = fixture.makeModel()
+        await model.start()
+        await model.begin()
+        #expect(model.profile.weightUnit == .lb)
+        let restored = OnboardingFixture.completedProfile()
+        try await fixture.profiles.save(restored)
+        #expect(await model.checkForRestoredProfile())
+        #expect(model.isFinished)
+        #expect(model.profile == restored)
+        #expect(model.profile.weightUnit == .kg)
+    }
+
+    /// Un profil terminé déjà là au démarrage : le modèle le porte à la place du brouillon neuf de la région.
+    @Test func aCompletedProfileAtStartReplacesTheRegionDraft() async throws {
+        let fixture = OnboardingFixture(measurementSystem: .us)
+        let existing = OnboardingFixture.completedProfile()
+        try await fixture.profiles.save(existing)
+        let model = fixture.makeModel()
+        #expect(model.profile.weightUnit == .lb)
+        await model.start()
+        #expect(model.profile == existing)
+    }
 }

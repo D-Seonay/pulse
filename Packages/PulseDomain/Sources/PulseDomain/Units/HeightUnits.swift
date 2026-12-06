@@ -37,13 +37,28 @@ public struct ImperialHeight: Sendable, Equatable {
     }
 
     /// La taille à stocker après un choix de pieds et de pouces. Sans pieds, pas de taille. Les mêmes pieds et pouces que la
-    /// taille déjà stockée la gardent telle quelle (178 cm lus dans Apple Santé restent 178, pas 177,8) ; sinon, le pouce entier.
+    /// taille déjà stockée la gardent telle quelle (178 cm lus dans Apple Santé restent 178, pas 177,8) ; sinon, le pouce entier,
+    /// ramené dans la plage acceptée (`HeightLimits`) : « 3 pi » donne 3 pi 4 po, « 8 pi » au plus 8 pi 2 po. Sans cela, le
+    /// premier choix de pieds serait refusé et les pouces resteraient inaccessibles.
     public static func centimeters(feet: Int?, inches: Int?, replacing stored: Double?) -> Double? {
         guard let feet else { return nil }
         let chosen = ImperialHeight(feet: feet, inches: inches ?? 0)
         if let stored, ImperialHeight(centimeters: stored) == chosen { return stored }
-        return chosen.centimeters
+        let total = chosen.feet * inchesPerFoot + chosen.inches
+        let range = HeightLimits.inches
+        return Double(min(max(total, range.lowerBound), range.upperBound)) * centimetersPerInch
     }
+}
+
+/// Les tailles acceptées : de 100 à 250 cm, soit de 40 à 98 pouces entiers (3 pi 4 po à 8 pi 2 po).
+public enum HeightLimits {
+    public static let centimeters = 100.0...250.0
+    /// Les pouces entiers dont la taille tombe dans `centimeters`.
+    public static let inches: ClosedRange<Int> = {
+        let low = Int((centimeters.lowerBound / ImperialHeight.centimetersPerInch).rounded(.up))
+        let high = Int((centimeters.upperBound / ImperialHeight.centimetersPerInch).rounded(.down))
+        return low...high
+    }()
 }
 
 extension WeightUnit {

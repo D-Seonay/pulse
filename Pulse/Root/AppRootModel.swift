@@ -198,18 +198,14 @@ final class AppRootModel {
 
     /// L'onboarding a enregistré le profil terminé : on passe aux onglets et on relit le profil pour l'ambiance.
     func onboardingFinished() {
-        // Le brouillon terminé porte l'unité de poids de la région (issue #195) : elle devient celle de l'app avant que les
-        // onglets lisent leurs textes.
-        if let unit = onboarding?.profile.weightUnit { SharedWeightUnit.apply(unit) }
+        // Le parcours terminé porte le profil retenu : le brouillon devenu profil, dans l'unité de la région (issue #195), ou le
+        // profil restauré depuis iCloud, dans la sienne. Son unité devient celle de l'app avant que les onglets lisent leurs
+        // textes ; celle d'un brouillon écarté n'est jamais appliquée.
+        if let onboarding, onboarding.isFinished { SharedWeightUnit.apply(onboarding.profile.weightUnit) }
         show(.main)
         // L'onboarding vient de demander l'accès à Apple Santé : les observateurs lancés au démarrage, avant, ont échoué.
         dependencies.backgroundDelivery?.restart()
-        Task {
-            let unit = PulseUnits.current.weightUnit
-            await reloadProfile()
-            // Un profil restauré depuis iCloud dans une autre unité que le brouillon : les onglets relisent leurs textes.
-            if PulseUnits.current.weightUnit != unit, let today { await reloadTabs(today: today) }
-        }
+        Task { await reloadProfile() }
     }
 
     /// Après une suppression totale réussie, plus aucun profil : retour à l'onboarding, sans séance ni course, sans Live Activity

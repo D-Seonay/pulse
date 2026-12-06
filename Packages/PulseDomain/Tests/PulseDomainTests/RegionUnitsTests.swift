@@ -86,4 +86,25 @@ struct RegionUnitsTests {
         #expect(ImperialHeight.centimeters(feet: 5, inches: nil, replacing: nil) == 152.4)
         #expect(ImperialHeight.centimeters(feet: nil, inches: 4, replacing: 178) == nil)
     }
+
+    /// Le choix reste dans la plage acceptée (100 à 250 cm, soit 3 pi 4 po à 8 pi 2 po) : choisir « 3 pi » sans taille donne
+    /// 3 pi 4 po, pas 3 pi 0 po que les Paramètres refuseraient en laissant les pouces inaccessibles.
+    @Test("au changement de pieds, les pouces reviennent dans la plage acceptée")
+    func theChoiceIsClampedToTheAcceptedRange() {
+        let low = ImperialHeight(feet: 3, inches: 4).centimeters
+        let high = ImperialHeight(feet: 8, inches: 2).centimeters
+        #expect(ImperialHeight.centimeters(feet: 3, inches: nil, replacing: nil) == low)
+        #expect(ImperialHeight.centimeters(feet: 3, inches: 2, replacing: ImperialHeight(feet: 4, inches: 2).centimeters) == low)
+        #expect(ImperialHeight.centimeters(feet: 3, inches: 11, replacing: low) == ImperialHeight(feet: 3, inches: 11).centimeters)
+        #expect(ImperialHeight.centimeters(feet: 8, inches: 5, replacing: ImperialHeight(feet: 7, inches: 5).centimeters) == high)
+        #expect(ImperialHeight.centimeters(feet: 8, inches: 1, replacing: high) == ImperialHeight(feet: 8, inches: 1).centimeters)
+        #expect(ImperialHeight.centimeters(feet: 2, inches: 0, replacing: nil) == low)
+        #expect(ImperialHeight.centimeters(feet: 9, inches: 0, replacing: nil) == high)
+        for feet in 3...8 {
+            for inches in 0..<12 {
+                let centimeters = ImperialHeight.centimeters(feet: feet, inches: inches, replacing: nil) ?? 0
+                #expect(HeightLimits.centimeters.contains(centimeters), "\(feet) pi \(inches) po")
+            }
+        }
+    }
 }
