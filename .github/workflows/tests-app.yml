@@ -1,20 +1,12 @@
 # Les tests qui demandent un simulateur iOS (issue #97) : ceux de la cible app et des packages sur simulateur (plan PulseUnit),
-# puis les tests d'interface. Ils sont longs : ils tournent chaque nuit, à la demande, et sur une pull request qui touche
-# les tests de l'app, les plans de test ou ce fichier. Ce workflow n'est pas un contrôle requis pour fusionner.
+# puis les tests d'interface. Ce workflow ne se lance qu'à la demande (onglet Actions, ou `gh workflow run "Tests de l'app"`) :
+# au premier passage, le 6 décembre 2026, 176 tests ont échoué sur le simulateur de la machine de CI (le processus de test
+# n'y est pas vu comme français) et le lanceur des tests d'interface s'est arrêté avant de démarrer. Le passage de nuit et le
+# déclenchement sur pull request viendront quand il sera vert (voir #97).
 name: Tests de l'app
 
 on:
-  schedule:
-    # 3 h UTC, chaque nuit, sur master.
-    - cron: "0 3 * * *"
   workflow_dispatch:
-  pull_request:
-    paths:
-      - ".github/workflows/tests-app.yml"
-      - "*.xctestplan"
-      - "PulseTests/**"
-      - "PulseUITests/**"
-      - "Pulse.xcodeproj/xcshareddata/**"
 
 concurrency:
   group: tests-app-${{ github.ref }}

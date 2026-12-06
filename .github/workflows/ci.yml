@@ -117,7 +117,7 @@ jobs:
       - name: Compiler en Debug, avec les cibles de test
         # build-for-testing sur une destination générique : le code sous #if DEBUG, PulseTests, PulseUITests et les tests
         # des packages sont compilés, sans simulateur. Rien n'est exécuté ici : les tests de l'app et les tests
-        # d'interface tournent dans le workflow « Tests de l'app » (tests-app.yml, issue #97).
+        # d'interface se lancent à la demande par le workflow « Tests de l'app » (tests-app.yml, issue #97).
         run: make build-app
 
   site:
