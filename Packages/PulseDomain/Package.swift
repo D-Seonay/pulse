@@ -7,7 +7,9 @@ let package = Package(
     products: [
         .library(name: "PulseDomain", targets: ["PulseDomain"]),
         // Tests seulement : français fixé dans le processus de test, et lecture en anglais à la demande (#95).
-        .library(name: "PulseLocaleTesting", targets: ["PulseLocaleTesting"])
+        .library(name: "PulseLocaleTesting", targets: ["PulseLocaleTesting"]),
+        // Tests seulement : les mêmes vérifications pour un vrai dépôt et pour sa doublure en mémoire (#216).
+        .library(name: "PulseRepositoryContracts", targets: ["PulseRepositoryContracts"])
     ],
     targets: [
         .target(
@@ -18,6 +20,11 @@ let package = Package(
         .target(
             name: "PulseLocaleTesting",
             dependencies: ["PulseDomain", "PulseLocalePin"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .target(
+            name: "PulseRepositoryContracts",
+            dependencies: ["PulseDomain"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
