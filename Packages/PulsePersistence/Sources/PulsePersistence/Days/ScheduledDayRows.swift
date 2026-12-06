@@ -7,15 +7,27 @@ extension StoredScheduledDay: DayKeyedRow {
 }
 
 /// La semaine datée par jour civil (V15) : une ligne par jour et par programme. Deux appareils, ou un voyage, peuvent en laisser
-/// plusieurs : la plus récente fait foi, comme pour les scores (`DayRows`).
+/// plusieurs. Une ligne qui tient son jour (`ScheduledDay.holdsItsDay` : posée par l'utilisateur, validée à la main ou liée à
+/// une séance faite) passe avant une ligne de règle, sinon un échange fait hors ligne perdrait son jour devant une règle écrite
+/// après lui sur un autre appareil ; puis la plus récente fait foi, comme pour les scores (`DayRows`).
 enum ScheduledDayRows {
-    /// Les lignes par programme et par jour civil, la plus récente d'abord. `guesses` faux : sans les lignes dont le jour n'est
-    /// qu'estimé, pour enregistrer une clé ou retirer un doublon sans se tromper de jour.
+    /// Les lignes par programme et par jour civil, celle qui fait foi d'abord. `guesses` faux : sans les lignes dont le jour
+    /// n'est qu'estimé, pour enregistrer une clé ou retirer un doublon sans se tromper de jour.
     static func byDay(_ rows: [StoredScheduledDay], calendar: Calendar, guesses: Bool = true)
         -> [(key: String, rows: [StoredScheduledDay])] {
         Dictionary(grouping: rows, by: \.programID).values.flatMap { sameProgram in
-            DayRows.byDay(sameProgram, calendar: calendar, guesses: guesses).map { (key: $0.key, rows: $0.value) }
+            DayRows.byDay(sameProgram, calendar: calendar, guesses: guesses).map { key, group in
+                (key: key, rows: group.count > 1 ? group.sorted(by: precedes) : group)
+            }
         }
+    }
+
+    /// Vrai quand `first` fait foi devant `second` : elle tient son jour et pas l'autre ; sinon la plus récente (`updatedAt`,
+    /// puis l'identifiant, le même ordre sur tous les appareils).
+    static func precedes(_ first: StoredScheduledDay, _ second: StoredScheduledDay) -> Bool {
+        let (holds, otherHolds) = (first.toDomain().holdsItsDay, second.toDomain().holdsItsDay)
+        if holds != otherHolds { return holds }
+        return (first.updatedAt, first.tieBreaker) > (second.updatedAt, second.tieBreaker)
     }
 
     /// Donne leurs clés aux lignes qui n'en ont pas et rend les doublons à retirer. Une ligne dont le jour n'est qu'estimé

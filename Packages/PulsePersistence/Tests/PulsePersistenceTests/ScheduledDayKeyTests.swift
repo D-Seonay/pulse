@@ -160,3 +160,63 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(try await onPad.days(from: midnight(in: paris), to: midnight(28, in: paris)).map(\.id) == [saved.id])
     #expect(try await onPhone.days(from: midnight(in: paris), to: midnight(28, in: paris)).map(\.date) == [midnight(in: paris)])
 }
+
+/// Deux appareils hors ligne : l'iPhone échange deux jours (ligne de l'utilisateur), l'iPad écrit ensuite une ligne de règle
+/// sur le même jour. La ligne de l'utilisateur fait foi bien que plus ancienne : le jour reste verrouillé. La réparation marque
+/// la ligne de règle supprimée, et réenregistrer la ligne de règle ne retire pas celle de l'utilisateur.
+@Test func aUserLineOutranksANewerRuleLineOfTheSameDay() async throws {
+    let container = try TestContainer.make()
+    let context = ModelContext(container)
+    let program = UUID()
+    let user = StoredScheduledDay(line(on: midnight(in: paris), program: program, title: "Échange", movedFrom: midnight(26, in: paris)))
+    user.dayKey = "2026-11-27"
+    user.updatedAt = Fixed.t1
+    var ruleLine = line(on: midnight(in: paris), program: program, title: "Règle")
+    ruleLine.moveReason = .antiInterferenceRestDay
+    let rule = StoredScheduledDay(ruleLine)
+    rule.dayKey = "2026-11-27"
+    rule.updatedAt = Fixed.t2
+    context.insert(user)
+    context.insert(rule)
+    try context.save()
+
+    let repo = SwiftDataScheduledDayRepository(modelContainer: container, calendar: paris)
+    let range = (from: midnight(in: paris), to: midnight(28, in: paris))
+    #expect(try await repo.days(from: range.from, to: range.to).map(\.title) == ["Échange"])
+    try await repo.save(ruleLine)
+    #expect(try await repo.days(from: range.from, to: range.to).map(\.title) == ["Échange"])
+    #expect(try ModelContext(container).fetchCount(FetchDescriptor<StoredScheduledDay>(predicate: #Predicate { $0.deletedAt == nil })) == 2)
+
+    let repair = ModelContext(container)
+    #expect(try DayKeyRepair.run(in: repair, calendar: paris, now: Date()))
+    let live = try repair.fetch(FetchDescriptor<StoredScheduledDay>(predicate: #Predicate { $0.deletedAt == nil }))
+    #expect(live.map(\.title) == ["Échange"])
+}
+
+/// Un doublon de lignes de règle dont la plus ancienne est validée à la main, ou liée à une séance faite : elle fait foi, à la
+/// lecture comme à la réparation.
+@Test func aValidatedLineOutranksANewerRuleLine() async throws {
+    for linked in [false, true] {
+        let container = try TestContainer.make()
+        let context = ModelContext(container)
+        let program = UUID()
+        var validatedLine = line(on: midnight(in: paris), program: program, title: "Validée", status: .completed)
+        validatedLine.moveReason = .antiInterferenceAfterHeavyLegs
+        validatedLine.validatedManually = !linked
+        validatedLine.sessionID = linked ? UUID() : nil
+        let validated = StoredScheduledDay(validatedLine)
+        validated.updatedAt = Fixed.t1
+        var ruleLine = line(on: midnight(in: paris), program: program, title: "Règle")
+        ruleLine.moveReason = .antiInterferenceAfterHeavyLegs
+        let rule = StoredScheduledDay(ruleLine)
+        rule.updatedAt = Fixed.t2
+        context.insert(validated)
+        context.insert(rule)
+        try context.save()
+
+        let repo = SwiftDataScheduledDayRepository(modelContainer: container, calendar: paris)
+        #expect(try await repo.days(from: midnight(in: paris), to: midnight(28, in: paris)).map(\.title) == ["Validée"])
+        #expect(try DayKeyRepair.run(in: context, calendar: paris, now: Fixed.t2.addingTimeInterval(60)))
+        #expect(validated.deletedAt == nil && rule.deletedAt != nil)
+    }
+}

@@ -79,4 +79,24 @@ struct ScheduledDayTimeZoneTests {
         #expect(Set(read.map(\.title)) == ["Récente", "Autre programme"])
         #expect(read.allSatisfy { $0.date == midnight(27, in: paris) })
     }
+
+    /// Une ligne de l'utilisateur, ou validée, passe avant une ligne de règle enregistrée après elle, comme dans le dépôt SwiftData.
+    @Test func theDoubleRanksUserAndValidatedLinesBeforeRuleLines() async throws {
+        let paris = TestClock.calendar
+        var rule = line(on: midnight(27, in: paris), title: "Règle")
+        rule.moveReason = .antiInterferenceRestDay
+        try await scheduled.save(line(on: midnight(27, in: paris), title: "Échange", movedFrom: midnight(26, in: paris)))
+        try await scheduled.save(rule)
+        #expect(try await scheduled.days(from: midnight(27, in: paris), to: midnight(28, in: paris)).map(\.title) == ["Échange"])
+
+        var validated = line(on: midnight(28, in: paris), title: "Validée")
+        validated.moveReason = .antiInterferenceAfterHeavyLegs
+        validated.validatedManually = true
+        var later = rule
+        later.id = UUID()
+        later.date = midnight(28, in: paris)
+        try await scheduled.save(validated)
+        try await scheduled.save(later)
+        #expect(try await scheduled.days(from: midnight(28, in: paris), to: midnight(29, in: paris)).map(\.title) == ["Validée"])
+    }
 }

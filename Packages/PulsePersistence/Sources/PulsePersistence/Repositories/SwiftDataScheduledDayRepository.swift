@@ -4,8 +4,9 @@ import SwiftData
 
 /// La semaine datée : une ligne par jour civil (« 2026-11-27 ») et par programme. Le jour se lit dans `calendar` ; une ligne
 /// écrite dans un autre fuseau (voyage, autre appareil) se retrouve par sa clé et se relit à minuit de `calendar`, tout comme le
-/// jour d'origine d'un déplacement. Des doublons d'un même jour (deux appareils hors ligne) se relisent comme une seule ligne, la
-/// plus récente, et le prochain `save` du jour marque les autres supprimées.
+/// jour d'origine d'un déplacement. Des doublons d'un même jour (deux appareils hors ligne) se relisent comme une seule ligne :
+/// celle qui tient son jour devant une ligne de règle, sinon la plus récente (`ScheduledDayRows`) ; le prochain `save` de la
+/// ligne qui fait foi marque les autres supprimées.
 public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository {
     public nonisolated let modelContainer: ModelContainer
     public nonisolated let modelExecutor: any ModelExecutor
@@ -53,8 +54,9 @@ public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository
         try modelContext.save()
     }
 
-    /// Marque supprimées les autres lignes du jour civil et du programme de `row` ; la marque part dans iCloud. Sans les lignes
-    /// dont le jour n'est qu'estimé, et rien si celui de `row` l'est.
+    /// Marque supprimées les autres lignes du jour civil et du programme de `row` devant lesquelles elle fait foi
+    /// (`ScheduledDayRows.precedes`) ; la marque part dans iCloud. Une ligne qui tient son jour reste quand `row` est une ligne
+    /// de règle. Sans les lignes dont le jour n'est qu'estimé, et rien si celui de `row` l'est.
     private func markDuplicatesDeleted(of row: StoredScheduledDay, at date: Date) throws {
         guard let key = row.dayKey else { return }
         let wide = DayKey.widened(from: row.date, to: row.date)
@@ -62,7 +64,8 @@ public actor SwiftDataScheduledDayRepository: ModelActor, ScheduledDayRepository
         let programID = row.programID
         let candidates = try modelContext.fetch(FetchDescriptor<StoredScheduledDay>(
             predicate: #Predicate { $0.deletedAt == nil && $0.programID == programID && $0.date >= lower && $0.date < upper }))
-        for other in DayRows.byDay(candidates, calendar: calendar, guesses: false)[key] ?? [] where other.id != row.id {
+        let sameDay = DayRows.byDay(candidates, calendar: calendar, guesses: false)[key] ?? []
+        for other in sameDay where other.id != row.id && ScheduledDayRows.precedes(row, other) {
             other.deletedAt = date
             other.updatedAt = date
         }

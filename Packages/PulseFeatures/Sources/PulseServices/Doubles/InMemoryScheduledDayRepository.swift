@@ -4,7 +4,7 @@ import PulseDomain
 /// La semaine datée en mémoire, par jour civil comme le dépôt SwiftData (#210) : chaque ligne garde la clé de son jour
 /// (« 2026-11-27 ») et celle du jour d'origine d'un déplacement, lues dans `calendar` à l'enregistrement. `days(from:to:)` les
 /// relit à minuit de `calendar` : après `travel(to:)`, une séance placée, déplacée ou validée reste sur son jour. Une seule
-/// ligne par jour et par programme : la dernière enregistrée remplace les autres.
+/// ligne par jour et par programme : celle qui tient son jour devant une ligne de règle, sinon la dernière enregistrée.
 public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
     private struct Row {
         var day: ScheduledDay
@@ -38,7 +38,7 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
         var latest: [String: Row] = [:]
         for row in stored.values {
             let slot = "\(row.dayKey)|\(row.day.programID?.uuidString ?? "")"
-            if let current = latest[slot], current.sequence > row.sequence { continue }
+            if let current = latest[slot], Self.precedes(current, row) { continue }
             latest[slot] = row
         }
         return latest.values.compactMap { row -> ScheduledDay? in
@@ -51,12 +51,14 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
         .sorted { ($0.date, $0.createdAt, $0.id.uuidString) < ($1.date, $1.createdAt, $1.id.uuidString) }
     }
 
-    /// Enregistre la ligne sur son jour civil ; les autres lignes de ce jour et de ce programme sont retirées, comme la marque
-    /// de suppression du dépôt SwiftData. `updatedAt` reste celui de l'appelant, pour que les tests le comparent à leur horloge.
+    /// Enregistre la ligne sur son jour civil ; les autres lignes de ce jour et de ce programme devant lesquelles elle fait foi
+    /// sont retirées, comme la marque de suppression du dépôt SwiftData. `updatedAt` reste celui de l'appelant, pour que les
+    /// tests le comparent à leur horloge.
     public func save(_ day: ScheduledDay) async throws {
         sequence += 1
         let row = Self.row(day, calendar: calendar, sequence: sequence)
-        for (id, other) in stored where id != day.id && other.dayKey == row.dayKey && other.day.programID == day.programID {
+        for (id, other) in stored where id != day.id && other.dayKey == row.dayKey && other.day.programID == day.programID
+            && Self.precedes(row, other) {
             stored[id] = nil
         }
         stored[day.id] = row
@@ -64,6 +66,13 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
 
     public func delete(id: UUID) async throws {
         stored[id] = nil
+    }
+
+    /// Vrai quand `first` fait foi devant `second` : elle tient son jour (`holdsItsDay`) et pas l'autre ; sinon la dernière
+    /// enregistrée.
+    private static func precedes(_ first: Row, _ second: Row) -> Bool {
+        let (holds, otherHolds) = (first.day.holdsItsDay, second.day.holdsItsDay)
+        return holds != otherHolds ? holds : first.sequence > second.sequence
     }
 
     private static func row(_ day: ScheduledDay, calendar: Calendar, sequence: Int) -> Row {
