@@ -18,6 +18,12 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
     }
 
+    /// Les mêmes séances sans leurs séries, par la lecture « en-têtes » du dépôt : les doublons se résolvent sur l'en-tête.
+    public func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession] {
+        let wide = try await base.sessionHeaders(from: from.addingTimeInterval(-Self.margin), to: to.addingTimeInterval(Self.margin))
+        return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
+    }
+
     /// Les doublons masqués sont des séances de la montre : le compte des séances Pulse est celui du dépôt brut.
     public func completedPulseSessionCount(kind: SessionKind) async throws -> Int {
         try await base.completedPulseSessionCount(kind: kind)
