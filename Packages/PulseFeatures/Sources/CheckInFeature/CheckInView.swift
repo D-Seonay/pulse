@@ -150,7 +150,6 @@ public struct CheckInView: View {
         .buttonStyle(PrimaryButtonStyle())
         .disabled(form.answers == nil || isSubmitting)
     }
-
 }
 
 /// Les trois questions du check-in, chacune sur une échelle d'une ligne, puis l'estimation en direct. Sans bannière ni bouton :
