@@ -114,6 +114,8 @@ private struct ProfileTile: View {
 /// La tendance, sa variation sur 30 jours et la dernière masse grasse ; ouvre l'écran Poids.
 struct WeightCard: View {
     let trend: WeightTrend?
+    /// Le poids visé, en kilos ; nul sans objectif.
+    var targetWeightKg: Double?
     let calendar: Calendar
     let today: Date
 
@@ -134,6 +136,12 @@ struct WeightCard: View {
                                          reason: String(localized: "ajoute une pesée ou autorise le poids dans Apple Santé",
                                                         bundle: .module))
                     }
+                    if let goal = ProfileText.goalLine(target: targetWeightKg, current: trend?.current) {
+                        Text(goal)
+                            .font(.subheadline)
+                            .foregroundStyle(PulsePalette.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if let fat = trend?.latestBodyFat {
                         Text(String(localized: "Masse grasse \(ProfileText.bodyFat(fat, calendar: calendar, today: today))",
                                     bundle: .module))
@@ -144,7 +152,8 @@ struct WeightCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ProfileText.weightCardSpoken(trend: trend, calendar: calendar, today: today))
+            .accessibilityLabel(ProfileText.weightCardSpoken(trend: trend, targetWeightKg: targetWeightKg, calendar: calendar,
+                                                             today: today))
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityHint(String(localized: "Ouvre l'écran Poids", bundle: .module))

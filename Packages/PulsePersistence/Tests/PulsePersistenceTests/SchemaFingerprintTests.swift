@@ -233,6 +233,22 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v16SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV16.self), against: "schema-v16")
+}
+
+/// La V16 n'ajoute que l'objectif de poids du profil, synchronisé : un nombre optionnel, sans contrainte d'unicité (CloudKit
+/// les refuse).
+@Test func v16OnlyAddsTheTargetWeight() {
+    let v15 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV15.self)))
+    let v16 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV16.self)))
+    #expect(v15.subtracting(v16).isEmpty)
+    let added = v16.subtracting(v15)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredProfile.targetWeightKg"])
+    #expect(added.allSatisfy { $0.contains("Optional<Double>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

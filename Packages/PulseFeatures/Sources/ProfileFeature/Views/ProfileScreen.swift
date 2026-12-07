@@ -84,7 +84,8 @@ public struct ProfileScreen: View {
                 }
                 if let summary = model.summary {
                     ProfileTiles(summary: summary)
-                    WeightCard(trend: model.body?.trend, calendar: calendar, today: today)
+                    WeightCard(trend: model.body?.trend, targetWeightKg: model.body?.targetWeightKg, calendar: calendar,
+                               today: today)
                     if model.environment.offersBodyPhotos {
                         BodyPhotosLink()
                     }

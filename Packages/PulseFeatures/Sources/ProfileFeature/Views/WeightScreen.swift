@@ -35,9 +35,11 @@ struct WeightScreen: View {
             if let overview = model.overview {
                 if overview.measurements.isEmpty {
                     emptyState
+                    goalSection(overview)
                 } else {
-                    trendSection(overview.trend)
+                    trendSection(overview)
                     addButton
+                    goalSection(overview)
                     measurementsSection(overview)
                 }
             } else if !model.hasLoaded {
@@ -73,7 +75,8 @@ struct WeightScreen: View {
 
     // MARK: Tendance
 
-    private func trendSection(_ trend: WeightTrend) -> some View {
+    private func trendSection(_ overview: BodyOverview) -> some View {
+        let trend = overview.trend
         let today = model.environment.now()
         return Section {
             VStack(alignment: .leading, spacing: 12) {
@@ -91,9 +94,17 @@ struct WeightScreen: View {
                                 .foregroundStyle(PulsePalette.text)
                                 .padding(.top, 4)
                         }
+                        if let goal = ProfileText.goalLine(target: overview.targetWeightKg, current: current) {
+                            Text(goal)
+                                .font(.subheadline)
+                                .foregroundStyle(PulsePalette.text)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(ProfileText.weightTrendSpoken(trend, calendar: calendar, today: today) ?? "")
+                    .accessibilityLabel([ProfileText.weightTrendSpoken(trend, calendar: calendar, today: today),
+                                         ProfileText.goalLineSpoken(target: overview.targetWeightKg, current: current)]
+                        .compactMap { $0 }.joined(separator: ", "))
                 } else {
                     ProfileEmptyNote(heading: String(localized: "Pas encore de pesée", bundle: .module),
                                      reason: String(localized: "seule la masse grasse a été mesurée", bundle: .module))
@@ -107,7 +118,7 @@ struct WeightScreen: View {
                 }
                 // Sans aucun jour pesé, la note du dessus suffit : pas de seconde note à la place de la courbe.
                 if !trend.days.isEmpty {
-                    WeightChart(trend: trend, calendar: calendar, today: today)
+                    WeightChart(trend: trend, targetWeightKg: overview.targetWeightKg, calendar: calendar, today: today)
                 }
             }
             .padding(.vertical, 8)
@@ -122,6 +133,28 @@ struct WeightScreen: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
         }
+    }
+
+    // MARK: Objectif
+
+    /// Le poids visé, dans l'unité de l'app : il s'écrit à la validation ou quand le champ perd le focus, et un champ vidé retire
+    /// l'objectif. La courbe le montre en pointillés.
+    private func goalSection(_ overview: BodyOverview) -> some View {
+        let units = PulseUnits.current
+        return Section {
+            SettingsTextField(title: String(localized: "Poids visé", bundle: .module),
+                              spokenTitle: ProfileText.goalFieldLabel(units: units),
+                              prompt: String(localized: "Aucun", bundle: .module),
+                              stored: ProfileText.goalFieldText(overview.targetWeightKg, units: units),
+                              unit: units.weightSymbol, isNumeric: true) { [model] text in
+                await model.commitTarget(text)
+            }
+        } header: {
+            Text(String(localized: "Objectif", bundle: .module))
+        } footer: {
+            Text(String(localized: "La courbe le montre en pointillés. Vide le champ pour retirer l'objectif.", bundle: .module))
+        }
+        .listRowBackground(PulsePalette.surface)
     }
 
     // MARK: Mesures

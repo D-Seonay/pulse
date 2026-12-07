@@ -69,6 +69,8 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var birthDate: Date?
     public var heightCm: Double?
     public var weightKg: Double?
+    /// Le poids visé, en kilos ; nul tant qu'aucun objectif n'est choisi. Montré sur la courbe et la carte Poids.
+    public var targetWeightKg: Double?
     public var strengthLevel: TrainingLevel
     public var runningLevel: TrainingLevel
     /// L'ancienneté en musculation, facultative (issue #150) ; nulle tant qu'elle n'est pas renseignée.
@@ -124,6 +126,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         birthDate: Date? = nil,
         heightCm: Double? = nil,
         weightKg: Double? = nil,
+        targetWeightKg: Double? = nil,
         strengthLevel: TrainingLevel = .beginner,
         runningLevel: TrainingLevel = .beginner,
         trainingAge: TrainingAge? = nil,
@@ -169,6 +172,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         self.birthDate = birthDate
         self.heightCm = heightCm
         self.weightKg = weightKg
+        self.targetWeightKg = targetWeightKg
         self.strengthLevel = strengthLevel
         self.runningLevel = runningLevel
         self.trainingAge = trainingAge
