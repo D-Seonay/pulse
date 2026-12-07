@@ -249,6 +249,22 @@
         }
       }
     },
+    "C'est ce qui permet de mesurer ta récupération au lieu de la deviner." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's what lets Pulse measure your recovery instead of guessing it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est ce qui permet de mesurer ta récupération au lieu de la deviner."
+          }
+        }
+      }
+    },
     "Ce score est une estimation. Pulse construira ta ligne de base au fil de tes nuits, dès qu'Apple Santé aura des données à lire." : {
       "localizations" : {
         "en" : {
@@ -265,18 +281,18 @@
         }
       }
     },
-    "Ce sont des données de santé au sens de l'article 9 du RGPD. Tu peux retirer l'accès à tout moment dans les réglages : Pulse bascule alors sur un check-in de trois questions." : {
+    "Ces données restent sur ton iPhone. Tu peux retirer l'accès à tout moment dans les réglages." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "This is health data under Article 9 of the GDPR. You can revoke access at any time in Settings: Pulse then switches to a three-question check-in."
+            "value" : "This data stays on your iPhone. You can remove access at any time in Settings."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ce sont des données de santé au sens de l'article 9 du RGPD. Tu peux retirer l'accès à tout moment dans les réglages : Pulse bascule alors sur un check-in de trois questions."
+            "value" : "Ces données restent sur ton iPhone. Tu peux retirer l'accès à tout moment dans les réglages."
           }
         }
       }
@@ -482,22 +498,6 @@
         }
       }
     },
-    "Des séances qui s'adaptent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workouts that adapt"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Des séances qui s'adaptent"
-          }
-        }
-      }
-    },
     "Dimanche" : {
       "localizations" : {
         "en" : {
@@ -530,18 +530,18 @@
         }
       }
     },
-    "Durée, sommeil profond et paradoxal." : {
+    "Durée et phases" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Duration, deep and REM sleep."
+            "value" : "Duration and stages"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Durée, sommeil profond et paradoxal."
+            "value" : "Durée et phases"
           }
         }
       }
@@ -586,18 +586,34 @@
         }
       }
     },
-    "Entraînements passés" : {
+    "Exemple" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Past workouts"
+            "value" : "Example"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entraînements passés"
+            "value" : "Exemple"
+          }
+        }
+      }
+    },
+    "Exemple : récupération %@, %@. %@ : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example: recovery %1$@, %2$@. %3$@: %4$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exemple : récupération %@, %@. %@ : %@."
           }
         }
       }
@@ -614,6 +630,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Moins de séries, repos plus longs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fewer sets, longer rests"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins de séries, repos plus longs"
           }
         }
       }
@@ -682,6 +714,22 @@
         }
       }
     },
+    "Pour connaître ta charge dès aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To know your training load from day one"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour connaître ta charge dès aujourd'hui"
+          }
+        }
+      }
+    },
     "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos." : {
       "localizations" : {
         "en" : {
@@ -714,6 +762,70 @@
         }
       }
     },
+    "Séance du jour allégée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's workout, lightened"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance du jour allégée"
+          }
+        }
+      }
+    },
+    "Tes entraînements passés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your past workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes entraînements passés"
+          }
+        }
+      }
+    },
+    "Ton cœur pendant la nuit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your heart overnight"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton cœur pendant la nuit"
+          }
+        }
+      }
+    },
+    "Ton sommeil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton sommeil"
+          }
+        }
+      }
+    },
     "Trois questions pour ton premier score" : {
       "localizations" : {
         "en" : {
@@ -742,6 +854,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utiliser ce score aujourd'hui"
+          }
+        }
+      }
+    },
+    "Variabilité et fréquence au repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variability and resting heart rate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilité et fréquence au repos"
           }
         }
       }
@@ -854,22 +982,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fréquence au repos"
-          }
-        }
-      }
-    },
-    "Fréquence cardiaque au repos" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Resting heart rate"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fréquence cardiaque au repos"
           }
         }
       }
@@ -1084,38 +1196,6 @@
         }
       }
     },
-    "L'iPhone et l'Apple Watch fournissent la SDNN, pas la rMSSD : Pulse construit sa propre ligne de base sur cette mesure." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "iPhone and Apple Watch provide SDNN, not rMSSD: Pulse builds its own baseline from this measurement."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L'iPhone et l'Apple Watch fournissent la SDNN, pas la rMSSD : Pulse construit sa propre ligne de base sur cette mesure."
-          }
-        }
-      }
-    },
-    "Le planificateur espace les jambes lourdes et le fractionné." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The planner spaces out heavy leg days and intervals."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le planificateur espace les jambes lourdes et le fractionné."
-          }
-        }
-      }
-    },
     "Lecture de tes nuits…" : {
       "localizations" : {
         "en" : {
@@ -1277,38 +1357,6 @@
         }
       }
     },
-    "Mesurée pendant le sommeil." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measured during sleep."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mesurée pendant le sommeil."
-          }
-        }
-      }
-    },
-    "Muscu et course réconciliées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lifting and running, in harmony"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Muscu et course réconciliées"
-          }
-        }
-      }
-    },
     "musculation" : {
       "localizations" : {
         "en" : {
@@ -1357,22 +1405,6 @@
         }
       }
     },
-    "Phases de sommeil" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sleep stages"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Phases de sommeil"
-          }
-        }
-      }
-    },
     "Poids actuel" : {
       "localizations" : {
         "en" : {
@@ -1417,22 +1449,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Poignets"
-          }
-        }
-      }
-    },
-    "Pour calculer ta charge des 28 derniers jours dès aujourd'hui." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To calculate your training load for the last 28 days, starting today."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour calculer ta charge des 28 derniers jours dès aujourd'hui."
           }
         }
       }
@@ -1774,22 +1790,6 @@
         }
       }
     },
-    "Sans ces données, pas de score de récupération mesuré. Elles restent sur ton iPhone." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Without this data, there's no measured recovery score. It stays on your iPhone."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sans ces données, pas de score de récupération mesuré. Elles restent sur ton iPhone."
-          }
-        }
-      }
-    },
     "Séances par semaine" : {
       "localizations" : {
         "en" : {
@@ -1918,22 +1918,6 @@
         }
       }
     },
-    "Un score de récupération chaque matin" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A recovery score every morning"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un score de récupération chaque matin"
-          }
-        }
-      }
-    },
     "Une notification le matin, dès que ta nuit est lue." : {
       "localizations" : {
         "en" : {
@@ -1983,38 +1967,6 @@
         }
       }
     },
-    "Variabilité cardiaque nocturne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overnight heart rate variability"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variabilité cardiaque nocturne"
-          }
-        }
-      }
-    },
-    "Variabilité cardiaque, fréquence au repos et sommeil, comparés à ta propre moyenne." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heart rate variability, resting heart rate and sleep, compared with your own average."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variabilité cardiaque, fréquence au repos et sommeil, comparés à ta propre moyenne."
-          }
-        }
-      }
-    },
     "Vendredi" : {
       "localizations" : {
         "en" : {
@@ -2043,22 +1995,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Voir ma séance du jour"
-          }
-        }
-      }
-    },
-    "Volume, intensité et repos ajustés avant que tu touches une barre." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volume, intensity and rest adjusted before you touch a bar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Volume, intensité et repos ajustés avant que tu touches une barre."
           }
         }
       }
