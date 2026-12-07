@@ -65,6 +65,22 @@
         }
       }
     },
+    "%@ doses restantes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doses left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ doses restantes"
+          }
+        }
+      }
+    },
     "%@ par kilo" : {
       "localizations" : {
         "en" : {
@@ -189,6 +205,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 dose"
+          }
+        }
+      }
+    },
+    "1 dose restante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dose left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 dose restante"
           }
         }
       }

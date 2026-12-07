@@ -295,10 +295,16 @@ public final class SupplementsModel {
     }
 
     /// « Vitamine D3, 1 000 unités internationales, à 8 heures, pris » : la ligne d'un complément, son état avec.
-    static func rowSpoken(_ item: SupplementDueItem) -> String {
+    /// Le stock bas dit ce qui reste, et le conseil écrit sous la ligne se lit en entier, même coupé à l'écran.
+    static func rowSpoken(_ item: SupplementDueItem, advice: SupplementAdvice? = nil) -> String {
         var parts = [item.supplement.name, detailSpoken(item), takenValue(item.isTaken).lowercased()]
-        if item.supplement.isLowOnStock { parts.append(String(localized: "stock bas", bundle: .module)) }
-        return parts.joined(separator: ", ")
+        if let remaining = lowStockText(item.supplement) {
+            parts.append(String(localized: "stock bas", bundle: .module))
+            parts.append(remaining)
+        }
+        let row = parts.joined(separator: ", ")
+        guard let advice else { return row }
+        return "\(row). \(advice.text)"
     }
 
     /// « 2 sur 5 pris ».
