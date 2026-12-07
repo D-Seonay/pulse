@@ -59,13 +59,17 @@ struct StatsTileContent: Identifiable {
 struct StatsTileGrid: View {
     let tiles: [StatsTileContent]
     var columns = 2
+    /// Les lignes d'un titre dans une ligne de trois (voir `StatsTile.compactTitleLines`).
+    var compactTitleLines = 1
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 10) {
             ForEach(rows.indices, id: \.self) { index in
                 HStack(alignment: .top, spacing: columnCount > 2 ? 8 : 10) {
-                    ForEach(rows[index]) { StatsTile(content: $0, isCompact: columnCount > 2) }
+                    ForEach(rows[index]) {
+                        StatsTile(content: $0, isCompact: columnCount > 2, compactTitleLines: compactTitleLines)
+                    }
                     // Une ligne incomplète garde la largeur d'une colonne à sa tuile.
                     ForEach(rows[index].count..<columnCount, id: \.self) { _ in
                         Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
@@ -84,11 +88,57 @@ struct StatsTileGrid: View {
     }
 }
 
+/// Les tuiles qui ont une valeur, sur une ligne régulière : une, deux ou trois de front, quatre en deux lignes de deux. Celles
+/// qui n'en ont pas ne prennent pas de place ici : la section les nomme en bas de vue (`StatsMissingCard`). Sans aucune valeur,
+/// pas de ligne.
+struct StatsTileRow: View {
+    let tiles: [StatsTileContent]
+    /// Les lignes d'un titre dans une ligne de trois : deux quand les titres sont longs (« Meilleure série »).
+    var compactTitleLines = 1
+
+    var body: some View {
+        let filled = tiles.filter { $0.value != nil }
+        if !filled.isEmpty {
+            StatsTileGrid(tiles: filled, columns: Self.columns(for: filled.count), compactTitleLines: compactTitleLines)
+        }
+    }
+
+    /// Jamais de tuile orpheline : trois au plus sur une ligne, quatre en carré.
+    nonisolated static func columns(for count: Int) -> Int {
+        count == 4 ? 2 : min(max(count, 1), 3)
+    }
+}
+
+/// Ce qui manque à la vue, en bas et à voix basse : une ligne par raison (« RPE moyen : aucune série notée sur la période »),
+/// à la place des tuiles vides. Rien quand tout est renseigné.
+struct StatsMissingCard: View {
+    let tiles: [StatsTileContent]
+
+    var body: some View {
+        let lines = StatsText.missingLines(tiles)
+        if !lines.isEmpty {
+            StatsChartCard(title: StatsEmptyNote.title) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(lines, id: \.self) { line in
+                        Text(line)
+                            .font(.footnote)
+                            .foregroundStyle(PulsePalette.text2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// Une tuile : le nombre en grand et son unité en petit sur la même ligne de base (`ValueUnitText`). VoiceOver la lit d'une
 /// phrase. `isCompact` : une tuile d'une ligne de trois, au chiffre plus petit et aux marges resserrées.
 struct StatsTile: View {
     let content: StatsTileContent
     var isCompact = false
+    /// Les lignes du titre d'une tuile compacte. À deux, chaque tuile de la ligne réserve deux lignes : un titre court
+    /// (« Régularité ») laisse la seconde vide et les chiffres restent alignés.
+    var compactTitleLines = 1
     @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 34
     @ScaledMetric(relativeTo: .largeTitle) private var compactValueSize: CGFloat = 26
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -98,14 +148,16 @@ struct StatsTile: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         ObsidianCard {
             VStack(alignment: .leading, spacing: 4) {
-                // Dans une ligne de trois, le titre tient sur une ligne : les trois chiffres restent alignés.
-                // Un titre rétréci garde la hauteur d'une ligne entière : les chiffres voisins restent à la même hauteur.
+                // Dans une ligne de trois, le titre tient sur une ligne (ou deux, `compactTitleLines`) : les trois chiffres
+                // restent alignés. Un titre rétréci ou plus court garde la hauteur réservée : les chiffres voisins restent à la
+                // même hauteur.
+                let reservesTwoLines = isCompact && !isLarge && compactTitleLines > 1
                 ZStack(alignment: .topLeading) {
-                    Text(verbatim: "0").pulseEyebrow().hidden()
+                    Text(verbatim: reservesTwoLines ? "0\n0" : "0").pulseEyebrow().hidden()
                     Text(content.title)
                         .pulseEyebrow()
-                        .lineLimit(isLarge ? nil : (isCompact ? 1 : 2))
-                        .minimumScaleFactor(isLarge ? 1 : (isCompact ? 0.7 : 0.8))
+                        .lineLimit(isLarge ? nil : (isCompact ? compactTitleLines : 2))
+                        .minimumScaleFactor(isLarge ? 1 : (isCompact && compactTitleLines == 1 ? 0.7 : 0.8))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let value = content.value {
@@ -194,49 +246,6 @@ struct StatsChartCard<Content: View>: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(PulsePalette.muted)
                     .accessibilityHidden(true)
-            }
-        }
-    }
-}
-
-/// La légende d'un graphique en encre : un carré par série, à son niveau d'encre ou à son motif.
-struct StatsLegend: View {
-    private struct Item {
-        let label: String
-        let pattern: InkPattern
-        let color: Color
-    }
-
-    private let items: [Item]
-
-    @ScaledMetric(relativeTo: .caption) private var swatch: CGFloat = 10
-
-    /// Des séries qui se distinguent par leur niveau d'encre.
-    init(items: [(label: String, style: Color)]) {
-        self.items = items.map { Item(label: $0.label, pattern: .solid, color: $0.style) }
-    }
-
-    /// Des séries qui se distinguent par leur motif (`InkPattern`).
-    init(patterns: [(label: String, pattern: InkPattern)]) {
-        self.items = patterns.map { Item(label: $0.label, pattern: $0.pattern, color: PulsePalette.ink) }
-    }
-
-    var body: some View {
-        // Les entrées tiennent sur une ligne, sinon l'une sous l'autre : aucune ne déborde.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) { entries }
-            VStack(alignment: .leading, spacing: 6) { entries }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var entries: some View {
-        ForEach(items.indices, id: \.self) { index in
-            HStack(spacing: 6) {
-                InkPatternFill(items[index].pattern, color: items[index].color, cornerRadius: 2).frame(width: swatch, height: swatch)
-                Text(items[index].label)
-                    .font(.caption)
-                    .foregroundStyle(PulsePalette.text2)
             }
         }
     }
