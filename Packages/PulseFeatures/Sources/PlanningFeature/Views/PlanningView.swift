@@ -5,7 +5,7 @@ import SwiftUI
 import TrainFeature
 
 /// L'onglet Planning (spec M6 §7, maquette `planning`) : la bande des 7 jours, la carte du jour et son lancement, la semaine en
-/// liste avec ses déplacements, puis le mois et la série. Une séance validée s'ouvre d'une touche.
+/// une carte de sept lignes avec ses déplacements, puis le mois et la série. Une séance validée s'ouvre d'une touche.
 public struct PlanningView: View {
     private let model: PlanningModel
     private let train: TrainModel
@@ -148,10 +148,13 @@ public struct PlanningView: View {
     private var week: some View {
         VStack(alignment: .leading, spacing: 8) {
             PulseSectionHeader(String(localized: "Cette semaine", bundle: .module))
-            ForEach(model.days) { day in
-                WeekDayRow(model: model, day: day, onOpen: model.destination(for: day).map { destination in { path.append(destination) } },
-                           onKeepPlanned: { keepPlanned(day) })
-                    .id(day.id)
+            PulseListCard {
+                ForEach(model.days) { day in
+                    WeekDayRow(model: model, day: day,
+                               onOpen: model.destination(for: day).map { destination in { path.append(destination) } },
+                               onKeepPlanned: { keepPlanned(day) })
+                        .id(day.id)
+                }
             }
             if model.overview?.hasUserMoves == true {
                 Button(String(localized: "Rétablir la semaine type", bundle: .module)) {

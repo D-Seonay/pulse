@@ -2637,22 +2637,6 @@
         }
       }
     },
-    "Lancer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lancer"
-          }
-        }
-      }
-    },
     "Lancer %@" : {
       "localizations" : {
         "en" : {
@@ -7555,22 +7539,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Courir"
-          }
-        }
-      }
-    },
-    "Ta course du jour, ou une course libre avec le GPS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's run, or a free run with GPS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta course du jour, ou une course libre avec le GPS"
           }
         }
       }
