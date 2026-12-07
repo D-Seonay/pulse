@@ -59,9 +59,10 @@ import Testing
         #expect(summary.isResting)
         #expect(summary.restSecondsLeft == 48)
         #expect(abs(summary.restFraction - 47.2 / 120) < 0.001)
-        // Le même texte que le bandeau de repos de la séance en direct.
-        #expect(summary.nextSet == RestBanner.nextSetText(in: resting))
-        #expect(summary.nextSetLine == "Ensuite : Développé couché, série 4 : 70 kg × 5")
+        // La série suivante du bandeau de repos de la séance en direct, sans ses valeurs prévues ; VoiceOver les garde.
+        #expect(summary.nextSet == "Développé couché, série 4")
+        #expect(RestBanner.nextSetText(in: resting) == "Développé couché, série 4 : 70 kg × 5")
+        #expect(summary.nextSetLine == "Ensuite : Développé couché, série 4")
         #expect(summary.spokenValue == "Push, repos, 48 secondes, ensuite Développé couché, série 4 : 70 kilos, 5 répétitions")
     }
 
@@ -77,6 +78,6 @@ import Testing
     @Test func aRestAfterTheLastSetOfAnExerciseNamesTheNextExercise() {
         let now = start.addingTimeInterval(600)
         let summary = ResumeSessionSummary(session: session(done: 3, rest: rest(endsIn: 30, from: now)), now: now)
-        #expect(summary.nextSetLine?.hasPrefix("Ensuite : Gainage, série 1") == true)
+        #expect(summary.nextSetLine == "Ensuite : Gainage, série 1")
     }
 }

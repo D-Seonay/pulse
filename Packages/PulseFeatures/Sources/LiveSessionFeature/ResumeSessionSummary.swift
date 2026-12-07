@@ -18,7 +18,8 @@ public struct ResumeSessionSummary: Equatable, Sendable {
     public let restSecondsLeft: Int
     /// La part du repos qui reste, de 1 à 0 ; 0 hors repos.
     public let restFraction: Double
-    /// « Développé couché, série 3 : 70 kg × 5 » : la série suivante, telle que le bandeau de repos de la séance l'écrit.
+    /// « Développé couché, série 3 » : l'exercice et le rang de la série suivante, celle du bandeau de repos de la séance, sans
+    /// ses valeurs prévues : la ligne de l'accessoire est courte.
     public let nextSet: String?
     /// La même, dite en mots.
     let nextSetSpoken: String?
@@ -32,7 +33,7 @@ public struct ResumeSessionSummary: Equatable, Sendable {
         self.rest = rest
         restSecondsLeft = rest.map { RestBanner.secondsLeft(of: $0, at: now) } ?? 0
         restFraction = rest.map { RestBanner.remainingFraction(of: $0, at: now) } ?? 0
-        nextSet = RestBanner.nextSetText(in: session)
+        nextSet = RestBanner.nextSetTitle(in: session)
         nextSetSpoken = RestBanner.nextSetSpokenText(in: session)
     }
 
@@ -52,7 +53,7 @@ public struct ResumeSessionSummary: Equatable, Sendable {
         return progressText.map { "\(elapsed) · \($0)" } ?? elapsed
     }
 
-    /// La seconde ligne pendant un repos : « Ensuite : Développé couché, série 3 : 70 kg × 5 » ; `nil` quand tout est validé.
+    /// La seconde ligne pendant un repos : « Ensuite : Développé couché, série 3 » ; `nil` quand tout est validé.
     public var nextSetLine: String? {
         nextSet.map { String(localized: "Ensuite : \($0)", bundle: .module) }
     }
