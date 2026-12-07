@@ -187,8 +187,21 @@ extension StatsText {
         return ([title, content.spokenValue ?? value] + (content.spokenDetails ?? content.details)).joined(separator: ", ")
     }
 
+    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » sur un an : la comparaison écrite dans une tuile, sur une ligne ; `nil` sans
+    /// période précédente.
+    static func comparisonShort(_ comparison: StatsComparison?, days: Int) -> String? {
+        change(comparison).map { shortDelta($0, days: days) }
+    }
+
+    /// « +4 min vs 30 j préc. » : un écart déjà mis en forme et sa période, en court.
+    static func shortDelta(_ value: String, days: Int) -> String {
+        days == StatsPeriod.year.days
+            ? String(localized: "\(value) vs an préc.", bundle: .module)
+            : String(localized: "\(value) vs \(days) j préc.", bundle: .module)
+    }
+
     /// « +6 % par rapport aux 30 jours précédents », « +6 % par rapport à l'année précédente » sur un an ; `nil` sans période
-    /// précédente. Écrit et dit de la même façon.
+    /// précédente. La forme longue, dite par VoiceOver.
     static func comparisonSpoken(_ comparison: StatsComparison?, days: Int) -> String? {
         change(comparison).map { change in
             days == StatsPeriod.year.days

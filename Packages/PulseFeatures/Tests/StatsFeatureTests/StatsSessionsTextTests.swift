@@ -29,9 +29,9 @@ private enum Texts {
 struct StatsSessionsTextTests {
     @Test func rpeDeltaIsInPoints() {
         #expect(StatsText.rpeDelta(StatsComparison(value: 8.2, previous: 7.8), days: 30, previousSessions: 3)
-            == "+0,4 par rapport aux 30 jours précédents")
+            == "+0,4 vs 30 j préc.")
         #expect(StatsText.rpeDelta(StatsComparison(value: 7, previous: 8.2), days: 365, previousSessions: 3)
-            == "\u{2212}1,2 par rapport à l'année précédente")
+            == "\u{2212}1,2 vs an préc.")
         #expect(StatsText.rpeDelta(StatsComparison(value: 7, previous: nil), days: 30, previousSessions: 0)
             == "pas de période précédente")
         #expect(StatsText.rpeDeltaSpoken(StatsComparison(value: 8.2, previous: 7.8), days: 30, previousSessions: 3)
@@ -58,7 +58,7 @@ struct StatsSessionsTextTests {
 
     @Test func minutesDeltaIsInMinutes() {
         #expect(StatsText.minutesDelta(StatsComparison(value: 62, previous: 58), days: 30)
-            == "+4 min par rapport aux 30 jours précédents")
+            == "+4 min vs 30 j préc.")
         #expect(StatsText.minutesDeltaSpoken(StatsComparison(value: 57, previous: 58), days: 7)
             == "moins 1 minute par rapport aux 7 jours précédents")
     }

@@ -28,9 +28,10 @@ struct StatsWindow {
         StatsChartReadings.unit(of: bucket)
     }
 
-    /// « +6 % par rapport aux 30 jours précédents », « … à l'année précédente » sur un an ; `nil` sans période précédente.
+    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » sur un an : la comparaison écrite, sur une ligne ; `nil` sans période
+    /// précédente. VoiceOver dit la forme longue (`StatsText.comparisonSpoken`).
     func comparisonText(_ comparison: StatsComparison?) -> String? {
-        StatsText.comparisonSpoken(comparison, days: period.days)
+        StatsText.comparisonShort(comparison, days: period.days)
     }
 }
 
@@ -53,17 +54,18 @@ struct StatsTileContent: Identifiable {
     var id: String { title }
 }
 
-/// Les tuiles sur deux colonnes, une seule aux tailles d'accessibilité (comme les tendances de l'accueil). Les tuiles d'une même
-/// ligne prennent la hauteur de la plus haute.
+/// Les tuiles sur deux colonnes (ou trois, plus serrées : `columns`), une seule aux tailles d'accessibilité (comme les
+/// tendances de l'accueil). Les tuiles d'une même ligne prennent la hauteur de la plus haute.
 struct StatsTileGrid: View {
     let tiles: [StatsTileContent]
+    var columns = 2
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 10) {
             ForEach(rows.indices, id: \.self) { index in
-                HStack(alignment: .top, spacing: 10) {
-                    ForEach(rows[index]) { StatsTile(content: $0) }
+                HStack(alignment: .top, spacing: columnCount > 2 ? 8 : 10) {
+                    ForEach(rows[index]) { StatsTile(content: $0, isCompact: columnCount > 2) }
                     // Une ligne incomplète garde la largeur d'une colonne à sa tuile.
                     ForEach(rows[index].count..<columnCount, id: \.self) { _ in
                         Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
@@ -75,17 +77,20 @@ struct StatsTileGrid: View {
         }
     }
 
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 1 : 2 }
+    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 1 : columns }
 
     private var rows: [[StatsTileContent]] {
         stride(from: 0, to: tiles.count, by: columnCount).map { Array(tiles[$0..<min($0 + columnCount, tiles.count)]) }
     }
 }
 
-/// Une tuile : VoiceOver la lit d'une phrase.
+/// Une tuile : le nombre en grand et son unité en petit sur la même ligne de base (`ValueUnitText`). VoiceOver la lit d'une
+/// phrase. `isCompact` : une tuile d'une ligne de trois, au chiffre plus petit et aux marges resserrées.
 struct StatsTile: View {
     let content: StatsTileContent
+    var isCompact = false
     @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var compactValueSize: CGFloat = 26
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -93,15 +98,18 @@ struct StatsTile: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         ObsidianCard {
             VStack(alignment: .leading, spacing: 4) {
-                Text(content.title)
-                    .pulseEyebrow()
-                    .lineLimit(isLarge ? nil : 2)
-                    .minimumScaleFactor(isLarge ? 1 : 0.8)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Dans une ligne de trois, le titre tient sur une ligne : les trois chiffres restent alignés.
+                // Un titre rétréci garde la hauteur d'une ligne entière : les chiffres voisins restent à la même hauteur.
+                ZStack(alignment: .topLeading) {
+                    Text(verbatim: "0").pulseEyebrow().hidden()
+                    Text(content.title)
+                        .pulseEyebrow()
+                        .lineLimit(isLarge ? nil : (isCompact ? 1 : 2))
+                        .minimumScaleFactor(isLarge ? 1 : (isCompact ? 0.7 : 0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let value = content.value {
-                    Text(value)
-                        .font(PulseFont.score(size: valueSize))
-                        .foregroundStyle(PulsePalette.text)
+                    ValueUnitText.text(value, size: isCompact && !isLarge ? compactValueSize : valueSize, unitFont: .subheadline)
                         .lineLimit(isLarge ? nil : 1)
                         .minimumScaleFactor(isLarge ? 1 : 0.5)
                         .fixedSize(horizontal: false, vertical: true)

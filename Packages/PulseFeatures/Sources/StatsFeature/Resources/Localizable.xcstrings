@@ -277,6 +277,54 @@
         }
       }
     },
+    "%@ vs %lld j préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. %lld d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs %lld j préc."
+          }
+        }
+      }
+    },
+    "%@ vs an préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. year"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs an préc."
+          }
+        }
+      }
+    },
+    "%@ vs sem. passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs last wk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs sem. passée"
+          }
+        }
+      }
+    },
     "%@ · autre entraînement : %@" : {
       "localizations" : {
         "en" : {
@@ -1359,6 +1407,54 @@
         }
       }
     },
+    "Aiguë, 7 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acute, 7d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiguë, 7 j"
+          }
+        }
+      }
+    },
+    "Chron., 28 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chronic, 28d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chron., 28 j"
+          }
+        }
+      }
+    },
+    "par semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par semaine"
+          }
+        }
+      }
+    },
     "Peu sollicités sur %@ :" : {
       "localizations" : {
         "en" : {
@@ -1805,22 +1901,6 @@
         }
       }
     },
-    "Charge aiguë, 7 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acute load, 7d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge aiguë, 7 j"
-          }
-        }
-      }
-    },
     "Charge aiguë, 7 jours" : {
       "localizations" : {
         "en" : {
@@ -1833,22 +1913,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charge aiguë, 7 jours"
-          }
-        }
-      }
-    },
-    "Charge chronique, 28 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chronic load, 28d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge chronique, 28 j"
           }
         }
       }
