@@ -281,6 +281,22 @@
         }
       }
     },
+    "C'est la semaine que Pulse te proposera." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's the week Pulse will suggest."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est la semaine que Pulse te proposera."
+          }
+        }
+      }
+    },
     "Ce score est une estimation. Pulse construira ta ligne de base au fil de tes nuits, dès qu'Apple Santé aura des données à lire." : {
       "localizations" : {
         "en" : {
@@ -762,6 +778,22 @@
         }
       }
     },
+    "Pulse construit ta semaine et tes séances autour d'elles." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse builds your week and your workouts around them."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse construit ta semaine et tes séances autour d'elles."
+          }
+        }
+      }
+    },
     "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos." : {
       "localizations" : {
         "en" : {
@@ -842,6 +874,22 @@
         }
       }
     },
+    "Tes contraintes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your constraints"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes contraintes"
+          }
+        }
+      }
+    },
     "Tes entraînements passés" : {
       "localizations" : {
         "en" : {
@@ -874,6 +922,22 @@
         }
       }
     },
+    "Ton niveau en course" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your running level"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton niveau en course"
+          }
+        }
+      }
+    },
     "Ton sommeil" : {
       "localizations" : {
         "en" : {
@@ -886,6 +950,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton sommeil"
+          }
+        }
+      }
+    },
+    "Ton équilibre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your balance"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton équilibre"
           }
         }
       }
@@ -966,22 +1046,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimé"
-          }
-        }
-      }
-    },
-    "Expérience en course à pied" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Running experience"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Expérience en course à pied"
           }
         }
       }
@@ -1437,22 +1501,6 @@
         }
       }
     },
-    "Où placer le curseur ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where do you set the slider?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Où placer le curseur ?"
-          }
-        }
-      }
-    },
     "Pas de période d'apprentissage : Pulse compare chaque nuit à tes 14 dernières, et la ligne de base se précise au fil des semaines." : {
       "localizations" : {
         "en" : {
@@ -1529,38 +1577,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prénom affiché"
-          }
-        }
-      }
-    },
-    "Proposition : %@ et %@ par semaine." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggested: %@ and %@ per week."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposition : %@ et %@ par semaine."
-          }
-        }
-      }
-    },
-    "Proposition : %@ par semaine." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suggested: %@ per week."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Proposition : %@ par semaine."
           }
         }
       }

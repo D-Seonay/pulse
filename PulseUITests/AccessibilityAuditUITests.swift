@@ -75,6 +75,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         tapWhenHittable(app.buttons["onboarding.health.allow"], in: app)
         tapWhenHittable(app.buttons["onboarding.profile.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.goals.continue"], in: app)
+        tapWhenHittable(app.buttons["onboarding.constraints.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.program.adopt"], in: app)
         XCTAssertTrue(app.staticTexts["onboarding.calibration.score"].waitForExistence(timeout: 15))
         tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)

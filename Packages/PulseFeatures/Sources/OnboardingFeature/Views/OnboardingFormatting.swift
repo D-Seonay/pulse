@@ -187,21 +187,9 @@ enum OnboardingCopy {
         }
     }
 
-    /// « Proposition : 3 séances de musculation et 2 sorties par semaine. » ; une part à zéro n'est pas écrite. Les nombres
-    /// sont ceux de `OnboardingModel.weekProposal` : la semaine que l'adoption du modèle recommandé donnera.
-    static func proposal(strength: Int, runs: Int) -> String {
-        let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
-        let runsPart = String(localized: "\(runs) sorties", bundle: .module)
-        switch (strength > 0, runs > 0) {
-        case (true, true): return String(localized: "Proposition : \(strengthPart) et \(runsPart) par semaine.", bundle: .module)
-        case (true, false): return String(localized: "Proposition : \(strengthPart) par semaine.", bundle: .module)
-        case (false, true): return String(localized: "Proposition : \(runsPart) par semaine.", bundle: .module)
-        case (false, false): return ""
-        }
-    }
-
-    /// « 2 séances de musculation et 1 sortie » : la semaine d'un modèle, telle que son adoption la donnera. Une part à zéro
-    /// n'est pas écrite ; une semaine sans place le dit.
+    /// « 2 séances de musculation et 1 sortie » : la semaine d'un modèle, telle que son adoption la donnera (à l'écran des
+    /// objectifs, celle du modèle recommandé : `OnboardingModel.weekProposal`). Une part à zéro n'est pas écrite ; une semaine
+    /// sans place le dit.
     static func weekSummary(strength: Int, runs: Int) -> String {
         let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
         let runsPart = String(localized: "\(runs) sorties", bundle: .module)

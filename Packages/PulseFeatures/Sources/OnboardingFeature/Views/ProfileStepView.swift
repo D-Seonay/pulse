@@ -3,7 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Écran 3, `profil-init` : prénom, morphologie, unités et niveaux. Rien n'est obligatoire, « Continuer » n'est jamais bloqué.
+/// Écran 3, `profil-init` : prénom, morphologie, unités et ancienneté en musculation. Rien n'est obligatoire, « Continuer »
+/// n'est jamais bloqué.
 struct ProfileStepView: View {
     /// Les champs numériques : le clavier décimal n'a pas de touche Retour, « OK » le referme.
     private enum MeasureField: Hashable {
@@ -36,14 +37,6 @@ struct ProfileStepView: View {
                     }
                 }
                 trainingAgeField
-                levelField(
-                    title: String(localized: "Expérience en course à pied", bundle: .module),
-                    selection: model.optionalBinding(\.runningLevel),
-                    labels: [
-                        String(localized: "Je débute", bundle: .module),
-                        String(localized: "Je cours régulièrement", bundle: .module),
-                        String(localized: "Je prépare des courses", bundle: .module)
-                    ])
             }
         } footer: {
             OnboardingButton(
@@ -194,14 +187,6 @@ struct ProfileStepView: View {
                     .foregroundStyle(PulsePalette.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-        }
-    }
-
-    private func levelField(title: String, selection: Binding<TrainingLevel?>, labels: [String]) -> some View {
-        OnboardingField(title: title) {
-            ChoicePills(
-                options: Array(zip(TrainingLevel.allCases, labels)).map { (value: $0.0, label: $0.1) }, selection: selection,
-                groupLabel: title)
         }
     }
 

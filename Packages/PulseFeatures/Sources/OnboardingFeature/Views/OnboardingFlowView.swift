@@ -62,6 +62,7 @@ public struct OnboardingFlowView: View {
         case .health: HealthAccessView(model: model)
         case .profile: ProfileStepView(model: model)
         case .goals: GoalsStepView(model: model)
+        case .constraints: ConstraintsStepView(model: model)
         case .program: ProgramStepView(model: model)
         case .calibration: CalibrationView(model: model)
         }

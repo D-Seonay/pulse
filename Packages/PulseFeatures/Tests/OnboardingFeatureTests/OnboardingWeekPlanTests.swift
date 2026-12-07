@@ -34,7 +34,7 @@ struct OnboardingWeekPlanTests {
     }
 
     private func text(_ counts: Counts) -> String {
-        OnboardingCopy.proposal(strength: counts.strength, runs: counts.runs)
+        OnboardingCopy.weekSummary(strength: counts.strength, runs: counts.runs)
     }
 
     /// Mène le parcours jusqu'aux objectifs, sans Apple Santé pour une calibration immédiate.
@@ -69,8 +69,9 @@ struct OnboardingWeekPlanTests {
         let model = await modelAtGoals(fixture)
         #expect(model.requestedRuns == 1, "3 séances, curseur au milieu : 2 de musculation et 1 sortie")
         #expect(proposal(model) == Counts(strength: 2, runs: 1))
-        #expect(text(proposal(model)) == "Proposition : 2 séances de musculation et 1 sortie par semaine.")
+        #expect(text(proposal(model)) == "2 séances de musculation et 1 sortie")
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         let program = try await adopted(fixture)
         #expect(program.templateID == "full-body")
@@ -94,19 +95,19 @@ struct OnboardingWeekPlanTests {
         }
         let table = [
             Expected(focus: 0.5, days: 3, template: "full-body", week: Counts(strength: 2, runs: 1),
-                     text: "Proposition : 2 séances de musculation et 1 sortie par semaine."),
+                     text: "2 séances de musculation et 1 sortie"),
             Expected(focus: 0.5, days: 4, template: "full-body", week: Counts(strength: 2, runs: 2),
-                     text: "Proposition : 2 séances de musculation et 2 sorties par semaine."),
+                     text: "2 séances de musculation et 2 sorties"),
             Expected(focus: 0.5, days: 5, template: "full-body", week: Counts(strength: 3, runs: 2),
-                     text: "Proposition : 3 séances de musculation et 2 sorties par semaine."),
+                     text: "3 séances de musculation et 2 sorties"),
             Expected(focus: 0.5, days: 6, template: "full-body", week: Counts(strength: 3, runs: 3),
-                     text: "Proposition : 3 séances de musculation et 3 sorties par semaine."),
+                     text: "3 séances de musculation et 3 sorties"),
             Expected(focus: 0.2, days: 3, template: "ppl-3", week: Counts(strength: 3, runs: 0),
-                     text: "Proposition : 3 séances de musculation par semaine."),
+                     text: "3 séances de musculation"),
             Expected(focus: 0.2, days: 4, template: "ppl-3", week: Counts(strength: 3, runs: 1),
-                     text: "Proposition : 3 séances de musculation et 1 sortie par semaine."),
+                     text: "3 séances de musculation et 1 sortie"),
             Expected(focus: 0.2, days: 6, template: "ppl-6", week: Counts(strength: 6, runs: 0),
-                     text: "Proposition : 6 séances de musculation par semaine.")
+                     text: "6 séances de musculation")
         ]
         for expected in table {
             let fixture = OnboardingFixture()
@@ -115,6 +116,7 @@ struct OnboardingWeekPlanTests {
             #expect(proposal(model) == expected.week, context)
             #expect(text(proposal(model)) == expected.text, context)
             await model.continueFromGoals()
+            await model.continueFromConstraints()
             await model.adoptProgram()
             let program = try await adopted(fixture)
             #expect(program.templateID == expected.template, context)
@@ -129,6 +131,7 @@ struct OnboardingWeekPlanTests {
         #expect(model.requestedRuns == 1)
         #expect(!text(proposal(model)).contains("sortie"))
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         let program = try await adopted(fixture)
         #expect(names(program) == ["Push", nil, "Pull", nil, "Legs", nil, nil])
@@ -144,6 +147,7 @@ struct OnboardingWeekPlanTests {
                     let model = await modelAtGoals(fixture, focus: Double(step) / 10, days: days, rest: rest)
                     let proposed = proposal(model)
                     await model.continueFromGoals()
+                    await model.continueFromConstraints()
                     await model.adoptProgram()
                     let program = try await adopted(fixture)
                     let context = Comment(rawValue: "curseur \(Double(step) / 10), \(days) séances, repos \(rest.map(\.rawValue))")
@@ -188,9 +192,11 @@ struct OnboardingWeekPlanTests {
         let fixture = OnboardingFixture()
         let model = await modelAtGoals(fixture)
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         #expect(counts(try await adopted(fixture)) == Counts(strength: 2, runs: 1))
 
+        model.goBack()
         model.goBack()
         model.goBack()
         #expect(model.step == .goals)
@@ -201,16 +207,19 @@ struct OnboardingWeekPlanTests {
         model.profile.trainingDaysPerWeek = 6
         #expect(proposal(model) == Counts(strength: 2, runs: 4), "Une séance de plus : une sortie de plus")
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         var program = try await adopted(fixture)
         #expect(program.templateID == "runner-strength" && counts(program) == Counts(strength: 2, runs: 4))
 
         model.goBack()
         model.goBack()
+        model.goBack()
         model.profile.focus = 0.1
         model.profile.trainingDaysPerWeek = 4
         #expect(model.requestedRuns == 0 && proposal(model) == Counts(strength: 3, runs: 0))
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         program = try await adopted(fixture)
         #expect(program.templateID == "ppl-3" && program.days.allSatisfy { $0.kind == .strength })
@@ -221,6 +230,7 @@ struct OnboardingWeekPlanTests {
         let rest: [Weekday] = [.sunday]
         let model = await modelAtGoals(fixture, focus: 0.5, days: 4, rest: rest)
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         #expect(model.requestedRuns == 2)
         for template in model.templates {
             let preview = model.weekPreview(for: template).map(\.kind)
@@ -257,6 +267,7 @@ struct OnboardingWeekPlanTests {
         let fixture = OnboardingFixture()
         let model = await modelAtGoals(fixture)
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         model.choseCustomProgram = true
         await model.adoptProgram()
         #expect(try await fixture.programs.programs(includeArchived: true).isEmpty)

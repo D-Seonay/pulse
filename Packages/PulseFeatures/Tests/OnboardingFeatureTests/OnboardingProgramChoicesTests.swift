@@ -17,6 +17,7 @@ struct OnboardingProgramChoicesTests {
         model.profile.focus = focus
         model.profile.trainingDaysPerWeek = days
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         return model
     }
 

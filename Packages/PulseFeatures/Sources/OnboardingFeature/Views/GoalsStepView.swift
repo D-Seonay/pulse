@@ -2,39 +2,28 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran 4, `objectifs` : curseur force / endurance, séances par semaine, jours de repos, matériel et douleurs.
+/// Écran 4, `objectifs` : le curseur force / endurance, les séances par semaine, la semaine que Pulse proposera et, quand
+/// elle compte des sorties, le niveau en course. Repos, matériel et douleurs sont sur l'écran suivant.
 struct GoalsStepView: View {
     @Bindable var model: OnboardingModel
 
     var body: some View {
         OnboardingScreen(errorMessage: model.errorMessage) {
             OnboardingTitle(
-                title: String(localized: "Où placer le curseur ?", bundle: .module),
+                title: String(localized: "Ton équilibre", bundle: .module),
                 subtitle: String(
                     localized: "Pulse répartit tes semaines entre force et endurance selon cet équilibre.", bundle: .module))
-            sliderCard
+            ObsidianCard {
+                FocusSlider(focus: $model.profile.focus)
+            }
             sessionsSection
-            restDaysSection
-            equipmentSection
-            painSection
+            proposalCard
+            if model.asksRunningLevel { runningLevelSection }
         } footer: {
             OnboardingButton(
                 title: String(localized: "Continuer", bundle: .module), identifier: OnboardingIdentifiers.goalsContinue,
                 style: PrimaryButtonStyle()
             ) { await model.continueFromGoals() }
-        }
-    }
-
-    private var sliderCard: some View {
-        ObsidianCard {
-            VStack(alignment: .leading, spacing: 14) {
-                FocusSlider(focus: $model.profile.focus)
-                Divider().overlay(PulsePalette.line)
-                let proposal = model.weekProposal
-                Text(OnboardingCopy.proposal(strength: proposal.strength, runs: proposal.runs))
-                    .font(.subheadline)
-                    .foregroundStyle(PulsePalette.text2)
-            }
         }
     }
 
@@ -48,84 +37,36 @@ struct GoalsStepView: View {
         }
     }
 
-    /// Les jours de repos, et un avertissement quand ils ne laissent pas assez de jours pour les séances demandées.
-    private var restDaysSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            OnboardingSectionTitle(String(localized: "Jours de repos obligatoires", bundle: .module))
-            WeekdayToggleRow(selection: restDaysBinding)
-            if model.sessionsExceedFreeDays {
-                Label {
-                    Text(String(
-                        localized: "Plus de séances que de jours libres : retire une séance ou un jour de repos.", bundle: .module))
-                } icon: {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .accessibilityHidden(true)
-                }
+    /// La semaine que le curseur et les séances donnent, dite en mots : elle change sous le doigt.
+    private var proposalCard: some View {
+        let proposal = model.weekProposal
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(OnboardingCopy.weekSummary(strength: proposal.strength, runs: proposal.runs))
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(PulsePalette.text)
+            Text(String(localized: "C'est la semaine que Pulse te proposera.", bundle: .module))
                 .font(.footnote)
-                .foregroundStyle(PulsePalette.warn)
-                .fixedSize(horizontal: false, vertical: true)
-            }
+                .foregroundStyle(PulsePalette.text2)
         }
-        // L'avertissement apparaît sous le doigt qui vient de cocher un jour : on le dit.
-        .pulseAnnounce(model.sessionsExceedFreeDays ? Self.tooManySessionsAnnouncement : nil)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, PulseMetrics.spacing)
+        .padding(.vertical, 14)
+        .background(PulsePalette.surface2, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
-    private static var tooManySessionsAnnouncement: String {
-        String(localized: "Plus de séances que de jours libres", bundle: .module)
-    }
-
-    private var equipmentSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            OnboardingSectionTitle(String(localized: "Matériel accessible", bundle: .module))
-            equipmentCard(
-                .fullGym, systemImage: "building.2.fill", title: String(localized: "Salle complète", bundle: .module),
-                detail: String(localized: "Barres, machines, poulies", bundle: .module))
-            equipmentCard(
-                .homeGym, systemImage: "house.fill", title: String(localized: "Home gym", bundle: .module),
-                detail: String(localized: "Haltères, banc, élastiques", bundle: .module))
-            equipmentCard(
-                .bodyweight, systemImage: "figure.core.training", title: String(localized: "Poids du corps", bundle: .module),
-                detail: String(localized: "Aucun matériel", bundle: .module))
+    private var runningLevelSection: some View {
+        let title = String(localized: "Ton niveau en course", bundle: .module)
+        return VStack(alignment: .leading, spacing: 10) {
+            OnboardingSectionTitle(title)
+            ChoicePills(
+                options: Array(zip(TrainingLevel.allCases, [
+                    String(localized: "Je débute", bundle: .module),
+                    String(localized: "Je cours régulièrement", bundle: .module),
+                    String(localized: "Je prépare des courses", bundle: .module)
+                ])).map { (value: $0.0, label: $0.1) },
+                selection: model.optionalBinding(\.runningLevel), groupLabel: title)
         }
-    }
-
-    private func equipmentCard(_ access: EquipmentAccess, systemImage: String, title: String, detail: String) -> some View {
-        OnboardingOptionCard(
-            systemImage: systemImage, title: title, detail: detail, isSelected: model.profile.equipmentAccess == access
-        ) { model.profile.equipmentAccess = access }
-    }
-
-    private var painSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            OnboardingSectionTitle(String(localized: "Douleurs ou limitations actuelles", bundle: .module))
-            MultiChoicePills(
-                options: PainArea.allCases.map { (value: PainChoice.area($0), label: $0.onboardingName) }
-                    + [(value: PainChoice.none, label: String(localized: "Aucune", bundle: .module))],
-                selection: painBinding)
-            Text(String(
-                localized: "Les mouvements à risque pour les zones cochées sont remplacés par leur alternative.", bundle: .module))
-                .font(.footnote)
-                .foregroundStyle(PulsePalette.muted)
-        }
-    }
-
-    // MARK: - Liens
-
-    /// La rangée travaille sur un ensemble ; le profil garde les jours dans l'ordre de la semaine.
-    private var restDaysBinding: Binding<Set<Weekday>> {
-        Binding(
-            get: { Set(model.profile.restWeekdays) },
-            set: { newValue in model.profile.restWeekdays = Weekday.allCases.filter(newValue.contains) }
-        )
-    }
-
-    private var painBinding: Binding<Set<PainChoice>> {
-        Binding(
-            get: { PainChoice.selection(for: model.profile.painAreas) },
-            set: { newValue in
-                model.profile.painAreas = PainChoice.areas(from: newValue, previous: model.profile.painAreas)
-            }
-        )
     }
 }
 

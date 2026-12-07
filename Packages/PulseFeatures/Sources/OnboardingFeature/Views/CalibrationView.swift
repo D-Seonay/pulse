@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Écran 6, `calibration` : la lecture des nuits, puis le premier score avec sa ligne de base, ou le check-in à sa place.
+/// Écran 7, `calibration` : la lecture des nuits, puis le premier score avec sa ligne de base, ou le check-in à sa place.
 struct CalibrationView: View {
     @Bindable var model: OnboardingModel
 

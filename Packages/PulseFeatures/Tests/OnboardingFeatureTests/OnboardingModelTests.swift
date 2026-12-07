@@ -138,6 +138,7 @@ struct OnboardingModelTests {
         #expect(model.profile.weightKg == nil)
         await model.continueFromProfile()
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         #expect(model.step == .calibration)
         guard case .needsCheckIn(let missing, let baseline) = model.calibration else {
@@ -165,6 +166,7 @@ struct OnboardingModelTests {
         model.profile.focus = 0.2
         model.profile.trainingDaysPerWeek = 3
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         #expect(model.step == .program)
         #expect(model.recommendedTemplateID == "ppl-3")
         #expect(model.selectedTemplateID == "ppl-3")

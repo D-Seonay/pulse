@@ -146,6 +146,12 @@ public final class OnboardingModel {
 
     public func continueFromGoals() async {
         errorMessage = nil
+        await advance(to: .constraints)
+    }
+
+    /// Repos, matériel et douleurs validés : la recommandation se calcule, le modèle recommandé est choisi d'avance.
+    public func continueFromConstraints() async {
+        errorMessage = nil
         recommendedTemplateID = recommendation()
         selectedTemplateID = recommendedTemplateID
         choseCustomProgram = false

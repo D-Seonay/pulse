@@ -107,6 +107,7 @@ extension OnboardingFixture {
         await model.allowHealth()
         await model.continueFromProfile()
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
     }
 }
