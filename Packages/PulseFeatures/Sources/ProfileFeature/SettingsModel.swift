@@ -32,6 +32,11 @@ public final class SettingsModel {
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
     public internal(set) var checkInReminder: CheckInReminderSettings?
 
+    /// Le dernier profil lu ou enregistré, sans les réglages montrés d'avance : il dit si une écriture a changé quelque chose.
+    @ObservationIgnored private var stored: UserProfile?
+    /// La dernière écriture lancée : la suivante attend sa fin (issue #234).
+    @ObservationIgnored private var lastWrite: Task<Void, Never>?
+
     @ObservationIgnored let environment: ProfileEnvironment
     @ObservationIgnored private let onProfileSaved: @MainActor (UserProfile) -> Void
 
@@ -47,7 +52,9 @@ public final class SettingsModel {
         countdownBeeps = environment.restSounds.countdownBeeps
         checkInReminder = environment.checkInReminders?.settings
         do {
-            profile = try await environment.settings.load()
+            let loaded = try await environment.settings.load()
+            profile = loaded
+            stored = loaded
             errorMessage = nil
         } catch {
             fail(error as? SettingsError == .noProfile
@@ -81,23 +88,51 @@ public final class SettingsModel {
 
     /// Applique un réglage : l'écran le montre tout de suite, puis prend le profil enregistré. Une erreur affiche son message et
     /// relit le profil stocké : l'écran ne garde pas une valeur refusée. `onProfileSaved` ne part que si le profil a changé.
+    /// Les écritures passent une à une, dans l'ordre des appels : le profil affiché est toujours celui de la dernière écriture
+    /// terminée, jamais celui d'une écriture plus ancienne revenue après elle (issue #234).
     public func update(_ change: @escaping @Sendable (inout UserProfile) -> Void) async {
-        let before = profile
         if var shown = profile {
             change(&shown)
             profile = shown
         }
+        let previous = lastWrite
+        let write = Task { @MainActor [weak self] in
+            await previous?.value
+            await self?.write(change)
+        }
+        lastWrite = write
+        await write.value
+    }
+
+    private func write(_ change: @escaping @Sendable (inout UserProfile) -> Void) async {
         do {
             let saved = try await environment.settings.update(change)
-            let changed = saved != before
+            let changed = saved != stored
             profile = saved
+            stored = saved
             errorMessage = nil
             if changed { onProfileSaved(saved) }
             sleepPlan = await environment.sleepPlan()
         } catch {
             fail(Self.message(for: error))
-            if let stored = try? await environment.settings.load() { profile = stored }
+            if let reread = try? await environment.settings.load() {
+                profile = reread
+                stored = reread
+            }
         }
+    }
+
+    /// Le message d'un réglage refusé ne suit pas d'une page à l'autre : chaque page des Paramètres l'efface en s'ouvrant et en
+    /// se fermant.
+    public func dismissError() {
+        errorMessage = nil
+    }
+
+    /// Relit ce qui peut avoir changé hors des Paramètres (l'accès demandé depuis le Diagnostic, une lecture du jour) sans
+    /// relire le profil : l'état d'Apple Santé et la demande d'accès.
+    public func refreshHealthState() async {
+        await readHealth()
+        healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
     }
 
     /// L'unité de poids (kilos ou livres). Elle s'applique tout de suite à l'écran ; les barres, les disques et les incréments
