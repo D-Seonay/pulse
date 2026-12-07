@@ -17,12 +17,12 @@ enum TrainDestination: Hashable {
     case hevyImport
 }
 
-/// L'onglet « Séance » : la tuile Musculation (« Démarrer »), la tuile Course,
-/// « Mes routines » (« Lancer » ou « Courir », « Mon programme », « + Nouvelle »), puis la bibliothèque d'exercices, l'historique,
-/// « Séance libre », « Courir », « Saisir une séance passée » et l'import Hevy. Lancer une séance la rend à l'app, qui ouvre
-/// l'écran en direct (« Courir », sur la tuile Course ou dans l'entrée, rend de même la course à lancer) ; s'il y a déjà une
-/// séance en cours, l'onglet propose de la reprendre. Le bandeau « Reprendre la séance » est celui de l'app, au-dessus des
-/// onglets. Une séance passée se saisit à côté de celle en cours.
+/// L'onglet « Séance » : la tuile Musculation (« Démarrer », le seul gros bouton plein de l'écran) et la tuile Course (« Courir »),
+/// « Mes routines » en une carte (une ligne par routine et son bouton de lancement, « Mon programme », « + Nouvelle »), puis
+/// « Aller plus loin » en une carte : la bibliothèque d'exercices, l'historique, « Séance libre », « Saisir une séance passée » et
+/// l'import Hevy. Lancer une séance la rend à l'app, qui ouvre l'écran en direct (« Courir » rend de même la course à lancer) ;
+/// s'il y a déjà une séance en cours, l'onglet propose de la reprendre. Le bandeau « Reprendre la séance » est celui de l'app,
+/// au-dessus des onglets. Une séance passée se saisit à côté de celle en cours.
 public struct TrainView: View {
     private let model: TrainModel
     private let onOpenToday: () -> Void
@@ -117,7 +117,7 @@ public struct TrainView: View {
                 TrainTiles(model: model, onOpenToday: onOpenToday,
                            onStart: model.launchToday() == nil ? nil : { start(model.launchToday()) },
                            onStartRun: startRun)
-                if model.hasLoaded && !model.hasHistory {
+                if offersHevyImportOnTop {
                     // Le meilleur moment pour importer : tant que la progression n'a aucune référence.
                     NavigationLink(value: TrainDestination.hevyImport) { HevyImportOfferLabel() }
                         .buttonStyle(PressableButtonStyle())
@@ -131,6 +131,11 @@ public struct TrainView: View {
         .refreshable { await model.refresh() }
         .pulseAnnounceError(model.errorMessage)
         .pulseAnnounceError(creationErrorMessage)
+    }
+
+    /// Sans aucune séance, l'import Hevy s'offre en carte sous les tuiles ; sinon c'est la dernière ligne d'« Aller plus loin ».
+    private var offersHevyImportOnTop: Bool {
+        model.hasLoaded && !model.hasHistory
     }
 
     private var creationErrorMessage: String? {
@@ -150,8 +155,12 @@ public struct TrainView: View {
                     .font(.subheadline)
                     .foregroundStyle(PulsePalette.text2)
             }
-            ForEach(model.routines) { routine in
-                routineRow(routine)
+            if !model.routines.isEmpty {
+                PulseListCard {
+                    ForEach(model.routines) { routine in
+                        routineRow(routine)
+                    }
+                }
             }
         }
     }
@@ -175,7 +184,7 @@ public struct TrainView: View {
         }
     }
 
-    /// « Lancer » démarre une routine de musculation, « Courir » une course : sa course GPS, avec son objectif.
+    /// Le bouton rond démarre une routine de musculation, ou une course : sa course GPS, avec son objectif.
     private func routineRow(_ routine: RoutineSummary) -> some View {
         let dayID = routine.day.id
         let isStrength = routine.day.kind == .strength
@@ -214,33 +223,34 @@ public struct TrainView: View {
         }
     }
 
+    /// Une carte, une ligne par raccourci : icône, titre, chevron. Le détail de chaque ligne est dit par VoiceOver.
     private var entries: some View {
         VStack(spacing: 10) {
             PulseSectionHeader(String(localized: "Aller plus loin", bundle: .module))
-            EntryRow(destination: .library, systemImage: "book.closed",
-                     title: String(localized: "Bibliothèque d'exercices", bundle: .module),
-                     detail: String(localized: "Fiches, consignes et tes exercices perso", bundle: .module),
-                     identifier: TrainIdentifiers.library)
-            EntryRow(destination: .history, systemImage: "clock.arrow.circlepath",
-                     title: String(localized: "Historique", bundle: .module),
-                     detail: String(localized: "Tes séances passées et tes records", bundle: .module),
-                     identifier: TrainIdentifiers.history)
-            EntryButton(systemImage: "figure.strengthtraining.traditional",
-                        title: String(localized: "Séance libre", bundle: .module),
-                        detail: String(localized: "Sans routine : tu ajoutes les exercices au fil de la séance", bundle: .module),
-                        identifier: TrainIdentifiers.freeSession) { start(model.freeLaunch()) }
-            EntryButton(systemImage: "figure.run",
-                        title: String(localized: "Courir", bundle: .module),
-                        detail: String(localized: "Ta course du jour, ou une course libre avec le GPS", bundle: .module),
-                        identifier: TrainIdentifiers.freeRun, action: startRun)
-            EntryButton(systemImage: "calendar.badge.clock",
-                        title: String(localized: "Saisir une séance passée", bundle: .module),
-                        detail: String(localized: "Une séance faite sans Pulse, avec sa date et sa durée", bundle: .module),
-                        identifier: TrainIdentifiers.pastSession) { isEnteringPast = true }
-            EntryRow(destination: .hevyImport, systemImage: "square.and.arrow.down",
-                     title: String(localized: "Importer depuis Hevy", bundle: .module),
-                     detail: String(localized: "Ton historique, depuis un export CSV", bundle: .module),
-                     identifier: TrainIdentifiers.hevyImport)
+            PulseListCard {
+                EntryRow(destination: .library, systemImage: "book.closed",
+                         title: String(localized: "Bibliothèque d'exercices", bundle: .module),
+                         detail: String(localized: "Fiches, consignes et tes exercices perso", bundle: .module),
+                         identifier: TrainIdentifiers.library)
+                EntryRow(destination: .history, systemImage: "clock.arrow.circlepath",
+                         title: String(localized: "Historique", bundle: .module),
+                         detail: String(localized: "Tes séances passées et tes records", bundle: .module),
+                         identifier: TrainIdentifiers.history)
+                EntryButton(systemImage: "figure.strengthtraining.traditional",
+                            title: String(localized: "Séance libre", bundle: .module),
+                            detail: String(localized: "Sans routine : tu ajoutes les exercices au fil de la séance", bundle: .module),
+                            identifier: TrainIdentifiers.freeSession) { start(model.freeLaunch()) }
+                EntryButton(systemImage: "calendar.badge.clock",
+                            title: String(localized: "Saisir une séance passée", bundle: .module),
+                            detail: String(localized: "Une séance faite sans Pulse, avec sa date et sa durée", bundle: .module),
+                            identifier: TrainIdentifiers.pastSession) { isEnteringPast = true }
+                if !offersHevyImportOnTop {
+                    EntryRow(destination: .hevyImport, systemImage: "square.and.arrow.down",
+                             title: String(localized: "Importer depuis Hevy", bundle: .module),
+                             detail: String(localized: "Ton historique, depuis un export CSV", bundle: .module),
+                             identifier: TrainIdentifiers.hevyImport)
+                }
+            }
         }
     }
 
@@ -285,7 +295,7 @@ private struct TrainHeader: View {
     }
 }
 
-/// Une ligne d'entrée vers un écran de l'onglet : icône, titre, détail, chevron.
+/// Une ligne d'entrée vers un écran de l'onglet : icône, titre, chevron ; le détail est l'indication VoiceOver.
 private struct EntryRow: View {
     let destination: TrainDestination
     let systemImage: String
@@ -295,7 +305,7 @@ private struct EntryRow: View {
 
     var body: some View {
         NavigationLink(value: destination) {
-            PulseRow(systemImage: systemImage, title: title, detail: detail)
+            EntryLabel(systemImage: systemImage, title: title)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .ignore)
@@ -316,7 +326,7 @@ private struct EntryButton: View {
 
     var body: some View {
         Button(action: action) {
-            PulseRow(systemImage: systemImage, title: title, detail: detail)
+            EntryLabel(systemImage: systemImage, title: title)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .ignore)
@@ -324,6 +334,25 @@ private struct EntryButton: View {
         .accessibilityHint(detail)
         .accessibilityAddTraits(.isButton)
         .accessibilityIdentifier(identifier)
+    }
+}
+
+/// L'icône, le titre et le chevron d'une ligne d'« Aller plus loin ».
+private struct EntryLabel: View {
+    let systemImage: String
+    let title: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            IconChip(systemName: systemImage, size: 32)
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(PulsePalette.text)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            RowChevron()
+        }
+        .pulseListRow()
     }
 }
 
