@@ -6,11 +6,12 @@ import SwiftUI
 import UIKit
 #endif
 
-// MARK: - Moteur d'adaptation
+// MARK: - Adaptation
 
-/// L'ajustement automatique et les incréments de charge, par pas de 0,5 kg de 0,5 à 10 kg (de 1 à 25 lb en livres). Les règles
-/// anti-interférence suivent, dans leur propre section.
+/// « Ajuster mes séances automatiquement ». Les règles anti-interférence suivent sur la page, dans leur propre section ; les
+/// pas de hausse de charge sont sur la page Matériel.
 struct AdaptationSettingsSection: View {
+    nonisolated static let settings: [SettingID] = [.adaptationEnabled]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -19,45 +20,18 @@ struct AdaptationSettingsSection: View {
         Section {
             SettingsToggle(title: String(localized: "Ajuster mes séances automatiquement", bundle: .module),
                            isOn: model.binding(profile.adaptationEnabled) { $0.adaptationEnabled = $1 })
-            increment(String(localized: "Incrément haut du corps", bundle: .module),
-                      value: model.weightBinding(profile.upperIncrementKg, units: units) { $0.upperIncrementKg = $1 })
-            increment(String(localized: "Incrément bas du corps", bundle: .module),
-                      value: model.weightBinding(profile.lowerIncrementKg, units: units) { $0.lowerIncrementKg = $1 })
-        } header: {
-            Text(String(localized: "Moteur d'adaptation", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
-    }
-
-    private var units: PulseUnits { .current }
-
-    /// `value` est dans l'unité affichée.
-    private func increment(_ title: String, value: Binding<Double>) -> some View {
-        Stepper(value: value, in: ProfileUnits.incrementRange(units: units), step: ProfileUnits.incrementStep(units: units)) {
-            AdaptiveRow { isLarge in
-                Text(title)
-                    .foregroundStyle(PulsePalette.text)
-                if !isLarge { Spacer(minLength: 8) }
-                Text(units.displayedWeightText(value.wrappedValue, maxFractionDigits: 1))
-                    .font(PulseFont.value(.body))
-                    .foregroundStyle(PulsePalette.text)
-            }
-        }
-        // Le titre est le nom, la valeur dite (« 2,5 kilos ») suit chaque ajustement.
-        .accessibilityLabel(title)
-        .accessibilityValue(PulseSpoken.displayedWeight(value.wrappedValue, units: units))
-        .frame(minHeight: 44)
     }
 }
 
 // MARK: - Séance
 
-/// L'échauffement automatique, le repos par défaut et ses sons (réglés par appareil), le poids de chaque barre et les disques
-/// disponibles.
+/// L'échauffement automatique, le repos en plein écran, le repos par défaut et ses sons (réglés par appareil).
 struct SessionSettingsSection: View {
+    nonisolated static let settings: [SettingID] = [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps]
     /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger, en kilos ; en
-    /// livres, `ProfileUnits.plateChoices(units:)`. Le poids d'une barre va de 2 à 40 kg par pas de 0,5 kg (de 5 à 90 lb par
-    /// livre).
+    /// livres, `ProfileUnits.plateChoices(units:)`. Ils se cochent sur la page Matériel.
     static let plateChoices: [Double] = ProfileUnits.plateChoices(units: PulseUnits(weightUnit: .kg))
 
     let model: SettingsModel
@@ -84,7 +58,7 @@ struct SessionSettingsSection: View {
             }
             .padding(.bottom, 4)
             let restTitle = String(localized: "Repos par défaut", bundle: .module)
-            pills(restTitle, spoken: restTitle) { group in
+            SettingsPillGroup(title: restTitle, spoken: restTitle) { group in
                 ChoicePills(options: SettingsService.restChoices.map { ($0, PulseFormat.restDuration(seconds: $0)) },
                             selection: model.selection(profile.defaultRestSeconds) { $0.defaultRestSeconds = $1 },
                             groupLabel: group, spokenLabel: { ProfileText.restSpoken($0) })
@@ -100,17 +74,6 @@ struct SessionSettingsSection: View {
                            isOn: Binding(get: { model.restEndSound }, set: { model.setRestEndSound($0) }))
             SettingsToggle(title: String(localized: "Bips 3-2-1", bundle: .module),
                            isOn: Binding(get: { model.countdownBeeps }, set: { model.setCountdownBeeps($0) }))
-            ForEach(BarType.allCases, id: \.self) { bar in
-                barStepper(bar)
-            }
-            pills(ProfileUnits.platesTitle(units: units),
-                  spoken: String(localized: "Disques disponibles", bundle: .module)) { group in
-                let options = ProfileUnits.plateOptions(units: units, available: profile.availablePlatesKg)
-                MultiChoicePills(options: options.map { ($0.kilograms, $0.label) }, selection: plates,
-                                 groupLabel: group, spokenLabel: { ProfileText.plateSpoken($0) })
-            }
-        } header: {
-            Text(String(localized: "Séance", bundle: .module))
         } footer: {
             // Le réglage ne coupe que le son joué dans l'app : la notification garde le sien, réglé dans iOS.
             Text(String(
@@ -119,13 +82,63 @@ struct SessionSettingsSection: View {
         }
         .listRowBackground(PulsePalette.surface)
     }
+}
+
+// MARK: - Matériel
+
+/// Le poids de chaque barre, les disques disponibles et les pas de hausse de charge : ce qu'on règle une fois, en arrivant dans
+/// une salle. Les barres vont de 2 à 40 kg par pas de 0,5 kg (de 5 à 90 lb par livre), les incréments de 0,5 à 10 kg par pas de
+/// 0,5 kg (de 1 à 25 lb en livres).
+struct EquipmentSettingsSections: View {
+    nonisolated static let settings: [SettingID] = [.barWeights, .availablePlates, .upperIncrement, .lowerIncrement]
+
+    let model: SettingsModel
+    let profile: UserProfile
+
+    var body: some View {
+        Group {
+            Section {
+                ForEach(BarType.allCases, id: \.self) { bar in
+                    barStepper(bar)
+                }
+            } header: {
+                Text(String(localized: "Barres", bundle: .module))
+            }
+            Section {
+                SettingsPillGroup(title: ProfileUnits.platesTitle(units: units),
+                                  spoken: String(localized: "Disques disponibles", bundle: .module)) { group in
+                    let options = ProfileUnits.plateOptions(units: units, available: profile.availablePlatesKg)
+                    MultiChoicePills(options: options.map { ($0.kilograms, $0.label) }, selection: plates,
+                                     groupLabel: group, spokenLabel: { ProfileText.plateSpoken($0) })
+                }
+            }
+            Section {
+                stepper(String(localized: "Incrément haut du corps", bundle: .module),
+                        value: model.weightBinding(profile.upperIncrementKg, units: units) { $0.upperIncrementKg = $1 },
+                        range: ProfileUnits.incrementRange(units: units), step: ProfileUnits.incrementStep(units: units))
+                stepper(String(localized: "Incrément bas du corps", bundle: .module),
+                        value: model.weightBinding(profile.lowerIncrementKg, units: units) { $0.lowerIncrementKg = $1 },
+                        range: ProfileUnits.incrementRange(units: units), step: ProfileUnits.incrementStep(units: units))
+            } header: {
+                Text(String(localized: "Hausse de charge", bundle: .module))
+            }
+        }
+        .listRowBackground(PulsePalette.surface)
+    }
+
+    private var units: PulseUnits { .current }
 
     /// Le poids d'une barre du calculateur : « Barre EZ » et « 10 kg ». La barre de chaque exercice se choisit dans le
     /// calculateur, elle est devinée d'après son matériel ou son nom.
     private func barStepper(_ bar: BarType) -> some View {
-        let title = bar.spokenName.prefix(1).uppercased() + bar.spokenName.dropFirst()
-        let value = model.weightBinding(profile.barWeightKg(for: bar), units: units) { $0.setBarWeightKg($1, for: bar) }
-        return Stepper(value: value, in: ProfileUnits.barRange(units: units), step: ProfileUnits.barStep(units: units)) {
+        stepper(bar.spokenName.prefix(1).uppercased() + bar.spokenName.dropFirst(),
+                value: model.weightBinding(profile.barWeightKg(for: bar), units: units) { $0.setBarWeightKg($1, for: bar) },
+                range: ProfileUnits.barRange(units: units), step: ProfileUnits.barStep(units: units))
+    }
+
+    /// `value` est dans l'unité affichée. Le titre est le nom, la valeur dite (« 2,5 kilos ») suit chaque ajustement.
+    private func stepper(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, step: Double) -> some View {
+        Stepper(value: value, in: range, step: step) {
             AdaptiveRow { isLarge in
                 Text(title)
                     .foregroundStyle(PulsePalette.text)
@@ -138,19 +151,6 @@ struct SessionSettingsSection: View {
         .accessibilityLabel(title)
         .accessibilityValue(PulseSpoken.displayedWeight(value.wrappedValue, units: units))
         .frame(minHeight: 44)
-    }
-
-    private var units: PulseUnits { .current }
-
-    /// Le titre visible et les pastilles ; VoiceOver lit `spoken` une fois, comme nom du groupe, et chaque pastille avec son unité.
-    private func pills(_ title: String, spoken: String, @ViewBuilder content: (String) -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .foregroundStyle(PulsePalette.text)
-                .accessibilityHidden(true)
-            content(spoken)
-        }
-        .padding(.vertical, 6)
     }
 
     /// Chaque toucher écrit un changement, pas l'ensemble affiché : le disque basculé est ajouté ou retiré des disques stockés,
@@ -168,19 +168,37 @@ struct SessionSettingsSection: View {
     }
 }
 
+/// Le titre visible et les pastilles d'un choix ; VoiceOver lit `spoken` une fois, comme nom du groupe, et chaque pastille avec
+/// son unité.
+struct SettingsPillGroup<Content: View>: View {
+    let title: String
+    let spoken: String
+    @ViewBuilder let content: (String) -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title)
+                .foregroundStyle(PulsePalette.text)
+                .accessibilityHidden(true)
+            content(spoken)
+        }
+        .padding(.vertical, 6)
+    }
+}
+
 // MARK: - Course
 
 /// Les annonces vocales de la course : une phrase à chaque kilomètre (ou mile), sur le haut-parleur ou le casque. Le réglage est celui de
 /// l'appareil, il ne suit pas le profil.
 struct RunSettingsSection: View {
+    nonisolated static let settings: [SettingID] = [.runAnnouncements]
+
     let model: SettingsModel
 
     var body: some View {
         Section {
             SettingsToggle(title: String(localized: "Annonces vocales pendant la course", bundle: .module),
                            isOn: Binding(get: { model.announcesKilometres }, set: { model.setAnnouncesKilometres($0) }))
-        } header: {
-            Text(String(localized: "Course", bundle: .module))
         } footer: {
             Text(ProfileUnits.runAnnouncementsFooter)
         }
@@ -196,6 +214,8 @@ struct NotificationSettingsSection: View {
     /// De 6 h à 12 h, par demi-heure.
     static let deadlines = Array(stride(from: SettingsService.deadlineRange.lowerBound,
                                         through: SettingsService.deadlineRange.upperBound, by: 30))
+    nonisolated static let settings: [SettingID] = [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime,
+                                        .supplementReminders, .restEndNotification]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -228,8 +248,6 @@ struct NotificationSettingsSection: View {
                            isOn: model.notificationBinding(profile.restTimerNotificationEnabled) {
                                $0.restTimerNotificationEnabled = $1
                            })
-        } header: {
-            Text(String(localized: "Notifications", bundle: .module))
         } footer: {
             if profile.morningScoreNotification {
                 Text(String(localized: "Après l'heure plafond, Pulse n'annonce plus le score du matin.", bundle: .module))
