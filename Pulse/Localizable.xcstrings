@@ -1211,22 +1211,6 @@
         }
       }
     },
-    "Séance en cours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workout in progress"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séance en cours"
-          }
-        }
-      }
-    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {

@@ -1,17 +1,18 @@
 import LiveSessionFeature
 import PulseDesignSystem
+import PulseServices
 import SwiftUI
 
 /// Le bandeau « Reprendre la séance » en haut des onglets avant iOS 26.1 (ensuite, `ResumeSessionAccessory` sous les onglets),
-/// quand une séance est en cours sans être à l'écran (après une relance) :
-/// son titre, la durée écoulée depuis `startedAt`, « Reprendre » et « Abandonner », confirmé, qui garde les séries validées
-/// (spec M4 §16).
+/// quand une séance est en cours sans être à l'écran (après une relance) : son titre, sa durée et son avancement ; pendant un
+/// repos, l'anneau, « Repos », la série suivante et le temps restant (`ResumeSessionLabel`). Dessous, « Reprendre » et
+/// « Abandonner », confirmé, qui garde les séries validées (spec M4 §16).
 struct ResumeSessionBar: View {
     /// Ce que le test d'interface touche pour reprendre la séance après un arrêt forcé.
     static let resumeIdentifier = "session.resume"
 
-    let title: String
-    let startedAt: Date
+    /// La séance en cours, lue du coordinateur : une série validée ailleurs (Live Activity) la change.
+    let session: LiveSession
     let onResume: () -> Void
     let onAbandon: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -20,20 +21,10 @@ struct ResumeSessionBar: View {
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Séance en cours"))
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(PulsePalette.text2)
-                    Text(title)
-                        .font(.headline)
-                    // `Text(_:style: .timer)` compte le temps écoulé sans que l'écran ne relise l'horloge.
-                    Text(startedAt, style: .timer)
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(PulsePalette.text2)
-                        // Le chrono avance seul : VoiceOver sait qu'il change sans cesse.
-                        .accessibilityAddTraits(.updatesFrequently)
-                }
-                .accessibilityElement(children: .combine)
+                // VoiceOver lit le bandeau en un élément, sur « Reprendre » : le texte ne se lit pas une seconde fois.
+                ResumeSessionLabel(session: session, style: .card)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityHidden(true)
                 buttons
             }
         }
@@ -53,8 +44,7 @@ struct ResumeSessionBar: View {
         return layout {
             Button(String(localized: "Reprendre"), action: onResume)
                 .buttonStyle(PrimaryButtonStyle())
-                .accessibilityLabel(String(localized: "Reprendre la séance"))
-                .accessibilityIdentifier(Self.resumeIdentifier)
+                .resumeSessionSpoken(session)
             Button(String(localized: "Abandonner")) { confirmsAbandon = true }
                 .buttonStyle(SecondaryButtonStyle())
                 .accessibilityLabel(String(localized: "Abandonner la séance"))
@@ -64,15 +54,22 @@ struct ResumeSessionBar: View {
 }
 
 #if DEBUG
+extension ResumeSessionBar {
+    /// Une séance de 30 minutes, pour les aperçus du bandeau et de l'accessoire.
+    static var previewSession: LiveSession {
+        LiveSession(title: "Push", startedAt: Date(timeIntervalSinceNow: -1_800), lastActionAt: Date())
+    }
+}
+
 #Preview("Reprendre la séance, accessibilité 3") {
-    ResumeSessionBar(title: "Push", startedAt: Date(timeIntervalSinceNow: -1_800), onResume: {}, onAbandon: {})
+    ResumeSessionBar(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
         .padding()
         .background(PulsePalette.background)
         .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Reprendre la séance") {
-    ResumeSessionBar(title: "Push", startedAt: Date(timeIntervalSinceNow: -1_800), onResume: {}, onAbandon: {})
+    ResumeSessionBar(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
         .padding()
         .background(PulsePalette.background)
 }
