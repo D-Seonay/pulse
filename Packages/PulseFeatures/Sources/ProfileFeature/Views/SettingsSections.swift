@@ -9,6 +9,8 @@ import SwiftUI
 /// Prénom, date de naissance, sexe et taille (`SettingsHeightRow`). Le prénom s'écrit à la validation ou quand le champ perd le
 /// focus.
 struct ProfileSettingsSection: View {
+    nonisolated static let settings: [SettingID] = [.firstName, .birthDate, .sex, .trainingAge, .height]
+
     let model: SettingsModel
     let profile: UserProfile
     /// « Renseigner » ouvre un sélecteur ; rien n'est écrit avant « Enregistrer ».
@@ -35,8 +37,6 @@ struct ProfileSettingsSection: View {
             .frame(minHeight: 44)
             trainingAge
             SettingsHeightRow(model: model, heightCm: profile.heightCm)
-        } header: {
-            Text(String(localized: "Mon profil", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
     }
@@ -233,6 +233,7 @@ struct SettingsTextField: View {
 struct HealthSettingsSection: View {
     /// L'ordre de la spec : le sommeil et la variabilité d'abord, le corps à la fin.
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
+    nonisolated static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch]
 
     let model: SettingsModel
     /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.
@@ -277,8 +278,6 @@ struct HealthSettingsSection: View {
                 PulseAnnouncement.post(isRefreshing ? ProfileText.healthReadStarted : ProfileText.healthReadFinished)
             }
             noWatchRows
-        } header: {
-            Text(String(localized: "Apple Santé", bundle: .module))
         } footer: {
             Text(footer)
         }

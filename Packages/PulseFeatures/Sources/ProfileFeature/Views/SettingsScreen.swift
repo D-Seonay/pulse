@@ -2,17 +2,14 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 import SwiftUI
-import TrainFeature
 
-/// L'écran Paramètres (spec M7 §15), poussé depuis la page Profil : une liste stylée comme l'écran Poids et l'éditeur de
-/// programme. Chaque réglage s'écrit dès qu'il change (les champs de texte à la validation ou quand ils perdent le focus) ; un
-/// réglage refusé affiche son message en tête, la liste y remonte pour qu'il se voie, et l'écran revient à la valeur stockée.
+/// L'écran Paramètres (spec M7 §15), poussé depuis la page Profil : un sommaire de dix entrées en trois groupes. Chaque entrée
+/// rappelle le réglage en cours et ouvre la page de ses réglages (`SettingsPageView`). Un seul `SettingsModel` sert le sommaire
+/// et les pages : il est lu une fois, à l'ouverture, et les résumés suivent chaque écriture.
 struct SettingsScreen: View {
     @State private var model: SettingsModel
     let screens: ProfileAppScreens
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private static let errorID = "settings.error"
 
     /// `onProfileSaved` part après chaque écriture : l'app reprend le thème et le prénom, la page Profil se recharge.
     init(environment: ProfileEnvironment, screens: ProfileAppScreens, onProfileSaved: @escaping @MainActor (UserProfile) -> Void) {
@@ -21,264 +18,113 @@ struct SettingsScreen: View {
     }
 
     var body: some View {
-        ScrollViewReader { proxy in
-            list
-                .scrollContentBackground(.hidden)
-                .scrollDismissesKeyboard(.interactively)
-                // Un réglage refusé se règle souvent loin en bas : la liste remonte jusqu'à son message.
-                // Le message vient d'être inséré : on attend le tour suivant, que sa ligne existe, avant d'y remonter.
-                .onChange(of: model.failureCount) {
-                    Task { @MainActor in
-                        PulseMotion.perform(.default, reduceMotion: reduceMotion) { proxy.scrollTo(Self.errorID, anchor: .top) }
-                    }
-                }
-        }
-        .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
-        .pulseScreenBackground(aura: 0.5)
-        .navigationTitle(String(localized: "Paramètres", bundle: .module))
-        .pulseInlineTitle()
-        .task { await model.load() }
-        .onChange(of: scenePhase) { _, phase in
-            // Au retour des réglages d'iOS, le message sur les notifications suit.
-            if phase == .active { Task { await model.refreshNotificationStatus() } }
-        }
+        list
+            .scrollContentBackground(.hidden)
+            // Posée ici seulement : le sommaire reste sous la page ouverte, un réglage refusé n'est annoncé qu'une fois.
+            .pulseAnnounceOnce(model.errorMessage, id: model.failureCount, isError: true)
+            .pulseScreenBackground(aura: 0.5)
+            .navigationTitle(String(localized: "Paramètres", bundle: .module))
+            .pulseInlineTitle()
+            .task {
+                // Au retour d'une page, rien n'est relu sauf ce qui change hors des Paramètres (l'accès à Apple Santé demandé
+                // depuis le Diagnostic).
+                if model.hasLoaded { await model.refreshHealthState() } else { await model.load() }
+            }
+            .onChange(of: scenePhase) { _, phase in
+                // Au retour des réglages d'iOS, le message sur les notifications suit.
+                if phase == .active { Task { await model.refreshNotificationStatus() } }
+            }
     }
 
     private var list: some View {
         List {
+            // Ici, seulement une lecture en échec : le message d'un réglage refusé s'affiche sur sa page, qui l'efface en
+            // se fermant.
             if let message = model.errorMessage {
                 Section {
-                    Text(message)
-                        .font(.footnote)
-                        .foregroundStyle(PulsePalette.bad)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .id(Self.errorID)
+                    SettingsErrorText(message: message)
                 }
                 .listRowBackground(PulsePalette.surface)
             }
-            if let profile = model.profile {
-                ProfileSettingsSection(model: model, profile: profile)
-                HealthSettingsSection(model: model)
-                AdaptationSettingsSection(model: model, profile: profile)
-                AntiInterferenceSection(disabled: profile.antiInterferenceRulesDisabled) { rule, enabled in
-                    Task { await model.update { $0.setRule(rule, enabled: enabled) } }
-                }
-                SessionSettingsSection(model: model, profile: profile)
-                RunSettingsSection(model: model)
-                DisplaySettingsSection(model: model, profile: profile)
-                if let reviewTips = screens.reviewTips {
-                    TipsSettingsSection(review: reviewTips)
-                }
-                SleepSettingsSection(model: model, profile: profile)
-                NotificationSettingsSection(model: model, profile: profile)
-            } else if !model.hasLoaded {
+            if !model.hasLoaded {
                 ProgressView()
                     .frame(maxWidth: .infinity, minHeight: 200)
                     .accessibilityLabel(String(localized: "Chargement des réglages", bundle: .module))
                     .listRowBackground(Color.clear)
+                entries([.about], profile: nil)
+            } else if let profile = model.profile {
+                ForEach(SettingsGroup.allCases, id: \.self) { group in
+                    entries(group.pages, title: group.title, profile: profile)
+                }
+            } else {
+                entries([.about], profile: nil)
             }
-            AboutSettingsSection(appVersion: model.environment.appVersion, screens: screens)
         }
     }
-}
 
-// MARK: - Affichage
-
-/// L'apparence Clair, Sombre ou Système (issue #185), l'ambiance Ivoire ou Acier, l'unité de poids et la langue. L'apparence
-/// s'applique tout de suite à toute l'app ; la séance en direct et son récap restent noirs.
-struct DisplaySettingsSection: View {
-    /// Les apparences dans l'ordre des pilules : Clair, Sombre, puis Système.
-    static let appearanceOrder: [Appearance] = [.light, .dark, .system]
-
-    let model: SettingsModel
-    let profile: UserProfile
-    @Environment(\.openURL) private var openURL
-
-    var body: some View {
+    /// Un groupe du sommaire. Sans profil, seule « À propos » s'ouvre : son résumé ne dépend pas du profil.
+    private func entries(_ pages: [SettingsPage], title: String? = nil, profile: UserProfile?) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Apparence", bundle: .module))
-                    .foregroundStyle(PulsePalette.text)
-                    .accessibilityHidden(true)
-                ChoicePills(options: Self.appearanceOrder.map { ($0, $0.title) },
-                            selection: model.selection(profile.appearance) { $0.appearance = $1 },
-                            groupLabel: String(localized: "Apparence", bundle: .module))
-            }
-            .padding(.vertical, 6)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Ambiance", bundle: .module))
-                    .foregroundStyle(PulsePalette.text)
-                    .accessibilityHidden(true)
-                ChoicePills(options: Theme.allCases.map { ($0, $0.title) },
-                            selection: model.selection(profile.theme) { $0.theme = $1 },
-                            groupLabel: String(localized: "Ambiance", bundle: .module))
-            }
-            .padding(.vertical, 6)
-            VStack(alignment: .leading, spacing: 8) {
-                Text(String(localized: "Unité de poids", bundle: .module))
-                    .foregroundStyle(PulsePalette.text)
-                    .accessibilityHidden(true)
-                ChoicePills(options: WeightUnit.allCases.map { ($0, $0.rawValue) }, selection: unitBinding,
-                            groupLabel: String(localized: "Unité de poids", bundle: .module)) { unit in
-                    PulseSpoken.weightUnitName(units: PulseUnits(weightUnit: unit))
+            ForEach(pages) { page in
+                let summary = profile.map { model.summary(of: page, profile: $0) }
+                    ?? SettingsSummary.about(appVersion: model.environment.appVersion)
+                NavigationLink {
+                    SettingsPageView(page: page, model: model, screens: screens)
+                } label: {
+                    SettingsEntryRow(page: page, summary: summary)
                 }
+                .accessibilityIdentifier(page.identifier)
             }
-            .padding(.vertical, 6)
-            #if canImport(UIKit)
-            languageRow
-            #endif
         } header: {
-            Text(String(localized: "Affichage", bundle: .module))
-        } footer: {
-            Text(verbatim: Self.footerText)
+            if let title { Text(title) }
         }
         .listRowBackground(PulsePalette.surface)
     }
+}
 
-    /// Sous la section : où se change la langue, puis d'où viennent les distances.
-    static var footerText: String {
-        let language = String(localized: """
-            La langue se change dans les réglages d'iOS, sur la page de Pulse : l'app redémarre dans la langue choisie.
-            """, bundle: .module)
-        let distances = String(localized: "Les distances suivent la région de l'iPhone : kilomètres ou miles.", bundle: .module)
-        return "\(language) \(distances)"
-    }
+/// Une entrée du sommaire : la pastille d'icône, le titre (jamais tronqué) et le résumé du réglage en cours, sur deux lignes au
+/// plus. VoiceOver lit un seul élément : « Matériel, barre 20 kilos, 7 disques ».
+struct SettingsEntryRow: View {
+    let page: SettingsPage
+    let summary: SettingsSummaryLine
 
-    /// La langue de l'app, écrite dans cette langue, comme dans le choix d'iOS.
-    static var languageName: String {
-        PulseLocale.isFrench() ? "Français" : "English"
-    }
-
-    #if canImport(UIKit)
-    /// « Langue » : ouvre la page de Pulse dans les réglages d'iOS, où se trouve le choix de langue propre à l'app. iOS relance
-    /// l'app après le changement ; les textes et les formats (`PulseLocale`) suivent.
-    private var languageRow: some View {
-        Button {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-        } label: {
-            LabeledContent {
-                HStack(spacing: 6) {
-                    Text(verbatim: Self.languageName)
-                    Image(systemName: "arrow.up.forward.app")
-                        .font(.footnote)
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(PulsePalette.text2)
-            } label: {
-                Text(String(localized: "Langue", bundle: .module))
+    var body: some View {
+        HStack(spacing: 12) {
+            IconChip(systemName: page.systemImage, size: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(page.title)
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(PulsePalette.text)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(summary.text)
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+                    .lineLimit(2)
+                    .truncationMode(.tail)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .frame(minHeight: 44)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(String(localized: "Ouvre la page de Pulse dans les réglages d'iOS, où se choisit la langue", bundle: .module))
-        .accessibilityIdentifier(ProfileIdentifiers.language)
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.spoken(page: page, summary: summary))
     }
-    #endif
 
-    private var unitBinding: Binding<WeightUnit?> {
-        Binding(get: { profile.weightUnit }, set: { unit in
-            guard let unit else { return }
-            Task { await model.setWeightUnit(unit) }
-        })
+    /// « Matériel, Barre 20 kilos, 7 disques ».
+    static func spoken(page: SettingsPage, summary: SettingsSummaryLine) -> String {
+        "\(page.title), \(summary.spoken)"
     }
 }
 
-// MARK: - Astuces
-
-/// « Revoir les astuces » : les astuces des gestes cachés, vues ou fermées, reviennent une à la fois, au bon moment
-/// (issue #100). Rien ne se montre ici : chaque astuce attend son écran.
-struct TipsSettingsSection: View {
-    let review: @MainActor () async -> Void
-    @State private var isReviewed = false
+/// Le message d'un réglage refusé ou d'une lecture en échec, en tête de liste.
+struct SettingsErrorText: View {
+    let message: String
 
     var body: some View {
-        Section {
-            Button {
-                Task {
-                    await review()
-                    isReviewed = true
-                    PulseAnnouncement.post(Self.reviewedText)
-                }
-            } label: {
-                Label(String(localized: "Revoir les astuces", bundle: .module), systemImage: "lightbulb")
-                    .foregroundStyle(isReviewed ? PulsePalette.text2 : PulsePalette.text)
-            }
-            .frame(minHeight: 44)
-            .disabled(isReviewed)
-            .accessibilityIdentifier(ProfileIdentifiers.reviewTips)
-        } header: {
-            Text(String(localized: "Astuces", bundle: .module))
-        } footer: {
-            Text(isReviewed ? Self.reviewedText : Self.footerText)
-        }
-        .listRowBackground(PulsePalette.surface)
-    }
-
-    /// Ce que la ligne fait, sous la section : quand les astuces reviennent, et pourquoi celle de la Live Activity tarde.
-    static var footerText: String {
-        String(localized: """
-            Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. \
-            Revues, elles reviennent tout de suite ou au prochain lancement ; celle de la Live Activity attend une nouvelle \
-            séance enregistrée.
-            """, bundle: .module)
-    }
-
-    /// Dit sous la ligne et à VoiceOver une fois les astuces remises en jeu.
-    static var reviewedText: String {
-        String(localized: """
-            Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live \
-            Activity attend une nouvelle séance enregistrée.
-            """, bundle: .module)
-    }
-}
-
-// MARK: - À propos
-
-/// La version et le build, le lien pour noter Pulse, les licences, et l'écran Diagnostic (Apple Santé, rapports de plantage
-/// et de lenteur), où l'on vient le chercher pour l'assistance.
-struct AboutSettingsSection: View {
-    let appVersion: String
-    let screens: ProfileAppScreens
-
-    var body: some View {
-        Section {
-            LabeledContent(String(localized: "Version", bundle: .module), value: appVersion)
-                .foregroundStyle(PulsePalette.text)
-                .frame(minHeight: 44)
-                .accessibilityElement(children: .combine)
-            if let url = ReviewPrompt.writeReviewURL {
-                Link(destination: url) {
-                    Label(String(localized: "Noter Pulse", bundle: .module), systemImage: "star")
-                        .foregroundStyle(PulsePalette.text)
-                }
-                .frame(minHeight: 44)
-                .accessibilityHint(String(localized: "Ouvre la fiche de Pulse sur l'App Store pour écrire un avis", bundle: .module))
-            }
-            NavigationLink {
-                LicensesView()
-            } label: {
-                Text(String(localized: "Licences", bundle: .module))
-                    .foregroundStyle(PulsePalette.text)
-            }
-            .frame(minHeight: 44)
-            NavigationLink {
-                screens.healthDiagnostics()
-            } label: {
-                Text(String(localized: "Diagnostic", bundle: .module))
-                    .foregroundStyle(PulsePalette.text)
-            }
-            .frame(minHeight: 44)
-            Text(String(localized: """
-                Pulse n'est pas un dispositif médical. \
-                Le score et les ajustements sont des repères d'entraînement, pas un avis médical.
-                """, bundle: .module))
-                .font(.footnote)
-                .foregroundStyle(PulsePalette.text2)
-        } header: {
-            Text(String(localized: "À propos", bundle: .module))
-        }
-        .listRowBackground(PulsePalette.surface)
+        Text(message)
+            .font(.footnote)
+            .foregroundStyle(PulsePalette.bad)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -286,11 +132,15 @@ struct AboutSettingsSection: View {
 /// Prépare l'environnement de l'aperçu puis pousse l'écran ; `notificationsDenied` montre le lien vers les réglages d'iOS.
 private struct SettingsPreviewHost: View {
     var notificationsDenied = false
+    /// Une page à montrer à la place du sommaire.
+    var page: SettingsPage?
     @State private var environment: ProfileEnvironment?
 
     var body: some View {
         NavigationStack {
-            if let environment {
+            if let environment, let page {
+                SettingsPagePreview(page: page, environment: environment)
+            } else if let environment {
                 SettingsScreen(environment: environment, screens: ProfilePreviewSupport.screens) { _ in }
             } else {
                 ProgressView()
@@ -316,6 +166,22 @@ private struct SettingsPreviewHost: View {
     }
 }
 
+/// Une page seule, sur un modèle chargé : pour les aperçus et les rendus.
+struct SettingsPagePreview: View {
+    let page: SettingsPage
+    @State private var model: SettingsModel
+
+    init(page: SettingsPage, environment: ProfileEnvironment) {
+        self.page = page
+        _model = State(initialValue: SettingsModel(environment: environment) { _ in })
+    }
+
+    var body: some View {
+        SettingsPageView(page: page, model: model, screens: ProfilePreviewSupport.screens)
+            .task { await model.load() }
+    }
+}
+
 #Preview("Paramètres") {
     SettingsPreviewHost()
 }
@@ -327,5 +193,9 @@ private struct SettingsPreviewHost: View {
 
 #Preview("Paramètres, notifications coupées") {
     SettingsPreviewHost(notificationsDenied: true)
+}
+
+#Preview("Paramètres, page Matériel") {
+    SettingsPreviewHost(page: .equipment)
 }
 #endif

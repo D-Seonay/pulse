@@ -145,6 +145,22 @@
         }
       }
     },
+    "%@ m" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ m"
+          }
+        }
+      }
+    },
     "%@ pour cent de masse grasse" : {
       "localizations" : {
         "en" : {
@@ -365,6 +381,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$lld / %2$lld séances"
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
+    "%lld j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld j"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld pi %lld po" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld ft %2$lld in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld pi %2$lld po"
           }
         }
       }
@@ -605,6 +685,38 @@
         }
       }
     },
+    "À renseigner" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À renseigner"
+          }
+        }
+      }
+    },
+    "Adaptation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptation"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adaptation"
+          }
+        }
+      }
+    },
     "Affichage" : {
       "localizations" : {
         "en" : {
@@ -633,6 +745,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter une pesée"
+          }
+        }
+      }
+    },
+    "Ajustement désactivé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjustment off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajustement désactivé"
           }
         }
       }
@@ -669,6 +797,22 @@
         }
       }
     },
+    "an" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "year"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "an"
+          }
+        }
+      }
+    },
     "Ancienneté en musculation" : {
       "localizations" : {
         "en" : {
@@ -681,6 +825,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ancienneté en musculation"
+          }
+        }
+      }
+    },
+    "Annonces vocales activées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice announcements on"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annonces vocales activées"
+          }
+        }
+      }
+    },
+    "Annonces vocales désactivées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice announcements off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annonces vocales désactivées"
           }
         }
       }
@@ -713,6 +889,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "ans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "years"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ans"
+          }
+        }
+      }
+    },
+    "App" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App"
           }
         }
       }
@@ -830,6 +1038,38 @@
         }
       }
     },
+    "aucun disque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no plates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun disque"
+          }
+        }
+      }
+    },
+    "Aucune" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune"
+          }
+        }
+      }
+    },
     "Aucune donnée lue" : {
       "localizations" : {
         "en" : {
@@ -874,6 +1114,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune pesée sur 90 jours"
+          }
+        }
+      }
+    },
+    "aucune règle active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no active rules"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucune règle active"
           }
         }
       }
@@ -942,6 +1198,22 @@
         }
       }
     },
+    "Barre %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bar %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barre %@"
+          }
+        }
+      }
+    },
     "Barre (kg)" : {
       "localizations" : {
         "en" : {
@@ -954,6 +1226,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Barre (kg)"
+          }
+        }
+      }
+    },
+    "Barres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bars"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barres"
           }
         }
       }
@@ -986,6 +1274,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carte musculaire"
+          }
+        }
+      }
+    },
+    "centimètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "centimeter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "centimètre"
+          }
+        }
+      }
+    },
+    "centimètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "centimeters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "centimètres"
           }
         }
       }
@@ -1050,6 +1370,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement du profil"
+          }
+        }
+      }
+    },
+    "check-in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "check-in"
           }
         }
       }
@@ -1134,6 +1470,22 @@
         }
       }
     },
+    "compléments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "supplements"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "compléments"
+          }
+        }
+      }
+    },
     "Connecter Apple Santé" : {
       "localizations" : {
         "en" : {
@@ -1146,6 +1498,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Connecter Apple Santé"
+          }
+        }
+      }
+    },
+    "coucher conseillé %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "suggested bedtime %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "coucher conseillé %@"
           }
         }
       }
@@ -1278,6 +1646,22 @@
         }
       }
     },
+    "Dernière donnée reçue %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last data received %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière donnée reçue %@"
+          }
+        }
+      }
+    },
     "Dernière donnée reçue : %@" : {
       "localizations" : {
         "en" : {
@@ -1354,6 +1738,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostic"
+          }
+        }
+      }
+    },
+    "disque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "disque"
+          }
+        }
+      }
+    },
+    "disques" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plates"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "disques"
           }
         }
       }
@@ -1438,6 +1854,38 @@
         }
       }
     },
+    "échauffement auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auto warm-up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "échauffement auto"
+          }
+        }
+      }
+    },
+    "échauffement automatique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "automatic warm-up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "échauffement automatique"
+          }
+        }
+      }
+    },
     "Enregistrer" : {
       "localizations" : {
         "en" : {
@@ -1450,6 +1898,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Entraînement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Training"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entraînement"
           }
         }
       }
@@ -1614,6 +2078,22 @@
         }
       }
     },
+    "fin de repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "end of rest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fin de repos"
+          }
+        }
+      }
+    },
     "Fréquence cardiaque au repos" : {
       "localizations" : {
         "en" : {
@@ -1642,6 +2122,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garde au moins un disque et une barre de plus de %@."
+          }
+        }
+      }
+    },
+    "Hausse de charge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load increase"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hausse de charge"
+          }
+        }
+      }
+    },
+    "heure" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hour"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heure"
           }
         }
       }
@@ -1710,6 +2222,22 @@
         }
       }
     },
+    "heures" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hours"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heures"
+          }
+        }
+      }
+    },
     "Homme" : {
       "localizations" : {
         "en" : {
@@ -1722,6 +2250,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Homme"
+          }
+        }
+      }
+    },
+    "il y a %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ago"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "il y a %@"
           }
         }
       }
@@ -1790,6 +2334,22 @@
         }
       }
     },
+    "Jamais de donnée reçue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data received yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jamais de donnée reçue"
+          }
+        }
+      }
+    },
     "Je n'ai pas de montre" : {
       "localizations" : {
         "en" : {
@@ -1818,6 +2378,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jour"
+          }
+        }
+      }
+    },
+    "jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jour"
+          }
+        }
+      }
+    },
+    "jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jours"
           }
         }
       }
@@ -2062,6 +2654,22 @@
         }
       }
     },
+    "Matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Equipment"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matériel"
+          }
+        }
+      }
+    },
     "Mes données" : {
       "localizations" : {
         "en" : {
@@ -2090,6 +2698,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mesures"
+          }
+        }
+      }
+    },
+    "minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minute"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minute"
+          }
+        }
+      }
+    },
+    "minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
           }
         }
       }
@@ -2126,18 +2766,18 @@
         }
       }
     },
-    "Moteur d'adaptation" : {
+    "Non connecté" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adaptation engine"
+            "value" : "Not connected"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Moteur d'adaptation"
+            "value" : "Non connecté"
           }
         }
       }
@@ -2218,6 +2858,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nouvelle pesée"
+          }
+        }
+      }
+    },
+    "Objectif %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif %@"
           }
         }
       }
@@ -2526,6 +3182,38 @@
         }
       }
     },
+    "pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "foot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pied"
+          }
+        }
+      }
+    },
+    "pieds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "feet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pieds"
+          }
+        }
+      }
+    },
     "Poids" : {
       "localizations" : {
         "en" : {
@@ -2650,6 +3338,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "pouce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pouce"
+          }
+        }
+      }
+    },
+    "pouces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pouces"
           }
         }
       }
@@ -3022,6 +3742,38 @@
         }
       }
     },
+    "règle active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "active rule"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "règle active"
+          }
+        }
+      }
+    },
+    "règles actives" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "active rules"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "règles actives"
+          }
+        }
+      }
+    },
     "Relire maintenant" : {
       "localizations" : {
         "en" : {
@@ -3066,6 +3818,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renseigner la date de naissance"
+          }
+        }
+      }
+    },
+    "Repos %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos %@"
           }
         }
       }
@@ -3166,6 +3934,38 @@
         }
       }
     },
+    "sans échauffement auto" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no auto warm-up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sans échauffement auto"
+          }
+        }
+      }
+    },
+    "sans échauffement automatique" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no automatic warm-up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sans échauffement automatique"
+          }
+        }
+      }
+    },
     "Sans montre ni bracelet, le check-in du matin ne te demande plus si ta montre est déchargée." : {
       "localizations" : {
         "en" : {
@@ -3198,6 +3998,22 @@
         }
       }
     },
+    "score du matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morning score"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "score du matin"
+          }
+        }
+      }
+    },
     "Scores" : {
       "localizations" : {
         "en" : {
@@ -3210,6 +4026,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Scores"
+          }
+        }
+      }
+    },
+    "Séances ajustées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts adjusted"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances ajustées"
           }
         }
       }
@@ -3802,6 +4634,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une phrase dite à chaque kilomètre : la distance, le temps et l'allure."
+          }
+        }
+      }
+    },
+    "Version %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
           }
         }
       }
