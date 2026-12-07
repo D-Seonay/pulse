@@ -82,7 +82,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     let box = try ModelContainerBox()
     let url = try await makeExporter(box).exportJSON()
     let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
-    #expect(doc.schemaVersion == 15)
+    #expect(doc.schemaVersion == 16)
     #expect(doc.schemaVersion == Int(PulseMigrationPlan.currentSchema.versionIdentifier.major))
 }
 

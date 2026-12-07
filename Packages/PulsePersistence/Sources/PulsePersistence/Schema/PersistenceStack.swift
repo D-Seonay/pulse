@@ -61,7 +61,7 @@ public enum PersistenceStack {
     /// même jour (V9 ; semaine datée en V15). Une réparation qui échoue n'empêche pas l'ouverture : les lectures dédoublonnent
     /// déjà, et elle repassera au lancement suivant.
     private static func makeContainer(configurations: [ModelConfiguration]) throws -> ModelContainer {
-        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV15.self), migrationPlan: PulseMigrationPlan.self,
+        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV16.self), migrationPlan: PulseMigrationPlan.self,
                                            configurations: configurations)
         do {
             try DayKeyRepair.run(in: ModelContext(container), calendar: .autoupdatingCurrent, now: Date())

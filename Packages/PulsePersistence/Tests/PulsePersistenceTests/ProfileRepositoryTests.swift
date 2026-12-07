@@ -41,6 +41,20 @@ import Testing
     #expect(stored.toDomain().appearance == .light)
 }
 
+/// L'objectif de poids : absent pour un profil neuf, relu tel quel, puis effacé.
+@Test func saveKeepsTheTargetWeight() async throws {
+    let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
+    try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))
+    var profile = try #require(try await repo.load())
+    #expect(profile.targetWeightKg == nil)
+    profile.targetWeightKg = 72.5
+    try await repo.save(profile)
+    #expect(try await repo.load()?.targetWeightKg == 72.5)
+    profile.targetWeightKg = nil
+    try await repo.save(profile)
+    #expect(try await repo.load()?.targetWeightKg == nil)
+}
+
 @Test func saveKeepsTheSleepSettings() async throws {
     let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
     try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))

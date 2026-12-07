@@ -220,12 +220,20 @@ struct ProfileTextTests {
         #expect(ProfileText.sessionsSince(0, firstSession: nil, calendar: calendar) == "Aucune séance pour l'instant")
     }
 
-    @Test func weightFormats() {
+    @Test func weightFormats() throws {
         #expect(ProfileText.weight(78.4) == "78,4 kg")
         #expect(ProfileText.weight(80) == "80 kg")
         #expect(ProfileText.weightChange(-0.8) == "\u{2212}0,8 kg en 30 j")
         #expect(ProfileText.weightChange(1.25) == "+1,3 kg en 30 j")
         #expect(ProfileText.weightChange(0.04) == "0 kg en 30 j")
+        let lose = try #require(WeightGoal(targetKg: 75, currentKg: 78.2))
+        #expect(ProfileText.goalLine(lose) == "Objectif 75 kg · encore 3,2 kg à perdre")
+        #expect(ProfileText.goalLine(try #require(WeightGoal(targetKg: 70, currentKg: 66.5)))
+            == "Objectif 70 kg · encore 3,5 kg à prendre")
+        #expect(ProfileText.goalLine(try #require(WeightGoal(targetKg: 75, currentKg: 75.2))) == "Objectif 75 kg atteint")
+        #expect(ProfileText.goalLine(target: 75, current: nil) == "Objectif 75 kg")
+        #expect(ProfileText.goalLine(target: nil, current: 78) == nil)
+        #expect(ProfileText.goalSpoken(lose) == "objectif 75 kilos, encore 3,2 kilos à perdre")
         #expect(ProfileText.weightChange(-0.04) == "0 kg en 30 j")
         let fat = BodyFatReading(percent: 17.5, date: ProfileTestClock.date(2026, 11, 12, hour: 7))
         #expect(ProfileText.bodyFat(fat, calendar: calendar, today: ProfileTestClock.now) == "17,5 % · 12 nov.")

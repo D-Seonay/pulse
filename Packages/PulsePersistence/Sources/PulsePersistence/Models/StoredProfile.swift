@@ -10,6 +10,8 @@ public final class StoredProfile {
     public var birthDate: Date?
     public var heightCm: Double?
     public var weightKg: Double?
+    /// Ajouté en V16 : un profil d'avant se relit sans objectif de poids.
+    public var targetWeightKg: Double?
     public var strengthLevel: String = TrainingLevel.beginner.rawValue
     public var runningLevel: String = TrainingLevel.beginner.rawValue
     public var focus: Double = 0.5
@@ -99,6 +101,7 @@ public final class StoredProfile {
         birthDate = profile.birthDate
         heightCm = profile.heightCm
         weightKg = profile.weightKg
+        targetWeightKg = profile.targetWeightKg
         focus = profile.focus
         trainingDaysPerWeek = profile.trainingDaysPerWeek
         adaptationEnabled = profile.adaptationEnabled
@@ -130,7 +133,7 @@ public final class StoredProfile {
     public func toDomain() -> UserProfile {
         UserProfile(
             id: id, firstName: firstName, sex: .stored(sex, default: .unspecified), birthDate: birthDate, heightCm: heightCm,
-            weightKg: weightKg,
+            weightKg: weightKg, targetWeightKg: targetWeightKg,
             strengthLevel: .stored(strengthLevel, default: .beginner), runningLevel: .stored(runningLevel, default: .beginner),
             trainingAge: trainingAge.flatMap(TrainingAge.init(rawValue:)), trainingAgeSetAt: trainingAgeSetAt,
             focus: focus, trainingDaysPerWeek: trainingDaysPerWeek,

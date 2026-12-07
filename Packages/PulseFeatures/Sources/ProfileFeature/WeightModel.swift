@@ -150,6 +150,36 @@ public final class WeightModel {
         await onChanged()
     }
 
+    /// Le poids visé tapé dans l'unité de l'app : « 75 » ou « 165,5 » ; un champ vide retire l'objectif. Un poids hors de 20 à
+    /// 400 kg ou illisible, ou une écriture ratée, garde l'objectif d'avant et le dit. Rend le texte du champ après l'écriture.
+    public func commitTarget(_ text: String) async -> String {
+        let units = PulseUnits.current
+        let stored = overview?.targetWeightKg
+        let storedText = ProfileText.goalFieldText(stored, units: units)
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Le texte du poids enregistré, relu tel quel : rien n'est écrit, pour qu'un objectif en livres ne dérive pas.
+        guard trimmed != storedText else { return storedText }
+        let kilograms: Double?
+        if trimmed.isEmpty {
+            kilograms = nil
+        } else if let typed = ProfileUnits.typedValue(trimmed), BodyService.weightRange.contains(units.kilograms(displayed: typed)) {
+            kilograms = units.kilograms(displayed: typed)
+        } else {
+            fail(Self.invalidWeightMessage)
+            return storedText
+        }
+        do {
+            try await environment.body.setTargetWeight(kilograms)
+        } catch {
+            fail(String(localized: "Pulse n'a pas pu enregistrer ton objectif.", bundle: .module))
+            return storedText
+        }
+        errorMessage = nil
+        await load()
+        await onChanged()
+        return ProfileText.goalFieldText(overview?.targetWeightKg, units: units)
+    }
+
     /// Supprime une saisie manuelle ; une mesure Apple Santé reste (c'est Apple Santé qui l'efface).
     public func delete(_ measurement: BodyMeasurement) async {
         guard measurement.source == .manual else { return }
@@ -162,6 +192,11 @@ public final class WeightModel {
         }
         await load()
         await onChanged()
+    }
+
+    private func fail(_ message: String) {
+        errorMessage = message
+        failureCount += 1
     }
 
     private func failEditor(_ message: String) {
