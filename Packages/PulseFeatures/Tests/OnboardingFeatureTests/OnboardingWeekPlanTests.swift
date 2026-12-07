@@ -251,8 +251,6 @@ struct OnboardingWeekPlanTests {
         #expect(OnboardingCopy.unplacedRoutines(0) == nil)
         #expect(OnboardingCopy.unplacedRoutines(1) == "1 routine reste hors de la semaine : tu pourras la placer plus tard.")
         #expect(OnboardingCopy.unplacedRoutines(2) == "2 routines restent hors de la semaine : tu pourras les placer plus tard.")
-        #expect(OnboardingCopy.runsPlacement(sessions: 3)
-            == "Tes sorties sont placées quand il reste un jour libre, sans dépasser tes 3 séances par semaine.")
     }
 
     @Test func aCustomProgramAdoptsNothingWhateverTheProposal() async throws {

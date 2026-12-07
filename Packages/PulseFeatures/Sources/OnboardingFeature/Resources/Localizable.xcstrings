@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ et %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ and %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ et %@"
+          }
+        }
+      }
+    },
     "%lld nuits analysées" : {
       "localizations" : {
         "en" : {
@@ -81,46 +97,6 @@
         }
       }
     },
-    "%lld séances par semaine" : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workout per week"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld workouts per week"
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld séance par semaine"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld séances par semaine"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld sorties" : {
       "localizations" : {
         "en" : {
@@ -161,18 +137,18 @@
         }
       }
     },
-    "Adopter ce programme" : {
+    "Adopter %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose this program"
+            "value" : "Choose %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Adopter ce programme"
+            "value" : "Adopter %@"
           }
         }
       }
@@ -205,6 +181,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune"
+          }
+        }
+      }
+    },
+    "Aucune séance placée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workout placed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune séance placée"
           }
         }
       }
@@ -402,6 +394,46 @@
         }
       }
     },
+    "Dans tes %lld séances par semaine" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Within your %lld workout a week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Within your %lld workouts a week"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dans ta %lld séance par semaine"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Dans tes %lld séances par semaine"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "Date de naissance" : {
       "localizations" : {
         "en" : {
@@ -414,6 +446,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Date de naissance"
+          }
+        }
+      }
+    },
+    "Demandent plus de séances" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Need more workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandent plus de séances"
           }
         }
       }
@@ -630,6 +678,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus de séances que de jours libres : retire une séance ou un jour de repos."
+          }
+        }
+      }
+    },
+    "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse adapts it to your equipment, your pain and your rest days."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos."
           }
         }
       }
@@ -1421,22 +1485,6 @@
         }
       }
     },
-    "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos. Celui qui colle le mieux à ton curseur est en tête." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse adapts it to your equipment, your pain and your rest days. The one that best matches your slider comes first."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos. Celui qui colle le mieux à ton curseur est en tête."
-          }
-        }
-      }
-    },
     "Pulse lit ta récupération chaque matin et ajuste musculation et course pour que les deux progressent sans se nuire." : {
       "localizations" : {
         "en" : {
@@ -2219,34 +2267,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renseigner la date de naissance"
-          }
-        }
-      }
-    },
-    "Tes sorties sont placées quand il reste un jour libre, sans dépasser tes %lld séances par semaine." : {
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Your runs go on free days, without going over your %lld workout per week."
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Your runs go on free days, without going over your %lld workouts per week."
-                }
-              }
-            }
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes sorties sont placées quand il reste un jour libre, sans dépasser tes %lld séances par semaine."
           }
         }
       }

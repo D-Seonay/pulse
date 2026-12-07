@@ -49,6 +49,12 @@ enum ProgramWeekPreview {
         days.filter { $0.kind != .rest }.count
     }
 
+    /// « PPL 3 jours, 3 séances de musculation, Lundi : musculation, … » : la ligne d'un modèle lue d'un seul élément.
+    static func choiceLabel(for choice: ProgramChoice) -> String {
+        [choice.template.name.localized, OnboardingCopy.weekSummary(strength: choice.plan.strength, runs: choice.plan.runs),
+         accessibilityLabel(for: choice.plan.week)].joined(separator: ", ")
+    }
+
     /// « Lundi : musculation, mardi : repos, … », lu par VoiceOver à la place des sept initiales.
     static func accessibilityLabel(for days: [WeekPreviewDay]) -> String {
         days.map { "\($0.weekday.onboardingName) : \($0.kind.localizedName)" }.joined(separator: ", ")
@@ -169,11 +175,32 @@ enum OnboardingCopy {
         }
     }
 
-    /// Sous la légende de l'étape du programme, quand le curseur demande des sorties : elles ne sont posées que sur un jour
-    /// libre, et jamais au-delà des séances par semaine choisies.
-    static func runsPlacement(sessions: Int) -> String {
-        String(localized: "Tes sorties sont placées quand il reste un jour libre, sans dépasser tes \(sessions) séances par semaine.",
-               bundle: .module)
+    /// « 2 séances de musculation et 1 sortie » : la semaine d'un modèle, telle que son adoption la donnera. Une part à zéro
+    /// n'est pas écrite ; une semaine sans place le dit.
+    static func weekSummary(strength: Int, runs: Int) -> String {
+        let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
+        let runsPart = String(localized: "\(runs) sorties", bundle: .module)
+        switch (strength > 0, runs > 0) {
+        case (true, true): return String(localized: "\(strengthPart) et \(runsPart)", bundle: .module)
+        case (true, false): return strengthPart
+        case (false, true): return runsPart
+        case (false, false): return String(localized: "Aucune séance placée", bundle: .module)
+        }
+    }
+
+    /// Le titre des modèles dont la semaine tient dans les séances par semaine demandées.
+    static func fittingProgramsTitle(sessions: Int) -> String {
+        String(localized: "Dans tes \(sessions) séances par semaine", bundle: .module)
+    }
+
+    /// Le titre des modèles qui comptent seuls plus de séances que demandé.
+    static var largerProgramsTitle: String {
+        String(localized: "Demandent plus de séances", bundle: .module)
+    }
+
+    /// « Adopter Full Body » : le bouton dit quel programme il adopte.
+    static func adoptTitle(programName: String) -> String {
+        String(localized: "Adopter \(programName)", bundle: .module)
     }
 
     /// « 1 routine reste hors de la semaine : tu pourras la placer plus tard. » ; `nil` quand toutes les routines sont placées.
