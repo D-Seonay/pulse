@@ -191,11 +191,27 @@ struct StatsChartCard<Content: View>: View {
     }
 }
 
-/// La légende d'un graphique en encre : un carré par série.
+/// La légende d'un graphique en encre : un carré par série, à son niveau d'encre ou à son motif.
 struct StatsLegend: View {
-    let items: [(label: String, style: Color)]
+    private struct Item {
+        let label: String
+        let pattern: InkPattern
+        let color: Color
+    }
+
+    private let items: [Item]
 
     @ScaledMetric(relativeTo: .caption) private var swatch: CGFloat = 10
+
+    /// Des séries qui se distinguent par leur niveau d'encre.
+    init(items: [(label: String, style: Color)]) {
+        self.items = items.map { Item(label: $0.label, pattern: .solid, color: $0.style) }
+    }
+
+    /// Des séries qui se distinguent par leur motif (`InkPattern`).
+    init(patterns: [(label: String, pattern: InkPattern)]) {
+        self.items = patterns.map { Item(label: $0.label, pattern: $0.pattern, color: PulsePalette.ink) }
+    }
 
     var body: some View {
         // Les entrées tiennent sur une ligne, sinon l'une sous l'autre : aucune ne déborde.
@@ -209,7 +225,7 @@ struct StatsLegend: View {
     private var entries: some View {
         ForEach(items.indices, id: \.self) { index in
             HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 2).fill(items[index].style).frame(width: swatch, height: swatch)
+                InkPatternFill(items[index].pattern, color: items[index].color, cornerRadius: 2).frame(width: swatch, height: swatch)
                 Text(items[index].label)
                     .font(.caption)
                     .foregroundStyle(PulsePalette.text2)

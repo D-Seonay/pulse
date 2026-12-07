@@ -3321,22 +3321,6 @@
         }
       }
     },
-    "Profond, sans détail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep, no detail"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profond, sans détail"
-          }
-        }
-      }
-    },
     "Progression" : {
       "localizations" : {
         "en" : {

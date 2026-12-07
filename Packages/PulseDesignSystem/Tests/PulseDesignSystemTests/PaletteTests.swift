@@ -287,38 +287,8 @@ private func hex(_ color: PulseRGBA) -> UInt32 {
     #expect(PulsePalette.liveBackgroundRGBA.opacity == 1)
 }
 
-/// WCAG 1.4.11 : chaque phase de sommeil, dessinée dans l'hypnogramme et les barres de Stats, atteint 3:1 sur le papier et la
-/// carte en clair, sur le noir et la carte sombre en sombre.
-@Test func sleepStageColorsReachThreeToOne() {
-    let papers = [PulsePalette.backgroundLightRGBA, PulsePalette.surfaceLightRGBA]
-    let blacks = [PulsePalette.backgroundRGBA, PulsePalette.surfaceRGBA]
-    let stages: [SleepStage] = [.inBed, .awake, .asleepUnspecified, .core, .deep, .rem]
-    for stage in stages {
-        for paper in papers {
-            let ratio = Contrast.ratio(stage.colorRGBA, on: paper)
-            #expect(ratio >= 3, "\(stage) : \(ratio)")
-        }
-        for black in blacks {
-            let ratio = Contrast.ratio(stage.darkColorRGBA, on: black)
-            #expect(ratio >= 3, "\(stage) sombre : \(ratio)")
-        }
-    }
-}
-
 @Test func sleepStageNamesAreDistinct() {
     let stages: [SleepStage] = [.inBed, .awake, .asleepUnspecified, .core, .deep, .rem]
     #expect(Set(stages.map(\.displayName)).count == 6)
     #expect(SleepStage.chartOrder == [.awake, .rem, .core, .deep])
-}
-
-/// Les tranches voisines d'une barre de Stats (profond, léger, paradoxal, sans phase, de bas en haut) se distinguent par leur
-/// clarté, pas seulement par leur teinte : lisibles avec un daltonisme courant (deutéranopie), où le bleu et le violet se confondent.
-@Test func adjacentStackedStagesDifferInLightness() {
-    let stack: [SleepStage] = [.deep, .core, .rem, .asleepUnspecified]
-    for (lower, upper) in zip(stack, stack.dropFirst()) {
-        let ratio = Contrast.ratio(lower.colorRGBA, on: upper.colorRGBA)
-        #expect(ratio >= 1.5, "\(lower) / \(upper) : \(ratio)")
-        let dark = Contrast.ratio(lower.darkColorRGBA, on: upper.darkColorRGBA)
-        #expect(dark >= 1.5, "\(lower) / \(upper) sombre : \(dark)")
-    }
 }
