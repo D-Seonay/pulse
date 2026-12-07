@@ -49,6 +49,22 @@
         }
       }
     },
+    "%@ → %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ → %@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ → %@ · %@"
+          }
+        }
+      }
+    },
     "%lld réveils" : {
       "localizations" : {
         "en" : {

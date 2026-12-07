@@ -16,7 +16,8 @@ struct LoadSection: View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             // Avant 28 jours d'historique, la carte du ratio le dit seule : trois tuiles vides répéteraient la même phrase.
             if load.daysUntilRatio == nil || load.today != nil {
-                StatsTileGrid(tiles: tiles)
+                // Les trois chiffres du jour sur une seule ligne.
+                StatsTileGrid(tiles: tiles, columns: 3)
             }
             LoadRatioCard(load: load, window: window)
             LoadBarsCard(bars: load.bars, totals: load.totals, window: window)
@@ -31,19 +32,19 @@ struct LoadSection: View {
         var acuteSpoken: [String] = []
         if let today, let before = load.acuteWeekBefore,
            let change = StatsText.change(StatsComparison(value: today.acute, previous: before)) {
-            let detail = String(localized: "\(change) par rapport à la semaine passée", bundle: .module)
-            acuteDetails.append(detail)
-            acuteSpoken.append(detail)
+            acuteDetails.append(String(localized: "\(change) vs sem. passée", bundle: .module))
+            acuteSpoken.append(String(localized: "\(change) par rapport à la semaine passée", bundle: .module))
         }
         return [
-            StatsTileContent(title: String(localized: "Charge aiguë, 7 j", bundle: .module),
+            StatsTileContent(title: String(localized: "Aiguë, 7 j", bundle: .module),
                              value: today.map { StatsText.number($0.acute) }, details: acuteDetails, emptyReason: reason,
                              spokenTitle: String(localized: "Charge aiguë, 7 jours", bundle: .module), spokenDetails: acuteSpoken),
-            StatsTileContent(title: String(localized: "Charge chronique, 28 j", bundle: .module),
+            StatsTileContent(title: String(localized: "Chron., 28 j", bundle: .module),
                              value: today.map { StatsText.number($0.chronic) },
-                             details: [String(localized: "moyenne par semaine", bundle: .module)], emptyReason: reason,
-                             spokenTitle: String(localized: "Charge chronique, 28 jours", bundle: .module)),
-            StatsTileContent(title: String(localized: "Ratio aigu / chronique", bundle: .module),
+                             details: [String(localized: "par semaine", bundle: .module)], emptyReason: reason,
+                             spokenTitle: String(localized: "Charge chronique, 28 jours", bundle: .module),
+                             spokenDetails: [String(localized: "moyenne par semaine", bundle: .module)]),
+            StatsTileContent(title: String(localized: "Ratio", bundle: .module),
                              value: today.map { PulseFormat.decimal($0.ratio, maxFractionDigits: 2) },
                              details: today.map { [Self.zoneTitle($0.zone)] } ?? [], emptyReason: reason,
                              spokenTitle: String(localized: "Ratio aigu sur chronique", bundle: .module))
