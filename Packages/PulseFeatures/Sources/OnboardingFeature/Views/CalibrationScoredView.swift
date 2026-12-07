@@ -17,6 +17,7 @@ struct ScoredView: View {
     var body: some View {
         OnboardingScreen(errorMessage: model.errorMessage) {
             scoreHeader
+            if let preview = OnboardingCopy.todayPreview(plan: model.todayPlan, recovery: recovery) { todayCard(preview) }
             baselineSection
             notificationCard
             if let train = model.environment.train { hevyImport(train) }
@@ -74,6 +75,30 @@ struct ScoredView: View {
             .padding(.horizontal, 10)
             .frame(minHeight: 24)
             .background(PulsePalette.okSoft, in: Capsule())
+    }
+
+    // MARK: - Aujourd'hui
+
+    /// Ce que le score change à la séance du jour : la promesse de l'écran de bienvenue, tenue dès le premier matin.
+    private func todayCard(_ preview: TodayPreview) -> some View {
+        ObsidianCard {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(String(localized: "Aujourd'hui", bundle: .module))
+                    .pulseEyebrow()
+                    .padding(.bottom, 2)
+                Text(preview.title)
+                    .font(.headline)
+                    .foregroundStyle(PulsePalette.text)
+                ForEach(preview.lines, id: \.self) { line in
+                    Text(line)
+                        .font(.subheadline)
+                        .foregroundStyle(PulsePalette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Ligne de base

@@ -161,7 +161,32 @@ struct BaselineRow: Equatable {
     }
 }
 
+/// La carte « Aujourd'hui » du premier score : la séance prévue, puis ce que le score y change.
+struct TodayPreview: Equatable {
+    let title: String
+    let lines: [String]
+}
+
 enum OnboardingCopy {
+    /// La séance du jour et ce que le score y change : les raisons des ajustements du moteur, ou « rien à alléger ». Un jour de
+    /// repos nomme la prochaine séance. Sans programme (« Je construis le mien ») ou sans plan lu : pas de carte.
+    static func todayPreview(plan: PlannedDay?, recovery: DailyRecovery) -> TodayPreview? {
+        switch plan {
+        case nil, .noProgram:
+            return nil
+        case .rest(let next):
+            let title = String(localized: "Repos aujourd'hui", bundle: .module)
+            guard let next else { return TodayPreview(title: title, lines: []) }
+            let weekday = next.weekday.onboardingName.lowercased()
+            return TodayPreview(
+                title: title, lines: [String(localized: "Prochaine séance : \(next.day.name), \(weekday).", bundle: .module)])
+        case .strength(let day), .run(let day):
+            let reasons = recovery.adjustments.map(\.reason)
+            let nothing = String(localized: "Rien à alléger : la séance reste comme prévu.", bundle: .module)
+            return TodayPreview(title: day.name, lines: reasons.isEmpty ? [nothing] : reasons)
+        }
+    }
+
     /// « Proposition : 3 séances de musculation et 2 sorties par semaine. » ; une part à zéro n'est pas écrite. Les nombres
     /// sont ceux de `OnboardingModel.weekProposal` : la semaine que l'adoption du modèle recommandé donnera.
     static func proposal(strength: Int, runs: Int) -> String {

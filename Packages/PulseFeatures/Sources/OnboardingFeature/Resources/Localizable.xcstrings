@@ -201,6 +201,22 @@
         }
       }
     },
+    "Aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui"
+          }
+        }
+      }
+    },
     "Autoriser dans Apple Santé" : {
       "localizations" : {
         "en" : {
@@ -730,6 +746,22 @@
         }
       }
     },
+    "Prochaine séance : %@, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next workout: %1$@, %2$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine séance : %@, %@."
+          }
+        }
+      }
+    },
     "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos." : {
       "localizations" : {
         "en" : {
@@ -758,6 +790,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête."
+          }
+        }
+      }
+    },
+    "Repos aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest day today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos aujourd'hui"
+          }
+        }
+      }
+    },
+    "Rien à alléger : la séance reste comme prévu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing to lighten: the workout stays as planned."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien à alléger : la séance reste comme prévu."
           }
         }
       }
