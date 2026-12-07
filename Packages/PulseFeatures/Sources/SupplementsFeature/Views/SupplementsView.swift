@@ -4,7 +4,7 @@ import PulseServices
 import SwiftUI
 
 /// L'écran Compléments (spec M5 §10, maquette `supplements`) : la synthèse du jour et la prochaine prise, les moments et leurs
-/// coches, les conseils, le stock et la régularité. À pousser dans une `NavigationStack` (accueil, profil).
+/// coches, leurs conseils, le stock et la régularité. À pousser dans une `NavigationStack` (accueil, profil).
 public struct SupplementsView: View {
     private let model: SupplementsModel
     /// Le complément dont on confirme l'archivage (menu contextuel, action VoiceOver), comme dans le formulaire.
@@ -87,7 +87,7 @@ public struct SupplementsView: View {
             momentSection(entry.moment, items: entry.items)
         }
         if !model.notDueToday.isEmpty { notDueSection }
-        if !model.overview.advice.isEmpty { adviceSection }
+        if !model.advicePlacement.loose.isEmpty { adviceSection }
         if model.overview.supplements.contains(where: { $0.stockDoses != nil }) { stockSection }
         regularitySection
     }
@@ -102,9 +102,10 @@ public struct SupplementsView: View {
                     .accessibilityHidden(true)
             }
             ObsidianCard {
-                VStack(spacing: 4) {
+                let advice = model.advicePlacement.rows
+                VStack(spacing: 10) {
                     ForEach(items) { item in
-                        SupplementCheckRow(item: item, onToggle: { Task { await model.toggle(item) } },
+                        SupplementCheckRow(item: item, advice: advice[item.id], onToggle: { Task { await model.toggle(item) } },
                                            onOpen: { model.edit(item.supplement) },
                                            onArchive: { archiving = item.supplement })
                             .contextMenu { archiveButton(item.supplement) }
@@ -140,9 +141,10 @@ public struct SupplementsView: View {
 
     // MARK: Conseils, stock, régularité
 
+    /// Les conseils qu'aucun complément affiché ne porte : les autres se lisent sous leur ligne.
     private var adviceSection: some View {
         VStack(spacing: 8) {
-            ForEach(model.overview.advice) { advice in
+            ForEach(model.advicePlacement.loose) { advice in
                 ObsidianCard {
                     Label {
                         VStack(alignment: .leading, spacing: 4) {

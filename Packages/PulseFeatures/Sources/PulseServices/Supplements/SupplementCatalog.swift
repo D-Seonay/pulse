@@ -25,6 +25,8 @@ public struct SupplementAdvice: Sendable, Equatable, Identifiable {
     public var kind: Kind
     public var title: String
     public var text: String
+    /// Le même conseil en court, sous la ligne du complément qu'il concerne : le nom est déjà écrit au-dessus.
+    public var rowText: String
 
     public var id: Kind { kind }
 }
@@ -66,7 +68,8 @@ public enum SupplementCatalog {
         }
     }
 
-    static func advice(for item: SupplementDueItem) -> SupplementAdvice? {
+    /// Le conseil du complément, s'il en a un ; l'écran s'en sert pour l'écrire sous sa ligne.
+    public static func advice(for item: SupplementDueItem) -> SupplementAdvice? {
         let supplement = item.supplement
         let name = folded(supplement.name)
         if supplement.healthType == .caffeine || name.contains("cafeine") || name.contains("caffeine") || words(name).contains("cafe") {
@@ -76,22 +79,29 @@ public enum SupplementCatalog {
                                     text: String(localized: """
                                         Prise prévue à \(time). La caféine prise après 16 h peut réduire ton sommeil profond, qui \
                                         compte dans ton score du lendemain.
-                                        """, bundle: .module))
+                                        """, bundle: .module),
+                                    rowText: String(localized: "Après 16 h, elle peut réduire ton sommeil profond.", bundle: .module))
         }
         if supplement.healthType == .vitaminD || name.contains("vitamine d") || name.contains("vitamin d") {
             return SupplementAdvice(kind: .vitaminDWithMeal, title: String(localized: "Vitamine D", bundle: .module),
                                     text: String(localized: "La vitamine D s'absorbe mieux avec un repas qui contient des graisses.",
-                                                 bundle: .module))
+                                                 bundle: .module),
+                                    rowText: String(localized: "S'absorbe mieux avec un repas qui contient des graisses.",
+                                                    bundle: .module))
         }
         if words(name).contains("fer") || words(name).contains("iron") {
             return SupplementAdvice(kind: .ironAndCoffee, title: String(localized: "Fer", bundle: .module),
                                     text: String(localized: "Le café et le thé réduisent l'absorption du fer : espace-les d'une heure.",
-                                                 bundle: .module))
+                                                 bundle: .module),
+                                    rowText: String(localized: "Le café et le thé réduisent son absorption : espace-les d'une heure.",
+                                                    bundle: .module))
         }
         if name.contains("creatine") {
             return SupplementAdvice(kind: .creatineRegularity, title: String(localized: "Créatine", bundle: .module),
                                     text: String(localized: "La créatine agit par accumulation : la régularité compte plus que le moment.",
-                                                 bundle: .module))
+                                                 bundle: .module),
+                                    rowText: String(localized: "Agit par accumulation : la régularité compte plus que le moment.",
+                                                    bundle: .module))
         }
         return nil
     }

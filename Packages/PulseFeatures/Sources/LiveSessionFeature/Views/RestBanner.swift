@@ -263,14 +263,19 @@ extension RestBanner {
     /// « Développé couché, série 3 : 70 kg × 5 » : la série non validée qui suit la dernière validée ; `nil` quand tout est
     /// validé.
     nonisolated static func nextSetText(in session: LiveSession) -> String? {
-        guard let next = session.nextSet(after: session.lastCheckedSet) else { return nil }
+        guard let next = session.nextSet(after: session.lastCheckedSet), let title = nextSetTitle(in: session) else { return nil }
         let exercise = session.exercises[next.exerciseIndex]
-        let set = exercise.sets[next.setIndex]
-        let title = String(localized: "\(exercise.name), série \(next.setIndex + 1)", bundle: .module)
-        guard let planned = exercise.plannedText(for: set) else {
+        guard let planned = exercise.plannedText(for: exercise.sets[next.setIndex]) else {
             return title
         }
         return String(localized: "\(title) : \(planned)", bundle: .module)
+    }
+
+    /// « Développé couché, série 3 » : la même série suivante, sans ses valeurs prévues, pour le bandeau « Reprendre la
+    /// séance » où la place manque ; `nil` quand tout est validé.
+    nonisolated static func nextSetTitle(in session: LiveSession) -> String? {
+        guard let next = session.nextSet(after: session.lastCheckedSet) else { return nil }
+        return String(localized: "\(session.exercises[next.exerciseIndex].name), série \(next.setIndex + 1)", bundle: .module)
     }
 
     /// Les secondes qui restent, arrondies au-dessus comme le chrono affiché.

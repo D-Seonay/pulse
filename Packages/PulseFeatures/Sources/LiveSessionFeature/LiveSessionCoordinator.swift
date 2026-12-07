@@ -11,6 +11,14 @@ public final class LiveSessionCoordinator {
     /// La séance enregistrée, pour le bandeau « Reprendre la séance » ; `nil` sans séance en cours.
     public private(set) var current: LiveSession?
     public var isPresented = false
+
+    /// La séance que le bandeau montre : celle du modèle ouvert, que chaque geste de l'écran de séance tient à jour (série
+    /// validée, repos lancé), sinon la séance relue du service. `refresh()` aligne les deux après un bouton de la Live Activity.
+    public var bannerSession: LiveSession? {
+        guard let current else { return nil }
+        guard let live = liveModel?.session, live.id == current.id else { return current }
+        return live
+    }
     public private(set) var errorMessage: String?
     /// Un avertissement affiché une seule fois par appareil (notifications refusées).
     public private(set) var notice: String?

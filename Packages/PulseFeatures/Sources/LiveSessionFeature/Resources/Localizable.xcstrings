@@ -399,6 +399,22 @@
         }
       }
     },
+    "%lld série sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld sets"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld série sur %lld"
+          }
+        }
+      }
+    },
     "%lld séries" : {
       "localizations" : {
         "en" : {
@@ -439,6 +455,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld séries faites sur %lld"
+          }
+        }
+      }
+    },
+    "%lld séries sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld sets"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld séries sur %lld"
           }
         }
       }
@@ -1421,6 +1453,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer sans noter"
+          }
+        }
+      }
+    },
+    "ensuite %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "next %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ensuite %@"
+          }
+        }
+      }
+    },
+    "Ensuite : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensuite : %@"
           }
         }
       }
@@ -2441,6 +2505,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse y écrit chaque séance terminée : un entraînement de musculation avec son début, sa fin et l'énergie estimée d'après ton poids. Les séances importées de Hevy et les séances abandonnées n'y vont pas."
+          }
+        }
+      }
+    },
+    "Repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repos"
+          }
+        }
+      }
+    },
+    "repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "repos"
+          }
+        }
+      }
+    },
+    "Reprendre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprendre"
           }
         }
       }
