@@ -154,8 +154,10 @@ struct TodayPlanCard: View {
     }
 }
 
-/// Un jour de la semaine en liste : date, séance, détail ; « Déplacer à… » sur un jour à venir. Un jour manqué porte son icône et,
-/// s'il peut l'être, un bouton « Rattraper » visible (aussi dans le menu contextuel et en action VoiceOver).
+/// Un jour de la semaine, une ligne de la carte « Cette semaine » : la date (« lun. 16 »), la séance et, à droite, son état :
+/// « ✓ 11 240 kg » et un chevron pour une séance faite, « Rattraper » en lien sur un jour manqué (aussi dans le menu contextuel et en
+/// action VoiceOver), « Aujourd'hui » sur le jour courant, dont la ligne est teintée. Un jour de repos tient sur une ligne, en
+/// retrait. « Déplacer à… » à l'appui long sur un jour à venir. Aux tailles d'accessibilité, l'état passe sous le nom.
 struct WeekDayRow: View {
     let model: PlanningModel
     let day: PlanningDay
@@ -164,7 +166,7 @@ struct WeekDayRow: View {
     /// « Garder le jour prévu » : l'appelant rend le jour à la semaine type et relit la séance du jour.
     let onKeepPlanned: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    @ScaledMetric(relativeTo: .title3) private var dateWidth: CGFloat = 40
+    @ScaledMetric(relativeTo: .subheadline) private var dateWidth: CGFloat = 58
 
     var body: some View {
         Group {
@@ -206,95 +208,104 @@ struct WeekDayRow: View {
         .accessibilityIdentifier(PlanningIdentifiers.dayPrefix + model.dayNumber(day))
     }
 
-    private var row: some View {
-        ObsidianCard {
-            HStack(spacing: 14) {
-                dateAndTexts
-                trailing
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-        }
-        .overlay {
-            if day.isToday {
-                RoundedRectangle(cornerRadius: PulseMetrics.radius).strokeBorder(PulsePalette.ink, lineWidth: 1.5)
-            }
-        }
+    private var isRest: Bool {
+        day.state == .rest || day.state == .mandatoryRest
     }
 
-    /// La date, puis la séance et son détail : côte à côte, ou la date au-dessus aux tailles d'accessibilité.
-    private var dateAndTexts: some View {
+    /// Le nom d'un jour de repos, manqué ou rattrapé s'efface devant les séances à faire et faites.
+    private var isDimmed: Bool {
+        isRest || day.state == .missed || day.state == .caughtUp
+    }
+
+    /// La date, la séance et l'état côte à côte ; aux tailles d'accessibilité, la date au-dessus et l'état sous le nom.
+    private var row: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let layout = isLarge
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(spacing: 14))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 10))
         return layout {
-            dateColumn(isLarge: isLarge)
+            date
+                .frame(width: isLarge ? nil : dateWidth, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 Text(model.title(of: day))
-                    .font(.headline)
-                    .foregroundStyle(day.state == .missed || day.state == .caughtUp ? PulsePalette.text2 : PulsePalette.text)
-                Text(model.detail(of: day))
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-                if model.canCatchUp(day) {
-                    catchUpButton
+                    .font(isRest ? .subheadline : .headline)
+                    .foregroundStyle(isDimmed ? PulsePalette.text2 : PulsePalette.text)
+                if let subtitle = model.rowSubtitle(of: day) {
+                    Text(subtitle)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
         }
+        .pulseListRow(tinted: day.isToday)
     }
 
-    /// « Rattraper » à vue : sans lui, le rattrapage n'existait qu'à l'appui long. VoiceOver a déjà l'action « Rattraper » sur la
-    /// ligne, le bouton ne s'y ajoute pas une seconde fois.
+    /// « lun. 16 » sur une ligne.
+    private var date: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(model.weekdayText(day))
+                .font(.caption)
+                .foregroundStyle(PulsePalette.text2)
+            Text(model.dayNumber(day))
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(isRest ? PulsePalette.text2 : PulsePalette.text)
+        }
+        .lineLimit(1)
+    }
+
+    /// « Rattraper » à vue, en lien souligné : sans lui, le rattrapage n'existait qu'à l'appui long. VoiceOver a déjà l'action
+    /// « Rattraper » sur la ligne, le bouton ne s'y ajoute pas une seconde fois.
     private var catchUpButton: some View {
         Button { model.catchingUp = day } label: {
-            Label(String(localized: "Rattraper", bundle: .module), systemImage: "arrow.uturn.forward")
+            Text(String(localized: "Rattraper", bundle: .module))
+                .font(.footnote.weight(.semibold))
+                .underline()
+                .foregroundStyle(PulsePalette.text)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(PillButtonStyle())
-        .padding(.top, 4)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityHidden(true)
     }
 
+    /// L'état du jour, à droite de la ligne.
     @ViewBuilder
-    private func dateColumn(isLarge: Bool) -> some View {
-        if isLarge {
-            HStack(spacing: 8) {
-                Text(model.weekdayText(day))
-                    .font(.caption)
-                    .foregroundStyle(PulsePalette.text2)
-                Text(model.dayNumber(day))
-                    .font(.title3.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(PulsePalette.text)
+    private var trailing: some View {
+        if let result = model.resultText(of: day) {
+            HStack(spacing: 6) {
+                HStack(spacing: 4) {
+                    Image(systemName: "checkmark")
+                        .accessibilityHidden(true)
+                    Text(result)
+                }
+                .font(.footnote.weight(.medium).monospacedDigit())
+                .foregroundStyle(PulsePalette.text)
+                if onOpen != nil { RowChevron() }
             }
-        } else {
-            VStack(spacing: 0) {
-                Text(model.weekdayText(day))
-                    .font(.caption)
-                    .foregroundStyle(PulsePalette.text2)
-                Text(model.dayNumber(day))
-                    .font(.title3.weight(.semibold).monospacedDigit())
-                    .foregroundStyle(PulsePalette.text)
-            }
-            .frame(width: dateWidth)
+        } else if model.canCatchUp(day) {
+            catchUpButton
+        } else if day.isToday {
+            Text(String(localized: "Aujourd'hui", bundle: .module))
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(PulsePalette.text)
+        } else if let icon = stateIcon {
+            Image(systemName: icon)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
+                .accessibilityHidden(true)
         }
     }
 
-    @ViewBuilder
-    private var trailing: some View {
-        if onOpen != nil {
-            RowChevron()
-        } else if day.state == .done {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(PulsePalette.ink).accessibilityHidden(true)
-        } else if day.state == .missed {
-            Image(systemName: "minus.circle").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
-        } else if day.state == .caughtUp {
-            Image(systemName: "arrow.uturn.forward").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
-        } else if day.movedFrom != nil {
-            Image(systemName: "arrow.left.arrow.right").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
-        } else if day.scheduled.map(AntiInterference.isRule) == true {
-            Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(PulsePalette.text2).accessibilityHidden(true)
-        }
+    /// Le pictogramme d'un jour manqué sans rattrapage possible, rattrapé, déplacé ou réglé par l'anti-interférence.
+    private var stateIcon: String? {
+        if day.state == .missed { return "minus.circle" }
+        if day.state == .caughtUp { return "arrow.uturn.forward" }
+        if day.movedFrom != nil { return "arrow.left.arrow.right" }
+        if day.scheduled.map(AntiInterference.isRule) == true { return "arrow.triangle.2.circlepath" }
+        return nil
     }
 }
