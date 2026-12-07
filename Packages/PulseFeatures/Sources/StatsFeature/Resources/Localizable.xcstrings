@@ -59,22 +59,6 @@
         }
       }
     },
-    "%@ : %@ en %@ — %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ in %@ — %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : %@ en %@ — %@."
-          }
-        }
-      }
-    },
     "%@ : %@, %@." : {
       "localizations" : {
         "en" : {
@@ -119,22 +103,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ : %lld séries contre %lld, %@, %@."
-          }
-        }
-      }
-    },
-    "%@ : aucune série en %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: no sets in %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : aucune série en %@."
           }
         }
       }
@@ -309,6 +277,54 @@
         }
       }
     },
+    "%@ vs %lld j préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. %lld d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs %lld j préc."
+          }
+        }
+      }
+    },
+    "%@ vs an préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. year"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs an préc."
+          }
+        }
+      }
+    },
+    "%@ vs sem. passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs last wk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs sem. passée"
+          }
+        }
+      }
+    },
     "%@ · autre entraînement : %@" : {
       "localizations" : {
         "en" : {
@@ -389,6 +405,22 @@
         }
       }
     },
+    "%@, %@, peu sollicité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, underworked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, peu sollicité"
+          }
+        }
+      }
+    },
     "%lld" : {
       "localizations" : {
         "en" : {
@@ -401,22 +433,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld"
-          }
-        }
-      }
-    },
-    "%lld / %lld séries" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld sets"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld séries"
           }
         }
       }
@@ -1391,6 +1407,70 @@
         }
       }
     },
+    "Aiguë, 7 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acute, 7d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiguë, 7 j"
+          }
+        }
+      }
+    },
+    "Chron., 28 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chronic, 28d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chron., 28 j"
+          }
+        }
+      }
+    },
+    "par semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par semaine"
+          }
+        }
+      }
+    },
+    "Peu sollicités sur %@ :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underworked over %@:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peu sollicités sur %@ :"
+          }
+        }
+      }
+    },
     "Âge de forme" : {
       "localizations" : {
         "en" : {
@@ -1785,22 +1865,6 @@
         }
       }
     },
-    "Bras peu sollicités" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arms underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bras peu sollicités"
-          }
-        }
-      }
-    },
     "C'est ton âge" : {
       "localizations" : {
         "en" : {
@@ -1837,22 +1901,6 @@
         }
       }
     },
-    "Charge aiguë, 7 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acute load, 7d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge aiguë, 7 j"
-          }
-        }
-      }
-    },
     "Charge aiguë, 7 jours" : {
       "localizations" : {
         "en" : {
@@ -1865,22 +1913,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charge aiguë, 7 jours"
-          }
-        }
-      }
-    },
-    "Charge chronique, 28 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chronic load, 28d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge chronique, 28 j"
           }
         }
       }
@@ -2173,22 +2205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distance roulée"
-          }
-        }
-      }
-    },
-    "Dos peu sollicité" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos peu sollicité"
           }
         }
       }
@@ -2595,22 +2611,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il y a %lld jours, %@"
-          }
-        }
-      }
-    },
-    "Jambes peu sollicitées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legs underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jambes peu sollicitées"
           }
         }
       }
@@ -3225,38 +3225,6 @@
         }
       }
     },
-    "Pectoraux peu sollicités" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chest underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pectoraux peu sollicités"
-          }
-        }
-      }
-    },
-    "Peu sollicités" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peu sollicités"
-          }
-        }
-      }
-    },
     "Plus" : {
       "localizations" : {
         "en" : {
@@ -3317,22 +3285,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profond"
-          }
-        }
-      }
-    },
-    "Profond, sans détail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep, no detail"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profond, sans détail"
           }
         }
       }
@@ -4255,22 +4207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap a PR"
-          }
-        }
-      }
-    },
-    "Tronc peu sollicité" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Core underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tronc peu sollicité"
           }
         }
       }
@@ -5729,22 +5665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Échauffement"
-          }
-        }
-      }
-    },
-    "Épaules peu sollicitées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shoulders underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Épaules peu sollicitées"
           }
         }
       }

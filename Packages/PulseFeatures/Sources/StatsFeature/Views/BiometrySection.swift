@@ -161,8 +161,9 @@ private struct BaselineChartCard: View {
 
 // MARK: - Sommeil
 
-/// Les heures dormies par nuit. Une barre à phases s'empile de bas en haut : profond, léger, paradoxal, sans phase, chacun de
-/// sa couleur. Une barre d'avant les phases garde l'ancien découpage à l'encre : le profond en bas, le reste au-dessus.
+/// Les heures dormies par nuit. Une barre à phases s'empile de bas en haut : profond, léger, paradoxal, sans phase, chacun à
+/// son motif à l'encre, celui de l'écran Nuit. Une barre d'avant les phases garde l'ancien découpage : le profond plein en
+/// bas, le reste à l'encre pâle au-dessus.
 private struct SleepChartCard: View {
     let points: [SleepPoint]
     let deepShare: Double?
@@ -179,7 +180,7 @@ private struct SleepChartCard: View {
                 StatsEmptyNote(reason: Self.emptyReason)
             } else {
                 chart
-                StatsLegend(items: legend)
+                StatsLegend(patterns: legend)
             }
             if let onOpenNights {
                 Button(action: onOpenNights) {
@@ -194,7 +195,7 @@ private struct SleepChartCard: View {
     }
 
     /// Seules les tranches réellement dessinées sur la période (voir `SleepChartLayers.legend`).
-    private var legend: [(label: String, style: Color)] {
+    private var legend: [(label: String, pattern: InkPattern)] {
         SleepChartLayers.legend(of: points)
     }
 
@@ -208,12 +209,21 @@ private struct SleepChartCard: View {
             let layers = SleepChartLayers.marks(of: point)
             // La barre entière est lue une fois, sur sa première tranche, avec le total et les phases ; les autres sont tues.
             ForEach(layers) { layer in
+                // La marque ne se voit pas : elle porte l'échelle, la lecture au doigt et VoiceOver. Les motifs sont dessinés
+                // par-dessus, d'un seul tracé (`SleepBarPatterns`).
                 BarMark(x: .value(dateLabel, point.date, unit: unit), yStart: .value(hoursLabel, layer.start),
-                        yEnd: .value(hoursLabel, layer.end))
-                    .foregroundStyle(layer.style)
+                        yEnd: .value(hoursLabel, layer.end), width: .ratio(SleepBarPatterns.widthRatio))
+                    .foregroundStyle(.clear)
                     .accessibilityLabel(spoken.label)
                     .accessibilityValue(spoken.value)
                     .accessibilityHidden(layer.id != layers.first?.id)
+            }
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let anchor = proxy.plotFrame {
+                    SleepBarPatterns(points: points, unit: unit, calendar: window.calendar, plot: geometry[anchor], proxy: proxy)
+                }
             }
         }
         .statsPinnedDomain(window)
@@ -225,6 +235,39 @@ private struct SleepChartCard: View {
                                                    period: window.period, calendar: window.calendar))
         .accessibilityChartDescriptor(StatsChartDescriptors.sleep(points: points, deepShare: deepShare, stageShares: stageShares,
                                                                   window: window))
+    }
+}
+
+/// Les barres de sommeil, dessinées d'un seul `Canvas` sur la zone de tracé : chaque tranche au motif de sa phase, à la place
+/// exacte de sa marque (même unité de date, même part de la largeur).
+private struct SleepBarPatterns: View {
+    /// La part de l'unité de date que la barre occupe ; la marque invisible prend la même.
+    static let widthRatio = 0.8
+
+    let points: [SleepPoint]
+    let unit: Calendar.Component
+    let calendar: Calendar
+    let plot: CGRect
+    let proxy: ChartProxy
+
+    var body: some View {
+        Canvas { context, _ in
+            // Une barre de semaine datée du lundi d'avant la période ne déborde pas sur l'axe.
+            context.clip(to: Path(plot))
+            for point in points {
+                guard let interval = calendar.dateInterval(of: unit, for: point.date),
+                      let start = proxy.position(forX: interval.start), let end = proxy.position(forX: interval.end) else { continue }
+                let width = (end - start) * Self.widthRatio
+                let minX = plot.minX + (start + end) / 2 - width / 2
+                for layer in SleepChartLayers.layers(of: point) {
+                    guard let bottom = proxy.position(forY: layer.start), let top = proxy.position(forY: layer.end) else { continue }
+                    let rect = CGRect(x: minX, y: plot.minY + top, width: width, height: bottom - top)
+                    layer.pattern.fill(rect, in: &context, cornerRadius: 0)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
