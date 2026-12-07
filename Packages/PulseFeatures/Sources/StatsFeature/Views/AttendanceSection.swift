@@ -3,8 +3,9 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// La vue Assiduité (spec M7 §9) : la matrice des 16 dernières semaines, puis la série en cours, la meilleure série, les séances,
-/// la durée moyenne, l'heure habituelle et la régularité.
+/// La vue Assiduité (spec M7 §9) : la matrice des 16 dernières semaines, puis la série en cours, la meilleure série et la
+/// régularité sur une ligne, et l'heure habituelle d'une phrase. Le nombre de séances et leur durée moyenne sont dans la vue
+/// Séances. Une tuile sans valeur ne prend pas de place : une carte la nomme en bas de vue.
 struct AttendanceSection: View {
     let attendance: AttendanceStats
     let window: StatsWindow
@@ -12,7 +13,18 @@ struct AttendanceSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             AttendanceMatrixCard(weeks: attendance.weeks, calendar: window.calendar)
-            StatsTileGrid(tiles: [streakTile, bestTile, sessionsTile, durationTile, hourTile, regularityTile])
+            let tiles = [streakTile, bestTile, regularityTile]
+            StatsTileRow(tiles: tiles, compactTitleLines: 2)
+            if let hour = attendance.usualHour {
+                Text(StatsText.usualHourLine(hour))
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+                    .accessibilityLabel(StatsText.usualHourSpoken(hour))
+            }
+            // Sans aucune séance, la matrice le dit déjà.
+            StatsMissingCard(tiles: attendance.sessionsTotal == 0 ? [] : tiles)
         }
     }
 
@@ -64,49 +76,24 @@ struct AttendanceSection: View {
                                 spokenDetails: spoken)
     }
 
-    private var sessionsTile: StatsTileContent {
-        var details = [String(localized: "sur \(window.period.title)", bundle: .module)]
-        var spoken = details
-        if let first = attendance.firstSession {
-            let date = StatsText.shortDate(first, calendar: window.calendar, today: window.today)
-            details.append(String(localized: "\(attendance.sessionsTotal) depuis le \(date)", bundle: .module))
-            let spokenDay = StatsText.spokenDate(first, calendar: window.calendar, today: window.today)
-            spoken.append(String(localized: "\(attendance.sessionsTotal) depuis le \(spokenDay)", bundle: .module))
-        }
-        return StatsTileContent(
-            title: String(localized: "Séances", bundle: .module),
-            value: attendance.sessionsInPeriod > 0 ? "\(attendance.sessionsInPeriod)" : nil, details: details,
-            emptyReason: attendance.sessionsTotal == 0
-                ? Self.noSessionYet : String(localized: "aucune séance validée sur la période", bundle: .module),
-            spokenDetails: spoken)
-    }
-
-    private var durationTile: StatsTileContent {
-        StatsTileContent(title: String(localized: "Durée moyenne", bundle: .module),
-                         value: attendance.averageMinutes.map { StatsText.duration(minutes: $0) },
-                         emptyReason: String(localized: "aucune séance chronométrée sur la période", bundle: .module),
-                         spokenValue: attendance.averageMinutes.map { StatsText.durationSpoken(minutes: $0) })
-    }
-
-    private var hourTile: StatsTileContent {
-        StatsTileContent(title: String(localized: "Heure habituelle", bundle: .module),
-                         value: attendance.usualHour.map { String(localized: "\($0) h", bundle: .module) },
-                         details: [String(localized: "début de séance le plus fréquent", bundle: .module)],
-                         emptyReason: String(localized: "aucune séance validée sur la période", bundle: .module),
-                         spokenValue: attendance.usualHour.map { PulseSpoken.clock(hour: $0, minute: 0) })
-    }
-
     private var regularityTile: StatsTileContent {
-        var details = [String(localized: "semaines réussies sur la période", bundle: .module)]
+        // Écrit : l'objectif seul, la tuile est étroite. Dit : ce que le pourcentage compte, puis l'objectif.
+        var details: [String] = []
+        var spoken = [String(localized: "semaines réussies sur la période", bundle: .module)]
         if let target = attendance.streak.currentWeek?.target {
-            details.append(target == 1
+            let goal = target == 1
                 ? String(localized: "objectif 1 séance par semaine", bundle: .module)
-                : String(localized: "objectif \(target) séances par semaine", bundle: .module))
+                : String(localized: "objectif \(target) séances par semaine", bundle: .module)
+            details.append(goal)
+            spoken.append(goal)
+        } else {
+            details = spoken
         }
         return StatsTileContent(title: String(localized: "Régularité", bundle: .module),
                                 value: attendance.regularity.map { PulseFormat.integer($0 * 100, unit: "%") },
                                 details: details,
-                                emptyReason: String(localized: "aucune semaine à juger sur la période", bundle: .module))
+                                emptyReason: String(localized: "aucune semaine à juger sur la période", bundle: .module),
+                                spokenDetails: spoken)
     }
 }
 
@@ -124,10 +111,13 @@ private struct AttendanceMatrixCard: View {
             if weeks.joined().allSatisfy({ $0.level == 0 && !$0.hasActivity }) {
                 StatsEmptyNote(reason: String(localized: "aucune séance validée sur les 16 dernières semaines", bundle: .module))
             } else {
-                HStack(alignment: .top, spacing: 4) {
-                    ForEach(weeks.indices, id: \.self) { index in
-                        column(weeks[index], isCurrent: index == weeks.count - 1)
+                VStack(spacing: 6) {
+                    HStack(alignment: .top, spacing: 4) {
+                        ForEach(weeks.indices, id: \.self) { index in
+                            column(weeks[index], isCurrent: index == weeks.count - 1)
+                        }
                     }
+                    months
                 }
                 legend
             }
@@ -144,6 +134,29 @@ private struct AttendanceMatrixCard: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(StatsText.attendanceWeekLabel(week: week, isCurrent: isCurrent, calendar: calendar))
         .accessibilityValue(StatsText.attendanceDays(week: week, calendar: calendar))
+    }
+
+    /// Le repère de date : le mois, en court, sous la colonne de la semaine où il commence. Mêmes colonnes que la grille ; le
+    /// nom déborde de sa colonne vers la droite (vers la gauche pour la dernière) : deux débuts de mois sont à quatre colonnes
+    /// au moins l'un de l'autre. Tu à VoiceOver, qui lit déjà la date de chaque semaine.
+    private var months: some View {
+        let labels = StatsText.attendanceMonthLabels(weeks: weeks, calendar: calendar)
+        return HStack(alignment: .top, spacing: 4) {
+            ForEach(labels.indices, id: \.self) { index in
+                // Le texte caché donne la hauteur de la ligne, à toute taille de texte.
+                Text(verbatim: "0")
+                    .hidden()
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: index == labels.count - 1 ? .trailing : .leading) {
+                        if let label = labels[index] {
+                            Text(label).fixedSize()
+                        }
+                    }
+            }
+        }
+        .font(PulseFont.eyebrow)
+        .foregroundStyle(PulsePalette.muted)
+        .accessibilityHidden(true)
     }
 
     /// « Lundi en haut · Moins ○ ● ● ● ● Plus » : le sens de lecture et l'échelle d'encre ; sur deux lignes quand elle ne tient

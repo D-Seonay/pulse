@@ -100,8 +100,13 @@ private struct BaselineChartCard: View {
                 StatsEmptyNote(reason: String(localized: "aucune nuit mesurée sur la période", bundle: .module))
             } else {
                 chart
-                StatsLegend(items: [(String(localized: "Mesure", bundle: .module), StatsInk.full),
-                                    (String(localized: "Ligne de base", bundle: .module), StatsInk.medium)])
+                // L'échantillon de chaque série est son tracé : des points ou une courbe, la ligne de base en pointillés.
+                StatsLegend(samples: [
+                    StatsLegendEntry(label: String(localized: "Mesure", bundle: .module),
+                                     sample: style == .points ? .point : .line, style: StatsInk.full),
+                    StatsLegendEntry(label: String(localized: "Ligne de base", bundle: .module), sample: .dashedLine,
+                                     style: StatsInk.medium)
+                ])
             }
         }
     }
@@ -117,7 +122,7 @@ private struct BaselineChartCard: View {
                     LineMark(x: .value(dateLabel, point.date, unit: dateUnit), y: .value(valueLabel, baseline),
                              series: .value(String(localized: "Série", bundle: .module), "baseline"))
                         .foregroundStyle(StatsInk.medium)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                        .lineStyle(StatsStroke.baseline)
                         .accessibilityHidden(true)
                 }
                 switch style {
@@ -134,7 +139,7 @@ private struct BaselineChartCard: View {
                     LineMark(x: .value(dateLabel, point.date, unit: dateUnit), y: .value(valueLabel, point.value),
                              series: .value(String(localized: "Série", bundle: .module), "value"))
                         .foregroundStyle(StatsInk.full)
-                        .lineStyle(StrokeStyle(lineWidth: 2, lineJoin: .round))
+                        .lineStyle(StatsStroke.curve)
                         .accessibilityHidden(true)
                 }
             }

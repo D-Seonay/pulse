@@ -180,73 +180,6 @@ private struct LoadRatioCard: View {
     }
 }
 
-// MARK: - Charge par discipline
-
-/// Les barres empilées musculation / course / vélo, en trois niveaux d'encre : par jour sur 7 jours, par semaine au-delà.
-/// L'axe n'est pas borné à la période : la première barre de semaine couvre sa semaine entière (voir `LoadStats.bars`).
-private struct LoadBarsCard: View {
-    let bars: [LoadBar]
-    /// Les totaux de la période seule : la première barre peut couvrir des jours d'avant la période.
-    let totals: LoadTotals
-    let window: StatsWindow
-    @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 170
-
-    private struct Entry: Identifiable {
-        let start: Date
-        let discipline: String
-        let value: Double
-        var id: String { "\(start.timeIntervalSinceReferenceDate)-\(discipline)" }
-    }
-
-    private static var strength: String { StatsText.strengthName }
-    private static var run: String { StatsText.runName }
-    private static var ride: String { StatsText.rideName }
-
-    var body: some View {
-        StatsChartCard(title: StatsText.loadTitle(window.period.loadBucket)) {
-            if totals.totalLoad > 0 {
-                chart
-                StatsLegend(items: [(Self.strength, StatsInk.full), (Self.run, StatsInk.medium), (Self.ride, StatsInk.light)])
-            } else {
-                StatsEmptyNote(reason: String(localized: "aucune séance chronométrée sur la période", bundle: .module))
-            }
-        }
-    }
-
-    /// Toutes les barres, même à zéro : l'axe garde son étendue. Une barre à zéro est tue à VoiceOver.
-    private var entries: [Entry] {
-        bars.flatMap { bar in
-            [Entry(start: bar.start, discipline: Self.strength, value: bar.strength),
-             Entry(start: bar.start, discipline: Self.run, value: bar.run),
-             Entry(start: bar.start, discipline: Self.ride, value: bar.ride)]
-        }
-    }
-
-    private var chart: some View {
-        let bucket = window.period.loadBucket
-        let unit = window.unit(of: bucket)
-        return Chart(entries) { entry in
-            let spoken = StatsText.loadBarSpoken(start: entry.start, discipline: entry.discipline, value: entry.value,
-                                                 bucket: bucket, calendar: window.calendar)
-            BarMark(x: .value(String(localized: "Début", bundle: .module), entry.start, unit: unit),
-                    y: .value(String(localized: "Charge", bundle: .module), entry.value))
-                .foregroundStyle(by: .value(String(localized: "Discipline", bundle: .module), entry.discipline))
-                .accessibilityHidden(entry.value == 0)
-                .accessibilityLabel(spoken.label)
-                .accessibilityValue(spoken.value)
-        }
-        .chartForegroundStyleScale(domain: [Self.strength, Self.run, Self.ride],
-                                   range: [StatsInk.full, StatsInk.medium, StatsInk.light])
-        .chartLegend(.hidden)
-        .statsAxes(calendar: window.calendar)
-        .statsChartSelection { StatsChartReadings.load(bars, at: $0, bucket: bucket, calendar: window.calendar) }
-        .frame(height: chartHeight)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(StatsText.loadSummary(totals: totals, period: window.period))
-        .accessibilityChartDescriptor(StatsChartDescriptors.load(bars: bars, totals: totals, window: window))
-    }
-}
-
 // MARK: - Totaux
 
 /// Les totaux de la période ; une ligne sans donnée (aucune course, aucun tonnage) n'apparaît pas plutôt que d'afficher 0.
@@ -283,7 +216,9 @@ private struct LoadTotalsCard: View {
                         ForEach(rows, id: \.label) { row in
                             // Un seul élément par ligne : la cellule de gauche est tue, celle de droite dit l'étiquette et la valeur.
                             GridRow {
+                                // L'étiquette prend la largeur qui reste : les valeurs s'alignent au bord droit de la carte.
                                 Text(row.label).pulseEyebrow().accessibilityHidden(true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 valueText(row)
                                     .gridColumnAlignment(.trailing)
                                     .accessibilityLabel(row.label)
@@ -306,7 +241,8 @@ private struct LoadTotalsCard: View {
     }
 
     private var rows: [Row] {
-        var rows = [Row(label: String(localized: "Séances", bundle: .module), value: "\(totals.sessions)",
+        // Musculation, course et vélo, abandons compris : la vue Séances, elle, ne compte que la musculation terminée.
+        var rows = [Row(label: String(localized: "Séances, tous sports", bundle: .module), value: "\(totals.sessions)",
                         spoken: "\(totals.sessions)")]
         if totals.minutes > 0 {
             rows.append(Row(label: String(localized: "Durée totale", bundle: .module),

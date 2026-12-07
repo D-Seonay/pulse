@@ -737,22 +737,6 @@
         }
       }
     },
-    "%lld depuis le %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld since %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld depuis le %@"
-          }
-        }
-      }
-    },
     "%lld exercice sur %lld" : {
       "localizations" : {
         "en" : {
@@ -1407,6 +1391,22 @@
         }
       }
     },
+    "à l'échec" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "failure"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à l'échec"
+          }
+        }
+      }
+    },
     "Aiguë, 7 j" : {
       "localizations" : {
         "en" : {
@@ -1423,6 +1423,38 @@
         }
       }
     },
+    "Aucune série %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@ sets."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série %@."
+          }
+        }
+      }
+    },
+    "Aucune série de %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets of %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série de %@."
+          }
+        }
+      }
+    },
     "Chron., 28 j" : {
       "localizations" : {
         "en" : {
@@ -1435,6 +1467,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chron., 28 j"
+          }
+        }
+      }
+    },
+    "d'échauffement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "warm-up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d'échauffement"
+          }
+        }
+      }
+    },
+    "de musculation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "strength"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de musculation"
+          }
+        }
+      }
+    },
+    "Début de séance le plus fréquent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most common workout start: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début de séance le plus fréquent : %@"
+          }
+        }
+      }
+    },
+    "dégressive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "drop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dégressive"
+          }
+        }
+      }
+    },
+    "normale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "working"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "normale"
           }
         }
       }
@@ -2161,22 +2273,6 @@
         }
       }
     },
-    "Discipline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activity"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discipline"
-          }
-        }
-      }
-    },
     "Distance courue" : {
       "localizations" : {
         "en" : {
@@ -2477,22 +2573,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Haut et bas du corps"
-          }
-        }
-      }
-    },
-    "Heure habituelle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usual time"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure habituelle"
           }
         }
       }
@@ -3721,6 +3801,38 @@
         }
       }
     },
+    "Séances de musculation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances de musculation"
+          }
+        }
+      }
+    },
+    "Séances, tous sports" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts, all sports"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances, tous sports"
+          }
+        }
+      }
+    },
     "Semaine" : {
       "localizations" : {
         "en" : {
@@ -4617,22 +4729,6 @@
         }
       }
     },
-    "aucune séance validée sur la période" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no workouts completed in this period"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aucune séance validée sur la période"
-          }
-        }
-      }
-    },
     "aucune séance validée sur les 16 dernières semaines" : {
       "localizations" : {
         "en" : {
@@ -4965,22 +5061,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "du %@ au %@"
-          }
-        }
-      }
-    },
-    "début de séance le plus fréquent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "most common workout start"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "début de séance le plus fréquent"
           }
         }
       }
@@ -5537,22 +5617,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "semaines réussies sur la période"
-          }
-        }
-      }
-    },
-    "sur %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "over %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sur %@"
           }
         }
       }
