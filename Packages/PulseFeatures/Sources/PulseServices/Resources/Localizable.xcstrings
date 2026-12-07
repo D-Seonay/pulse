@@ -1689,6 +1689,38 @@
         }
       }
     },
+    "Agit par accumulation : la régularité compte plus que le moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Works by accumulation: consistency matters more than timing."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agit par accumulation : la régularité compte plus que le moment."
+          }
+        }
+      }
+    },
+    "Après 16 h, elle peut réduire ton sommeil profond." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "After 4 pm, it can reduce your deep sleep."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après 16 h, elle peut réduire ton sommeil profond."
+          }
+        }
+      }
+    },
     "Après la séance" : {
       "localizations" : {
         "en" : {
@@ -2265,6 +2297,22 @@
         }
       }
     },
+    "Le café et le thé réduisent son absorption : espace-les d'une heure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coffee and tea reduce its absorption: space them an hour apart."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le café et le thé réduisent son absorption : espace-les d'une heure."
+          }
+        }
+      }
+    },
     "Le remplacer quelques semaines par une variante proche." : {
       "localizations" : {
         "en" : {
@@ -2757,6 +2805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Réponds d'un geste : Pulse estime ton score du jour."
+          }
+        }
+      }
+    },
+    "S'absorbe mieux avec un repas qui contient des graisses." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absorbs better with a meal that contains fat."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S'absorbe mieux avec un repas qui contient des graisses."
           }
         }
       }

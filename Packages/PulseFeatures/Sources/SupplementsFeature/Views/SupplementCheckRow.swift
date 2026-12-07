@@ -3,16 +3,20 @@ import PulseServices
 import SwiftUI
 
 /// Une ligne cochable : nom, dose et heure prévue, et la coche. Toucher le texte appelle `onOpen` (modifier), toucher la coche
-/// appelle `onToggle`.
+/// appelle `onToggle`. Le stock bas s'écrit à la suite de la dose, dans la couleur de signal. Le conseil du complément se lit
+/// dessous, en petit : deux lignes au plus une fois le complément pris ; VoiceOver le lit toujours en entier.
 public struct SupplementCheckRow: View {
     private let item: SupplementDueItem
+    private let advice: SupplementAdvice?
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private let onToggle: () -> Void
     private let onOpen: (() -> Void)?
     private let onArchive: (() -> Void)?
 
-    public init(item: SupplementDueItem, onToggle: @escaping () -> Void, onOpen: (() -> Void)? = nil,
-                onArchive: (() -> Void)? = nil) {
+    public init(item: SupplementDueItem, advice: SupplementAdvice? = nil, onToggle: @escaping () -> Void,
+                onOpen: (() -> Void)? = nil, onArchive: (() -> Void)? = nil) {
         self.item = item
+        self.advice = advice
         self.onToggle = onToggle
         self.onOpen = onOpen
         self.onArchive = onArchive
@@ -25,7 +29,7 @@ public struct SupplementCheckRow: View {
             } else {
                 label
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(SupplementsModel.rowSpoken(item))
+                    .accessibilityLabel(SupplementsModel.rowSpoken(item, advice: advice))
             }
             // La coche est un interrupteur : son nom ne change pas, son état se lit dans la valeur.
             Button(action: onToggle) {
@@ -50,7 +54,7 @@ public struct SupplementCheckRow: View {
     private func openButton(_ onOpen: @escaping () -> Void) -> some View {
         let button = Button(action: onOpen) { label }
             .buttonStyle(PressableButtonStyle())
-            .accessibilityLabel(SupplementsModel.rowSpoken(item))
+            .accessibilityLabel(SupplementsModel.rowSpoken(item, advice: advice))
             .accessibilityHint(String(localized: "Modifie le complément", bundle: .module))
         if let onArchive {
             button.accessibilityAction(named: String(localized: "Archiver", bundle: .module), onArchive)
@@ -67,20 +71,41 @@ public struct SupplementCheckRow: View {
                     .font(.headline)
                     .foregroundStyle(PulsePalette.text)
                     .strikethrough(item.isTaken, color: PulsePalette.muted)
-                Text(SupplementsModel.detail(item))
+                Text(detail)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)
+                if let advice {
+                    Text(advice.rowText)
+                        .font(.caption)
+                        .foregroundStyle(PulsePalette.muted)
+                        .lineLimit(adviceLineLimit)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 2)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if item.supplement.isLowOnStock {
-                Image(systemName: "exclamationmark.circle.fill")
-                    .foregroundStyle(PulsePalette.bad)
-                    .accessibilityHidden(true)
-            }
         }
         .frame(minHeight: 44)
         .contentShape(Rectangle())
+    }
+
+    /// La dose et l'heure ; au stock bas, « · 4 doses restantes » à la suite, dans la couleur de signal.
+    private var detail: AttributedString {
+        var text = AttributedString(SupplementsModel.detail(item))
+        guard let remaining = SupplementsModel.lowStockText(item.supplement) else { return text }
+        var stock = AttributedString(remaining)
+        stock.foregroundColor = PulsePalette.signal
+        stock.font = .footnote.weight(.semibold)
+        text.append(AttributedString(" · "))
+        text.append(stock)
+        return text
+    }
+
+    /// Deux lignes au plus ; aux tailles d'accessibilité, le conseil d'un complément pas encore pris se lit en entier.
+    private var adviceLineLimit: Int? {
+        dynamicTypeSize.isAccessibilitySize && !item.isTaken ? nil : 2
     }
 }
 

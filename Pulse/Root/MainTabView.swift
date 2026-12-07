@@ -72,8 +72,8 @@ struct MainTabView: View {
     /// Les bandeaux « Reprendre », les onglets et le plein écran de la séance en direct.
     private var tabsLayer: some View {
         VStack(spacing: 0) {
-            if !Self.usesResumeAccessory, let session = liveSession.current, !liveSession.isPresented {
-                ResumeSessionBar(title: session.title, startedAt: session.startedAt, onResume: resume,
+            if !Self.usesResumeAccessory, let session = liveSession.bannerSession, !liveSession.isPresented {
+                ResumeSessionBar(session: session, onResume: resume,
                                  onAbandon: { Task { await liveSession.abandonFromBanner() } })
                     .padding(.horizontal, PulseMetrics.spacing)
                     .padding(.bottom, 8)
@@ -124,9 +124,8 @@ struct MainTabView: View {
     /// « Reprendre la séance » sous les onglets, pour une séance en cours qui n'est pas à l'écran.
     @ViewBuilder
     private var resumeAccessory: some View {
-        if let session = liveSession.current {
-            ResumeSessionAccessory(title: session.title, startedAt: session.startedAt, onResume: resume,
-                                   onAbandon: { confirmsAbandon = true })
+        if let session = liveSession.bannerSession {
+            ResumeSessionAccessory(session: session, onResume: resume, onAbandon: { confirmsAbandon = true })
         }
     }
 
