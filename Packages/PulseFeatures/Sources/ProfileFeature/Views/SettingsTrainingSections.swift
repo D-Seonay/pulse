@@ -11,7 +11,7 @@ import UIKit
 /// « Ajuster mes séances automatiquement ». Les règles anti-interférence suivent sur la page, dans leur propre section ; les
 /// pas de hausse de charge sont sur la page Matériel.
 struct AdaptationSettingsSection: View {
-    static let settings: [SettingID] = [.adaptationEnabled]
+    nonisolated static let settings: [SettingID] = [.adaptationEnabled]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -29,7 +29,7 @@ struct AdaptationSettingsSection: View {
 
 /// L'échauffement automatique, le repos en plein écran, le repos par défaut et ses sons (réglés par appareil).
 struct SessionSettingsSection: View {
-    static let settings: [SettingID] = [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps]
+    nonisolated static let settings: [SettingID] = [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps]
     /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger, en kilos ; en
     /// livres, `ProfileUnits.plateChoices(units:)`. Ils se cochent sur la page Matériel.
     static let plateChoices: [Double] = ProfileUnits.plateChoices(units: PulseUnits(weightUnit: .kg))
@@ -90,7 +90,7 @@ struct SessionSettingsSection: View {
 /// une salle. Les barres vont de 2 à 40 kg par pas de 0,5 kg (de 5 à 90 lb par livre), les incréments de 0,5 à 10 kg par pas de
 /// 0,5 kg (de 1 à 25 lb en livres).
 struct EquipmentSettingsSections: View {
-    static let settings: [SettingID] = [.barWeights, .availablePlates, .upperIncrement, .lowerIncrement]
+    nonisolated static let settings: [SettingID] = [.barWeights, .availablePlates, .upperIncrement, .lowerIncrement]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -191,7 +191,7 @@ struct SettingsPillGroup<Content: View>: View {
 /// Les annonces vocales de la course : une phrase à chaque kilomètre (ou mile), sur le haut-parleur ou le casque. Le réglage est celui de
 /// l'appareil, il ne suit pas le profil.
 struct RunSettingsSection: View {
-    static let settings: [SettingID] = [.runAnnouncements]
+    nonisolated static let settings: [SettingID] = [.runAnnouncements]
 
     let model: SettingsModel
 
@@ -214,7 +214,7 @@ struct NotificationSettingsSection: View {
     /// De 6 h à 12 h, par demi-heure.
     static let deadlines = Array(stride(from: SettingsService.deadlineRange.lowerBound,
                                         through: SettingsService.deadlineRange.upperBound, by: 30))
-    static let settings: [SettingID] = [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime,
+    nonisolated static let settings: [SettingID] = [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime,
                                         .supplementReminders, .restEndNotification]
 
     let model: SettingsModel

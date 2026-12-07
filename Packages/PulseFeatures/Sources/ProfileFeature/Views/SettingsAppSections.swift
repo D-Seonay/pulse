@@ -10,7 +10,7 @@ import SwiftUI
 struct DisplaySettingsSection: View {
     /// Les apparences dans l'ordre des pilules : Clair, Sombre, puis Système.
     static let appearanceOrder: [Appearance] = [.light, .dark, .system]
-    static let settings: [SettingID] = [.appearance, .theme, .weightUnit, .language]
+    nonisolated static let settings: [SettingID] = [.appearance, .theme, .weightUnit, .language]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -109,7 +109,7 @@ struct DisplaySettingsSection: View {
 /// « Revoir les astuces » : les astuces des gestes cachés, vues ou fermées, reviennent une à la fois, au bon moment
 /// (issue #100). Rien ne se montre ici : chaque astuce attend son écran.
 struct TipsSettingsSection: View {
-    static let settings: [SettingID] = [.reviewTips]
+    nonisolated static let settings: [SettingID] = [.reviewTips]
 
     let review: @MainActor () async -> Void
     @State private var isReviewed = false
@@ -160,7 +160,7 @@ struct TipsSettingsSection: View {
 /// La version et le build, le lien pour noter Pulse, les licences, et l'écran Diagnostic (Apple Santé, rapports de plantage
 /// et de lenteur), où l'on vient le chercher pour l'assistance.
 struct AboutSettingsSection: View {
-    static let settings: [SettingID] = [.version, .rateApp, .licences, .diagnostics, .medicalNotice]
+    nonisolated static let settings: [SettingID] = [.version, .rateApp, .licences, .diagnostics, .medicalNotice]
 
     let appVersion: String
     let screens: ProfileAppScreens

@@ -9,7 +9,7 @@ import SwiftUI
 /// Prénom, date de naissance, sexe et taille (`SettingsHeightRow`). Le prénom s'écrit à la validation ou quand le champ perd le
 /// focus.
 struct ProfileSettingsSection: View {
-    static let settings: [SettingID] = [.firstName, .birthDate, .sex, .trainingAge, .height]
+    nonisolated static let settings: [SettingID] = [.firstName, .birthDate, .sex, .trainingAge, .height]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -233,7 +233,7 @@ struct SettingsTextField: View {
 struct HealthSettingsSection: View {
     /// L'ordre de la spec : le sommeil et la variabilité d'abord, le corps à la fin.
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
-    static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch]
+    nonisolated static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch]
 
     let model: SettingsModel
     /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.

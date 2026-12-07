@@ -8,7 +8,7 @@ import SwiftUI
 /// L'objectif de sommeil, les réveils en semaine et le week-end, le rappel de coucher et son avance ; le pied donne le coucher
 /// conseillé. Les choix de valeurs viennent de `SettingsModel` (afficher n'écrit rien), les textes de `ProfileText`.
 struct SleepSettingsSection: View {
-    static let settings: [SettingID] = [.sleepGoal, .weekdayWake, .weekendWake, .bedtimeReminder, .bedtimeLead]
+    nonisolated static let settings: [SettingID] = [.sleepGoal, .weekdayWake, .weekendWake, .bedtimeReminder, .bedtimeLead]
 
     let model: SettingsModel
     let profile: UserProfile
