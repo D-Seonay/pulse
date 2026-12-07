@@ -21,34 +21,27 @@ struct CalibrationView: View {
         }
     }
 
-    /// Le titre, l'explication et le check-in défilent ensemble : à `accessibility3` ils débordent d'un écran.
+    /// Pas de score mesuré : trois questions à la place. Même squelette que les autres écrans : le contenu défile, le bouton
+    /// reste en bas, inactif tant qu'une question attend sa réponse ; l'erreur d'enregistrement s'affiche juste au-dessus.
     private var checkIn: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                // Le même titre que les autres écrans du parcours.
-                OnboardingTitle(title: String(localized: "Pas encore de score mesuré", bundle: .module), subtitle: explanation)
-                    .padding(.bottom, 20)
-                // L'erreur d'enregistrement s'affiche juste au-dessus du bouton du check-in, pas en haut de l'écran.
-                CheckInView(form: model.checkIn, scrollable: false, errorMessage: model.errorMessage,
-                            isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer,
-                            canHideBanner: false) { _ in
-                    Task { await model.submitCheckIn() }
-                }
-            }
-            .padding(PulseMetrics.spacing)
+        OnboardingScreen(errorMessage: model.errorMessage) {
+            OnboardingTitle(title: String(localized: "Trois questions pour ton premier score", bundle: .module),
+                            subtitle: explanation)
+            CheckInQuestions(form: model.checkIn)
+            Text(CheckInText.increaseNote)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.muted)
+        } footer: {
+            OnboardingButton(
+                title: String(localized: "Utiliser ce score aujourd'hui", bundle: .module),
+                identifier: OnboardingIdentifiers.checkInSubmit, style: PrimaryButtonStyle()
+            ) { await model.submitCheckIn() }
+                .disabled(model.checkIn.answers == nil)
         }
-        // Pas de fond opaque : l'aura du parcours reste visible derrière le check-in, comme sur les autres écrans.
-        .pulseAnnounceError(model.errorMessage)
     }
 
     private var explanation: String {
         OnboardingCopy.calibrationExplanation(healthSkipped: model.healthSkipped)
-    }
-
-    /// Apple Santé ignoré à l'écran 2 : la bannière du check-in ne parle pas de montre. Elle n'offre pas l'action ici, l'étape
-    /// vient d'être passée : l'explication dit où la trouver.
-    private var healthOffer: CheckInHealthOffer? {
-        model.healthSkipped ? CheckInHealthOffer() : nil
     }
 }
 

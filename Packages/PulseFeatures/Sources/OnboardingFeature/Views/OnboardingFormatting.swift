@@ -226,7 +226,7 @@ enum OnboardingCopy {
         }
         return String(
             localized: """
-                Pulse n'a pas assez de nuits pour mesurer ta récupération. Trois questions donnent une première estimation, \
+                Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, \
                 qu'un score mesuré remplacera dès que ta ligne de base sera prête.
                 """,
             bundle: .module)

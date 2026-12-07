@@ -698,6 +698,54 @@
         }
       }
     },
+    "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse doesn't have enough nights to measure your recovery. Your answers give a first estimate, which a measured score will replace once your baseline is ready."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête."
+          }
+        }
+      }
+    },
+    "Trois questions pour ton premier score" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Three questions for your first score"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trois questions pour ton premier score"
+          }
+        }
+      }
+    },
+    "Utiliser ce score aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Use this score today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser ce score aujourd'hui"
+          }
+        }
+      }
+    },
     "Épaules" : {
       "localizations" : {
         "en" : {
@@ -1309,22 +1357,6 @@
         }
       }
     },
-    "Pas encore de score mesuré" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No measured score yet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de score mesuré"
-          }
-        }
-      }
-    },
     "Phases de sommeil" : {
       "localizations" : {
         "en" : {
@@ -1497,22 +1529,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse lit ta récupération chaque matin et ajuste musculation et course pour que les deux progressent sans se nuire."
-          }
-        }
-      }
-    },
-    "Pulse n'a pas assez de nuits pour mesurer ta récupération. Trois questions donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse doesn't have enough nights to measure your recovery yet. Three questions give a first estimate, which a measured score will replace as soon as your baseline is ready."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse n'a pas assez de nuits pour mesurer ta récupération. Trois questions donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête."
           }
         }
       }

@@ -16,13 +16,13 @@ struct CheckInBannerTests {
         #expect(banner.message.contains("Trois questions suffisent"))
     }
 
-    @Test func sayingThereIsNoWatchHidesTheBannerWhereItCanBeHidden() {
-        #expect(CheckInText.showsBanner(noWatch: false, canHideBanner: true))
-        #expect(!CheckInText.showsBanner(noWatch: true, canHideBanner: true))
+    @Test func sayingThereIsNoWatchHidesTheBanner() {
+        #expect(CheckInText.showsBanner(noWatch: false))
+        #expect(!CheckInText.showsBanner(noWatch: true))
     }
 
-    @Test func theOnboardingKeepsTheBannerEvenWithoutAWatch() {
-        #expect(CheckInText.showsBanner(noWatch: true, canHideBanner: false))
-        #expect(CheckInText.showsBanner(noWatch: false, canHideBanner: false))
+    @Test func theNoteSaysWhatAnEstimatedScoreChangesForLoads() {
+        #expect(CheckInText.increaseNote
+            == "Avec un score estimé, les charges ne montent ni un jour de fatigue, ni avec des douleurs marquées ou aiguës.")
     }
 }
