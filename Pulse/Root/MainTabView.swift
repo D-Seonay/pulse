@@ -105,6 +105,8 @@ struct MainTabView: View {
         .task(id: router.runStartRequests) { await startPendingRun() }
         // Un rappel de coucher touché ouvre l'écran Nuit, traité de même.
         .task(id: router.nightRequests) { await openPendingNight() }
+        // Le rappel du dimanche touché, ou l'entrée de l'accueil, ouvre le bilan de la semaine en feuille.
+        .sheet(item: $router.weekReview) { weekReviewSheet($0) }
         .alert(liveSession.errorMessage ?? "", isPresented: isShowingError) {
             Button(String(localized: "OK")) { liveSession.dismissError() }
         }
@@ -135,7 +137,7 @@ struct MainTabView: View {
                 TodayView(model: today, supplements: supplements, showsSupplements: $router.isShowingSupplements,
                           onOpenProfile: { router.selectedTab = .profile }, onStartSession: start, onResumeSession: resume,
                           onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session },
-                          onPlanChanged: catchUpDone)
+                          onPlanChanged: catchUpDone, onOpenWeekReview: { router.weekReview = WeekReviewRequest(weekStart: $0) })
             }
             Tab(String(localized: "Planning"), systemImage: "calendar", value: Item.planning) {
                 PlanningView(model: planning, train: train, onStartSession: start, onResumeSession: resume,

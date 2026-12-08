@@ -80,6 +80,21 @@ public final class StatsModel {
         await loadFitnessAge()
     }
 
+    /// La feuille du bilan de la semaine qui contient `weekStart` ; `nil` sans service des bilans.
+    public func weekReviewModel(weekStart: Date) -> WeekReviewModel? {
+        environment.weekReviews.map { WeekReviewModel(service: $0, weekStart: weekStart, calendar: environment.calendar) }
+    }
+
+    /// La feuille du bilan de la semaine qui se termine (la semaine en cours le dimanche, la précédente sinon).
+    public func endingWeekReviewModel() -> WeekReviewModel? {
+        weekReviewModel(weekStart: WeekReviewCalendar.endingWeek(now: environment.now(), calendar: environment.calendar))
+    }
+
+    /// La liste des bilans passés ; `nil` sans service des bilans.
+    func weekReviewListModel() -> WeekReviewListModel? {
+        environment.weekReviews.map { WeekReviewListModel(service: $0, calendar: environment.calendar) }
+    }
+
     /// Une lecture qui échoue laisse l'écran s'afficher : seule la carte le dit.
     private func loadFitnessAge() async {
         do {

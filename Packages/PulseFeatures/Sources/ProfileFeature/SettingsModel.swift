@@ -31,6 +31,8 @@ public final class SettingsModel {
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
     public internal(set) var checkInReminder: CheckInReminderSettings?
+    /// Le rappel du bilan de la semaine, réglé par appareil ; `nil` : l'app n'en offre pas.
+    public internal(set) var weekReviewReminder: WeekReviewReminderSettings?
 
     /// Le dernier profil lu ou enregistré, sans les réglages montrés d'avance : il dit si une écriture a changé quelque chose.
     @ObservationIgnored private var stored: UserProfile?
@@ -51,6 +53,7 @@ public final class SettingsModel {
         restEndSound = environment.restSounds.restEndSound
         countdownBeeps = environment.restSounds.countdownBeeps
         checkInReminder = environment.checkInReminders?.settings
+        weekReviewReminder = environment.weekReviewReminders?.settings
         do {
             let loaded = try await environment.settings.load()
             profile = loaded
