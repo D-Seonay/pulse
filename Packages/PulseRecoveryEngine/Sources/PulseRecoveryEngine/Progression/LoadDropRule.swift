@@ -11,6 +11,8 @@ public struct LoadDrop: Sendable, Equatable, Codable {
         case misses
         /// Un plateau (`PlateauDetector`, dans PulseServices) : le meilleur 1RM estimé n'est plus dépassé.
         case plateau
+        /// La première séance de l'exercice après la guérison d'une douleur qui l'avait écarté (#245).
+        case painReturn
     }
 
     public var reason: Reason
@@ -38,6 +40,8 @@ public struct LoadDrop: Sendable, Equatable, Codable {
             String(localized: "Deux séances sous la fourchette : −\(percent) %", bundle: .module)
         case .plateau:
             String(localized: "Plateau : on repart un peu plus léger, −\(percent) %", bundle: .module)
+        case .painReturn:
+            String(localized: "Reprise après ta douleur : −\(percent) %", bundle: .module)
         }
     }
 }
@@ -68,14 +72,19 @@ public struct LoadDrop: Sendable, Equatable, Codable {
 /// fourchette du jour est 8–12 (exercice ajouté en séance, changement de programme). Une série sans répétitions proposées
 /// (importée, exercice tenu) ne dit pas sa cible : elle n'est pas comptée. Deux séances de suite ainsi, hors décharge : −5 %,
 /// ou −10 % quand plus de la moitié des séries comptées ont manqué les deux fois.
+/// **Reprise après une douleur** (#245). La première fois qu'un exercice écarté par une douleur revient, après la guérison :
+/// −10 %, comme un plateau, le temps de vérifier que la zone tient. Heuristique, sans valeur validée.
+///
 /// Une reprise passe avant le plateau, qui passe avant les échecs répétés : les séances d'avant la pause ne disent plus
-/// grand-chose, et la baisse du plateau couvre celle des échecs.
+/// grand-chose, et la baisse du plateau couvre celle des échecs. Une pause de plus de quatre semaines garde sa propre baisse,
+/// la reprise après une douleur vient juste après.
 public enum LoadDropRule {
     /// Au-delà de quatre semaines sans l'exercice (29 jours et plus), la séance est une reprise.
     public static let layoffDays = 29
     static let missPercent = 5
     static let heavyMissPercent = 10
     static let plateauPercent = 10
+    static let painReturnPercent = 10
 
     /// Les jours de calendrier de `start` à `end`, de minuit à minuit dans `calendar` : lundi 19 h puis deux lundis plus tard à
     /// 18 h 30 font 14 jours. La pause des charges proposées et la reprise du plateau se comptent ainsi toutes les deux.
@@ -96,12 +105,14 @@ public enum LoadDropRule {
 
     /// La baisse du jour, ou `nil`. `daysSinceLast` : les jours depuis la dernière séance avec l'exercice ; `recentSets` : les
     /// séries hors échauffement de ses dernières séances hors décharge, de la plus récente à la plus ancienne ; `plateau` :
-    /// un plateau est détecté sur l'exercice. Pour un exercice tenu, la fourchette se lit en secondes.
+    /// un plateau est détecté sur l'exercice ; `painReturn` : l'exercice revient après la guérison d'une douleur qui l'avait écarté.
+    /// Pour un exercice tenu, la fourchette se lit en secondes.
     public static func drop(daysSinceLast: Int?, recentSets: [[WorkoutSet]], exercise: RoutineExercise,
-                            tracksDuration: Bool, plateau: Bool = false) -> LoadDrop? {
+                            tracksDuration: Bool, plateau: Bool = false, painReturn: Bool = false) -> LoadDrop? {
         if let days = daysSinceLast, let percent = layoffPercent(daysSinceLast: days) {
             return LoadDrop(reason: .layoff(weeks: days / 7), percent: percent)
         }
+        if painReturn { return LoadDrop(reason: .painReturn, percent: painReturnPercent) }
         if plateau { return LoadDrop(reason: .plateau, percent: plateauPercent) }
         guard recentSets.count >= 2 else { return nil }
         let tallies = recentSets.prefix(2).map { misses(in: $0, exercise: exercise, tracksDuration: tracksDuration) }

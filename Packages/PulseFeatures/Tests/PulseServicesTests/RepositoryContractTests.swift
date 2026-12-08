@@ -10,5 +10,6 @@ struct RepositoryContractTests {
         #expect(try await RepositoryContract.workouts(InMemoryWorkoutRepository()) == [])
         #expect(try await RepositoryContract.supplements(InMemorySupplementRepository()) == [])
         #expect(try await RepositoryContract.personalRecords(InMemoryPersonalRecordRepository()) == [])
+        #expect(try await RepositoryContract.painEpisodes(InMemoryPainEpisodeRepository()) == [])
     }
 }

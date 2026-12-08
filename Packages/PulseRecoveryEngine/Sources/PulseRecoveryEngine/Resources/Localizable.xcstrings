@@ -321,6 +321,22 @@
         }
       }
     },
+    "Reprise après ta douleur : −%lld %%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back after your pain: −%lld%%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise après ta douleur : −%lld %%"
+          }
+        }
+      }
+    },
     "Séance remplacée par %lld min de mobilité ou du repos, au choix" : {
       "localizations" : {
         "en" : {

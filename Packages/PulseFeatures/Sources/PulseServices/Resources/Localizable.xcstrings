@@ -465,6 +465,38 @@
         }
       }
     },
+    "%@ remplacé par %@ : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ replaced by %@: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ remplacé par %@ : %@"
+          }
+        }
+      }
+    },
+    "%@ retiré : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ removed: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ retiré : %@"
+          }
+        }
+      }
+    },
     "%@ µg" : {
       "localizations" : {
         "en" : {
@@ -925,6 +957,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld h %@"
+          }
+        }
+      }
+    },
+    "%lld jours" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld jours"
+                }
+              }
+            }
           }
         }
       }
@@ -2041,6 +2113,62 @@
         }
       }
     },
+    "Depuis %lld jours" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "For %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "For %lld days"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depuis %lld jour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Depuis %lld jours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Depuis aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Since today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis aujourd'hui"
+          }
+        }
+      }
+    },
     "Dernière fois %@" : {
       "localizations" : {
         "en" : {
@@ -2069,6 +2197,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernière fois : %@"
+          }
+        }
+      }
+    },
+    "Douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Douleur"
           }
         }
       }
@@ -2201,6 +2345,54 @@
         }
       }
     },
+    "Genoux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knees"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genoux"
+          }
+        }
+      }
+    },
+    "Guéri" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Healed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guéri"
+          }
+        }
+      }
+    },
+    "Gêne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discomfort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gêne"
+          }
+        }
+      }
+    },
     "Heure fixe" : {
       "localizations" : {
         "en" : {
@@ -2229,6 +2421,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Je débute"
+          }
+        }
+      }
+    },
+    "Je ne peux pas l'utiliser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I can't use it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ne peux pas l'utiliser"
           }
         }
       }
@@ -2345,6 +2553,22 @@
         }
       }
     },
+    "Lombaires" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lower back"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lombaires"
+          }
+        }
+      }
+    },
     "Magnésium" : {
       "localizations" : {
         "en" : {
@@ -2373,6 +2597,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Matin"
+          }
+        }
+      }
+    },
+    "Moins d'un jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less than a day"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins d'un jour"
           }
         }
       }
@@ -2521,6 +2761,22 @@
         }
       }
     },
+    "Pareil ou pire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same or worse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pareil ou pire"
+          }
+        }
+      }
+    },
     "Pas encore de 1RM estimé pour %@ : il vient d'une série de 12 répétitions au plus avec une charge." : {
       "localizations" : {
         "en" : {
@@ -2581,6 +2837,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus de 5 ans"
+          }
+        }
+      }
+    },
+    "Poignets" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrists"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poignets"
           }
         }
       }
@@ -2889,6 +3161,54 @@
         }
       }
     },
+    "Ton bas du dos, ça va mieux ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is your lower back feeling better?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton bas du dos, ça va mieux ?"
+          }
+        }
+      }
+    },
+    "Ton genou, ça va mieux ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is your knee feeling better?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton genou, ça va mieux ?"
+          }
+        }
+      }
+    },
+    "Ton poignet, ça va mieux ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is your wrist feeling better?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton poignet, ça va mieux ?"
+          }
+        }
+      }
+    },
     "Ton score de récupération est de %lld sur 100 : %@, %@." : {
       "localizations" : {
         "en" : {
@@ -2969,6 +3289,22 @@
         }
       }
     },
+    "Ton épaule, ça va mieux ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Is your shoulder feeling better?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton épaule, ça va mieux ?"
+          }
+        }
+      }
+    },
     "Trap bar" : {
       "localizations" : {
         "en" : {
@@ -2981,6 +3317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trap bar"
+          }
+        }
+      }
+    },
+    "Un peu mieux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A bit better"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un peu mieux"
           }
         }
       }
@@ -3145,6 +3497,22 @@
         }
       }
     },
+    "bas du dos douloureux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sore lower back"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bas du dos douloureux"
+          }
+        }
+      }
+    },
     "fatigue modérée" : {
       "localizations" : {
         "en" : {
@@ -3193,6 +3561,22 @@
         }
       }
     },
+    "genou douloureux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sore knee"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "genou douloureux"
+          }
+        }
+      }
+    },
     "lest de %@" : {
       "localizations" : {
         "en" : {
@@ -3205,6 +3589,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lest de %@"
+          }
+        }
+      }
+    },
+    "poignet douloureux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sore wrist"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "poignet douloureux"
           }
         }
       }
@@ -3321,6 +3721,22 @@
         }
       }
     },
+    "Ça dure ou ça te bloque : montre-le à un médecin ou à un kiné. Pulse adapte tes séances mais ne pose pas de diagnostic." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If it lasts or holds you back, have a doctor or a physio look at it. Pulse adapts your workouts but doesn't diagnose."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça dure ou ça te bloque : montre-le à un médecin ou à un kiné. Pulse adapte tes séances mais ne pose pas de diagnostic."
+          }
+        }
+      }
+    },
     "Électrolytes" : {
       "localizations" : {
         "en" : {
@@ -3333,6 +3749,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Électrolytes"
+          }
+        }
+      }
+    },
+    "Épaules" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shoulders"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épaules"
+          }
+        }
+      }
+    },
+    "épaule douloureuse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sore shoulder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "épaule douloureuse"
           }
         }
       }

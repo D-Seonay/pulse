@@ -33,6 +33,9 @@ public final class DayRefresher: Sendable {
     private let relocation: (any HealthDataRelocating)?
     /// Les meilleurs segments des courses Pulse, calculés une fois par course pour les records (5 km, 10 km, semi).
     private let runBestEfforts: RunBestEffortIndex?
+    /// Les douleurs en cours d'année (#245) : les exercices du jour qui sollicitent une zone douloureuse sont remplacés ou
+    /// retirés, sans toucher au programme enregistré.
+    private let pains: PainService?
     private let calendar: Calendar
     private let now: @Sendable () -> Date
     /// La file des opérations du passage. C'est celle des écritures de `planning` quand il est fourni : un déplacement ou un
@@ -49,6 +52,8 @@ public final class DayRefresher: Sendable {
         var forScore: PlannedDay?
         /// Vrai pendant une semaine de décharge acceptée (spec M6 §10).
         var deload = false
+        /// Ce que les douleurs en cours ont changé au jour prévu, déjà appliqué à `display` et `forScore` (#245).
+        var painChanges: [PainChange] = []
     }
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, recovery: any RecoveryRepository,
@@ -57,7 +62,8 @@ public final class DayRefresher: Sendable {
                 scheduledDays: (any ScheduledDayRepository)? = nil, workoutHistory: WorkoutHistory? = nil,
                 bodyHistory: BodyHistory? = nil, antiInterference: AntiInterferenceService? = nil,
                 planning: PlanningService? = nil, relocation: (any HealthDataRelocating)? = nil,
-                runBestEfforts: RunBestEffortIndex? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                runBestEfforts: RunBestEffortIndex? = nil, pains: PainService? = nil, calendar: Calendar,
+                now: @escaping @Sendable () -> Date) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -74,6 +80,7 @@ public final class DayRefresher: Sendable {
         self.queue = planning?.writes ?? SerialTaskQueue()
         self.relocation = relocation
         self.runBestEfforts = runBestEfforts
+        self.pains = pains
         self.calendar = calendar
         self.now = now
     }
@@ -165,7 +172,7 @@ public final class DayRefresher: Sendable {
         let sleepGoal = profileReadFailed ? nil : SleepGoal.minutes(of: profile)
         let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
-        let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload)
+        let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload, painChanges: plan.painChanges)
         // L'ambiance et l'apparence des widgets suivent le profil lu, même sans score ; un profil illisible laisse celles déjà
         // partagées.
         if let profile {
@@ -201,7 +208,7 @@ public final class DayRefresher: Sendable {
     }
 
     private func publish(_ scored: DailyRecovery, plan: DayPlan) async {
-        let session = TodaySession(plannedDay: plan.display, recovery: scored, deload: plan.deload)
+        let session = TodaySession(plannedDay: plan.display, recovery: scored, deload: plan.deload, painChanges: plan.painChanges)
         await widgets.publish(await snapshot(scored, session: session, profile: await loadProfile().profile))
     }
 
@@ -238,9 +245,15 @@ public final class DayRefresher: Sendable {
                 return DayPlan(display: .noProgram, forScore: nil)
             }
         }
-        let planned = TodayPlanner.plan(program: program, on: now, calendar: calendar, overrides: await overrides(now: now))
+        var planned = TodayPlanner.plan(program: program, on: now, calendar: calendar, overrides: await overrides(now: now))
         let deload = Deload.status(profile: profile, now: now, calendar: calendar).isActive
-        return DayPlan(display: planned, forScore: planned, deload: deload)
+        var painChanges: [PainChange] = []
+        if let pains, case .strength(let day) = planned {
+            let adjusted = pains.adjust(day, profile: profile, episodes: await pains.episodesOrNone())
+            planned = .strength(adjusted.day)
+            painChanges = adjusted.changes
+        }
+        return DayPlan(display: planned, forScore: planned, deload: deload, painChanges: painChanges)
     }
 
     /// Les lignes de la semaine datée d'aujourd'hui et des 7 jours suivants ; aucune si leur lecture échoue.
