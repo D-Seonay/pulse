@@ -45,7 +45,7 @@ let package = Package(
         ),
         .target(
             name: "CheckInFeature",
-            dependencies: [domain, recoveryEngine, designSystem],
+            dependencies: ["PulseServices", domain, recoveryEngine, designSystem],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -139,7 +139,7 @@ let package = Package(
         ),
         .testTarget(
             name: "CheckInFeatureTests",
-            dependencies: [localeTesting, "CheckInFeature", domain],
+            dependencies: [localeTesting, "CheckInFeature", "PulseServices", domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
@@ -171,7 +171,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ProfileFeatureTests",
-            dependencies: [localeTesting, "ProfileFeature", "PulseServices", designSystem, domain, content],
+            dependencies: [localeTesting, "ProfileFeature", "PulseServices", "CheckInFeature", designSystem, domain, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

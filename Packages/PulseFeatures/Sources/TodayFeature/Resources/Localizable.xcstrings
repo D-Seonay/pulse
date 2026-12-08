@@ -49,6 +49,22 @@
         }
       }
     },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        }
+      }
+    },
     "%@ — %@" : {
       "localizations" : {
         "en" : {
@@ -207,6 +223,22 @@
         }
       }
     },
+    "Choisis la zone et l'intensité : la séance du jour s'adapte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the area and how bad it is: today's workout adapts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis la zone et l'intensité : la séance du jour s'adapte"
+          }
+        }
+      }
+    },
     "Crée une routine dans l'onglet Séance : tu pourras la lancer d'ici." : {
       "localizations" : {
         "en" : {
@@ -235,6 +267,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créer une routine"
+          }
+        }
+      }
+    },
+    "Douleurs en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Douleurs en cours"
           }
         }
       }
@@ -361,6 +409,22 @@
         }
       }
     },
+    "J'ai une douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm in pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai une douleur"
+          }
+        }
+      }
+    },
     "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits." : {
       "localizations" : {
         "en" : {
@@ -399,6 +463,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same warm-up, same effort, same recovery: just fewer reps."
+          }
+        }
+      }
+    },
+    "Noté, douleur guérie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it, pain healed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté, douleur guérie."
+          }
+        }
+      }
+    },
+    "Noté. Pulse te redemande dans 3 jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it. Pulse will ask again in 3 days."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté. Pulse te redemande dans 3 jours."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ta douleur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your pain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ta douleur."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ta réponse." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your answer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ta réponse."
+          }
+        }
+      }
+    },
+    "Signaler une autre douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report another pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler une autre douleur"
+          }
+        }
+      }
+    },
+    "Suivi de ta douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pain check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi de ta douleur"
+          }
+        }
+      }
+    },
+    "Ta séance du jour laisse ces zones au repos. Pulse te demande tous les 3 jours si ça va mieux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's workout lets these areas rest. Pulse asks every 3 days whether it's better."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta séance du jour laisse ces zones au repos. Pulse te demande tous les 3 jours si ça va mieux."
+          }
+        }
+      }
+    },
+    "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your program doesn't change: the exercise comes back when you answer “Healed”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »."
           }
         }
       }

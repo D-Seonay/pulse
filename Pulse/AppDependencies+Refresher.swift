@@ -1,4 +1,5 @@
 import Foundation
+import PulseContent
 import PulseDomain
 import PulsePersistence
 import PulseServices
@@ -22,6 +23,14 @@ extension AppDependencies {
         var container: ModelContainer
         /// Le cache des meilleurs segments, le même que celui de la course : ses écritures passent par un seul acteur.
         var runBestEfforts: any RunBestEffortStore
+        /// Les douleurs en cours d'année : la séance du jour écarte les exercices qui sollicitent une zone douloureuse (#245).
+        var pains: PainService
+    }
+
+    /// Le seul service des douleurs en cours d'année (#245), sur le magasin synchronisé.
+    static func makePains(_ wiring: Wiring, container: ModelContainer, content: ContentLibrary) -> PainService {
+        PainService(repository: SwiftDataPainEpisodeRepository(modelContainer: container), library: content,
+                    calendar: wiring.calendar, now: wiring.now)
     }
 
     /// Le passage du jour : les nuits, puis les courses et les vélos quand la source Apple Santé sait les lire (spec M6 §3), le
@@ -54,6 +63,6 @@ extension AppDependencies {
             runBestEfforts: RunBestEffortIndex(
                 workouts: stores.storedWorkouts, tracks: SwiftDataRunTrackRepository(modelContainer: stores.container),
                 store: stores.runBestEfforts, health: wiring.healthSource as? any HealthRunPathSource),
-            calendar: calendar, now: wiring.now)
+            pains: stores.pains, calendar: calendar, now: wiring.now)
     }
 }

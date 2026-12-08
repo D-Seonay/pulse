@@ -92,6 +92,8 @@ struct AppDependencies: Sendable {
     let run: RunDependencies
     /// Les photos de séance et de corps, avec le verrou et l'authentification des photos de corps.
     let photos: PhotoDependencies
+    /// Le seul chemin vers les douleurs en cours d'année (#245) : l'accueil, le Profil, la séance du jour et la séance en direct.
+    let pains: PainService
     let inspector: any StoreInspector
     /// La dernière synchronisation iCloud réussie et la dernière erreur ; rien à dire hors du mode iCloud.
     let cloudSync: any CloudSyncMonitoring
@@ -258,7 +260,8 @@ struct AppDependencies: Sendable {
         let stores = RefresherStores(
             profiles: profiles, programs: programs, recovery: recovery, storedWorkouts: storedWorkouts, scheduledDays: scheduledDays,
             userExercises: userExercises, bodyMeasurements: bodyMeasurements, healthCache: healthCache, activity: activity,
-            planning: planning, container: container, runBestEfforts: UserDefaultsRunBestEffortStore(suiteName: wiring.defaultsSuite))
+            planning: planning, container: container, runBestEfforts: UserDefaultsRunBestEffortStore(suiteName: wiring.defaultsSuite),
+            pains: makePains(wiring, container: container, content: content))
         let refresher = makeRefresher(wiring, stores: stores, scores: scores)
         let personalRecords = SwiftDataPersonalRecordRepository(modelContainer: container)
         let records = RecordsService(workouts: workouts, records: personalRecords, userExercises: userExercises,
@@ -272,7 +275,8 @@ struct AppDependencies: Sendable {
         let liveSession = ActiveSessionService(
             store: activeSession, workouts: workouts, profiles: profiles, settings: exerciseSettings, userExercises: userExercises,
             records: records, library: content, restNotifier: wiring.restNotifier, activity: wiring.sessionActivity, calendar: calendar,
-            now: wiring.now, health: healthExporter(wiring, workouts, profiles, bodyMeasurements), sessionPhotos: photos.sessionRepository)
+            now: wiring.now, health: healthExporter(wiring, workouts, profiles, bodyMeasurements), sessionPhotos: photos.sessionRepository,
+            pains: stores.pains)
         return AppDependencies(
             health: wiring.health, healthSource: wiring.healthSource, notifications: wiring.notifications,
             liveSessionNotifications: wiring.liveSessionNotifications, checkInReminders: checkIns(wiring, stores, refresher),
@@ -289,7 +293,8 @@ struct AppDependencies: Sendable {
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
             sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
-            photos: photos, inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
+            photos: photos, pains: stores.pains,
+            inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
             cloudSync: wiring.cloudSync, exporter: makeExporter(container: container, content: content),
             eraser: makeEraser(wiring, container: container, refresher: refresher),
             seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus)
@@ -328,13 +333,6 @@ struct AppDependencies: Sendable {
 // MARK: - Données
 
 extension AppDependencies {
-    /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
-    static var appVersion: String {
-        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
-        return "\(short) (\(build))"
-    }
-
     /// Les exports JSON et CSV, avec la version de l'app et celle du contenu.
     private static func makeExporter(container: ModelContainer, content: ContentLibrary) -> any DataExporter {
         SwiftDataExporter(container: container, appVersion: appVersion, contentVersion: content.contentVersion,

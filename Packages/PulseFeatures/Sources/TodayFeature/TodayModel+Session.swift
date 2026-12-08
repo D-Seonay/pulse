@@ -5,10 +5,13 @@ import PulseServices
 /// Une feuille ouverte depuis la carte « Séance du jour ».
 public enum TodaySheet: Identifiable, Equatable {
     case mobility
+    /// « J'ai une douleur » (#245).
+    case painReport
 
     public var id: String {
         switch self {
         case .mobility: "mobility"
+        case .painReport: "painReport"
         }
     }
 }

@@ -47,7 +47,7 @@ extension AppDependencies {
                          activeSession: liveSession, library: content, calendar: calendar, now: now,
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
-                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals,
+                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals, pains: pains,
                          onDataChanged: onDataChanged)
     }
 
@@ -62,7 +62,7 @@ extension AppDependencies {
         TrainEnvironment(profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
                          exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
                          importer: hevyImporter, library: content, activeSession: liveSession, scheduledDays: scheduledDays,
-                         calendar: calendar, now: now, sessionPhotos: photos.sessions, onDataChanged: onDataChanged)
+                         calendar: calendar, now: now, sessionPhotos: photos.sessions, onDataChanged: onDataChanged, pains: pains)
     }
 
     func planningEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> PlanningEnvironment {
@@ -119,7 +119,14 @@ extension AppDependencies {
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync, restSounds: restSounds)
+            cloudSync: cloudSync, restSounds: restSounds, pains: pains)
+    }
+
+    /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
+    static var appVersion: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return "\(short) (\(build))"
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou

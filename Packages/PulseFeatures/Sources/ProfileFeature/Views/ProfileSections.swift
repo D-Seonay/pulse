@@ -268,6 +268,8 @@ private struct BadgeProgressBar: View {
 struct ProfileLinks: View {
     /// Une synchronisation iCloud en échec depuis plus d'un jour ; elle remplace le détail de « Mes données ».
     var syncWarning: String?
+    /// Vrai avec le service des douleurs : la ligne « Douleurs » ouvre leur historique (#245).
+    var offersPains = false
     let onOpenStats: () -> Void
 
     var body: some View {
@@ -279,6 +281,10 @@ struct ProfileLinks: View {
             .buttonStyle(PressableButtonStyle())
             link(.supplements, systemImage: "pills", title: String(localized: "Compléments", bundle: .module),
                  detail: String(localized: "Prises du jour, stock et régularité", bundle: .module))
+            if offersPains {
+                link(.pains, systemImage: "bandage", title: String(localized: "Douleurs", bundle: .module),
+                     detail: String(localized: "Signaler une douleur, suivre son retour", bundle: .module))
+            }
             link(.settings, systemImage: "gearshape", title: String(localized: "Paramètres", bundle: .module),
                  detail: String(localized: "Profil, Apple Santé, séance et notifications", bundle: .module))
             link(.myData, systemImage: "externaldrive", title: String(localized: "Mes données", bundle: .module),
