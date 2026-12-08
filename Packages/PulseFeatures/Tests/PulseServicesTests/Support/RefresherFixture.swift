@@ -147,7 +147,7 @@ struct RefresherFixture {
     init(scenario: HealthScenario, at start: String = "2026-11-02T08:00", holdingNotificationsAt gate: Gate? = nil,
          holdingPublishesAt publishGate: Gate? = nil, holdingPlanningWritesAt planningGate: Gate? = nil, planning: Bool = false,
          bodySamples: [BodySignal: [CachedHealthSample]] = [:], relocation: (any HealthDataRelocating)? = nil,
-         nightSource: (any HealthSampleSource)? = nil) {
+         nightSource: (any HealthSampleSource)? = nil, cycle: CycleTracking? = nil) {
         let calendar = TestClock.calendar
         let clock = MutableClock(start)
         let recovery = InMemoryRecoveryRepository(calendar: calendar)
@@ -187,8 +187,8 @@ struct RefresherFixture {
                                      profiles: profiles, windows: InMemoryHealthReadWindowStore(), calendar: calendar),
             antiInterference: rules, planning: planningService, relocation: relocation,
             runBestEfforts: RunBestEffortIndex(workouts: workouts, tracks: runTracks, store: runBestEfforts),
-            pains: PainService(repository: pains, library: .bundled, calendar: calendar, now: { clock.now }), calendar: calendar,
-            now: { clock.now })
+            pains: PainService(repository: pains, library: .bundled, calendar: calendar, now: { clock.now }), cycle: cycle,
+            calendar: calendar, now: { clock.now })
     }
 
     /// PPL 3 adopté (lundi Push, mardi repos), et un profil dont l'onboarding est terminé, sauf si `onboarded` est faux,

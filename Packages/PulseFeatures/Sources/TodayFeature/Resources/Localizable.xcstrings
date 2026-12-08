@@ -247,6 +247,46 @@
         }
       }
     },
+    "Allure cible %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target pace %@"
+          }
+        }
+      }
+    },
+    "Allure cible : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target pace: %@"
+          }
+        }
+      }
+    },
+    "Allure des efforts %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace %@"
+          }
+        }
+      }
+    },
+    "Allure des efforts : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace: %@"
+          }
+        }
+      }
+    },
     "1 séance faite" : {
       "localizations" : {
         "en" : {
@@ -269,6 +309,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune séance prévue"
+          }
+        }
+      }
+    },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
           }
         }
       }
@@ -327,6 +377,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créer une routine"
+          }
+        }
+      }
+    },
+    "D'après ta sortie de %@ en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your %@ run in %@ on %@"
+          }
+        }
+      }
+    },
+    "D'après ton 10 km en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your 10K in %@ on %@"
+          }
+        }
+      }
+    },
+    "D'après ton 5 km en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your 5K in %@ on %@"
+          }
+        }
+      }
+    },
+    "D'après ton semi-marathon en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your half marathon in %@ on %@"
           }
         }
       }
@@ -437,12 +527,32 @@
         }
       }
     },
+    "Fatigue modérée : %lld s/km plus lente que d'habitude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate fatigue: %lld s/km slower than usual."
+          }
+        }
+      }
+    },
     "Fatigue modérée : remplace le fractionné par une sortie facile de %lld min." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moderate fatigue: replace the intervals with an easy %lld-min run."
+          }
+        }
+      }
+    },
+    "Fatigue modérée : sortie longue raccourcie de 20 %, à allure facile." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate fatigue: long run cut by 20%, at an easy pace."
           }
         }
       }
@@ -517,6 +627,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimated duration: warm-up, efforts, recoveries and cool-down, with distance efforts at 6 min/km."
+          }
+        }
+      }
+    },
+    "Même allure facile, seulement moins longtemps : la fatigue ne s'accumule pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same easy pace, just shorter: fatigue doesn't build up."
+          }
+        }
+      }
+    },
+    "Masquer le bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the weekly review"
           }
         }
       }
@@ -1017,6 +1147,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchro, %@, %@"
+          }
+        }
+      }
+    },
+    "Ta semaine est prête : séances, sommeil, records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week is ready: workouts, sleep, records."
+          }
+        }
+      }
+    },
+    "Voir le bilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the review"
           }
         }
       }
@@ -5204,6 +5354,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "demain"
+          }
+        }
+      }
+    },
+    "Phase lutéale : VFC comparée à tes cycles précédents." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal phase: HRV compared with your previous cycles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase lutéale : VFC comparée à tes cycles précédents."
+          }
+        }
+      }
+    },
+    "Phase lutéale : pas encore assez de cycles pour comparer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal phase: not enough cycles yet to compare."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase lutéale : pas encore assez de cycles pour comparer."
+          }
+        }
+      }
+    },
+    "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR: the lowest of your night, compared with that of your previous luteal phases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes."
+          }
+        }
+      }
+    },
+    "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR: the Apple Health value closest to when you woke up, compared with that of your previous luteal phases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes."
           }
         }
       }

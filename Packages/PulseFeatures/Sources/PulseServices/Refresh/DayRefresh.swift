@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseRecoveryEngine
 
 /// Ce que le rafraîchissement du jour a lu et décidé, pour l'écran d'accueil.
 public struct DayRefresh: Sendable, Equatable {
@@ -16,8 +17,12 @@ public struct DayRefresh: Sendable, Equatable {
     /// Le programme actif relu ; `nil` sans programme actif ou s'il n'a pas pu être lu.
     public var program: Program?
 
+    /// La phase du cycle du jour, quand « Tenir compte de mon cycle » est allumé et qu'elle s'estime (#243).
+    public var cycle: CycleContext?
+
     public init(profile: UserProfile?, nights: [NightSample], readAt: Date?, plannedDay: PlannedDay, score: TodayScore?,
-                session: TodaySession, checkIn: CheckIn?, program: Program? = nil) {
+                session: TodaySession, checkIn: CheckIn?, program: Program? = nil,
+                cycle: CycleContext? = nil) {
         self.profile = profile
         self.nights = nights
         self.readAt = readAt
@@ -26,6 +31,7 @@ public struct DayRefresh: Sendable, Equatable {
         self.session = session
         self.checkIn = checkIn
         self.program = program
+        self.cycle = cycle
     }
 
     /// Un rafraîchissement qui n'a rien lu : ni nuits, ni programme, ni score.

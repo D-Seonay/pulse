@@ -6,7 +6,7 @@ struct SettingsPagesTests {
     /// Les onze sections de l'ancien écran, dans leur ordre, avec leurs réglages.
     static let formerSections: [(title: String, settings: [SettingID])] = [
         ("Mon profil", [.firstName, .birthDate, .sex, .trainingAge, .height]),
-        ("Apple Santé", [.healthConnect, .healthKinds, .healthRefresh, .noWatch]),
+        ("Apple Santé", [.healthConnect, .healthKinds, .healthRefresh, .noWatch, .considerCycle]),
         ("Moteur d'adaptation", [.adaptationEnabled, .upperIncrement, .lowerIncrement]),
         ("Règles anti-interférence", [.antiInterferenceRules]),
         ("Séance", [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps, .barWeights, .availablePlates]),
@@ -15,7 +15,7 @@ struct SettingsPagesTests {
         ("Astuces", [.reviewTips]),
         ("Sommeil", [.sleepGoal, .weekdayWake, .weekendWake, .bedtimeReminder, .bedtimeLead]),
         ("Notifications", [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime, .supplementReminders,
-                           .restEndNotification]),
+                           .restEndNotification, .weekReviewReminder, .weekReviewReminderTime]),
         ("À propos", [.version, .rateApp, .licences, .diagnostics, .medicalNotice])
     ]
 

@@ -34,6 +34,9 @@ public struct TodayEnvironment: Sendable {
     public var pains: PainService?
     /// Les bilans de fin de bloc écartés (« Plus tard », #247).
     public var blockReviewDismissals: any BlockReviewDismissals
+    /// Le cache des meilleurs segments des courses, d'où vient l'allure cible de la course du jour avec les sorties récentes ;
+    /// `nil` : seules les sorties entières comptent.
+    public var runEfforts: (any RunBestEffortStore)?
     /// Appelé après un check-in ou un ressenti enregistré : le score du jour a changé, la racine de l'app relit ses onglets
     /// (#207) ; rien par défaut.
     public var onDataChanged: DataChangeHandler
@@ -45,7 +48,7 @@ public struct TodayEnvironment: Sendable {
                 checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil,
                 planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals(),
                 pains: PainService? = nil, blockReviewDismissals: any BlockReviewDismissals = InMemoryBlockReviewDismissals(),
-                onDataChanged: @escaping DataChangeHandler = {}) {
+                runEfforts: (any RunBestEffortStore)? = nil, onDataChanged: @escaping DataChangeHandler = {}) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -63,6 +66,7 @@ public struct TodayEnvironment: Sendable {
         self.catchUpDismissals = catchUpDismissals
         self.pains = pains
         self.blockReviewDismissals = blockReviewDismissals
+        self.runEfforts = runEfforts
         self.onDataChanged = onDataChanged
     }
 }

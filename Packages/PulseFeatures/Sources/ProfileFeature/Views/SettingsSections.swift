@@ -35,6 +35,10 @@ struct ProfileSettingsSection: View {
             .pickerStyle(.menu)
             .tint(PulsePalette.text2)
             .frame(minHeight: 44)
+            // La silhouette de femme choisie : « Tenir compte de mon cycle » est proposé ici aussi, coupé par défaut (#243).
+            if profile.sex == .female {
+                CycleSettingsRows(model: model, explanation: CycleSettingsText.profileOffer, showsReading: false)
+            }
             trainingAge
             SettingsHeightRow(model: model, heightCm: profile.heightCm)
         }
@@ -233,7 +237,7 @@ struct SettingsTextField: View {
 struct HealthSettingsSection: View {
     /// L'ordre de la spec : le sommeil et la variabilité d'abord, le corps à la fin.
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
-    nonisolated static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch]
+    nonisolated static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch, .considerCycle]
 
     let model: SettingsModel
     /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.
@@ -278,6 +282,7 @@ struct HealthSettingsSection: View {
                 PulseAnnouncement.post(isRefreshing ? ProfileText.healthReadStarted : ProfileText.healthReadFinished)
             }
             noWatchRows
+            CycleSettingsRows(model: model, explanation: CycleSettingsText.explanation)
         } footer: {
             Text(footer)
         }

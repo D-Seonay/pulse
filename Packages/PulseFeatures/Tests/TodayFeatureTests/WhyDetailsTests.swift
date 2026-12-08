@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseLocaleTesting
 import PulseRecoveryEngine
 import PulseServices
 import Testing
@@ -61,5 +62,52 @@ struct WhyDetailsTests {
 
     @Test func noCheckInNoFeeling() throws {
         #expect(try WhyFixture.content(WhyFixture.recovery()).feeling == nil)
+    }
+
+    // MARK: - Cycle (#243)
+
+    private func cycle(_ phase: CyclePhase, hrv: Bool, rhr: Bool) -> RecoveryInsight {
+        var luteal = insight
+        luteal.cycle = CycleInsight(phase: phase, hrvComparedToCycles: hrv, restingHeartRateComparedToCycles: rhr)
+        return luteal
+    }
+
+    @Test func lutealPhaseComparedToPreviousCycles() {
+        #expect(WhyDetails.lines(recovery: WhyFixture.recovery(), insight: cycle(.luteal, hrv: true, rhr: true)) == [
+            "Phase lutéale : VFC comparée à tes cycles précédents.",
+            "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes.",
+            "Dette de sommeil : 3 h 40 sur 7 nuits, qui compte pour 30 % du sommeil."
+        ])
+    }
+
+    @Test func lutealPhaseWithoutEnoughCyclesSaysSo() {
+        #expect(WhyDetails.lines(recovery: WhyFixture.recovery(), insight: cycle(.luteal, hrv: false, rhr: false)) == [
+            "Ligne de base VFC : médiane de tes 14 nuits d'avant.",
+            "FC au repos : la plus basse de ta nuit, comparée à celle de tes 7 nuits d'avant.",
+            "Phase lutéale : pas encore assez de cycles pour comparer.",
+            "Dette de sommeil : 3 h 40 sur 7 nuits, qui compte pour 30 % du sommeil."
+        ])
+    }
+
+    /// Hors phase lutéale, le cycle ne se dit pas : Pulse n'est pas un outil de suivi du cycle.
+    @Test func otherPhasesSayNothingAboutTheCycle() {
+        for phase in [CyclePhase.menstrual, .follicular, .ovulation] {
+            #expect(WhyDetails.lines(recovery: WhyFixture.recovery(), insight: cycle(phase, hrv: false, rhr: false))
+                == WhyDetails.lines(recovery: WhyFixture.recovery(), insight: insight))
+        }
+    }
+
+    @Test func theAppleFallbackIsNamedInTheLutealPhase() {
+        #expect(WhyDetails.lutealRestingHeartRate(.appleNearWake) == """
+            FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales \
+            précédentes.
+            """)
+    }
+
+    @Test func lutealLinesReadInEnglish() {
+        AppLanguage.inEnglish {
+            #expect(WhyDetails.lutealHRV == "Luteal phase: HRV compared with your previous cycles.")
+            #expect(WhyDetails.lutealTooFewCycles == "Luteal phase: not enough cycles yet to compare.")
+        }
     }
 }

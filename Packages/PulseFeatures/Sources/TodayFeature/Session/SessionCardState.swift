@@ -33,6 +33,10 @@ struct RunCard: Equatable {
     /// La cible dite par VoiceOver, quand elle diffère de l'affichage (les blocs d'un fractionné guidé).
     var targetSpoken: String?
     var suggestion: String?
+    /// « Allure cible 6:10–6:40 /km », ou « Allure des efforts 4:45–4:55 /km » d'un fractionné guidé ; `nil` sans cible.
+    var pace: String?
+    /// La cible dite par VoiceOver : « Allure cible : 6 minutes 10 à 6 minutes 40 par kilomètre ».
+    var paceSpoken: String?
     var launch: RunLaunch
     /// Une course est déjà terminée aujourd'hui : ni consigne ni « Démarrer la course ».
     var isDone = false
@@ -58,13 +62,15 @@ enum SessionCardState: Equatable {
 
     /// Une séance en cours prime sur tout le reste. Le bilan de la séance faite ne remplace que la carte de musculation : un jour de
     /// repos, de course ou de mobilité garde la sienne. Une course faite aujourd'hui (`runDone`) retire le départ de la carte de
-    /// course. `programID` est le programme actif, que la course lancée rappelle.
+    /// course. `programID` est le programme actif, que la course lancée rappelle. `paceSource` : le meilleur effort récent, d'où
+    /// vient l'allure cible d'une course.
     static func make(session: TodaySession, score: TodayScore?, directory: ExerciseDirectory, done: DoneCard? = nil,
-                     runDone: Bool = false, inProgressTitle: String? = nil, programID: UUID? = nil) -> SessionCardState {
+                     runDone: Bool = false, inProgressTitle: String? = nil, programID: UUID? = nil,
+                     paceSource: RunPaceEffort? = nil) -> SessionCardState {
         if let inProgressTitle {
             return .inProgress(title: inProgressTitle)
         }
-        let state = planned(session: session, score: score, directory: directory, programID: programID)
+        let state = planned(session: session, score: score, directory: directory, programID: programID, paceSource: paceSource)
         if case .strength = state, let done {
             return .done(done)
         }
@@ -79,7 +85,7 @@ enum SessionCardState: Equatable {
     /// Sans score du jour (avant 4 h, check-in à faire), la séance reste planifiée : aucun ajustement n'est proposé,
     /// et « Séance d'origine » serait refusée faute de score à modifier.
     private static func planned(session: TodaySession, score: TodayScore?, directory: ExerciseDirectory,
-                                programID: UUID?) -> SessionCardState {
+                                programID: UUID?, paceSource: RunPaceEffort?) -> SessionCardState {
         let today: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
         let status = today == nil ? .planned : session.status
         switch session.plannedDay {
@@ -92,13 +98,17 @@ enum SessionCardState: Equatable {
         case .run(let day):
             let suggestion = status == .adjusted ? session.adjusted.flatMap(runSuggestion) : nil
             // L'ajustement ne part avec la course que tant qu'il tient : « Séance d'origine » rétablie, la course reste telle que prévue.
-            let launch = RunLaunch.planned(day, programID: programID, adjusted: status == .adjusted ? session.adjusted : nil)
+            // Sans score, l'allure cible reste celle d'un jour ordinaire ; en fatigue modérée, elle glisse de 10 s/km.
+            let launch = RunLaunch.planned(day, programID: programID, adjusted: status == .adjusted ? session.adjusted : nil,
+                                           paceSource: paceSource, easesPace: today != nil && session.easesRunPace)
             // Un fractionné guidé montre ses blocs tels qu'ils partiront, allégés en fatigue modérée ; échangé contre une sortie
             // facile, la durée estimée avec laquelle elle partira.
             return .run(RunCard(title: day.runType?.localizedName ?? day.name,
                                 target: launch.intervals.map(PulseIntervalText.summary)
                                     ?? runTarget(minutes: launch.targetMinutes, kilometres: launch.targetKm),
                                 targetSpoken: launch.intervals.map(PulseIntervalText.summarySpoken), suggestion: suggestion,
+                                pace: launch.paceTarget.map { paceText($0) },
+                                paceSpoken: launch.paceTarget.map { paceText($0, spoken: true) },
                                 launch: launch))
         case .strength(let day):
             var state = strength(day, session: session, status: status, directory: directory)
@@ -152,6 +162,9 @@ enum SessionCardState: Equatable {
             }
             return String(localized: "Fatigue modérée : remplace le fractionné par une sortie facile de même durée.", bundle: .module)
         }
+        if adjusted.adjustments.contains(where: { $0.kind == .shorterRun }) {
+            return String(localized: "Fatigue modérée : sortie longue raccourcie de 20 %, à allure facile.", bundle: .module)
+        }
         if let lighter = adjusted.adjustments.first(where: { $0.kind == .lighterIntervals }),
            let after = adjusted.day.runIntervals?.repetitions {
             let before = after + Int(abs(lighter.value ?? 0))
@@ -159,6 +172,20 @@ enum SessionCardState: Equatable {
                           bundle: .module)
         }
         return nil
+    }
+
+    /// « Allure cible 6:10–6:40 /km », « Allure des efforts 4:45–4:55 /km » ; `spoken` : « Allure cible : 6 minutes 10 à
+    /// 6 minutes 40 par kilomètre ». Par mile dans une région en miles.
+    static func paceText(_ target: RunPaceTarget, spoken: Bool = false) -> String {
+        let range = target.range
+        if spoken {
+            let text = PulseSpoken.paceRange(fastest: range.fastest, slowest: range.slowest)
+            return target.kind == .effort ? String(localized: "Allure des efforts : \(text)", bundle: .module)
+                : String(localized: "Allure cible : \(text)", bundle: .module)
+        }
+        let text = PulseUnits.current.paceRange(fastest: range.fastest, slowest: range.slowest)
+        return target.kind == .effort ? String(localized: "Allure des efforts \(text)", bundle: .module)
+            : String(localized: "Allure cible \(text)", bundle: .module)
     }
 
     /// « 40 min », « 8 km » ou « 40 min · 8 km » ; `nil` sans cible.

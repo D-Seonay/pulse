@@ -1,4 +1,11 @@
+import PulseDomain
+
 extension TodayModel {
+    /// L'allure cible de la course de la carte, que l'écran « Pourquoi » explique ; `nil` hors d'une carte de course.
+    var cardPaceTarget: RunPaceTarget? {
+        if case .run(let card) = card { card.launch.paceTarget } else { nil }
+    }
+
     /// Pousse l'écran « Pourquoi » : la carte du score, et le raccourci Siri « Voir pourquoi ». Sans effet tant qu'il n'y a pas
     /// de score du jour à expliquer.
     public func openWhy() {

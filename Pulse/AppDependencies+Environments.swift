@@ -48,7 +48,7 @@ extension AppDependencies {
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
                          journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals, pains: pains,
-                         blockReviewDismissals: blockReviewDismissals, onDataChanged: onDataChanged)
+                         blockReviewDismissals: blockReviewDismissals, runEfforts: run.bestEfforts, onDataChanged: onDataChanged)
     }
 
     /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
@@ -62,7 +62,8 @@ extension AppDependencies {
         TrainEnvironment(profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
                          exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
                          importer: hevyImporter, library: content, activeSession: liveSession, scheduledDays: scheduledDays,
-                         calendar: calendar, now: now, sessionPhotos: photos.sessions, onDataChanged: onDataChanged, pains: pains)
+                         calendar: calendar, now: now, sessionPhotos: photos.sessions, runEfforts: run.bestEfforts,
+                         onDataChanged: onDataChanged, pains: pains)
     }
 
     func planningEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> PlanningEnvironment {
@@ -79,7 +80,7 @@ extension AppDependencies {
         return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
                                 now: now,
                                 nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
-                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged))
+                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged), weekReviews: weekReviews)
     }
 
     /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo). Le bouton
@@ -119,7 +120,8 @@ extension AppDependencies {
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync, restSounds: restSounds, pains: pains)
+            weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds, pains: pains,
+            cycle: cycle)
     }
 
     /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
