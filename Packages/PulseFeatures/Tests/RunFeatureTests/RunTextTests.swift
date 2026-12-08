@@ -1,6 +1,7 @@
 import Foundation
 import PulseDesignSystem
 import PulseDomain
+import PulseLocaleTesting
 import PulseServices
 @testable import RunFeature
 import Testing
@@ -35,6 +36,48 @@ struct RunTextTests {
         let warmup = IntervalBlock(kind: .warmup, repetition: 0, length: .seconds(600))
         #expect(RunText.spokenText(for: .intervalBlock(warmup, repetitions: 8, effortPace: nil)) == "Échauffement, 10 minutes.")
         #expect(RunText.spokenText(for: .intervalsFinished(effortPace: nil)) == "Fractionné terminé.")
+    }
+
+    @Test func paceAlertsSayTheTargetRange() {
+        let easy = RunPaceRange(fastest: 370, slowest: 400)
+        #expect(RunText.spokenText(for: .pace(.slowDown(easy)))
+            == "Ralentis, allure cible 6 minutes 10 à 6 minutes 40 par kilomètre.")
+        let effort = RunPaceRange(fastest: 290, slowest: 300)
+        #expect(RunText.spokenText(for: .pace(.tooFast(effort))) == "Trop rapide, vise 4 minutes 50 à 5 minutes par kilomètre.")
+        #expect(RunText.spokenText(for: .pace(.tooSlow(effort))) == "Trop lent, vise 4 minutes 50 à 5 minutes par kilomètre.")
+        let miles = PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: .us)) {
+            RunText.spokenText(for: .pace(.slowDown(easy)))
+        }
+        #expect(miles == "Ralentis, allure cible 9 minutes 55 à 10 minutes 44 par mile.")
+    }
+
+    @Test func paceAlertsReadInEnglish() {
+        let said = AppLanguage.inEnglish {
+            PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: .metric, locale: AppLanguage.english)) {
+                [RunAnnouncementEvent.pace(.slowDown(RunPaceRange(fastest: 370, slowest: 400))),
+                 .pace(.tooFast(RunPaceRange(fastest: 290, slowest: 300))),
+                 .pace(.tooSlow(RunPaceRange(fastest: 290, slowest: 300)))].map(RunText.spokenText(for:))
+            }
+        }
+        #expect(said == ["Slow down, target pace 6 minutes 10 to 6 minutes 40 per kilometer.",
+                         "Too fast, aim for 4 minutes 50 to 5 minutes per kilometer.",
+                         "Too slow, aim for 4 minutes 50 to 5 minutes per kilometer."])
+    }
+
+    @Test func liveScreenShowsThePaceTargetUnderThePaces() {
+        let source = RunPaceEffort(meters: 5_000, seconds: 1_500, date: Date(timeIntervalSince1970: 0))
+        let easy = RunPaceTarget(kind: .steady, range: RunPaceRange(fastest: 370, slowest: 400), source: source)
+        #expect(RunText.paceTargetLine(easy) == "cible 6:10\u{2013}6:40 /km")
+        #expect(RunText.paceTargetSpoken(easy) == "Allure cible, 6 minutes 10 à 6 minutes 40 par kilomètre")
+        let efforts = RunPaceTarget(kind: .effort, range: RunPaceRange(fastest: 290, slowest: 300), source: source)
+        #expect(RunText.paceTargetLine(efforts) == "efforts 4:50\u{2013}5:00 /km")
+        let english = AppLanguage.inEnglish {
+            PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: .metric, locale: AppLanguage.english)) {
+                (RunText.paceTargetLine(easy), RunText.paceTargetSpoken(efforts))
+            }
+        }
+        #expect(english.0 == "target 6:10\u{2013}6:40 /km")
+        #expect(english.1 == "Effort pace, 4 minutes 50 to 5 minutes per kilometer")
     }
 
     @Test func guidedIntervalsReplaceTheGoal() {

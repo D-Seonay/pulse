@@ -21,6 +21,9 @@ public struct TrainEnvironment: Sendable {
     public var scheduledDays: (any ScheduledDayRepository)?
     /// Les photos des séances ; `nil` : aucune section Photos (aperçus, tests, séances sans photos).
     public var sessionPhotos: SessionPhotoService?
+    /// Le cache des meilleurs segments des courses, d'où vient l'allure cible d'une course lancée avec les sorties récentes ;
+    /// `nil` : seules les sorties entières comptent.
+    public var runEfforts: (any RunBestEffortStore)?
     public var calendar: Calendar
     public var now: @Sendable () -> Date
     /// Appelé après une écriture que d'autres onglets affichent : une séance supprimée ou corrigée, un import Hevy, le type de
@@ -36,7 +39,8 @@ public struct TrainEnvironment: Sendable {
                 records: RecordsService, importer: HevyImporter, library: ContentLibrary,
                 activeSession: ActiveSessionService, scheduledDays: (any ScheduledDayRepository)? = nil, calendar: Calendar,
                 now: @escaping @Sendable () -> Date, sessionPhotos: SessionPhotoService? = nil,
-                onDataChanged: @escaping DataChangeHandler = {}, pains: PainService? = nil) {
+                runEfforts: (any RunBestEffortStore)? = nil, onDataChanged: @escaping DataChangeHandler = {},
+                pains: PainService? = nil) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -50,6 +54,7 @@ public struct TrainEnvironment: Sendable {
         self.activeSession = activeSession
         self.scheduledDays = scheduledDays
         self.sessionPhotos = sessionPhotos
+        self.runEfforts = runEfforts
         self.calendar = calendar
         self.now = now
         self.onDataChanged = onDataChanged

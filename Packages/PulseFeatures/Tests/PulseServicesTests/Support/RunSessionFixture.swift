@@ -110,6 +110,9 @@ struct RunSessionFixture {
         case let .intervalBlock(block, repetitions, pace):
             "\(block.kind.rawValue) \(block.repetition)/\(repetitions)" + (pace.map { " allure \($0)" } ?? "")
         case .intervalsFinished(let pace): "fractionné terminé" + (pace.map { " allure \($0)" } ?? "")
+        case .pace(.slowDown(let range)): "ralentis \(range.fastest)-\(range.slowest)"
+        case .pace(.tooFast(let range)): "trop rapide \(range.fastest)-\(range.slowest)"
+        case .pace(.tooSlow(let range)): "trop lent \(range.fastest)-\(range.slowest)"
         }
     }
 

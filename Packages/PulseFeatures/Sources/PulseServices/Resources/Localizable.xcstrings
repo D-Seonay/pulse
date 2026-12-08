@@ -3673,6 +3673,16 @@
         }
       }
     },
+    "raccourcie de 20 %, fatigue modérée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shorter by 20%, moderate fatigue"
+          }
+        }
+      }
+    },
     "poignet douloureux" : {
       "localizations" : {
         "en" : {

@@ -71,6 +71,26 @@
         }
       }
     },
+    "%@ au lieu de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ instead of %@"
+          }
+        }
+      }
+    },
+    "%lld min au lieu de %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min instead of %lld"
+          }
+        }
+      }
+    },
     "%lld répétitions" : {
       "localizations" : {
         "en" : {
@@ -327,6 +347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprise après plus de 4 semaines : −%lld %%"
+          }
+        }
+      }
+    },
+    "Sortie longue raccourcie : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorter long run: %@"
           }
         }
       }

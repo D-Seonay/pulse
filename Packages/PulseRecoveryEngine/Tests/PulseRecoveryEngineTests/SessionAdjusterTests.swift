@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseLocaleTesting
 @testable import PulseRecoveryEngine
 import Testing
 
@@ -215,5 +216,74 @@ struct SessionAdjusterTests {
         #expect(!rest.isReplacedByMobility)
         #expect(SessionAdjuster.adjust(tired, category: .normal).adjustments.isEmpty)
         #expect(SessionAdjuster.adjust(tired, category: .optimal).adjustments.isEmpty)
+    }
+
+    private func longRun(minutes: Int? = nil, km: Double? = nil) -> RoutineDay {
+        RoutineDay(id: UUID(), order: 2, name: "Sortie longue", kind: .run, runType: .long, runTargetMinutes: minutes, runTargetKm: km)
+    }
+
+    @Test func longRunIsShortenedByTwentyPercentUnderModerateFatigue() throws {
+        let day = longRun(minutes: 60)
+        let adjusted = SessionAdjuster.adjust(day, category: .moderateFatigue)
+        #expect(adjusted.adjustments == [
+            SessionAdjustment(kind: .shorterRun, reason: "Sortie longue raccourcie : 50 min au lieu de 60", value: 50)
+        ])
+        #expect(adjusted.day.runTargetMinutes == 50)
+        #expect(adjusted.day.runType == .long && adjusted.day.id == day.id)
+        #expect(adjusted.removedSets == 0 && !adjusted.isReplacedByMobility)
+    }
+
+    @Test func shorterLongRunRoundsMinutesToFiveAndKilometresToHalf() {
+        let minutes = [(90, 70), (75, 60), (100, 80), (40, 30), (35, 30)]
+        for (before, after) in minutes {
+            #expect(SessionAdjuster.adjust(longRun(minutes: before), category: .moderateFatigue).day.runTargetMinutes == after)
+        }
+        let kilometres = [(15.0, 12.0), (18.0, 14.5), (21.1, 17.0), (8.0, 6.5), (6.0, 5.0)]
+        for (before, after) in kilometres {
+            #expect(SessionAdjuster.adjust(longRun(km: before), category: .moderateFatigue).day.runTargetKm == after)
+        }
+        let distance = SessionAdjuster.adjust(longRun(km: 15), category: .moderateFatigue)
+        #expect(distance.adjustments == [
+            SessionAdjustment(kind: .shorterRun, reason: "Sortie longue raccourcie : 12 km au lieu de 15 km", value: 12)
+        ])
+    }
+
+    @Test func shorterLongRunShortensBothTargetsTogether() {
+        let adjusted = SessionAdjuster.adjust(longRun(minutes: 75, km: 12.5), category: .moderateFatigue)
+        #expect(adjusted.day.runTargetMinutes == 60 && adjusted.day.runTargetKm == 10)
+        #expect(adjusted.adjustments == [
+            SessionAdjustment(kind: .shorterRun, reason: "Sortie longue raccourcie : 60 min au lieu de 75, 10 km au lieu de 12,5 km",
+                              value: 60)
+        ])
+    }
+
+    @Test func longRunAtTheFloorOrWithoutTargetStaysAsPlanned() {
+        for day in [longRun(minutes: 30), longRun(minutes: 20), longRun(km: 5), longRun()] {
+            let adjusted = SessionAdjuster.adjust(day, category: .moderateFatigue)
+            #expect(adjusted.adjustments.isEmpty)
+            #expect(adjusted.day == day)
+        }
+    }
+
+    @Test func otherCategoriesAndRunTypesKeepTheirRules() {
+        let day = longRun(minutes: 60)
+        #expect(SessionAdjuster.adjust(day, category: .optimal).day == day)
+        #expect(SessionAdjuster.adjust(day, category: .normal).adjustments.isEmpty)
+        #expect(SessionAdjuster.adjust(day, category: .overreached).adjustments.map(\.kind) == [.suggestRest])
+        var easy = day
+        easy.runType = .easy
+        #expect(SessionAdjuster.adjust(easy, category: .moderateFatigue).adjustments.isEmpty)
+    }
+
+    @Test func shorterLongRunReasonReadsInEnglishInKilometresOrMiles() {
+        func reason(_ system: Locale.MeasurementSystem) -> String? {
+            AppLanguage.inEnglish {
+                PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: system, locale: AppLanguage.english)) {
+                    SessionAdjuster.adjust(longRun(minutes: 60, km: 15), category: .moderateFatigue).adjustments.first?.reason
+                }
+            }
+        }
+        #expect(reason(.metric) == "Shorter long run: 50 min instead of 60, 12 km instead of 15 km")
+        #expect(reason(.us) == "Shorter long run: 50 min instead of 60, 7.5 mi instead of 9.3 mi")
     }
 }

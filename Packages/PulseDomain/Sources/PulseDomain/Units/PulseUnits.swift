@@ -196,6 +196,16 @@ public struct PulseUnits: Sendable, Equatable {
         return PulseLocale.isFrench(locale) ? "\(seconds / 60)'\(padded)\"" : "\(seconds / 60):\(padded)"
     }
 
+    /// « 6:10–6:40 /km », « 9:56–10:44 /mi » : une fourchette d'allure en secondes par kilomètre, de la plus rapide à la plus
+    /// lente, à la manière d'un chrono dans toutes les langues.
+    public func paceRange(fastest: Int, slowest: Int) -> String {
+        func clock(_ secondsPerKilometer: Int) -> String {
+            let seconds = paceSeconds(secondsPerKilometer: Double(secondsPerKilometer))
+            return "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)"
+        }
+        return "\(clock(fastest))\u{2013}\(clock(slowest)) \(paceSuffix)"
+    }
+
     // MARK: - Nombres
 
     private func number(_ value: Double, maxFractionDigits: Int, grouped: Bool) -> String {

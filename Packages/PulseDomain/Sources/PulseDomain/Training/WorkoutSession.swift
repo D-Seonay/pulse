@@ -29,6 +29,8 @@ public enum AdjustmentKind: String, Sendable, Codable, CaseIterable {
     case swapIntervalsForEasy
     /// Moins de répétitions dans un fractionné guidé.
     case lighterIntervals
+    /// Une sortie longue raccourcie (objectif de durée ou de distance réduit).
+    case shorterRun
     case deload
     /// La semaine d'intensification d'un bloc (#247) : RPE visé relevé. Une version plus ancienne de l'app saute cet ajustement à
     /// la lecture (`CodableColumn.decodeList`).
