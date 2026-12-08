@@ -70,6 +70,11 @@ enum WhyChanges {
             return Change(pill: "\u{2212}\(removed)", title: title,
                           detail: String(localized: "Même échauffement, même effort, même récupération : seulement moins de répétitions.",
                                          bundle: .module))
+        case .shorterRun:
+            let pill = "\u{2212}" + PulseFormat.percent(PulseFormat.integer(SessionAdjuster.volumeReduction * 100, unit: nil))
+            return Change(pill: pill, title: title,
+                          detail: String(localized: "Même allure facile, seulement moins longtemps : la fatigue ne s'accumule pas.",
+                                         bundle: .module))
         case .suggestRest:
             return Change(pill: "0", title: title, detail: nil)
         case .load:

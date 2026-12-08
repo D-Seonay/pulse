@@ -16,6 +16,8 @@ public struct TodaySession: Sendable, Equatable {
     public var isDeload: Bool
     /// Ce que les douleurs en cours ont changé au jour prévu (#245) : `plannedDay` est déjà sans les exercices écartés.
     public var painChanges: [PainChange]
+    /// La catégorie du score du jour ; `nil` sans score.
+    public var category: RecoveryCategory?
 
     /// `recovery` est le score du jour : nul avant 4 h ou tant qu'aucun score n'existe. Pendant une décharge, le score ajuste
     /// le jour déjà allégé. `painChanges` : ce que les douleurs en cours ont retiré ou remplacé dans `plannedDay`.
@@ -28,6 +30,13 @@ public struct TodaySession: Sendable, Equatable {
             base.map { SessionAdjuster.adjust($0, category: recovery.category) }
         }
         originalChosen = recovery?.originalSessionChosen == true
+        category = recovery?.category
+    }
+
+    /// Vrai quand l'allure cible d'une sortie facile ou longue glisse de 10 s/km : fatigue modérée, sauf si la séance d'origine
+    /// a été rétablie (elle part alors telle que prévue).
+    public var easesRunPace: Bool {
+        category == .moderateFatigue && status != .restored
     }
 
     /// La même séance sous un autre score : le jour prévu, la décharge (`deload`, sinon celle de la séance) et les douleurs

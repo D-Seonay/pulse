@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 
 /// Doublure de `HealthReading` pilotée par des valeurs fixes. Si `error` est fourni, chaque méthode le lance.
-public struct StubHealthReader: HealthReading, HealthFitnessSource {
+public struct StubHealthReader: HealthReading, HealthFitnessSource, HealthCycleSource {
     public var latest: [HealthDataType: HealthSamplePoint]
     public var counts: [HealthDataType: Int]
     public var sdnn: [TimedSample]
@@ -12,6 +12,8 @@ public struct StubHealthReader: HealthReading, HealthFitnessSource {
     public var vo2Max: [TimedSample]
     /// Vrai : la lecture de la VO2 max n'a pas encore été demandée.
     public var needsVO2MaxRequest: Bool
+    /// Les jours de règles notés.
+    public var menstrualFlow: [Date]
     public var error: (any Error)?
 
     public init(
@@ -22,6 +24,7 @@ public struct StubHealthReader: HealthReading, HealthFitnessSource {
         sleep: [SleepInterval] = [],
         vo2Max: [TimedSample] = [],
         needsVO2MaxRequest: Bool = false,
+        menstrualFlow: [Date] = [],
         error: (any Error)? = nil
     ) {
         self.latest = latest
@@ -31,6 +34,7 @@ public struct StubHealthReader: HealthReading, HealthFitnessSource {
         self.sleep = sleep
         self.vo2Max = vo2Max
         self.needsVO2MaxRequest = needsVO2MaxRequest
+        self.menstrualFlow = menstrualFlow
         self.error = error
     }
 
@@ -72,6 +76,15 @@ public struct StubHealthReader: HealthReading, HealthFitnessSource {
     public func vo2MaxSamples(from: Date, to: Date) async throws -> [TimedSample] {
         try failIfConfigured()
         return vo2Max.filter { (from...to).contains($0.date) }
+    }
+
+    public func requestMenstrualFlowAuthorization() async throws {
+        try failIfConfigured()
+    }
+
+    public func menstrualFlowDays(from: Date, to: Date) async throws -> [Date] {
+        try failIfConfigured()
+        return menstrualFlow.filter { (from...to).contains($0) }
     }
 
     private func failIfConfigured() throws {

@@ -53,6 +53,8 @@ public final class TrainModel {
     @ObservationIgnored private var scoredToday: DailyRecovery?
     /// Le check-in du jour : sa réponse sur la douleur règle la hausse d'un score estimé.
     @ObservationIgnored private var checkInToday: CheckIn?
+    /// Le meilleur effort récent, d'où vient l'allure cible des courses lancées ; relu quand le programme a une course.
+    @ObservationIgnored private var paceSource: RunPaceEffort?
     /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
     @ObservationIgnored public private(set) var isRefreshing = false
     /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
@@ -111,6 +113,10 @@ public final class TrainModel {
                                  deload: Deload.status(profile: profile, now: now, calendar: environment.calendar).isActive,
                                  painChanges: painChanges)
             routines = program.map(summaries(of:)) ?? []
+            paceSource = program?.days.contains(where: { $0.kind == .run }) == true
+                ? await RunPaceReferences.best(workouts: environment.workouts, store: environment.runEfforts, now: now,
+                                               calendar: environment.calendar)
+                : nil
             let upcoming = program.flatMap { nextRun(in: $0, now: now, overrides: overrides) }
             nextRun = upcoming?.session
             nextRunDaysAhead = upcoming?.daysAhead
@@ -198,15 +204,18 @@ public final class TrainModel {
     /// sinon une course libre. La prochaine course d'un autre jour ne se lance pas : « Courir » ne la devance pas.
     public func runLaunch() -> RunLaunch {
         guard let day = todaysRun else { return .free() }
-        return .planned(day, programID: program?.id, adjusted: today?.status == .adjusted ? today?.adjusted : nil)
+        return .planned(day, programID: program?.id, adjusted: today?.status == .adjusted ? today?.adjusted : nil,
+                        paceSource: paceSource, easesPace: today?.easesRunPace == true)
     }
 
     /// La course `dayID` de « Mes routines », titrée comme sur l'accueil, et ajustée comme lui quand c'est la course du jour ;
     /// `nil` pour un jour inconnu ou une routine de musculation.
     public func runLaunch(routine dayID: UUID) -> RunLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .run else { return nil }
-        let adjusted = todaysRun?.id == dayID && today?.status == .adjusted ? today?.adjusted : nil
-        return .planned(day, programID: program?.id, adjusted: adjusted)
+        let isToday = todaysRun?.id == dayID
+        let adjusted = isToday && today?.status == .adjusted ? today?.adjusted : nil
+        return .planned(day, programID: program?.id, adjusted: adjusted, paceSource: paceSource,
+                        easesPace: isToday && today?.easesRunPace == true)
     }
 
     /// Vrai quand `runLaunch()` rend la course du jour plutôt qu'une course libre ; le libellé du bouton en dépend, pour dire ce

@@ -7,6 +7,7 @@ public enum RunIdentifiers {
     public static let announcesToggle = "run.announces"
     public static let elapsed = "run.elapsed"
     public static let distance = "run.distance"
+    public static let paceTarget = "run.paceTarget"
     public static let pauseButton = "run.pause"
     public static let finishButton = "run.finish"
     public static let intervalCard = "run.interval"

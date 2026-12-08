@@ -223,6 +223,7 @@ public actor RunSessionService {
         guard var active = run, !active.isPaused else { return }
         let date = now()
         active.draft.pauses.append(RunPause(start: date))
+        active.paceCoach.pause()
         active.builder.breakSegment()
         active.refreshSamples()
         active.generation += 1

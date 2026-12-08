@@ -49,6 +49,8 @@ public struct ProfileEnvironment: Sendable {
     public var healthAccess: HealthAccess?
     /// Le rappel de check-in pour qui n'a pas de montre, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
     public var checkInReminders: CheckInReminderService?
+    /// Le rappel du bilan de la semaine, le dimanche soir, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
+    public var weekReviewReminders: WeekReviewReminders?
     /// La dernière synchronisation iCloud réussie et la dernière erreur, pour « Mes données ».
     public var cloudSync: any CloudSyncMonitoring
     /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
@@ -56,6 +58,8 @@ public struct ProfileEnvironment: Sendable {
     /// Les douleurs en cours d'année (#245) : l'historique, les corrections et « J'ai une douleur ». `nil` : la ligne « Douleurs »
     /// n'apparaît pas.
     public var pains: PainService?
+    /// « Tenir compte de mon cycle » (#243), par appareil ; `nil` : la ligne n'apparaît pas.
+    public var cycle: CycleTracking?
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -73,9 +77,10 @@ public struct ProfileEnvironment: Sendable {
                 bodyPhotoLock: any BodyPhotoLockStore = InMemoryBodyPhotoLockStore(),
                 bodyPhotoReminders: BodyPhotoReminders? = nil, train: TrainEnvironment? = nil,
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
-                checkInReminders: CheckInReminderService? = nil,
+                checkInReminders: CheckInReminderService? = nil, weekReviewReminders: WeekReviewReminders? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
-                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil) {
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil,
+                cycle: CycleTracking? = nil) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -99,9 +104,11 @@ public struct ProfileEnvironment: Sendable {
         self.sleepPlan = sleepPlan
         self.healthAccess = healthAccess
         self.checkInReminders = checkInReminders
+        self.weekReviewReminders = weekReviewReminders
         self.cloudSync = cloudSync
         self.restSounds = restSounds
         self.pains = pains
+        self.cycle = cycle
     }
 }
 

@@ -9,11 +9,13 @@ extension RecoveryCalculator {
         let baselineValue: Double?
     }
 
-    /// Les nuits de la ligne de base VFC : celles retenues, et celles écartées faute d'assez de mesures.
+    /// Les nuits de la ligne de base VFC : celles retenues, et celles écartées faute d'assez de mesures. `fromCycles` : ce sont
+    /// les nuits lutéales des cycles précédents, pas celles des 14 jours d'avant.
     struct HRVNights {
         var values: [Double]
         var used: Int { values.count >= HRVBaseline.minimumNights ? values.count : 0 }
         var setAside: Int
+        var fromCycles = false
     }
 
     /// Le facteur VFC (absent sans ligne de base ou sans SDNN valide), l'état de la calibration et les nuits de la ligne de base.
@@ -25,11 +27,12 @@ extension RecoveryCalculator {
 
     // MARK: - VFC
 
-    /// La ligne de base vient des nuits valides des 14 jours d'avant ; la calibration, de celles des 28 jours d'avant :
-    /// prête dès 14 nuits valides, sinon en cours avec ce nombre de nuits (13 au plus). La calibration compte toutes les nuits
-    /// valides, même peu mesurées : la règle de #111 ne change pas.
-    func hrvFactor(day: Date, today: NightSample, history: [NightSample]) -> HRVFactor {
-        let selection = hrvNights(day: day, history: history)
+    /// La ligne de base vient des nuits valides des 14 jours d'avant (ou, en phase lutéale, des nuits lutéales des cycles
+    /// précédents quand elles suffisent) ; la calibration, de celles des 28 jours d'avant : prête dès 14 nuits valides, sinon en
+    /// cours avec ce nombre de nuits (13 au plus). La calibration compte toutes les nuits valides, même peu mesurées : la règle
+    /// de #111 ne change pas, et le cycle n'y touche pas.
+    func hrvFactor(day: Date, today: NightSample, history: [NightSample], cycle: CycleContext? = nil) -> HRVFactor {
+        let selection = hrvSelection(day: day, history: history, cycle: cycle)
         let calibrationNights = validSDNN(nights(of: history, before: day, days: Self.calibrationWindowDays)).count
         let calibration: CalibrationState = calibrationNights < Self.calibrationNights ? .calibrating(nights: calibrationNights) : .ready
 
@@ -40,6 +43,12 @@ extension RecoveryCalculator {
         let factor = PartialFactor(factor: .hrv, score: HRVScorer.score(zScore: baseline.zScore(sdnnMs: sdnn)),
                                    todayValue: sdnn, baselineValue: baseline.typicalSDNNMs)
         return HRVFactor(score: factor, calibration: calibration, nights: selection)
+    }
+
+    /// Les nuits lutéales des cycles précédents si la phase du jour est lutéale et qu'elles suffisent ; sinon celles des 14 jours
+    /// d'avant (`hrvNights`).
+    func hrvSelection(day: Date, history: [NightSample], cycle: CycleContext?) -> HRVNights {
+        lutealHRVNights(lutealNights(history: history, cycle: cycle)) ?? hrvNights(day: day, history: history)
     }
 
     /// Les nuits valides des 14 jours d'avant, sans celles qui ont moins de `HRVBaseline.minimumSamplesPerNight` mesures. S'il
@@ -61,20 +70,36 @@ extension RecoveryCalculator {
 
     // MARK: - FC de repos
 
-    /// La FC de repos qui compte et d'où elle vient.
+    /// La FC de repos qui compte et d'où elle vient. `fromCycles` : comparée aux nuits lutéales des cycles précédents.
     struct RestingHeartRateFactor {
         var score: PartialFactor
         var source: RestingHeartRateSource?
+        var fromCycles = false
     }
 
     /// La référence est la moyenne des 7 jours d'avant, toujours lue à la même source que la valeur du jour : un minimum nocturne
     /// face aux minima nocturnes, un échantillon Apple face aux échantillons Apple des mêmes nuits (gardés même quand la nuit a son
     /// minimum). Une nuit « FC la plus basse » sans assez de nuits de même source se compare par son échantillon Apple ; sans
     /// `restingHeartRateMinimumValues` valeurs comparables, pas de facteur : mieux vaut un facteur absent qu'un écart de source.
-    func restingHeartRateFactor(day: Date, today: NightSample, history: [NightSample]) -> RestingHeartRateFactor? {
+    /// En phase lutéale, la référence est d'abord la moyenne des nuits lutéales des cycles précédents, de même source, quand elles
+    /// suffisent : la FC la plus basse de la nuit n'est gardée que 10 jours, une nuit qui l'a se compare alors par son
+    /// échantillon Apple.
+    func restingHeartRateFactor(day: Date, today: NightSample, history: [NightSample],
+                                cycle: CycleContext? = nil) -> RestingHeartRateFactor? {
         let window = nights(of: history, before: day, days: Self.restingHeartRateWindowDays)
         var sources: [RestingHeartRateSource?] = [today.restingHeartRateSource]
         if today.restingHeartRateSource == .overnightLowest { sources.append(.appleNearWake) }
+        let luteal = lutealNights(history: history, cycle: cycle)
+        if !luteal.isEmpty {
+            for source in sources {
+                guard let bpm = Self.restingHeartRate(of: today, from: source),
+                      let reference = lutealRestingHeartRates(luteal, source: source) else { continue }
+                let mean = reference.reduce(0, +) / Double(reference.count)
+                let factor = PartialFactor(factor: .restingHeartRate, score: RHRScorer.score(todayBpm: bpm, baselineMeanBpm: mean),
+                                           todayValue: bpm, baselineValue: mean)
+                return RestingHeartRateFactor(score: factor, source: source, fromCycles: true)
+            }
+        }
         for source in sources {
             guard let bpm = Self.restingHeartRate(of: today, from: source) else { continue }
             let reference = window.compactMap { Self.restingHeartRate(of: $0, from: source) }
@@ -88,7 +113,7 @@ extension RecoveryCalculator {
     }
 
     /// La FC de repos de la nuit lue à `source` ; sans source connue (fixtures), celle des nuits sans source.
-    private static func restingHeartRate(of night: NightSample, from source: RestingHeartRateSource?) -> Double? {
+    static func restingHeartRate(of night: NightSample, from source: RestingHeartRateSource?) -> Double? {
         switch source {
         case .overnightLowest:
             night.restingHeartRateSource == .overnightLowest ? night.restingHeartRate : nil

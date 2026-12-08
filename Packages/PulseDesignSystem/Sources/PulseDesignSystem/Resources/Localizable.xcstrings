@@ -129,6 +129,26 @@
         }
       }
     },
+    "%@ à %@ par kilomètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@ per kilometer"
+          }
+        }
+      }
+    },
+    "%@ à %@ par mile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@ per mile"
+          }
+        }
+      }
+    },
     "%@, intensité %@." : {
       "localizations" : {
         "en" : {

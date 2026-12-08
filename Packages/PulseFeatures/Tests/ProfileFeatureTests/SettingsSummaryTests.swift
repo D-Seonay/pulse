@@ -166,6 +166,13 @@ struct SettingsSummaryTests {
             $0.restTimerNotificationEnabled = false
         }, checkInReminder: nil)
         #expect(none.text == "Aucune")
+        // Le bilan de la semaine vient en dernier, seulement allumé.
+        let review = SettingsSummary.notifications(profile(), checkInReminder: nil,
+                                                   weekReviewReminder: WeekReviewReminderSettings(enabled: true))
+        #expect(review.text == "Score du matin, compléments, fin de repos, bilan de la semaine")
+        #expect(SettingsSummary.notifications(profile(), checkInReminder: nil,
+                                              weekReviewReminder: WeekReviewReminderSettings(enabled: false)).text
+            == "Score du matin, compléments, fin de repos")
     }
 
     @Test func displayGivesAppearanceThemeUnitAndLanguage() {

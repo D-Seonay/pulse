@@ -104,7 +104,7 @@ enum SettingID: String, CaseIterable, Sendable {
     // Mon profil
     case firstName, birthDate, sex, trainingAge, height
     // Apple Santé
-    case healthConnect, healthKinds, healthRefresh, noWatch
+    case healthConnect, healthKinds, healthRefresh, noWatch, considerCycle
     // Adaptation
     case adaptationEnabled, antiInterferenceRules
     // Séance
@@ -116,7 +116,8 @@ enum SettingID: String, CaseIterable, Sendable {
     // Sommeil
     case sleepGoal, weekdayWake, weekendWake, bedtimeReminder, bedtimeLead
     // Notifications
-    case morningScore, morningDeadline, checkInReminder, checkInReminderTime, supplementReminders, restEndNotification
+    case morningScore, morningDeadline, checkInReminder, checkInReminderTime, supplementReminders, restEndNotification,
+         weekReviewReminder, weekReviewReminderTime
     // Affichage
     case appearance, theme, weightUnit, language, reviewTips
     // À propos
