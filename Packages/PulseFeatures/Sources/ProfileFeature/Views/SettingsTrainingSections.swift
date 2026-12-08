@@ -27,9 +27,10 @@ struct AdaptationSettingsSection: View {
 
 // MARK: - Séance
 
-/// L'échauffement automatique, le repos en plein écran, le repos par défaut et ses sons (réglés par appareil).
+/// L'échauffement automatique, le repos en plein écran, le repos par défaut, ses sons et celui des records (réglés par appareil).
 struct SessionSettingsSection: View {
-    nonisolated static let settings: [SettingID] = [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps]
+    nonisolated static let settings: [SettingID] = [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps,
+                                                    .recordSound]
     /// Les disques du calculateur de disques de la séance (`PlateCalculatorSheet`), du plus lourd au plus léger, en kilos ; en
     /// livres, `ProfileUnits.plateChoices(units:)`. Ils se cochent sur la page Matériel.
     static let plateChoices: [Double] = ProfileUnits.plateChoices(units: PulseUnits(weightUnit: .kg))
@@ -74,10 +75,12 @@ struct SessionSettingsSection: View {
                            isOn: Binding(get: { model.restEndSound }, set: { model.setRestEndSound($0) }))
             SettingsToggle(title: String(localized: "Bips 3-2-1", bundle: .module),
                            isOn: Binding(get: { model.countdownBeeps }, set: { model.setCountdownBeeps($0) }))
+            SettingsToggle(title: String(localized: "Son des records", bundle: .module),
+                           isOn: Binding(get: { model.recordSound }, set: { model.setRecordSound($0) }))
         } footer: {
             // Le réglage ne coupe que le son joué dans l'app : la notification garde le sien, réglé dans iOS.
             Text(String(
-                localized: "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne.",
+                localized: "Les sons respectent le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne.",
                 bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)

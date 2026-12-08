@@ -18,4 +18,14 @@ extension SettingsModelTests {
         #expect(model.restEndSound && store.restEndSound)
         #expect(!model.countdownBeeps && !store.countdownBeeps)
     }
+
+    @Test func recordSoundToggleWritesThePreference() async throws {
+        _ = try await storeProfile()
+        let store = InMemoryRestSoundPreferencesStore(recordSound: false)
+        let model = SettingsModel(environment: environment(restSounds: store)) { _ in }
+        await model.load()
+        #expect(!model.recordSound)
+        model.setRecordSound(true)
+        #expect(model.recordSound && store.recordSound)
+    }
 }
