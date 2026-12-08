@@ -32,6 +32,11 @@ public struct SampleDataSeeder: Sendable {
         try await SwiftDataJournalRepository(modelContainer: container, calendar: calendar)
             .save(JournalEntry(day: yesterday, tags: [.lateMeal, .stress], note: "Dîner tard après le travail", createdAt: now,
                                updatedAt: now))
+        // Une douleur au genou déjà guérie : présente dans l'export et l'historique du Profil, sans effet sur la séance du jour.
+        try await SwiftDataPainEpisodeRepository(modelContainer: container)
+            .save(PainEpisode(area: .knees, intensity: .discomfort, startedAt: now.addingTimeInterval(-10 * 86_400),
+                              lastAskedAt: now.addingTimeInterval(-4 * 86_400), healedAt: now.addingTimeInterval(-4 * 86_400),
+                              createdAt: now, updatedAt: now))
         try await seedSupplements(now: now)
         try await SwiftDataBodyMeasurementRepository(modelContainer: container)
             .save(BodyMeasurement(date: yesterday, weightKg: 78, bodyFatPercent: nil, source: .manual, createdAt: now, updatedAt: now))

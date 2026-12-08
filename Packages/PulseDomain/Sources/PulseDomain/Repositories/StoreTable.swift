@@ -14,6 +14,7 @@ public enum StoreTable: String, Sendable, CaseIterable {
     case dailyRecoveries
     case checkIns
     case journalEntries
+    case painEpisodes
     case supplements
     case supplementIntakes
     case bodyMeasurements

@@ -45,6 +45,13 @@ extension CSVColumns {
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 
+    static let painEpisodes: [CSVColumn<PainEpisode>] = [
+        .init(name: "id") { $1.uuid($0.id) }, .init(name: "area") { $1.raw($0.area) },
+        .init(name: "intensity") { $1.raw($0.intensity) }, .init(name: "started_at") { $1.date($0.startedAt) },
+        .init(name: "last_asked_at") { $1.date($0.lastAskedAt) }, .init(name: "healed_at") { $1.date($0.healedAt) },
+        .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
+    ]
+
     static let supplements: [CSVColumn<Supplement>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "name") { item, _ in item.name }, .init(name: "form") { $1.raw($0.form) },
         .init(name: "dose") { $1.num($0.dose) }, .init(name: "unit") { $1.raw($0.unit) },

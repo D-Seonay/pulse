@@ -32,6 +32,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     #expect(doc.dailyRecoveries.count == 2 && doc.checkIns.count == 1 && doc.supplements.count == 1)
     #expect(doc.supplementIntakes.count == 2 && doc.bodyMeasurements.count == 1 && doc.personalRecords.count == 1)
     #expect(doc.userExercises.count == 1 && doc.profile?.heightCm == 180 && doc.exerciseSettings.count == 1)
+    #expect(doc.painEpisodes.count == 1 && doc.painEpisodes.first?.area == .knees && doc.painEpisodes.first?.healedAt != nil)
     #expect(doc.contentExercises["bench-press-barbell"] == "Développé couché à la barre")
     #expect(doc.contentExercises.count == 1)
 }
@@ -82,7 +83,7 @@ private func makeExporter(_ container: ModelContainerBox, directory: URL? = nil)
     let box = try ModelContainerBox()
     let url = try await makeExporter(box).exportJSON()
     let doc = try ExportCoding.decoder().decode(ExportDocument.self, from: Data(contentsOf: url))
-    #expect(doc.schemaVersion == 16)
+    #expect(doc.schemaVersion == 17)
     #expect(doc.schemaVersion == Int(PulseMigrationPlan.currentSchema.versionIdentifier.major))
 }
 

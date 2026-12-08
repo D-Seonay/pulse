@@ -59,7 +59,8 @@ struct CSVFormat: @unchecked Sendable {
     }
 }
 
-/// Les 17 tables de l'export CSV (spec M2 §6.2, plus le tracé des courses en V2a et les photos de séance en V2b).
+/// Les 19 tables de l'export CSV (spec M2 §6.2, plus le tracé des courses en V2a, les photos de séance en V2b, le journal du soir
+/// et les douleurs en cours d'année).
 public enum CSVTables {
     /// `photoFiles` : le chemin écrit de chaque photo dans l'archive ; sans lui, le nom calculé à partir de la photo.
     public static func tables(from document: ExportDocument, timeZone: TimeZone,
@@ -83,6 +84,7 @@ public enum CSVTables {
             .dailyRecoveries: table(document.dailyRecoveries, CSVColumns.dailyRecoveries, format),
             .checkIns: table(document.checkIns, CSVColumns.checkIns, format),
             .journalEntries: table(document.journalEntries, CSVColumns.journalEntries, format),
+            .painEpisodes: table(document.painEpisodes, CSVColumns.painEpisodes, format),
             .supplements: table(document.supplements, CSVColumns.supplements, format),
             .supplementIntakes: table(document.supplementIntakes, CSVColumns.supplementIntakes, format),
             .bodyMeasurements: table(document.bodyMeasurements, CSVColumns.bodyMeasurements, format),
@@ -119,6 +121,7 @@ public enum CSVTables {
         .scheduledDays: "semaine datée : séances placées, déplacées, validées", .dailyRecoveries: "score de récupération par jour",
         .checkIns: "check-ins du matin",
         .journalEntries: "journal du soir : tags (joints par |) et note, un jour par ligne",
+        .painEpisodes: "douleurs signalées en cours d'année : zone, intensité, début, dernière question, guérison",
         .supplements: "compléments", .supplementIntakes: "prises de compléments",
         .bodyMeasurements: "poids et masse grasse", .personalRecords: "records personnels"
     ]
