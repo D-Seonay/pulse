@@ -14,9 +14,12 @@ struct WhyContent: Equatable, Sendable {
         var detail: String?
         /// Le détail tel que VoiceOver le dit quand il diffère de l'affiché (« 2 minutes 45 au lieu de 2 minutes … »).
         var spokenDetail: String?
+        /// Le titre tel que VoiceOver le dit quand il diffère de l'affiché (une fourchette d'allure en toutes lettres).
+        var spokenTitle: String?
 
         /// « Titre, détail » : la rangée lue d'un tenant, la pastille tue.
         var accessibilityLabel: String {
+            let title = spokenTitle ?? title
             guard let detail = spokenDetail ?? detail else { return title }
             return String(localized: "\(title), \(detail)", bundle: .module)
         }
@@ -70,16 +73,20 @@ struct WhyContent: Equatable, Sendable {
     /// si aucune série n'a atteint le haut de sa fourchette, `nil` quand elles ne se calculent pas (voir `LoadPreview`).
     /// `progress` : la séance faite n'a plus de bouton de départ ni de charges du jour ; celle en cours se reprend.
     /// `sleepGoalMinutes` : l'objectif de sommeil du profil, qui décide si la lecture dit la nuit courte. `insight` : ce que le
-    /// calcul dit de lui-même (`TodayInsight`).
+    /// calcul dit de lui-même (`TodayInsight`). `runPace` : l'allure cible de la course du jour, dite avec son origine tant que
+    /// la course reste à faire (`calendar` date l'effort d'où elle vient).
     static func make(recovery: DailyRecovery, session: TodaySession, checkIn: CheckIn?, directory: ExerciseDirectory,
                      loadAdjustments: [SessionAdjustment]?, progress: Progress = .toStart,
-                     sleepGoalMinutes: Int = SleepGoal.defaultMinutes, insight: RecoveryInsight? = nil) -> WhyContent {
+                     sleepGoalMinutes: Int = SleepGoal.defaultMinutes, insight: RecoveryInsight? = nil,
+                     runPace: RunPaceTarget? = nil, calendar: Calendar = .current) -> WhyContent {
         let signals = WhySignals.make(recovery: recovery, checkIn: checkIn)
+        let pace = progress == .toStart ? runPace.map { WhyRunPace.change($0, calendar: calendar) } : nil
         return WhyContent(
             reading: WhyReading.make(recovery: recovery, session: session, sleepGoalMinutes: sleepGoalMinutes),
             spokenReading: WhyReading.spokenText(recovery: recovery, session: session, sleepGoalMinutes: sleepGoalMinutes),
             changes: WhyChanges.make(recovery: recovery, session: session, directory: directory,
-                                     loadAdjustments: progress == .done ? nil : loadAdjustments, listsLoads: progress != .done),
+                                     loadAdjustments: progress == .done ? nil : loadAdjustments, listsLoads: progress != .done)
+                + (pace.map { [$0] } ?? []),
             signals: signals.signals,
             formula: signals.formula,
             details: WhyDetails.lines(recovery: recovery, insight: insight),

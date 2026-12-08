@@ -287,7 +287,7 @@ public final class TodayModel {
         self.session = session
         card = SessionCardState.make(session: session, score: score, directory: directory, done: live.done,
                                      runDone: live.runDone, inProgressTitle: live.inProgressTitle,
-                                     programID: profile?.activeProgramID)
+                                     programID: profile?.activeProgramID, paceSource: live.paceSource)
         updateWhy()
     }
 
@@ -302,7 +302,7 @@ public final class TodayModel {
                                             directory: directory, now: environment.now(), calendar: environment.calendar)
         why = WhyContent.make(recovery: recovery, session: session, checkIn: todayCheckIn, directory: directory,
                                loadAdjustments: loads, progress: whyProgress, sleepGoalMinutes: SleepGoal.minutes(of: profile),
-                               insight: insight)
+                               insight: insight, runPace: cardPaceTarget, calendar: environment.calendar)
     }
 
     /// La séance de la carte vue par l'écran « Pourquoi ».

@@ -70,11 +70,13 @@ enum WhyFixture {
     /// Le contenu de l'écran pour un score et un jour prévu.
     static func content(_ recovery: DailyRecovery, plannedDay: PlannedDay? = nil, checkIn: CheckIn? = nil,
                         userExercises: [UserExercise] = [], loadAdjustments: [SessionAdjustment]? = nil,
-                        sleepGoalMinutes: Int = SleepGoal.defaultMinutes) throws -> WhyContent {
+                        sleepGoalMinutes: Int = SleepGoal.defaultMinutes, runPace: RunPaceTarget? = nil,
+                        progress: WhyContent.Progress = .toStart) throws -> WhyContent {
         let planned = try plannedDay ?? Self.plannedDay()
         let directory = ExerciseDirectory(library: library, userExercises: userExercises)
         return WhyContent.make(recovery: recovery, session: session(planned, for: recovery), checkIn: checkIn, directory: directory,
-                               loadAdjustments: loadAdjustments, sleepGoalMinutes: sleepGoalMinutes)
+                               loadAdjustments: loadAdjustments, progress: progress, sleepGoalMinutes: sleepGoalMinutes,
+                               runPace: runPace, calendar: TodayClock.calendar)
     }
 
     /// Le nom français d'un exercice du contenu embarqué.
