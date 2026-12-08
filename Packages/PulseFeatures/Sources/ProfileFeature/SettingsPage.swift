@@ -108,7 +108,7 @@ enum SettingID: String, CaseIterable, Sendable {
     // Adaptation
     case adaptationEnabled, antiInterferenceRules
     // Séance
-    case autoWarmup, restFullScreen, defaultRest, restEndSound, countdownBeeps
+    case autoWarmup, restFullScreen, defaultRest, restEndSound, countdownBeeps, recordSound
     // Matériel
     case barWeights, availablePlates, upperIncrement, lowerIncrement
     // Course

@@ -8,7 +8,7 @@ import UIKit
 
 /// Les sons de la séance (#186), à côté de ses vibrations (`LiveSessionHaptics`) : le modèle les appelle par ce biais, pour que
 /// les tests les comptent. `restEnded` s'ajoute à la vibration de fin de repos, `tick` aux tics des trois dernières secondes
-/// quand « Bips 3-2-1 » est activé.
+/// quand « Bips 3-2-1 » est activé, `record` à la validation d'une série qui bat un record (« Son des records »).
 ///
 /// VoiceOver : la fin du repos est dite à voix haute (« Repos terminé. Série suivante : … ») au même instant. Le modèle passe
 /// alors par `restEndedAfterAnnouncement`, qui attend la fin de l'annonce pour jouer le son au lieu de la couvrir.
@@ -17,6 +17,7 @@ struct LiveSessionSounds {
     var restEndedAfterAnnouncement: @MainActor () -> Void = {}
     var tick: @MainActor () -> Void = {}
     var isVoiceOverRunning: @MainActor () -> Bool = { false }
+    var record: @MainActor () -> Void = {}
 
     /// Aucun son : les aperçus.
     static let silent = LiveSessionSounds(restEnded: {})
@@ -25,7 +26,8 @@ struct LiveSessionSounds {
     static let system = LiveSessionSounds(
         restEnded: { RestSoundPlayer.shared.play(.restEnd) },
         restEndedAfterAnnouncement: { RestSoundPlayer.shared.playAfterAnnouncement(.restEnd) },
-        tick: { RestSoundPlayer.shared.play(.restTick) }, isVoiceOverRunning: { UIAccessibility.isVoiceOverRunning })
+        tick: { RestSoundPlayer.shared.play(.restTick) }, isVoiceOverRunning: { UIAccessibility.isVoiceOverRunning },
+        record: { RestSoundPlayer.shared.play(.record) })
     #else
     static let system = silent
     #endif

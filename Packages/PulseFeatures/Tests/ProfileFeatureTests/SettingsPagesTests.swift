@@ -9,7 +9,8 @@ struct SettingsPagesTests {
         ("Apple Santé", [.healthConnect, .healthKinds, .healthRefresh, .noWatch, .considerCycle]),
         ("Moteur d'adaptation", [.adaptationEnabled, .upperIncrement, .lowerIncrement]),
         ("Règles anti-interférence", [.antiInterferenceRules]),
-        ("Séance", [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps, .barWeights, .availablePlates]),
+        ("Séance", [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps, .recordSound, .barWeights,
+                    .availablePlates]),
         ("Course", [.runAnnouncements]),
         ("Affichage", [.appearance, .theme, .weightUnit, .language]),
         ("Astuces", [.reviewTips]),
@@ -45,7 +46,8 @@ struct SettingsPagesTests {
     @Test func movedSettingsAreWhereTheSummarySaysTheyAre() {
         #expect(SettingsPage.equipment.settings == [.barWeights, .availablePlates, .upperIncrement, .lowerIncrement])
         #expect(SettingsPage.adaptation.settings == [.adaptationEnabled, .antiInterferenceRules])
-        #expect(SettingsPage.session.settings == [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps])
+        #expect(SettingsPage.session.settings == [.autoWarmup, .restFullScreen, .defaultRest, .restEndSound, .countdownBeeps,
+                                                 .recordSound])
         #expect(SettingsPage.page(of: .reviewTips) == .display)
         #expect(SettingsPage.page(of: .checkInReminder) == .notifications)
         #expect(SettingsPage.page(of: .noWatch) == .health)

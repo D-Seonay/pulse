@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Génère les sons de fin de repos de Pulse (#186) dans Pulse/Sounds, à la racine du paquet de l'app :
+"""Génère les sons de la séance de Pulse (#186) dans Pulse/Sounds, à la racine du paquet de l'app :
 
 - pulse-rest-end.caf : deux notes de cloche montantes (la5 puis mi6), 1,4 s. L'écran de séance le joue à la fin du repos, et la
   notification de fin de repos le reprend (`UNNotificationSound(named:)`, fichier de moins de 30 s dans le paquet de l'app).
 - pulse-rest-tick.caf : un tic bref (70 ms), pour chacune des trois dernières secondes avec « Bips 3-2-1 ».
+- pulse-record.caf : trois notes de cloche qui montent vite (do6, mi6, sol6) et un do7 qui scintille, 0,9 s. L'écran de séance
+  le joue à la validation d'une série qui bat un record (« Son des records »).
 
 Synthèse additive sans dépendance (bibliothèque standard), PCM 16 bits mono à 44,1 kHz, puis `afconvert -f caff -d LEI16`
 (macOS). Le résultat est déterministe : relancer le script redonne les mêmes fichiers.
@@ -87,6 +89,13 @@ def main():
     beep = [0.0] * int(0.07 * RATE)
     tick(beep)
     write("pulse-rest-tick", finish(beep, peak_db=-6, fade_out=0.01))
+
+    record = [0.0] * int(0.9 * RATE)
+    bell(1_046.50, 0.0, 0.14, 0.9, record)  # do6
+    bell(1_318.51, 0.07, 0.14, 0.83, record)  # mi6
+    bell(1_567.98, 0.14, 0.22, 0.76, record)  # sol6, tenu un peu plus
+    bell(2_093.00, 0.21, 0.30, 0.69, record)  # do7 : l'accord se pose
+    write("pulse-record", finish(record, peak_db=-4, fade_out=0.08))
 
 
 if __name__ == "__main__":

@@ -2966,18 +2966,18 @@
         }
       }
     },
-    "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne." : {
+    "Les sons respectent le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The sound respects silent mode. When the screen is locked, the rest end notification plays instead."
+            "value" : "Sounds respect silent mode. When the screen is locked, the rest end notification plays instead."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le son respecte le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne."
+            "value" : "Les sons respectent le mode silencieux. Écran verrouillé, c'est la notification de fin de repos qui sonne."
           }
         }
       }
@@ -4658,6 +4658,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Son de fin de repos"
+          }
+        }
+      }
+    },
+    "Son des records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record sound"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son des records"
           }
         }
       }

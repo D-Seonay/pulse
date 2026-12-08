@@ -45,6 +45,10 @@ public final class LiveSessionModel {
     @ObservationIgnored private var lastCountdown: RestCountdownMark?
     /// Le son de fin de repos et les bips 3-2-1 (#186).
     @ObservationIgnored private var restSound: RestSoundCue
+    /// Les sons de la séance ; le son des records part d'ici (`LiveSessionModel+Record.swift`).
+    @ObservationIgnored let sounds: LiveSessionSounds
+    /// Les séries qui ont déjà sonné leur record : dévalider puis revalider ne le rejoue pas.
+    @ObservationIgnored var recordSetsRung: Set<UUID> = []
 
     private struct RestCountdownMark: Equatable {
         var restStartedAt: Date
@@ -56,6 +60,7 @@ public final class LiveSessionModel {
         self.session = session
         self.environment = environment
         self.haptics = haptics
+        self.sounds = sounds
         restSound = RestSoundCue(sounds: sounds, preferences: environment.soundPreferences)
         photos = session.isPastEntry ? nil : environment.train.sessionPhotos.map {
             SessionPhotosModel(service: $0, sessionID: session.id, calendar: environment.calendar)
@@ -95,6 +100,7 @@ public final class LiveSessionModel {
             if let rest = session.rest, rest != restBefore, environment.restScreen.opensAutomatically() {
                 openRestFullScreen()
             }
+            await ringIfRecord(set: id)
         }
     }
 

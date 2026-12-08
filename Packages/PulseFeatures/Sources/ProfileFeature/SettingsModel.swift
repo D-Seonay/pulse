@@ -27,6 +27,7 @@ public final class SettingsModel {
     /// « Son de fin de repos » et « Bips 3-2-1 » ; des réglages par appareil, hors du profil.
     public private(set) var restEndSound = true
     public private(set) var countdownBeeps = false
+    public private(set) var recordSound = true
     /// Le plan du sommeil (réveils habituels, coucher conseillé) : relu au chargement et après chaque réglage enregistré.
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
@@ -58,6 +59,7 @@ public final class SettingsModel {
         announcesKilometres = environment.runPreferences.announcesKilometres
         restEndSound = environment.restSounds.restEndSound
         countdownBeeps = environment.restSounds.countdownBeeps
+        recordSound = environment.restSounds.recordSound
         checkInReminder = environment.checkInReminders?.settings
         weekReviewReminder = environment.weekReviewReminders?.settings
         considersCycle = environment.cycle?.isEnabled
@@ -95,6 +97,12 @@ public final class SettingsModel {
     public func setCountdownBeeps(_ on: Bool) {
         environment.restSounds.setCountdownBeeps(on)
         countdownBeeps = on
+    }
+
+    /// Écrit « Son des records » ; il vaut dès la prochaine série validée.
+    public func setRecordSound(_ on: Bool) {
+        environment.restSounds.setRecordSound(on)
+        recordSound = on
     }
 
     /// Applique un réglage : l'écran le montre tout de suite, puis prend le profil enregistré. Une erreur affiche son message et

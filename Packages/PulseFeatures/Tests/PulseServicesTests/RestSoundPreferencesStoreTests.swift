@@ -30,9 +30,26 @@ struct RestSoundPreferencesStoreTests {
         #expect(store.countdownBeeps)
     }
 
+    @Test func recordSoundIsOnUntilChanged() throws {
+        let suiteName = "pulse.tests.recordSound.\(UUID().uuidString)"
+        defer { UserDefaults.standard.removePersistentDomain(forName: suiteName) }
+        let store = UserDefaultsRestSoundPreferencesStore(suiteName: suiteName)
+        #expect(store.recordSound)
+        store.setRecordSound(false)
+        #expect(!UserDefaultsRestSoundPreferencesStore(suiteName: suiteName).recordSound)
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        #expect(defaults.object(forKey: "pulse.session.recordSound") as? Bool == false)
+
+        let memory = InMemoryRestSoundPreferencesStore()
+        #expect(memory.recordSound)
+        memory.setRecordSound(false)
+        #expect(!memory.recordSound)
+    }
+
     /// La notification de fin de repos lit son son à la racine du paquet de l'app, par son nom de fichier.
     @Test func soundFilesAreCafFiles() {
         #expect(PulseSound.restEnd.fileName == "pulse-rest-end.caf")
         #expect(PulseSound.restTick.fileName == "pulse-rest-tick.caf")
+        #expect(PulseSound.record.fileName == "pulse-record.caf")
     }
 }
