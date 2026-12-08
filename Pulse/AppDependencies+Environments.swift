@@ -120,7 +120,8 @@ extension AppDependencies {
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds, pains: pains)
+            weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds, pains: pains,
+            cycle: cycle)
     }
 
     /// « 1.0.2 (14) » : l'export et l'écran « À propos ».

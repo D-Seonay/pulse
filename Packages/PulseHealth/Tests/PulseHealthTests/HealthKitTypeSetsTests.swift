@@ -20,4 +20,10 @@ struct HealthKitTypeSetsTests {
     @Test func vo2MaxIsRead() {
         #expect(HealthKitTypes.read.contains(HKQuantityType(.vo2Max)))
     }
+
+    /// Le flux menstruel n'est demandé qu'à qui allume « Tenir compte de mon cycle » (#243), jamais avec les autres types.
+    @Test func menstrualFlowIsOnlyAskedOnItsOwn() {
+        #expect(!HealthKitTypes.read.contains(HKCategoryType(.menstrualFlow)))
+        #expect(HealthKitReader.cycleTypes == [HKCategoryType(.menstrualFlow)])
+    }
 }

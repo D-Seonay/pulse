@@ -58,6 +58,8 @@ public struct ProfileEnvironment: Sendable {
     /// Les douleurs en cours d'année (#245) : l'historique, les corrections et « J'ai une douleur ». `nil` : la ligne « Douleurs »
     /// n'apparaît pas.
     public var pains: PainService?
+    /// « Tenir compte de mon cycle » (#243), par appareil ; `nil` : la ligne n'apparaît pas.
+    public var cycle: CycleTracking?
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -77,7 +79,8 @@ public struct ProfileEnvironment: Sendable {
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
                 checkInReminders: CheckInReminderService? = nil, weekReviewReminders: WeekReviewReminders? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
-                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil) {
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil,
+                cycle: CycleTracking? = nil) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -105,6 +108,7 @@ public struct ProfileEnvironment: Sendable {
         self.cloudSync = cloudSync
         self.restSounds = restSounds
         self.pains = pains
+        self.cycle = cycle
     }
 }
 

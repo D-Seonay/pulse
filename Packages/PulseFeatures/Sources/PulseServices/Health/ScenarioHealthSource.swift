@@ -6,7 +6,8 @@ import PulseDomain
 /// L'ancre est le jour des données générées, en texte (`"2026-11-02"`) : la même ancre ne ramène rien, une autre ramène tout.
 /// Les scénarios à historique complet ont aussi une course de 45 minutes par semaine, jamais le jour même, et une mesure de
 /// VO2 max par semaine sur 180 jours.
-public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource {
+public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource,
+    HealthCycleSource {
     static let nightCount = 60
 
     /// Le poids et la masse grasse rendus en lecture complète : vide par défaut, un test ou un scénario les remplit.
@@ -15,6 +16,8 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
     public var vo2Max: [TimedSample]
     /// Vrai : la lecture de la VO2 max n'a pas encore été demandée (une installation d'avant l'âge de forme).
     public var needsVO2MaxRequest = false
+    /// Les jours de règles notés : aucun dans les scénarios, qu'un test ou un aperçu remplit.
+    public var menstrualFlow: [Date] = []
 
     private let samples: [HealthSampleKind: [CachedHealthSample]]
     private let dayAnchor: Data
@@ -43,6 +46,12 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
 
     public func vo2MaxSamples(from: Date, to: Date) async throws -> [TimedSample] {
         vo2Max.filter { $0.date >= from && $0.date <= to }
+    }
+
+    public func requestMenstrualFlowAuthorization() async throws {}
+
+    public func menstrualFlowDays(from: Date, to: Date) async throws -> [Date] {
+        menstrualFlow.filter { $0 >= from && $0 <= to }
     }
 
     /// Une mesure par semaine à 8 h 15, la dernière il y a 3 jours : autour de 46,5 mL/kg/min sur les 90 derniers jours, de

@@ -2,7 +2,8 @@ import Foundation
 import PulseDomain
 
 /// Repli de production quand Apple Santé n'est pas disponible sur l'appareil : chaque appel échoue, l'historique retombe sur le cache.
-public struct UnavailableHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource {
+public struct UnavailableHealthSource: HealthSampleSource, HealthWorkoutSource, HealthBodySource, HealthFitnessSource,
+    HealthCycleSource {
     public enum Failure: Error, Equatable {
         case unavailable
     }
@@ -35,6 +36,14 @@ public struct UnavailableHealthSource: HealthSampleSource, HealthWorkoutSource, 
     }
 
     public func vo2MaxSamples(from: Date, to: Date) async throws -> [TimedSample] {
+        throw Failure.unavailable
+    }
+
+    public func requestMenstrualFlowAuthorization() async throws {
+        throw Failure.unavailable
+    }
+
+    public func menstrualFlowDays(from: Date, to: Date) async throws -> [Date] {
         throw Failure.unavailable
     }
 }
