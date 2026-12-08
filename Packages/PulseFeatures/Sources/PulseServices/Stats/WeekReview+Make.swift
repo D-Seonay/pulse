@@ -95,11 +95,17 @@ extension WeekReview {
                                                                                  calendar: calendar))
     }
 
-    /// Une décharge acceptée qui court encore le lundi de la semaine suivante ; sinon, sans décision en cours, celle que l'accueil
-    /// propose en ce moment (ratio ≥ 1,5 deux jours de suite).
+    /// La semaine de décharge du bloc qui tombe la semaine suivante (#247), sauf si une décharge anticipée l'a rendue normale ;
+    /// sinon une décharge acceptée ou prévue qui court encore le lundi de la semaine suivante ; sinon, sans décision en cours,
+    /// celle que l'accueil propose en ce moment (ratio ≥ 1,5 deux jours de suite).
     private static func deload(_ input: WeekReviewInput, nextWeekStart: Date, now: Date, calendar: Calendar) -> WeekReviewDeload? {
-        switch Deload.status(profile: input.profile, now: now, calendar: calendar) {
-        case .active(_, let until):
+        if let upcoming = BlockSchedule.upcomingDeload(block: input.program?.block, profile: input.profile, now: now,
+                                                       calendar: calendar),
+           upcoming.week.start == nextWeekStart, !upcoming.plannedDeloadSkipped {
+            return .planned(until: upcoming.week.end)
+        }
+        switch Deload.status(profile: input.profile, block: input.program?.block, now: now, calendar: calendar) {
+        case .active(_, let until), .planned(_, let until):
             return until > nextWeekStart ? .planned(until: until) : nil
         case .declined:
             return nil
