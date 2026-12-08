@@ -3,7 +3,7 @@ import PulseServices
 import TrainFeature
 
 /// Tout ce dont l'onglet Stats a besoin du dehors : le calcul des six vues, l'environnement de l'onglet Séance (pour la fiche
-/// d'un exercice) et l'horloge.
+/// d'un exercice), les bilans de la semaine et l'horloge.
 public struct StatsEnvironment: Sendable {
     public var service: StatsService
     public var train: TrainEnvironment
@@ -13,10 +13,13 @@ public struct StatsEnvironment: Sendable {
     public var nights: NightDetailService
     /// L'âge de forme de la vue Biométrie : la VO2 max d'Apple Santé, lue à la demande.
     public var fitnessAge: FitnessAgeService
+    /// Les bilans de la semaine ; `nil` : ni la ligne « Bilans de la semaine », ni la feuille d'un bilan.
+    public var weekReviews: WeekReviewService?
 
     public init(service: StatsService, train: TrainEnvironment, calendar: Calendar, now: @escaping @Sendable () -> Date,
-                nights: NightDetailService, fitnessAge: FitnessAgeService) {
+                nights: NightDetailService, fitnessAge: FitnessAgeService, weekReviews: WeekReviewService? = nil) {
         self.fitnessAge = fitnessAge
+        self.weekReviews = weekReviews
         self.service = service
         self.train = train
         self.calendar = calendar

@@ -116,7 +116,8 @@ enum SettingID: String, CaseIterable, Sendable {
     // Sommeil
     case sleepGoal, weekdayWake, weekendWake, bedtimeReminder, bedtimeLead
     // Notifications
-    case morningScore, morningDeadline, checkInReminder, checkInReminderTime, supplementReminders, restEndNotification
+    case morningScore, morningDeadline, checkInReminder, checkInReminderTime, supplementReminders, restEndNotification,
+         weekReviewReminder, weekReviewReminderTime
     // Affichage
     case appearance, theme, weightUnit, language, reviewTips
     // À propos

@@ -140,6 +140,32 @@ import Testing
     #expect(TrainModel(environment: monday.environment).runLaunch() == RunLaunch.free())
 }
 
+@MainActor @Test func trainRunLaunchCarriesThePaceTargetOfRecentRuns() async throws {
+    let saturday = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
+    try await saturday.activate(pplProgram(withRun: true))
+    // Un 5 km en 25:00 dix jours plus tôt : la sortie facile du jour vise 6:00 à 6:30/km.
+    let start = saturday.now.addingTimeInterval(-10 * 86_400)
+    try await saturday.environment.workouts.save(WorkoutSession(
+        startedAt: start, endedAt: start.addingTimeInterval(1_500), kind: .run, source: .pulse, status: .completed,
+        title: "Course", durationMinutes: 25, distanceMeters: 5_000, createdAt: start, updatedAt: start))
+    let model = TrainModel(environment: saturday.environment)
+    await model.refresh()
+    let target = try #require(model.runLaunch().paceTarget)
+    #expect(target.kind == .steady && target.range == RunPaceRange(fastest: 360, slowest: 390))
+    #expect(target.source == RunPaceEffort(meters: 5_000, seconds: 1_500, date: start))
+
+    // En fatigue modérée, la cible glisse de 10 s/km.
+    try await saturday.scoreToday(.moderateFatigue)
+    await model.refresh()
+    #expect(model.runLaunch().paceTarget?.range == RunPaceRange(fastest: 370, slowest: 400))
+    // Sans course récente, pas de cible.
+    let empty = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
+    try await empty.activate(pplProgram(withRun: true))
+    let none = TrainModel(environment: empty.environment)
+    await none.refresh()
+    #expect(none.runLaunch().paceTarget == nil)
+}
+
 @MainActor @Test func aRunRoutineLaunchesItsOwnRunAdjustedOnlyOnItsDay() async throws {
     let intervals = RoutineDay(order: 3, name: "Fractionné", kind: .run, runType: .intervals, runTargetMinutes: 30)
     var tough = pplProgram(withRun: true)

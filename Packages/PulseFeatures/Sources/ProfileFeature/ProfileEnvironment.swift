@@ -49,6 +49,8 @@ public struct ProfileEnvironment: Sendable {
     public var healthAccess: HealthAccess?
     /// Le rappel de check-in pour qui n'a pas de montre, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
     public var checkInReminders: CheckInReminderService?
+    /// Le rappel du bilan de la semaine, le dimanche soir, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
+    public var weekReviewReminders: WeekReviewReminders?
     /// La dernière synchronisation iCloud réussie et la dernière erreur, pour « Mes données ».
     public var cloudSync: any CloudSyncMonitoring
     /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
@@ -72,7 +74,7 @@ public struct ProfileEnvironment: Sendable {
                 bodyPhotoLock: any BodyPhotoLockStore = InMemoryBodyPhotoLockStore(),
                 bodyPhotoReminders: BodyPhotoReminders? = nil, train: TrainEnvironment? = nil,
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
-                checkInReminders: CheckInReminderService? = nil,
+                checkInReminders: CheckInReminderService? = nil, weekReviewReminders: WeekReviewReminders? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
                 restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), cycle: CycleTracking? = nil) {
         self.profile = profile
@@ -98,6 +100,7 @@ public struct ProfileEnvironment: Sendable {
         self.sleepPlan = sleepPlan
         self.healthAccess = healthAccess
         self.checkInReminders = checkInReminders
+        self.weekReviewReminders = weekReviewReminders
         self.cloudSync = cloudSync
         self.restSounds = restSounds
         self.cycle = cycle

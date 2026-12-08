@@ -1817,6 +1817,16 @@
         }
       }
     },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
+          }
+        }
+      }
+    },
     "C'est noté : prise de %@ cochée pour aujourd'hui." : {
       "localizations" : {
         "en" : {
@@ -2889,6 +2899,16 @@
         }
       }
     },
+    "Ta semaine est prête : séances, sommeil, records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week is ready: workouts, sleep, records"
+          }
+        }
+      }
+    },
     "Ton score de récupération est de %lld sur 100 : %@, %@." : {
       "localizations" : {
         "en" : {
@@ -3205,6 +3225,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "lest de %@"
+          }
+        }
+      }
+    },
+    "raccourcie de 20 %, fatigue modérée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shorter by 20%, moderate fatigue"
           }
         }
       }

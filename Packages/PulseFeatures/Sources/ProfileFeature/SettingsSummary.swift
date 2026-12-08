@@ -167,14 +167,16 @@ enum SettingsSummary {
         return SettingsSummaryLine(parts: parts)
     }
 
-    /// Les notifications allumées de la page, dans son ordre : « Score du matin, check-in, compléments, fin de repos » ;
-    /// « Aucune » quand tout est éteint. Le rappel de check-in ne compte que si l'app l'offre.
-    static func notifications(_ profile: UserProfile, checkInReminder: CheckInReminderSettings?) -> SettingsSummaryLine {
+    /// Les notifications allumées de la page, dans son ordre : « Score du matin, check-in, compléments, fin de repos, bilan de la
+    /// semaine » ; « Aucune » quand tout est éteint. Le rappel de check-in et celui du bilan ne comptent que si l'app les offre.
+    static func notifications(_ profile: UserProfile, checkInReminder: CheckInReminderSettings?,
+                              weekReviewReminder: WeekReviewReminderSettings? = nil) -> SettingsSummaryLine {
         var active: [String] = []
         if profile.morningScoreNotification { active.append(String(localized: "score du matin", bundle: .module)) }
         if checkInReminder?.enabled == true { active.append(String(localized: "check-in", bundle: .module)) }
         if profile.supplementRemindersEnabled { active.append(String(localized: "compléments", bundle: .module)) }
         if profile.restTimerNotificationEnabled { active.append(String(localized: "fin de repos", bundle: .module)) }
+        if weekReviewReminder?.enabled == true { active.append(String(localized: "bilan de la semaine", bundle: .module)) }
         guard !active.isEmpty else { return SettingsSummaryLine(String(localized: "Aucune", bundle: .module)) }
         let list = active.joined(separator: ", ")
         return SettingsSummaryLine(list.prefix(1).uppercased(with: PulseLocale.current) + list.dropFirst())
@@ -206,7 +208,8 @@ extension SettingsModel {
         case .equipment: SettingsSummary.equipment(profile)
         case .run: SettingsSummary.run(announcesKilometres: announcesKilometres)
         case .sleep: SettingsSummary.sleep(profile, weekdayBedtimeMinutes: sleepPlan?.bedtimeMinutes(weekend: false))
-        case .notifications: SettingsSummary.notifications(profile, checkInReminder: checkInReminder)
+        case .notifications: SettingsSummary.notifications(profile, checkInReminder: checkInReminder,
+                                                           weekReviewReminder: weekReviewReminder)
         case .display: SettingsSummary.display(profile, languageName: DisplaySettingsSection.languageName)
         case .about: SettingsSummary.about(appVersion: environment.appVersion)
         }

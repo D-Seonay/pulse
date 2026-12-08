@@ -31,6 +31,8 @@ public final class SettingsModel {
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
     public internal(set) var checkInReminder: CheckInReminderSettings?
+    /// Le rappel du bilan de la semaine, réglé par appareil ; `nil` : l'app n'en offre pas.
+    public internal(set) var weekReviewReminder: WeekReviewReminderSettings?
     /// « Tenir compte de mon cycle », réglé par appareil (#243) ; `nil` : l'app ne l'offre pas.
     public internal(set) var considersCycle: Bool?
     /// Ce que disent les règles lues dans Apple Santé, réglage allumé.
@@ -57,6 +59,7 @@ public final class SettingsModel {
         restEndSound = environment.restSounds.restEndSound
         countdownBeeps = environment.restSounds.countdownBeeps
         checkInReminder = environment.checkInReminders?.settings
+        weekReviewReminder = environment.weekReviewReminders?.settings
         considersCycle = environment.cycle?.isEnabled
         do {
             let loaded = try await environment.settings.load()

@@ -70,6 +70,8 @@ struct EnglishPresentationTests {
             #expect(PulseSpoken.duration(seconds: 7_500) == "2 hours 5 minutes")
             #expect(PulseSpoken.pace(secondsPerKilometer: 329, units: kilograms) == "5 minutes 29 per kilometer")
             #expect(PulseSpoken.pace(secondsPerKilometer: 329, units: pounds) == "8 minutes 49 per mile")
+            #expect(PulseSpoken.paceRange(fastest: 370, slowest: 400, units: kilograms)
+                == "6 minutes 10 to 6 minutes 40 per kilometer")
         }
     }
 

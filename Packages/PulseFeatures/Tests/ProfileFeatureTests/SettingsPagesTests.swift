@@ -15,7 +15,7 @@ struct SettingsPagesTests {
         ("Astuces", [.reviewTips]),
         ("Sommeil", [.sleepGoal, .weekdayWake, .weekendWake, .bedtimeReminder, .bedtimeLead]),
         ("Notifications", [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime, .supplementReminders,
-                           .restEndNotification]),
+                           .restEndNotification, .weekReviewReminder, .weekReviewReminderTime]),
         ("À propos", [.version, .rateApp, .licences, .diagnostics, .medicalNotice])
     ]
 

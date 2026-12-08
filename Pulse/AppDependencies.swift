@@ -32,6 +32,8 @@ struct AppDependencies: Sendable {
     let liveSessionNotifications: any NotificationAuthorizing
     /// Le rappel de check-in pour qui n'a pas de montre : replanifié avec les autres rappels et après un check-in.
     let checkInReminders: CheckInReminderService
+    /// Le rappel du bilan de la semaine, le dimanche soir : replanifié avec les autres rappels et quand son réglage change.
+    let weekReviewReminders: WeekReviewReminders
     let onboardingSteps: any OnboardingStepStore
     let now: @Sendable () -> Date
     let launch: LaunchOptions
@@ -278,6 +280,7 @@ struct AppDependencies: Sendable {
         return AppDependencies(
             health: wiring.health, healthSource: wiring.healthSource, notifications: wiring.notifications,
             liveSessionNotifications: wiring.liveSessionNotifications, checkInReminders: checkIns(wiring, stores, refresher),
+            weekReviewReminders: weekReviewReminders(wiring),
             onboardingSteps: UserDefaultsOnboardingStepStore(suiteName: wiring.defaultsSuite), now: wiring.now, launch: wiring.launch,
             calendar: calendar, content: content, container: container, storeMode: mode, storeError: error,
             profiles: profiles, programs: programs, userExercises: userExercises, workouts: workouts, scheduledDays: scheduledDays,
@@ -367,34 +370,4 @@ extension AppDependencies {
                                     runGPXDirectory: RunGPXFile.directory)
         return DiagnosticReportsEraser(inner: SerializedDataEraser(refresher: refresher, inner: store), reports: diagnosticReports)
     }
-}
-
-// MARK: - Doublures des tests d'interface
-
-extension AppDependencies.Wiring {
-    #if DEBUG
-    /// Les modes des tests d'interface (mémoire, disque) n'écrivent ni dans les préférences, ni dans le groupe d'apps, ni dans
-    /// les notifications, ni dans le dossier des photos de corps de l'app réelle. L'écran en direct y a l'autorisation ;
-    /// l'onboarding garde le refus.
-    mutating func useMemoryDoubles(defaultsSuite suite: String) {
-        defaultsSuite = suite
-        notifications = StubNotificationAuthorizer(granted: false)
-        liveSessionNotifications = StubNotificationAuthorizer(granted: true)
-        widgets = StubWidgetPublisher()
-        morningScore = StubNotificationScheduler()
-        restNotifier = StubRestTimerNotifier()
-        supplementReminders = StubSupplementReminderScheduler()
-        bedtimeReminders = StubBedtimeReminderScheduler()
-        bodyPhotoReminders = StubBodyPhotoReminderScheduler()
-        sessionActivity = StubSessionActivityController()
-        run = .stubs
-        bodyPhotos = InMemoryBodyPhotoStore()
-        healthWriter = nil
-        supplementHealth = nil
-        healthEraser = StubHealthEraser()
-        notificationCanceling = nil
-        notificationStatus = { .authorized }
-        backgroundDelivery = nil
-    }
-    #endif
 }
