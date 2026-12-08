@@ -226,7 +226,8 @@ final class AppRootModel {
     /// Les rappels de compléments couvrent 14 jours : chaque lancement et chaque retour au premier plan les recalculent, et
     /// réécrivent dans Apple Santé les prises faites iPhone verrouillé (spec M5 §5, §7). Les rappels du coucher, sur sept soirs,
     /// sont recalculés au même moment. Le rappel de photos de corps, dont les trois échéances sont peut-être passées, repart de
-    /// maintenant s'il est actif et que plus rien n'est en attente.
+    /// maintenant s'il est actif et que plus rien n'est en attente. Le rappel du dimanche est reposé : une autorisation donnée
+    /// entre-temps dans les réglages d'iOS le fait apparaître.
     func refreshSupplementReminders() async {
         guard destination == .main else { return }
         await dependencies.supplementService.retryHealthWrites()
@@ -234,6 +235,7 @@ final class AppRootModel {
         await dependencies.bedtimeReminderService.reschedule()
         await dependencies.checkInReminders.reschedule() // Le rappel de check-in suit les mesures de montre relues.
         await dependencies.photos.reminders.resumeIfIdle(now: dependencies.now())
+        await dependencies.weekReviewReminders.reschedule()
     }
 
     /// Relit la séance en cours (les boutons de la Live Activity ont pu la changer) et ferme les Live Activities qui ne

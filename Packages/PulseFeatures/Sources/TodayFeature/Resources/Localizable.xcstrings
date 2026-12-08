@@ -313,6 +313,16 @@
         }
       }
     },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
+          }
+        }
+      }
+    },
     "Bloc terminé" : {
       "localizations" : {
         "en" : {
@@ -617,6 +627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Estimated duration: warm-up, efforts, recoveries and cool-down, with distance efforts at 6 min/km."
+          }
+        }
+      }
+    },
+    "Masquer le bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the weekly review"
           }
         }
       }
@@ -1127,6 +1147,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchro, %@, %@"
+          }
+        }
+      }
+    },
+    "Ta semaine est prête : séances, sommeil, records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week is ready: workouts, sleep, records."
+          }
+        }
+      }
+    },
+    "Voir le bilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the review"
           }
         }
       }

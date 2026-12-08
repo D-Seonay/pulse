@@ -733,6 +733,26 @@
         }
       }
     },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
+          }
+        }
+      }
+    },
+    "bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weekly review"
+          }
+        }
+      }
+    },
     "Aucune douleur signalée" : {
       "localizations" : {
         "en" : {
@@ -825,6 +845,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La courbe le montre en pointillés. Vide le champ pour retirer l'objectif."
+          }
+        }
+      }
+    },
+    "Le dimanche à" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Sunday at"
+          }
+        }
+      }
+    },
+    "Le dimanche soir, une notification ouvre le bilan de ta semaine : séances, sommeil, records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On Sunday evening, a notification opens your weekly review: workouts, sleep, records."
           }
         }
       }

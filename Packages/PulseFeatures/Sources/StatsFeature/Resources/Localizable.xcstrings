@@ -139,6 +139,16 @@
         }
       }
     },
+    "%@ au-dessus de ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over your goal"
+          }
+        }
+      }
+    },
     "%@ avec un lest de %@" : {
       "localizations" : {
         "en" : {
@@ -167,6 +177,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ avec une assistance de %@"
+          }
+        }
+      }
+    },
+    "%@ cette semaine. Chaque séance compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ this week. Every workout counts."
+          }
+        }
+      }
+    },
+    "%@ courus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ run"
           }
         }
       }
@@ -277,6 +307,36 @@
         }
       }
     },
+    "%@ soulevés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lifted"
+          }
+        }
+      }
+    },
+    "%@ sous ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ under your goal"
+          }
+        }
+      }
+    },
+    "%@ sur %lld prévues. Chaque séance compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ out of %lld planned. Every workout counts."
+          }
+        }
+      }
+    },
     "%@ vs %lld j préc." : {
       "localizations" : {
         "en" : {
@@ -321,6 +381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vs sem. passée"
+          }
+        }
+      }
+    },
+    "%@ vs semaine préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. week"
           }
         }
       }
@@ -823,6 +893,96 @@
         }
       }
     },
+    "%lld points de moins que la semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point less than the previous week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points less than the previous week"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point de moins que la semaine précédente"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points de moins que la semaine précédente"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld points de plus que la semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point more than the previous week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points more than the previous week"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point de plus que la semaine précédente"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points de plus que la semaine précédente"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld records"
+          }
+        }
+      }
+    },
     "%lld reps" : {
       "localizations" : {
         "en" : {
@@ -979,6 +1139,16 @@
         }
       }
     },
+    "%lld sur %lld prévues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld planned"
+          }
+        }
+      }
+    },
     "%lld/%lld exercice" : {
       "localizations" : {
         "en" : {
@@ -1119,6 +1289,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 measurement, on %@"
+          }
+        }
+      }
+    },
+    "1 record" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 record"
           }
         }
       }
@@ -1423,6 +1603,26 @@
         }
       }
     },
+    "Aucune nuit mesurée cette semaine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No night measured this week."
+          }
+        }
+      }
+    },
+    "Aucune séance prévue pour l'instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workout planned yet."
+          }
+        }
+      }
+    },
     "Aucune série %@." : {
       "localizations" : {
         "en" : {
@@ -1455,6 +1655,46 @@
         }
       }
     },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
+          }
+        }
+      }
+    },
+    "Bilans de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly reviews"
+          }
+        }
+      }
+    },
+    "Chaque semaine du lundi au dimanche, avec les mêmes chiffres que tes statistiques." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each week from Monday to Sunday, with the same numbers as your stats."
+          }
+        }
+      }
+    },
+    "Chargement des bilans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading reviews"
+          }
+        }
+      }
+    },
     "Chron., 28 j" : {
       "localizations" : {
         "en" : {
@@ -1467,6 +1707,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chron., 28 j"
+          }
+        }
+      }
+    },
+    "Comme la semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as the previous week"
           }
         }
       }
@@ -1535,6 +1785,36 @@
         }
       }
     },
+    "En cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        }
+      }
+    },
+    "Fermer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Les huit dernières semaines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last eight weeks"
+          }
+        }
+      }
+    },
     "normale" : {
       "localizations" : {
         "en" : {
@@ -1551,6 +1831,26 @@
         }
       }
     },
+    "Objectif %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@"
+          }
+        }
+      }
+    },
+    "Ouvre le bilan de cette semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens this week's review"
+          }
+        }
+      }
+    },
     "par semaine" : {
       "localizations" : {
         "en" : {
@@ -1563,6 +1863,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "par semaine"
+          }
+        }
+      }
+    },
+    "Pas de score cette semaine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No score this week."
+          }
+        }
+      }
+    },
+    "Pas de score la semaine d'avant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No score the week before"
           }
         }
       }
@@ -3305,6 +3625,16 @@
         }
       }
     },
+    "Pile ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right on your goal"
+          }
+        }
+      }
+    },
     "Plus" : {
       "localizations" : {
         "en" : {
@@ -3349,6 +3679,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pousser et tirer"
+          }
+        }
+      }
+    },
+    "Préparation du bilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing your review"
           }
         }
       }
@@ -3435,6 +3775,16 @@
         }
       }
     },
+    "Pulse n'a pas pu lire tes bilans." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your reviews."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu lire tes statistiques." : {
       "localizations" : {
         "en" : {
@@ -3467,6 +3817,16 @@
         }
       }
     },
+    "Pulse n'a pas pu préparer ton bilan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't prepare your review."
+          }
+        }
+      }
+    },
     "que ton âge" : {
       "localizations" : {
         "en" : {
@@ -3493,6 +3853,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A training benchmark, not medical advice."
+          }
+        }
+      }
+    },
+    "Repos, vacances ou imprévu : ça fait partie du chemin. Ta prochaine séance t'attend quand tu veux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest, holidays or the unexpected: it's all part of the journey. Your next workout is there whenever you want."
           }
         }
       }
@@ -3801,6 +4171,16 @@
         }
       }
     },
+    "Score moyen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average score"
+          }
+        }
+      }
+    },
     "Séances de musculation" : {
       "localizations" : {
         "en" : {
@@ -3849,6 +4229,36 @@
         }
       }
     },
+    "Semaine calme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm week"
+          }
+        }
+      }
+    },
+    "Semaine complète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full week"
+          }
+        }
+      }
+    },
+    "Semaine de décharge : séances allégées jusqu'au %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deload week: lighter workouts until %@."
+          }
+        }
+      }
+    },
     "Semaine du %@" : {
       "localizations" : {
         "en" : {
@@ -3877,6 +4287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semaine en cours, du %@"
+          }
+        }
+      }
+    },
+    "Semaine suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
           }
         }
       }
@@ -4237,6 +4657,16 @@
         }
       }
     },
+    "Ta charge est élevée : une semaine de décharge t'est proposée sur l'accueil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your load is high: a deload week is suggested on the Today screen."
+          }
+        }
+      }
+    },
     "Ta VO2 max" : {
       "localizations" : {
         "en" : {
@@ -4271,6 +4701,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Ton premier bilan arrive dimanche soir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first review arrives on Sunday evening."
           }
         }
       }
@@ -4319,6 +4759,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tap a PR"
+          }
+        }
+      }
+    },
+    "Toutes tes séances prévues sont faites. Bien joué." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every planned workout is done. Well done."
+          }
+        }
+      }
+    },
+    "Une séance cette semaine, c'est toujours ça de gagné. Tu reprends le rythme à ton allure." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One workout this week still counts. Get back into your rhythm at your own pace."
+          }
+        }
+      }
+    },
+    "Une semaine active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An active week"
+          }
+        }
+      }
+    },
+    "Une semaine au calme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calm week"
+          }
+        }
+      }
+    },
+    "Une semaine plus légère" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lighter week"
           }
         }
       }
@@ -4409,6 +4899,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vélo"
+          }
+        }
+      }
+    },
+    "Volume" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume"
           }
         }
       }
