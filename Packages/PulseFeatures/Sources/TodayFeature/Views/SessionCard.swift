@@ -111,6 +111,12 @@ struct SessionCard: View {
             detail(target)
                 .accessibilityLabel(card.targetSpoken ?? target)
         }
+        if let pace = card.pace {
+            detail(pace)
+                .monospacedDigit()
+                .accessibilityLabel(card.paceSpoken ?? pace)
+                .accessibilityIdentifier(TodayIdentifiers.runPace)
+        }
         if let suggestion = card.suggestion {
             Text(suggestion)
                 .font(.subheadline.weight(.semibold))

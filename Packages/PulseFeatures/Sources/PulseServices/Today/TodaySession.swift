@@ -14,6 +14,8 @@ public struct TodaySession: Sendable, Equatable {
     public var originalChosen: Bool
     /// Vrai pendant une semaine de décharge acceptée : le jour de musculation perd 40 % de ses séries (spec M6 §10).
     public var isDeload: Bool
+    /// La catégorie du score du jour ; `nil` sans score.
+    public var category: RecoveryCategory?
 
     /// `recovery` est le score du jour : nul avant 4 h ou tant qu'aucun score n'existe. Pendant une décharge, le score ajuste
     /// le jour déjà allégé.
@@ -25,6 +27,13 @@ public struct TodaySession: Sendable, Equatable {
             base.map { SessionAdjuster.adjust($0, category: recovery.category) }
         }
         originalChosen = recovery?.originalSessionChosen == true
+        category = recovery?.category
+    }
+
+    /// Vrai quand l'allure cible d'une sortie facile ou longue glisse de 10 s/km : fatigue modérée, sauf si la séance d'origine
+    /// a été rétablie (elle part alors telle que prévue).
+    public var easesRunPace: Bool {
+        category == .moderateFatigue && status != .restored
     }
 
     /// Planifiée tant qu'aucun ajustement ne s'applique (pas de score, repos, ou score optimal) ; rétablie seulement s'il y en avait un.

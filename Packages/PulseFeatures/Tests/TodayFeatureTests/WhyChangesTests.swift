@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseLocaleTesting
 import PulseServices
 import Testing
 @testable import TodayFeature
@@ -205,6 +206,60 @@ struct WhyChangesTests {
         #expect(content.changes == [Change(
             pill: "→", title: "Fractionné remplacé par une sortie facile de 40 min",
             detail: "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km.")])
+    }
+
+    @Test func longRunIsShortenedOnFatigue() throws {
+        let day = RoutineDay(order: 3, name: "Sortie longue", kind: .run, runType: .long, runTargetMinutes: 60)
+        let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: .run(day))
+        #expect(content.changes == [Change(pill: "\u{2212}20 %", title: "Sortie longue raccourcie : 50 min au lieu de 60",
+                                           detail: "Même allure facile, seulement moins longtemps : la fatigue ne s'accumule pas.")])
+        #expect(content.restoreTitle == "Rétablir la séance d'origine")
+    }
+
+    // MARK: - Allure cible
+
+    private static let fiveK = RunPaceEffort(meters: 5_000, seconds: 1_470, date: TodayClock.date("2026-11-12T08:00"))
+
+    @Test func paceTargetSaysWhereItComesFrom() throws {
+        let day = RoutineDay(order: 1, name: "Sortie facile", kind: .run, runType: .easy, runTargetMinutes: 40)
+        let target = try #require(RunPaceTarget.make(runType: .easy, intervals: nil, source: Self.fiveK, eased: false))
+        let content = try WhyFixture.content(WhyFixture.recovery(score: 95), plannedDay: .run(day), runPace: target)
+        #expect(content.changes == [
+            Change(pill: "✓", title: "Rien à alléger aujourd'hui.", detail: nil),
+            Change(pill: "\u{2248}", title: "Allure cible 5:55\u{2013}6:25 /km", detail: "D'après ton 5 km en 24:30 du 12 nov.",
+                   spokenDetail: "D'après ton 5 km en 24 minutes 30 du 12 novembre.",
+                   spokenTitle: "Allure cible : 5 minutes 55 à 6 minutes 25 par kilomètre")
+        ])
+        // La séance faite, la cible n'est plus dite.
+        let done = try WhyFixture.content(WhyFixture.recovery(score: 95), plannedDay: .run(day), runPace: target, progress: .done)
+        #expect(done.changes.count == 1)
+    }
+
+    @Test func easedPaceTargetSaysTheFatigueShift() throws {
+        let day = RoutineDay(order: 3, name: "Sortie longue", kind: .run, runType: .long, runTargetMinutes: 60)
+        let target = try #require(RunPaceTarget.make(runType: .long, intervals: nil, source: Self.fiveK, eased: true))
+        let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: .run(day), runPace: target)
+        let pace = try #require(content.changes.last)
+        #expect(pace.title == "Allure cible 6:05\u{2013}6:35 /km")
+        #expect(pace.detail == "D'après ton 5 km en 24:30 du 12 nov. Fatigue modérée : 10 s/km plus lente que d'habitude.")
+        #expect(content.changes.first?.title == "Sortie longue raccourcie : 50 min au lieu de 60")
+    }
+
+    @Test func paceSourcesNameTheirDistance() {
+        let date = TodayClock.date("2026-12-03T08:00")
+        let source = { (meters: Double, seconds: Double) in
+            WhyRunPace.source(RunPaceEffort(meters: meters, seconds: seconds, date: date), calendar: TodayClock.calendar, spoken: false)
+        }
+        #expect(source(10_000, 3_050) == "D'après ton 10 km en 50:50 du 3 déc.")
+        #expect(source(21_097.5, 6_725) == "D'après ton semi-marathon en 1:52:05 du 3 déc.")
+        #expect(source(7_240, 2_470) == "D'après ta sortie de 7,2 km en 41:10 du 3 déc.")
+        let english = AppLanguage.inEnglish {
+            PulseUnits.$scoped.withValue(PulseUnits(measurementSystem: .metric, locale: AppLanguage.english)) {
+                (source(5_000, 1_470), source(7_240, 2_470))
+            }
+        }
+        #expect(english.0 == "Based on your 5K in 24:30 on Dec 3.")
+        #expect(english.1 == "Based on your 7.2 km run in 41:10 on Dec 3.")
     }
 
     @Test func overreachedRunSuggestsRest() throws {
