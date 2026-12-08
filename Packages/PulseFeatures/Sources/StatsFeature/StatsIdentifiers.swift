@@ -6,4 +6,8 @@ public enum StatsIdentifiers {
     public static let fitnessAgeCard = "stats.fitnessAge.card"
     public static let fitnessAgeAuthorize = "stats.fitnessAge.authorize"
     public static let fitnessAgeDetail = "stats.fitnessAge.detail"
+    /// La feuille d'un bilan de la semaine, la ligne « Bilans de la semaine » et la liste qu'elle ouvre.
+    public static let weekReview = "stats.weekReview"
+    public static let weekReviewsRow = "stats.weekReviews.row"
+    public static let weekReviewsList = "stats.weekReviews.list"
 }
