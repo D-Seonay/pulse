@@ -285,6 +285,22 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v19SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV19.self), against: "schema-v19")
+}
+
+/// La V19 n'ajoute que le favori des réglages d'exercice, synchronisé : un booléen faux par défaut, sans contrainte d'unicité
+/// (CloudKit les refuse). Un réglage d'avant se relit sans favori.
+@Test func v19OnlyAddsTheFavorite() {
+    let v18 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV18.self)))
+    let v19 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV19.self)))
+    #expect(v18.subtracting(v19).isEmpty)
+    let added = v19.subtracting(v18)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredExerciseSettings.isFavorite"])
+    #expect(added.allSatisfy { $0.contains("Bool") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

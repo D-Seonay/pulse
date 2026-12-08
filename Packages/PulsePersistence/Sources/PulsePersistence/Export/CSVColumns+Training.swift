@@ -84,7 +84,7 @@ enum CSVColumns {
         .init(name: "warmup_set_count") { $1.int($0.warmupSetCount) }, .init(name: "bar_type") { $1.raw($0.barType) },
         .init(name: "rpe_enabled") { $1.bool($0.rpeEnabled) }, .init(name: "progression_enabled") { $1.bool($0.progressionEnabled) },
         .init(name: "goal_weight_kg") { $1.num($0.longTermGoal?.weightKg) }, .init(name: "goal_reps") { $1.int($0.longTermGoal?.reps) },
-        .init(name: "goal_set_at") { $1.date($0.longTermGoal?.setAt) },
+        .init(name: "goal_set_at") { $1.date($0.longTermGoal?.setAt) }, .init(name: "is_favorite") { $1.bool($0.isFavorite) },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 

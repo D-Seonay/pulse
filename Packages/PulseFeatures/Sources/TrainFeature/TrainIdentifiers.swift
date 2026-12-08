@@ -20,6 +20,8 @@ public enum TrainIdentifiers {
     public static let libraryCreate = "train.library.create"
     public static let libraryCreateFromSearch = "train.library.createFromSearch"
     public static let exerciseRowPrefix = "train.exercise."
+    public static let exerciseFavoritePrefix = "train.exercise.favorite."
+    public static let sheetFavorite = "train.sheet.favorite"
     public static let history = "train.history"
     public static let hevyImport = "train.import"
     /// L'offre d'import en haut de l'onglet, tant que l'historique est vide.

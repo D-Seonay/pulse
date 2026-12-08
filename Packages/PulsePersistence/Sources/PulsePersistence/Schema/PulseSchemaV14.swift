@@ -12,12 +12,13 @@ public enum PulseSchemaV14: VersionedSchema {
     /// Les 18 modèles synchronisés, figés en V15 : `StoredScheduledDay`, qui gagne ses clés de jour civil en V15, par sa copie
     /// figée.
     /// `StoredProgram`, qui gagne le bloc en V18, et ses jours et exercices par leur copie figée en V17.
+    /// `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée en V18.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV15.StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
         PulseSchemaV17.StoredRoutineExercise.self,
         StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, PulseSchemaV14.StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
-        StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,
+        StoredBodyMeasurement.self, StoredPersonalRecord.self, PulseSchemaV18.StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self
     ]
 

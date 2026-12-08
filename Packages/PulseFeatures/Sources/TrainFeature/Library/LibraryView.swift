@@ -4,7 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La bibliothèque d'exercices (spec M4 §10.1) : recherche, pilules de groupe et de matériel, « Récents » puis le reste.
+/// La bibliothèque d'exercices (spec M4 §10.1) : recherche, pilules de groupe et de matériel, « Favoris », « Récents » puis
+/// le reste. L'étoile de chaque ligne met l'exercice en favori.
 /// En consultation, toucher une ligne ouvre la fiche (l'écran doit être dans une pile de navigation) ; en choix, `onPick` reçoit
 /// les exercices dans l'ordre des touches.
 public struct LibraryView: View {
@@ -47,6 +48,10 @@ public struct LibraryView: View {
         .safeAreaInset(edge: .bottom) { confirmBar }
         .navigationDestination(item: $opened) { reference in
             ExerciseSheetView(model: model.sheet(for: reference))
+        }
+        .onChange(of: opened) { _, now in
+            // L'étoile a pu changer dans la fiche refermée.
+            if now == nil { Task { await model.reloadFavorites() } }
         }
         .sheet(isPresented: $isCreating, onDismiss: pickCreated) {
             NavigationStack {
@@ -97,8 +102,9 @@ public struct LibraryView: View {
     @ViewBuilder
     private var list: some View {
         let results = model.results
-        let recents = results.filter { model.isRecent($0.reference) }
-        let others = results.filter { !model.isRecent($0.reference) }
+        let favorites = results.filter { model.isFavorite($0.reference) }
+        let recents = results.filter { !model.isFavorite($0.reference) && model.isRecent($0.reference) }
+        let others = results.filter { !model.isFavorite($0.reference) && !model.isRecent($0.reference) }
         if results.isEmpty {
             Text(String(localized: "Aucun exercice ne correspond à ta recherche.", bundle: .module))
                 .font(.subheadline)
@@ -112,8 +118,9 @@ public struct LibraryView: View {
                     .accessibilityIdentifier(TrainIdentifiers.libraryCreateFromSearch)
             }
         }
+        section(String(localized: "Favoris", bundle: .module), favorites)
         section(String(localized: "Récents", bundle: .module), recents)
-        section(recents.isEmpty ? String(localized: "Tous les exercices", bundle: .module)
+        section(favorites.isEmpty && recents.isEmpty ? String(localized: "Tous les exercices", bundle: .module)
                     : String(localized: "Autres exercices", bundle: .module), others)
     }
 
@@ -127,9 +134,10 @@ public struct LibraryView: View {
                 .accessibilityAddTraits(.isHeader)
             ForEach(exercises) { exercise in
                 ExerciseRow(info: exercise, oneRepMax: model.oneRepMax(for: exercise.reference), mode: model.mode,
-                            isSelected: model.selection.contains(exercise.reference)) {
-                    touch(exercise.reference)
-                }
+                            isSelected: model.selection.contains(exercise.reference),
+                            isFavorite: model.isFavorite(exercise.reference),
+                            onFavorite: { Task { await model.toggleFavorite(exercise.reference) } },
+                            action: { touch(exercise.reference) })
             }
         }
     }
@@ -194,15 +202,30 @@ private enum EquipmentChoice: Hashable {
     case equipment(Equipment)
 }
 
-/// Une ligne : nom, « groupe · matériel · 1RM », puis un chevron (consultation) ou une coche (choix).
+/// Une ligne : nom, « groupe · matériel · 1RM », un chevron (consultation) ou une coche (choix), puis l'étoile du favori,
+/// bouton à part.
 private struct ExerciseRow: View {
     let info: ExerciseInfo
     let oneRepMax: Double?
     let mode: LibraryMode
     let isSelected: Bool
+    let isFavorite: Bool
+    let onFavorite: () -> Void
     let action: () -> Void
 
     var body: some View {
+        HStack(spacing: 0) {
+            mainButton
+            FavoriteStar(name: info.name, isFavorite: isFavorite, action: onFavorite)
+                .accessibilityIdentifier(TrainIdentifiers.exerciseFavoritePrefix + info.id.identifier)
+        }
+        .padding(.trailing, 2)
+        .frame(minHeight: 44)
+        .background(PulsePalette.surface, in: shape)
+        .overlay(shape.strokeBorder(isSelected ? PulsePalette.text2 : PulsePalette.line))
+    }
+
+    private var mainButton: some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 ExerciseIllustrationChip(illustration: info.illustration, equipment: info.equipment,
@@ -220,15 +243,14 @@ private struct ExerciseRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 trailing
             }
-            .padding(12)
-            .frame(minHeight: 44)
-            .background(PulsePalette.surface, in: shape)
-            .overlay(shape.strokeBorder(isSelected ? PulsePalette.text2 : PulsePalette.line))
-            .contentShape(shape)
+            .padding([.vertical, .leading], 12)
+            .padding(.trailing, 4)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "\(info.name), \(spokenSubtitle)", bundle: .module))
+        .accessibilityValue(isFavorite ? String(localized: "Favori", bundle: .module) : "")
         .accessibilityHint(hint)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier(TrainIdentifiers.exerciseRowPrefix + info.id.identifier)

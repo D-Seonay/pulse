@@ -113,7 +113,7 @@ public enum CSVTables {
         .profile: "profil et préférences", .programs: "programmes de l'utilisateur",
         .routineDays: "jours de chaque programme (fractionné guidé en JSON)",
         .routineExercises: "exercices de chaque jour", .userExercises: "exercices créés par l'utilisateur",
-        .exerciseSettings: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme)",
+        .exerciseSettings: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme, favori)",
         .workoutSessions: "séances (musculation Pulse, courses et vélos importés)", .workoutSets: "séries de chaque séance",
         .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance "
             + "de chaque effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points",
