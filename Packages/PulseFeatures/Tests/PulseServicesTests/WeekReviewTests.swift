@@ -158,6 +158,18 @@ struct WeekReviewTests {
         #expect(review.nextWeek?.deload == nil)
     }
 
+    /// La semaine de décharge d'un bloc qui tombe la semaine suivante est annoncée, sans décision de l'utilisateur (#247).
+    @Test func blockDeloadWeekIsPlannedForNextWeek() throws {
+        let sundayEvening = StatsFixtures.day(6, ofWeek: 19, hour: 19)
+        var program = StatsFixtures.program()
+        program.block = TrainingBlock(weeks: 4, startingWeekOf: StatsFixtures.monday(ofWeek: 17), calendar: calendar)
+        let input = WeekReviewInput(profile: UserProfile(), program: program, sessions: [], recoveries: [], directory: directory)
+        let review = WeekReview.make(input, weekStart: StatsFixtures.monday(ofWeek: 19), now: sundayEvening, calendar: calendar)
+        let deloadWeek = try #require(program.block?.deloadWeek(calendar: calendar))
+        #expect(deloadWeek.start == StatsFixtures.monday(ofWeek: 20))
+        #expect(review.nextWeek?.deload == .planned(until: deloadWeek.end))
+    }
+
     // MARK: - Bilans passés
 
     @Test func recentReviewsAreTheEightLastWeeks() async throws {

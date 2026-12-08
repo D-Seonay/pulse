@@ -1761,6 +1761,16 @@
         }
       }
     },
+    "Accumulation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accumulation"
+          }
+        }
+      }
+    },
     "Agit par accumulation : la régularité compte plus que le moment." : {
       "localizations" : {
         "en" : {
@@ -2227,6 +2237,26 @@
         }
       }
     },
+    "Décharge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deload"
+          }
+        }
+      }
+    },
+    "Décharge prévue : volume −40 %, charges −10 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload: volume −40%, weights −10%"
+          }
+        }
+      }
+    },
     "Décharger cet exercice seul une semaine : charges −10 % et moins de séries, puis repartir." : {
       "localizations" : {
         "en" : {
@@ -2415,6 +2445,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Heure fixe"
+          }
+        }
+      }
+    },
+    "Intensification" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensification"
+          }
+        }
+      }
+    },
+    "Intensification : RPE visé + 0,5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensification: target RPE + 0.5"
           }
         }
       }
@@ -3107,6 +3157,26 @@
         }
       }
     },
+    "Semaine %lld / %lld · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld / %lld · %@"
+          }
+        }
+      }
+    },
+    "Semaine %lld sur %lld, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld of %lld, %@"
+          }
+        }
+      }
+    },
     "Soir" : {
       "localizations" : {
         "en" : {
@@ -3529,6 +3599,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "bas du dos douloureux"
+          }
+        }
+      }
+    },
+    "décharge déjà faite, semaine normale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "deload already done, normal week"
           }
         }
       }

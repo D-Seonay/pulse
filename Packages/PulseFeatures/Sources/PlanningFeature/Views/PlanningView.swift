@@ -113,6 +113,9 @@ public struct PlanningView: View {
             TodayPlanCard(model: model, train: train, day: today, onStart: start, onResume: onResumeSession,
                           onStartRun: startRunAction)
         }
+        if let block = model.block {
+            BlockCard(block: block)
+        }
         week
         monthEntry
     }

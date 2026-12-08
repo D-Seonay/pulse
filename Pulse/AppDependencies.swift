@@ -79,6 +79,8 @@ struct AppDependencies: Sendable {
     let once: any OnceLog
     /// Les questions de rattrapage de l'accueil écartées (« Garder »), dans la même suite de préférences que `once`.
     let catchUpDismissals: any CatchUpDismissals
+    /// Les bilans de fin de bloc écartés sur l'accueil (« Plus tard », #247), dans la même suite de préférences.
+    let blockReviewDismissals: any BlockReviewDismissals
     /// Le seul passage qui lit Apple Santé et met le score du jour à jour, au premier plan comme en arrière-plan.
     let refresher: DayRefresher
     let cycle: CycleTracking? // « Tenir compte de mon cycle » (#243) : passage du jour et Paramètres ; `nil` sans Apple Santé.
@@ -291,10 +293,10 @@ struct AppDependencies: Sendable {
             planning: planning, recovery: recovery, scores: scores, supplements: supplements, supplementService: supplementService,
             settings: settings, bedtimeReminderService: bedtimeReminderService, bodyMeasurements: bodyMeasurements,
             personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records,
-            recordsRepair: recordsRepair(wiring, records), hevyMappings: hevyMappings,
-            hevyImporter: hevyImporter, healthCache: healthCache, activity: activity,
-            once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
-            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite), refresher: refresher, cycle: cycle,
+            recordsRepair: recordsRepair(wiring, records), hevyMappings: hevyMappings, hevyImporter: hevyImporter,
+            healthCache: healthCache, activity: activity, once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
+            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite),
+            blockReviewDismissals: UserDefaultsBlockReviewDismissals(suiteName: wiring.defaultsSuite), refresher: refresher, cycle: cycle,
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
             sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),

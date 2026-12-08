@@ -44,6 +44,7 @@ enum CSVColumns {
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "name") { item, _ in item.name },
         .init(name: "template_id") { item, _ in item.templateID }, .init(name: "sessions_per_week") { $1.int($0.sessionsPerWeek) },
         .init(name: "week_layout") { $1.json($0.weekLayout) }, .init(name: "is_archived") { $1.bool($0.isArchived) },
+        .init(name: "block_weeks") { $1.int($0.block?.weeks) }, .init(name: "block_start_day") { item, _ in item.block?.startDayKey },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 

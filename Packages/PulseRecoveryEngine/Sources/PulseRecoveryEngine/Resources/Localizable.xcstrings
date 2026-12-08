@@ -215,6 +215,16 @@
         }
       }
     },
+    "Décharge prévue du bloc : volume −40 %, charges −10 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned block deload: volume −40%, weights −10%"
+          }
+        }
+      }
+    },
     "Effort plafonné à RPE 7,5" : {
       "localizations" : {
         "en" : {
@@ -363,6 +373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprise après ta douleur : −%lld %%"
+          }
+        }
+      }
+    },
+    "Semaine d'intensification : RPE visé + 0,5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensification week: target RPE + 0.5"
           }
         }
       }

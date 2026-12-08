@@ -1,6 +1,11 @@
 /// Les identifiants d'accessibilité des éléments que les tests d'interface lisent.
 public enum TrainIdentifiers {
     public static let strengthTile = "train.tile.strength"
+    public static let programBlock = "train.program.block"
+    public static let blockWeeks = "train.block.weeks"
+    public static let blockStart = "train.block.start"
+    public static let blockSave = "train.block.save"
+    public static let blockRemove = "train.block.remove"
     public static let sessionEdit = "train.session.edit"
     public static let sessionCorrectionSave = "train.session.correction.save"
     public static let runTile = "train.tile.run"

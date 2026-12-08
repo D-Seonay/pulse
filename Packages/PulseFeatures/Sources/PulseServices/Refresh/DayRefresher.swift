@@ -57,6 +57,10 @@ public final class DayRefresher: Sendable {
         var deload = false
         /// Ce que les douleurs en cours ont changé au jour prévu, déjà appliqué à `display` et `forScore` (#245).
         var painChanges: [PainChange] = []
+        /// La semaine du bloc du programme actif (#247).
+        var block: BlockToday?
+        /// Le programme actif relu, pour l'accueil (bloc et carte de fin de bloc).
+        var program: Program?
     }
 
     public init(profiles: any ProfileRepository, programs: any ProgramRepository, recovery: any RecoveryRepository,
@@ -137,6 +141,20 @@ public final class DayRefresher: Sendable {
         }
     }
 
+    /// Relance le bloc fini du programme `programID` (#247) : même durée, à partir du lundi d'aujourd'hui si c'est un lundi,
+    /// sinon du lundi suivant. Rend le bloc enregistré ; `nil` pour un programme inconnu ou sans bloc.
+    @discardableResult
+    public func relaunchBlock(programID: UUID) async throws -> TrainingBlock? {
+        try await queue.run {
+            guard var program = try await self.programs.program(id: programID), let block = program.block else { return nil }
+            let now = self.now()
+            program.block = block.relaunched(on: now, calendar: self.calendar)
+            program.updatedAt = now
+            try await self.programs.save(program)
+            return program.block
+        }
+    }
+
     /// Efface tout avec `eraser`, dans la file : après le passage en cours, et avant le suivant.
     public func eraseEverything(using eraser: any DataEraser, options: EraseOptions) async throws {
         try await queue.run {
@@ -180,7 +198,8 @@ public final class DayRefresher: Sendable {
         let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal,
                                              cycle: cycleContext, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
-        let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload, painChanges: plan.painChanges)
+        let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload, painChanges: plan.painChanges,
+                                   block: plan.block)
         // L'ambiance et l'apparence des widgets suivent le profil lu, même sans score ; un profil illisible laisse celles déjà
         // partagées.
         if let profile {
@@ -197,7 +216,8 @@ public final class DayRefresher: Sendable {
         // score et le widget, qui n'attendent pas ce calcul.
         await runBestEfforts?.refresh(now: now)
         return DayRefresh(profile: profile, nights: history.nights, readAt: history.readAt, plannedDay: plannedDay, score: score,
-                          session: session, checkIn: await checkIn(of: scored, now: now), cycle: cycleContext)
+                          session: session, checkIn: await checkIn(of: scored, now: now), program: plan.program,
+                          cycle: cycleContext)
     }
 
     /// Annonce le score du matin si la règle le permet, puis retient le jour pour que la livraison suivante se taise. Un score
@@ -216,7 +236,8 @@ public final class DayRefresher: Sendable {
     }
 
     private func publish(_ scored: DailyRecovery, plan: DayPlan) async {
-        let session = TodaySession(plannedDay: plan.display, recovery: scored, deload: plan.deload, painChanges: plan.painChanges)
+        let session = TodaySession(plannedDay: plan.display, recovery: scored, deload: plan.deload, painChanges: plan.painChanges,
+                                   block: plan.block)
         await widgets.publish(await snapshot(scored, session: session, profile: await loadProfile().profile))
     }
 
@@ -254,14 +275,17 @@ public final class DayRefresher: Sendable {
             }
         }
         var planned = TodayPlanner.plan(program: program, on: now, calendar: calendar, overrides: await overrides(now: now))
-        let deload = Deload.status(profile: profile, now: now, calendar: calendar).isActive
+        // La décharge anticipée acceptée, ou la semaine de décharge prévue du bloc (#247).
+        let deload = Deload.status(profile: profile, block: program?.block, now: now, calendar: calendar).isActive
         var painChanges: [PainChange] = []
         if let pains, case .strength(let day) = planned {
             let adjusted = pains.adjust(day, profile: profile, episodes: await pains.episodesOrNone())
             planned = .strength(adjusted.day)
             painChanges = adjusted.changes
         }
-        return DayPlan(display: planned, forScore: planned, deload: deload, painChanges: painChanges)
+        return DayPlan(display: planned, forScore: planned, deload: deload, painChanges: painChanges,
+                       block: BlockSchedule.today(block: program?.block, profile: profile, now: now, calendar: calendar),
+                       program: program)
     }
 
     /// Les lignes de la semaine datée d'aujourd'hui et des 7 jours suivants ; aucune si leur lecture échoue.

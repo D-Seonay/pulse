@@ -12,20 +12,26 @@ public struct TodaySession: Sendable, Equatable {
     public var plannedDay: PlannedDay
     public var adjusted: AdjustedSession?
     public var originalChosen: Bool
-    /// Vrai pendant une semaine de décharge acceptée : le jour de musculation perd 40 % de ses séries (spec M6 §10).
+    /// Vrai pendant une semaine de décharge acceptée ou prévue par le bloc : le jour de musculation perd 40 % de ses séries
+    /// (spec M6 §10, #247).
     public var isDeload: Bool
     /// Ce que les douleurs en cours ont changé au jour prévu (#245) : `plannedDay` est déjà sans les exercices écartés.
     public var painChanges: [PainChange]
+    /// La semaine du bloc du programme actif (#247) ; `nil` sans bloc en cours.
+    public var block: BlockToday?
     /// La catégorie du score du jour ; `nil` sans score.
     public var category: RecoveryCategory?
 
-    /// `recovery` est le score du jour : nul avant 4 h ou tant qu'aucun score n'existe. Pendant une décharge, le score ajuste
-    /// le jour déjà allégé. `painChanges` : ce que les douleurs en cours ont retiré ou remplacé dans `plannedDay`.
-    public init(plannedDay: PlannedDay, recovery: DailyRecovery?, deload: Bool = false, painChanges: [PainChange] = []) {
+    /// `recovery` est le score du jour : nul avant 4 h ou tant qu'aucun score n'existe. Les consignes s'appliquent dans l'ordre
+    /// de `BlockSchedule` : les douleurs (`painChanges`, déjà retirées ou remplacées dans `plannedDay`), puis la décharge, ou à
+    /// défaut l'intensification du bloc, puis le score, qui ajuste le jour ainsi obtenu.
+    public init(plannedDay: PlannedDay, recovery: DailyRecovery?, deload: Bool = false, painChanges: [PainChange] = [],
+                block: BlockToday? = nil) {
         self.plannedDay = plannedDay
         self.painChanges = painChanges
+        self.block = block
         isDeload = deload && plannedDay.routineDay?.kind == .strength
-        let base = plannedDay.routineDay.map { deload ? DeloadAdjuster.apply($0).day : $0 }
+        let base = plannedDay.routineDay.map { Self.base(of: $0, deload: deload, block: block) }
         adjusted = recovery.flatMap { recovery in
             base.map { SessionAdjuster.adjust($0, category: recovery.category) }
         }
@@ -39,10 +45,29 @@ public struct TodaySession: Sendable, Equatable {
         category == .moderateFatigue && status != .restored
     }
 
-    /// La même séance sous un autre score : le jour prévu, la décharge (`deload`, sinon celle de la séance) et les douleurs
-    /// restent.
+    /// La même séance sous un autre score : le jour prévu, la décharge (`deload`, sinon celle de la séance), les douleurs et le
+    /// bloc restent.
     public func rescored(_ recovery: DailyRecovery?, deload: Bool? = nil) -> TodaySession {
-        TodaySession(plannedDay: plannedDay, recovery: recovery, deload: deload ?? isDeload, painChanges: painChanges)
+        TodaySession(plannedDay: plannedDay, recovery: recovery, deload: deload ?? isDeload, painChanges: painChanges, block: block)
+    }
+
+    /// Le jour prévu après la décharge, ou à défaut l'intensification du bloc ; avant le score.
+    private static func base(of day: RoutineDay, deload: Bool, block: BlockToday?) -> RoutineDay {
+        if deload { return DeloadAdjuster.apply(day).day }
+        if block?.isIntensification == true { return BlockAdjuster.intensify(day).day }
+        return day
+    }
+
+    /// Vrai pendant la semaine de décharge prévue du bloc ; faux pour une décharge anticipée (ACWR).
+    public var isPlannedDeload: Bool {
+        isDeload && block?.isPlannedDeload == true
+    }
+
+    /// La consigne de la semaine d'intensification quand elle change la séance : pas pendant une décharge, ni un jour de course,
+    /// ni quand aucun RPE ne peut monter.
+    public var intensification: SessionAdjustment? {
+        guard !isDeload, block?.isIntensification == true, let day = originalDay else { return nil }
+        return BlockAdjuster.intensify(day).adjustments.first
     }
 
     /// Planifiée tant qu'aucun ajustement ne s'applique (pas de score, repos, ou score optimal) ; rétablie seulement s'il y en avait un.
@@ -53,10 +78,9 @@ public struct TodaySession: Sendable, Equatable {
 
     public var originalDay: RoutineDay? { plannedDay.routineDay }
 
-    /// Le jour prévu, allégé pendant une décharge : ce que « Séance d'origine » démarre.
+    /// Le jour prévu, allégé pendant une décharge ou intensifié par le bloc : ce que « Séance d'origine » démarre.
     public var baseDay: RoutineDay? {
-        guard isDeload, let day = originalDay else { return originalDay }
-        return DeloadAdjuster.apply(day).day
+        originalDay.map { Self.base(of: $0, deload: isDeload, block: block) }
     }
 
     /// Le jour à faire : l'ajusté tant que l'ajustement tient, le jour prévu (allégé pendant une décharge) sinon.

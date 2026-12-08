@@ -17,16 +17,51 @@ enum WhyChanges {
             return [Change(pill: "✓", title: String(localized: "Pas de séance aujourd'hui : rien à ajuster.", bundle: .module),
                            detail: nil)]
         }
-        let pains = painChanges(session.painChanges, directory: directory)
+        // Dans l'ordre où les consignes s'appliquent (`BlockSchedule`) : douleurs, décharge ou bloc, puis score du jour.
+        let pains = painChanges(session.painChanges, directory: directory) + blockChanges(session)
         guard let adjusted = session.adjusted, !adjusted.adjustments.isEmpty else {
             let nothing = Change(pill: "✓", title: String(localized: "Rien à alléger aujourd'hui.", bundle: .module), detail: nil)
-            // Une douleur a déjà changé la séance : « rien à alléger » la contredirait.
+            // Une douleur, une décharge ou le bloc a déjà changé la séance : « rien à alléger » le contredirait.
             return (pains.isEmpty ? [nothing] : pains) + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
                                                                                    adjustments: loadAdjustments) : [])
         }
         let changes = adjusted.adjustments.map { change(for: $0, adjusted: adjusted, original: original, directory: directory) }
         return pains + changes + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
                                                            adjustments: loadAdjustments) : [])
+    }
+
+    /// La décharge du jour et la consigne de la semaine du bloc (#247) : décharge prévue ou anticipée (ACWR), semaine de
+    /// décharge prévue rendue normale par une décharge anticipée récente, ou intensification. Rien pendant l'accumulation, qui
+    /// n'ajoute rien à la progression habituelle.
+    static func blockChanges(_ session: TodaySession) -> [Change] {
+        guard session.originalDay?.kind == .strength else { return [] }
+        if session.isPlannedDeload, let week = session.block?.week {
+            let detail = String(localized: """
+                Semaine \(week.number) / \(week.total), la dernière du bloc : la décharge était prévue, Pulse ne te la propose pas.
+                """, bundle: .module)
+            return [Change(pill: "\u{2193}", title: DeloadAdjuster.plannedAdjustment.reason, detail: detail)]
+        }
+        if session.isDeload {
+            let detail = String(localized: """
+                Ta charge des 7 derniers jours a dépassé 1,5 fois ta moyenne des 4 semaines : une semaine plus légère avant de reprendre.
+                """, bundle: .module)
+            return [Change(pill: "\u{2193}", title: String(localized: "Décharge anticipée : volume −40 %, charges −10 %", bundle: .module),
+                           detail: detail)]
+        }
+        if let block = session.block, block.week.phase == .deload, block.plannedDeloadSkipped {
+            let detail = String(localized: "Tu as fait une décharge anticipée il y a moins de 10 jours : pas de seconde décharge.",
+                                bundle: .module)
+            return [Change(pill: "=", title: String(localized: "Semaine de décharge prévue rendue normale", bundle: .module),
+                           detail: detail)]
+        }
+        if let intensification = session.intensification, let week = session.block?.week {
+            let increase = PulseFormat.decimal(intensification.value ?? BlockAdjuster.intensificationRPEIncrease, maxFractionDigits: 1)
+            let detail = String(localized: """
+                Semaine \(week.number) / \(week.total) du bloc, juste avant la décharge : mêmes séries, RPE plafonné à 9.
+                """, bundle: .module)
+            return [Change(pill: "+" + increase, title: intensification.reason, detail: detail)]
+        }
+        return []
     }
 
     /// Une ligne par exercice qu'une douleur en cours a remplacé ou retiré (#245) : « Écarté aux haltères remplacé par
@@ -79,8 +114,8 @@ enum WhyChanges {
             return Change(pill: "0", title: title, detail: nil)
         case .load:
             return loadChange(adjustment)
-        case .deload:
-            // Le moteur ne le produit pas encore : la raison seule est montrée.
+        case .deload, .blockIntensification:
+            // Le score du jour ne les produit pas : la décharge et le bloc ont leurs lignes (`blockChanges`).
             return Change(pill: "•", title: title, detail: nil)
         }
     }

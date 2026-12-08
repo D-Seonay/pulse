@@ -12,8 +12,10 @@ public enum PulseSchemaV15: VersionedSchema {
     public static let versionIdentifier = Schema.Version(15, 0, 0)
 
     /// Les 18 modèles synchronisés, figés en V16 : `StoredProfile`, qui gagne l'objectif de poids en V16, par sa copie figée.
+    /// `StoredProgram`, qui gagne le bloc en V18, et ses jours et exercices par leur copie figée en V17.
     static let syncedModels: [any PersistentModel.Type] = [
-        PulseSchemaV15.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
+        PulseSchemaV15.StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
+        PulseSchemaV17.StoredRoutineExercise.self,
         StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,

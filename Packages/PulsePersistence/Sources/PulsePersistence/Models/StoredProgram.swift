@@ -11,6 +11,10 @@ public final class StoredProgram {
     public var weekLayout: Data?
     public var isArchived: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \StoredRoutineDay.program) public var days: [StoredRoutineDay]? = []
+    /// La durée du bloc en semaines (#247, V18) ; `nil` sans bloc.
+    public var blockWeeks: Int?
+    /// Le premier lundi du bloc en jour civil, « 2026-12-14 » (V18) ; `nil` sans bloc.
+    public var blockStartDayKey: String?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
@@ -28,6 +32,8 @@ public final class StoredProgram {
         sessionsPerWeek = program.sessionsPerWeek
         weekLayout = CodableColumn.encode(program.weekLayout)
         isArchived = program.isArchived
+        blockWeeks = program.block?.weeks
+        blockStartDayKey = program.block?.startDayKey
         updatedAt = program.updatedAt
         var remaining = Dictionary((days ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for day in program.days {
@@ -50,6 +56,12 @@ public final class StoredProgram {
                 weekLayout: CodableColumn.decode([UUID?].self, from: weekLayout, default: Array(repeating: nil, count: 7)),
                 isArchived: isArchived,
                 days: (days ?? []).filter { $0.deletedAt == nil }.sorted { $0.order < $1.order }.map { $0.toDomain() },
-                createdAt: createdAt, updatedAt: updatedAt)
+                block: block, createdAt: createdAt, updatedAt: updatedAt)
+    }
+
+    /// Le bloc, quand ses deux champs sont là ; une durée hors de 4 à 8 semaines est ramenée dans la plage.
+    private var block: TrainingBlock? {
+        guard let blockWeeks, let blockStartDayKey else { return nil }
+        return TrainingBlock(weeks: blockWeeks, startDayKey: blockStartDayKey)
     }
 }

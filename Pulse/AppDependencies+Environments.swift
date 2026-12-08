@@ -48,7 +48,7 @@ extension AppDependencies {
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
                          journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals, pains: pains,
-                         runEfforts: run.bestEfforts, onDataChanged: onDataChanged)
+                         blockReviewDismissals: blockReviewDismissals, runEfforts: run.bestEfforts, onDataChanged: onDataChanged)
     }
 
     /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :

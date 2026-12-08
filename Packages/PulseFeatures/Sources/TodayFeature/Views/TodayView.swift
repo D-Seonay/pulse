@@ -128,6 +128,10 @@ public struct TodayView: View {
                 if model.offersPainReport {
                     PainCard(model: model)
                 }
+                if let review = model.blockReview {
+                    BlockEndCard(review: review, errorMessage: model.blockEnd.error, isRelaunching: model.blockEnd.isRelaunching,
+                                 onRelaunch: { Task { await model.relaunchBlock() } }, onLater: model.postponeBlockReview)
+                }
                 if let offer = model.deloadOffer {
                     DeloadOfferCard(offer: offer, errorMessage: model.deloadErrorMessage) { accepted in
                         Task { await model.decideDeload(accepted) }

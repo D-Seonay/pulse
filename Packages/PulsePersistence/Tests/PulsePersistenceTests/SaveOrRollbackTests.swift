@@ -9,7 +9,7 @@ private func readOnlyContainer() throws -> ModelContainer {
     let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     _ = try PersistenceStack.makeContainer(directory: directory)
-    return try ModelContainer(for: Schema(versionedSchema: PulseSchemaV17.self), configurations: [
+    return try ModelContainer(for: Schema(versionedSchema: PulseSchemaV18.self), configurations: [
         ModelConfiguration("synced", schema: Schema(PersistenceStack.syncedModels), url: directory.appending(path: "synced.store"),
                            allowsSave: false, cloudKitDatabase: .none),
         ModelConfiguration("local", schema: Schema(PersistenceStack.localModels), url: directory.appending(path: "local.store"),

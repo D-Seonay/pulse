@@ -24,7 +24,7 @@ extension TodayModel {
         guard case .strength = card, let day = session?.originalDay else { return nil }
         return SessionLaunch.routine(day, programID: profile?.activeProgramID, recovery: scoredToday,
                                      originalChosen: startsOriginal, profile: profile, checkIn: todayCheckIn,
-                                     deload: deloadStatus)
+                                     deload: deloadStatus, block: session?.block)
     }
 
     /// La séance telle que la carte la montre : l'originale si elle a été rétablie, l'ajustée sinon. L'app la lance aussi depuis le

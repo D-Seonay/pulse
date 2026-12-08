@@ -80,6 +80,8 @@ public final class TodayModel {
     var feelingError: String?
     /// Les douleurs en cours d'année, la feuille « J'ai une douleur » et la question de suivi (#245).
     var pain = TodayPainState()
+    /// Le bilan du bloc fini du programme actif, avec « Relancer un bloc » et « Plus tard » (#247).
+    var blockEnd = TodayBlockEndState()
 
     @ObservationIgnored let environment: TodayEnvironment
     /// Le contenu et les exercices de l'utilisateur, relus à chaque actualisation pour nommer et compter les muscles des séances.
@@ -99,6 +101,8 @@ public final class TodayModel {
     @ObservationIgnored private var needsRefresh = false
     /// Le profil de la dernière actualisation : il règle la hausse de charge et le lancement de la séance.
     @ObservationIgnored private(set) var profile: UserProfile?
+    /// Le programme actif de la dernière actualisation : son bloc règle la décharge prévue et la carte de fin de bloc (#247).
+    @ObservationIgnored private(set) var program: Program?
     /// La séance en cours, le bilan du jour et l'historique des exercices, relus à chaque actualisation.
     @ObservationIgnored private var live = LiveReading()
 
@@ -160,6 +164,7 @@ public final class TodayModel {
         await refreshJournal()
         await refreshPains()
         profile = day.profile
+        program = day.program
         live = await environment.readLive(plannedDay: day.plannedDay, previous: live, directory: directory)
         greeting = Self.greeting(firstName: day.profile?.firstName)
         if let readAt = day.readAt {
@@ -169,6 +174,7 @@ public final class TodayModel {
             showScoreAndSession(of: day)
         }
         await refreshCatchUpOffer()
+        await refreshBlockReview(now: now)
         await updateLoadAndTrends(day: day, now: now)
     }
 
@@ -259,8 +265,8 @@ public final class TodayModel {
         load = LoadCardContent.make(TrainingLoad.acwr(
             sessions: sessions.filter { $0.startedAt >= loadStart }, extra: extra.filter { $0.date >= loadStart },
             historyStart: historyStart, now: now, calendar: calendar))
-        deloadOffer = Deload.offer(sessions: sessions, extra: extra, historyStart: historyStart, profile: day.profile, now: now,
-                                   calendar: calendar)
+        deloadOffer = Deload.offer(sessions: sessions, extra: extra, historyStart: historyStart, profile: day.profile,
+                                   block: day.program?.block, now: now, calendar: calendar)
     }
 
     /// Affiche un score que l'accueil vient d'écrire, et la séance qu'il ajuste.

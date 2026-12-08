@@ -85,3 +85,16 @@ import Testing
     #expect(profile.rows[0][profile.header.firstIndex(of: "available_plates_kg") ?? 0] == "25|20|15|10|5|2.5|1.25")
     #expect(CSVTables.readme(for: doc).contains("workout_sets.csv"))
 }
+
+/// Le bloc d'un programme (#247) sort en deux colonnes ; sans bloc, elles restent vides.
+@Test func programsCarryTheirBlock() throws {
+    var doc = ExportDocument.empty(exportedAt: Fixed.t0, appVersion: "1.0 (1)", schemaVersion: 18, contentVersion: "1.0.0", locale: "fr_FR")
+    var blocked = Sample.program(days: 1)
+    blocked.block = TrainingBlock(weeks: 6, startDayKey: "2026-12-14")
+    doc.programs = [blocked, Sample.program(days: 1)]
+    let tables = CSVTables.tables(from: doc, timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
+    let programs = try #require(tables[.programs])
+    let weeks = try #require(programs.header.firstIndex(of: "block_weeks"))
+    let start = try #require(programs.header.firstIndex(of: "block_start_day"))
+    #expect(programs.rows.map { [$0[weeks], $0[start]] } == [["6", "2026-12-14"], [nil, nil]])
+}

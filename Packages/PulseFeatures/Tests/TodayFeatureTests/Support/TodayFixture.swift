@@ -90,6 +90,8 @@ struct TodayFixture {
     let once = InMemoryOnceLog()
     /// Les questions de rattrapage refusées : partagées par tous les modèles de la fixture, comme sur l'appareil.
     let dismissals = InMemoryCatchUpDismissals()
+    /// Les bilans de fin de bloc écartés (#247), partagés de même.
+    let blockDismissals = InMemoryBlockReviewDismissals()
     let scheduledDays = InMemoryScheduledDayRepository(calendar: TodayClock.calendar)
     let planning: PlanningService
     /// Les douleurs en cours d'année (#245), lues par le passage du jour, la séance et l'accueil.
@@ -128,7 +130,7 @@ struct TodayFixture {
             activeSession: liveSession, library: .bundled, calendar: calendar, now: { clock.now },
             nights: NightDetailService(cache: healthCache, calendar: calendar, now: { clock.now }),
             healthAccess: HealthAccess(source: source, cache: healthCache, once: once),
-            planning: planning, catchUpDismissals: dismissals, pains: pains)
+            planning: planning, catchUpDismissals: dismissals, pains: pains, blockReviewDismissals: blockDismissals)
     }
 
     func makeModel() -> TodayModel {
