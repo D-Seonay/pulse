@@ -49,6 +49,12 @@ enum ProgramWeekPreview {
         days.filter { $0.kind != .rest }.count
     }
 
+    /// « PPL 3 jours, 3 séances de musculation, Lundi : musculation, … » : la ligne d'un modèle lue d'un seul élément.
+    static func choiceLabel(for choice: ProgramChoice) -> String {
+        [choice.template.name.localized, OnboardingCopy.weekSummary(strength: choice.plan.strength, runs: choice.plan.runs),
+         accessibilityLabel(for: choice.plan.week)].joined(separator: ", ")
+    }
+
     /// « Lundi : musculation, mardi : repos, … », lu par VoiceOver à la place des sept initiales.
     static func accessibilityLabel(for days: [WeekPreviewDay]) -> String {
         days.map { "\($0.weekday.onboardingName) : \($0.kind.localizedName)" }.joined(separator: ", ")
@@ -155,25 +161,59 @@ struct BaselineRow: Equatable {
     }
 }
 
+/// La carte « Aujourd'hui » du premier score : la séance prévue, puis ce que le score y change.
+struct TodayPreview: Equatable {
+    let title: String
+    let lines: [String]
+}
+
 enum OnboardingCopy {
-    /// « Proposition : 3 séances de musculation et 2 sorties par semaine. » ; une part à zéro n'est pas écrite. Les nombres
-    /// sont ceux de `OnboardingModel.weekProposal` : la semaine que l'adoption du modèle recommandé donnera.
-    static func proposal(strength: Int, runs: Int) -> String {
-        let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
-        let runsPart = String(localized: "\(runs) sorties", bundle: .module)
-        switch (strength > 0, runs > 0) {
-        case (true, true): return String(localized: "Proposition : \(strengthPart) et \(runsPart) par semaine.", bundle: .module)
-        case (true, false): return String(localized: "Proposition : \(strengthPart) par semaine.", bundle: .module)
-        case (false, true): return String(localized: "Proposition : \(runsPart) par semaine.", bundle: .module)
-        case (false, false): return ""
+    /// La séance du jour et ce que le score y change : les raisons des ajustements du moteur, ou « rien à alléger ». Un jour de
+    /// repos nomme la prochaine séance. Sans programme (« Je construis le mien ») ou sans plan lu : pas de carte.
+    static func todayPreview(plan: PlannedDay?, recovery: DailyRecovery) -> TodayPreview? {
+        switch plan {
+        case nil, .noProgram:
+            return nil
+        case .rest(let next):
+            let title = String(localized: "Repos aujourd'hui", bundle: .module)
+            guard let next else { return TodayPreview(title: title, lines: []) }
+            let weekday = next.weekday.onboardingName.lowercased()
+            return TodayPreview(
+                title: title, lines: [String(localized: "Prochaine séance : \(next.day.name), \(weekday).", bundle: .module)])
+        case .strength(let day), .run(let day):
+            let reasons = recovery.adjustments.map(\.reason)
+            let nothing = String(localized: "Rien à alléger : la séance reste comme prévu.", bundle: .module)
+            return TodayPreview(title: day.name, lines: reasons.isEmpty ? [nothing] : reasons)
         }
     }
 
-    /// Sous la légende de l'étape du programme, quand le curseur demande des sorties : elles ne sont posées que sur un jour
-    /// libre, et jamais au-delà des séances par semaine choisies.
-    static func runsPlacement(sessions: Int) -> String {
-        String(localized: "Tes sorties sont placées quand il reste un jour libre, sans dépasser tes \(sessions) séances par semaine.",
-               bundle: .module)
+    /// « 2 séances de musculation et 1 sortie » : la semaine d'un modèle, telle que son adoption la donnera (à l'écran des
+    /// objectifs, celle du modèle recommandé : `OnboardingModel.weekProposal`). Une part à zéro n'est pas écrite ; une semaine
+    /// sans place le dit.
+    static func weekSummary(strength: Int, runs: Int) -> String {
+        let strengthPart = String(localized: "\(strength) séances de musculation", bundle: .module)
+        let runsPart = String(localized: "\(runs) sorties", bundle: .module)
+        switch (strength > 0, runs > 0) {
+        case (true, true): return String(localized: "\(strengthPart) et \(runsPart)", bundle: .module)
+        case (true, false): return strengthPart
+        case (false, true): return runsPart
+        case (false, false): return String(localized: "Aucune séance placée", bundle: .module)
+        }
+    }
+
+    /// Le titre des modèles dont la semaine tient dans les séances par semaine demandées.
+    static func fittingProgramsTitle(sessions: Int) -> String {
+        String(localized: "Dans tes \(sessions) séances par semaine", bundle: .module)
+    }
+
+    /// Le titre des modèles qui comptent seuls plus de séances que demandé.
+    static var largerProgramsTitle: String {
+        String(localized: "Demandent plus de séances", bundle: .module)
+    }
+
+    /// « Adopter Full Body » : le bouton dit quel programme il adopte.
+    static func adoptTitle(programName: String) -> String {
+        String(localized: "Adopter \(programName)", bundle: .module)
     }
 
     /// « 1 routine reste hors de la semaine : tu pourras la placer plus tard. » ; `nil` quand toutes les routines sont placées.
@@ -199,7 +239,7 @@ enum OnboardingCopy {
         }
         return String(
             localized: """
-                Pulse n'a pas assez de nuits pour mesurer ta récupération. Trois questions donnent une première estimation, \
+                Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, \
                 qu'un score mesuré remplacera dès que ta ligne de base sera prête.
                 """,
             bundle: .module)

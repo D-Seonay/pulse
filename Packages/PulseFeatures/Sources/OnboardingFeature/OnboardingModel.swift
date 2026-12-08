@@ -25,6 +25,8 @@ public final class OnboardingModel {
     public var choseCustomProgram = false
     public var notifyWhenScoreReady = true
     public internal(set) var calibration: CalibrationPhase = .idle
+    /// Ce que le programme adopté prévoit aujourd'hui, connu une fois le score calculé ; `nil` avant, et après un retour.
+    public internal(set) var todayPlan: PlannedDay?
     public let checkIn = CheckInForm()
     public private(set) var isFinished = false
     public internal(set) var errorMessage: String?
@@ -144,6 +146,12 @@ public final class OnboardingModel {
 
     public func continueFromGoals() async {
         errorMessage = nil
+        await advance(to: .constraints)
+    }
+
+    /// Repos, matériel et douleurs validés : la recommandation se calcule, le modèle recommandé est choisi d'avance.
+    public func continueFromConstraints() async {
+        errorMessage = nil
         recommendedTemplateID = recommendation()
         selectedTemplateID = recommendedTemplateID
         choseCustomProgram = false
@@ -204,6 +212,7 @@ public final class OnboardingModel {
         guard let previous = OnboardingStep(rawValue: step.rawValue - 1) else { return }
         if step == .calibration {
             calibration = .idle
+            todayPlan = nil
             calibrationGeneration += 1
         }
         step = previous

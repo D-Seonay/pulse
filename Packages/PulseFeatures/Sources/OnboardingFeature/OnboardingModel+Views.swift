@@ -47,4 +47,9 @@ extension OnboardingModel {
         case .scored, .needsCheckIn: return true
         }
     }
+
+    /// Le niveau en course ne se demande que si le curseur met des sorties dans la semaine.
+    public var asksRunningLevel: Bool {
+        requestedRuns > 0
+    }
 }

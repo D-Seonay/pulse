@@ -27,27 +27,22 @@ public struct CheckInView: View {
     private let errorMessage: String?
     private let isSubmitting: Bool
     private let healthOffer: CheckInHealthOffer?
-    private let canHideBanner: Bool
     private let onSubmit: (CheckInAnswers) -> Void
-    /// La taille de l'estimation suit Dynamic Type : un grand chiffre reste lisible au réglage du texte choisi.
-    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
     /// « Je n'ai pas de montre » touché sur la bannière, ou l'interrupteur de Réglages → Apple Santé.
     @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
 
     /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres.
     /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
     /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
-    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ». `canHideBanner` : la bannière
-    /// offre « Je n'ai pas de montre », qui la masque pour de bon ; faux, elle reste toujours (l'onboarding).
+    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ». La bannière offre « Je n'ai
+    /// pas de montre », qui la masque pour de bon.
     public init(form: CheckInForm, scrollable: Bool = true, errorMessage: String? = nil, isSubmitting: Bool = false,
-                healthOffer: CheckInHealthOffer? = nil, canHideBanner: Bool = true,
-                onSubmit: @escaping (CheckInAnswers) -> Void) {
+                healthOffer: CheckInHealthOffer? = nil, onSubmit: @escaping (CheckInAnswers) -> Void) {
         self.form = form
         self.scrollable = scrollable
         self.errorMessage = errorMessage
         self.isSubmitting = isSubmitting
         self.healthOffer = healthOffer
-        self.canHideBanner = canHideBanner
         self.onSubmit = onSubmit
     }
 
@@ -65,14 +60,11 @@ public struct CheckInView: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 20) {
-            if CheckInText.showsBanner(noWatch: noWatch, canHideBanner: canHideBanner) {
+            if CheckInText.showsBanner(noWatch: noWatch) {
                 banner
                     .transition(.opacity)
             }
-            ForEach(CheckInQuestion.allCases, id: \.self) { question in
-                questionBlock(question)
-            }
-            estimationCard
+            CheckInQuestions(form: form)
             if let errorMessage {
                 // Sous les yeux, juste au-dessus du bouton qui vient d'échouer.
                 Text(errorMessage)
@@ -82,21 +74,13 @@ public struct CheckInView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             submitButton
-            Text(Self.increaseNote)
+            Text(CheckInText.increaseNote)
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }
         .pulseAnimation(.snappy, value: noWatch)
-        // L'estimation change sous le focus à chaque réponse : on la dit dès qu'elle est disponible, puis quand elle change.
-        .pulseAnnounce(CheckInText.announcement(score: form.estimatedScore, category: category))
-    }
-
-    /// Ce qu'un score estimé change pour les charges : la règle de `ProgressionPolicy.make`.
-    private static var increaseNote: String {
-        String(localized: "Avec un score estimé, les charges ne montent ni un jour de fatigue, ni avec des douleurs marquées ou aiguës.",
-               bundle: .module)
     }
 
     private var banner: some View {
@@ -119,9 +103,7 @@ public struct CheckInView: View {
                 if let healthOffer, let connect = healthOffer.connect {
                     connectButton(healthOffer, action: connect)
                 }
-                if canHideBanner {
-                    noWatchButton
-                }
+                noWatchButton
             }
         }
     }
@@ -161,17 +143,70 @@ public struct CheckInView: View {
             .accessibilityHint(String(localized: "Ouvre la demande d'accès d'Apple Santé", bundle: .module))
     }
 
+    private var submitButton: some View {
+        Button(String(localized: "Utiliser ce score aujourd'hui", bundle: .module)) {
+            if let answers = form.answers { onSubmit(answers) }
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .disabled(form.answers == nil || isSubmitting)
+    }
+}
+
+/// Les trois questions du check-in, chacune sur une échelle d'une ligne, puis l'estimation en direct. Sans bannière ni bouton :
+/// le check-in du matin les pose autour (`CheckInView`), l'onboarding garde son propre bouton en bas d'écran.
+@MainActor
+public struct CheckInQuestions: View {
+    private let form: CheckInForm
+    /// La taille de l'estimation suit Dynamic Type : un grand chiffre reste lisible au réglage du texte choisi.
+    @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
+
+    public init(form: CheckInForm) {
+        self.form = form
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(CheckInQuestion.allCases, id: \.self) { question in
+                questionBlock(question)
+            }
+            estimationCard
+        }
+        // L'estimation change sous le focus à chaque réponse : on la dit dès qu'elle est disponible, puis quand elle change.
+        .pulseAnnounce(CheckInText.announcement(score: form.estimatedScore, category: category))
+    }
+
+    /// La question et, à droite, le mot de la réponse choisie ; l'échelle ; les mots de ses deux bouts. VoiceOver lit le mot
+    /// de chaque case : les repères visibles (réponse choisie, bouts de l'échelle) lui sont masqués.
     private func questionBlock(_ question: CheckInQuestion) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(question.title)
-                .font(.subheadline.weight(.bold))
-                .foregroundStyle(PulsePalette.text)
-                .accessibilityAddTraits(.isHeader)
-            ChoicePills(
-                options: question.options.map { (value: $0.value, label: $0.label) },
+        let ends = question.scaleEnds
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(question.title)
+                    .font(.subheadline.weight(.bold))
+                    .foregroundStyle(PulsePalette.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                if let chosen = question.label(for: form.selection[question]) {
+                    Text(chosen)
+                        .font(.subheadline)
+                        .foregroundStyle(PulsePalette.text2)
+                        .accessibilityHidden(true)
+                }
+            }
+            ScalePills(
+                options: question.scale.map { ScalePills.Option(value: $0.value, label: $0.number, spokenLabel: $0.label) },
                 selection: binding(for: question),
                 groupLabel: question.title
             )
+            HStack {
+                Text(ends.worst)
+                Spacer(minLength: 8)
+                Text(ends.best)
+            }
+            .font(.caption)
+            .foregroundStyle(PulsePalette.muted)
+            .padding(.horizontal, 4)
+            .accessibilityHidden(true)
         }
     }
 
@@ -211,14 +246,6 @@ public struct CheckInView: View {
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.opalMuted)
         }
-    }
-
-    private var submitButton: some View {
-        Button(String(localized: "Utiliser ce score aujourd'hui", bundle: .module)) {
-            if let answers = form.answers { onSubmit(answers) }
-        }
-        .buttonStyle(PrimaryButtonStyle())
-        .disabled(form.answers == nil || isSubmitting)
     }
 
     private var category: RecoveryCategory? {

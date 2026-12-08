@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran 1, `bienvenue` : le logo, la promesse, trois bénéfices et « Commencer ».
+/// Écran 1, `bienvenue` : le logo, la promesse, un exemple de ce que le score change à la séance et « Commencer ».
 struct WelcomeView: View {
     let model: OnboardingModel
     @Environment(\.pulseTheme) private var theme
@@ -10,26 +10,17 @@ struct WelcomeView: View {
     var body: some View {
         OnboardingScreen(errorMessage: model.errorMessage) {
             brand
-            ObsidianCard {
-                VStack(alignment: .leading, spacing: 14) {
-                    OnboardingInfoRow(
-                        systemImage: "heart.fill",
-                        title: String(localized: "Un score de récupération chaque matin", bundle: .module),
-                        detail: String(
-                            localized: "Variabilité cardiaque, fréquence au repos et sommeil, comparés à ta propre moyenne.",
-                            bundle: .module))
-                    OnboardingInfoRow(
-                        systemImage: "dumbbell.fill",
-                        title: String(localized: "Des séances qui s'adaptent", bundle: .module),
-                        detail: String(
-                            localized: "Volume, intensité et repos ajustés avant que tu touches une barre.", bundle: .module))
-                    OnboardingInfoRow(
-                        systemImage: "figure.run",
-                        title: String(localized: "Muscu et course réconciliées", bundle: .module),
-                        detail: String(
-                            localized: "Le planificateur espace les jambes lourdes et le fractionné.", bundle: .module))
-                }
-            }
+            WelcomeExampleCard()
+            Text(String(
+                localized: """
+                    Pulse lit ta récupération chaque matin et ajuste musculation et course pour que les deux \
+                    progressent sans se nuire.
+                    """,
+                bundle: .module))
+                .font(.body)
+                .foregroundStyle(PulsePalette.text2)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         } footer: {
             OnboardingButton(
                 title: String(localized: "Commencer", bundle: .module), identifier: OnboardingIdentifiers.welcomeStart,
@@ -58,19 +49,9 @@ struct WelcomeView: View {
                 .foregroundStyle(PulsePalette.text)
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
-            Text(String(
-                localized: """
-                    Pulse lit ta récupération chaque matin et ajuste musculation et course pour que les deux \
-                    progressent sans se nuire.
-                    """,
-                bundle: .module))
-                .font(.body)
-                .foregroundStyle(PulsePalette.text2)
-                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 48)
-        .padding(.bottom, 8)
+        .padding(.top, 28)
     }
 }
 

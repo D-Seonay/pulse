@@ -50,6 +50,7 @@ struct OnboardingCompletionTests {
         await model.skipHealth()
         await model.continueFromProfile()
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         await model.adoptProgram()
         model.checkIn.selection = [.sleep: 2, .pain: 2, .motivation: 2]
         await model.submitCheckIn()

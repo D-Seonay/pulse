@@ -44,4 +44,29 @@ public enum CheckInQuestion: CaseIterable, Sendable, Hashable {
             ]
         }
     }
+
+    /// Les réponses comme une échelle sur une ligne : la case porte un numéro de 1 à 5, le mot reste son étiquette parlée.
+    var scale: [ScaleStep] {
+        options.enumerated().map { index, option in
+            ScaleStep(number: String(index + 1), label: option.label, value: option.value)
+        }
+    }
+
+    /// Les mots écrits aux deux bouts de l'échelle : la pire réponse à gauche, la meilleure à droite.
+    var scaleEnds: (worst: String, best: String) {
+        (options.first?.label ?? "", options.last?.label ?? "")
+    }
+
+    /// Le mot de la réponse choisie, écrit à côté de la question ; `nil` sans réponse ou pour une valeur inconnue.
+    func label(for value: Int?) -> String? {
+        guard let value else { return nil }
+        return options.first { $0.value == value }?.label
+    }
+}
+
+/// Une case de l'échelle d'une question : son numéro affiché, son mot et la valeur que lit le moteur de score.
+struct ScaleStep: Equatable {
+    let number: String
+    let label: String
+    let value: Int
 }

@@ -28,6 +28,7 @@ final class OnboardingFlowUITests: XCTestCase {
         tapWhenHittable(app.buttons["onboarding.health.allow"], in: app)
         tapWhenHittable(app.buttons["onboarding.profile.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.goals.continue"], in: app)
+        tapWhenHittable(app.buttons["onboarding.constraints.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.program.adopt"], in: app)
 
         // Le cadran porte l'identifiant et le trait « texte statique » : il est exposé comme `staticText`.
