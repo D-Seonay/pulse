@@ -15,7 +15,9 @@ public struct SampleDataSeeder: Sendable {
     public func seed(now: Date) async throws {
         let yesterday = now.addingTimeInterval(-86_400)
         try await SwiftDataProfileRepository(modelContainer: container).save(profile(now: now))
-        let program = Program(template: Self.template, now: now)
+        var program = Program(template: Self.template, now: now)
+        // Un bloc de 6 semaines commencé la semaine d'avant (#247).
+        program.block = TrainingBlock(weeks: 6, startingWeekOf: now.addingTimeInterval(-7 * 86_400), calendar: calendar)
         try await SwiftDataProgramRepository(modelContainer: container).save(program)
         try await SwiftDataUserExerciseRepository(modelContainer: container).save(userExercise(now: now))
         let benchSettings = ExerciseSettings(exercise: .content(id: "bench-press-barbell"), incrementKg: 1.25, warmupSetCount: 2,

@@ -6,9 +6,11 @@ import SwiftData
 public enum PulseSchemaV16: VersionedSchema {
     public static let versionIdentifier = Schema.Version(16, 0, 0)
 
-    /// Les 18 modèles synchronisés, figés en V17 : la V17 ajoute `StoredPainEpisode` sans changer les autres.
+    /// Les 18 modèles synchronisés, figés en V17 : la V17 ajoute `StoredPainEpisode` sans changer les autres ;
+    /// `StoredProgram`, qui gagne le bloc en V18, et ses jours et exercices par leur copie figée en V17.
     static let syncedModels: [any PersistentModel.Type] = [
-        StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
+        StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
+        PulseSchemaV17.StoredRoutineExercise.self,
         StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, StoredExerciseSettings.self, StoredRunTrack.self,

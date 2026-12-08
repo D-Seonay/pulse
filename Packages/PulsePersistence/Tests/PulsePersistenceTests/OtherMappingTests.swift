@@ -19,7 +19,7 @@ import Testing
     #expect(PulseSchemaV4.models.count == 21 && PulseSchemaV5.models.count == 24
         && PulseSchemaV6.models.count == 25 && PulseSchemaV7.models.count == 25
         && PulseSchemaV8.models.count == 25 && PulseSchemaV9.models.count == 26 && PulseSchemaV10.models.count == 27)
-    #expect(PulseSchemaV16.models.count == 27 && PulseSchemaV17.models.count == 28)
+    #expect(PulseSchemaV16.models.count == 27 && PulseSchemaV17.models.count == 28 && PulseSchemaV18.models.count == 28)
 }
 
 /// Une récupération sans ses six valeurs brutes, qui ne passent plus par le magasin synchronisé.

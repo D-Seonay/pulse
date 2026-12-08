@@ -268,6 +268,23 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v18SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV18.self), against: "schema-v18")
+}
+
+/// La V18 n'ajoute que le bloc du programme (#247), synchronisé : sa durée et son premier lundi, optionnels, sans contrainte
+/// d'unicité (CloudKit les refuse). Un programme d'avant se relit sans bloc.
+@Test func v18OnlyAddsTheProgramBlock() {
+    let v17 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV17.self)))
+    let v18 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV18.self)))
+    #expect(v17.subtracting(v18).isEmpty)
+    let added = v18.subtracting(v17)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredProgram.blockStartDayKey", "StoredProgram.blockWeeks"])
+    #expect(added.allSatisfy { $0.contains("Optional<") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })
