@@ -208,14 +208,15 @@ struct RunSettingsSection: View {
 
 // MARK: - Notifications
 
-/// Le score du matin et son heure plafond, le rappel de check-in, les rappels de compléments, la fin de repos ; un lien vers les
-/// réglages d'iOS quand les notifications de Pulse y sont coupées.
+/// Le score du matin et son heure plafond, le rappel de check-in, les rappels de compléments, la fin de repos, le bilan de la
+/// semaine ; un lien vers les réglages d'iOS quand les notifications de Pulse y sont coupées.
 struct NotificationSettingsSection: View {
     /// De 6 h à 12 h, par demi-heure.
     static let deadlines = Array(stride(from: SettingsService.deadlineRange.lowerBound,
                                         through: SettingsService.deadlineRange.upperBound, by: 30))
     nonisolated static let settings: [SettingID] = [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime,
-                                        .supplementReminders, .restEndNotification]
+                                        .supplementReminders, .restEndNotification, .weekReviewReminder,
+                                        .weekReviewReminderTime]
 
     let model: SettingsModel
     let profile: UserProfile
@@ -248,6 +249,7 @@ struct NotificationSettingsSection: View {
                            isOn: model.notificationBinding(profile.restTimerNotificationEnabled) {
                                $0.restTimerNotificationEnabled = $1
                            })
+            if let weekReview = model.weekReviewReminder { WeekReviewReminderRows(model: model, settings: weekReview) }
         } footer: {
             if profile.morningScoreNotification {
                 Text(String(localized: "Après l'heure plafond, Pulse n'annonce plus le score du matin.", bundle: .module))

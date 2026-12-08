@@ -80,7 +80,7 @@ extension AppDependencies {
         return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
                                 now: now,
                                 nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
-                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged))
+                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged), weekReviews: weekReviews)
     }
 
     /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo). Le bouton
@@ -120,7 +120,7 @@ extension AppDependencies {
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync, restSounds: restSounds)
+            weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds)
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou

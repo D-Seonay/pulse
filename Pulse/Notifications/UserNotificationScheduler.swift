@@ -4,7 +4,8 @@ import PulseServices
 import UserNotifications
 
 /// La notification du score du matin, envoyée tout de suite, celle de la fin du repos, les rappels de compléments, ceux du
-/// coucher, celui d'une course oubliée, celui des photos de corps, et la suppression des notifications de Pulse.
+/// coucher, celui d'une course oubliée, celui des photos de corps, et la suppression des notifications de Pulse. Le rappel de
+/// check-in et celui du bilan de la semaine sont dans leurs extensions.
 struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling, RestTimerNotifying, SupplementReminderScheduling,
     BedtimeReminderScheduling, RunReminderScheduling, BodyPhotoReminderScheduling {
     static let morningScoreIdentifier = "fr.seonay.pulse.morning-score"

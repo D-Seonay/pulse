@@ -10,7 +10,8 @@ import TrainFeature
 /// Les doublures des aperçus : un onglet Stats en mémoire, sur une horloge fixe (vendredi 20 novembre, midi) et huit semaines
 /// d'historique de synthèse (musculation poussée lundi, tirage mercredi et jambes vendredi avec des charges qui montent, course
 /// le samedi, vélo un dimanche sur deux, nuits mesurées avec quelques trous et quelques matins estimés par check-in) et les
-/// records qui en découlent. Sans historique : un nouvel utilisateur du jour.
+/// records qui en découlent, avec le programme qui les prévoit (pour les bilans de la semaine). Sans historique : un nouvel
+/// utilisateur du jour.
 @MainActor
 enum StatsPreviewSupport {
     nonisolated static let calendar: Calendar = {
@@ -41,8 +42,11 @@ enum StatsPreviewSupport {
                                      now: clock)
         let onboarded = withHistory ? day(-historyDays, hour: 9) : now
         let birth = calendar.date(from: DateComponents(year: 1998, month: 3, day: 14))
+        let plan = program(createdAt: onboarded)
+        try? await programs.save(plan)
         try? await profiles.save(UserProfile(firstName: "Mathéo", sex: .male, birthDate: birth, onboardingCompletedAt: onboarded,
-                                             createdAt: onboarded, updatedAt: onboarded))
+                                             activeProgramID: withHistory ? plan.id : nil, createdAt: onboarded,
+                                             updatedAt: onboarded))
         if withHistory {
             for session in sessions() { try? await workouts.save(session) }
             for night in nights() { try? await recoveries.save(night) }
@@ -62,11 +66,27 @@ enum StatsPreviewSupport {
                                    records: personalRecords, userExercises: userExercises, library: library, calendar: calendar,
                                    now: clock, exerciseSettings: settings)
         let health = ScenarioHealthSource(scenario: withHistory ? .goodNight : .noData, now: now, calendar: calendar)
+        let weekReviews = WeekReviewService(
+            profiles: profiles, programs: programs, workouts: workouts,
+            scheduledDays: InMemoryScheduledDayRepository(calendar: calendar), recoveries: recoveries,
+            userExercises: userExercises, library: library, calendar: calendar, now: clock)
         return StatsEnvironment(service: service, train: train, calendar: calendar, now: clock,
                                 nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock),
                                 fitnessAge: FitnessAgeService(profiles: profiles, source: health, healthWasRequested: { true },
                                                               requestAccess: {}, calendar: calendar,
-                                                              now: clock))
+                                                              now: clock),
+                                weekReviews: weekReviews)
+    }
+
+    /// Poussée le lundi, tirage le mercredi, jambes le vendredi, course le samedi : la semaine type des séances de synthèse.
+    private static func program(createdAt: Date) -> Program {
+        let push = RoutineDay(order: 0, name: "Poussée", kind: .strength)
+        let pull = RoutineDay(order: 1, name: "Tirage", kind: .strength)
+        let legs = RoutineDay(order: 2, name: "Jambes", kind: .strength)
+        let run = RoutineDay(order: 3, name: "Endurance", kind: .run, runType: .easy, runTargetMinutes: 45)
+        return Program(name: "Poussée, tirage, jambes", sessionsPerWeek: 4,
+                       weekLayout: [push.id, nil, pull.id, nil, legs.id, run.id, nil], days: [push, pull, legs, run],
+                       createdAt: createdAt, updatedAt: createdAt)
     }
 
     /// Le jour `offset` (0 = aujourd'hui, négatif = passé) à l'heure donnée.

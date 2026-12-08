@@ -23,6 +23,9 @@ public struct TodayView: View {
     private let onCreateRoutine: () -> Void
     /// Une séance rattrapée depuis la carte change le plan : l'app replanifie les rappels qui en dépendent.
     private let onPlanChanged: () -> Void
+    /// « Voir le bilan » de l'entrée du dimanche soir et du lundi : l'app ouvre le bilan de cette semaine (son lundi). Sans lui,
+    /// l'entrée n'apparaît pas.
+    private let onOpenWeekReview: ((Date) -> Void)?
     /// L'écran Compléments poussé ; l'app le tient pour qu'un rappel touché l'ouvre. Sans lui, l'accueil garde le sien.
     private let showsSupplements: Binding<Bool>?
     @State private var localShowsSupplements = false
@@ -34,7 +37,8 @@ public struct TodayView: View {
     public init(model: TodayModel, supplements: SupplementsModel? = nil, showsSupplements: Binding<Bool>? = nil,
                 onOpenProfile: @escaping () -> Void, onStartSession: @escaping (SessionLaunch) -> Void,
                 onResumeSession: @escaping () -> Void, onStartRun: @escaping (RunLaunch) -> Void = { _ in },
-                onCreateRoutine: @escaping () -> Void = {}, onPlanChanged: @escaping () -> Void = {}) {
+                onCreateRoutine: @escaping () -> Void = {}, onPlanChanged: @escaping () -> Void = {},
+                onOpenWeekReview: ((Date) -> Void)? = nil) {
         self.model = model
         self.supplements = supplements
         self.showsSupplements = showsSupplements
@@ -44,6 +48,7 @@ public struct TodayView: View {
         self.onStartRun = onStartRun
         self.onCreateRoutine = onCreateRoutine
         self.onPlanChanged = onPlanChanged
+        self.onOpenWeekReview = onOpenWeekReview
     }
 
     public var body: some View {
@@ -111,6 +116,9 @@ public struct TodayView: View {
                     DeloadOfferCard(offer: offer, errorMessage: model.deloadErrorMessage) { accepted in
                         Task { await model.decideDeload(accepted) }
                     }
+                }
+                if let onOpenWeekReview {
+                    WeekReviewEntry(now: model.environment.now(), calendar: model.environment.calendar, onOpen: onOpenWeekReview)
                 }
                 if let supplements {
                     SupplementsCard(model: supplements) { isShowingSupplements.wrappedValue = true }
