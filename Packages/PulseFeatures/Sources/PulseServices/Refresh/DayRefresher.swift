@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseRecoveryEngine
 import Synchronization
 
 /// Le seul passage qui lit Apple Santé, met le score du jour à jour, décrit la séance, publie l'instantané du widget et,
@@ -33,6 +34,8 @@ public final class DayRefresher: Sendable {
     private let relocation: (any HealthDataRelocating)?
     /// Les meilleurs segments des courses Pulse, calculés une fois par course pour les records (5 km, 10 km, semi).
     private let runBestEfforts: RunBestEffortIndex?
+    /// La phase du cycle, lue quand « Tenir compte de mon cycle » est allumé (#243).
+    private let cycle: CycleTracking?
     private let calendar: Calendar
     private let now: @Sendable () -> Date
     /// La file des opérations du passage. C'est celle des écritures de `planning` quand il est fourni : un déplacement ou un
@@ -57,7 +60,8 @@ public final class DayRefresher: Sendable {
                 scheduledDays: (any ScheduledDayRepository)? = nil, workoutHistory: WorkoutHistory? = nil,
                 bodyHistory: BodyHistory? = nil, antiInterference: AntiInterferenceService? = nil,
                 planning: PlanningService? = nil, relocation: (any HealthDataRelocating)? = nil,
-                runBestEfforts: RunBestEffortIndex? = nil, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                runBestEfforts: RunBestEffortIndex? = nil, cycle: CycleTracking? = nil, calendar: Calendar,
+                now: @escaping @Sendable () -> Date) {
         self.profiles = profiles
         self.programs = programs
         self.recovery = recovery
@@ -74,6 +78,7 @@ public final class DayRefresher: Sendable {
         self.queue = planning?.writes ?? SerialTaskQueue()
         self.relocation = relocation
         self.runBestEfforts = runBestEfforts
+        self.cycle = cycle
         self.calendar = calendar
         self.now = now
     }
@@ -163,7 +168,10 @@ public final class DayRefresher: Sendable {
         let plannedDay = plan.display
         // Un profil absent prend l'objectif par défaut ; un profil illisible garde le score déjà enregistré.
         let sleepGoal = profileReadFailed ? nil : SleepGoal.minutes(of: profile)
-        let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal, now: now)
+        // La phase du cycle, réglage allumé ; une lecture qui échoue (iPhone verrouillé en arrière-plan) garde le calcul habituel.
+        let cycleContext = await cycle?.context(at: now)
+        let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal,
+                                             cycle: cycleContext, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
         let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload)
         // L'ambiance et l'apparence des widgets suivent le profil lu, même sans score ; un profil illisible laisse celles déjà
@@ -182,7 +190,7 @@ public final class DayRefresher: Sendable {
         // score et le widget, qui n'attendent pas ce calcul.
         await runBestEfforts?.refresh(now: now)
         return DayRefresh(profile: profile, nights: history.nights, readAt: history.readAt, plannedDay: plannedDay, score: score,
-                          session: session, checkIn: await checkIn(of: scored, now: now))
+                          session: session, checkIn: await checkIn(of: scored, now: now), cycle: cycleContext)
     }
 
     /// Annonce le score du matin si la règle le permet, puis retient le jour pour que la livraison suivante se taise. Un score

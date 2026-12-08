@@ -232,7 +232,7 @@ public final class TodayModel {
             apply(updated)
             todayCheckIn = day.checkIn
             insight = TodayInsight.make(nights: day.nights, now: environment.now(), sleepGoalMinutes: SleepGoal.minutes(of: day.profile),
-                                        calendar: environment.calendar)
+                                        cycle: day.cycle, calendar: environment.calendar)
             show(day.session)
         } else {
             // Le calcul a échoué : le score affiché reste s'il est du jour, la séance suit le programme relu.

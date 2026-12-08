@@ -104,7 +104,7 @@ enum SettingID: String, CaseIterable, Sendable {
     // Mon profil
     case firstName, birthDate, sex, trainingAge, height
     // Apple Santé
-    case healthConnect, healthKinds, healthRefresh, noWatch
+    case healthConnect, healthKinds, healthRefresh, noWatch, considerCycle
     // Adaptation
     case adaptationEnabled, antiInterferenceRules
     // Séance

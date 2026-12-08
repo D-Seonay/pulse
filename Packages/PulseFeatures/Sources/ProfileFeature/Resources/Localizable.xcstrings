@@ -5793,6 +5793,118 @@
           }
         }
       }
+    },
+    "Tenir compte de mon cycle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take my cycle into account"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tenir compte de mon cycle"
+          }
+        }
+      }
+    },
+    "En phase lutéale, la VFC baisse souvent et la FC au repos monte. Pulse compare alors tes nuits à celles de tes cycles précédents, d'après les règles notées dans Apple Santé, pour ne pas alléger ta séance à tort. C'est une estimation, pas un suivi du cycle ; rien ne quitte ton iPhone." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In the luteal phase, HRV often drops and resting heart rate rises. Pulse then compares your nights with those of your previous cycles, based on the periods logged in Apple Health, so it doesn't lighten your workout by mistake. It's an estimate, not cycle tracking; nothing leaves your iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En phase lutéale, la VFC baisse souvent et la FC au repos monte. Pulse compare alors tes nuits à celles de tes cycles précédents, d'après les règles notées dans Apple Santé, pour ne pas alléger ta séance à tort. C'est une estimation, pas un suivi du cycle ; rien ne quitte ton iPhone."
+          }
+        }
+      }
+    },
+    "Facultatif : Pulse peut lire les règles notées dans Apple Santé pour ne pas prendre ta phase lutéale pour de la fatigue." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional: Pulse can read the periods logged in Apple Health so it doesn't mistake your luteal phase for fatigue."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facultatif : Pulse peut lire les règles notées dans Apple Santé pour ne pas prendre ta phase lutéale pour de la fatigue."
+          }
+        }
+      }
+    },
+    "Aucune règle lue dans Apple Santé : le score se calcule comme d'habitude. Pour vérifier l'accès : Santé → Partage → Apps → Pulse." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No periods read from Apple Health: your score is calculated as usual. To check access: Health → Sharing → Apps → Pulse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune règle lue dans Apple Santé : le score se calcule comme d'habitude. Pour vérifier l'accès : Santé → Partage → Apps → Pulse."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire Apple Santé : le score se calcule comme d'habitude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read Apple Health: your score is calculated as usual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu lire Apple Santé : le score se calcule comme d'habitude."
+          }
+        }
+      }
+    },
+    "Dernières règles lues le %@, trop anciennes : le score se calcule comme d'habitude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last period read on %@, too long ago: your score is calculated as usual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernières règles lues le %@, trop anciennes : le score se calcule comme d'habitude."
+          }
+        }
+      }
+    },
+    "Dernières règles lues le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last period read on %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernières règles lues le %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
