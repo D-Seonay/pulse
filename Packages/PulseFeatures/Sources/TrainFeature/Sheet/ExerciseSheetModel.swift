@@ -114,6 +114,22 @@ public final class ExerciseSheetModel {
         }
     }
 
+    /// Vrai quand l'exercice est en favori.
+    public var isFavorite: Bool {
+        exerciseSettings?.isFavorite ?? false
+    }
+
+    /// Met l'exercice en favori, ou l'en retire, en gardant ses autres réglages ; en cas d'échec, l'étoile garde l'état stocké.
+    public func toggleFavorite() async {
+        do {
+            exerciseSettings = try await FavoriteStore(settings: environment.exerciseSettings)
+                .save(!isFavorite, for: reference, now: environment.now())
+            errorMessage = nil
+        } catch {
+            errorMessage = String(localized: "Pulse n'a pas pu enregistrer le favori.", bundle: .module)
+        }
+    }
+
     /// Les régions de la carte musculaire : principaux au niveau 4, secondaires au niveau 2.
     public var muscleLevels: [MuscleMapRegion: Int] {
         guard let info else { return [:] }

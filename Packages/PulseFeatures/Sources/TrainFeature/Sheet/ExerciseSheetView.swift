@@ -54,6 +54,14 @@ public struct ExerciseSheetView: View {
         .navigationTitle(model.info?.name ?? String(localized: "Exercice", bundle: .module))
         .pulseInlineTitle()
         .toolbar {
+            if model.info != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    FavoriteStar(name: model.info?.name ?? "", isFavorite: model.isFavorite) {
+                        Task { await model.toggleFavorite() }
+                    }
+                    .accessibilityIdentifier(TrainIdentifiers.sheetFavorite)
+                }
+            }
             if model.userExercise != nil {
                 ToolbarItem(placement: .primaryAction) {
                     Button(String(localized: "Modifier", bundle: .module)) { isEditing = true }

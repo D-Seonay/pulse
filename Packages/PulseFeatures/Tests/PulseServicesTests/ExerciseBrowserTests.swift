@@ -37,6 +37,19 @@ struct ExerciseBrowserTests {
         #expect(found.count == all.count)
     }
 
+    @Test func favoritesComeBeforeRecentsThenAlphabetical() {
+        let recent: [ExerciseReference] = [.content(id: "plank"), .content(id: "pec-deck-machine")]
+        let favorites: Set<ExerciseReference> = [.content(id: "pec-deck-machine"), .content(id: "barbell-curl")]
+        let found = ExerciseBrowser.results(all, query: "", group: nil, equipment: nil, recent: recent, favorites: favorites)
+        // Le favori récent d'abord, puis l'autre favori, puis le récent qui n'est pas favori.
+        #expect(found.prefix(3).map(\.reference)
+            == [.content(id: "pec-deck-machine"), .content(id: "barbell-curl"), .content(id: "plank")])
+        #expect(found.count == all.count)
+        let filtered = ExerciseBrowser.results(all, query: "", group: .chest, equipment: nil, recent: [], favorites: favorites)
+        #expect(filtered.first?.reference == .content(id: "pec-deck-machine"))
+        #expect(!filtered.contains { $0.reference == .content(id: "barbell-curl") })
+    }
+
     @Test func recentsFollowTheirOwnOrderAndIgnoreUnmatchedOnes() {
         let recent: [ExerciseReference] = [.content(id: "triceps-pushdown-cable"), .content(id: "pec-deck-machine"), .user(id: UUID())]
         let found = ExerciseBrowser.results(all, query: "", group: nil, equipment: nil, recent: recent)

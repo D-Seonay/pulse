@@ -98,6 +98,19 @@ import Testing
     #expect(decoded == full)
 }
 
+/// Un favori se garde à l'aller-retour ; un export d'avant les favoris, sans `isFavorite`, se relit sans favori.
+@Test func exerciseSettingsDecodeWithoutTheFavorite() throws {
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+    let favorite = ExerciseSettings(exercise: .content(id: "back-squat"), isFavorite: true, createdAt: now, updatedAt: now)
+    #expect(try JSONDecoder().decode(ExerciseSettings.self, from: JSONEncoder().encode(favorite)) == favorite)
+
+    var object = try #require(try JSONSerialization.jsonObject(with: JSONEncoder().encode(favorite)) as? [String: Any])
+    object["isFavorite"] = nil
+    let old = try JSONDecoder().decode(ExerciseSettings.self, from: JSONSerialization.data(withJSONObject: object))
+    #expect(!old.isFavorite && old.exercise == .content(id: "back-squat") && old.rpeEnabled)
+    #expect([favorite].favoriteExercises == [.content(id: "back-squat")] && [old].favoriteExercises.isEmpty)
+}
+
 @Test func longTermGoalKeepsRepsBetweenOneAndTwelve() {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     #expect(LongTermGoal(weightKg: 100, reps: 5, setAt: now).isValid)
