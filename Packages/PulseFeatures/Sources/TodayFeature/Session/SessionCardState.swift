@@ -21,6 +21,8 @@ struct StrengthCard: Equatable {
     /// « Rétablir la séance d'origine » ou « Revenir à l'ajustée », comme sur l'écran « Pourquoi » ; nul sans ajustement.
     var originButton: String?
     var startButton: String
+    /// La semaine du bloc et sa consigne (#247), « Semaine 5 / 6 · Intensification : RPE visé + 0,5 » ; nul sans bloc en cours.
+    var blockNote: String?
 }
 
 /// La carte d'une course : type, cible et, sous un score bas, la consigne du jour. « Démarrer la course » lance `launch`, la
@@ -99,7 +101,14 @@ enum SessionCardState: Equatable {
                                 targetSpoken: launch.intervals.map(PulseIntervalText.summarySpoken), suggestion: suggestion,
                                 launch: launch))
         case .strength(let day):
-            return strength(day, session: session, status: status, directory: directory)
+            var state = strength(day, session: session, status: status, directory: directory)
+            if case .strength(var card) = state, let block = session.block {
+                card.blockNote = BlockText.sessionNote(block, isDeload: session.isDeload)
+                // Une décharge ou une consigne du bloc se dit dans « Pourquoi ? », dès qu'il y a un score du jour.
+                card.showsWhy = card.showsWhy || (today != nil && !WhyChanges.blockChanges(session).isEmpty)
+                state = .strength(card)
+            }
+            return state
         }
     }
 

@@ -86,7 +86,10 @@ public struct StatsService: Sendable {
         let historyStart = ([onboardingCompletedAt] + [sessions.map(\.startedAt).min()]).compactMap { $0 }.min()
         let target = WeekStreak.target(program: program, profile: profile)
         var deloadUntil: Date?
-        if case .active(_, let until) = Deload.status(profile: profile, now: now, calendar: calendar) { deloadUntil = until }
+        switch Deload.status(profile: profile, block: program?.block, now: now, calendar: calendar) {
+        case .active(_, let until), .planned(_, let until): deloadUntil = until
+        case .none, .declined: break
+        }
 
         return StatsSnapshot(
             period: period,

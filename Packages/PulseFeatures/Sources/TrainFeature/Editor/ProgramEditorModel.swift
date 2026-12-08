@@ -94,6 +94,78 @@ public final class ProgramEditorModel {
         try await update { ProgramEditor.removeDay(id: dayID, from: $0, now: $1) }
     }
 
+    // MARK: - Bloc
+
+    /// La durée proposée pour un nouveau bloc.
+    public static let defaultBlockWeeks = 6
+
+    /// Les lundis où un bloc peut commencer : celui de la semaine en cours, puis les huit suivants.
+    public var blockStartChoices: [Date] {
+        let calendar = environment.calendar
+        let monday = TrainingBlock.monday(of: environment.now(), calendar: calendar)
+        return (0...8).compactMap { calendar.date(byAdding: .day, value: 7 * $0, to: monday) }
+    }
+
+    /// Le lundi proposé pour un nouveau bloc : le lundi prochain.
+    public var defaultBlockStart: Date {
+        TrainingBlock.nextMonday(after: environment.now(), calendar: environment.calendar)
+    }
+
+    /// Le premier lundi du bloc du programme actif, en date ; `nil` sans bloc.
+    public var blockStart: Date? {
+        program?.block?.start(calendar: environment.calendar)
+    }
+
+    /// La semaine du bloc en cours aujourd'hui ; `nil` sans bloc, avant son début ou après sa fin.
+    public var currentBlockWeek: BlockWeek? {
+        guard case .running(let week)? = program?.block?.position(on: environment.now(), calendar: environment.calendar) else {
+            return nil
+        }
+        return week
+    }
+
+    /// Organise le programme actif en bloc de `weeks` semaines (4 à 8) commençant la semaine de `start` (son lundi).
+    public func setBlock(weeks: Int, start: Date) async throws {
+        let block = TrainingBlock(weeks: weeks, startingWeekOf: start, calendar: environment.calendar)
+        try await update { ProgramEditor.setBlock(block, in: $0, now: $1) }
+    }
+
+    /// « lundi 14 décembre ».
+    public func mondayText(_ date: Date) -> String {
+        environment.text(of: date) { $0.weekday(.wide).day().month(.wide) }
+    }
+
+    /// « 6 semaines, dès le lundi 14 décembre » ; nul sans bloc.
+    public var blockSummary: String? {
+        guard let block = program?.block, let start = blockStart else { return nil }
+        let day = mondayText(start)
+        return String(localized: "\(BlockText.duration(weeks: block.weeks)), dès le \(day)", bundle: .module)
+    }
+
+    /// Où en est le bloc : « Semaine 3 / 6 · Accumulation », « Pas encore commencé », « Terminé ».
+    public var blockDetail: String {
+        switch program?.block?.position(on: environment.now(), calendar: environment.calendar) {
+        case .running(let week): BlockText.weekLine(week)
+        case .upcoming: String(localized: "Pas encore commencé", bundle: .module)
+        case .finished: String(localized: "Terminé : choisis un nouveau début pour en relancer un", bundle: .module)
+        case nil: ""
+        }
+    }
+
+    /// « 4 semaines d'accumulation, 1 d'intensification (RPE visé + 0,5), 1 de décharge (volume −40 %, charges −10 %). »
+    public static func phasesText(weeks: Int) -> String {
+        let accumulation = TrainingBlock.clamped(weeks) - 2
+        return String(localized: """
+            \(accumulation) semaines d'accumulation, 1 d'intensification (RPE visé + 0,5), 1 de décharge (volume −40 %, charges \
+            −10 %). Ensuite, le bloc s'arrête : tu choisis d'en relancer un.
+            """, bundle: .module)
+    }
+
+    /// Retire le bloc : la progression avance de nouveau séance par séance.
+    public func removeBlock() async throws {
+        try await update { ProgramEditor.setBlock(nil, in: $0, now: $1) }
+    }
+
     // MARK: - Règles anti-interférence
 
     /// Active ou désactive une règle anti-interférence. Elle s'applique, ou ses déplacements à venir disparaissent, au prochain

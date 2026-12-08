@@ -30,6 +30,9 @@ public enum AdjustmentKind: String, Sendable, Codable, CaseIterable {
     /// Moins de répétitions dans un fractionné guidé.
     case lighterIntervals
     case deload
+    /// La semaine d'intensification d'un bloc (#247) : RPE visé relevé. Une version plus ancienne de l'app saute cet ajustement à
+    /// la lecture (`CodableColumn.decodeList`).
+    case blockIntensification
 }
 
 /// Un ajustement nommé avec sa raison en français au moment de la génération.

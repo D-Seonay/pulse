@@ -1,6 +1,56 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@, dès le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, from %@"
+          }
+        }
+      }
+    },
+    "%lld semaines d'accumulation, 1 d'intensification (RPE visé + 0,5), 1 de décharge (volume −40 %, charges −10 %). Ensuite, le bloc s'arrête : tu choisis d'en relancer un." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld accumulation weeks, 1 intensification week (target RPE + 0.5), 1 deload week (volume −40%, weights −10%). Then the block stops: you choose whether to start another."
+          }
+        }
+      }
+    },
+    "Bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        }
+      }
+    },
+    "Change la durée ou le début du bloc, ou le retire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the block's length or start, or removes it"
+          }
+        }
+      }
+    },
+    "De 4 à 8 semaines : accumulation, une semaine d'intensification, puis une semaine de décharge prévue. Une charge trop haute déclenche toujours la décharge anticipée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 to 8 weeks: accumulation, one intensification week, then a planned deload week. A load that runs too high still triggers an early deload."
+          }
+        }
+      }
+    },
     "Effort" : {
       "localizations" : {
         "fr" : {
@@ -81,6 +131,36 @@
         }
       }
     },
+    "Organiser en bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize as a block"
+          }
+        }
+      }
+    },
+    "Pas encore commencé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not started yet"
+          }
+        }
+      }
+    },
+    "Retirer le bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove block"
+          }
+        }
+      }
+    },
     "Retour au calme" : {
       "localizations" : {
         "fr" : {
@@ -125,6 +205,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetitions"
+          }
+        }
+      }
+    },
+    "Terminé : choisis un nouveau début pour en relancer un" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete: pick a new start to run another"
+          }
+        }
+      }
+    },
+    "Tes séances avancent de nouveau séance par séance, sans semaines de bloc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sessions progress one at a time again, without block weeks."
           }
         }
       }

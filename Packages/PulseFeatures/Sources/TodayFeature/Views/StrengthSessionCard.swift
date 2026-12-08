@@ -15,6 +15,13 @@ struct StrengthSessionCard: View {
 
     var body: some View {
         SessionCardHeader(title: card.title, badge: card.badge)
+        if let note = card.blockNote {
+            Text(note)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier(TodayIdentifiers.sessionBlockNote)
+        }
         SessionOverview(summary: card.summary)
         if card.showsWhy || card.originButton != nil {
             secondaryButtons

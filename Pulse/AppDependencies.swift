@@ -77,6 +77,8 @@ struct AppDependencies: Sendable {
     let once: any OnceLog
     /// Les questions de rattrapage de l'accueil écartées (« Garder »), dans la même suite de préférences que `once`.
     let catchUpDismissals: any CatchUpDismissals
+    /// Les bilans de fin de bloc écartés sur l'accueil (« Plus tard », #247), dans la même suite de préférences.
+    let blockReviewDismissals: any BlockReviewDismissals
     /// Le seul passage qui lit Apple Santé et met le score du jour à jour, au premier plan comme en arrière-plan.
     let refresher: DayRefresher
     /// Les réveils d'Apple Santé ; `nil` sans Apple Santé, avec un scénario de lancement et en mode mémoire.
@@ -289,7 +291,8 @@ struct AppDependencies: Sendable {
             recordsRepair: recordsRepair(wiring, records), hevyMappings: hevyMappings,
             hevyImporter: hevyImporter, healthCache: healthCache, activity: activity,
             once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
-            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite), refresher: refresher,
+            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite),
+            blockReviewDismissals: UserDefaultsBlockReviewDismissals(suiteName: wiring.defaultsSuite), refresher: refresher,
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
             sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),

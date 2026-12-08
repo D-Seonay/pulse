@@ -14,6 +14,7 @@ public struct ProgramEditorView: View {
     @State private var activation: ProgramChoice?
     @State private var archival: ProgramChoice?
     @State private var isArchiving = false
+    @State private var isEditingBlock = false
     @State private var errorMessage: String?
 
     /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
@@ -86,6 +87,11 @@ public struct ProgramEditorView: View {
         } message: {
             Text(String(localized: "Il ne sera plus actif ni proposé, mais tes séances le gardent.", bundle: .module))
         }
+        .sheet(isPresented: $isEditingBlock) {
+            BlockEditorSheet(model: model,
+                             onSave: { weeks, start in perform { try await model.setBlock(weeks: weeks, start: start) } },
+                             onRemove: { perform { try await model.removeBlock() } })
+        }
         .pulseAnnounceError(errorMessage ?? model.errorMessage)
         .task { await model.load() }
     }
@@ -113,6 +119,7 @@ public struct ProgramEditorView: View {
         }
         .listRowBackground(PulsePalette.surface)
         routines(of: program)
+        BlockSection(model: model) { isEditingBlock = true }
         AntiInterferenceSection(disabled: model.disabledRules) { rule, enabled in
             perform { try await model.setRule(rule, enabled: enabled) }
         }

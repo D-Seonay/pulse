@@ -37,16 +37,22 @@ public struct SessionLaunch: Sendable, Equatable {
 
     /// Avec un score et l'adaptation activée, le jour est ajusté par la catégorie. « Séance d'origine » (ou le surmenage,
     /// qui n'a pas d'autre séance) démarre le jour prévu et refuse les ajustements de la catégorie. Pendant une semaine de
-    /// décharge acceptée, le jour perd 40 % de ses séries avant tout le reste, ses charges baissent de 10 % et ne montent pas ;
-    /// refusée, la décharge est notée parmi les ajustements refusés (spec M6 §10). `checkIn` est le check-in du jour : avec
-    /// un score estimé, sa réponse sur la douleur règle la hausse (`ProgressionPolicy.make`).
+    /// décharge acceptée ou prévue par le bloc (#247), le jour perd 40 % de ses séries avant tout le reste, ses charges baissent
+    /// de 10 % et ne montent pas ; refusée, la décharge est notée parmi les ajustements refusés (spec M6 §10). Sans décharge, la
+    /// semaine d'intensification d'un bloc (`block`) relève le RPE visé avant les ajustements de la catégorie
+    /// (`BlockSchedule`). `checkIn` est le check-in du jour : avec un score estimé, sa réponse sur la douleur règle la hausse
+    /// (`ProgressionPolicy.make`).
     public static func routine(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
-                               profile: UserProfile?, checkIn: CheckIn? = nil, deload: DeloadStatus = .none) -> SessionLaunch {
+                               profile: UserProfile?, checkIn: CheckIn? = nil, deload: DeloadStatus = .none,
+                               block: BlockToday? = nil) -> SessionLaunch {
+        let intensified = !deload.isActive && block?.isIntensification == true ? BlockAdjuster.intensify(day) : nil
+        let base = deload.isActive ? DeloadAdjuster.apply(day).day : intensified?.day ?? day
         var launch = adapted(day, programID: programID, recovery: recovery, originalChosen: originalChosen, profile: profile,
-                             checkIn: checkIn, base: deload.isActive ? DeloadAdjuster.apply(day).day : day)
+                             checkIn: checkIn, base: base)
         switch deload {
-        case .active(let since, _):
-            launch.applied.insert(DeloadAdjuster.adjustment, at: 0)
+        case .active(let since, _), .planned(let since, _):
+            let isPlanned = if case .planned = deload { true } else { false }
+            launch.applied.insert(isPlanned ? DeloadAdjuster.plannedAdjustment : DeloadAdjuster.adjustment, at: 0)
             launch.policy.allowsIncrease = false
             launch.loadFactor = DeloadAdjuster.loadFactor
             launch.historyLimit = since
@@ -55,6 +61,7 @@ public struct SessionLaunch: Sendable, Equatable {
         case .none:
             break
         }
+        if let intensified { launch.applied.insert(contentsOf: intensified.adjustments, at: 0) }
         return launch
     }
 

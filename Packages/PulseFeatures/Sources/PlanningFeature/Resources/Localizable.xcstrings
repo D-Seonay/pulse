@@ -365,6 +365,36 @@
         }
       }
     },
+    "Bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        }
+      }
+    },
+    "Bloc de %lld semaines terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-week block complete"
+          }
+        }
+      }
+    },
+    "Bloc de %lld semaines à partir du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-week block starting %@"
+          }
+        }
+      }
+    },
     "Cet entraînement est introuvable. Il a peut-être été supprimé d'Apple Santé." : {
       "localizations" : {
         "en" : {
@@ -585,6 +615,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Durée"
+          }
+        }
+      }
+    },
+    "Décharge prévue cette semaine : volume −40 %, charges −10 %." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload this week: volume −40%, weights −10%."
+          }
+        }
+      }
+    },
+    "Décharge prévue la semaine du %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload the week of %@."
+          }
+        }
+      }
+    },
+    "Décharge prévue la semaine prochaine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload next week."
+          }
+        }
+      }
+    },
+    "Décharge prévue remplacée par ta décharge anticipée : la dernière semaine reste normale." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload replaced by your early deload: the last week stays normal."
           }
         }
       }
@@ -1337,6 +1407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rattrapée %@"
+          }
+        }
+      }
+    },
+    "Relance-le depuis l'accueil ou depuis ton programme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new one from Today or from your program."
           }
         }
       }

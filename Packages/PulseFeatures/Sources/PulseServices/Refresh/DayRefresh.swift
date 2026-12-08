@@ -13,9 +13,11 @@ public struct DayRefresh: Sendable, Equatable {
     public var session: TodaySession
     /// Le check-in du jour : celui du score estimé, ou le ressenti ajouté au score mesuré.
     public var checkIn: CheckIn?
+    /// Le programme actif relu ; `nil` sans programme actif ou s'il n'a pas pu être lu.
+    public var program: Program?
 
     public init(profile: UserProfile?, nights: [NightSample], readAt: Date?, plannedDay: PlannedDay, score: TodayScore?,
-                session: TodaySession, checkIn: CheckIn?) {
+                session: TodaySession, checkIn: CheckIn?, program: Program? = nil) {
         self.profile = profile
         self.nights = nights
         self.readAt = readAt
@@ -23,6 +25,7 @@ public struct DayRefresh: Sendable, Equatable {
         self.score = score
         self.session = session
         self.checkIn = checkIn
+        self.program = program
     }
 
     /// Un rafraîchissement qui n'a rien lu : ni nuits, ni programme, ni score.

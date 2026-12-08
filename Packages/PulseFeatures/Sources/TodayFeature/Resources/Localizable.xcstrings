@@ -33,6 +33,36 @@
         }
       }
     },
+    "%@ terminées : %@, %lld records battus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done: %@, %lld records broken."
+          }
+        }
+      }
+    },
+    "%@ terminées : %@, 1 record battu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done: %@, 1 record broken."
+          }
+        }
+      }
+    },
+    "%@ terminées : %@, pas de nouveau record cette fois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done: %@, no new record this time."
+          }
+        }
+      }
+    },
     "%@ vs 14 j" : {
       "localizations" : {
         "en" : {
@@ -167,6 +197,16 @@
         }
       }
     },
+    "%lld séances faites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sessions done"
+          }
+        }
+      }
+    },
     "%lld séries" : {
       "localizations" : {
         "en" : {
@@ -207,6 +247,16 @@
         }
       }
     },
+    "1 séance faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session done"
+          }
+        }
+      }
+    },
     "Aucune séance prévue" : {
       "localizations" : {
         "en" : {
@@ -219,6 +269,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune séance prévue"
+          }
+        }
+      }
+    },
+    "Bloc terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block complete"
           }
         }
       }
@@ -283,6 +343,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Douleurs en cours"
+          }
+        }
+      }
+    },
+    "Décharge anticipée : volume −40 %, charges −10 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Early deload: volume −40%, weights −10%"
           }
         }
       }
@@ -499,6 +569,16 @@
         }
       }
     },
+    "Plus tard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu enregistrer ta douleur." : {
       "localizations" : {
         "en" : {
@@ -527,6 +607,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu enregistrer ta réponse."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu relancer le bloc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't start a new block."
+          }
+        }
+      }
+    },
+    "Relancer un bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new block"
+          }
+        }
+      }
+    },
+    "Semaine %lld / %lld du bloc, juste avant la décharge : mêmes séries, RPE plafonné à 9." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld / %lld of the block, just before the deload: same sets, RPE capped at 9."
+          }
+        }
+      }
+    },
+    "Semaine %lld / %lld, la dernière du bloc : la décharge était prévue, Pulse ne te la propose pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld / %lld, the last of the block: the deload was planned, so Pulse doesn't offer it."
+          }
+        }
+      }
+    },
+    "Semaine de décharge prévue rendue normale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload week back to normal"
           }
         }
       }
@@ -563,6 +693,16 @@
         }
       }
     },
+    "Ta charge des 7 derniers jours a dépassé 1,5 fois ta moyenne des 4 semaines : une semaine plus légère avant de reprendre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your load over the last 7 days went above 1.5 times your 4-week average: a lighter week before you build again."
+          }
+        }
+      }
+    },
     "Ta séance du jour laisse ces zones au repos. Pulse te demande tous les 3 jours si ça va mieux." : {
       "localizations" : {
         "en" : {
@@ -591,6 +731,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »."
+          }
+        }
+      }
+    },
+    "Tu as fait une décharge anticipée il y a moins de 10 jours : pas de seconde décharge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did an early deload less than 10 days ago: no second deload."
+          }
+        }
+      }
+    },
+    "Un nouveau bloc reprend la même durée, à partir du lundi suivant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new block keeps the same length, starting next Monday."
+          }
+        }
+      }
+    },
+    "aucune séance faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no session done"
           }
         }
       }

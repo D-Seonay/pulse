@@ -32,6 +32,8 @@ public struct TodayEnvironment: Sendable {
     public var catchUpDismissals: any CatchUpDismissals
     /// Les douleurs en cours d'année (#245) : « J'ai une douleur » et la question de suivi du matin. `nil` : ni l'un ni l'autre.
     public var pains: PainService?
+    /// Les bilans de fin de bloc écartés (« Plus tard », #247).
+    public var blockReviewDismissals: any BlockReviewDismissals
     /// Appelé après un check-in ou un ressenti enregistré : le score du jour a changé, la racine de l'app relit ses onglets
     /// (#207) ; rien par défaut.
     public var onDataChanged: DataChangeHandler
@@ -42,7 +44,8 @@ public struct TodayEnvironment: Sendable {
                 healthAccess: HealthAccess? = nil, activities: HealthActivities? = nil,
                 checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil,
                 planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals(),
-                pains: PainService? = nil, onDataChanged: @escaping DataChangeHandler = {}) {
+                pains: PainService? = nil, blockReviewDismissals: any BlockReviewDismissals = InMemoryBlockReviewDismissals(),
+                onDataChanged: @escaping DataChangeHandler = {}) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -59,6 +62,7 @@ public struct TodayEnvironment: Sendable {
         self.planning = planning
         self.catchUpDismissals = catchUpDismissals
         self.pains = pains
+        self.blockReviewDismissals = blockReviewDismissals
         self.onDataChanged = onDataChanged
     }
 }

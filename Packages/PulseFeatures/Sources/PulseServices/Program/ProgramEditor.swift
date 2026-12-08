@@ -76,6 +76,13 @@ public enum ProgramEditor {
         return finished(result, now: now)
     }
 
+    /// Organise le programme en bloc (#247), ou le retire avec `nil`. La durée est ramenée de 4 à 8 semaines.
+    public static func setBlock(_ block: TrainingBlock?, in program: Program, now: Date) -> Program {
+        var result = program
+        result.block = block.map { TrainingBlock(weeks: $0.weeks, startDayKey: $0.startDayKey) }
+        return finished(result, now: now)
+    }
+
     /// La semaine type ramenée à 7 entrées, lundi à dimanche.
     private static func week(of program: Program) -> [UUID?] {
         let count = Weekday.allCases.count

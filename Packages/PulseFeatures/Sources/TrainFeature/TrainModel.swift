@@ -108,8 +108,11 @@ public final class TrainModel {
             self.program = program
             weekday = Weekday(date: now, calendar: environment.calendar)
             today = TodaySession(plannedDay: planned, recovery: recovery,
-                                 deload: Deload.status(profile: profile, now: now, calendar: environment.calendar).isActive,
-                                 painChanges: painChanges)
+                                 deload: Deload.status(profile: profile, block: program?.block, now: now,
+                                                       calendar: environment.calendar).isActive,
+                                 painChanges: painChanges,
+                                 block: BlockSchedule.today(block: program?.block, profile: profile, now: now,
+                                                            calendar: environment.calendar))
             routines = program.map(summaries(of:)) ?? []
             let upcoming = program.flatMap { nextRun(in: $0, now: now, overrides: overrides) }
             nextRun = upcoming?.session
@@ -172,11 +175,16 @@ public final class TrainModel {
         return launch(day)
     }
 
-    /// `day` avec les ajustements du jour.
+    /// `day` avec les ajustements du jour, la décharge (anticipée ou prévue) et la semaine du bloc comprises (#247).
     private func launch(_ day: RoutineDay) -> SessionLaunch {
-        SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
-                              originalChosen: scoredToday?.originalSessionChosen == true, profile: profile, checkIn: checkInToday,
-                              deload: Deload.status(profile: profile, now: environment.now(), calendar: environment.calendar))
+        let now = environment.now()
+        return SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
+                                     originalChosen: scoredToday?.originalSessionChosen == true, profile: profile,
+                                     checkIn: checkInToday,
+                                     deload: Deload.status(profile: profile, block: program?.block, now: now,
+                                                           calendar: environment.calendar),
+                                     block: BlockSchedule.today(block: program?.block, profile: profile, now: now,
+                                                                calendar: environment.calendar))
     }
 
     /// La séance de musculation du jour, ajustée ou d'origine, sans les exercices qu'une douleur en cours écarte ; `nil` un jour

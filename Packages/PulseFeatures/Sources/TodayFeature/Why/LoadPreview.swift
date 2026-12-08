@@ -19,7 +19,8 @@ enum LoadPreview {
         guard recovery.category != .overreached, case .strength(let day) = session.plannedDay else { return nil }
         let launch = SessionLaunch.routine(day, programID: nil, recovery: recovery, originalChosen: false, profile: profile,
                                            checkIn: checkIn,
-                                           deload: session.isDeload ? .active(since: now, until: now) : .none)
+                                           deload: session.isDeload ? .active(since: now, until: now) : .none,
+                                           block: session.block)
         let planned = LiveSessionPlanner.session(for: launch, directory: directory, history: reading.history,
                                                  settings: reading.settings, profile: profile, now: now, recent: reading.recent,
                                                  calendar: calendar, plateaus: reading.plateaus, painReturns: painReturns)

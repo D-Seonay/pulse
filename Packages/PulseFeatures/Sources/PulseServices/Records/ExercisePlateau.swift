@@ -178,7 +178,7 @@ public enum PlateauDetector {
             true
         case .rest:
             (adjustment.value ?? 0) >= Double(SessionAdjuster.fatigueExtraRestSeconds)
-        case .load, .deload:
+        case .load, .deload, .blockIntensification:
             false
         }
     }
