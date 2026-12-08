@@ -18,6 +18,8 @@ struct ActiveSessionFixture {
     let notifier = StubRestTimerNotifier()
     let activity = StubSessionActivityController()
     let sessionPhotos = InMemorySessionPhotoRepository()
+    /// Les douleurs en cours d'année (#245) que lit le service.
+    let pains = InMemoryPainEpisodeRepository()
 
     init(store: (any ActiveSessionStore)? = nil, failingWorkoutSaveAt: Int? = nil) {
         self.store = store ?? memoryStore
@@ -33,7 +35,9 @@ struct ActiveSessionFixture {
         return ActiveSessionService(store: store, workouts: workoutStore, profiles: profiles, settings: settings,
                                     userExercises: userExercises, records: records, library: .bundled, restNotifier: notifier,
                                     activity: activity, calendar: TestClock.calendar, now: { clock.now },
-                                    sessionPhotos: sessionPhotos)
+                                    sessionPhotos: sessionPhotos,
+                                    pains: PainService(repository: pains, library: .bundled, calendar: TestClock.calendar,
+                                                       now: { clock.now }))
     }
 
     /// Une séance terminée la semaine dernière avec ces séries, dans l'ordre.

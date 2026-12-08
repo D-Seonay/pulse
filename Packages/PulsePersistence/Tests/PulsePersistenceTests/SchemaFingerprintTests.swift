@@ -249,6 +249,25 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v17SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV17.self), against: "schema-v17")
+}
+
+/// La V17 n'ajoute que le modèle synchronisé des douleurs en cours d'année : aucun champ existant ne bouge, chaque champ
+/// ajouté est optionnel ou pourvu d'une valeur par défaut (CloudKit), sans contrainte d'unicité.
+@Test func v17OnlyAddsThePainEpisodes() {
+    let v16 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV16.self)))
+    let v17 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV17.self)))
+    #expect(v16.subtracting(v17).isEmpty)
+    let added = v17.subtracting(v16)
+    #expect(Set(added.compactMap { $0.split(separator: ".").first.map(String.init) }) == ["StoredPainEpisode"])
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredPainEpisode.area", "StoredPainEpisode.createdAt", "StoredPainEpisode.deletedAt", "StoredPainEpisode.healedAt",
+            "StoredPainEpisode.id", "StoredPainEpisode.intensity", "StoredPainEpisode.lastAskedAt", "StoredPainEpisode.startedAt",
+            "StoredPainEpisode.updatedAt"])
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

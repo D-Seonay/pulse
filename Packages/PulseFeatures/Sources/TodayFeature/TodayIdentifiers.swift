@@ -1,3 +1,5 @@
+import PulseServices
+
 /// Les identifiants d'accessibilité des éléments que les tests d'interface lisent.
 public enum TodayIdentifiers {
     public static let score = "today.score"
@@ -28,4 +30,12 @@ public enum TodayIdentifiers {
     public static let carnetImpacts = "carnet.impacts"
     public static let carnetMore = "carnet.more"
     public static let whyEvening = "today.why.evening"
+    public static let painReport = "today.pain.report"
+    public static let painCard = "today.pain.card"
+    public static let painFollowUp = "today.pain.followUp"
+
+    /// « today.pain.answer.healed » : une réponse à la question de suivi d'une douleur.
+    public static func painAnswer(_ answer: PainFollowUpAnswer) -> String {
+        "today.pain.answer.\(answer)"
+    }
 }

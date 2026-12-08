@@ -51,9 +51,9 @@ extension LiveSessionPlanner {
         /// La note de la dernière séance avec l'exercice : la séance suivante la reprend, modifiable.
         var pinnedNote: String? { recent.first?.note }
 
-        func drop(for exercise: RoutineExercise, tracksDuration: Bool, plateau: Bool) -> LoadDrop? {
+        func drop(for exercise: RoutineExercise, tracksDuration: Bool, plateau: Bool, painReturn: Bool = false) -> LoadDrop? {
             LoadDropRule.drop(daysSinceLast: daysSinceLast, recentSets: recent.filter { !$0.isDeloaded }.map(\.sets),
-                              exercise: exercise, tracksDuration: tracksDuration, plateau: plateau)
+                              exercise: exercise, tracksDuration: tracksDuration, plateau: plateau, painReturn: painReturn)
         }
 
         /// Les séries de la séance hors décharge d'avant celle de `lastSets` (« la dernière fois », retrouvée par ses séries),

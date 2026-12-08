@@ -24,6 +24,21 @@ struct LoadDropRuleTests {
                           plateau: plateau)
     }
 
+    // MARK: - Reprise après une douleur (#245)
+
+    @Test func anExerciseBackAfterAPainDropsTenPercent() {
+        let painReturn = LoadDropRule.drop(daysSinceLast: 10, recentSets: [], exercise: routine(), tracksDuration: false,
+                                           painReturn: true)
+        #expect(painReturn == LoadDrop(reason: .painReturn, percent: 10))
+        #expect(painReturn?.text == "Reprise après ta douleur : −10 %")
+        // Une pause de plus de quatre semaines garde sa propre baisse ; la reprise après douleur passe avant le plateau.
+        #expect(LoadDropRule.drop(daysSinceLast: 60, recentSets: [], exercise: routine(), tracksDuration: false,
+                                  painReturn: true)?.reason == .layoff(weeks: 8))
+        #expect(LoadDropRule.drop(daysSinceLast: 10, recentSets: [], exercise: routine(), tracksDuration: false, plateau: true,
+                                  painReturn: true)?.reason == .painReturn)
+        #expect(drop(days: 10) == nil)
+    }
+
     // MARK: - Reprise
 
     @Test func theLayoffCurveStepsUpWithTheWeeksOff() {

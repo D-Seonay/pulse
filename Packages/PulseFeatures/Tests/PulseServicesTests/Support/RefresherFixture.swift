@@ -132,6 +132,8 @@ struct RefresherFixture {
     let measurements = InMemoryBodyMeasurementRepository()
     let runTracks = InMemoryRunTrackRepository()
     let runBestEfforts = InMemoryRunBestEffortStore()
+    /// Les douleurs en cours d'année (#245) que lit le passage.
+    let pains = InMemoryPainEpisodeRepository()
     let clock: MutableClock
     let refresher: DayRefresher
     /// Le service du Planning donné au passage, avec `planning` : ses écritures passent par la file du passage.
@@ -184,7 +186,8 @@ struct RefresherFixture {
             bodyHistory: BodyHistory(source: scenarioSource, cache: InMemoryHealthSampleCache(), measurements: measurements,
                                      profiles: profiles, windows: InMemoryHealthReadWindowStore(), calendar: calendar),
             antiInterference: rules, planning: planningService, relocation: relocation,
-            runBestEfforts: RunBestEffortIndex(workouts: workouts, tracks: runTracks, store: runBestEfforts), cycle: cycle,
+            runBestEfforts: RunBestEffortIndex(workouts: workouts, tracks: runTracks, store: runBestEfforts),
+            pains: PainService(repository: pains, library: .bundled, calendar: calendar, now: { clock.now }), cycle: cycle,
             calendar: calendar, now: { clock.now })
     }
 

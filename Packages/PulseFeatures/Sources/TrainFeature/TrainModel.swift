@@ -96,14 +96,22 @@ public final class TrainModel {
             let program = try await activeProgram(of: profile)
             let (recovery, checkIn) = try await todaysRecovery(now: now)
             let overrides = try await overrides(now: now)
-            let planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
+            var planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
+            var painChanges: [PainChange] = []
+            // Une douleur en cours écarte de la séance du jour ce qui sollicite sa zone, comme sur l'accueil (#245).
+            if let pains = environment.pains, case .strength(let day) = planned {
+                let adjusted = pains.adjust(day, profile: profile, episodes: await pains.episodesOrNone())
+                planned = .strength(adjusted.day)
+                painChanges = adjusted.changes
+            }
             self.profile = profile
             scoredToday = recovery
             checkInToday = checkIn
             self.program = program
             weekday = Weekday(date: now, calendar: environment.calendar)
             today = TodaySession(plannedDay: planned, recovery: recovery,
-                                 deload: Deload.status(profile: profile, now: now, calendar: environment.calendar).isActive)
+                                 deload: Deload.status(profile: profile, now: now, calendar: environment.calendar).isActive,
+                                 painChanges: painChanges)
             routines = program.map(summaries(of:)) ?? []
             paceSource = program?.days.contains(where: { $0.kind == .run }) == true
                 ? await RunPaceReferences.best(workouts: environment.workouts, store: environment.runEfforts, now: now,
@@ -167,16 +175,21 @@ public final class TrainModel {
     /// choisie). `nil` pour un jour inconnu ou une course, qui se lance par `runLaunch(routine:)`.
     public func launch(routine dayID: UUID) -> SessionLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .strength else { return nil }
-        return SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
-                                     originalChosen: scoredToday?.originalSessionChosen == true, profile: profile,
-                                     checkIn: checkInToday,
-                                     deload: Deload.status(profile: profile, now: environment.now(), calendar: environment.calendar))
+        return launch(day)
     }
 
-    /// La séance de musculation du jour, ajustée ou d'origine ; `nil` un jour de repos, de course ou sans programme.
+    /// `day` avec les ajustements du jour.
+    private func launch(_ day: RoutineDay) -> SessionLaunch {
+        SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
+                              originalChosen: scoredToday?.originalSessionChosen == true, profile: profile, checkIn: checkInToday,
+                              deload: Deload.status(profile: profile, now: environment.now(), calendar: environment.calendar))
+    }
+
+    /// La séance de musculation du jour, ajustée ou d'origine, sans les exercices qu'une douleur en cours écarte ; `nil` un jour
+    /// de repos, de course ou sans programme.
     public func launchToday() -> SessionLaunch? {
         guard case .strength(let day) = today?.plannedDay else { return nil }
-        return launch(routine: day.id)
+        return launch(day)
     }
 
     /// Une séance sans routine, sous la règle de hausse du jour.

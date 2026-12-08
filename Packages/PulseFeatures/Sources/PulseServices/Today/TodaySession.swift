@@ -14,13 +14,16 @@ public struct TodaySession: Sendable, Equatable {
     public var originalChosen: Bool
     /// Vrai pendant une semaine de décharge acceptée : le jour de musculation perd 40 % de ses séries (spec M6 §10).
     public var isDeload: Bool
+    /// Ce que les douleurs en cours ont changé au jour prévu (#245) : `plannedDay` est déjà sans les exercices écartés.
+    public var painChanges: [PainChange]
     /// La catégorie du score du jour ; `nil` sans score.
     public var category: RecoveryCategory?
 
     /// `recovery` est le score du jour : nul avant 4 h ou tant qu'aucun score n'existe. Pendant une décharge, le score ajuste
-    /// le jour déjà allégé.
-    public init(plannedDay: PlannedDay, recovery: DailyRecovery?, deload: Bool = false) {
+    /// le jour déjà allégé. `painChanges` : ce que les douleurs en cours ont retiré ou remplacé dans `plannedDay`.
+    public init(plannedDay: PlannedDay, recovery: DailyRecovery?, deload: Bool = false, painChanges: [PainChange] = []) {
         self.plannedDay = plannedDay
+        self.painChanges = painChanges
         isDeload = deload && plannedDay.routineDay?.kind == .strength
         let base = plannedDay.routineDay.map { deload ? DeloadAdjuster.apply($0).day : $0 }
         adjusted = recovery.flatMap { recovery in
@@ -34,6 +37,12 @@ public struct TodaySession: Sendable, Equatable {
     /// a été rétablie (elle part alors telle que prévue).
     public var easesRunPace: Bool {
         category == .moderateFatigue && status != .restored
+    }
+
+    /// La même séance sous un autre score : le jour prévu, la décharge (`deload`, sinon celle de la séance) et les douleurs
+    /// restent.
+    public func rescored(_ recovery: DailyRecovery?, deload: Bool? = nil) -> TodaySession {
+        TodaySession(plannedDay: plannedDay, recovery: recovery, deload: deload ?? isDeload, painChanges: painChanges)
     }
 
     /// Planifiée tant qu'aucun ajustement ne s'applique (pas de score, repos, ou score optimal) ; rétablie seulement s'il y en avait un.

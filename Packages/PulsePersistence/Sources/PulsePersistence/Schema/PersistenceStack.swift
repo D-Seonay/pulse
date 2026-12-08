@@ -18,7 +18,8 @@ public enum PersistenceStack {
         [StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
          StoredWorkoutSession.self, StoredWorkoutSet.self, StoredScheduledDay.self, StoredDailyRecovery.self, StoredCheckIn.self,
          StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,
-         StoredExerciseSettings.self, StoredRunTrack.self, StoredSessionPhoto.self, StoredJournalEntry.self]
+         StoredExerciseSettings.self, StoredRunTrack.self, StoredSessionPhoto.self, StoredJournalEntry.self,
+         StoredPainEpisode.self]
     }
 
     public static var localModels: [any PersistentModel.Type] {
@@ -61,7 +62,7 @@ public enum PersistenceStack {
     /// même jour (V9 ; semaine datée en V15). Une réparation qui échoue n'empêche pas l'ouverture : les lectures dédoublonnent
     /// déjà, et elle repassera au lancement suivant.
     private static func makeContainer(configurations: [ModelConfiguration]) throws -> ModelContainer {
-        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV16.self), migrationPlan: PulseMigrationPlan.self,
+        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV17.self), migrationPlan: PulseMigrationPlan.self,
                                            configurations: configurations)
         do {
             try DayKeyRepair.run(in: ModelContext(container), calendar: .autoupdatingCurrent, now: Date())

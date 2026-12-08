@@ -10,4 +10,5 @@ import Testing
     #expect(try await RepositoryContract.supplements(SwiftDataSupplementRepository(modelContainer: try TestContainer.make())) == [])
     #expect(try await RepositoryContract.personalRecords(
         SwiftDataPersonalRecordRepository(modelContainer: try TestContainer.make())) == [])
+    #expect(try await RepositoryContract.painEpisodes(SwiftDataPainEpisodeRepository(modelContainer: try TestContainer.make())) == [])
 }

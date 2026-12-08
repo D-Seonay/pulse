@@ -14,11 +14,12 @@ import Testing
     #expect(try context.fetchCount(FetchDescriptor<StoredCachedHealthSample>()) == 1)
     #expect(try context.fetchCount(FetchDescriptor<StoredHealthQueryAnchor>()) == 1)
     #expect(PersistenceStack.localModels.count == 9)
-    #expect(PersistenceStack.syncedModels.count == 18)
+    #expect(PersistenceStack.syncedModels.count == 19)
     #expect(PulseSchemaV1.models.count == 17 && PulseSchemaV2.models.count == 17 && PulseSchemaV3.models.count == 18)
     #expect(PulseSchemaV4.models.count == 21 && PulseSchemaV5.models.count == 24
         && PulseSchemaV6.models.count == 25 && PulseSchemaV7.models.count == 25
         && PulseSchemaV8.models.count == 25 && PulseSchemaV9.models.count == 26 && PulseSchemaV10.models.count == 27)
+    #expect(PulseSchemaV16.models.count == 27 && PulseSchemaV17.models.count == 28)
 }
 
 /// Une récupération sans ses six valeurs brutes, qui ne passent plus par le magasin synchronisé.

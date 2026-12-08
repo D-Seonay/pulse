@@ -55,6 +55,9 @@ public struct ProfileEnvironment: Sendable {
     public var cloudSync: any CloudSyncMonitoring
     /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
     public var restSounds: any RestSoundPreferencesStore
+    /// Les douleurs en cours d'année (#245) : l'historique, les corrections et « J'ai une douleur ». `nil` : la ligne « Douleurs »
+    /// n'apparaît pas.
+    public var pains: PainService?
     /// « Tenir compte de mon cycle » (#243), par appareil ; `nil` : la ligne n'apparaît pas.
     public var cycle: CycleTracking?
 
@@ -76,7 +79,8 @@ public struct ProfileEnvironment: Sendable {
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
                 checkInReminders: CheckInReminderService? = nil, weekReviewReminders: WeekReviewReminders? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
-                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), cycle: CycleTracking? = nil) {
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil,
+                cycle: CycleTracking? = nil) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -103,6 +107,7 @@ public struct ProfileEnvironment: Sendable {
         self.weekReviewReminders = weekReviewReminders
         self.cloudSync = cloudSync
         self.restSounds = restSounds
+        self.pains = pains
         self.cycle = cycle
     }
 }

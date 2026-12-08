@@ -178,4 +178,38 @@ public enum RepositoryContract {
         report.expect(try await repository.records(for: nil).isEmpty, "records : un record supprimé n'est plus rendu")
         return report.violations
     }
+
+    /// Douleurs (#245) : de la plus récente à la plus ancienne (début), réécriture qui remplace l'épisode du même identifiant,
+    /// suppression qui le retire, identifiant inconnu sans effet.
+    public static func painEpisodes(_ repository: any PainEpisodeRepository) async throws -> [String] {
+        var report = Report()
+        func episode(_ area: PainArea, started offset: Double) -> PainEpisode {
+            PainEpisode(area: area, intensity: .pain, startedAt: t0.addingTimeInterval(offset * day), createdAt: t0, updatedAt: t0)
+        }
+        // Enregistrés dans le désordre : seul le tri par début les rend dans l'ordre.
+        let knee = episode(.knees, started: 1)
+        let shoulder = episode(.shoulders, started: 5)
+        let back = episode(.lowerBack, started: 3)
+        for saved in [knee, shoulder, back] { try await repository.save(saved) }
+        report.expect(try await repository.episodes().map(\.id) == [shoulder.id, back.id, knee.id],
+                      "douleurs : de la plus récente à la plus ancienne attendu")
+        var healed = knee
+        healed.intensity = .unusable
+        healed.lastAskedAt = t0.addingTimeInterval(4 * day)
+        healed.healedAt = t0.addingTimeInterval(6 * day)
+        try await repository.save(healed)
+        let read = try await repository.episodes()
+        report.expect([read.count == 3, read.last?.id == knee.id, read.last?.intensity == .unusable,
+                       read.last?.lastAskedAt == healed.lastAskedAt, read.last?.healedAt == healed.healedAt],
+                      "douleurs : la réécriture remplace l'épisode du même identifiant")
+        try await repository.delete(id: back.id)
+        try await repository.delete(id: UUID())
+        report.expect(try await repository.episodes().map(\.id) == [shoulder.id, knee.id],
+                      "douleurs : un épisode supprimé n'est plus rendu")
+        var cleared = healed
+        cleared.healedAt = nil
+        try await repository.save(cleared)
+        report.expect(try await repository.episodes().last?.healedAt == nil, "douleurs : une guérison retirée se relit sans date")
+        return report.violations
+    }
 }

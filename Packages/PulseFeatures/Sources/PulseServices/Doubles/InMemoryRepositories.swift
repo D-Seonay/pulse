@@ -358,3 +358,27 @@ public actor InMemoryJournalRepository: JournalRepository {
         entriesByDay[day] = stamped
     }
 }
+
+public actor InMemoryPainEpisodeRepository: PainEpisodeRepository {
+    private var stored: [PainEpisode]
+
+    public init(episodes: [PainEpisode] = []) {
+        stored = episodes
+    }
+
+    public func episodes() async throws -> [PainEpisode] {
+        stored.sorted { ($0.startedAt, $0.createdAt) > ($1.startedAt, $1.createdAt) }
+    }
+
+    public func save(_ episode: PainEpisode) async throws {
+        if let index = stored.firstIndex(where: { $0.id == episode.id }) {
+            stored[index] = episode
+        } else {
+            stored.append(episode)
+        }
+    }
+
+    public func delete(id: UUID) async throws {
+        stored.removeAll { $0.id == id }
+    }
+}

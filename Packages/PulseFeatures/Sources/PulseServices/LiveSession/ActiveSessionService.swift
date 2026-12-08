@@ -39,13 +39,16 @@ public final class ActiveSessionService: Sendable {
     /// Les photos des séances ; `nil` sans photos. Seul l'abandon d'une séance non enregistrée s'en sert, pour effacer les
     /// photos prises pendant la séance.
     let sessionPhotos: (any SessionPhotoRepository)?
+    /// Les douleurs en cours d'année (#245) : les remplaçants proposés évitent les zones des épisodes actifs, et un exercice qui
+    /// revient après une douleur guérie repart plus léger. `nil` : seules les douleurs du profil comptent.
+    let pains: PainService?
     let queue = SerialTaskQueue()
 
     public init(store: any ActiveSessionStore, workouts: any WorkoutRepository, profiles: any ProfileRepository,
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,
                 library: ContentLibrary, restNotifier: any RestTimerNotifying, activity: any SessionActivityControlling,
                 calendar: Calendar, now: @escaping @Sendable () -> Date, health: HealthWorkoutExporter? = nil,
-                sessionPhotos: (any SessionPhotoRepository)? = nil) {
+                sessionPhotos: (any SessionPhotoRepository)? = nil, pains: PainService? = nil) {
         self.store = store
         self.workouts = workouts
         self.profiles = profiles
@@ -59,6 +62,7 @@ public final class ActiveSessionService: Sendable {
         self.now = now
         self.health = health
         self.sessionPhotos = sessionPhotos
+        self.pains = pains
     }
 
     /// La séance en cours, ou `nil` sans snapshot lisible. Un repos fini est effacé, enregistré, et sa notification annulée ;
@@ -107,9 +111,12 @@ public final class ActiveSessionService: Sendable {
             }
             let start = launch.past?.start ?? self.now()
             let plateaus = try await self.plateaus(of: Array(history.keys), before: start, directory: directory)
+            // Une séance saisie après coup ne reprend pas plus léger : elle a déjà eu lieu.
+            let painReturns = launch.past == nil ? await self.painReturns(recent: recent, at: start) : []
             var session = LiveSessionPlanner.session(for: launch, directory: directory, history: history,
                                                      settings: settingsByExercise, profile: profile, now: self.now(),
-                                                     recent: recent, calendar: self.calendar, plateaus: plateaus)
+                                                     recent: recent, calendar: self.calendar, plateaus: plateaus,
+                                                     painReturns: painReturns)
             // Les réglages des exercices du jour sont déjà lus, réglage absent compris.
             let known = Dictionary(uniqueKeysWithValues: history.keys.map { ($0, settingsByExercise[$0]) })
             session.exercises = try await self.freezingLongTermGoals(of: session.exercises, start: session.startedAt,
@@ -132,17 +139,21 @@ public final class ActiveSessionService: Sendable {
             // Un muscle déjà travaillé dans la séance n'est pas échauffé une seconde fois (spec M4 §8.3).
             var worked = Set(session.exercises.flatMap { directory.info($0.exercise)?.primaryMuscles ?? [] })
             let plateaus = try await self.plateaus(of: references, before: session.startedAt, directory: directory)
+            let episodes = session.isPastEntry ? [] : await self.pains?.episodesOrNone() ?? []
             for reference in references {
                 let history = try await self.workouts.lastSets(for: reference, startedBefore: session.proposalHistoryLimit)
                 let settings = try await self.settings.settings(for: reference)
                 known[reference] = .some(settings)
+                let recent = try await self.workouts.planningSessions(for: reference, startedBefore: session.historyLimit,
+                                                                      lastSets: history)
+                let painReturn = self.pains?.returningExercises([reference: recent], episodes: episodes,
+                                                                now: session.startedAt).contains(reference) ?? false
                 added.append(LiveSessionPlanner.exercise(
                     reference, directory: directory, history: history,
                     settings: settings, profile: profile, policy: session.policy,
-                    workedMuscles: worked, loadFactor: session.addedLoadFactor,
-                    recent: try await self.workouts.planningSessions(for: reference, startedBefore: session.historyLimit,
-                                                                     lastSets: history),
-                    now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference)))
+                    workedMuscles: worked, loadFactor: session.addedLoadFactor, recent: recent,
+                    now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference),
+                    painReturn: painReturn))
                 worked.formUnion(directory.info(reference)?.primaryMuscles ?? [])
             }
             return try await self.freezingLongTermGoals(of: added, start: session.startedAt, known: known)
@@ -326,5 +337,13 @@ public final class ActiveSessionService: Sendable {
     /// Les exercices archivés restent connus : une routine ou un historique peut encore les nommer.
     func directory() async throws -> ExerciseDirectory {
         ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
+    }
+}
+
+extension ActiveSessionService {
+    /// Les exercices du lancement qui reviennent après une douleur guérie (#245) ; aucun sans service des douleurs.
+    func painReturns(recent: [ExerciseReference: [RecentExerciseSession]], at start: Date) async -> Set<ExerciseReference> {
+        guard let pains else { return [] }
+        return pains.returningExercises(recent, episodes: await pains.episodesOrNone(), now: start)
     }
 }

@@ -23,10 +23,11 @@ extension ActiveSessionService {
             let directory = try await self.directory()
             let profile = try await self.profiles.load()
             let inSession = Set(session.exercises.map(\.exercise))
+            let painful = PainRules.activeAreas(await self.pains?.episodesOrNone() ?? [])
             var planned: [(info: ExerciseInfo, exercise: LiveExercise)] = []
             var known: [ExerciseReference: ExerciseSettings?] = [:]
             for info in ReplacementPlanner.alternatives(for: exercise.exercise, directory: directory, profile: profile,
-                                                        excluding: inSession) {
+                                                        excluding: inSession, avoiding: painful) {
                 let settings = try await self.settings.settings(for: info.reference)
                 known[info.reference] = .some(settings)
                 if let replacement = try await self.plannedReplacement(

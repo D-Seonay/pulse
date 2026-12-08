@@ -30,6 +30,8 @@ public struct TodayEnvironment: Sendable {
     public var planning: PlanningService?
     /// Les questions de rattrapage que l'utilisateur a écartées (« Garder »).
     public var catchUpDismissals: any CatchUpDismissals
+    /// Les douleurs en cours d'année (#245) : « J'ai une douleur » et la question de suivi du matin. `nil` : ni l'un ni l'autre.
+    public var pains: PainService?
     /// Le cache des meilleurs segments des courses, d'où vient l'allure cible de la course du jour avec les sorties récentes ;
     /// `nil` : seules les sorties entières comptent.
     public var runEfforts: (any RunBestEffortStore)?
@@ -43,7 +45,8 @@ public struct TodayEnvironment: Sendable {
                 healthAccess: HealthAccess? = nil, activities: HealthActivities? = nil,
                 checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil,
                 planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals(),
-                runEfforts: (any RunBestEffortStore)? = nil, onDataChanged: @escaping DataChangeHandler = {}) {
+                pains: PainService? = nil, runEfforts: (any RunBestEffortStore)? = nil,
+                onDataChanged: @escaping DataChangeHandler = {}) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -59,6 +62,7 @@ public struct TodayEnvironment: Sendable {
         self.journal = journal
         self.planning = planning
         self.catchUpDismissals = catchUpDismissals
+        self.pains = pains
         self.runEfforts = runEfforts
         self.onDataChanged = onDataChanged
     }

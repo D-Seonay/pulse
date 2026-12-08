@@ -17,14 +17,28 @@ enum WhyChanges {
             return [Change(pill: "✓", title: String(localized: "Pas de séance aujourd'hui : rien à ajuster.", bundle: .module),
                            detail: nil)]
         }
+        let pains = painChanges(session.painChanges, directory: directory)
         guard let adjusted = session.adjusted, !adjusted.adjustments.isEmpty else {
             let nothing = Change(pill: "✓", title: String(localized: "Rien à alléger aujourd'hui.", bundle: .module), detail: nil)
-            return [nothing] + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
-                                                         adjustments: loadAdjustments) : [])
+            // Une douleur a déjà changé la séance : « rien à alléger » la contredirait.
+            return (pains.isEmpty ? [nothing] : pains) + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
+                                                                                   adjustments: loadAdjustments) : [])
         }
         let changes = adjusted.adjustments.map { change(for: $0, adjusted: adjusted, original: original, directory: directory) }
-        return changes + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
-                                                   adjustments: loadAdjustments) : [])
+        return pains + changes + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
+                                                           adjustments: loadAdjustments) : [])
+    }
+
+    /// Une ligne par exercice qu'une douleur en cours a remplacé ou retiré (#245) : « Écarté aux haltères remplacé par
+    /// Écarté à la machine : épaule douloureuse ». La première dit que le programme, lui, ne change pas.
+    static func painChanges(_ changes: [PainChange], directory: ExerciseDirectory) -> [Change] {
+        changes.enumerated().map { index, change in
+            let pill = if case .removed = change.kind { "\u{2212}1" } else { "→" }
+            let detail = index == 0
+                ? String(localized: "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri ».", bundle: .module)
+                : nil
+            return Change(pill: pill, title: PainText.change(change, directory: directory), detail: detail)
+        }
     }
 
     private static func change(for adjustment: SessionAdjustment, adjusted: AdjustedSession, original: RoutineDay,

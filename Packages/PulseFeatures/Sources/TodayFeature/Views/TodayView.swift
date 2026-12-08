@@ -85,6 +85,14 @@ public struct TodayView: View {
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
             case .mobility: MobilitySheet()
+            case .painReport:
+                if let form = model.pain.form {
+                    NavigationStack {
+                        PainEpisodeSheet(form: form, calendar: model.environment.calendar, now: model.environment.now(),
+                                         onCancel: model.closePainReport,
+                                         onSave: { Task { await model.savePainReport() } })
+                    }
+                }
             }
         }
         // Le score qui arrive ou change sous le focus (lecture Santé, check-in validé) est dit à voix haute.
@@ -109,9 +117,17 @@ public struct TodayView: View {
             VStack(spacing: PulseMetrics.spacing) {
                 TodayHeader(model: model, onOpenProfile: onOpenProfile)
                 recoveryOrCheckIn
+                if let episode = model.painFollowUp {
+                    PainFollowUpCard(episode: episode, advisesConsulting: model.advisesConsulting(episode),
+                                     errorMessage: model.pain.followUpError, isAnswering: model.pain.isAnswering,
+                                     onAnswer: { answer in Task { await model.answerPainFollowUp(answer) } })
+                }
                 SessionCard(model: model, onWhy: model.openWhy, onResume: onResumeSession, onStartRun: onStartRun,
                             onCreateRoutine: onCreateRoutine, onStartWithoutCheckIn: startSession,
                             onPlanChanged: onPlanChanged)
+                if model.offersPainReport {
+                    PainCard(model: model)
+                }
                 if let offer = model.deloadOffer {
                     DeloadOfferCard(offer: offer, errorMessage: model.deloadErrorMessage) { accepted in
                         Task { await model.decideDeload(accepted) }
