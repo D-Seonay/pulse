@@ -101,7 +101,9 @@ extension RunSessionService {
         if !active.isPaused {
             // Le changement de bloc passe avant le km : c'est lui qui dit quoi faire maintenant.
             let blocks = active.intervalEvents(at: date)
-            let events = blocks + active.announcementEvents(kilometer: kilometer, at: point.timestamp)
+            var events = blocks + active.announcementEvents(kilometer: kilometer, at: point.timestamp)
+            // L'allure hors cible ne se dit que quand rien d'autre n'est à dire, et seulement avec les annonces vocales.
+            if events.isEmpty, preferences.announcesKilometres { events = active.paceEvents(at: date) }
             if preferences.announcesKilometres { effects.texts = events.map(spokenText) }
             if !blocks.isEmpty { effects.updatesActivity = true }
             let reference = active.movementReference

@@ -34,6 +34,8 @@ struct ActiveRun {
     /// à la création, à la dernière écriture du brouillon : une course reprise après un crash ne répète pas le bloc en cours,
     /// mais annonce celui où elle est entrée pendant que l'app était morte.
     var intervalIndex: Int?
+    /// Les annonces d'allure hors cible, gardées le temps de la course : une course reprise après un crash repart de zéro.
+    var paceCoach = RunPaceCoach()
     /// Les points retenus en temps en mouvement, convertis au fil des points : un top ne reconvertit pas toute la course. Tout
     /// est reconverti seulement quand les pauses changent.
     private(set) var samples: [RunSegmentSample] = []
@@ -138,6 +140,30 @@ struct ActiveRun {
 
     private static func index(of progress: IntervalProgress) -> Int {
         progress.current?.index ?? progress.blockCount
+    }
+
+    /// L'annonce d'allure due à `date`, s'il y a une cible et une distance ; vide sinon. À n'appeler que quand rien d'autre n'est
+    /// à dire : elle ne couvre ni un km ni un bloc.
+    mutating func paceEvents(at date: Date) -> [RunAnnouncementEvent] {
+        guard let target = draft.launch.paceTarget, distance != nil else { return [] }
+        let moving = RunClock.movingSeconds(from: draft.startedAt, pauses: draft.pauses, at: date)
+        let alert = paceCoach.alert(target: target, reading: paceReading(target, at: date, moving: moving), movingSeconds: moving)
+        return alert.map { [.pace($0)] } ?? []
+    }
+
+    /// L'allure du km en cours pour une sortie régulière ; pour un fractionné, celle de l'effort en cours depuis son début.
+    private func paceReading(_ target: RunPaceTarget, at date: Date, moving: Double) -> RunPaceReading {
+        switch target.kind {
+        case .steady:
+            return .steady(pace: builder.currentKilometerPace(pauses: draft.pauses, at: date))
+        case .effort:
+            guard let progress = intervalProgress(at: date), let current = progress.current, current.block.kind == .effort,
+                  progress.hasDistance else { return .idle }
+            let elapsed = moving - current.startSeconds
+            let effort = RunIntervalEffort(repetition: current.block.repetition, seconds: elapsed,
+                                           distanceMeters: progress.coveredMeters(of: current))
+            return .effort(index: current.index, elapsed: elapsed, pace: effort.paceSecondsPerKm)
+        }
     }
 
     /// Le brouillon est écrit maintenant : il est daté et le repère de la cadence revient à `date`.

@@ -62,6 +62,8 @@ public enum SessionAdjuster {
         case .moderateFatigue where day.runType == .intervals:
             if let lighter = lighterIntervals(day) { return lighter }
             return AdjustedSession(day: day, adjustments: [easyRunInstead(of: day)])
+        case .moderateFatigue where day.runType == .long:
+            return shorterLongRun(day) ?? AdjustedSession(day: day)
         case .overreached:
             let reason = String(localized: "Repos conseillé plutôt que la course", bundle: .module)
             return AdjustedSession(day: day, adjustments: [SessionAdjustment(kind: .suggestRest, reason: reason)])
@@ -96,6 +98,42 @@ public enum SessionAdjuster {
         let reason = String(localized: "Fractionné allégé : \(intervals.repetitions) répétitions au lieu de \(before)", bundle: .module)
         return AdjustedSession(day: adjusted, adjustments: [SessionAdjustment(kind: .lighterIntervals, reason: reason,
                                                                              value: Double(-removed))])
+    }
+
+    /// Une sortie longue ne descend jamais sous ces planchers (min, km) : en dessous, ce n'est plus une sortie longue.
+    public static let longRunFloorMinutes = 30
+    public static let longRunFloorKm = 5.0
+
+    /// Une sortie longue perd 20 % de son objectif : les minutes arrondies à 5, les kilomètres à 0,5, jamais sous les planchers
+    /// (60 → 50 min, 15 → 12 km, 35 → 30 min). Les deux objectifs, s'il y en a deux, raccourcissent ensemble. `value` : les
+    /// minutes visées, ou à défaut les kilomètres. `nil` sans objectif, ou si l'objectif est déjà au plancher.
+    private static func shorterLongRun(_ day: RoutineDay) -> AdjustedSession? {
+        var adjusted = day
+        var details: [String] = []
+        var value: Double?
+        if let before = day.runTargetMinutes {
+            let after = max(longRunFloorMinutes, Int((Double(before) * (1 - volumeReduction) / 5).rounded()) * 5)
+            if after < before {
+                adjusted.runTargetMinutes = after
+                details.append(String(localized: "\(after) min au lieu de \(before)", bundle: .module))
+                value = Double(after)
+            }
+        }
+        if let before = day.runTargetKm {
+            let after = max(longRunFloorKm, (before * (1 - volumeReduction) * 2).rounded() / 2)
+            if after < before {
+                adjusted.runTargetKm = after
+                let units = PulseUnits.current
+                let distance = units.distance(kilometres: after, maxFractionDigits: 1)
+                let previous = units.distance(kilometres: before, maxFractionDigits: 1)
+                details.append(String(localized: "\(distance) au lieu de \(previous)", bundle: .module))
+                value = value ?? after
+            }
+        }
+        guard !details.isEmpty else { return nil }
+        let changes = details.joined(separator: ", ")
+        let reason = String(localized: "Sortie longue raccourcie : \(changes)", bundle: .module)
+        return AdjustedSession(day: adjusted, adjustments: [SessionAdjustment(kind: .shorterRun, reason: reason, value: value)])
     }
 
     private static func addingRest(_ seconds: Int, to exercise: RoutineExercise) -> RoutineExercise {

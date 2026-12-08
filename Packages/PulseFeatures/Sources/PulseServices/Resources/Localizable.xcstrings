@@ -3229,6 +3229,16 @@
         }
       }
     },
+    "raccourcie de 20 %, fatigue modérée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "shorter by 20%, moderate fatigue"
+          }
+        }
+      }
+    },
     "repos %@" : {
       "localizations" : {
         "en" : {

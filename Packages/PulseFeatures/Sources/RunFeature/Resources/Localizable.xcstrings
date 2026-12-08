@@ -145,6 +145,16 @@
         }
       }
     },
+    "Allure cible, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target pace, %@"
+          }
+        }
+      }
+    },
     "Allure de chaque effort" : {
       "localizations" : {
         "fr" : {
@@ -173,6 +183,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort pace: %@. "
+          }
+        }
+      }
+    },
+    "Allure des efforts, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace, %@"
           }
         }
       }
@@ -1105,6 +1125,16 @@
         }
       }
     },
+    "Ralentis, allure cible %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow down, target pace %@."
+          }
+        }
+      }
+    },
     "Recherche du signal" : {
       "localizations" : {
         "en" : {
@@ -1473,6 +1503,26 @@
         }
       }
     },
+    "Trop lent, vise %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too slow, aim for %@."
+          }
+        }
+      }
+    },
+    "Trop rapide, vise %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too fast, aim for %@."
+          }
+        }
+      }
+    },
     "Une course interrompue attend : enregistre-la ou supprime-la d'abord." : {
       "localizations" : {
         "en" : {
@@ -1517,6 +1567,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "allure km"
+          }
+        }
+      }
+    },
+    "cible %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "target %@"
+          }
+        }
+      }
+    },
+    "efforts %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "efforts %@"
           }
         }
       }

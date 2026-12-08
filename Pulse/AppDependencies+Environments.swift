@@ -48,7 +48,7 @@ extension AppDependencies {
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
                          journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals,
-                         onDataChanged: onDataChanged)
+                         runEfforts: run.bestEfforts, onDataChanged: onDataChanged)
     }
 
     /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
@@ -62,7 +62,8 @@ extension AppDependencies {
         TrainEnvironment(profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
                          exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
                          importer: hevyImporter, library: content, activeSession: liveSession, scheduledDays: scheduledDays,
-                         calendar: calendar, now: now, sessionPhotos: photos.sessions, onDataChanged: onDataChanged)
+                         calendar: calendar, now: now, sessionPhotos: photos.sessions, runEfforts: run.bestEfforts,
+                         onDataChanged: onDataChanged)
     }
 
     func planningEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> PlanningEnvironment {
