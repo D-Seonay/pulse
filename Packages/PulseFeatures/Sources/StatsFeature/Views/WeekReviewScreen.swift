@@ -247,3 +247,16 @@ struct WeekReviewRow: View {
         return ([value].compactMap { $0 } + pairs.map { "\($0.0) \($0.1)" } + details).joined(separator: ". ")
     }
 }
+
+#if DEBUG
+#Preview("Bilan de la semaine") {
+    @Previewable @State var model: WeekReviewModel?
+    Group {
+        if let model { WeekReviewScreen(model: model) }
+    }
+    .task {
+        let stats = await StatsPreviewSupport.model()
+        model = stats.weekReviewModel(weekStart: StatsPreviewSupport.day(-7, hour: 12))
+    }
+}
+#endif
