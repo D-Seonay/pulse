@@ -53,6 +53,8 @@ public struct ProfileEnvironment: Sendable {
     public var cloudSync: any CloudSyncMonitoring
     /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
     public var restSounds: any RestSoundPreferencesStore
+    /// « Tenir compte de mon cycle » (#243), par appareil ; `nil` : la ligne n'apparaît pas.
+    public var cycle: CycleTracking?
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -72,7 +74,7 @@ public struct ProfileEnvironment: Sendable {
                 sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil }, healthAccess: HealthAccess? = nil,
                 checkInReminders: CheckInReminderService? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
-                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore()) {
+                restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), cycle: CycleTracking? = nil) {
         self.profile = profile
         self.body = body
         self.settings = settings
@@ -98,6 +100,7 @@ public struct ProfileEnvironment: Sendable {
         self.checkInReminders = checkInReminders
         self.cloudSync = cloudSync
         self.restSounds = restSounds
+        self.cycle = cycle
     }
 }
 

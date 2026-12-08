@@ -4845,6 +4845,70 @@
           }
         }
       }
+    },
+    "Phase lutéale : VFC comparée à tes cycles précédents." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal phase: HRV compared with your previous cycles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase lutéale : VFC comparée à tes cycles précédents."
+          }
+        }
+      }
+    },
+    "Phase lutéale : pas encore assez de cycles pour comparer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal phase: not enough cycles yet to compare."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase lutéale : pas encore assez de cycles pour comparer."
+          }
+        }
+      }
+    },
+    "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR: the lowest of your night, compared with that of your previous luteal phases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes."
+          }
+        }
+      }
+    },
+    "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR: the Apple Health value closest to when you woke up, compared with that of your previous luteal phases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

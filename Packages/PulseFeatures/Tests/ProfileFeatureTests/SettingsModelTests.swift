@@ -17,7 +17,7 @@ struct SettingsModelTests {
                      runPreferences: any RunPreferencesStore = InMemoryRunPreferencesStore(),
                      restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(),
                      sleepPlan: @escaping @Sendable () async -> SleepPlan? = { nil },
-                     healthAccess: HealthAccess? = nil) -> ProfileEnvironment {
+                     healthAccess: HealthAccess? = nil, cycle: CycleTracking? = nil) -> ProfileEnvironment {
         let calendar = ProfileTestClock.calendar
         let clock: @Sendable () -> Date = { ProfileTestClock.now }
         let service = ProfileService(profiles: profiles, programs: InMemoryProgramRepository(), workouts: InMemoryWorkoutRepository(),
@@ -32,7 +32,7 @@ struct SettingsModelTests {
             notificationStatus: { notifications }, requestNotificationAuthorization: { await permission.requestAuthorization() },
             refreshHealth: refreshHealth, appVersion: "1.0.2 (14)",
             privacyPolicyURL: nil, calendar: calendar, now: clock, runPreferences: runPreferences, sleepPlan: sleepPlan,
-            healthAccess: healthAccess, restSounds: restSounds)
+            healthAccess: healthAccess, restSounds: restSounds, cycle: cycle)
     }
 
     func storeProfile() async throws -> UserProfile {

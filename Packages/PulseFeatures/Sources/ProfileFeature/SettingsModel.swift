@@ -31,6 +31,12 @@ public final class SettingsModel {
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
     public internal(set) var checkInReminder: CheckInReminderSettings?
+    /// « Tenir compte de mon cycle », réglé par appareil (#243) ; `nil` : l'app ne l'offre pas.
+    public internal(set) var considersCycle: Bool?
+    /// Ce que disent les règles lues dans Apple Santé, réglage allumé.
+    public internal(set) var cycleReading: CycleReading?
+    /// Vrai pendant la demande d'accès au flux menstruel : l'interrupteur reste inactif.
+    public internal(set) var isChangingCycle = false
 
     /// Le dernier profil lu ou enregistré, sans les réglages montrés d'avance : il dit si une écriture a changé quelque chose.
     @ObservationIgnored private var stored: UserProfile?
@@ -51,6 +57,7 @@ public final class SettingsModel {
         restEndSound = environment.restSounds.restEndSound
         countdownBeeps = environment.restSounds.countdownBeeps
         checkInReminder = environment.checkInReminders?.settings
+        considersCycle = environment.cycle?.isEnabled
         do {
             let loaded = try await environment.settings.load()
             profile = loaded
@@ -64,6 +71,7 @@ public final class SettingsModel {
         sleepPlan = await environment.sleepPlan()
         await readHealth()
         healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
+        cycleReading = await environment.cycle?.reading(at: environment.now())
         await refreshNotificationStatus()
         hasLoaded = true
     }
@@ -129,10 +137,11 @@ public final class SettingsModel {
     }
 
     /// Relit ce qui peut avoir changé hors des Paramètres (l'accès demandé depuis le Diagnostic, une lecture du jour) sans
-    /// relire le profil : l'état d'Apple Santé et la demande d'accès.
+    /// relire le profil : l'état d'Apple Santé, la demande d'accès et les règles lues.
     public func refreshHealthState() async {
         await readHealth()
         healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
+        await refreshCycleReading()
     }
 
     /// L'unité de poids (kilos ou livres). Elle s'applique tout de suite à l'écran ; les barres, les disques et les incréments
@@ -218,7 +227,7 @@ public final class SettingsModel {
         if !granted { await update { apply(&$0, false) } }
     }
 
-    private func fail(_ message: String) {
+    func fail(_ message: String) {
         errorMessage = message
         failureCount += 1
     }

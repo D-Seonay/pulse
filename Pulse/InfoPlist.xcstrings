@@ -62,13 +62,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse reads your sleep, heart rate variability and heart rate, overnight and at rest, to calculate your morning recovery score; your VO2 max to estimate your fitness age; your workouts, with their distance and route, your weight and body fat to track your progress; and your height, date of birth and sex to suggest them in your profile. What Pulse reads from Apple Health stays on your iPhone. What you enter or confirm in Pulse and the scores it calculates sync through your private iCloud, which the developer cannot access."
+            "value" : "Pulse reads your sleep, heart rate variability and heart rate, overnight and at rest, to calculate your morning recovery score; if you turn it on in Pulse's settings, your periods, to compare your recovery in the luteal phase with that of your previous cycles; your VO2 max to estimate your fitness age; your workouts, with their distance and route, your weight and body fat to track your progress; and your height, date of birth and sex to suggest them in your profile. What Pulse reads from Apple Health stays on your iPhone. What you enter or confirm in Pulse and the scores it calculates sync through your private iCloud, which the developer cannot access."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pulse lit votre sommeil, votre variabilité cardiaque et votre fréquence cardiaque, pendant la nuit et au repos, pour calculer votre score de récupération du matin ; votre VO2 max pour estimer votre âge de forme ; vos entraînements, avec leur distance et leur tracé, votre poids et votre masse grasse pour suivre votre progression ; votre taille, votre date de naissance et votre sexe pour vous les proposer dans votre profil. Ce que Pulse lit dans Apple Santé reste sur votre iPhone. Ce que vous saisissez ou validez dans Pulse et les scores qu'il calcule se synchronisent par votre iCloud privé, auquel le développeur n'a pas accès."
+            "value" : "Pulse lit votre sommeil, votre variabilité cardiaque et votre fréquence cardiaque, pendant la nuit et au repos, pour calculer votre score de récupération du matin ; si vous l'activez dans les réglages de Pulse, vos règles, pour comparer votre récupération en phase lutéale à celle de vos cycles précédents ; votre VO2 max pour estimer votre âge de forme ; vos entraînements, avec leur distance et leur tracé, votre poids et votre masse grasse pour suivre votre progression ; votre taille, votre date de naissance et votre sexe pour vous les proposer dans votre profil. Ce que Pulse lit dans Apple Santé reste sur votre iPhone. Ce que vous saisissez ou validez dans Pulse et les scores qu'il calcule se synchronisent par votre iCloud privé, auquel le développeur n'a pas accès."
           }
         }
       }

@@ -119,7 +119,7 @@ extension AppDependencies {
             bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync, restSounds: restSounds)
+            cloudSync: cloudSync, restSounds: restSounds, cycle: cycle)
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou
