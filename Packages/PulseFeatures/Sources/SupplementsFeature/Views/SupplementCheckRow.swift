@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Une ligne cochable : nom, dose et heure prévue, et la coche. Toucher le texte appelle `onOpen` (modifier), toucher la coche
+/// Une ligne cochable : nom, dose et heure prévue, et la coche. Toucher le texte appelle `onOpen` (la fiche), toucher la coche
 /// appelle `onToggle`. Le stock bas s'écrit à la suite de la dose, dans la couleur de signal. Le conseil du complément se lit
 /// dessous, en petit : deux lignes au plus une fois le complément pris ; VoiceOver le lit toujours en entier.
 public struct SupplementCheckRow: View {
@@ -49,13 +49,13 @@ public struct SupplementCheckRow: View {
         }
     }
 
-    /// La ligne qui ouvre le formulaire ; « Archiver » est une action nommée, comme le menu contextuel.
+    /// La ligne qui ouvre la fiche ; « Archiver » est une action nommée, comme le menu contextuel.
     @ViewBuilder
     private func openButton(_ onOpen: @escaping () -> Void) -> some View {
         let button = Button(action: onOpen) { label }
             .buttonStyle(PressableButtonStyle())
             .accessibilityLabel(SupplementsModel.rowSpoken(item, advice: advice))
-            .accessibilityHint(String(localized: "Modifie le complément", bundle: .module))
+            .accessibilityHint(String(localized: "Ouvre la fiche du complément", bundle: .module))
         if let onArchive {
             button.accessibilityAction(named: String(localized: "Archiver", bundle: .module), onArchive)
         } else {

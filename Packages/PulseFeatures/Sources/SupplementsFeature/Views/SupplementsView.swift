@@ -4,11 +4,14 @@ import PulseServices
 import SwiftUI
 
 /// L'écran Compléments (spec M5 §10, maquette `supplements`) : la synthèse du jour et la prochaine prise, les moments et leurs
-/// coches, leurs conseils, le stock et la régularité. À pousser dans une `NavigationStack` (accueil, profil).
+/// coches, leurs conseils, le stock et la régularité. Toucher un complément ouvre sa fiche. À pousser dans une `NavigationStack`
+/// (accueil, profil).
 public struct SupplementsView: View {
     private let model: SupplementsModel
     /// Le complément dont on confirme l'archivage (menu contextuel, action VoiceOver), comme dans le formulaire.
     @State private var archiving: Supplement?
+    /// Le complément dont la fiche est ouverte.
+    @State private var opened: UUID?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// La colonne des noms des barres suit Dynamic Type ; un nom trop long passe à la ligne au lieu d'être coupé.
     @ScaledMetric(relativeTo: .subheadline) private var barTitleWidth: CGFloat = 110
@@ -62,10 +65,10 @@ public struct SupplementsView: View {
                 .accessibilityIdentifier(SupplementsIdentifiers.add)
             }
         }
-        .sheet(item: $model.editor) { editor in
-            NavigationStack {
-                SupplementFormView(model: model, editing: editor.supplement)
-            }
+        // Fiche ouverte, c'est elle qui présente le formulaire.
+        .supplementEditor(model, isActive: opened == nil)
+        .navigationDestination(item: $opened) { id in
+            SupplementDetailView(model: model, supplementID: id)
         }
         .supplementArchiveConfirmation($archiving) { supplement in
             Task { await model.archive(supplement) }
@@ -106,7 +109,7 @@ public struct SupplementsView: View {
                 VStack(spacing: 10) {
                     ForEach(items) { item in
                         SupplementCheckRow(item: item, advice: advice[item.id], onToggle: { Task { await model.toggle(item) } },
-                                           onOpen: { model.edit(item.supplement) },
+                                           onOpen: { opened = item.supplement.id },
                                            onArchive: { archiving = item.supplement })
                             .contextMenu { archiveButton(item.supplement) }
                     }
@@ -119,7 +122,7 @@ public struct SupplementsView: View {
         VStack(spacing: 8) {
             PulseSectionHeader(String(localized: "Pas prévu aujourd'hui", bundle: .module))
             ForEach(model.notDueToday) { supplement in
-                Button { model.edit(supplement) } label: {
+                Button { opened = supplement.id } label: {
                     PulseRow(systemImage: "pills", title: supplement.name,
                              detail: "\(SupplementText.dose(of: supplement)) · \(SupplementLabels.days(supplement.days))")
                 }
@@ -244,14 +247,7 @@ public struct SupplementsView: View {
     }
 
     private func track(fraction: Double, tint: Color) -> some View {
-        GeometryReader { proxy in
-            Capsule()
-                .fill(PulsePalette.surface2)
-                .overlay(alignment: .leading) {
-                    Capsule().fill(tint).frame(width: proxy.size.width * min(1, max(0, fraction)))
-                }
-        }
-        .frame(height: 8)
+        SupplementTrack(fraction: fraction, tint: tint)
     }
 
     /// Le remplissage de la barre de stock : plein à quatre fois le seuil (30 doses sans seuil).

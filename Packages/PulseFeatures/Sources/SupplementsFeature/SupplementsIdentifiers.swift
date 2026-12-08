@@ -13,6 +13,9 @@ public enum SupplementsIdentifiers {
     public static let weighInSave = "supplements.weighIn.save"
     public static let formSave = "supplements.form.save"
     public static let summary = "supplements.summary"
+    public static let detailEdit = "supplements.detail.edit"
+    public static let detailTake = "supplements.detail.take"
+    public static let detailArchive = "supplements.detail.archive"
 
     /// La coche d'un complément, par son nom.
     public static func check(_ name: String) -> String {

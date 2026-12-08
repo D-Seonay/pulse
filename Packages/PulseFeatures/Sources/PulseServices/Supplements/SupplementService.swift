@@ -231,7 +231,7 @@ public final class SupplementService: Sendable {
     /// semaine datée sur la régularité et les rappels, les séances des 60 derniers jours, et l'heure habituelle d'endormissement
     /// des 14 dernières nuits (recalculée à chaque fois, jamais enregistrée). Les compléments selon le poids y ont la dose de
     /// `weightKg`.
-    private func loadSchedule(weightKg: Double?) async throws -> SupplementSchedule {
+    func loadSchedule(weightKg: Double?) async throws -> SupplementSchedule {
         let now = now()
         let today = calendar.startOfDay(for: now)
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: today) ?? now
