@@ -21,6 +21,10 @@ public struct DailyRecovery: Sendable, Equatable, Codable, Identifiable {
     public var remMinutes: Int?
     public var unspecifiedMinutes: Int?
     public var awakeMinutes: Int?
+    /// L'endormissement et le réveil de la nuit (début et fin du bloc principal de l'écran Nuit). Remplis seulement à l'export,
+    /// depuis le cache local d'Apple Santé : jamais enregistrés, ni en local ni sur iCloud (frontière M8).
+    public var fellAsleep: Date?
+    public var wokeUp: Date?
     public var missingFactors: [Factor]
     public var calibration: CalibrationState
     public var adjustments: [SessionAdjustment]
@@ -35,6 +39,7 @@ public struct DailyRecovery: Sendable, Equatable, Codable, Identifiable {
                 sdnnMs: Double? = nil, sdnnBaselineMs: Double? = nil, restingHeartRate: Double? = nil,
                 restingHeartRateBaseline: Double? = nil, asleepMinutes: Int? = nil, deepMinutes: Int? = nil,
                 coreMinutes: Int? = nil, remMinutes: Int? = nil, unspecifiedMinutes: Int? = nil, awakeMinutes: Int? = nil,
+                fellAsleep: Date? = nil, wokeUp: Date? = nil,
                 missingFactors: [Factor] = [], calibration: CalibrationState, adjustments: [SessionAdjustment] = [],
                 frozenAt: Date? = nil, originalSessionChosen: Bool? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
@@ -55,6 +60,8 @@ public struct DailyRecovery: Sendable, Equatable, Codable, Identifiable {
         self.remMinutes = remMinutes
         self.unspecifiedMinutes = unspecifiedMinutes
         self.awakeMinutes = awakeMinutes
+        self.fellAsleep = fellAsleep
+        self.wokeUp = wokeUp
         self.missingFactors = missingFactors
         self.calibration = calibration
         self.adjustments = adjustments

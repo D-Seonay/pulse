@@ -26,6 +26,7 @@ extension CSVColumns {
         .init(name: "core_minutes") { $1.int($0.coreMinutes) }, .init(name: "rem_minutes") { $1.int($0.remMinutes) },
         .init(name: "unspecified_minutes") { $1.int($0.unspecifiedMinutes) },
         .init(name: "awake_minutes") { $1.int($0.awakeMinutes) },
+        .init(name: "fell_asleep_at") { $1.date($0.fellAsleep) }, .init(name: "woke_up_at") { $1.date($0.wokeUp) },
         .init(name: "missing_factors") { $1.list($0.missingFactors) }, .init(name: "calibration") { $1.calibration($0.calibration) },
         .init(name: "adjustments") { $1.json($0.adjustments) }, .init(name: "frozen_at") { $1.date($0.frozenAt) },
         .init(name: "original_session_chosen") { item, format in item.originalSessionChosen.map(format.bool) },
