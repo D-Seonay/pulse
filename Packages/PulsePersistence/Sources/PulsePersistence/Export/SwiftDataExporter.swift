@@ -27,6 +27,7 @@ public struct SwiftDataExporter: DataExporter {
     private let directory: URL
     private let timeZone: TimeZone
     private let locale: String
+    private let nights: @Sendable () async -> [NightSleep]
     /// Le nombre d'images lues dans un même contexte SwiftData ; les tests le réduisent pour traverser plusieurs lots.
     var photoBatchSize = 8
     /// L'heure de l'export (README, métadonnées, nom du dossier) ; les tests la figent pour comparer deux archives.
@@ -34,7 +35,8 @@ public struct SwiftDataExporter: DataExporter {
 
     public init(container: ModelContainer, appVersion: String, contentVersion: String,
                 exerciseNames: @Sendable @escaping (String) -> String?, directory: URL = SwiftDataExporter.exportsDirectory,
-                timeZone: TimeZone = .current, locale: String = Locale.current.identifier) {
+                timeZone: TimeZone = .current, locale: String = Locale.current.identifier,
+                nights: @Sendable @escaping () async -> [NightSleep] = { [] }) {
         self.container = container
         self.appVersion = appVersion
         self.contentVersion = contentVersion
@@ -42,10 +44,21 @@ public struct SwiftDataExporter: DataExporter {
         self.directory = directory
         self.timeZone = timeZone
         self.locale = locale
+        self.nights = nights
+    }
+
+    /// Les données du magasin, avec l'endormissement et le réveil de chaque nuit recollés sur son score. `nights` lit le cache
+    /// local d'Apple Santé à chaque export : ces heures ne sont jamais enregistrées (frontière M8).
+    private func loadSnapshot() async throws -> ExportSnapshot {
+        var snapshot = try await ExportSnapshotLoader(modelContainer: container).snapshot()
+        var calendar = Calendar.current
+        calendar.timeZone = timeZone
+        snapshot.dailyRecoveries = NightTimesJoin.fill(snapshot.dailyRecoveries, with: await nights(), calendar: calendar)
+        return snapshot
     }
 
     public func exportJSON() async throws -> URL {
-        let snapshot = try await ExportSnapshotLoader(modelContainer: container).snapshot()
+        let snapshot = try await loadSnapshot()
         let now = now()
         let metadata = ExportMetadata(appVersion: appVersion, contentVersion: contentVersion, locale: locale, exportedAt: now)
         let document = JSONExportWriter.document(from: snapshot, metadata: metadata, exerciseNames: exerciseNames)
@@ -56,7 +69,7 @@ public struct SwiftDataExporter: DataExporter {
     /// Dossier `Pulse-AAAA-MM-JJ-csv/` avec un CSV par table, `README.txt` et les photos de séance dans `photos/`, zippé à côté.
     /// Le JSON ne contient aucune image : seule cette archive les porte.
     public func exportCSVArchive() async throws -> URL {
-        let snapshot = try await ExportSnapshotLoader(modelContainer: container).snapshot()
+        let snapshot = try await loadSnapshot()
         let now = now()
         let metadata = ExportMetadata(appVersion: appVersion, contentVersion: contentVersion, locale: locale, exportedAt: now)
         var document = JSONExportWriter.document(from: snapshot, metadata: metadata, exerciseNames: exerciseNames)

@@ -118,7 +118,9 @@ public enum CSVTables {
         .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance "
             + "de chaque effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points",
         .sessionPhotos: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
-        .scheduledDays: "semaine datée : séances placées, déplacées, validées", .dailyRecoveries: "score de récupération par jour",
+        .scheduledDays: "semaine datée : séances placées, déplacées, validées",
+        .dailyRecoveries: "score de récupération par jour ; heures d'endormissement et de réveil des 60 dernières nuits, "
+            + "lues dans Apple Santé au moment de l'export",
         .checkIns: "check-ins du matin",
         .journalEntries: "journal du soir : tags (joints par |) et note, un jour par ligne",
         .painEpisodes: "douleurs signalées en cours d'année : zone, intensité, début, dernière question, guérison",

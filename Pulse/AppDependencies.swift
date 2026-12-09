@@ -302,7 +302,7 @@ struct AppDependencies: Sendable {
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
             photos: photos, pains: stores.pains,
             inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
-            cloudSync: wiring.cloudSync, exporter: makeExporter(container: container, content: content),
+            cloudSync: wiring.cloudSync, exporter: makeExporter(wiring, stores: stores, content: content),
             eraser: makeEraser(wiring, container: container, refresher: refresher),
             seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus)
     }
@@ -340,10 +340,13 @@ struct AppDependencies: Sendable {
 // MARK: - Données
 
 extension AppDependencies {
-    /// Les exports JSON et CSV, avec la version de l'app et celle du contenu.
-    private static func makeExporter(container: ModelContainer, content: ContentLibrary) -> any DataExporter {
-        SwiftDataExporter(container: container, appVersion: appVersion, contentVersion: content.contentVersion,
-                          exerciseNames: { content.exercise(id: $0)?.name.localized })
+    /// Les exports JSON et CSV, avec la version de l'app et celle du contenu. Les heures d'endormissement et de réveil des
+    /// nuits de l'écran Nuit sont relues dans le cache local à chaque export, jamais enregistrées (frontière M8).
+    private static func makeExporter(_ wiring: Wiring, stores: RefresherStores, content: ContentLibrary) -> any DataExporter {
+        let nights = NightDetailService(cache: stores.healthCache, calendar: wiring.calendar, now: wiring.now)
+        return SwiftDataExporter(container: stores.container, appVersion: appVersion, contentVersion: content.contentVersion,
+                                 exerciseNames: { content.exercise(id: $0)?.name.localized },
+                                 nights: { await nights.nights().map(\.night) })
     }
 
     /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide, et l'import qui les lit :
