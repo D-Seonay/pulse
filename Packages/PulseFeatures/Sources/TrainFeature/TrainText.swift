@@ -167,6 +167,11 @@ enum TrainText {
         count == 0 ? String(localized: "Ajouter", bundle: .module) : String(localized: "Ajouter \(exercises(count))", bundle: .module)
     }
 
+    /// Le bouton de la feuille des filtres : « Voir 12 exercices », ou « Aucun exercice ».
+    static func libraryShowResults(count: Int) -> String {
+        count == 0 ? String(localized: "Aucun exercice", bundle: .module) : String(localized: "Voir \(exercises(count))", bundle: .module)
+    }
+
     // MARK: - Historique
 
     /// « 12 séries · 4 250 kg » : les séries de travail et le tonnage d'une séance de l'historique.

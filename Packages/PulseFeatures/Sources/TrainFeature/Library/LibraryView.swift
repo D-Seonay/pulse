@@ -4,8 +4,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La bibliothèque d'exercices (spec M4 §10.1) : recherche, pilules de groupe et de matériel, « Favoris », « Récents » puis
-/// le reste. L'étoile de chaque ligne met l'exercice en favori.
+/// La bibliothèque d'exercices (spec M4 §10.1) : recherche par nom, muscle ou matériel, groupes musculaires sur une ligne et
+/// filtres fins dans une feuille, puis « Favoris », « Récents » et le reste ; avec une recherche, une seule liste rangée par
+/// pertinence. L'étoile de chaque ligne met l'exercice en favori.
 /// En consultation, toucher une ligne ouvre la fiche (l'écran doit être dans une pile de navigation) ; en choix, `onPick` reçoit
 /// les exercices dans l'ordre des touches.
 public struct LibraryView: View {
@@ -28,23 +29,35 @@ public struct LibraryView: View {
     public var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                filters
-                Button(String(localized: "Créer un exercice", bundle: .module)) { create(named: "") }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityIdentifier(TrainIdentifiers.libraryCreate)
+                LibraryFilterBar(model: model)
                 if let message = model.errorMessage {
                     Text(message)
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.bad)
                 }
                 list
+                // Sans résultat, la recherche propose déjà de créer l'exercice cherché.
+                if !(model.isSearching && model.results.isEmpty) {
+                    Button(String(localized: "Créer un exercice", bundle: .module)) { create(named: "") }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, 12)
+                }
             }
             .padding(PulseMetrics.spacing)
         }
         .background(PulsePalette.background)
         .navigationTitle(String(localized: "Exercices", bundle: .module))
         .pulseInlineTitle()
-        .searchable(text: $model.query, prompt: String(localized: "Rechercher (ex. développé)", bundle: .module))
+        .searchable(text: $model.query, prompt: String(localized: "Nom, muscle ou matériel", bundle: .module))
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button { create(named: "") } label: {
+                    Image(systemName: "plus")
+                }
+                .accessibilityLabel(String(localized: "Créer un exercice", bundle: .module))
+                .accessibilityIdentifier(TrainIdentifiers.libraryCreate)
+            }
+        }
         .safeAreaInset(edge: .bottom) { confirmBar }
         .navigationDestination(item: $opened) { reference in
             ExerciseSheetView(model: model.sheet(for: reference))
@@ -62,66 +75,61 @@ public struct LibraryView: View {
         .task { await model.load() }
     }
 
-    // MARK: - Filtres
-
-    private var filters: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ChoicePills(options: groupOptions, selection: groupSelection,
-                        groupLabel: String(localized: "Filtrer par groupe musculaire", bundle: .module))
-            ChoicePills(options: equipmentOptions, selection: equipmentSelection,
-                        groupLabel: String(localized: "Filtrer par matériel", bundle: .module))
-        }
-    }
-
-    private var groupOptions: [(value: GroupChoice, label: String)] {
-        [(GroupChoice.all, String(localized: "Tous", bundle: .module))]
-            + MuscleGroup.allCases.map { (GroupChoice.group($0), $0.localizedName) }
-    }
-
-    private var equipmentOptions: [(value: EquipmentChoice, label: String)] {
-        [(EquipmentChoice.all, String(localized: "Tout matériel", bundle: .module))]
-            + Equipment.allCases.map { (EquipmentChoice.equipment($0), $0.localizedName) }
-    }
-
-    private var groupSelection: Binding<GroupChoice?> {
-        Binding(get: { model.group.map(GroupChoice.group) ?? .all },
-                set: { choice in
-                    if case .group(let group)? = choice { model.group = group } else { model.group = nil }
-                })
-    }
-
-    private var equipmentSelection: Binding<EquipmentChoice?> {
-        Binding(get: { model.equipment.map(EquipmentChoice.equipment) ?? .all },
-                set: { choice in
-                    if case .equipment(let equipment)? = choice { model.equipment = equipment } else { model.equipment = nil }
-                })
-    }
-
     // MARK: - Liste
 
     @ViewBuilder
     private var list: some View {
-        let results = model.results
-        let favorites = results.filter { model.isFavorite($0.reference) }
-        let recents = results.filter { !model.isFavorite($0.reference) && model.isRecent($0.reference) }
-        let others = results.filter { !model.isFavorite($0.reference) && !model.isRecent($0.reference) }
+        let outcome = model.outcome
+        let results = outcome.exercises
+        let searched = model.query.trimmingCharacters(in: .whitespacesAndNewlines)
         if results.isEmpty {
-            Text(String(localized: "Aucun exercice ne correspond à ta recherche.", bundle: .module))
-                .font(.subheadline)
+            emptyState(searched: searched)
+        } else if model.isSearching || !model.filter.isEmpty {
+            Text(outcome.isApproximate
+                    ? String(localized: "Rien d'exact pour « \(searched) ». Exercices proches :", bundle: .module)
+                    : TrainText.exercises(results.count))
+                .font(.footnote.weight(.semibold))
                 .foregroundStyle(PulsePalette.text2)
-                .padding(.top, 8)
-            let searched = model.query.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !searched.isEmpty {
-                Button(String(localized: "Créer « \(searched) »", bundle: .module)) { create(named: searched) }
-                    .buttonStyle(SecondaryButtonStyle())
-                    .accessibilityLabel(String(localized: "Créer l'exercice \(searched)", bundle: .module))
-                    .accessibilityIdentifier(TrainIdentifiers.libraryCreateFromSearch)
-            }
+                .padding(.top, 4)
+                .accessibilityAddTraits(.updatesFrequently)
         }
-        section(String(localized: "Favoris", bundle: .module), favorites)
-        section(String(localized: "Récents", bundle: .module), recents)
-        section(favorites.isEmpty && recents.isEmpty ? String(localized: "Tous les exercices", bundle: .module)
-                    : String(localized: "Autres exercices", bundle: .module), others)
+        if model.isSearching {
+            // Une recherche range par pertinence : pas de sections, qui casseraient l'ordre.
+            rows(results)
+        } else {
+            let favorites = results.filter { model.isFavorite($0.reference) }
+            let recents = results.filter { !model.isFavorite($0.reference) && model.isRecent($0.reference) }
+            let others = results.filter { !model.isFavorite($0.reference) && !model.isRecent($0.reference) }
+            section(String(localized: "Favoris", bundle: .module), favorites)
+            section(String(localized: "Récents", bundle: .module), recents)
+            section(favorites.isEmpty && recents.isEmpty ? String(localized: "Tous les exercices", bundle: .module)
+                        : String(localized: "Autres exercices", bundle: .module), others)
+        }
+    }
+
+    /// Rien ne correspond : la piste des filtres s'ils vident la liste, puis la création de l'exercice cherché.
+    @ViewBuilder
+    private func emptyState(searched: String) -> some View {
+        Text(String(localized: "Aucun exercice ne correspond.", bundle: .module))
+            .font(.subheadline)
+            .foregroundStyle(PulsePalette.text2)
+            .padding(.top, 8)
+        if !model.filter.isEmpty {
+            let withoutFilters = model.countWithoutFilters
+            if withoutFilters > 0 {
+                Text(String(localized: "\(TrainText.exercises(withoutFilters)) sans les filtres.", bundle: .module))
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+            }
+            Button(String(localized: "Retirer les filtres", bundle: .module)) { model.clearFilters() }
+                .buttonStyle(SecondaryButtonStyle())
+        }
+        if !searched.isEmpty {
+            Button(String(localized: "Créer « \(searched) »", bundle: .module)) { create(named: searched) }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityLabel(String(localized: "Créer l'exercice \(searched)", bundle: .module))
+                .accessibilityIdentifier(TrainIdentifiers.libraryCreateFromSearch)
+        }
     }
 
     @ViewBuilder
@@ -132,13 +140,17 @@ public struct LibraryView: View {
                 .foregroundStyle(PulsePalette.text)
                 .padding(.top, 8)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(exercises) { exercise in
-                ExerciseRow(info: exercise, oneRepMax: model.oneRepMax(for: exercise.reference), mode: model.mode,
-                            isSelected: model.selection.contains(exercise.reference),
-                            isFavorite: model.isFavorite(exercise.reference),
-                            onFavorite: { Task { await model.toggleFavorite(exercise.reference) } },
-                            action: { touch(exercise.reference) })
-            }
+            rows(exercises)
+        }
+    }
+
+    private func rows(_ exercises: [ExerciseInfo]) -> some View {
+        ForEach(exercises) { exercise in
+            ExerciseRow(info: exercise, oneRepMax: model.oneRepMax(for: exercise.reference), mode: model.mode,
+                        isSelected: model.selection.contains(exercise.reference),
+                        isFavorite: model.isFavorite(exercise.reference),
+                        onFavorite: { Task { await model.toggleFavorite(exercise.reference) } },
+                        action: { touch(exercise.reference) })
         }
     }
 
@@ -190,16 +202,6 @@ public struct LibraryView: View {
             .background(.bar)
         }
     }
-}
-
-private enum GroupChoice: Hashable {
-    case all
-    case group(MuscleGroup)
-}
-
-private enum EquipmentChoice: Hashable {
-    case all
-    case equipment(Equipment)
 }
 
 /// Une ligne : nom, « groupe · matériel · 1RM », un chevron (consultation) ou une coche (choix), puis l'étoile du favori,

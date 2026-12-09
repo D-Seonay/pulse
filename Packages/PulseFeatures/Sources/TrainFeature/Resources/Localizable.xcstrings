@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ sans les filtres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ without the filters."
+          }
+        }
+      }
+    },
     "%@ série" : {
       "localizations" : {
         "en" : {
@@ -81,12 +91,32 @@
         }
       }
     },
+    "Aucun exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercises"
+          }
+        }
+      }
+    },
     "Aucun exercice du catalogue n'en fait son muscle principal." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No exercise in the catalogue uses it as the primary muscle."
+          }
+        }
+      }
+    },
+    "Aucun exercice ne correspond." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise matches."
           }
         }
       }
@@ -197,6 +227,36 @@
         }
       }
     },
+    "Filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters"
+          }
+        }
+      }
+    },
+    "Filtres · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters · %lld"
+          }
+        }
+      }
+    },
+    "Filtres, %lld actifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters, %lld active"
+          }
+        }
+      }
+    },
     "Fractionné" : {
       "localizations" : {
         "fr" : {
@@ -241,6 +301,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When guided, the run announces each block out loud and gives the pace of each effort."
+          }
+        }
+      }
+    },
+    "Isolation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolation"
           }
         }
       }
@@ -291,6 +361,16 @@
         }
       }
     },
+    "Muscle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle"
+          }
+        }
+      }
+    },
     "Muscle principal dans" : {
       "localizations" : {
         "en" : {
@@ -311,12 +391,32 @@
         }
       }
     },
+    "Muscle, matériel, type d'exercice et favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle, equipment, exercise type and favourites"
+          }
+        }
+      }
+    },
     "Mêmes muscles principaux" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same primary muscles"
+          }
+        }
+      }
+    },
+    "Nom, muscle ou matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, muscle or equipment"
           }
         }
       }
@@ -401,6 +501,26 @@
         }
       }
     },
+    "Retirer le filtre %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the %@ filter"
+          }
+        }
+      }
+    },
+    "Retirer les filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove filters"
+          }
+        }
+      }
+    },
     "Retour au calme" : {
       "localizations" : {
         "fr" : {
@@ -417,6 +537,16 @@
         }
       }
     },
+    "Rien d'exact pour « %@ ». Exercices proches :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing exact for “%@”. Close matches:"
+          }
+        }
+      }
+    },
     "Récupération" : {
       "localizations" : {
         "fr" : {
@@ -429,6 +559,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Recovery"
+          }
+        }
+      }
+    },
+    "Réinitialiser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
           }
         }
       }
@@ -465,6 +605,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Secondary"
+          }
+        }
+      }
+    },
+    "Seulement mes favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only my favourites"
           }
         }
       }
@@ -551,12 +701,32 @@
         }
       }
     },
+    "Tout effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all"
+          }
+        }
+      }
+    },
     "Trajectoire guidée" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guided path"
+          }
+        }
+      }
+    },
+    "Type d'exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise type"
           }
         }
       }
@@ -577,6 +747,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A set as a secondary muscle counts as half."
+          }
+        }
+      }
+    },
+    "Voir %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@"
           }
         }
       }

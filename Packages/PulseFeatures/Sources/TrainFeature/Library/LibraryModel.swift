@@ -21,8 +21,8 @@ public final class LibraryModel {
 
     public let mode: LibraryMode
     public var query = ""
-    public var group: MuscleGroup?
-    public var equipment: Equipment?
+    /// Groupe musculaire, muscle précis, matériels, type, un côté à la fois, favoris seulement.
+    public var filter = ExerciseFilter()
     public private(set) var errorMessage: String?
     /// Les exercices choisis, dans l'ordre des touches.
     private var selectionOrder: [ExerciseReference] = []
@@ -40,10 +40,30 @@ public final class LibraryModel {
         exercises = ExerciseDirectory(library: environment.library, userExercises: []).active
     }
 
-    /// Les exercices qui répondent à la recherche et aux filtres : les favoris, puis les récents, puis l'ordre alphabétique.
+    /// La recherche et les filtres appliqués : avec une recherche, les plus pertinents d'abord ; sinon les favoris, puis les
+    /// récents, puis l'ordre alphabétique.
+    public var outcome: ExerciseSearchOutcome {
+        ExerciseBrowser.search(exercises, query: query, filter: filter, recent: recent, favorites: favorites)
+    }
+
+    /// Les exercices de `outcome`.
     public var results: [ExerciseInfo] {
-        ExerciseBrowser.results(exercises, query: query, group: group, equipment: equipment, recent: recent,
-                                favorites: favorites)
+        outcome.exercises
+    }
+
+    /// Vrai quand une recherche est tapée : la liste est alors rangée par pertinence, sans sections.
+    public var isSearching: Bool {
+        !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    /// Combien d'exercices répondraient à la recherche sans les filtres : la piste donnée quand les filtres vident la liste.
+    public var countWithoutFilters: Int {
+        ExerciseBrowser.search(exercises, query: query, favorites: favorites).exercises.count
+    }
+
+    /// Retire tous les filtres, groupe compris ; la recherche reste.
+    public func clearFilters() {
+        filter = ExerciseFilter()
     }
 
     public var selection: Set<ExerciseReference> {

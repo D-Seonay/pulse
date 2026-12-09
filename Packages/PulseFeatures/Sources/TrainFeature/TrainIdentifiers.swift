@@ -18,6 +18,7 @@ public enum TrainIdentifiers {
     public static let pastSessionStart = "train.past.start"
     public static let library = "train.library"
     public static let libraryCreate = "train.library.create"
+    public static let libraryFilters = "train.library.filters"
     public static let libraryCreateFromSearch = "train.library.createFromSearch"
     public static let exerciseRowPrefix = "train.exercise."
     public static let exerciseFavoritePrefix = "train.exercise.favorite."
