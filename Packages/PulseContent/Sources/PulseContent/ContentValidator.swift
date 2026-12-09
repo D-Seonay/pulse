@@ -15,6 +15,7 @@ public enum ContentRule: String, Sendable, CaseIterable {
     case rest
     case alternatives
     case riskAreas
+    case variants
     case patternPopulation
     case templateExercise
     case templateSets
@@ -53,6 +54,8 @@ public enum ContentValidator {
     static let allowedIncrements: Set<Double> = [1.25, 2.5, 5]
     static let allowedRests: Set<Int> = [60, 90, 120, 180]
     static let maxTextLength = 90
+    static let maxVariantNameLength = 40
+    static let maxVariants = 4
     static func isValidID(_ id: String) -> Bool {
         id.wholeMatch(of: /^[a-z0-9]+(-[a-z0-9]+)*$/) != nil
     }

@@ -93,7 +93,7 @@ public struct ExerciseSheetView: View {
         case .progression:
             ProgressionPane(model: model) { opened = $0 }
         case .alternatives:
-            AlternativesPane(alternatives: model.alternatives) { opened = $0 }
+            AlternativesPane(base: model.info, alternatives: model.alternatives) { opened = $0 }
         }
     }
 }
@@ -110,9 +110,9 @@ private extension ExerciseSheetTab {
 
 // MARK: - Technique
 
-/// La silhouette qui fait le mouvement (#183), la carte musculaire, le matériel et le plan de mouvement, puis les consignes, les
-/// erreurs à éviter et le rappel des douleurs. Un exercice perso n'a que ce qu'il possède : ni illustration, ni consignes, ni
-/// erreurs.
+/// La silhouette qui fait le mouvement (#183), la carte musculaire, le matériel et le plan de mouvement, les prises et
+/// variantes avec ce qu'elles changent, puis les consignes, les erreurs à éviter et le rappel des douleurs. Un exercice perso
+/// n'a que ce qu'il possède : ni illustration, ni variantes, ni consignes, ni erreurs.
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
     @Environment(\.pulseTheme) private var theme
@@ -131,6 +131,7 @@ private struct TechniquePane: View {
                 muscleCard(info)
                 facts(info)
                 if let content = info.content {
+                    ExerciseVariantsSection(variants: content.variants)
                     cues(content.cues.localized)
                     mistakes(content.mistakes.localized)
                 }
@@ -276,60 +277,5 @@ private struct TechniquePane: View {
             }
             .accessibilityElement(children: .combine)
         }
-    }
-}
-
-// MARK: - Alternatives
-
-/// Les alternatives du contenu ; toucher l'une d'elles ouvre sa fiche.
-private struct AlternativesPane: View {
-    let alternatives: [ExerciseInfo]
-    let onOpen: (ExerciseReference) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            if alternatives.isEmpty {
-                Text(String(localized: "Aucune alternative pour cet exercice.", bundle: .module))
-                    .font(.subheadline)
-                    .foregroundStyle(PulsePalette.text2)
-            }
-            ForEach(alternatives) { alternative in
-                Button { onOpen(alternative.reference) } label: { row(alternative) }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(TrainText.alternativeSpoken(
-                        name: alternative.name, pattern: alternative.pattern.localizedName,
-                        equipment: alternative.equipment.localizedName))
-                    .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
-                    .accessibilityAddTraits(.isButton)
-            }
-        }
-    }
-
-    private func row(_ alternative: ExerciseInfo) -> some View {
-        ObsidianCard {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(alternative.name)
-                        .font(.headline)
-                        .foregroundStyle(PulsePalette.text)
-                        .multilineTextAlignment(.leading)
-                    Text(subtitle(alternative))
-                        .font(.footnote)
-                        .foregroundStyle(PulsePalette.text2)
-                        .multilineTextAlignment(.leading)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PulsePalette.muted)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: 44)
-        }
-    }
-
-    private func subtitle(_ alternative: ExerciseInfo) -> String {
-        "\(alternative.pattern.localizedName) · \(alternative.equipment.localizedName.lowercased())"
     }
 }
