@@ -60,6 +60,8 @@ public struct ProfileEnvironment: Sendable {
     public var pains: PainService?
     /// « Tenir compte de mon cycle » (#243), par appareil ; `nil` : la ligne n'apparaît pas.
     public var cycle: CycleTracking?
+    /// Le bilan de l'année ; `nil` : la ligne « Ton année » n'apparaît pas.
+    public var yearReview: YearReviewService?
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -80,7 +82,8 @@ public struct ProfileEnvironment: Sendable {
                 checkInReminders: CheckInReminderService? = nil, weekReviewReminders: WeekReviewReminders? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
                 restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil,
-                cycle: CycleTracking? = nil) {
+                cycle: CycleTracking? = nil, yearReview: YearReviewService? = nil) {
+        self.yearReview = yearReview
         self.profile = profile
         self.body = body
         self.settings = settings

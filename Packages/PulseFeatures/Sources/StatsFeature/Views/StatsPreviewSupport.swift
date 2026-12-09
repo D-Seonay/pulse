@@ -75,7 +75,11 @@ enum StatsPreviewSupport {
                                 fitnessAge: FitnessAgeService(profiles: profiles, source: health, healthWasRequested: { true },
                                                               requestAccess: {}, calendar: calendar,
                                                               now: clock),
-                                weekReviews: weekReviews)
+                                weekReviews: weekReviews,
+                                // Sur l'horloge du 9 décembre : la carte « Ton année » s'affiche en tête des aperçus.
+                                yearReview: YearReviewService(profiles: profiles, programs: programs, workouts: workouts,
+                                                              recoveries: recoveries, userExercises: userExercises, library: library,
+                                                              calendar: calendar, now: { YearReviewPreviewSupport.now }))
     }
 
     /// Poussée le lundi, tirage le mercredi, jambes le vendredi, course le samedi : la semaine type des séances de synthèse.

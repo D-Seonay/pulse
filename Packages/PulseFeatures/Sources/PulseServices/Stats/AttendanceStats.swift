@@ -133,14 +133,14 @@ public struct AttendanceStats: Sendable, Equatable {
     }
 
     /// Les seuils q1, q2, q3 au rang le plus proche (25 %, 50 %, 75 %) ; vides sans charge.
-    private static func quartiles(of loads: [Double]) -> [Double] {
+    static func quartiles(of loads: [Double]) -> [Double] {
         let sorted = loads.sorted()
         guard !sorted.isEmpty else { return [] }
         return [0.25, 0.5, 0.75].map { sorted[max(0, Int((Double(sorted.count) * $0).rounded(.up)) - 1)] }
     }
 
     /// 0 sans séance ; 1 pour un jour entraîné sans charge calculable ; sinon 1 à 4 selon les seuils.
-    private static func level(trained: Bool, load: Double, thresholds: [Double]) -> Int {
+    static func level(trained: Bool, load: Double, thresholds: [Double]) -> Int {
         guard trained else { return 0 }
         guard load > 0, thresholds.count == 3 else { return 1 }
         return 1 + thresholds.filter { load > $0 }.count

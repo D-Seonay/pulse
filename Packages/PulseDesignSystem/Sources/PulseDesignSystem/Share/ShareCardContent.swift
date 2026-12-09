@@ -16,6 +16,12 @@ public struct ShareCardContent: Equatable, Sendable {
         case hero(value: String, label: String)
         /// L'hypnogramme d'une nuit, en barres blanches sur ses rangées.
         case hypnogram(ShareCardHypnogram)
+        /// Un chiffre en très grand, sans trophée (« 142 » et « séances ») ; l'unité qui suit le chiffre s'écrit en petit
+        /// (« 412,3 t »). Le bilan de l'année.
+        case figure(value: String, label: String)
+        /// La grille des semaines d'une année (`YearDotGrid`) : une colonne de sept niveaux par semaine, `nil` hors de la
+        /// période ; les colonnes de `highlighted` à la couleur du signal.
+        case yearGrid(weeks: [[Int?]], highlighted: Set<Int>)
     }
 
     /// La page de Pulse sur l'App Store, ajoutée au texte partagé.
@@ -30,9 +36,13 @@ public struct ShareCardContent: Equatable, Sendable {
     public var metrics: [ShareCardMetric]
     public var highlights: [String]
     public var visual: Visual
+    /// Vrai : l'image sans fond porte aussi « pulserecovery.app » en pied (le bilan de l'année) ; les autres cartes s'en
+    /// passent, la marque PULSE en haut leur suffit.
+    public var signsSticker: Bool
 
     public init(eyebrow: String, title: String, subtitle: String, metrics: [ShareCardMetric], highlights: [String] = [],
-                visual: Visual = .none) {
+                visual: Visual = .none, signsSticker: Bool = false) {
+        self.signsSticker = signsSticker
         self.eyebrow = eyebrow
         self.title = title
         self.subtitle = subtitle
@@ -46,6 +56,7 @@ public struct ShareCardContent: Equatable, Sendable {
     public var caption: String {
         var hero: [String] = []
         if case .hero(let value, _) = visual { hero = [value] }
+        if case .figure(let value, let label) = visual { hero = ["\(value) \(label)"] }
         let head = ([title] + hero + metrics.map(\.caption)).filter { !$0.isEmpty }.joined(separator: " · ")
         let link = String(localized: "Suivi avec Pulse : \(Self.appStoreLink)", bundle: .module)
         return head + "\n" + link

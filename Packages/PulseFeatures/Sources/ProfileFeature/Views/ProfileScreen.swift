@@ -2,6 +2,7 @@ import PhotosFeature
 import PulseDesignSystem
 import PulseDomain
 import PulseServices
+import StatsFeature
 import SupplementsFeature
 import SwiftUI
 import TrainFeature
@@ -33,6 +34,8 @@ public struct ProfileScreen: View {
     /// Vrai quand un rappel de photos touché demande l'écran Photos de corps : la pile y revient, puis le remet à faux.
     @Binding private var opensBodyPhotos: Bool
     @State private var path = NavigationPath()
+    /// Le bilan de l'année, ouvert en plein écran depuis sa ligne.
+    @State private var yearReview: YearReviewModel?
 
     public init(model: ProfileModel, supplements: SupplementsModel, screens: ProfileAppScreens,
                 opensBodyPhotos: Binding<Bool> = .constant(false), onOpenStats: @escaping () -> Void,
@@ -53,6 +56,7 @@ public struct ProfileScreen: View {
                 .hidingNavigationBar()
                 .navigationDestination(for: ProfileDestination.self) { destination($0) }
         }
+        .presentsYearReview($yearReview)
         .task {
             if !model.hasLoaded { await model.load() }
         }
@@ -99,7 +103,13 @@ public struct ProfileScreen: View {
                         .frame(maxWidth: .infinity, minHeight: 200)
                         .accessibilityLabel(String(localized: "Chargement du profil", bundle: .module))
                 }
-                ProfileLinks(syncWarning: model.syncWarning, offersPains: model.environment.pains != nil, onOpenStats: onOpenStats)
+                ProfileLinks(syncWarning: model.syncWarning, offersPains: model.environment.pains != nil, onOpenStats: onOpenStats) {
+                    if let summary = model.yearSummary, let service = model.environment.yearReview {
+                        YearReviewRow(summary: summary, calendar: calendar) {
+                            yearReview = YearReviewModel(service: service, year: summary.year, calendar: calendar)
+                        }
+                    }
+                }
             }
             .padding(PulseMetrics.spacing)
         }

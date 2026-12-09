@@ -226,3 +226,26 @@ private func alpha(of image: CGImage, x: Int, y: Int) -> UInt8 {
     let image = try #require(ShareCardRenderer.stickerImage(content: card))
     #expect(image.height < 1_920, "\(image.height)")
 }
+
+@Test func aFigureGoesIntoTheCaptionWithItsLabel() {
+    let card = content(title: "Mon année avec Pulse", metrics: [ShareCardMetric(value: "118 h", label: "d'entraînement", caption: "118 h")],
+                       visual: .figure(value: "142", label: "séances"))
+    #expect(card.caption.hasPrefix("Mon année avec Pulse · 142 séances · 118 h\n"))
+    #expect(card.visual.isFigure && !card.visual.isHero)
+    #expect(ShareCardContent.Visual.hero(value: "96 kg", label: "1RM").isFigure)
+    #expect(!ShareCardContent.Visual.yearGrid(weeks: [], highlighted: []).isFigure)
+}
+
+@Test func onlyTheYearGridTakesAFixedHeightOnTheSticker() {
+    #expect(ShareCardView.stickerDrawingHeight(.yearGrid(weeks: [[0]], highlighted: [])) != nil)
+    #expect(ShareCardView.stickerDrawingHeight(.figure(value: "142", label: "séances")) == nil)
+}
+
+@Test func theYearGridKeepsItsDotsSmallForAShortYear() {
+    #expect(YearDotGrid.pitch(width: 318, columns: 53) == 6)
+    #expect(YearDotGrid.pitch(width: 318, columns: 6) == YearDotGrid.maxPitch)
+    #expect(YearDotGrid.pitch(width: 0, columns: 6) == 0)
+    #expect(YearDotGrid.radius(level: 0, pitch: 10) < YearDotGrid.radius(level: 1, pitch: 10))
+    #expect(YearDotGrid.radius(level: 9, pitch: 10) == YearDotGrid.radius(level: 4, pitch: 10))
+    #expect(YearDotGrid.radius(level: 4, pitch: 10) < 5)
+}

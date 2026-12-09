@@ -117,6 +117,33 @@ struct ProfileModelTests {
         ProfileModel(environment: environment) { _ in }
     }
 
+    /// La ligne « Ton année » : annoncée dès 5 séances dans l'année (ici l'année en cours, faute d'année finie), absente sans
+    /// service du bilan ou sous le seuil.
+    @Test func theYearReviewRowNeedsFiveSessions() async throws {
+        try await seed()
+        var withReview = environment
+        withReview.yearReview = YearReviewService(
+            profiles: profiles, programs: InMemoryProgramRepository(), workouts: workouts,
+            recoveries: InMemoryRecoveryRepository(calendar: ProfileTestClock.calendar), userExercises: InMemoryUserExerciseRepository(),
+            library: .bundled, calendar: ProfileTestClock.calendar, now: { ProfileTestClock.now })
+        let model = ProfileModel(environment: withReview) { _ in }
+        await model.load()
+        #expect(model.yearSummary == nil)
+
+        for day in [19, 20] {
+            let start = ProfileTestClock.date(2026, 11, day, hour: 7)
+            try await workouts.save(WorkoutSession(startedAt: start, kind: .strength, source: .pulse, status: .completed,
+                                                   title: "Séance", createdAt: start, updatedAt: start))
+        }
+        await model.load()
+        #expect(model.yearSummary?.year == 2026 && model.yearSummary?.sessions == 5)
+        #expect(model.yearSummary?.startsMidYear == true)
+
+        let without = self.model()
+        await without.load()
+        #expect(without.yearSummary == nil)
+    }
+
     @Test func loadFillsSummaryAndBody() async throws {
         try await seed()
         let model = model()
