@@ -20,6 +20,8 @@ public struct StatsScreen: View {
     @State private var showsFitnessAge = false
     /// La liste des bilans de la semaine, créée au toucher de sa ligne : elle garde ses bilans tant qu'elle reste poussée.
     @State private var weekReviewList: WeekReviewListModel?
+    /// Le bilan de l'année, ouvert en plein écran depuis la carte « Ton année ».
+    @State private var yearReview: YearReviewModel?
     /// Une astuce au plus par ouverture : celle de la vue choisie, si elle n'a pas déjà été vue (issue #100). L'onglet reste en
     /// mémoire : la place se rouvre chaque fois qu'il redevient visible, par exemple après « Revoir les astuces ».
     @State private var tipPlace = PulseTipPlace(.firstAvailable) {
@@ -49,6 +51,7 @@ public struct StatsScreen: View {
                     if let weekReviewList { WeekReviewListScreen(model: weekReviewList) }
                 }
         }
+        .yearReviewCover(model: $yearReview)
         .onAppear {
             applyStoredPeriod()
             tipPlace.reset()
@@ -101,6 +104,11 @@ public struct StatsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
                 header
+                if let summary = model.yearSummary {
+                    YearReviewCard(summary: summary, calendar: model.environment.calendar) {
+                        yearReview = model.yearReviewModel()
+                    }
+                }
                 StatsViewSegment(model: model)
                 ChoicePills(options: StatsPeriod.allCases.map { (value: $0, label: $0.title) }, selection: periodSelection,
                             groupLabel: String(localized: "Période", bundle: .module))

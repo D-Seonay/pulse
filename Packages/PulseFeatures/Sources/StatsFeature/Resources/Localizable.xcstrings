@@ -275,6 +275,22 @@
         }
       }
     },
+    "%@ sur l'année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over the year."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur l'année."
+          }
+        }
+      }
+    },
     "%@ série" : {
       "localizations" : {
         "en" : {
@@ -333,6 +349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ out of %lld planned. Every workout counts."
+          }
+        }
+      }
+    },
+    "%@ t" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t"
           }
         }
       }
@@ -983,6 +1015,34 @@
         }
       }
     },
+    "%lld records battus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld PR set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld PRs set"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld records battus"
+          }
+        }
+      }
+    },
     "%lld reps" : {
       "localizations" : {
         "en" : {
@@ -1303,6 +1363,16 @@
         }
       }
     },
+    "1 record battu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 PR set"
+          }
+        }
+      }
+    },
     "1 séance" : {
       "localizations" : {
         "en" : {
@@ -1567,6 +1637,632 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "6 à 12 répétitions"
+          }
+        }
+      }
+    },
+    "Année %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année %@"
+          }
+        }
+      }
+    },
+    "Ce que ton corps a enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your body recorded."
+          }
+        }
+      }
+    },
+    "Ce que tu as déplacé cette année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you moved this year."
+          }
+        }
+      }
+    },
+    "Chargement de ton année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your year"
+          }
+        }
+      }
+    },
+    "Corps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body"
+          }
+        }
+      }
+    },
+    "Corps." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body."
+          }
+        }
+      }
+    },
+    "En séries de travail : une série compte entière pour le muscle principal, à moitié pour les autres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In working sets: a set counts in full for the main muscle, half for the others."
+          }
+        }
+      }
+    },
+    "FC repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR"
+          }
+        }
+      }
+    },
+    "Les muscles que tu as le plus travaillés." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The muscles you trained the most."
+          }
+        }
+      }
+    },
+    "Ma régularité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My consistency"
+          }
+        }
+      }
+    },
+    "Mes muscles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My muscles"
+          }
+        }
+      }
+    },
+    "Mes records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My PRs"
+          }
+        }
+      }
+    },
+    "Mon année %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon année %@"
+          }
+        }
+      }
+    },
+    "Mon année avec Pulse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My year with Pulse"
+          }
+        }
+      }
+    },
+    "Mon corps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My body"
+          }
+        }
+      }
+    },
+    "Mon volume" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My volume"
+          }
+        }
+      }
+    },
+    "Ouvre le bilan de ton année, page par page" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens your year in review, page by page"
+          }
+        }
+      }
+    },
+    "Page %lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Page %lld of %lld"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Page %lld of %lld"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Pas encore assez de séances cette année pour la raconter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough workouts this year to tell it yet."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire ton année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your year."
+          }
+        }
+      }
+    },
+    "Régularité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consistency."
+          }
+        }
+      }
+    },
+    "Sur l'année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over the year"
+          }
+        }
+      }
+    },
+    "Ta meilleure série : %@ d'affilée, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your longest streak: %@ in a row, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta meilleure série : %@ d'affilée, %@."
+          }
+        }
+      }
+    },
+    "Ta meilleure série d'affilée, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your longest streak in a row, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta meilleure série d'affilée, %@."
+          }
+        }
+      }
+    },
+    "Tes muscles les plus travaillés : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your most trained muscles: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes muscles les plus travaillés : %@."
+          }
+        }
+      }
+    },
+    "Tes plus grands progrès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your biggest gains"
+          }
+        }
+      }
+    },
+    "Tes plus grands progrès en 1RM estimé : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your biggest gains in estimated 1RM: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes plus grands progrès en 1RM estimé : %@."
+          }
+        }
+      }
+    },
+    "Ton année %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton année %@"
+          }
+        }
+      }
+    },
+    "Ton année %@ avec Pulse. %@ : %@, %@ d'entraînement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ with Pulse. %@: %@, %@ of training."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton année %@ avec Pulse. %@ : %@, %@ d'entraînement."
+          }
+        }
+      }
+    },
+    "Ton année %@ en un coup d'œil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ at a glance."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton année %@ en un coup d'œil."
+          }
+        }
+      }
+    },
+    "Ton année avec Pulse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your year with Pulse"
+          }
+        }
+      }
+    },
+    "Ton mois le plus régulier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your most consistent month"
+          }
+        }
+      }
+    },
+    "Ton mois le plus régulier : %@, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your most consistent month: %@, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton mois le plus régulier : %@, %@."
+          }
+        }
+      }
+    },
+    "VFC" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV"
+          }
+        }
+      }
+    },
+    "Voilà ton année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That was your year."
+          }
+        }
+      }
+    },
+    "Volume de l'année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume of the year."
+          }
+        }
+      }
+    },
+    "d'après ta VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "based on your VO2 max"
+          }
+        }
+      }
+    },
+    "d'entraînement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of training"
+          }
+        }
+      }
+    },
+    "depuis le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "since %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "depuis le %@"
+          }
+        }
+      }
+    },
+    "depuis le début de l'année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "since the start of the year"
+          }
+        }
+      }
+    },
+    "en courant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "running"
+          }
+        }
+      }
+    },
+    "jour en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jour en %@"
+          }
+        }
+      }
+    },
+    "jours en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jours en %@"
+          }
+        }
+      }
+    },
+    "jours entraînés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "training days"
+          }
+        }
+      }
+    },
+    "meilleure série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "longest streak"
+          }
+        }
+      }
+    },
+    "record battu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR set"
+          }
+        }
+      }
+    },
+    "records battus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs set"
+          }
+        }
+      }
+    },
+    "semaine d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "week in a row"
+          }
+        }
+      }
+    },
+    "semaines d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weeks in a row"
+          }
+        }
+      }
+    },
+    "soulevées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lifted"
+          }
+        }
+      }
+    },
+    "soulevés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lifted"
+          }
+        }
+      }
+    },
+    "toute l'année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "all year"
+          }
+        }
+      }
+    },
+    "À partager si tu veux, à garder pour toi sinon." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share it if you like, or keep it to yourself."
           }
         }
       }
@@ -6309,6 +7005,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "à %@ reps %@"
+          }
+        }
+      }
+    },
+    "à vélo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cycling"
           }
         }
       }

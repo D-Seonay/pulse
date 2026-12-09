@@ -17,6 +17,8 @@ public final class StatsModel {
     public private(set) var fitnessAgeFailed = false
     /// Vrai pendant la demande d'accès à la VO2 max : le bouton ne se retouche pas.
     public private(set) var isAuthorizingFitnessAge = false
+    /// L'annonce du bilan de l'année, en décembre et en janvier au-delà de 5 séances ; `nil` : pas de carte « Ton année ».
+    public private(set) var yearSummary: YearReviewSummary?
     public var view: StatsView = .load
     /// Changer la période relit les statistiques.
     public var period: StatsPeriod {
@@ -61,7 +63,19 @@ public final class StatsModel {
             }
         } while requested != period || needsReload
         await loadFitnessAge()
+        await loadYearSummary()
         hasLoaded = true
+    }
+
+    /// Le bilan de l'année annoncé par la carte ; `nil` sans annonce.
+    func yearReviewModel() -> YearReviewModel? {
+        guard let service = environment.yearReview, let summary = yearSummary else { return nil }
+        return YearReviewModel(service: service, year: summary.year, calendar: environment.calendar)
+    }
+
+    /// Une lecture qui échoue retire la carte, sans message : le reste de l'onglet n'en dépend pas.
+    private func loadYearSummary() async {
+        yearSummary = try? await environment.yearReview?.statsSummary()
     }
 
     /// « Autoriser la VO2 max » ou « Connecter Apple Santé » : la demande d'accès à Apple Santé (iOS ne montre que les types

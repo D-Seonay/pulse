@@ -10,4 +10,10 @@ public enum StatsIdentifiers {
     public static let weekReview = "stats.weekReview"
     public static let weekReviewsRow = "stats.weekReviews.row"
     public static let weekReviewsList = "stats.weekReviews.list"
+    /// La carte « Ton année » en tête de Stats, une page du bilan de l'année et sa fermeture.
+    public static let yearReviewCard = "stats.yearReview.card"
+    public static let yearReviewPage = "stats.yearReview.page"
+    public static let yearReviewClose = "stats.yearReview.close"
+    /// La ligne « Ton année » du Profil.
+    public static let yearReviewRow = "profile.yearReview.row"
 }

@@ -265,15 +265,18 @@ private struct BadgeProgressBar: View {
 // MARK: - Liens
 
 /// Statistiques (l'onglet Stats), Compléments, Paramètres et Mes données, avec l'alerte d'une synchronisation iCloud en échec.
-struct ProfileLinks: View {
+struct ProfileLinks<Leading: View>: View {
     /// Une synchronisation iCloud en échec depuis plus d'un jour ; elle remplace le détail de « Mes données ».
     var syncWarning: String?
     /// Vrai avec le service des douleurs : la ligne « Douleurs » ouvre leur historique (#245).
     var offersPains = false
     let onOpenStats: () -> Void
+    /// Une ligne posée avant « Statistiques », au même pas que les autres : « Ton année », quand le bilan s'annonce.
+    @ViewBuilder var leading: () -> Leading
 
     var body: some View {
         VStack(spacing: 10) {
+            leading()
             Button(action: onOpenStats) {
                 PulseRow(systemImage: "chart.bar.xaxis", title: String(localized: "Statistiques", bundle: .module),
                          detail: String(localized: "Charge, biométrie, muscles, assiduité et records", bundle: .module))

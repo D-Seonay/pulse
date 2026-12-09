@@ -15,9 +15,13 @@ public struct StatsEnvironment: Sendable {
     public var fitnessAge: FitnessAgeService
     /// Les bilans de la semaine ; `nil` : ni la ligne « Bilans de la semaine », ni la feuille d'un bilan.
     public var weekReviews: WeekReviewService?
+    /// Le bilan de l'année ; `nil` : pas de carte « Ton année » en tête de l'onglet.
+    public var yearReview: YearReviewService?
 
     public init(service: StatsService, train: TrainEnvironment, calendar: Calendar, now: @escaping @Sendable () -> Date,
-                nights: NightDetailService, fitnessAge: FitnessAgeService, weekReviews: WeekReviewService? = nil) {
+                nights: NightDetailService, fitnessAge: FitnessAgeService, weekReviews: WeekReviewService? = nil,
+                yearReview: YearReviewService? = nil) {
+        self.yearReview = yearReview
         self.fitnessAge = fitnessAge
         self.weekReviews = weekReviews
         self.service = service

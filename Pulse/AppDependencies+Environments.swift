@@ -80,7 +80,15 @@ extension AppDependencies {
         return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
                                 now: now,
                                 nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
-                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged), weekReviews: weekReviews)
+                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged), weekReviews: weekReviews,
+                                yearReview: yearReview())
+    }
+
+    /// Le bilan de l'année (« Ton année avec Pulse ») : il relit les dépôts à chaque ouverture, et la VO2 max d'Apple Santé pour
+    /// l'âge de forme aux deux bouts de l'année, sans jamais demander l'accès.
+    func yearReview() -> YearReviewService {
+        YearReviewService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
+                          userExercises: userExercises, library: content, calendar: calendar, now: now, fitnessAge: fitnessAge())
     }
 
     /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo). Le bouton
@@ -121,7 +129,7 @@ extension AppDependencies {
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
             weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds, pains: pains,
-            cycle: cycle)
+            cycle: cycle, yearReview: yearReview())
     }
 
     /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
