@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ sans les filtres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ without the filters."
+          }
+        }
+      }
+    },
     "%@, dès le %@" : {
       "localizations" : {
         "en" : {
@@ -17,6 +27,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld accumulation weeks, 1 intensification week (target RPE + 0.5), 1 deload week (volume −40%, weights −10%). Then the block stops: you choose whether to start another."
+          }
+        }
+      }
+    },
+    "Aucun exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercises"
+          }
+        }
+      }
+    },
+    "Aucun exercice ne correspond." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise matches."
           }
         }
       }
@@ -63,6 +93,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort"
+          }
+        }
+      }
+    },
+    "Filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters"
+          }
+        }
+      }
+    },
+    "Filtres · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters · %lld"
+          }
+        }
+      }
+    },
+    "Filtres, %lld actifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters, %lld active"
           }
         }
       }
@@ -115,6 +175,16 @@
         }
       }
     },
+    "Isolation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolation"
+          }
+        }
+      }
+    },
     "Longueur de l'effort" : {
       "localizations" : {
         "fr" : {
@@ -127,6 +197,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort length"
+          }
+        }
+      }
+    },
+    "Muscle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle"
+          }
+        }
+      }
+    },
+    "Muscle, matériel, type d'exercice et favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle, equipment, exercise type and favourites"
+          }
+        }
+      }
+    },
+    "Nom, muscle ou matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, muscle or equipment"
           }
         }
       }
@@ -161,6 +261,26 @@
         }
       }
     },
+    "Retirer le filtre %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the %@ filter"
+          }
+        }
+      }
+    },
+    "Retirer les filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove filters"
+          }
+        }
+      }
+    },
     "Retour au calme" : {
       "localizations" : {
         "fr" : {
@@ -173,6 +293,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cool-down"
+          }
+        }
+      }
+    },
+    "Rien d'exact pour « %@ ». Exercices proches :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing exact for “%@”. Close matches:"
           }
         }
       }
@@ -193,6 +323,16 @@
         }
       }
     },
+    "Réinitialiser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
     "Répétitions" : {
       "localizations" : {
         "fr" : {
@@ -205,6 +345,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetitions"
+          }
+        }
+      }
+    },
+    "Seulement mes favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only my favourites"
           }
         }
       }
@@ -257,6 +407,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "none"
+          }
+        }
+      }
+    },
+    "Tout effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all"
+          }
+        }
+      }
+    },
+    "Type d'exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise type"
+          }
+        }
+      }
+    },
+    "Un côté à la fois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One side at a time"
+          }
+        }
+      }
+    },
+    "Voir %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@"
           }
         }
       }

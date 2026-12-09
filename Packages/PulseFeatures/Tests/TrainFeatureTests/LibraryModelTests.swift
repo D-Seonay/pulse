@@ -23,12 +23,18 @@ import Testing
     let model = LibraryModel(environment: TrainFixture().environment, mode: .browse)
     await model.load()
     #expect(model.results.count == ContentLibrary.bundled.activeExercises.count)
-    model.group = .chest
-    model.equipment = .dumbbell
+    model.filter.group = .chest
+    model.filter.equipment = [.dumbbell]
     #expect(!model.results.isEmpty)
-    #expect(model.results.allSatisfy { $0.group == .chest && $0.equipment == .dumbbell })
+    #expect(model.results.allSatisfy { $0.primaryMuscles.contains(.chest) && $0.equipment == .dumbbell })
     model.query = "zzz introuvable"
     #expect(model.results.isEmpty)
+    #expect(model.isSearching)
+    model.clearFilters()
+    #expect(model.filter.isEmpty)
+    model.query = "ecarte poulie"
+    #expect(model.results.first?.reference == .content(id: "cable-crossover")
+        || model.results.first?.reference == .content(id: "low-to-high-cable-fly"))
 }
 
 @MainActor @Test func libraryListsRecentExercisesFirst() async throws {
