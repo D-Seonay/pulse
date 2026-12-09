@@ -11,12 +11,32 @@
         }
       }
     },
+    "%@. %@ Accent : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@ Focus: %3$@."
+          }
+        }
+      }
+    },
     "%lld semaines d'accumulation, 1 d'intensification (RPE visé + 0,5), 1 de décharge (volume −40 %, charges −10 %). Ensuite, le bloc s'arrête : tu choisis d'en relancer un." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld accumulation weeks, 1 intensification week (target RPE + 0.5), 1 deload week (volume −40%, weights −10%). Then the block stops: you choose whether to start another."
+          }
+        }
+      }
+    },
+    "Accent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus: %@"
           }
         }
       }
@@ -37,6 +57,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changes the block's length or start, or removes it"
+          }
+        }
+      }
+    },
+    "Chaque bras travaille seul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each arm works on its own"
           }
         }
       }
@@ -115,6 +145,16 @@
         }
       }
     },
+    "Les deux côtés ensemble" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both sides together"
+          }
+        }
+      }
+    },
     "Longueur de l'effort" : {
       "localizations" : {
         "fr" : {
@@ -127,6 +167,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort length"
+          }
+        }
+      }
+    },
+    "Moins : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less: %@"
+          }
+        }
+      }
+    },
+    "Mouvement isolé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolation"
+          }
+        }
+      }
+    },
+    "Mêmes muscles principaux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same primary muscles"
           }
         }
       }
@@ -147,6 +217,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not started yet"
+          }
+        }
+      }
+    },
+    "Plus : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More: %@"
+          }
+        }
+      }
+    },
+    "Plus de stabilisation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More stabilising"
+          }
+        }
+      }
+    },
+    "Prises et variantes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grips and variations"
           }
         }
       }
@@ -209,6 +309,16 @@
         }
       }
     },
+    "Tension constante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constant tension"
+          }
+        }
+      }
+    },
     "Terminé : choisis un nouveau début pour en relancer un" : {
       "localizations" : {
         "en" : {
@@ -257,6 +367,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "none"
+          }
+        }
+      }
+    },
+    "Trajectoire guidée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided path"
+          }
+        }
+      }
+    },
+    "Un côté à la fois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One side at a time"
           }
         }
       }

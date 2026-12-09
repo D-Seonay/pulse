@@ -85,7 +85,7 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
 @Test func catalogHas93ValidExercises() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     #expect(lib.exercises.count == 93)
-    #expect(lib.contentVersion == "1.3.0")
+    #expect(lib.contentVersion == "1.4.0")
     #expect(ContentValidator.issues(in: lib).isEmpty)
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)
@@ -131,4 +131,13 @@ private func added(_ id: String, _ pattern: MovementPattern, _ equipment: Equipm
         == ["dips", "triceps-extension-machine", "close-grip-bench-press"])
     #expect(lib.exercise(id: "seated-wrist-curl-dumbbell")?.alternatives
         == ["wrist-curl-cable", "wrist-curl-barbell", "reverse-wrist-curl-barbell"])
+}
+
+@Test func bundledVariantsNameTheirChange() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let bench = try #require(lib.exercise(id: "bench-press-barbell"))
+    let close = try #require(bench.variants.first { $0.name.fr == "Prise serrée" })
+    #expect(close.emphasis == [.triceps])
+    #expect(close.effect.en?.isEmpty == false)
+    #expect(lib.activeExercises.filter { !$0.variants.isEmpty }.count >= 80)
 }

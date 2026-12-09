@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "1.3.0",
+  "contentVersion": "1.4.0",
   "exercises": [
     {
       "id": "bench-press-barbell",
@@ -52,7 +52,49 @@
         "bench-press-dumbbell",
         "incline-chest-press-machine"
       ],
-      "illustration": "flat-press"
+      "illustration": "flat-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise large",
+            "en": "Wide grip"
+          },
+          "effect": {
+            "fr": "Amplitude plus courte, plus de pectoraux, mais plus de contrainte sur les épaules.",
+            "en": "Shorter range, more chest, but more stress on the shoulders."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise serrée",
+            "en": "Close grip"
+          },
+          "effect": {
+            "fr": "Coudes près du corps : les triceps prennent une grande part du travail.",
+            "en": "Elbows close to the body: the triceps take over a large share of the work."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Banc incliné à 30°",
+            "en": "30° incline bench"
+          },
+          "effect": {
+            "fr": "Le haut des pectoraux et les épaules avant travaillent davantage.",
+            "en": "The upper chest and front delts work harder."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "bench-press-dumbbell",
@@ -102,7 +144,49 @@
         "chest-press-machine",
         "push-up"
       ],
-      "illustration": "flat-press"
+      "illustration": "flat-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise en pronation",
+            "en": "Overhand grip"
+          },
+          "effect": {
+            "fr": "La prise classique : coudes à 45°, étirement des pectoraux maximal.",
+            "en": "The classic grip: elbows at 45°, the deepest chest stretch."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise neutre",
+            "en": "Neutral grip"
+          },
+          "effect": {
+            "fr": "Paumes face à face, coudes rentrés : plus doux pour les épaules, plus de triceps.",
+            "en": "Palms facing, elbows tucked: easier on the shoulders, more triceps."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Banc incliné à 30°",
+            "en": "30° incline bench"
+          },
+          "effect": {
+            "fr": "Le haut des pectoraux et les épaules avant travaillent davantage.",
+            "en": "The upper chest and front delts work harder."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "incline-bench-press-dumbbell",
@@ -152,7 +236,48 @@
         "bench-press-dumbbell",
         "chest-press-machine"
       ],
-      "illustration": "incline-press"
+      "illustration": "incline-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Banc à 30°",
+            "en": "30° bench"
+          },
+          "effect": {
+            "fr": "Le meilleur compromis : haut des pectoraux, épaules modérément sollicitées.",
+            "en": "The best trade-off: upper chest, front delts only moderately involved."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Banc à 45° et plus",
+            "en": "45° bench or steeper"
+          },
+          "effect": {
+            "fr": "Plus l'angle monte, plus les épaules avant prennent le dessus sur les pectoraux.",
+            "en": "The steeper the bench, the more the front delts take over from the chest."
+          },
+          "emphasis": [
+            "frontDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise neutre",
+            "en": "Neutral grip"
+          },
+          "effect": {
+            "fr": "Paumes face à face : plus doux pour les épaules, un peu plus de triceps.",
+            "en": "Palms facing: easier on the shoulders, a little more triceps."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "chest-press-machine",
@@ -202,7 +327,50 @@
         "incline-chest-press-machine",
         "bench-press-barbell"
       ],
-      "illustration": "seated-chest-press"
+      "illustration": "seated-chest-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poignées horizontales",
+            "en": "Horizontal handles"
+          },
+          "effect": {
+            "fr": "Coudes ouverts : l'accent est sur les pectoraux.",
+            "en": "Elbows out: the focus is on the chest."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poignées verticales",
+            "en": "Vertical handles"
+          },
+          "effect": {
+            "fr": "Coudes le long du corps : plus de triceps et d'épaules avant, plus doux pour l'épaule.",
+            "en": "Elbows along the body: more triceps and front delts, easier on the shoulder."
+          },
+          "emphasis": [
+            "triceps",
+            "frontDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Siège abaissé",
+            "en": "Lower seat"
+          },
+          "effect": {
+            "fr": "Les poignées arrivent au haut de la poitrine : plus de haut des pectoraux.",
+            "en": "The handles line up with the upper chest: more upper chest."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "incline-chest-press-machine",
@@ -252,7 +420,36 @@
         "incline-bench-press-dumbbell",
         "bench-press-dumbbell"
       ],
-      "illustration": "seated-incline-press"
+      "illustration": "seated-incline-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poignées horizontales",
+            "en": "Horizontal handles"
+          },
+          "effect": {
+            "fr": "Coudes ouverts : plus de haut des pectoraux.",
+            "en": "Elbows out: more upper chest."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poignées verticales",
+            "en": "Vertical handles"
+          },
+          "effect": {
+            "fr": "Coudes rentrés : plus d'épaules avant et de triceps, plus doux pour l'épaule.",
+            "en": "Elbows tucked: more front delts and triceps, easier on the shoulder."
+          },
+          "emphasis": [
+            "frontDelts",
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "push-up",
@@ -306,7 +503,59 @@
       "riskAreas": [
         "wrists"
       ],
-      "illustration": "push-up"
+      "illustration": "push-up",
+      "variants": [
+        {
+          "name": {
+            "fr": "Mains écartées",
+            "en": "Wide hands"
+          },
+          "effect": {
+            "fr": "Plus de pectoraux, amplitude un peu plus courte.",
+            "en": "More chest, slightly shorter range."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Mains serrées (diamant)",
+            "en": "Close hands (diamond)"
+          },
+          "effect": {
+            "fr": "Coudes collés au corps : les triceps font l'essentiel du travail.",
+            "en": "Elbows against the body: the triceps do most of the work."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds surélevés",
+            "en": "Feet elevated"
+          },
+          "effect": {
+            "fr": "Plus de poids sur les bras : plus de haut des pectoraux et d'épaules avant.",
+            "en": "More weight on the arms: more upper chest and front delts."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Mains surélevées",
+            "en": "Hands elevated"
+          },
+          "effect": {
+            "fr": "Moins de poids à pousser : la version pour apprendre le mouvement.",
+            "en": "Less weight to push: the version to learn the movement."
+          }
+        }
+      ]
     },
     {
       "id": "pec-deck-machine",
@@ -355,7 +604,35 @@
         "dumbbell-fly",
         "low-to-high-cable-fly"
       ],
-      "illustration": "pec-deck"
+      "illustration": "pec-deck",
+      "variants": [
+        {
+          "name": {
+            "fr": "Bras presque tendus",
+            "en": "Arms nearly straight"
+          },
+          "effect": {
+            "fr": "Levier long : plus difficile, étirement maximal des pectoraux.",
+            "en": "Long lever: harder, the deepest chest stretch."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Coudes fléchis sur les appuis",
+            "en": "Bent elbows on the pads"
+          },
+          "effect": {
+            "fr": "Levier court : plus de charge, plus doux pour les coudes et les épaules.",
+            "en": "Short lever: more load, easier on the elbows and shoulders."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        }
+      ]
     },
     {
       "id": "cable-crossover",
@@ -404,7 +681,49 @@
         "low-to-high-cable-fly",
         "dumbbell-fly"
       ],
-      "illustration": "cable-crossover"
+      "illustration": "cable-crossover",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poulies hautes, vers le bas",
+            "en": "High pulleys, pulling down"
+          },
+          "effect": {
+            "fr": "Le bas des pectoraux travaille le plus.",
+            "en": "The lower chest works the most."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poulies à hauteur d'épaules",
+            "en": "Pulleys at shoulder height"
+          },
+          "effect": {
+            "fr": "Le milieu des pectoraux, avec une tension constante.",
+            "en": "The middle of the chest, under constant tension."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poulies basses, vers le haut",
+            "en": "Low pulleys, pulling up"
+          },
+          "effect": {
+            "fr": "Le haut des pectoraux et les épaules avant.",
+            "en": "The upper chest and front delts."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "dumbbell-fly",
@@ -456,7 +775,36 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "dumbbell-fly"
+      "illustration": "dumbbell-fly",
+      "variants": [
+        {
+          "name": {
+            "fr": "Banc plat",
+            "en": "Flat bench"
+          },
+          "effect": {
+            "fr": "Le milieu des pectoraux ; la tension disparaît en haut, inutile d'y rester.",
+            "en": "The middle of the chest; tension fades at the top, no need to pause there."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Banc incliné à 30°",
+            "en": "30° incline bench"
+          },
+          "effect": {
+            "fr": "Plus de haut des pectoraux et d'épaules avant.",
+            "en": "More upper chest and front delts."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "low-to-high-cable-fly",
@@ -505,7 +853,35 @@
         "pec-deck-machine",
         "dumbbell-fly"
       ],
-      "illustration": "low-to-high-fly"
+      "illustration": "low-to-high-fly",
+      "variants": [
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude et de concentration sur chaque côté.",
+            "en": "More range and more focus on each side."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Mains qui se rejoignent au front",
+            "en": "Hands meet at forehead level"
+          },
+          "effect": {
+            "fr": "Finir plus haut : les épaules avant participent davantage.",
+            "en": "Finishing higher brings the front delts in more."
+          },
+          "emphasis": [
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "overhead-press-barbell",
@@ -560,7 +936,49 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "standing-overhead-press"
+      "illustration": "standing-overhead-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise largeur d'épaules",
+            "en": "Shoulder-width grip"
+          },
+          "effect": {
+            "fr": "La prise de référence : avant-bras verticaux, épaules et triceps équilibrés.",
+            "en": "The reference grip: vertical forearms, shoulders and triceps balanced."
+          },
+          "emphasis": [
+            "frontDelts",
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise large",
+            "en": "Wide grip"
+          },
+          "effect": {
+            "fr": "Plus d'épaules latérales, moins de triceps, amplitude plus courte.",
+            "en": "More side delts, less triceps, shorter range."
+          },
+          "emphasis": [
+            "sideDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Assis",
+            "en": "Seated"
+          },
+          "effect": {
+            "fr": "Sans l'élan des jambes ni le gainage debout : les épaules travaillent seules.",
+            "en": "No leg drive and less bracing: the shoulders work on their own."
+          },
+          "emphasis": [
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "seated-dumbbell-shoulder-press",
@@ -613,7 +1031,48 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "seated-overhead-press"
+      "illustration": "seated-overhead-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise en pronation",
+            "en": "Overhand grip"
+          },
+          "effect": {
+            "fr": "Coudes sur les côtés : plus d'épaules latérales, plus exigeant pour l'articulation.",
+            "en": "Elbows out to the sides: more side delts, more demanding on the joint."
+          },
+          "emphasis": [
+            "sideDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise neutre",
+            "en": "Neutral grip"
+          },
+          "effect": {
+            "fr": "Paumes face à face, coudes devant : plus d'épaules avant, plus doux pour l'épaule.",
+            "en": "Palms facing, elbows forward: more front delts, easier on the shoulder."
+          },
+          "emphasis": [
+            "frontDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Debout",
+            "en": "Standing"
+          },
+          "effect": {
+            "fr": "Les abdos et le bas du dos doivent stabiliser : charges un peu plus légères.",
+            "en": "The abs and lower back must stabilise: slightly lighter loads."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        }
+      ]
     },
     {
       "id": "shoulder-press-machine",
@@ -666,7 +1125,36 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "seated-overhead-press"
+      "illustration": "seated-overhead-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poignées en pronation",
+            "en": "Overhand handles"
+          },
+          "effect": {
+            "fr": "Coudes sur les côtés : plus d'épaules latérales.",
+            "en": "Elbows out to the sides: more side delts."
+          },
+          "emphasis": [
+            "sideDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poignées neutres",
+            "en": "Neutral handles"
+          },
+          "effect": {
+            "fr": "Coudes devant : plus d'épaules avant et de triceps, plus doux pour l'épaule.",
+            "en": "Elbows forward: more front delts and triceps, easier on the shoulder."
+          },
+          "emphasis": [
+            "frontDelts",
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "arnold-press",
@@ -719,7 +1207,35 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "seated-overhead-press"
+      "illustration": "seated-overhead-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Les obliques doivent empêcher le buste de pencher.",
+            "en": "The obliques have to stop the torso from leaning."
+          },
+          "emphasis": [
+            "obliques"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Debout",
+            "en": "Standing"
+          },
+          "effect": {
+            "fr": "Plus de gainage, charges un peu plus légères.",
+            "en": "More bracing, slightly lighter loads."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        }
+      ]
     },
     {
       "id": "lateral-raise-machine",
@@ -768,7 +1284,22 @@
         "lateral-raise-cable",
         "face-pull-cable"
       ],
-      "illustration": "lateral-raise-machine"
+      "illustration": "lateral-raise-machine",
+      "variants": [
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus de concentration sur chaque épaule ; corrige un côté plus faible.",
+            "en": "More focus on each shoulder; evens out a weaker side."
+          },
+          "emphasis": [
+            "sideDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "lateral-raise-dumbbell",
@@ -817,7 +1348,49 @@
         "lateral-raise-cable",
         "reverse-pec-deck-machine"
       ],
-      "illustration": "lateral-raise"
+      "illustration": "lateral-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Buste légèrement penché",
+            "en": "Leaning slightly forward"
+          },
+          "effect": {
+            "fr": "Plus d'épaules latérales et arrière, moins de trapèzes.",
+            "en": "More side and rear delts, less traps."
+          },
+          "emphasis": [
+            "sideDelts",
+            "rearDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Allongé sur un banc incliné",
+            "en": "Lying on an incline bench"
+          },
+          "effect": {
+            "fr": "Couché sur le côté : la tension est forte dès le bas du mouvement.",
+            "en": "Lying on your side: tension is high right from the bottom."
+          },
+          "emphasis": [
+            "sideDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pouces vers le haut",
+            "en": "Thumbs up"
+          },
+          "effect": {
+            "fr": "Un peu plus d'épaules avant ; plus confortable pour les épaules sensibles.",
+            "en": "A little more front delts; more comfortable for sensitive shoulders."
+          },
+          "emphasis": [
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "lateral-raise-cable",
@@ -866,7 +1439,35 @@
         "lateral-raise-dumbbell",
         "face-pull-cable"
       ],
-      "illustration": "cable-lateral-raise"
+      "illustration": "cable-lateral-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Câble derrière le dos",
+            "en": "Cable behind the back"
+          },
+          "effect": {
+            "fr": "Plus d'étirement en bas : les épaules latérales travaillent sur toute l'amplitude.",
+            "en": "More stretch at the bottom: the side delts work through the full range."
+          },
+          "emphasis": [
+            "sideDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Câble devant le corps",
+            "en": "Cable in front of the body"
+          },
+          "effect": {
+            "fr": "Un peu plus d'épaules avant.",
+            "en": "A little more front delts."
+          },
+          "emphasis": [
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "reverse-pec-deck-machine",
@@ -916,7 +1517,36 @@
         "lateral-raise-cable",
         "lateral-raise-machine"
       ],
-      "illustration": "reverse-pec-deck"
+      "illustration": "reverse-pec-deck",
+      "variants": [
+        {
+          "name": {
+            "fr": "Omoplates fixes",
+            "en": "Shoulder blades still"
+          },
+          "effect": {
+            "fr": "Les épaules arrière travaillent seules : la version qui les isole.",
+            "en": "The rear delts work alone: the version that isolates them."
+          },
+          "emphasis": [
+            "rearDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Omoplates serrées en fin de course",
+            "en": "Squeeze the shoulder blades"
+          },
+          "effect": {
+            "fr": "Le milieu du dos et les trapèzes prennent une part du travail.",
+            "en": "The mid back and traps take a share of the work."
+          },
+          "emphasis": [
+            "upperBack",
+            "traps"
+          ]
+        }
+      ]
     },
     {
       "id": "face-pull-cable",
@@ -966,7 +1596,36 @@
         "lateral-raise-cable",
         "lateral-raise-machine"
       ],
-      "illustration": "face-pull"
+      "illustration": "face-pull",
+      "variants": [
+        {
+          "name": {
+            "fr": "Vers le front, coudes hauts",
+            "en": "To the forehead, elbows high"
+          },
+          "effect": {
+            "fr": "La version classique : épaules arrière et rotateurs de l'épaule.",
+            "en": "The classic version: rear delts and the shoulder's rotators."
+          },
+          "emphasis": [
+            "rearDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Vers le menton, coudes bas",
+            "en": "To the chin, elbows low"
+          },
+          "effect": {
+            "fr": "Plus de milieu du dos et de trapèzes.",
+            "en": "More mid back and traps."
+          },
+          "emphasis": [
+            "upperBack",
+            "traps"
+          ]
+        }
+      ]
     },
     {
       "id": "lat-pulldown-machine",
@@ -1016,7 +1675,49 @@
         "assisted-pull-up-machine",
         "pull-up"
       ],
-      "illustration": "lat-pulldown"
+      "illustration": "lat-pulldown",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise large en pronation",
+            "en": "Wide overhand grip"
+          },
+          "effect": {
+            "fr": "Accent sur le grand dorsal, peu d'aide des biceps.",
+            "en": "Focus on the lats, little help from the biceps."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise neutre",
+            "en": "Neutral grip"
+          },
+          "effect": {
+            "fr": "Coudes le long du corps : plus d'amplitude, plus de biceps.",
+            "en": "Elbows along the body: more range, more biceps."
+          },
+          "emphasis": [
+            "lats",
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'étirement du dorsal en haut ; corrige un côté plus faible.",
+            "en": "More lat stretch at the top; evens out a weaker side."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        }
+      ]
     },
     {
       "id": "lat-pulldown-cable",
@@ -1066,7 +1767,60 @@
         "assisted-pull-up-machine",
         "pull-up"
       ],
-      "illustration": "lat-pulldown"
+      "illustration": "lat-pulldown",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise large en pronation",
+            "en": "Wide overhand grip"
+          },
+          "effect": {
+            "fr": "Accent sur le grand dorsal, peu d'aide des biceps.",
+            "en": "Focus on the lats, little help from the biceps."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise en supination",
+            "en": "Underhand grip"
+          },
+          "effect": {
+            "fr": "Paumes vers soi : plus de biceps, coudes devant, bon étirement du dorsal.",
+            "en": "Palms facing you: more biceps, elbows forward, a good lat stretch."
+          },
+          "emphasis": [
+            "lats",
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Triangle (prise neutre serrée)",
+            "en": "V-bar (close neutral grip)"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude : bas du dorsal et milieu du dos.",
+            "en": "More range: lower lats and mid back."
+          },
+          "emphasis": [
+            "lats",
+            "upperBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre derrière la nuque",
+            "en": "Bar behind the neck"
+          },
+          "effect": {
+            "fr": "Aucun muscle en plus et une épaule exposée : à éviter.",
+            "en": "No extra muscle worked and the shoulder is exposed: avoid it."
+          }
+        }
+      ]
     },
     {
       "id": "pull-up",
@@ -1117,7 +1871,61 @@
         "lat-pulldown-machine",
         "lat-pulldown-cable"
       ],
-      "illustration": "pull-up"
+      "illustration": "pull-up",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pronation (paumes vers l'avant)",
+            "en": "Overhand (palms forward)"
+          },
+          "effect": {
+            "fr": "La plus difficile : dorsal et haut du dos, les biceps aident moins.",
+            "en": "The hardest: lats and upper back, the biceps help less."
+          },
+          "emphasis": [
+            "lats",
+            "upperBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Supination (chin-up)",
+            "en": "Underhand (chin-up)"
+          },
+          "effect": {
+            "fr": "Paumes vers soi : plus de biceps, on fait plus de répétitions.",
+            "en": "Palms facing you: more biceps, you get more reps."
+          },
+          "emphasis": [
+            "biceps",
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise neutre",
+            "en": "Neutral grip"
+          },
+          "effect": {
+            "fr": "Paumes face à face : la plus douce pour les coudes et les épaules.",
+            "en": "Palms facing each other: the easiest on the elbows and shoulders."
+          },
+          "emphasis": [
+            "lats",
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise très large",
+            "en": "Very wide grip"
+          },
+          "effect": {
+            "fr": "Amplitude plus courte et plus dure ; pas plus de dorsal qu'une prise moyenne.",
+            "en": "Shorter range and harder; no more lats than a medium grip."
+          }
+        }
+      ]
     },
     {
       "id": "assisted-pull-up-machine",
@@ -1167,7 +1975,50 @@
         "lat-pulldown-cable",
         "pull-up"
       ],
-      "illustration": "assisted-pull-up"
+      "illustration": "assisted-pull-up",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pronation (paumes vers l'avant)",
+            "en": "Overhand (palms forward)"
+          },
+          "effect": {
+            "fr": "Accent dorsal et haut du dos, les biceps aident moins.",
+            "en": "Focus on the lats and upper back, the biceps help less."
+          },
+          "emphasis": [
+            "lats",
+            "upperBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Supination",
+            "en": "Underhand"
+          },
+          "effect": {
+            "fr": "Paumes vers soi : plus de biceps.",
+            "en": "Palms facing you: more biceps."
+          },
+          "emphasis": [
+            "biceps",
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise neutre",
+            "en": "Neutral grip"
+          },
+          "effect": {
+            "fr": "Paumes face à face : la plus douce pour les coudes et les épaules.",
+            "en": "Palms facing each other: the easiest on the elbows and shoulders."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        }
+      ]
     },
     {
       "id": "seated-row-machine-iso-lateral",
@@ -1218,7 +2069,49 @@
         "chest-supported-row-machine",
         "one-arm-dumbbell-row"
       ],
-      "illustration": "chest-supported-row"
+      "illustration": "chest-supported-row",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poignées verticales",
+            "en": "Vertical handles"
+          },
+          "effect": {
+            "fr": "Coudes près du corps : plus de grand dorsal.",
+            "en": "Elbows close to the body: more lats."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poignées horizontales",
+            "en": "Horizontal handles"
+          },
+          "effect": {
+            "fr": "Coudes ouverts : plus de haut du dos et d'épaules arrière.",
+            "en": "Elbows out: more upper back and rear delts."
+          },
+          "emphasis": [
+            "upperBack",
+            "rearDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude et de rotation du buste ; corrige un côté plus faible.",
+            "en": "More range and torso rotation; evens out a weaker side."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        }
+      ]
     },
     {
       "id": "seated-cable-row",
@@ -1269,7 +2162,50 @@
         "chest-supported-row-machine",
         "barbell-row"
       ],
-      "illustration": "seated-cable-row"
+      "illustration": "seated-cable-row",
+      "variants": [
+        {
+          "name": {
+            "fr": "Triangle (prise neutre serrée)",
+            "en": "V-handle (close neutral grip)"
+          },
+          "effect": {
+            "fr": "Coudes le long du corps : grand dorsal, amplitude maximale.",
+            "en": "Elbows along the body: lats, the longest range."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre large en pronation",
+            "en": "Wide overhand bar"
+          },
+          "effect": {
+            "fr": "Coudes ouverts : haut du dos, rhomboïdes et épaules arrière.",
+            "en": "Elbows out: upper back, rhomboids and rear delts."
+          },
+          "emphasis": [
+            "upperBack",
+            "rearDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre en supination",
+            "en": "Underhand bar"
+          },
+          "effect": {
+            "fr": "Paumes vers le haut : plus de biceps et de bas du dorsal.",
+            "en": "Palms up: more biceps and lower lats."
+          },
+          "emphasis": [
+            "lats",
+            "biceps"
+          ]
+        }
+      ]
     },
     {
       "id": "barbell-row",
@@ -1324,7 +2260,51 @@
       "riskAreas": [
         "lowerBack"
       ],
-      "illustration": "bent-over-row"
+      "illustration": "bent-over-row",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pronation",
+            "en": "Overhand grip"
+          },
+          "effect": {
+            "fr": "Coudes plus ouverts : haut du dos et épaules arrière.",
+            "en": "Elbows further out: upper back and rear delts."
+          },
+          "emphasis": [
+            "upperBack",
+            "rearDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Supination",
+            "en": "Underhand grip"
+          },
+          "effect": {
+            "fr": "Coudes près du corps : plus de dorsal et de biceps, buste plus redressé.",
+            "en": "Elbows close to the body: more lats and biceps, a more upright torso."
+          },
+          "emphasis": [
+            "lats",
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Buste parallèle au sol",
+            "en": "Torso parallel to the floor"
+          },
+          "effect": {
+            "fr": "Amplitude maximale, plus de haut du dos ; plus exigeant pour les lombaires.",
+            "en": "Longest range, more upper back; harder on the lower back."
+          },
+          "emphasis": [
+            "upperBack",
+            "lowerBack"
+          ]
+        }
+      ]
     },
     {
       "id": "one-arm-dumbbell-row",
@@ -1375,7 +2355,36 @@
         "chest-supported-row-machine",
         "seated-cable-row"
       ],
-      "illustration": "one-arm-row"
+      "illustration": "one-arm-row",
+      "variants": [
+        {
+          "name": {
+            "fr": "Coude rentré, vers la hanche",
+            "en": "Elbow tucked, to the hip"
+          },
+          "effect": {
+            "fr": "Accent sur le grand dorsal.",
+            "en": "Focus on the lats."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Coude écarté, vers la poitrine",
+            "en": "Elbow out, to the chest"
+          },
+          "effect": {
+            "fr": "Plus de haut du dos et d'épaules arrière.",
+            "en": "More upper back and rear delts."
+          },
+          "emphasis": [
+            "upperBack",
+            "rearDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "chest-supported-row-machine",
@@ -1426,7 +2435,36 @@
         "seated-cable-row",
         "barbell-row"
       ],
-      "illustration": "chest-supported-row"
+      "illustration": "chest-supported-row",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poignées neutres",
+            "en": "Neutral handles"
+          },
+          "effect": {
+            "fr": "Coudes près du corps : plus de grand dorsal.",
+            "en": "Elbows close to the body: more lats."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poignées larges en pronation",
+            "en": "Wide overhand handles"
+          },
+          "effect": {
+            "fr": "Coudes ouverts : plus de haut du dos et d'épaules arrière.",
+            "en": "Elbows out: more upper back and rear delts."
+          },
+          "emphasis": [
+            "upperBack",
+            "rearDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "preacher-curl-machine",
@@ -1475,7 +2513,22 @@
         "ez-bar-preacher-curl",
         "hammer-curl-dumbbell"
       ],
-      "illustration": "preacher-curl"
+      "illustration": "preacher-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus de concentration ; corrige un bras plus faible.",
+            "en": "More focus; evens out a weaker arm."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        }
+      ]
     },
     {
       "id": "hammer-curl-dumbbell",
@@ -1523,7 +2576,48 @@
         "preacher-curl-machine",
         "barbell-curl"
       ],
-      "illustration": "standing-curl"
+      "illustration": "standing-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Croisé devant le corps",
+            "en": "Across the body"
+          },
+          "effect": {
+            "fr": "Plus de brachial, le muscle sous le biceps qui épaissit le bras.",
+            "en": "More brachialis, the muscle under the biceps that thickens the arm."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Paumes vers le haut",
+            "en": "Palms up"
+          },
+          "effect": {
+            "fr": "On repasse au curl classique : plus de biceps, moins d'avant-bras.",
+            "en": "Back to the classic curl: more biceps, less forearm."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Corde à la poulie",
+            "en": "Rope on a cable"
+          },
+          "effect": {
+            "fr": "Même prise, tension constante sur toute l'amplitude.",
+            "en": "Same grip, constant tension through the full range."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        }
+      ]
     },
     {
       "id": "barbell-curl",
@@ -1575,7 +2669,48 @@
       "riskAreas": [
         "wrists"
       ],
-      "illustration": "standing-curl"
+      "illustration": "standing-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise large",
+            "en": "Wide grip"
+          },
+          "effect": {
+            "fr": "Accent sur la courte portion, l'intérieur du biceps.",
+            "en": "Focus on the short head, the inner biceps."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise serrée",
+            "en": "Close grip"
+          },
+          "effect": {
+            "fr": "Accent sur la longue portion, l'extérieur du biceps.",
+            "en": "Focus on the long head, the outer biceps."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise en pronation",
+            "en": "Overhand grip"
+          },
+          "effect": {
+            "fr": "Devient le curl inversé : avant-bras et brachial au premier plan.",
+            "en": "Becomes the reverse curl: forearms and brachialis come first."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        }
+      ]
     },
     {
       "id": "ez-bar-preacher-curl",
@@ -1624,7 +2759,35 @@
         "barbell-curl",
         "cable-curl"
       ],
-      "illustration": "preacher-curl"
+      "illustration": "preacher-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise intérieure (serrée)",
+            "en": "Inner grip (close)"
+          },
+          "effect": {
+            "fr": "Accent sur la longue portion du biceps et le brachial.",
+            "en": "Focus on the biceps' long head and the brachialis."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise extérieure (large)",
+            "en": "Outer grip (wide)"
+          },
+          "effect": {
+            "fr": "Accent sur la courte portion, l'intérieur du biceps.",
+            "en": "Focus on the short head, the inner biceps."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        }
+      ]
     },
     {
       "id": "cable-curl",
@@ -1673,7 +2836,49 @@
         "hammer-curl-dumbbell",
         "ez-bar-preacher-curl"
       ],
-      "illustration": "standing-curl"
+      "illustration": "standing-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Barre droite",
+            "en": "Straight bar"
+          },
+          "effect": {
+            "fr": "Poignets en supination complète : biceps au maximum.",
+            "en": "Wrists fully turned up: the most biceps."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Corde (prise marteau)",
+            "en": "Rope (hammer grip)"
+          },
+          "effect": {
+            "fr": "Plus de brachial et d'avant-bras.",
+            "en": "More brachialis and forearms."
+          },
+          "emphasis": [
+            "biceps",
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Dos à la poulie (curl bayésien)",
+            "en": "Facing away (Bayesian curl)"
+          },
+          "effect": {
+            "fr": "Bras en arrière : biceps étiré, la longue portion travaille plus.",
+            "en": "Arm behind you: the biceps is stretched, the long head works more."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        }
+      ]
     },
     {
       "id": "triceps-pushdown-cable",
@@ -1720,7 +2925,48 @@
         "skull-crusher-ez-bar",
         "dips"
       ],
-      "illustration": "pushdown"
+      "illustration": "pushdown",
+      "variants": [
+        {
+          "name": {
+            "fr": "Barre droite en pronation",
+            "en": "Straight bar, overhand"
+          },
+          "effect": {
+            "fr": "Le plus de charge ; accent sur le chef latéral, l'extérieur du bras.",
+            "en": "The most load; focus on the lateral head, the outer arm."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise en supination",
+            "en": "Underhand grip"
+          },
+          "effect": {
+            "fr": "Paumes vers le haut : plus de chef médial, charge plus légère.",
+            "en": "Palms up: more medial head, lighter load."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude ; corrige un bras plus faible.",
+            "en": "More range; evens out a weaker arm."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "overhead-triceps-extension-cable",
@@ -1767,7 +3013,35 @@
         "skull-crusher-ez-bar",
         "close-grip-bench-press"
       ],
-      "illustration": "overhead-extension"
+      "illustration": "overhead-extension",
+      "variants": [
+        {
+          "name": {
+            "fr": "Corde",
+            "en": "Rope"
+          },
+          "effect": {
+            "fr": "Bras au-dessus de la tête : la longue portion est étirée et travaille le plus.",
+            "en": "Arms overhead: the long head is stretched and works the most."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude ; corrige un bras plus faible.",
+            "en": "More range; evens out a weaker arm."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "skull-crusher-ez-bar",
@@ -1814,7 +3088,35 @@
         "triceps-pushdown-cable",
         "close-grip-bench-press"
       ],
-      "illustration": "skull-crusher"
+      "illustration": "skull-crusher",
+      "variants": [
+        {
+          "name": {
+            "fr": "Barre derrière la tête",
+            "en": "Bar behind the head"
+          },
+          "effect": {
+            "fr": "Bras inclinés vers l'arrière : plus d'étirement de la longue portion.",
+            "en": "Arms angled back: more stretch on the long head."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Haltères, prise neutre",
+            "en": "Dumbbells, neutral grip"
+          },
+          "effect": {
+            "fr": "Paumes face à face : plus doux pour les coudes et les poignets.",
+            "en": "Palms facing: easier on the elbows and wrists."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "close-grip-bench-press",
@@ -1864,7 +3166,45 @@
         "triceps-pushdown-cable",
         "skull-crusher-ez-bar"
       ],
-      "illustration": "flat-press"
+      "illustration": "flat-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Mains à largeur d'épaules",
+            "en": "Hands shoulder-width apart"
+          },
+          "effect": {
+            "fr": "Assez serré pour les triceps, sans forcer sur les poignets.",
+            "en": "Close enough for the triceps without straining the wrists."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Mains collées",
+            "en": "Hands touching"
+          },
+          "effect": {
+            "fr": "À peine plus de triceps, mais les poignets souffrent : à éviter.",
+            "en": "Barely more triceps, but the wrists suffer: avoid it."
+          }
+        },
+        {
+          "name": {
+            "fr": "Prise un peu plus large",
+            "en": "Slightly wider grip"
+          },
+          "effect": {
+            "fr": "Plus de pectoraux et plus de charge.",
+            "en": "More chest and more load."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        }
+      ]
     },
     {
       "id": "dips",
@@ -1917,7 +3257,49 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "dips"
+      "illustration": "dips",
+      "variants": [
+        {
+          "name": {
+            "fr": "Buste droit",
+            "en": "Upright torso"
+          },
+          "effect": {
+            "fr": "Les triceps sont au premier plan.",
+            "en": "The triceps take the lead."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Buste penché en avant",
+            "en": "Leaning forward"
+          },
+          "effect": {
+            "fr": "Plus de bas des pectoraux et d'épaules avant.",
+            "en": "More lower chest and front delts."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Coudes serrés",
+            "en": "Elbows tucked"
+          },
+          "effect": {
+            "fr": "Plus doux pour les épaules, encore plus de triceps.",
+            "en": "Easier on the shoulders, even more triceps."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "wrist-curl-cable",
@@ -1964,7 +3346,35 @@
         "reverse-wrist-curl-barbell",
         "reverse-curl-ez-bar"
       ],
-      "illustration": "wrist-curl"
+      "illustration": "wrist-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Paumes vers le haut",
+            "en": "Palms up"
+          },
+          "effect": {
+            "fr": "Les fléchisseurs, à l'intérieur de l'avant-bras.",
+            "en": "The flexors, on the inside of the forearm."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Paumes vers le bas",
+            "en": "Palms down"
+          },
+          "effect": {
+            "fr": "Les extenseurs, sur le dessus de l'avant-bras ; charge plus légère.",
+            "en": "The extensors, on top of the forearm; lighter load."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        }
+      ]
     },
     {
       "id": "wrist-curl-barbell",
@@ -2014,7 +3424,35 @@
       "riskAreas": [
         "wrists"
       ],
-      "illustration": "wrist-curl"
+      "illustration": "wrist-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Paumes vers le bas",
+            "en": "Palms down"
+          },
+          "effect": {
+            "fr": "Devient l'extension des poignets : le dessus de l'avant-bras, charge plus légère.",
+            "en": "Becomes the wrist extension: the top of the forearm, lighter load."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Debout, barre derrière le dos",
+            "en": "Standing, bar behind the back"
+          },
+          "effect": {
+            "fr": "Plus de charge, amplitude plus courte.",
+            "en": "More load, shorter range."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        }
+      ]
     },
     {
       "id": "reverse-wrist-curl-barbell",
@@ -2064,7 +3502,32 @@
       "riskAreas": [
         "wrists"
       ],
-      "illustration": "wrist-curl"
+      "illustration": "wrist-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Paumes vers le haut",
+            "en": "Palms up"
+          },
+          "effect": {
+            "fr": "Devient la flexion des poignets : l'intérieur de l'avant-bras, plus de charge.",
+            "en": "Becomes the wrist curl: the inside of the forearm, more load."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre EZ",
+            "en": "EZ bar"
+          },
+          "effect": {
+            "fr": "Poignets moins tordus, plus confortable.",
+            "en": "Less wrist twist, more comfortable."
+          }
+        }
+      ]
     },
     {
       "id": "reverse-curl-ez-bar",
@@ -2113,7 +3576,35 @@
         "wrist-curl-barbell",
         "reverse-wrist-curl-barbell"
       ],
-      "illustration": "standing-curl"
+      "illustration": "standing-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Barre droite",
+            "en": "Straight bar"
+          },
+          "effect": {
+            "fr": "Plus de brachio-radial, mais plus dur pour les poignets.",
+            "en": "More brachioradialis, but harder on the wrists."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Paumes vers le haut",
+            "en": "Palms up"
+          },
+          "effect": {
+            "fr": "On repasse au curl classique : le biceps reprend le premier rôle.",
+            "en": "Back to the classic curl: the biceps takes the lead again."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        }
+      ]
     },
     {
       "id": "back-squat-barbell",
@@ -2168,7 +3659,63 @@
       "riskAreas": [
         "lowerBack"
       ],
-      "illustration": "back-squat"
+      "illustration": "back-squat",
+      "variants": [
+        {
+          "name": {
+            "fr": "Barre haute",
+            "en": "High bar"
+          },
+          "effect": {
+            "fr": "Barre sur les trapèzes, buste plus droit : plus de quadriceps.",
+            "en": "Bar on the traps, more upright torso: more quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre basse",
+            "en": "Low bar"
+          },
+          "effect": {
+            "fr": "Barre sur l'arrière des épaules, buste penché : plus de fessiers et d'ischios.",
+            "en": "Bar on the rear delts, torso leaning: more glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds larges, pointes ouvertes",
+            "en": "Wide stance, toes out"
+          },
+          "effect": {
+            "fr": "Plus d'adducteurs et de fessiers.",
+            "en": "More adductors and glutes."
+          },
+          "emphasis": [
+            "adductors",
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Talons surélevés",
+            "en": "Heels elevated"
+          },
+          "effect": {
+            "fr": "Genoux plus en avant : plus de quadriceps.",
+            "en": "Knees travel further forward: more quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "front-squat-barbell",
@@ -2223,7 +3770,42 @@
         "lowerBack",
         "wrists"
       ],
-      "illustration": "front-squat"
+      "illustration": "front-squat",
+      "variants": [
+        {
+          "name": {
+            "fr": "Prise olympique",
+            "en": "Clean grip"
+          },
+          "effect": {
+            "fr": "Barre sur les épaules, coudes hauts : la plus stable sous les charges lourdes.",
+            "en": "Bar on the shoulders, elbows high: the most stable under heavy loads."
+          }
+        },
+        {
+          "name": {
+            "fr": "Bras croisés",
+            "en": "Cross-arm grip"
+          },
+          "effect": {
+            "fr": "Plus simple avec des poignets raides, moins stable quand ça devient lourd.",
+            "en": "Easier with stiff wrists, less stable as the load gets heavy."
+          }
+        },
+        {
+          "name": {
+            "fr": "Talons surélevés",
+            "en": "Heels elevated"
+          },
+          "effect": {
+            "fr": "Genoux plus en avant : encore plus de quadriceps, buste plus droit.",
+            "en": "Knees further forward: even more quads, more upright torso."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "goblet-squat",
@@ -2273,7 +3855,36 @@
         "hack-squat-machine",
         "back-squat-barbell"
       ],
-      "illustration": "goblet-squat"
+      "illustration": "goblet-squat",
+      "variants": [
+        {
+          "name": {
+            "fr": "Talons surélevés",
+            "en": "Heels elevated"
+          },
+          "effect": {
+            "fr": "Genoux plus en avant : plus de quadriceps.",
+            "en": "Knees travel further forward: more quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds larges (sumo)",
+            "en": "Wide stance (sumo)"
+          },
+          "effect": {
+            "fr": "Plus d'adducteurs et de fessiers.",
+            "en": "More adductors and glutes."
+          },
+          "emphasis": [
+            "adductors",
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "hack-squat-machine",
@@ -2322,7 +3933,49 @@
         "back-squat-barbell",
         "front-squat-barbell"
       ],
-      "illustration": "hack-squat"
+      "illustration": "hack-squat",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pieds bas et serrés",
+            "en": "Feet low and close"
+          },
+          "effect": {
+            "fr": "Genoux loin devant : quadriceps au maximum.",
+            "en": "Knees far forward: the most quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds hauts",
+            "en": "Feet high"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'ischios.",
+            "en": "More glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds larges",
+            "en": "Wide stance"
+          },
+          "effect": {
+            "fr": "Plus d'adducteurs.",
+            "en": "More adductors."
+          },
+          "emphasis": [
+            "adductors"
+          ]
+        }
+      ]
     },
     {
       "id": "leg-press-machine",
@@ -2372,7 +4025,63 @@
         "back-squat-barbell",
         "goblet-squat"
       ],
-      "illustration": "leg-press"
+      "illustration": "leg-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pieds hauts sur la plateforme",
+            "en": "Feet high on the platform"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'ischios.",
+            "en": "More glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds bas",
+            "en": "Feet low"
+          },
+          "effect": {
+            "fr": "Genoux plus fléchis : plus de quadriceps.",
+            "en": "More knee bend: more quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds écartés",
+            "en": "Wide stance"
+          },
+          "effect": {
+            "fr": "Plus d'adducteurs et de fessiers.",
+            "en": "More adductors and glutes."
+          },
+          "emphasis": [
+            "adductors",
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Une jambe à la fois",
+            "en": "One leg at a time"
+          },
+          "effect": {
+            "fr": "Corrige une jambe plus faible ; charge bien plus légère.",
+            "en": "Evens out a weaker leg; much lighter load."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "walking-lunge-dumbbell",
@@ -2426,7 +4135,49 @@
       "riskAreas": [
         "knees"
       ],
-      "illustration": "walking-lunge"
+      "illustration": "walking-lunge",
+      "variants": [
+        {
+          "name": {
+            "fr": "Grand pas",
+            "en": "Long stride"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'ischios.",
+            "en": "More glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Petit pas",
+            "en": "Short stride"
+          },
+          "effect": {
+            "fr": "Genou plus avancé : plus de quadriceps.",
+            "en": "Knee further forward: more quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Buste penché en avant",
+            "en": "Leaning forward"
+          },
+          "effect": {
+            "fr": "Plus de fessiers.",
+            "en": "More glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "bulgarian-split-squat",
@@ -2480,7 +4231,48 @@
       "riskAreas": [
         "knees"
       ],
-      "illustration": "bulgarian-split-squat"
+      "illustration": "bulgarian-split-squat",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pied avant loin du banc",
+            "en": "Front foot far from the bench"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'étirement de la hanche.",
+            "en": "More glutes and more hip stretch."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pied avant proche du banc",
+            "en": "Front foot close to the bench"
+          },
+          "effect": {
+            "fr": "Genou plus avancé : plus de quadriceps.",
+            "en": "Knee further forward: more quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Buste penché en avant",
+            "en": "Leaning forward"
+          },
+          "effect": {
+            "fr": "Plus de fessiers.",
+            "en": "More glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "reverse-lunge-dumbbell",
@@ -2533,7 +4325,36 @@
       "riskAreas": [
         "knees"
       ],
-      "illustration": "reverse-lunge"
+      "illustration": "reverse-lunge",
+      "variants": [
+        {
+          "name": {
+            "fr": "Grand pas",
+            "en": "Long stride"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'ischios.",
+            "en": "More glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pied avant sur une marche",
+            "en": "Front foot on a step"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude : plus de fessiers.",
+            "en": "More range: more glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "step-up-dumbbell",
@@ -2584,7 +4405,35 @@
         "reverse-lunge-dumbbell",
         "walking-lunge-dumbbell"
       ],
-      "illustration": "step-up"
+      "illustration": "step-up",
+      "variants": [
+        {
+          "name": {
+            "fr": "Banc haut",
+            "en": "High box"
+          },
+          "effect": {
+            "fr": "Hanche très fléchie : plus de fessiers.",
+            "en": "Hip deeply bent: more glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Banc bas",
+            "en": "Low box"
+          },
+          "effect": {
+            "fr": "Plus de quadriceps, plus facile à charger.",
+            "en": "More quads, easier to load."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "deadlift-barbell",
@@ -2640,7 +4489,56 @@
       "riskAreas": [
         "lowerBack"
       ],
-      "illustration": "deadlift"
+      "illustration": "deadlift",
+      "variants": [
+        {
+          "name": {
+            "fr": "Double pronation",
+            "en": "Double overhand"
+          },
+          "effect": {
+            "fr": "Renforce le plus la poigne, mais lâche la première sous les charges lourdes.",
+            "en": "Builds grip the most, but it gives out first under heavy loads."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise mixte",
+            "en": "Mixed grip"
+          },
+          "effect": {
+            "fr": "Une main en supination : la barre ne roule plus. Alternez les côtés.",
+            "en": "One palm up: the bar stops rolling. Alternate sides."
+          }
+        },
+        {
+          "name": {
+            "fr": "Prise crochet",
+            "en": "Hook grip"
+          },
+          "effect": {
+            "fr": "Le pouce coincé sous les doigts : très solide, inconfortable au début.",
+            "en": "Thumb trapped under the fingers: very secure, uncomfortable at first."
+          }
+        },
+        {
+          "name": {
+            "fr": "Sumo",
+            "en": "Sumo stance"
+          },
+          "effect": {
+            "fr": "Pieds larges, buste droit : plus de quadriceps et d'adducteurs, moins de lombaires.",
+            "en": "Wide feet, upright torso: more quads and adductors, less lower back."
+          },
+          "emphasis": [
+            "quads",
+            "adductors"
+          ]
+        }
+      ]
     },
     {
       "id": "romanian-deadlift-barbell",
@@ -2694,7 +4592,45 @@
       "riskAreas": [
         "lowerBack"
       ],
-      "illustration": "romanian-deadlift"
+      "illustration": "romanian-deadlift",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambes presque tendues",
+            "en": "Legs nearly straight"
+          },
+          "effect": {
+            "fr": "Étirement maximal des ischios.",
+            "en": "The deepest hamstring stretch."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Genoux plus fléchis",
+            "en": "More knee bend"
+          },
+          "effect": {
+            "fr": "Plus de fessiers, moins d'étirement des ischios.",
+            "en": "More glutes, less hamstring stretch."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Avec sangles",
+            "en": "With straps"
+          },
+          "effect": {
+            "fr": "La poigne ne lâche plus avant les ischios.",
+            "en": "Your grip no longer gives out before your hamstrings."
+          }
+        }
+      ]
     },
     {
       "id": "romanian-deadlift-dumbbell",
@@ -2745,7 +4681,35 @@
         "single-leg-romanian-deadlift",
         "hip-thrust-barbell"
       ],
-      "illustration": "romanian-deadlift"
+      "illustration": "romanian-deadlift",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambes presque tendues",
+            "en": "Legs nearly straight"
+          },
+          "effect": {
+            "fr": "Étirement maximal des ischios.",
+            "en": "The deepest hamstring stretch."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Genoux plus fléchis",
+            "en": "More knee bend"
+          },
+          "effect": {
+            "fr": "Plus de fessiers, moins d'étirement des ischios.",
+            "en": "More glutes, less hamstring stretch."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "single-leg-romanian-deadlift",
@@ -2797,7 +4761,46 @@
         "romanian-deadlift-barbell",
         "hip-thrust-barbell"
       ],
-      "illustration": "single-leg-rdl"
+      "illustration": "single-leg-rdl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Haltère dans la main opposée",
+            "en": "Weight in the opposite hand"
+          },
+          "effect": {
+            "fr": "Plus de fessier moyen pour tenir la hanche droite.",
+            "en": "More glute medius to keep the hip level."
+          },
+          "emphasis": [
+            "glutes",
+            "abductors"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Haltère du même côté",
+            "en": "Weight on the same side"
+          },
+          "effect": {
+            "fr": "Plus stable : la version pour apprendre.",
+            "en": "More stable: the version to learn with."
+          }
+        },
+        {
+          "name": {
+            "fr": "Une main sur un appui",
+            "en": "One hand on a support"
+          },
+          "effect": {
+            "fr": "Moins d'équilibre à gérer : plus de charge sur l'ischio.",
+            "en": "Less balance to manage: more load on the hamstring."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        }
+      ]
     },
     {
       "id": "hip-thrust-barbell",
@@ -2847,7 +4850,62 @@
         "romanian-deadlift-dumbbell",
         "deadlift-barbell"
       ],
-      "illustration": "hip-thrust"
+      "illustration": "hip-thrust",
+      "variants": [
+        {
+          "name": {
+            "fr": "Tibias verticaux en haut",
+            "en": "Shins vertical at the top"
+          },
+          "effect": {
+            "fr": "La position de référence : le plus de fessiers.",
+            "en": "The reference position: the most glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds plus loin",
+            "en": "Feet further away"
+          },
+          "effect": {
+            "fr": "Plus d'ischios.",
+            "en": "More hamstrings."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds plus proches",
+            "en": "Feet closer"
+          },
+          "effect": {
+            "fr": "Plus de quadriceps.",
+            "en": "More quads."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds écartés, pointes ouvertes",
+            "en": "Wide stance, toes out"
+          },
+          "effect": {
+            "fr": "Plus de fessier moyen, sur le côté de la hanche.",
+            "en": "More glute medius, on the side of the hip."
+          },
+          "emphasis": [
+            "glutes",
+            "abductors"
+          ]
+        }
+      ]
     },
     {
       "id": "lying-leg-curl-machine",
@@ -2897,7 +4955,35 @@
         "stability-ball-leg-curl",
         "nordic-hamstring-curl"
       ],
-      "illustration": "lying-leg-curl"
+      "illustration": "lying-leg-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pointes tirées vers soi",
+            "en": "Toes pulled up"
+          },
+          "effect": {
+            "fr": "Les mollets aident : on lève plus lourd.",
+            "en": "The calves help: you lift heavier."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pointes tendues",
+            "en": "Toes pointed"
+          },
+          "effect": {
+            "fr": "Mollets hors jeu : les ischios travaillent seuls.",
+            "en": "Calves taken out: the hamstrings work alone."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        }
+      ]
     },
     {
       "id": "seated-leg-curl-machine",
@@ -2946,7 +5032,35 @@
         "stability-ball-leg-curl",
         "nordic-hamstring-curl"
       ],
-      "illustration": "seated-leg-curl"
+      "illustration": "seated-leg-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Buste penché en avant",
+            "en": "Leaning forward"
+          },
+          "effect": {
+            "fr": "Ischios plus étirés : ils travaillent sur une plus grande longueur.",
+            "en": "Hamstrings more stretched: they work over a longer length."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pointes tendues",
+            "en": "Toes pointed"
+          },
+          "effect": {
+            "fr": "Mollets hors jeu : les ischios travaillent seuls.",
+            "en": "Calves taken out: the hamstrings work alone."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        }
+      ]
     },
     {
       "id": "nordic-hamstring-curl",
@@ -2996,7 +5110,35 @@
         "seated-leg-curl-machine",
         "stability-ball-leg-curl"
       ],
-      "illustration": "nordic-curl"
+      "illustration": "nordic-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Descente seule",
+            "en": "Lowering only"
+          },
+          "effect": {
+            "fr": "Freiner la chute puis repousser le sol avec les mains : la version pour débuter.",
+            "en": "Brake the fall, then push off the floor with your hands: the starter version."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Avec élastique",
+            "en": "Band-assisted"
+          },
+          "effect": {
+            "fr": "L'élastique aide en bas : amplitude complète plus tôt.",
+            "en": "The band helps at the bottom: full range sooner."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        }
+      ]
     },
     {
       "id": "stability-ball-leg-curl",
@@ -3046,7 +5188,35 @@
         "seated-leg-curl-machine",
         "nordic-hamstring-curl"
       ],
-      "illustration": "ball-leg-curl"
+      "illustration": "ball-leg-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Une jambe",
+            "en": "Single leg"
+          },
+          "effect": {
+            "fr": "Deux fois plus de charge par ischio, plus de stabilité requise.",
+            "en": "Twice the load per hamstring, more stability needed."
+          },
+          "emphasis": [
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Bassin gardé en haut",
+            "en": "Hips kept up"
+          },
+          "effect": {
+            "fr": "Garder les hanches levées tout du long : plus de fessiers.",
+            "en": "Keep the hips up throughout: more glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "leg-extension-machine",
@@ -3096,7 +5266,35 @@
       "riskAreas": [
         "knees"
       ],
-      "illustration": "leg-extension"
+      "illustration": "leg-extension",
+      "variants": [
+        {
+          "name": {
+            "fr": "Dossier incliné vers l'arrière",
+            "en": "Seat reclined"
+          },
+          "effect": {
+            "fr": "Hanches ouvertes : le droit fémoral, en haut de la cuisse, travaille plus.",
+            "en": "Hips open: the rectus femoris, at the top of the thigh, works more."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Une jambe à la fois",
+            "en": "One leg at a time"
+          },
+          "effect": {
+            "fr": "Corrige une jambe plus faible.",
+            "en": "Evens out a weaker leg."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "single-leg-extension-machine",
@@ -3146,7 +5344,22 @@
       "riskAreas": [
         "knees"
       ],
-      "illustration": "single-leg-extension"
+      "illustration": "single-leg-extension",
+      "variants": [
+        {
+          "name": {
+            "fr": "Dossier incliné vers l'arrière",
+            "en": "Seat reclined"
+          },
+          "effect": {
+            "fr": "Hanches ouvertes : le droit fémoral, en haut de la cuisse, travaille plus.",
+            "en": "Hips open: the rectus femoris, at the top of the thigh, works more."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "sissy-squat",
@@ -3198,7 +5411,35 @@
       "riskAreas": [
         "knees"
       ],
-      "illustration": "sissy-squat"
+      "illustration": "sissy-squat",
+      "variants": [
+        {
+          "name": {
+            "fr": "Avec appui",
+            "en": "With support"
+          },
+          "effect": {
+            "fr": "Une main sur un poteau : on se concentre sur les quadriceps, pas l'équilibre.",
+            "en": "One hand on a post: focus on the quads, not balance."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Lesté",
+            "en": "Weighted"
+          },
+          "effect": {
+            "fr": "Un disque contre la poitrine pour progresser.",
+            "en": "A plate against the chest to progress."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
     },
     {
       "id": "spanish-squat-band",
@@ -3295,7 +5536,35 @@
         "band-lateral-walk",
         "side-lying-hip-abduction"
       ],
-      "illustration": "hip-abduction-machine"
+      "illustration": "hip-abduction-machine",
+      "variants": [
+        {
+          "name": {
+            "fr": "Buste penché en avant",
+            "en": "Leaning forward"
+          },
+          "effect": {
+            "fr": "Plus de grand fessier.",
+            "en": "More gluteus maximus."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Buste droit",
+            "en": "Upright torso"
+          },
+          "effect": {
+            "fr": "Plus de fessier moyen, sur le côté de la hanche.",
+            "en": "More glute medius, on the side of the hip."
+          },
+          "emphasis": [
+            "abductors"
+          ]
+        }
+      ]
     },
     {
       "id": "cable-hip-abduction",
@@ -3345,7 +5614,35 @@
         "band-lateral-walk",
         "side-lying-hip-abduction"
       ],
-      "illustration": "cable-hip-abduction"
+      "illustration": "cable-hip-abduction",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambe légèrement en arrière",
+            "en": "Leg slightly behind"
+          },
+          "effect": {
+            "fr": "Plus de fessiers.",
+            "en": "More glutes."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Jambe tendue sur le côté",
+            "en": "Leg straight out to the side"
+          },
+          "effect": {
+            "fr": "Plus de fessier moyen.",
+            "en": "More glute medius."
+          },
+          "emphasis": [
+            "abductors"
+          ]
+        }
+      ]
     },
     {
       "id": "band-lateral-walk",
@@ -3395,7 +5692,46 @@
         "cable-hip-abduction",
         "side-lying-hip-abduction"
       ],
-      "illustration": "band-lateral-walk"
+      "illustration": "band-lateral-walk",
+      "variants": [
+        {
+          "name": {
+            "fr": "Élastique au-dessus des genoux",
+            "en": "Band above the knees"
+          },
+          "effect": {
+            "fr": "La version la plus facile.",
+            "en": "The easiest version."
+          }
+        },
+        {
+          "name": {
+            "fr": "Élastique aux chevilles",
+            "en": "Band at the ankles"
+          },
+          "effect": {
+            "fr": "Levier plus long : plus dur.",
+            "en": "Longer lever: harder."
+          },
+          "emphasis": [
+            "abductors"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Élastique autour des pieds",
+            "en": "Band around the feet"
+          },
+          "effect": {
+            "fr": "Le plus de fessier moyen, en restant bien accroupi.",
+            "en": "The most glute medius, staying low in a squat."
+          },
+          "emphasis": [
+            "glutes",
+            "abductors"
+          ]
+        }
+      ]
     },
     {
       "id": "side-lying-hip-abduction",
@@ -3443,7 +5779,36 @@
         "cable-hip-abduction",
         "band-lateral-walk"
       ],
-      "illustration": "side-lying-abduction"
+      "illustration": "side-lying-abduction",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambe légèrement en arrière",
+            "en": "Leg slightly behind"
+          },
+          "effect": {
+            "fr": "Pointe vers le bas : plus de fessier moyen.",
+            "en": "Toes pointing down: more glute medius."
+          },
+          "emphasis": [
+            "abductors",
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Élastique aux chevilles",
+            "en": "Band at the ankles"
+          },
+          "effect": {
+            "fr": "Plus de résistance pour progresser.",
+            "en": "More resistance to progress."
+          },
+          "emphasis": [
+            "abductors"
+          ]
+        }
+      ]
     },
     {
       "id": "hip-adduction-machine",
@@ -3539,7 +5904,22 @@
         "copenhagen-plank",
         "side-lying-hip-adduction"
       ],
-      "illustration": "cable-hip-adduction"
+      "illustration": "cable-hip-adduction",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambe qui croise devant",
+            "en": "Leg crossing in front"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude en fin de mouvement.",
+            "en": "More range at the end of the movement."
+          },
+          "emphasis": [
+            "adductors"
+          ]
+        }
+      ]
     },
     {
       "id": "copenhagen-plank",
@@ -3590,7 +5970,35 @@
         "side-lying-hip-adduction"
       ],
       "tracksDuration": true,
-      "illustration": "copenhagen-plank"
+      "illustration": "copenhagen-plank",
+      "variants": [
+        {
+          "name": {
+            "fr": "Genou en appui",
+            "en": "Knee on the bench"
+          },
+          "effect": {
+            "fr": "Levier court : la version pour débuter.",
+            "en": "Short lever: the starter version."
+          },
+          "emphasis": [
+            "adductors"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pied en appui",
+            "en": "Foot on the bench"
+          },
+          "effect": {
+            "fr": "Levier long : bien plus dur pour les adducteurs.",
+            "en": "Long lever: much harder on the adductors."
+          },
+          "emphasis": [
+            "adductors"
+          ]
+        }
+      ]
     },
     {
       "id": "side-lying-hip-adduction",
@@ -3684,7 +6092,35 @@
         "leg-press-calf-raise",
         "single-leg-calf-raise-dumbbell"
       ],
-      "illustration": "seated-calf-raise"
+      "illustration": "seated-calf-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambes tendues",
+            "en": "Straight legs"
+          },
+          "effect": {
+            "fr": "Version debout ou à la presse : le gastrocnémien, la partie visible, travaille plus.",
+            "en": "Standing or leg press version: the gastrocnemius, the visible part, works more."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pause en bas",
+            "en": "Pause at the bottom"
+          },
+          "effect": {
+            "fr": "Deux secondes en étirement : supprime le rebond du tendon.",
+            "en": "Two seconds in the stretch: removes the tendon bounce."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        }
+      ]
     },
     {
       "id": "standing-calf-raise-machine",
@@ -3731,7 +6167,48 @@
         "leg-press-calf-raise",
         "single-leg-calf-raise-dumbbell"
       ],
-      "illustration": "standing-calf-raise"
+      "illustration": "standing-calf-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pointes vers l'extérieur",
+            "en": "Toes out"
+          },
+          "effect": {
+            "fr": "Plus de chef interne du mollet.",
+            "en": "More of the inner calf head."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pointes vers l'intérieur",
+            "en": "Toes in"
+          },
+          "effect": {
+            "fr": "Plus de chef externe du mollet.",
+            "en": "More of the outer calf head."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Genoux fléchis",
+            "en": "Knees bent"
+          },
+          "effect": {
+            "fr": "Le soléaire, sous le mollet, prend le relais : c'est la version assise.",
+            "en": "The soleus, under the calf, takes over: that's the seated version."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        }
+      ]
     },
     {
       "id": "leg-press-calf-raise",
@@ -3778,7 +6255,35 @@
         "standing-calf-raise-machine",
         "single-leg-calf-raise-dumbbell"
       ],
-      "illustration": "leg-press-calf-raise"
+      "illustration": "leg-press-calf-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pointes vers l'extérieur",
+            "en": "Toes out"
+          },
+          "effect": {
+            "fr": "Plus de chef interne du mollet.",
+            "en": "More of the inner calf head."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pointes vers l'intérieur",
+            "en": "Toes in"
+          },
+          "effect": {
+            "fr": "Plus de chef externe du mollet.",
+            "en": "More of the outer calf head."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        }
+      ]
     },
     {
       "id": "single-leg-calf-raise-dumbbell",
@@ -3825,7 +6330,35 @@
         "standing-calf-raise-machine",
         "leg-press-calf-raise"
       ],
-      "illustration": "single-leg-calf-raise"
+      "illustration": "single-leg-calf-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Genou fléchi",
+            "en": "Knee bent"
+          },
+          "effect": {
+            "fr": "Plus de soléaire, le muscle sous le mollet.",
+            "en": "More soleus, the muscle under the calf."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Sur une marche",
+            "en": "On a step"
+          },
+          "effect": {
+            "fr": "Talon sous la marche : plus d'amplitude et d'étirement.",
+            "en": "Heel below the step: more range and stretch."
+          },
+          "emphasis": [
+            "calves"
+          ]
+        }
+      ]
     },
     {
       "id": "crunch-machine",
@@ -3874,7 +6407,22 @@
         "reverse-crunch",
         "hanging-leg-raise"
       ],
-      "illustration": "machine-crunch"
+      "illustration": "machine-crunch",
+      "variants": [
+        {
+          "name": {
+            "fr": "Rotation en bas",
+            "en": "Twist at the bottom"
+          },
+          "effect": {
+            "fr": "Tourner le buste d'un côté : les obliques s'ajoutent.",
+            "en": "Turn the torso to one side: the obliques join in."
+          },
+          "emphasis": [
+            "obliques"
+          ]
+        }
+      ]
     },
     {
       "id": "cable-crunch",
@@ -3923,7 +6471,35 @@
         "reverse-crunch",
         "hanging-leg-raise"
       ],
-      "illustration": "cable-crunch"
+      "illustration": "cable-crunch",
+      "variants": [
+        {
+          "name": {
+            "fr": "Rotation en bas",
+            "en": "Twist at the bottom"
+          },
+          "effect": {
+            "fr": "Tourner le buste vers un genou : les obliques s'ajoutent.",
+            "en": "Turn the torso towards a knee: the obliques join in."
+          },
+          "emphasis": [
+            "obliques"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Corde contre le front",
+            "en": "Rope against the forehead"
+          },
+          "effect": {
+            "fr": "Les bras ne tirent plus : seuls les abdos enroulent le buste.",
+            "en": "The arms stop pulling: only the abs curl the torso."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        }
+      ]
     },
     {
       "id": "hanging-leg-raise",
@@ -3974,7 +6550,62 @@
         "cable-crunch",
         "crunch-machine"
       ],
-      "illustration": "hanging-leg-raise"
+      "illustration": "hanging-leg-raise",
+      "variants": [
+        {
+          "name": {
+            "fr": "Genoux fléchis",
+            "en": "Knees bent"
+          },
+          "effect": {
+            "fr": "Levier court : la version pour débuter.",
+            "en": "Short lever: the starter version."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Jambes tendues",
+            "en": "Straight legs"
+          },
+          "effect": {
+            "fr": "Levier long : bien plus dur.",
+            "en": "Long lever: much harder."
+          },
+          "emphasis": [
+            "abs",
+            "hipFlexors"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Bassin enroulé",
+            "en": "Pelvis curled up"
+          },
+          "effect": {
+            "fr": "Sans enrouler le bassin, ce sont surtout les fléchisseurs de hanche qui lèvent.",
+            "en": "Without curling the pelvis, it's mostly the hip flexors doing the lifting."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Avec rotation",
+            "en": "With a twist"
+          },
+          "effect": {
+            "fr": "Lever les genoux vers un côté : plus d'obliques.",
+            "en": "Raise the knees to one side: more obliques."
+          },
+          "emphasis": [
+            "obliques"
+          ]
+        }
+      ]
     },
     {
       "id": "reverse-crunch",
@@ -4023,7 +6654,35 @@
         "cable-crunch",
         "crunch-machine"
       ],
-      "illustration": "reverse-crunch"
+      "illustration": "reverse-crunch",
+      "variants": [
+        {
+          "name": {
+            "fr": "Sur banc incliné",
+            "en": "On an incline bench"
+          },
+          "effect": {
+            "fr": "Tête en haut : plus de résistance.",
+            "en": "Head up the bench: more resistance."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Jambes plus tendues",
+            "en": "Straighter legs"
+          },
+          "effect": {
+            "fr": "Levier plus long : plus dur.",
+            "en": "Longer lever: harder."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        }
+      ]
     },
     {
       "id": "plank",
@@ -4075,7 +6734,46 @@
         "pallof-press-cable"
       ],
       "tracksDuration": true,
-      "illustration": "plank"
+      "illustration": "plank",
+      "variants": [
+        {
+          "name": {
+            "fr": "Sur les mains",
+            "en": "On the hands"
+          },
+          "effect": {
+            "fr": "Bras tendus : plus facile.",
+            "en": "Straight arms: easier."
+          }
+        },
+        {
+          "name": {
+            "fr": "Coudes avancés",
+            "en": "Elbows further forward"
+          },
+          "effect": {
+            "fr": "Coudes devant les épaules : levier long, bien plus d'abdos.",
+            "en": "Elbows ahead of the shoulders: long lever, far more abs."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Fessiers serrés, bassin rentré",
+            "en": "Glutes squeezed, pelvis tucked"
+          },
+          "effect": {
+            "fr": "Plus dur à durée égale : les abdos ne peuvent plus se reposer.",
+            "en": "Harder for the same time: the abs can no longer rest."
+          },
+          "emphasis": [
+            "abs",
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "side-plank",
@@ -4127,7 +6825,35 @@
         "pallof-press-cable"
       ],
       "tracksDuration": true,
-      "illustration": "side-plank"
+      "illustration": "side-plank",
+      "variants": [
+        {
+          "name": {
+            "fr": "Sur les genoux",
+            "en": "On the knees"
+          },
+          "effect": {
+            "fr": "Levier court : plus facile.",
+            "en": "Short lever: easier."
+          },
+          "emphasis": [
+            "obliques"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Jambe du dessus levée",
+            "en": "Top leg raised"
+          },
+          "effect": {
+            "fr": "Plus de fessier moyen.",
+            "en": "More glute medius."
+          },
+          "emphasis": [
+            "abductors"
+          ]
+        }
+      ]
     },
     {
       "id": "dead-bug",
@@ -4177,7 +6903,36 @@
         "side-plank",
         "pallof-press-cable"
       ],
-      "illustration": "dead-bug"
+      "illustration": "dead-bug",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambes seules",
+            "en": "Legs only"
+          },
+          "effect": {
+            "fr": "Bras fixes : la version pour débuter.",
+            "en": "Arms still: the starter version."
+          },
+          "emphasis": [
+            "abs"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Élastique tenu au-dessus de la tête",
+            "en": "Band held overhead"
+          },
+          "effect": {
+            "fr": "Tirer sur l'élastique : le gainage est plus intense.",
+            "en": "Pulling on the band makes the bracing harder."
+          },
+          "emphasis": [
+            "abs",
+            "obliques"
+          ]
+        }
+      ]
     },
     {
       "id": "pallof-press-cable",
@@ -4227,7 +6982,36 @@
         "side-plank",
         "dead-bug"
       ],
-      "illustration": "pallof-press"
+      "illustration": "pallof-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "À genoux",
+            "en": "Kneeling"
+          },
+          "effect": {
+            "fr": "Hanches fixées : les abdos et obliques travaillent seuls.",
+            "en": "Hips locked: the abs and obliques work alone."
+          },
+          "emphasis": [
+            "obliques"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds serrés",
+            "en": "Feet together"
+          },
+          "effect": {
+            "fr": "Base étroite : plus dur de résister à la rotation.",
+            "en": "Narrow base: harder to resist the rotation."
+          },
+          "emphasis": [
+            "obliques",
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "assisted-dips-machine",
@@ -4280,7 +7064,36 @@
       "riskAreas": [
         "shoulders"
       ],
-      "illustration": "assisted-dips"
+      "illustration": "assisted-dips",
+      "variants": [
+        {
+          "name": {
+            "fr": "Buste droit",
+            "en": "Upright torso"
+          },
+          "effect": {
+            "fr": "Les triceps sont au premier plan.",
+            "en": "The triceps take the lead."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Buste penché en avant",
+            "en": "Leaning forward"
+          },
+          "effect": {
+            "fr": "Plus de bas des pectoraux et d'épaules avant.",
+            "en": "More lower chest and front delts."
+          },
+          "emphasis": [
+            "chest",
+            "frontDelts"
+          ]
+        }
+      ]
     },
     {
       "id": "close-grip-lat-pulldown-cable",
@@ -4332,7 +7145,50 @@
         "lat-pulldown-machine",
         "assisted-pull-up-machine"
       ],
-      "illustration": "lat-pulldown"
+      "illustration": "lat-pulldown",
+      "variants": [
+        {
+          "name": {
+            "fr": "Triangle (prise neutre)",
+            "en": "V-bar (neutral grip)"
+          },
+          "effect": {
+            "fr": "Coudes devant : bas du dorsal, grande amplitude.",
+            "en": "Elbows forward: lower lats, a long range."
+          },
+          "emphasis": [
+            "lats"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre serrée en supination",
+            "en": "Close underhand bar"
+          },
+          "effect": {
+            "fr": "Paumes vers soi : plus de biceps.",
+            "en": "Palms facing you: more biceps."
+          },
+          "emphasis": [
+            "lats",
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Prise large en pronation",
+            "en": "Wide overhand grip"
+          },
+          "effect": {
+            "fr": "Retour au tirage classique : moins de biceps, plus de haut du dos.",
+            "en": "Back to the classic pulldown: less biceps, more upper back."
+          },
+          "emphasis": [
+            "lats",
+            "upperBack"
+          ]
+        }
+      ]
     },
     {
       "id": "dumbbell-curl",
@@ -4381,7 +7237,48 @@
         "cable-curl",
         "preacher-curl-machine"
       ],
-      "illustration": "standing-curl"
+      "illustration": "standing-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Avec rotation du poignet",
+            "en": "With wrist rotation"
+          },
+          "effect": {
+            "fr": "La paume tourne vers le haut en montant : le biceps fait tout son travail.",
+            "en": "The palm turns up as you lift: the biceps does its full job."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Sur banc incliné",
+            "en": "On an incline bench"
+          },
+          "effect": {
+            "fr": "Bras derrière le corps : biceps étiré, plus de longue portion.",
+            "en": "Arms behind the body: biceps stretched, more long head."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Curl concentré",
+            "en": "Concentration curl"
+          },
+          "effect": {
+            "fr": "Coude calé sur la cuisse : aucune triche possible.",
+            "en": "Elbow braced on the thigh: no cheating possible."
+          },
+          "emphasis": [
+            "biceps"
+          ]
+        }
+      ]
     },
     {
       "id": "rope-pushdown-cable",
@@ -4428,7 +7325,35 @@
         "overhead-triceps-extension-cable",
         "triceps-extension-machine"
       ],
-      "illustration": "pushdown"
+      "illustration": "pushdown",
+      "variants": [
+        {
+          "name": {
+            "fr": "Ouvrir la corde en bas",
+            "en": "Spread the rope at the bottom"
+          },
+          "effect": {
+            "fr": "Contraction plus complète, surtout du chef latéral.",
+            "en": "A fuller squeeze, especially of the lateral head."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Barre droite",
+            "en": "Straight bar"
+          },
+          "effect": {
+            "fr": "Plus de charge, moins d'amplitude en bas.",
+            "en": "More load, less range at the bottom."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "triceps-extension-machine",
@@ -4527,7 +7452,35 @@
         "incline-chest-press-machine",
         "bench-press-dumbbell"
       ],
-      "illustration": "seated-decline-press"
+      "illustration": "seated-decline-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Poignées horizontales",
+            "en": "Horizontal handles"
+          },
+          "effect": {
+            "fr": "Coudes ouverts : le bas des pectoraux travaille le plus.",
+            "en": "Elbows out: the lower chest works the most."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Poignées verticales",
+            "en": "Vertical handles"
+          },
+          "effect": {
+            "fr": "Coudes rentrés : plus de triceps.",
+            "en": "Elbows tucked: more triceps."
+          },
+          "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
     },
     {
       "id": "back-extension-machine",
@@ -4580,7 +7533,36 @@
       "riskAreas": [
         "lowerBack"
       ],
-      "illustration": "back-extension-machine"
+      "illustration": "back-extension-machine",
+      "variants": [
+        {
+          "name": {
+            "fr": "Dos qui s'enroule",
+            "en": "Back rounding"
+          },
+          "effect": {
+            "fr": "Bassin fixe, la colonne s'enroule : plus de lombaires.",
+            "en": "Hips fixed, the spine curls: more lower back."
+          },
+          "emphasis": [
+            "lowerBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Dos droit, plié aux hanches",
+            "en": "Flat back, hinging at the hips"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'ischios.",
+            "en": "More glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        }
+      ]
     },
     {
       "id": "hyperextension",
@@ -4633,7 +7615,49 @@
       "riskAreas": [
         "lowerBack"
       ],
-      "illustration": "hyperextension"
+      "illustration": "hyperextension",
+      "variants": [
+        {
+          "name": {
+            "fr": "Dos qui s'enroule",
+            "en": "Back rounding"
+          },
+          "effect": {
+            "fr": "Bassin fixe, la colonne s'enroule : plus de lombaires.",
+            "en": "Hips fixed, the spine curls: more lower back."
+          },
+          "emphasis": [
+            "lowerBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Dos droit, plié aux hanches",
+            "en": "Flat back, hinging at the hips"
+          },
+          "effect": {
+            "fr": "Plus de fessiers et d'ischios.",
+            "en": "More glutes and hamstrings."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Pieds ouverts, dos rond en haut",
+            "en": "Toes out, upper back rounded"
+          },
+          "effect": {
+            "fr": "La version qui cible le plus les fessiers.",
+            "en": "The version that targets the glutes the most."
+          },
+          "emphasis": [
+            "glutes"
+          ]
+        }
+      ]
     },
     {
       "id": "seated-wrist-curl-dumbbell",
@@ -4683,7 +7707,35 @@
       "riskAreas": [
         "wrists"
       ],
-      "illustration": "wrist-curl"
+      "illustration": "wrist-curl",
+      "variants": [
+        {
+          "name": {
+            "fr": "Paumes vers le bas",
+            "en": "Palms down"
+          },
+          "effect": {
+            "fr": "Les extenseurs, sur le dessus de l'avant-bras ; charge plus légère.",
+            "en": "The extensors, on top of the forearm; lighter load."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude en laissant l'haltère rouler au bout des doigts.",
+            "en": "More range by letting the dumbbell roll to the fingertips."
+          },
+          "emphasis": [
+            "forearms"
+          ]
+        }
+      ]
     }
   ]
 }

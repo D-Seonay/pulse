@@ -167,3 +167,30 @@ func rejectsMalformedIDs(id: String) {
     exercises[1].riskAreas = [.knees, .wrists]
     #expect(rules(Fixtures.library(exercises: exercises)) == [.riskAreas])
 }
+
+@Test func acceptsWellFormedVariants() {
+    var exercises = Fixtures.fourExercises(pattern: .squat)
+    exercises[0].variants = [
+        ExerciseVariant(name: LocalizedText(fr: "Barre haute", en: "High bar"),
+                        effect: LocalizedText(fr: "Plus de quadriceps.", en: "More quads."), emphasis: [.quads]),
+        ExerciseVariant(name: LocalizedText(fr: "Barre basse", en: "Low bar"),
+                        effect: LocalizedText(fr: "Plus de fessiers.", en: "More glutes."))
+    ]
+    #expect(rules(Fixtures.library(exercises: exercises)).isEmpty)
+}
+
+@Test func rejectsMalformedVariants() {
+    let good = ExerciseVariant(name: LocalizedText(fr: "Barre haute", en: "High bar"),
+                               effect: LocalizedText(fr: "Plus de quadriceps.", en: "More quads."))
+    var missingEnglish = good
+    missingEnglish.effect.en = nil
+    var longName = good
+    longName.name.fr = String(repeating: "a", count: 41)
+    var doubledMuscle = good
+    doubledMuscle.emphasis = [.quads, .quads]
+    for variants in [[missingEnglish], [longName], [doubledMuscle], [good, good], Array(repeating: good, count: 5)] {
+        var exercises = Fixtures.fourExercises(pattern: .squat)
+        exercises[0].variants = variants
+        #expect(rules(Fixtures.library(exercises: exercises)).contains(.variants))
+    }
+}
