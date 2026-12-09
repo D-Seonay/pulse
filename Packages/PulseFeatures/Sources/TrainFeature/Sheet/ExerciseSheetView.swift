@@ -9,6 +9,7 @@ import SwiftUI
 public struct ExerciseSheetView: View {
     @State private var model: ExerciseSheetModel
     @State private var opened: ExerciseReference?
+    @State private var openedMuscle: Muscle?
     @State private var isEditing = false
     @State private var hasLoaded = false
     @Environment(\.dismiss) private var dismiss
@@ -71,6 +72,9 @@ public struct ExerciseSheetView: View {
         .navigationDestination(item: $opened) { reference in
             ExerciseSheetView(model: model.sheet(for: reference))
         }
+        .navigationDestination(item: $openedMuscle) { muscle in
+            MuscleDetailView(model: model.muscleDetail(for: muscle))
+        }
         .sheet(isPresented: $isEditing) {
             NavigationStack {
                 if let editor = model.editor() {
@@ -89,7 +93,7 @@ public struct ExerciseSheetView: View {
     private var pane: some View {
         switch model.tab {
         case .technique:
-            TechniquePane(model: model)
+            TechniquePane(model: model) { openedMuscle = $0 }
         case .progression:
             ProgressionPane(model: model) { opened = $0 }
         case .alternatives:
@@ -110,12 +114,12 @@ private extension ExerciseSheetTab {
 
 // MARK: - Technique
 
-/// La silhouette qui fait le mouvement (#183), la carte musculaire, le matériel et le plan de mouvement, les prises et
-/// variantes avec ce qu'elles changent, puis les consignes, les erreurs à éviter et le rappel des douleurs. Un exercice perso
-/// n'a que ce qu'il possède : ni illustration, ni variantes, ni consignes, ni erreurs.
+/// La silhouette qui fait le mouvement (#183), la carte musculaire avec le rôle de chaque muscle, le matériel et le plan de
+/// mouvement, les prises et variantes avec ce qu'elles changent, puis les consignes, les erreurs à éviter et le rappel des
+/// douleurs. Un exercice perso n'a que ce qu'il possède : ni illustration, ni variantes, ni consignes, ni erreurs.
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
-    @Environment(\.pulseTheme) private var theme
+    let onOpenMuscle: (Muscle) -> Void
 
     var body: some View {
         if let info = model.info {
@@ -128,7 +132,7 @@ private struct TechniquePane: View {
                             .frame(height: 210)
                     }
                 }
-                muscleCard(info)
+                ExerciseMusclesCard(info: info, levels: model.muscleLevels, onOpen: onOpenMuscle)
                 facts(info)
                 if let content = info.content {
                     ExerciseVariantsSection(variants: content.variants)
@@ -140,47 +144,6 @@ private struct TechniquePane: View {
                 }
             }
         }
-    }
-
-    private func muscleCard(_ info: ExerciseInfo) -> some View {
-        let accent = PulsePalette.accent(for: theme).accent
-        let primary = names(info.primaryMuscles)
-        let secondary = names(info.secondaryMuscles)
-        return ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
-                MuscleMapView(levels: model.muscleLevels, label: muscleLabel(primary: primary, secondary: secondary), height: 280)
-                    .frame(maxWidth: .infinity)
-                legend(color: MuscleIntensity.color(level: 4, accent: accent),
-                       text: String(localized: "Principaux : \(primary)", bundle: .module))
-                if !info.secondaryMuscles.isEmpty {
-                    legend(color: MuscleIntensity.color(level: 2, accent: accent),
-                           text: String(localized: "Secondaires : \(secondary)", bundle: .module))
-                }
-            }
-        }
-    }
-
-    private func legend(color: Color, text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Circle()
-                .fill(color)
-                .frame(width: 10, height: 10)
-                .accessibilityHidden(true)
-            Text(text)
-                .font(.footnote)
-                .foregroundStyle(PulsePalette.text2)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func muscleLabel(primary: String, secondary: String) -> String {
-        secondary.isEmpty
-            ? String(localized: "Muscles sollicités. Principaux : \(primary).", bundle: .module)
-            : String(localized: "Muscles sollicités. Principaux : \(primary). Secondaires : \(secondary).", bundle: .module)
-    }
-
-    private func names(_ muscles: [Muscle]) -> String {
-        muscles.map(\.localizedName).joined(separator: ", ")
     }
 
     private func facts(_ info: ExerciseInfo) -> some View {

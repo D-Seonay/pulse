@@ -1,6 +1,36 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ set"
+          }
+        }
+      }
+    },
+    "%@ séries" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sets"
+          }
+        }
+      }
+    },
+    "%@, %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. %3$@"
+          }
+        }
+      }
+    },
     "%@, dès le %@" : {
       "localizations" : {
         "en" : {
@@ -41,6 +71,36 @@
         }
       }
     },
+    "Au-dessus de 20 séries par semaine : surveille la récupération." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above 20 sets a week: keep an eye on recovery."
+          }
+        }
+      }
+    },
+    "Aucun exercice du catalogue n'en fait son muscle principal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise in the catalogue uses it as the primary muscle."
+          }
+        }
+      }
+    },
+    "Aucune série ces 7 derniers jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets in the last 7 days."
+          }
+        }
+      }
+    },
     "Bloc" : {
       "localizations" : {
         "en" : {
@@ -71,6 +131,26 @@
         }
       }
     },
+    "Conseils" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
+        }
+      }
+    },
+    "Dans le repère de 10 à 20 séries par semaine pour progresser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within the rule of thumb of 10 to 20 sets a week to progress."
+          }
+        }
+      }
+    },
     "De 4 à 8 semaines : accumulation, une semaine d'intensification, puis une semaine de décharge prévue. Une charge trop haute déclenche toujours la décharge anticipée." : {
       "localizations" : {
         "en" : {
@@ -93,6 +173,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort"
+          }
+        }
+      }
+    },
+    "Emplacement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        }
+      }
+    },
+    "Emplacement : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location: %@"
           }
         }
       }
@@ -191,6 +291,26 @@
         }
       }
     },
+    "Muscle principal dans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary muscle in"
+          }
+        }
+      }
+    },
+    "Muscle secondaire dans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary muscle in"
+          }
+        }
+      }
+    },
     "Mêmes muscles principaux" : {
       "localizations" : {
         "en" : {
@@ -207,6 +327,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Organize as a block"
+          }
+        }
+      }
+    },
+    "Ouvre la fiche du muscle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the muscle page"
           }
         }
       }
@@ -237,6 +367,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "More stabilising"
+          }
+        }
+      }
+    },
+    "Principal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary"
           }
         }
       }
@@ -309,6 +449,36 @@
         }
       }
     },
+    "Rôle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role"
+          }
+        }
+      }
+    },
+    "Secondaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary"
+          }
+        }
+      }
+    },
+    "Sous le repère de 10 à 20 séries par semaine pour progresser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the rule of thumb of 10 to 20 sets a week to progress."
+          }
+        }
+      }
+    },
     "Tension constante" : {
       "localizations" : {
         "en" : {
@@ -325,6 +495,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete: pick a new start to run another"
+          }
+        }
+      }
+    },
+    "Tes 7 derniers jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 7 days"
           }
         }
       }
@@ -387,6 +567,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "One side at a time"
+          }
+        }
+      }
+    },
+    "Une série en muscle secondaire compte pour une demie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A set as a secondary muscle counts as half."
+          }
+        }
+      }
+    },
+    "Voir les %lld autres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %lld more"
+          }
+        }
+      }
+    },
+    "Voir moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show less"
           }
         }
       }
