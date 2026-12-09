@@ -135,3 +135,18 @@ func userExercise(name: String, isArchived: Bool = false) -> UserExercise {
     let symbols = MovementPattern.allCases.map(\.symbolName)
     #expect(Set(symbols).count == MovementPattern.allCases.count)
 }
+
+@MainActor @Test func muscleDetailListsTargetingExercisesMainMuscleFirst() async {
+    let model = MuscleDetailModel(environment: TrainFixture().environment, muscle: .glutes)
+    await model.load()
+    #expect(model.primaryExercises.first?.primaryMuscles.first == .glutes)
+    #expect(model.primaryExercises.allSatisfy { $0.primaryMuscles.contains(.glutes) })
+    #expect(model.secondaryExercises.allSatisfy { $0.secondaryMuscles.contains(.glutes) && !$0.primaryMuscles.contains(.glutes) })
+    #expect(model.weeklySets == 0)
+    #expect(!model.guide.tips.fr.isEmpty)
+}
+
+@Test func muscleWeekTextsFollowFrenchGrammar() {
+    #expect(MuscleDetailView.setsText(1.5).hasSuffix("série") || MuscleDetailView.setsText(1.5).hasSuffix("set"))
+    #expect(MuscleDetailView.weekComment(0).contains("7"))
+}

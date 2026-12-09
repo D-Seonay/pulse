@@ -25,12 +25,16 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
     public var retired: Bool
     /// L'identifiant de son illustration dans `exercise-illustrations.json` (#183) ; `nil` quand il n'en a pas encore.
     public var illustration: String?
+    /// Les prises et variantes qui changent ce que l'exercice fait travailler (prise serrée, buste penché…) ; vide quand le
+    /// catalogue n'en donne pas.
+    public var variants: [ExerciseVariant]
 
     public init(id: String, name: LocalizedText, primaryMuscles: [Muscle], secondaryMuscles: [Muscle],
                 equipment: Equipment, pattern: MovementPattern, region: BodyRegion, isCompound: Bool,
                 isUnilateral: Bool, loadKind: LoadKind, defaultIncrementKg: Double, defaultRestSeconds: Int,
                 cues: LocalizedList, mistakes: LocalizedList, alternatives: [String], riskAreas: [PainArea] = [],
-                tracksDuration: Bool = false, retired: Bool = false, illustration: String? = nil) {
+                tracksDuration: Bool = false, retired: Bool = false, illustration: String? = nil,
+                variants: [ExerciseVariant] = []) {
         self.id = id
         self.name = name
         self.primaryMuscles = primaryMuscles
@@ -50,6 +54,7 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
         self.tracksDuration = tracksDuration
         self.retired = retired
         self.illustration = illustration
+        self.variants = variants
     }
 
     public init(from decoder: any Decoder) throws {
@@ -73,6 +78,29 @@ public struct Exercise: Sendable, Equatable, Codable, Identifiable {
         tracksDuration = try container.decodeIfPresent(Bool.self, forKey: .tracksDuration) ?? false
         retired = try container.decodeIfPresent(Bool.self, forKey: .retired) ?? false
         illustration = try container.decodeIfPresent(String.self, forKey: .illustration)
+        variants = try container.decodeIfPresent([ExerciseVariant].self, forKey: .variants) ?? []
+    }
+}
+
+/// Une prise ou une variante d'un exercice et ce qu'elle change : « Prise serrée — les triceps prennent le relais ».
+public struct ExerciseVariant: Sendable, Equatable, Codable {
+    public var name: LocalizedText
+    /// Ce qui change par rapport à la version de référence, en une phrase.
+    public var effect: LocalizedText
+    /// Les muscles que la variante met davantage au travail ; vide quand elle change la difficulté plutôt que la cible.
+    public var emphasis: [Muscle]
+
+    public init(name: LocalizedText, effect: LocalizedText, emphasis: [Muscle] = []) {
+        self.name = name
+        self.effect = effect
+        self.emphasis = emphasis
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        name = try container.decode(LocalizedText.self, forKey: .name)
+        effect = try container.decode(LocalizedText.self, forKey: .effect)
+        emphasis = try container.decodeIfPresent([Muscle].self, forKey: .emphasis) ?? []
     }
 }
 

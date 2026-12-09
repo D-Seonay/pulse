@@ -220,6 +220,11 @@ public final class ExerciseSheetModel {
         ExerciseSheetModel(environment: environment, reference: reference)
     }
 
+    /// La fiche d'un muscle sollicité par l'exercice.
+    public func muscleDetail(for muscle: Muscle) -> MuscleDetailModel {
+        MuscleDetailModel(environment: environment, muscle: muscle)
+    }
+
     /// Le formulaire de modification de l'exercice perso ; `nil` pour un exercice du contenu.
     public func editor() -> CustomExerciseModel? {
         userExercise.map { CustomExerciseModel(environment: environment, draft: nil, editing: $0) }

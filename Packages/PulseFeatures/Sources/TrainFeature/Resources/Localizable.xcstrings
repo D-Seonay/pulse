@@ -11,12 +11,52 @@
         }
       }
     },
+    "%@ série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ set"
+          }
+        }
+      }
+    },
+    "%@ séries" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sets"
+          }
+        }
+      }
+    },
+    "%@, %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. %3$@"
+          }
+        }
+      }
+    },
     "%@, dès le %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, from %@"
+          }
+        }
+      }
+    },
+    "%@. %@ Accent : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@ Focus: %3$@."
           }
         }
       }
@@ -31,6 +71,26 @@
         }
       }
     },
+    "Accent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus: %@"
+          }
+        }
+      }
+    },
+    "Au-dessus de 20 séries par semaine : surveille la récupération." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above 20 sets a week: keep an eye on recovery."
+          }
+        }
+      }
+    },
     "Aucun exercice" : {
       "localizations" : {
         "en" : {
@@ -41,12 +101,32 @@
         }
       }
     },
+    "Aucun exercice du catalogue n'en fait son muscle principal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise in the catalogue uses it as the primary muscle."
+          }
+        }
+      }
+    },
     "Aucun exercice ne correspond." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No exercise matches."
+          }
+        }
+      }
+    },
+    "Aucune série ces 7 derniers jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets in the last 7 days."
           }
         }
       }
@@ -67,6 +147,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Changes the block's length or start, or removes it"
+          }
+        }
+      }
+    },
+    "Chaque bras travaille seul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each arm works on its own"
+          }
+        }
+      }
+    },
+    "Conseils" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
+        }
+      }
+    },
+    "Dans le repère de 10 à 20 séries par semaine pour progresser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within the rule of thumb of 10 to 20 sets a week to progress."
           }
         }
       }
@@ -93,6 +203,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort"
+          }
+        }
+      }
+    },
+    "Emplacement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        }
+      }
+    },
+    "Emplacement : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location: %@"
           }
         }
       }
@@ -185,6 +315,16 @@
         }
       }
     },
+    "Les deux côtés ensemble" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both sides together"
+          }
+        }
+      }
+    },
     "Longueur de l'effort" : {
       "localizations" : {
         "fr" : {
@@ -201,6 +341,26 @@
         }
       }
     },
+    "Moins : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less: %@"
+          }
+        }
+      }
+    },
+    "Mouvement isolé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolation"
+          }
+        }
+      }
+    },
     "Muscle" : {
       "localizations" : {
         "en" : {
@@ -211,12 +371,42 @@
         }
       }
     },
+    "Muscle principal dans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary muscle in"
+          }
+        }
+      }
+    },
+    "Muscle secondaire dans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary muscle in"
+          }
+        }
+      }
+    },
     "Muscle, matériel, type d'exercice et favoris" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Muscle, equipment, exercise type and favourites"
+          }
+        }
+      }
+    },
+    "Mêmes muscles principaux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same primary muscles"
           }
         }
       }
@@ -241,12 +431,62 @@
         }
       }
     },
+    "Ouvre la fiche du muscle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the muscle page"
+          }
+        }
+      }
+    },
     "Pas encore commencé" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not started yet"
+          }
+        }
+      }
+    },
+    "Plus : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More: %@"
+          }
+        }
+      }
+    },
+    "Plus de stabilisation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More stabilising"
+          }
+        }
+      }
+    },
+    "Principal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary"
+          }
+        }
+      }
+    },
+    "Prises et variantes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grips and variations"
           }
         }
       }
@@ -349,6 +589,26 @@
         }
       }
     },
+    "Rôle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role"
+          }
+        }
+      }
+    },
+    "Secondaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary"
+          }
+        }
+      }
+    },
     "Seulement mes favoris" : {
       "localizations" : {
         "en" : {
@@ -359,12 +619,42 @@
         }
       }
     },
+    "Sous le repère de 10 à 20 séries par semaine pour progresser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the rule of thumb of 10 to 20 sets a week to progress."
+          }
+        }
+      }
+    },
+    "Tension constante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constant tension"
+          }
+        }
+      }
+    },
     "Terminé : choisis un nouveau début pour en relancer un" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Complete: pick a new start to run another"
+          }
+        }
+      }
+    },
+    "Tes 7 derniers jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 7 days"
           }
         }
       }
@@ -421,6 +711,16 @@
         }
       }
     },
+    "Trajectoire guidée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided path"
+          }
+        }
+      }
+    },
     "Type d'exercice" : {
       "localizations" : {
         "en" : {
@@ -441,12 +741,42 @@
         }
       }
     },
+    "Une série en muscle secondaire compte pour une demie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A set as a secondary muscle counts as half."
+          }
+        }
+      }
+    },
     "Voir %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show %@"
+          }
+        }
+      }
+    },
+    "Voir les %lld autres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %lld more"
+          }
+        }
+      }
+    },
+    "Voir moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show less"
           }
         }
       }
