@@ -96,6 +96,21 @@ struct YearReviewTextTests {
         #expect(levels.suffix(3).allSatisfy { $0 == nil })
     }
 
+    @Test func aLongYearIsMarkedEachQuarter() throws {
+        let full = try review()
+        let marks = YearReviewText.quarterMarks(full.regularity.weeks, year: full.year, calendar: calendar)
+        #expect(marks.map(\.label) == ["janv.", "avr.", "juil.", "oct."])
+        // Chaque repère tombe sous la semaine qui contient le 1er du mois, dans l'ordre de la grille.
+        for mark in marks {
+            let week = full.regularity.weeks[mark.column]
+            #expect(week.contains { calendar.component(.day, from: $0.date) == 1 })
+        }
+        #expect(marks.map(\.column) == marks.map(\.column).sorted())
+        // Une année commencée le 24 novembre est trop courte pour des trimestres : elle garde ses deux bouts.
+        let late = try review(sinceNovember: true)
+        #expect(late.regularity.weeks.count < YearReviewText.quarterMarksMinimumWeeks)
+    }
+
     @Test func theModelLoadsTheReviewFromItsService() async throws {
         let repositories = YearReviewTestRepositories()
         try await repositories.saveWeekly(count: 6)

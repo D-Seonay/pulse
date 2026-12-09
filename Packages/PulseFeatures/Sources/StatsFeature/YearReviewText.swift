@@ -105,6 +105,23 @@ enum YearReviewText {
         return date.formatted(style)
     }
 
+    /// En dessous de ce nombre de semaines, la grille ne porte que ses deux bouts : des repères de trimestre s'y
+    /// chevaucheraient.
+    static let quarterMarksMinimumWeeks = 20
+
+    /// Les repères de trimestre sous la grille : pour chaque 1er janvier, avril, juillet et octobre que la grille contient, la
+    /// colonne de sa semaine et le mois en court. Un mois à venir est écrit aussi : la grille montre déjà ses jours, à peine.
+    /// Le 1er janvier suivant, dans la dernière colonne, n'est pas de l'année : il n'est pas écrit.
+    static func quarterMarks(_ weeks: [[YearDay]], year: Int, calendar: Calendar) -> [(column: Int, label: String)] {
+        weeks.enumerated().compactMap { column, week in
+            week.first { day in
+                calendar.component(.year, from: day.date) == year && calendar.component(.day, from: day.date) == 1
+                    && [1, 4, 7, 10].contains(calendar.component(.month, from: day.date))
+            }
+            .map { (column: column, label: shortMonth($0.date, calendar: calendar)) }
+        }
+    }
+
     /// « 16 jours d'entraînement », « 1 jour d'entraînement ».
     static func trainedDays(_ count: Int) -> String {
         count == 1 ? String(localized: "1 jour d'entraînement", bundle: .module)

@@ -174,7 +174,9 @@ struct YearReviewPageView: View {
     }
 }
 
-/// La grille de l'année et ses repères de mois : le premier mois couvert et décembre, sous les colonnes.
+/// La grille de l'année et ses repères de mois sous les colonnes : sur une année longue, le début de chaque trimestre
+/// (« janv. », « avr. », « juil. », « oct. ») sous la semaine où il tombe ; sur une année courte, le premier mois couvert et
+/// décembre aux deux bouts.
 private struct YearGridBlock: View {
     let review: YearReview
     let calendar: Calendar
@@ -184,18 +186,44 @@ private struct YearGridBlock: View {
         VStack(alignment: .leading, spacing: 8) {
             YearDotGrid(weeks: YearReviewText.gridLevels(review), highlighted: YearReviewText.streakColumns(review.regularity))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            HStack {
-                Text(YearReviewText.shortMonth(review.start, calendar: calendar))
-                Spacer(minLength: 4)
-                Text(YearReviewText.shortMonth(lastDay, calendar: calendar))
+            Group {
+                if weeks.count < YearReviewText.quarterMarksMinimumWeeks {
+                    HStack {
+                        Text(YearReviewText.shortMonth(review.start, calendar: calendar))
+                        Spacer(minLength: 4)
+                        Text(YearReviewText.shortMonth(lastDay, calendar: calendar))
+                    }
+                    .fixedSize(horizontal: weeks.count < 10, vertical: false)
+                } else {
+                    quarterMarks(columns: weeks.count)
+                }
             }
             .font(.system(.caption2, design: .monospaced, weight: .medium))
             .textCase(.uppercase)
             .foregroundStyle(PulsePalette.muted)
             .lineLimit(1)
-            .frame(maxWidth: CGFloat(max(weeks.count, 1)) * YearDotGrid.maxPitch)
-            .fixedSize(horizontal: weeks.count < 10, vertical: false)
+            .frame(maxWidth: CGFloat(max(weeks.count, 1)) * YearDotGrid.maxPitch, alignment: .leading)
+            .accessibilityHidden(true)
         }
+    }
+
+    /// Chaque repère part de la colonne de sa semaine, au même pas que la grille (la largeur partagée entre les colonnes, au
+    /// plus `maxPitch`). Le texte caché donne la hauteur de la ligne, à toute taille de texte.
+    private func quarterMarks(columns: Int) -> some View {
+        let marks = YearReviewText.quarterMarks(review.regularity.weeks, year: review.year, calendar: calendar)
+        return Text(verbatim: "0")
+            .hidden()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .overlay(alignment: .topLeading) {
+                GeometryReader { proxy in
+                    let pitch = min(proxy.size.width / CGFloat(max(columns, 1)), YearDotGrid.maxPitch)
+                    ForEach(marks, id: \.column) { mark in
+                        Text(mark.label)
+                            .fixedSize()
+                            .offset(x: pitch * CGFloat(mark.column))
+                    }
+                }
+            }
     }
 
     /// Le 31 décembre : la grille va jusqu'à la semaine qui le contient.
