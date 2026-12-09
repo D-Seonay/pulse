@@ -54,6 +54,20 @@ public struct FitnessAgeService: Sendable {
         return estimate.map(FitnessAgeReading.estimate) ?? .noMeasurement
     }
 
+    /// L'âge de forme à chacune de ces dates, chacun sur ses 90 jours d'avant (le bilan de l'année : au début et à la fin de la
+    /// période). Une seule lecture d'Apple Santé ; `nil` quand la VO2 max n'a jamais été demandée (rien n'est lu ni demandé) ou
+    /// quand la lecture échoue : le bilan saute alors la ligne.
+    public func estimates(at dates: [Date]) async -> [FitnessAgeEstimate?]? {
+        guard let first = dates.min(), let last = dates.max(), await !source.needsVO2MaxAuthorization(),
+              let start = calendar.date(byAdding: .day, value: -FitnessAgeCalculator.windowDays, to: first),
+              let samples = try? await source.vo2MaxSamples(from: start, to: last) else { return nil }
+        let profile = try? await profiles.load()
+        return dates.map { date in
+            FitnessAgeCalculator.estimate(samples: samples, sex: profile?.sex ?? .unspecified, birthDate: profile?.birthDate,
+                                          now: date, calendar: calendar)
+        }
+    }
+
     /// « Autoriser la VO2 max » ou « Connecter Apple Santé » : la demande d'accès de l'app. L'appelant relit ensuite la carte.
     public func authorize() async throws {
         try await requestAccess()
