@@ -18,8 +18,8 @@ public final class PainService: Sendable {
         self.now = now
     }
 
-    /// Tous les épisodes, du plus récent au plus ancien, les épisodes actifs d'une même zone réunis en un seul
-    /// (`PainRules.merged`, #277).
+    /// Tous les épisodes, du plus récent au plus ancien, les doublons d'une même zone réunis en un seul (`PainRules.merged`,
+    /// #277) : les épisodes actifs, et les épisodes guéris dont les périodes se chevauchent.
     public func episodes() async throws -> [PainEpisode] {
         PainRules.merged(try await repository.episodes())
     }
@@ -62,22 +62,22 @@ public final class PainService: Sendable {
     }
 
     /// Enregistre un épisode corrigé à la main (zone, intensité, début, guérison). Une guérison avant le début est ramenée au
-    /// début, un début dans le futur à maintenant. L'épisode corrigé est celui que Pulse montre : les autres épisodes actifs de
-    /// sa zone, réunis avec lui à la lecture, sont supprimés (#277).
+    /// début, un début dans le futur à maintenant. L'épisode corrigé est celui que Pulse montre : ses doublons, réunis avec lui
+    /// à la lecture, sont supprimés (#277), une fois la correction enregistrée (un échec ne supprime rien).
     public func correct(_ episode: PainEpisode) async throws {
         var corrected = episode
         let now = now()
         corrected.startedAt = min(corrected.startedAt, now)
         if let healedAt = corrected.healedAt { corrected.healedAt = min(max(healedAt, corrected.startedAt), now) }
         corrected.updatedAt = now
-        let stored = try await repository.episodes()
-        for duplicate in Self.zone(of: episode.id, in: stored) where duplicate.id != episode.id {
+        let duplicates = Self.zone(of: episode.id, in: try await repository.episodes()).filter { $0.id != episode.id }
+        try await repository.save(corrected)
+        for duplicate in duplicates {
             try await repository.delete(id: duplicate.id)
         }
-        try await repository.save(corrected)
     }
 
-    /// Supprime l'épisode `id`, et les autres épisodes actifs de sa zone s'il est actif : Pulse les montrait comme un seul (#277).
+    /// Supprime l'épisode `id` et ses doublons : Pulse les montrait comme un seul (#277).
     public func delete(id: UUID) async throws {
         let zone = Self.zone(of: id, in: try await repository.episodes())
         for episode in zone where episode.id != id {
@@ -86,11 +86,10 @@ public final class PainService: Sendable {
         try await repository.delete(id: id)
     }
 
-    /// L'épisode `id` et, s'il est actif, les autres épisodes actifs de sa zone ; aucun pour un identifiant inconnu.
+    /// L'épisode `id` et ses doublons (`PainRules.groups`) : les autres épisodes actifs de sa zone, ou les épisodes guéris de sa
+    /// zone qui chevauchent sa période ; aucun pour un identifiant inconnu.
     private static func zone(of id: UUID, in episodes: [PainEpisode]) -> [PainEpisode] {
-        guard let episode = episodes.first(where: { $0.id == id }) else { return [] }
-        guard episode.isActive else { return [episode] }
-        return episodes.filter { $0.isActive && $0.area == episode.area }
+        PainRules.groups(episodes).first { $0.contains { $0.id == id } } ?? []
     }
 
     /// Le jour de routine sans les exercices qui sollicitent une zone d'un épisode actif, et ce qui a changé ; le programme
