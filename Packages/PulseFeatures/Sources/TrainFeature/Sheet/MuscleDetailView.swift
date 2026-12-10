@@ -12,6 +12,7 @@ public struct MuscleDetailView: View {
     @State private var opened: ExerciseReference?
     @State private var showsAllSecondary = false
     @Environment(\.pulseTheme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Au-delà, les exercices où le muscle aide se replient derrière « Voir les autres ».
     private static let secondaryPreview = 5
 
@@ -156,7 +157,7 @@ public struct MuscleDetailView: View {
             if all.count > Self.secondaryPreview {
                 Button(showsAllSecondary ? String(localized: "Voir moins", bundle: .module)
                            : String(localized: "Voir les \(all.count - Self.secondaryPreview) autres", bundle: .module)) {
-                    withAnimation { showsAllSecondary.toggle() }
+                    PulseMotion.perform(.default, reduceMotion: reduceMotion) { showsAllSecondary.toggle() }
                 }
                 .buttonStyle(SecondaryButtonStyle())
             }
