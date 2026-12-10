@@ -1,7 +1,10 @@
 import AppIntents
 import Foundation
+import PulseContent
 import PulseDomain
+import PulsePersistence
 import PulseServices
+import SwiftData
 
 extension AppDependencies {
     /// Le magasin préféré ne s'ouvre pas : l'erreur est journalisée (sinon rien ne la montrerait, l'app repart en mémoire),
@@ -21,6 +24,18 @@ extension AppDependencies {
         RecordsRepair(store: UserDefaultsRecordsRepairStore(suiteName: wiring.defaultsSuite), appVersion: appVersion) {
             _ = try await records.recomputeAll()
         }
+    }
+
+    /// La lecture des imports iCloud, dont le jeton d'historique vit dans la même suite de préférences (#275).
+    static func cloudImports(_ wiring: Wiring, _ container: ModelContainer) -> CloudImportHistory {
+        CloudImportHistory(modelContainer: container, state: UserDefaultsImportHistoryStateStore(suiteName: wiring.defaultsSuite))
+    }
+
+    /// Le recalcul des records, avec les séries manquantes attendues retenues dans la même suite (#275).
+    static func makeRecords(_ wiring: Wiring, workouts: any WorkoutRepository, records: any PersonalRecordRepository,
+                            userExercises: any UserExerciseRepository, content: ContentLibrary) -> RecordsService {
+        RecordsService(workouts: workouts, records: records, userExercises: userExercises, library: content, now: wiring.now,
+                       missingSets: UserDefaultsMissingSetLog(suiteName: wiring.defaultsSuite))
     }
 
     /// Vrai quand le magasin préféré ne s'est pas ouvert : les dépôts sont ceux d'un magasin de secours en mémoire, vide, que

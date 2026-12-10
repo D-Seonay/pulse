@@ -93,9 +93,17 @@ public enum TrainingShortcut {
         return String(localized: "\(recent.count) records ce mois-ci, dont \(named).", bundle: .module)
     }
 
-    /// « 3 séances cette semaine : 2 de musculation et 1 course. » : les séances terminées de la semaine de `now`.
+    /// La semaine de `now`, du lundi minuit au lundi suivant, comme le Planning, la série et le bilan de la semaine, quel que
+    /// soit le premier jour de la semaine de la région (#281).
+    public static func week(of now: Date, calendar: Calendar) -> DateInterval? {
+        let start = WeekSchedule.weekStart(of: now, calendar: calendar)
+        guard let end = calendar.date(byAdding: .day, value: 7, to: start) else { return nil }
+        return DateInterval(start: start, end: end)
+    }
+
+    /// « 3 séances cette semaine : 2 de musculation et 1 course. » : les séances terminées de la semaine de `now` (`week`).
     public static func weekSessions(_ sessions: [WorkoutSession], now: Date, calendar: Calendar) -> String {
-        guard let week = calendar.dateInterval(of: .weekOfYear, for: now) else { return noSession }
+        guard let week = week(of: now, calendar: calendar) else { return noSession }
         let done = sessions.filter { $0.status == .completed && week.contains($0.startedAt) && $0.startedAt <= now }
         let counts = SessionKind.allCases.map { kind in (kind, done.filter { $0.kind == kind }.count) }.filter { $0.1 > 0 }
         guard !done.isEmpty else { return noSession }

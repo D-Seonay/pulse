@@ -33,6 +33,10 @@ public protocol WorkoutRepository: Sendable {
     /// Le même début, lu sur les seules séances commencées avant `date` et sans la séance `excluded` : le récap d'une séance
     /// passée ne voit que ce qui la précède, et une séance déjà écrite ne compte pas pour elle-même.
     func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date?
+    /// Parmi ces séries, celles qui ne sont pas encore arrivées d'iCloud : le magasin n'en a aucune trace, ni active ni
+    /// supprimée, ou les a sans leur séance. Sur un nouvel appareil, le premier import apporte l'historique par morceaux : le
+    /// recalcul des records ne retire pas un record dont la série manque encore (#275).
+    func missingSets(among ids: Set<UUID>) async throws -> Set<UUID>
 }
 
 extension WorkoutRepository {
@@ -55,6 +59,11 @@ extension WorkoutRepository {
     /// Par défaut, lit les séances entières puis les filtre ; le magasin SwiftData part des séries de ces exercices.
     public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
         try await sessions(from: from, to: to).filter { session in session.sets.contains { exercises.contains($0.exercise) } }
+    }
+
+    /// Par défaut, aucune : un dépôt sans synchronisation n'a jamais d'historique partiel.
+    public func missingSets(among ids: Set<UUID>) async throws -> Set<UUID> {
+        []
     }
 
     /// Par défaut, compte les séances lues ; le magasin SwiftData compte sans les charger.

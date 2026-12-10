@@ -113,7 +113,7 @@ struct WeekSessionsIntent: AppIntent {
         if let refusal = dependencies.storageRefusal { return .result(dialog: IntentDialog("\(refusal)")) }
         let now = dependencies.now()
         let calendar = dependencies.calendar
-        let week = calendar.dateInterval(of: .weekOfYear, for: now)
+        let week = TrainingShortcut.week(of: now, calendar: calendar)
         let sessions = try await dependencies.workouts.sessions(from: week?.start ?? now, to: week?.end ?? now)
         let reply = TrainingShortcut.weekSessions(sessions, now: now, calendar: calendar)
         return .result(dialog: IntentDialog("\(reply)"))
