@@ -41,8 +41,9 @@ public final class StatsModel {
     }
 
     /// Relit les statistiques de la période. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours
-    /// en refait une à la fin (une séance supprimée ou importée entre-temps est vue), comme si la période a changé entre-temps ;
-    /// si la lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// en refait une à la fin (une séance supprimée ou importée entre-temps est vue), comme si la période a changé entre-temps,
+    /// y compris pendant la lecture de l'âge de forme et du bilan de l'année (#276) ; si la lecture échoue, l'écran garde son
+    /// dernier état et affiche une erreur.
     public func load() async {
         guard !isLoading else {
             needsReload = true
@@ -52,18 +53,20 @@ public final class StatsModel {
         defer { isLoading = false }
         var requested: StatsPeriod
         repeat {
-            needsReload = false
-            requested = period
-            do {
-                snapshot = try await environment.service.snapshot(for: requested)
-                errorMessage = nil
-            } catch {
-                errorMessage = String(localized: "Pulse n'a pas pu lire tes statistiques.", bundle: .module)
-                failureCount += 1
-            }
+            repeat {
+                needsReload = false
+                requested = period
+                do {
+                    snapshot = try await environment.service.snapshot(for: requested)
+                    errorMessage = nil
+                } catch {
+                    errorMessage = String(localized: "Pulse n'a pas pu lire tes statistiques.", bundle: .module)
+                    failureCount += 1
+                }
+            } while requested != period || needsReload
+            await loadFitnessAge()
+            await loadYearSummary()
         } while requested != period || needsReload
-        await loadFitnessAge()
-        await loadYearSummary()
         hasLoaded = true
     }
 

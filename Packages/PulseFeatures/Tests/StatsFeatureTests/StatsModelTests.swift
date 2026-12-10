@@ -169,6 +169,43 @@ struct StatsModelTests {
         #expect(model.errorMessage == nil && model.hasLoaded)
     }
 
+    /// En décembre, « Année » choisie pendant la lecture du bilan de l'année, après celle de la période : les cartes suivent la
+    /// pastille (#276).
+    @Test func changingPeriodDuringTheYearSummaryReloadsAfterIt() async throws {
+        let yearWorkouts = ScriptedWorkouts()
+        let calendar = environment.calendar
+        let december = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 12)))
+        var environment = environment
+        environment.yearReview = YearReviewService(
+            profiles: InMemoryProfileRepository(), programs: InMemoryProgramRepository(), workouts: yearWorkouts,
+            recoveries: InMemoryRecoveryRepository(calendar: calendar), userExercises: InMemoryUserExerciseRepository(),
+            library: .bundled, calendar: calendar, now: { december })
+        let model = StatsModel(environment: environment, period: .quarter)
+        await yearWorkouts.armGate()
+        let first = Task { await model.load() }
+        var polls = 0
+        while !(await yearWorkouts.isSuspended) {
+            polls += 1
+            guard polls < 10_000 else {
+                Issue.record("Le bilan de l'année ne s'est jamais suspendu")
+                await yearWorkouts.releaseGate()
+                await first.value
+                return
+            }
+            await Task.yield()
+        }
+        #expect(model.snapshot?.period == .quarter && !model.hasLoaded)
+
+        model.period = .year
+        await yearWorkouts.releaseGate()
+        await first.value
+        await model.reloadTask?.value
+
+        #expect(model.snapshot?.period == .year)
+        #expect(await workouts.reads == 2)
+        #expect(model.errorMessage == nil && model.hasLoaded)
+    }
+
     @Test func failureKeepsLastSnapshotAndShowsError() async {
         let model = StatsModel(environment: environment)
         await model.load()
