@@ -215,12 +215,36 @@ struct RunSignalLossTests {
         #expect(await fixture.activity.states.last?.staleDate == resumedAt.addingTimeInterval(RunSessionService.activityStaleAfter))
     }
 
-    @Test func aRunWithoutLocationHasNoStaleDate() async throws {
-        // Sans localisation, rien ne garde l'app éveillée en arrière-plan : l'activité ne se dit pas interrompue à tort.
+    /// Sans localisation, rien ne garde l'app éveillée en arrière-plan : l'activité ne se dit pas interrompue après deux minutes,
+    /// mais une app tuée ne laisse plus tourner le chrono jusqu'à la limite de 8 h du système (#291).
+    @Test func aRunWithoutLocationGoesStaleOnlyAfterHours() async throws {
         let fixture = RunSessionFixture(location: StubRunLocationTracker(state: .denied))
         _ = try await fixture.service.start(.free())
-        #expect(await fixture.activity.states.last?.staleDate == nil)
+        let stale = RunSessionService.unlocatedActivityStaleAfter
+        #expect(stale >= 3 * 3_600)
+        #expect(await fixture.activity.states.last?.staleDate == fixture.start.addingTimeInterval(stale))
         await fixture.tick(after: 20)
-        #expect(await fixture.activity.states.last?.staleDate == nil)
+        #expect(await fixture.activity.states.last?.staleDate == fixture.start.addingTimeInterval(20 + stale))
+    }
+
+    /// Immobile, le système suspend les points et peut suspendre l'app : l'activité, remise à jour tout de suite, attend le
+    /// rappel de course oubliée avant de se dire interrompue (#291). Le premier point la ramène à deux minutes.
+    @Test func aStationaryRunnerWaitsForTheForgottenReminderBeforeGoingStale() async throws {
+        let fixture = RunSessionFixture()
+        _ = try await started(fixture)
+        let count = await fixture.activity.states.count
+        await fixture.push(event: .stationary)
+        #expect(await fixture.activity.states.count == count + 1)
+        let still = try #require(await fixture.activity.states.last)
+        #expect(still.staleDate == fixture.clock.now.addingTimeInterval(RunSessionService.forgottenAfter))
+        // Un second « immobile » ne remet rien à jour.
+        await fixture.push(event: .stationary)
+        #expect(await fixture.activity.states.count == count + 1)
+        await fixture.tick(after: 20)
+        #expect(await fixture.activity.states.last?.staleDate == fixture.clock.now.addingTimeInterval(RunSessionService.forgottenAfter))
+        let next = RunTraceFactory.point(northMeters: 100, second: 60, start: fixture.start)
+        await fixture.push([next])
+        await fixture.tick(after: 15)
+        #expect(await fixture.activity.states.last?.staleDate == fixture.clock.now.addingTimeInterval(RunSessionService.activityStaleAfter))
     }
 }

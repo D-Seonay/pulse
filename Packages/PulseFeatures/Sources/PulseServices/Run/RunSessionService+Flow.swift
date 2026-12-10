@@ -56,26 +56,36 @@ extension RunSessionService {
     func handle(_ event: RunLocationEvent) async {
         switch event {
         case .point(let point): await handle(point)
-        case .stationary, .unavailable: handleLocationState(event)
+        case .stationary, .unavailable:
+            // Compté traité une fois la Live Activity remise à jour.
+            defer {
+                handledPointCount += 1
+                resumeWaiters()
+            }
+            if let effects = handleLocationState(event), let sessionID = run?.sessionID { await apply(effects, for: sessionID) }
         }
     }
 
-    /// Un état sans point. « Immobile » suspend le compte du silence jusqu'au prochain point. « Indisponible » est une perte de
-    /// signal dite par le système : l'état repasse en recherche tout de suite.
-    private func handleLocationState(_ event: RunLocationEvent) {
-        defer {
-            handledPointCount += 1
-            resumeWaiters()
-        }
-        guard var active = run else { return }
+    /// Un état sans point. « Immobile » suspend le compte du silence jusqu'au prochain point, et l'entrée dans cet état remet la
+    /// Live Activity à jour, avec sa péremption éloignée, avant que le système ne suspende l'app (#291). « Indisponible » est une
+    /// perte de signal dite par le système : l'état repasse en recherche tout de suite.
+    private func handleLocationState(_ event: RunLocationEvent) -> RunEffects? {
+        guard var active = run else { return nil }
+        let becomesStationary = event == .stationary && !active.isStationary
         active.isStationary = event == .stationary
         let lostSignal = event == .unavailable && active.gps != .searching
         if lostSignal {
             active.gps = .searching
             logger.notice("Course : position indisponible, retour en recherche du signal")
         }
+        var effects: RunEffects?
+        if becomesStationary, !active.isPaused {
+            active.lastActivityUpdate = now()
+            effects = RunEffects(generation: active.generation, updatesActivity: true)
+        }
         run = active
         if lostSignal { publish() }
+        return effects
     }
 
     func handle(_ point: RunTrackPoint) async {
