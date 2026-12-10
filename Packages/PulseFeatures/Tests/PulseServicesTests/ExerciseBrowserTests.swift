@@ -149,6 +149,18 @@ struct ExerciseBrowserTests {
         #expect(ExerciseFilter().isEmpty && !ExerciseFilter(group: .core).isEmpty)
     }
 
+    /// « Tous » (ou le groupe choisi touché une seconde fois) retire aussi le muscle : sinon « Tous » paraît choisi alors que la
+    /// liste reste filtrée sur ce muscle.
+    @Test func allGroupsAlsoDropsTheMuscle() {
+        var filter = ExerciseFilter(group: .legs, muscle: .glutes, equipment: [.cable], favoritesOnly: true)
+        filter.select(group: nil)
+        #expect(filter.group == nil && filter.muscle == nil)
+        #expect(filter.equipment == [.cable] && filter.favoritesOnly)
+        filter = ExerciseFilter(muscle: .chest)
+        filter.select(group: nil)
+        #expect(filter.muscle == nil && filter.isEmpty)
+    }
+
     @Test func distanceAllowsOneSwapOrEdit() {
         #expect(ExerciseSearch.distance("squat", "sqaut", limit: 2) == 1)
         #expect(ExerciseSearch.distance("curl", "crul", limit: 2) == 1)
