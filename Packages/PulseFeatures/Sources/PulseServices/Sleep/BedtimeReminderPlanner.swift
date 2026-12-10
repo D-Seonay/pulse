@@ -16,7 +16,7 @@ public enum BedtimeReminderPlanner {
                                  sessionName: (Date) -> String?, now: Date, calendar: Calendar) -> [BedtimeReminder] {
         guard plan.reminderEnabled else { return [] }
         let today = calendar.startOfDay(for: now)
-        return (-1..<horizonEvenings).compactMap { offset -> BedtimeReminder? in
+        let planned = (-1..<horizonEvenings).compactMap { offset -> BedtimeReminder? in
             guard let evening = calendar.date(byAdding: .day, value: offset, to: today),
                   let fire = plan.reminderDate(onEvening: evening, calendar: calendar), fire > now,
                   let bedtime = plan.bedtime(onEvening: evening, calendar: calendar),
@@ -35,5 +35,6 @@ public enum BedtimeReminderPlanner {
             return BedtimeReminder(evening: evening, fireDate: fire,
                                    title: BedtimeReminderText.title(bedtime: bedtime, calendar: calendar), body: body)
         }
+        return NotificationBudget.soonest(planned, for: .bedtime, fireDate: \.fireDate)
     }
 }

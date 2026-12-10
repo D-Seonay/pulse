@@ -19,7 +19,8 @@ struct FitnessAgeDetailScreen: View {
                     // La mesure a disparu pendant que l'écran était ouvert (relecture) : la carte dit quoi faire.
                     FitnessAgeCard(reading: model.fitnessAge, failed: model.fitnessAgeFailed, isAuthorizing: model.isAuthorizingFitnessAge,
                                    calendar: model.environment.calendar, today: model.environment.now(),
-                                   onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: {})
+                                   onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: {},
+                                   onRetry: { Task { await model.retryFitnessAge() } })
                 }
             }
             .padding(PulseMetrics.spacing)

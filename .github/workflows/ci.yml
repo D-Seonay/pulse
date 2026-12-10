@@ -13,9 +13,10 @@ on:
     branches: [master]
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # Sur master, chaque push est vérifié jusqu'au bout : un push qui ne touche que le site n'annule pas la
-  # compilation du push d'app qui le précède.
+  # Une pull request partage son groupe avec ses passages précédents, qu'un nouveau push annule. Sur master, chaque push a
+  # son propre groupe et va au bout : dans un groupe commun, même sans `cancel-in-progress`, GitHub remplace le passage en
+  # attente par le suivant (merges de #255, #257, #260 et #261 annulés le 9 décembre).
+  group: ${{ github.event_name == 'pull_request' && format('ci-{0}', github.ref) || format('ci-push-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

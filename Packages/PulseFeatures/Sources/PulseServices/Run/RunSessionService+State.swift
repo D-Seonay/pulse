@@ -206,19 +206,27 @@ extension RunSessionService {
     ///
     /// La péremption glisse : `activityStaleAfter` après cette mise à jour. Tant que la course tourne, les points ou le top de
     /// maintien la repoussent ; après un arrêt forcé de l'app, l'activité se dit interrompue au lieu de laisser tourner le
-    /// chrono. Pas de péremption en pause (rien ne tourne) ni sans localisation : rien ne garde alors l'app éveillée en
-    /// arrière-plan, et l'activité se dirait interrompue à tort.
+    /// chrono. Pas de péremption en pause (rien ne tourne). Immobile ou sans localisation, l'app peut être suspendue sans que
+    /// la course s'arrête : la péremption s'éloigne (`stationaryActivityStaleAfter`, `unlocatedActivityStaleAfter`, #291).
     func activityState(of active: ActiveRun, at date: Date) -> RunActivityState {
         let pauses = active.draft.pauses
         let moving = RunClock.movingSeconds(from: active.draft.startedAt, pauses: pauses, at: date)
-        let goesStale = !active.isPaused && !active.draft.locationDenied
+        let staleAfter: TimeInterval? = if active.isPaused {
+            nil
+        } else if active.draft.locationDenied {
+            Self.unlocatedActivityStaleAfter
+        } else if active.isStationary {
+            Self.stationaryActivityStaleAfter
+        } else {
+            Self.activityStaleAfter
+        }
         return RunActivityState(
             sessionID: active.sessionID, title: active.draft.launch.title,
             timerStart: active.isPaused ? nil : date.addingTimeInterval(-moving), frozenElapsedSeconds: Int(moving),
             distanceMeters: active.distance,
             averagePaceSecondsPerKm: active.distance == nil ? nil : active.builder.averagePace(pauses: pauses, at: date),
             isPaused: active.isPaused, interval: activityInterval(of: active, moving: moving, at: date),
-            staleDate: goesStale ? date.addingTimeInterval(Self.activityStaleAfter) : nil)
+            staleDate: staleAfter.map { date.addingTimeInterval($0) })
     }
 
     /// Le bloc en cours pour la Live Activity, avec sa fin prévue hors pause s'il se mesure en temps ; `nil` pour une course libre

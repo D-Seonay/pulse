@@ -25,10 +25,9 @@ public struct ResumeSessionLabel: View {
     }
 
     public var body: some View {
-        // Pendant un repos, l'anneau avance à la seconde et le bandeau quitte « Repos » à la fin ; sinon la durée change à la
-        // minute. L'horloge ne touche qu'à cette vue : la séance, elle, ne change que quand une série est validée.
-        let anchor = session.rest?.startedAt ?? session.startedAt
-        TimelineView(.periodic(from: anchor, by: session.rest == nil ? 60 : 1)) { context in
+        // Pendant un repos, l'anneau avance à la seconde et le bandeau quitte « Repos » à la fin ; sinon (repos fini compris) la
+        // durée change à la minute. L'horloge ne touche qu'à cette vue : la séance, elle, ne change que quand une série est validée.
+        TimelineView(ResumeSessionSchedule(session: session)) { context in
             content(ResumeSessionSummary(session: session, now: context.date))
         }
     }

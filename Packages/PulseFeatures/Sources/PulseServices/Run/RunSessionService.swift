@@ -21,6 +21,12 @@ public actor RunSessionService {
     /// La Live Activity est périmée si rien ne l'a mise à jour depuis ce temps : huit cadences de mise à jour, pour qu'un
     /// ralentissement du système ne la dise pas interrompue à tort.
     public static let activityStaleAfter: TimeInterval = 120
+    /// Immobile, le système suspend les points et peut suspendre l'app (#291) : l'activité attend alors le rappel de course
+    /// oubliée avant de se dire interrompue.
+    public static let stationaryActivityStaleAfter: TimeInterval = forgottenAfter
+    /// Sans localisation, rien ne garde l'app éveillée en arrière-plan et le chrono doit tourner seul (#291) : l'activité ne se
+    /// dit interrompue qu'après quatre heures sans mise à jour, au lieu de laisser une app tuée tourner jusqu'aux 8 h du système.
+    public static let unlocatedActivityStaleAfter: TimeInterval = 4 * 3_600
     /// Les attentes avant chaque relance du flux de localisation fermé par le système : trois essais, puis la course continue
     /// au temps.
     static let locationRestartDelays: [TimeInterval] = [5, 15, 30]
