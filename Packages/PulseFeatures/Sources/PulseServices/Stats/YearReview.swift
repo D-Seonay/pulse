@@ -236,7 +236,7 @@ public enum YearReviewCalendar {
     /// L'année de la carte de Stats : l'année en cours en décembre, la précédente en janvier ; `nil` les autres mois (la carte
     /// disparaît, le bilan reste dans le Profil).
     public static func statsYear(now: Date, calendar: Calendar) -> Int? {
-        let components = calendar.dateComponents([.year, .month], from: now)
+        let components = gregorian(calendar).dateComponents([.year, .month], from: now)
         guard let year = components.year, let month = components.month else { return nil }
         switch month {
         case 12: return year
@@ -249,14 +249,27 @@ public enum YearReviewCalendar {
     /// le reste de l'année, la dernière année finie, puis l'année en cours à défaut.
     public static func profileYears(now: Date, calendar: Calendar) -> [Int] {
         if let year = statsYear(now: now, calendar: calendar) { return [year] }
-        let year = calendar.component(.year, from: now)
+        let year = gregorian(calendar).component(.year, from: now)
         return [year - 1, year]
     }
 
     /// Du 1er janvier à minuit au 1er janvier suivant, dans le fuseau du calendrier (celui de Stats).
     public static func interval(year: Int, calendar: Calendar) -> DateInterval? {
-        guard let start = calendar.date(from: DateComponents(year: year, month: 1, day: 1)),
-              let end = calendar.date(byAdding: .year, value: 1, to: start) else { return nil }
+        let gregorian = gregorian(calendar)
+        guard let start = gregorian.date(from: DateComponents(year: year, month: 1, day: 1)),
+              let end = gregorian.date(byAdding: .year, value: 1, to: start) else { return nil }
         return DateInterval(start: start, end: end)
+    }
+
+    /// Les années du bilan sont grégoriennes (#291) : un iPhone en calendrier bouddhiste ou japonais disait « Ton année 2569 ».
+    /// Le fuseau et la langue restent ceux du calendrier donné.
+    private static func gregorian(_ calendar: Calendar) -> Calendar {
+        guard calendar.identifier != .gregorian else { return calendar }
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        gregorian.locale = calendar.locale
+        gregorian.firstWeekday = calendar.firstWeekday
+        gregorian.minimumDaysInFirstWeek = calendar.minimumDaysInFirstWeek
+        return gregorian
     }
 }

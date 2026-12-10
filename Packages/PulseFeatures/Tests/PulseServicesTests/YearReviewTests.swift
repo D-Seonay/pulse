@@ -49,6 +49,19 @@ struct YearReviewTests {
         #expect(YearReviewCalendar.profileYears(now: TestClock.date("2027-06-15T08:00"), calendar: calendar) == [2026, 2027])
     }
 
+    /// Un iPhone en calendrier bouddhiste ou japonais dit « Ton année 2026 », pas 2569 ni 8 (#291) : l'année du bilan est
+    /// grégorienne, dans le fuseau du calendrier de l'iPhone.
+    @Test func theYearIsGregorianWhateverTheCalendarOfTheIPhone() {
+        for identifier in [Calendar.Identifier.buddhist, .japanese] {
+            var other = Calendar(identifier: identifier)
+            other.timeZone = calendar.timeZone
+            #expect(YearReviewCalendar.statsYear(now: TestClock.date("2026-12-10T08:00"), calendar: other) == 2026)
+            #expect(YearReviewCalendar.profileYears(now: TestClock.date("2027-06-15T08:00"), calendar: other) == [2026, 2027])
+            #expect(YearReviewCalendar.interval(year: 2026, calendar: other)
+                == DateInterval(start: TestClock.date("2026-01-01T00:00"), end: TestClock.date("2027-01-01T00:00")))
+        }
+    }
+
     // MARK: - Seuil et période
 
     @Test func anEmptyYearHasNoReview() {
