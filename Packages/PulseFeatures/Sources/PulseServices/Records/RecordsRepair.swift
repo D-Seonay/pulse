@@ -63,7 +63,9 @@ public actor RecordsRepair {
         self.recompute = recompute
     }
 
-    /// Un import iCloud (ou un autre changement hors de l'app) a pu apporter des séances : le prochain passage recalcule.
+    /// Un import iCloud a apporté des séances, des séries, des exercices perso ou des records : le prochain passage recalcule.
+    /// La racine ne l'appelle pas pour un import qui n'y touche pas ni pour un changement de fuseau (#275) : chaque recalcul
+    /// complet passe par la file de `RecordsService`, où la fin de séance attendrait derrière lui.
     public func noteExternalChange() {
         hasExternalChange = true
     }

@@ -41,8 +41,8 @@ private final class Captured: @unchecked Sendable {
     #expect(DataChangeObserver.isRelevant(entityNames: nil))
 }
 
-/// Un changement de fuseau prévient aussi, comme un changement extérieur : le jour civil a pu changer ; un enregistrement de
-/// l'app prévient comme un enregistrement.
+/// Un changement de fuseau prévient aussi, comme un changement extérieur : le jour civil a pu changer, pas les records ; un
+/// enregistrement de l'app prévient comme un enregistrement.
 @MainActor
 @Test func aTimeZoneChangeIsAnExternalChange() throws {
     let center = NotificationCenter()
@@ -50,7 +50,7 @@ private final class Captured: @unchecked Sendable {
     let observer = DataChangeObserver(center: center) { kinds.append($0) }
     center.post(name: .NSSystemTimeZoneDidChange, object: nil)
     center.post(name: ModelContext.didSave, object: nil, userInfo: nil)
-    #expect(kinds.value == [.external, .save])
+    #expect(kinds.value == [.external(affectsRecords: false), .save])
     withExtendedLifetime(observer) {}
 }
 

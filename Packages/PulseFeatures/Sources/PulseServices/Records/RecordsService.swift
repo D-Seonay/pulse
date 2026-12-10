@@ -50,10 +50,11 @@ public final class RecordsService: Sendable {
         let now = now()
         let result = RecordBook.compute(sessions: sessions, loadKind: directory.loadKind(of:), now: now)
         let kept = result.records.filter { exercises?.contains($0.exercise) ?? true }
+        let waiting = try await recordsAwaitingTheirSet(only: exercises)
         if let exercises {
-            try await records.replace(with: kept, for: exercises)
+            try await records.replace(with: kept + waiting, for: exercises)
         } else {
-            try await records.replaceAll(with: kept)
+            try await records.replaceAll(with: kept + waiting)
         }
         for session in sessions where session.status == .completed || session.status == .abandoned {
             guard Self.marked(session, with: result.recordSetIDs, only: exercises) != session else { continue }
@@ -65,6 +66,17 @@ public final class RecordsService: Sendable {
             try await workouts.save(marked)
         }
         return kept.count
+    }
+
+    /// Les records enregistrés dont la série n'est pas encore arrivée d'iCloud (premier import d'un nouvel appareil, #275) :
+    /// repassés tels quels au remplacement, qui les garde au lieu de les retirer, puis les retirerait une fois leur série
+    /// arrivée si elle n'est plus un record. Leur clé (la série) ne peut pas croiser celle d'un record recalculé, qui vient
+    /// d'une série lue. Un record sans série suit la règle commune.
+    private func recordsAwaitingTheirSet(only exercises: Set<ExerciseReference>?) async throws -> [PersonalRecord] {
+        let stored = try await records.records(for: nil).filter { exercises?.contains($0.exercise) ?? true }
+        let missing = try await workouts.missingSets(among: Set(stored.compactMap(\.setID)))
+        guard !missing.isEmpty else { return [] }
+        return stored.filter { record in record.setID.map(missing.contains) ?? false }
     }
 
     private static func marked(_ session: WorkoutSession, with recordSetIDs: Set<UUID>,

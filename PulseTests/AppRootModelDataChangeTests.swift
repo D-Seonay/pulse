@@ -64,6 +64,20 @@ import TrainFeature
         #expect(model.activationReloads == 0)
     }
 
+    /// Un changement de fuseau, ou un import iCloud sans séance, fait relire les onglets mais pas refaire les records (#275).
+    @Test func anExternalChangeWithoutSessionsDoesNotRecomputeTheRecords() async throws {
+        let dependencies = AppDependencies.testing()
+        try await dependencies.profiles.save(Self.profile())
+        let model = AppRootModel(dependencies: dependencies, changes: NotificationCenter())
+        await model.load()
+        // Le recalcul de la version, s'il restait à faire.
+        _ = await model.recordsRepairTask?.value
+        model.noteDataChange(.external(affectsRecords: false))
+        await model.becameActive(at: dependencies.now().addingTimeInterval(30))
+        #expect(model.activationReloads == 1)
+        #expect(await model.recordsRepairTask?.value == false)
+    }
+
     @Test func noReloadOutsideTheTabs() async {
         let model = AppRootModel(dependencies: .testing())
         await model.load()

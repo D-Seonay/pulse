@@ -114,6 +114,16 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         try modelContext.saveOrRollback()
     }
 
+    /// Les séries supprimées gardent leur ligne (suppression logique) : seule une série jamais arrivée n'en a pas. Une série
+    /// arrivée avant sa séance n'est pas encore rattachée à elle.
+    public func missingSets(among ids: Set<UUID>) throws -> Set<UUID> {
+        guard !ids.isEmpty else { return [] }
+        let wanted = Array(ids)
+        let present = try modelContext.fetch(FetchDescriptor<StoredWorkoutSet>(predicate: #Predicate { wanted.contains($0.id) }))
+            .filter { $0.session != nil }.map(\.id)
+        return ids.subtracting(present)
+    }
+
     /// Une séance Pulse emporte son résumé cardio local, son tracé et ses photos (suppression logique, comme la séance).
     public func delete(id: UUID) throws {
         let now = Date()

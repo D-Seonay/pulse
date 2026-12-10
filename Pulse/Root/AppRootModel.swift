@@ -77,20 +77,24 @@ final class AppRootModel {
         self.dependencies = dependencies
         self.sessionIntents = sessionIntents
         self.launchAppearance = launchAppearance
-        changeObserver = DataChangeObserver(center: changes) { [weak self] kind in
-            Task { @MainActor in self?.noteDataChange(kind) }
-        }
+        // L'historique persistant dit ce que chaque import iCloud a touché : seuls les imports de séances refont les records (#275).
+        let imports = CloudImportHistory(modelContainer: dependencies.container)
+        changeObserver = DataChangeObserver(
+            center: changes, importedEntities: { try await imports.importedEntityNames() },
+            onChange: { [weak self] kind in Task { @MainActor in self?.noteDataChange(kind) } })
     }
 
     /// Une donnée a changé hors des écrans (passage du jour en arrière-plan, action d'une notification, autre appareil, fuseau) :
     /// le prochain retour au premier plan relit les onglets. Un import iCloud ou un changement de fuseau arrivé pendant une
     /// relecture compte encore ; un enregistrement arrivé pendant une relecture est le sien.
-    func noteDataChange(_ kind: DataChangeObserver.Kind = .external) {
+    func noteDataChange(_ kind: DataChangeObserver.Kind = .external(affectsRecords: true)) {
         switch kind {
         case .save: reloadGate.noteSave()
-        case .external:
+        case let .external(affectsRecords):
             reloadGate.noteExternalChange()
-            // Un import iCloud a pu apporter des séances : les records sont refaits en entier au prochain passage (#214).
+            // Un import iCloud a apporté des séances, des séries ou des records : les records sont refaits en entier au prochain
+            // passage (#214). Un import sans séance et un changement de fuseau n'y touchent pas (#275).
+            guard affectsRecords else { return }
             let repair = dependencies.recordsRepair
             Task { await repair.noteExternalChange() }
         }
