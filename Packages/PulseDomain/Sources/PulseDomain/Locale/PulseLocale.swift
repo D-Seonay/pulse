@@ -1,8 +1,9 @@
 import Foundation
 
 /// La locale de l'app (#95) : la langue de l'interface, français ou anglais, et la région de l'iPhone (séparateurs des nombres,
-/// système de mesure, premier jour de la semaine). Tous les textes formatés à l'écran et dits par la voix la suivent ; l'export
-/// CSV, les noms de fichiers et les formats machine restent indépendants de la langue.
+/// système de mesure, premier jour de la semaine). Tous les textes formatés à l'écran et dits par la voix la suivent, comme le
+/// README de l'export CSV (#269) ; les colonnes et les valeurs de l'export, les noms de fichiers et les formats machine restent
+/// indépendants de la langue.
 public enum PulseLocale {
     /// La locale d'une portée, à la place de `current` : tests et aperçus qui vérifient un texte dans une autre langue.
     @TaskLocal public static var scoped: Locale?

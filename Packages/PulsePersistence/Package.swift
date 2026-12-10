@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "PulsePersistence",
+    defaultLocalization: "fr",
     platforms: [.iOS(.v26), .macOS(.v15)],
     products: [
         .library(name: "PulsePersistence", targets: ["PulsePersistence"])
@@ -14,6 +15,7 @@ let package = Package(
         .target(
             name: "PulsePersistence",
             dependencies: ["PulseDomain"],
+            resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
