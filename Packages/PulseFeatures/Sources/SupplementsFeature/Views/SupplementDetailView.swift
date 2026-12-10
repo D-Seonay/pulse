@@ -50,9 +50,12 @@ public struct SupplementDetailView: View {
         .onChange(of: supplement == nil) { _, isGone in
             if isGone && model.hasLoaded { dismiss() }
         }
-        // Une prise, une décoche ou une modification change l'aperçu : l'historique suit.
+        // Une prise, une décoche ou une modification change l'aperçu : l'historique suit. Une lecture remplacée par une plus
+        // récente (« Pris » puis « Annuler la prise ») est annulée : arrivée en retard, elle n'écrase pas la nouvelle (#291).
         .task(id: model.overview) {
-            if let fresh = await model.history(for: supplementID) { history = fresh }
+            let fresh = await model.history(for: supplementID)
+            guard !Task.isCancelled, let fresh else { return }
+            history = fresh
         }
     }
 
