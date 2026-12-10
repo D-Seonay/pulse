@@ -244,3 +244,40 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     await plainModel.refresh()
     #expect(plainModel.runStartLabel == "Lancer la course du jour")
 }
+
+/// « Mes routines » lance une routine sans ce que la douleur en cours écarte, comme la séance du jour (#245, #272).
+@MainActor @Test func launchingARoutineSetsAsideWhatAnActivePainRulesOut() async throws {
+    let fixture = TrainFixture()
+    var program = pplProgram()
+    let overheadPress = ExerciseReference.content(id: "overhead-press-barbell")
+    // Pull n'est pas la séance du lundi : elle ne passe que par « Mes routines ».
+    let pullIndex = try #require(program.days.firstIndex { $0.name == "Pull" })
+    program.days[pullIndex].exercises.append(RoutineExercise(order: 2, exercise: overheadPress, sets: 3, repsMin: 6, repsMax: 8,
+                                                             targetRPE: 8, restSeconds: 120))
+    try await fixture.activate(program)
+    try await fixture.reportPain(.shoulders)
+    let model = TrainModel(environment: fixture.environment)
+    await model.refresh()
+    let pull = program.days[pullIndex]
+    let launch = try #require(model.launch(routine: pull.id))
+    #expect(launch.day?.exercises.contains { $0.exercise == overheadPress } == false)
+    #expect(launch.day?.exercises.count == 2)
+    // Le programme enregistré garde l'exercice.
+    let stored = try #require(try await fixture.programs.program(id: program.id))
+    #expect(stored.days[pullIndex].exercises.contains { $0.exercise == overheadPress })
+}
+
+/// Sans douleur en cours, la même routine part entière.
+@MainActor @Test func launchingARoutineWithoutPainKeepsEveryExercise() async throws {
+    let fixture = TrainFixture()
+    var program = pplProgram()
+    let overheadPress = ExerciseReference.content(id: "overhead-press-barbell")
+    let pullIndex = try #require(program.days.firstIndex { $0.name == "Pull" })
+    program.days[pullIndex].exercises.append(RoutineExercise(order: 2, exercise: overheadPress, sets: 3, repsMin: 6, repsMax: 8,
+                                                             targetRPE: 8, restSeconds: 120))
+    try await fixture.activate(program)
+    let model = TrainModel(environment: fixture.environment)
+    await model.refresh()
+    let launch = try #require(model.launch(routine: program.days[pullIndex].id))
+    #expect(launch.day?.exercises.contains { $0.exercise == overheadPress } == true)
+}

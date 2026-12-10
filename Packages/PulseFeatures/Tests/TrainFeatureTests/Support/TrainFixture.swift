@@ -41,6 +41,8 @@ struct TrainFixture {
     /// Les lignes de la semaine datée : un jour déplacé ou retiré s'y écrit.
     let scheduled = InMemoryScheduledDayRepository(calendar: TrainClock.calendar)
     let recovery = InMemoryRecoveryRepository(calendar: TrainClock.calendar)
+    /// Les épisodes de douleur en cours d'année (#245) : l'environnement les lit par son `PainService`.
+    let painEpisodes = InMemoryPainEpisodeRepository()
     let environment: TrainEnvironment
     let activeSession: ActiveSessionService
     /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
@@ -76,7 +78,8 @@ struct TrainFixture {
             profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
             exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
             importer: importer, library: library, activeSession: activeSession, scheduledDays: scheduled, calendar: calendar,
-            now: clock, sessionPhotos: withPhotos ? photos : nil)
+            now: clock, sessionPhotos: withPhotos ? photos : nil,
+            pains: PainService(repository: painEpisodes, library: library, calendar: calendar, now: clock))
     }
 
     /// Enregistre `program` et le rend actif.
@@ -91,6 +94,11 @@ struct TrainFixture {
         try await recovery.save(DailyRecovery(
             day: TrainClock.calendar.startOfDay(for: now), score: 72, category: category, isEstimated: false,
             calibration: .ready, originalSessionChosen: originalChosen, createdAt: now, updatedAt: now))
+    }
+
+    /// Enregistre un épisode de douleur actif sur `area`, commencé aujourd'hui.
+    func reportPain(_ area: PainArea, intensity: PainIntensity = .pain) async throws {
+        try await painEpisodes.save(PainEpisode(area: area, intensity: intensity, startedAt: now, createdAt: now, updatedAt: now))
     }
 
     /// Enregistre un profil dont les zones douloureuses sont `painAreas`.
