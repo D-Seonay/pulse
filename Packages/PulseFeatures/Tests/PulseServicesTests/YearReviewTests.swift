@@ -167,6 +167,23 @@ struct YearReviewTests {
         #expect(benchGain.toKg == OneRepMax.brzycki(weightKg: 87.5, reps: 5))
     }
 
+    /// Comme le nombre de séances, les records de l'année ne viennent que des séances terminées : une séance abandonnée ne
+    /// compte ni ses records battus ni son progrès (#282).
+    @Test func anAbandonedSessionAddsNoRecord() throws {
+        let bench = [StatsLift(id: "bench-press-barbell", name: "Développé couché", startKg: 80, weeklyKg: 2.5, reps: 5)]
+        let completed = weekly(from: "2026-03-02T18:00", count: 5, lifts: bench)
+        let reference = try #require(make(completed)?.records)
+        #expect(reference.beaten == 4)
+        var abandoned = StatsFixtures.strengthSession(bench, title: "Push", start: TestClock.date("2026-06-01T18:00"), week: 20)
+        abandoned.status = .abandoned
+
+        let review = try #require(make(completed + [abandoned]))
+        #expect(review.sessions == 5)
+        let records = try #require(review.records)
+        #expect(records.beaten == reference.beaten)
+        #expect(records.gains == reference.gains)
+    }
+
     @Test func theThreeBiggestGainsComeFirst() throws {
         let lifts = [
             StatsLift(id: "bench-press-barbell", name: "Développé couché", startKg: 80, weeklyKg: 1, reps: 5),
