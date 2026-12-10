@@ -299,3 +299,27 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
         #expect(model.freeLaunch().policy.allowsIncrease == allowed)
     }
 }
+
+/// La routine du jour lancée depuis « Mes routines » et la tuile « Séance du jour » (`launchToday()`) partent exactement du même
+/// jour : l'ajustement aux douleurs ne s'applique qu'une fois, remplaçant compris (#272).
+@MainActor @Test func todaysRoutineFromTheListMatchesTheStrengthTile() async throws {
+    let fixture = TrainFixture()
+    var program = pplProgram()
+    let pushIndex = try #require(program.days.firstIndex { $0.name == "Push" })
+    // Un développé militaire (retiré : ses alternatives sollicitent aussi l'épaule) et un écarté aux haltères (remplacé).
+    for (offset, id) in ["overhead-press-barbell", "dumbbell-fly"].enumerated() {
+        program.days[pushIndex].exercises.append(RoutineExercise(order: 2 + offset, exercise: .content(id: id), sets: 3,
+                                                                 repsMin: 8, repsMax: 12, targetRPE: 8, restSeconds: 90))
+    }
+    try await fixture.activate(program)
+    try await fixture.scoreToday(.moderateFatigue)
+    try await fixture.reportPain(.shoulders)
+    let model = TrainModel(environment: fixture.environment)
+    await model.refresh()
+    let fromTile = try #require(model.launchToday())
+    let fromList = try #require(model.launch(routine: program.days[pushIndex].id))
+    #expect(fromList == fromTile)
+    let exercises = try #require(fromList.plannedDay?.exercises.map(\.exercise))
+    #expect(!exercises.contains(.content(id: "overhead-press-barbell")) && !exercises.contains(.content(id: "dumbbell-fly")))
+    #expect(exercises.count == 3)
+}
