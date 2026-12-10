@@ -41,14 +41,16 @@ public enum BlockSchedule {
         return BlockToday(week: week, plannedDeloadSkipped: skipped)
     }
 
-    /// Vrai si la décharge anticipée acceptée la plus récente a commencé dans les 10 jours qui précèdent `week` (exclu son
-    /// lundi : acceptée pendant la semaine prévue, elle la double et ne la remplace pas) et dure au moins
-    /// `minimumEarlyDeloadDays` jours. La durée se lit sur la date d'acceptation : l'annonce de la semaine rendue normale
-    /// (`upcomingDeload`) est juste dès l'acceptation.
+    /// Vrai si la décharge anticipée acceptée la plus récente a commencé dans les 10 jours qui précèdent `week`, dure au moins
+    /// `minimumEarlyDeloadDays` jours et s'est finie avant le lundi de `week`. Acceptée pendant la semaine prévue, elle la double
+    /// et ne la remplace pas ; acceptée le dimanche d'avant, elle court jusqu'au dimanche de la semaine prévue et la couvre : la
+    /// semaine reste une décharge, pas une semaine normale (les charges suivent la décharge anticipée, `Deload.status`). Tout se
+    /// lit sur la date d'acceptation : l'annonce de la semaine rendue normale (`upcomingDeload`) est juste dès l'acceptation.
     public static func earlyDeloadDone(before week: BlockWeek, profile: UserProfile?, calendar: Calendar) -> Bool {
         guard let accepted = profile?.deloadWeekStartedAt,
               let windowStart = calendar.date(byAdding: .day, value: -earlyDeloadWindowDays, to: week.start) else { return false }
         return accepted >= windowStart && accepted < week.start
+            && Deload.windowEnd(from: accepted, calendar: calendar) <= week.start
             && earlyDeloadDays(acceptedAt: accepted, calendar: calendar) >= minimumEarlyDeloadDays
     }
 
