@@ -57,7 +57,7 @@ public final class ExerciseSheetModel {
     public internal(set) var goalStatus: LongTermGoalStatus?
 
     @ObservationIgnored let environment: TrainEnvironment
-    /// Les séances lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
+    /// Les séances de l'exercice lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
     @ObservationIgnored var history: [WorkoutSession] = []
     @ObservationIgnored var trendFit: StrengthTrend.Fit?
 
@@ -75,7 +75,9 @@ public final class ExerciseSheetModel {
             let profile = try await environment.profiles.load()
             let settings = try await environment.exerciseSettings.settings(for: reference)
             let records = try await environment.personalRecords.records(for: reference)
-            let sessions = try await environment.workouts.sessions(from: .distantPast, to: .distantFuture)
+            // Les seules séances de l'exercice, entières (#291) : la courbe, la tendance, la note, les dernières séances et le
+            // plateau ne regardent qu'elles, et la fiche ne remonte plus tout l'historique à chaque ouverture.
+            let sessions = try await environment.workouts.sessions(containing: [reference], from: .distantPast, to: .distantFuture)
             info = directory.info(reference)
             userExercise = userExercises.first { .user(id: $0.id) == reference }
             alternatives = (info?.content?.alternatives ?? []).compactMap { directory.info(.content(id: $0)) }.filter(\.isActive)
