@@ -78,7 +78,7 @@ final class AppRootModel {
         self.sessionIntents = sessionIntents
         self.launchAppearance = launchAppearance
         // L'historique persistant dit ce que chaque import iCloud a touché : seuls les imports de séances refont les records (#275).
-        let imports = CloudImportHistory(modelContainer: dependencies.container)
+        let imports = dependencies.cloudImports
         changeObserver = DataChangeObserver(
             center: changes, importedEntities: { try await imports.importedEntityNames() },
             onChange: { [weak self] kind in Task { @MainActor in self?.noteDataChange(kind) } })
@@ -141,7 +141,16 @@ final class AppRootModel {
         await refreshLiveSession()
         await run?.refresh()
         await refreshSupplementReminders()
+        await noteImportsSinceLastLaunch()
         repairRecords()
+    }
+
+    /// Un import iCloud fait app fermée ou en arrière-plan, avant que la racine n'observe, n'a prévenu personne : la lecture de
+    /// l'historique depuis le jeton retenu le retrouve, et le recalcul des records qui suit en tient compte (#275).
+    private func noteImportsSinceLastLaunch() async {
+        guard destination == .main, let kind = await changeObserver?.importsSinceLastRead(),
+              kind == .external(affectsRecords: true) else { return }
+        await dependencies.recordsRepair.noteExternalChange()
     }
 
     /// Le recalcul complet des records, une fois par version de l'app ou après un import iCloud (#214), en tâche de fond : il

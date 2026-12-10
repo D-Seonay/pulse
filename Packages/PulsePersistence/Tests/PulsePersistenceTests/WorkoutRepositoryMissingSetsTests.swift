@@ -28,4 +28,28 @@ struct WorkoutRepositoryMissingSetsTests {
         #expect(try await workouts.missingSets(among: asked) == [orphan.id, unknown])
         #expect(try await workouts.missingSets(among: []).isEmpty)
     }
+
+    /// Une séance Pulse devenue séance d'Apple Santé quitte le magasin synchronisé avec ses séries, sans trace : ses records
+    /// partent avec elle, au lieu d'attendre des séries qui ne reviendront pas (#275).
+    @Test func aSessionMovedToAppleHealthTakesItsRecordsAlong() async throws {
+        let container = try TestContainer.make()
+        let workouts = SwiftDataWorkoutRepository(modelContainer: container)
+        let records = SwiftDataPersonalRecordRepository(modelContainer: container)
+        var session = Sample.session()
+        try await workouts.save(session)
+        let set = session.sets[1]
+        var record = Sample.record()
+        record.sessionID = session.id
+        record.setID = set.id
+        try await records.save(record)
+        let other = Sample.record()
+        try await records.save(other)
+
+        session.source = .appleHealth
+        session.sets = []
+        try await workouts.save(session)
+        #expect(try await records.records(for: nil).map(\.id) == [other.id])
+        let contract: any WorkoutRepository = workouts
+        #expect(try await contract.missingSets(among: [set.id]) == [set.id])
+    }
 }
