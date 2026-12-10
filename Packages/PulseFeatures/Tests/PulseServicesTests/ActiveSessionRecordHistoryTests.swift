@@ -11,6 +11,7 @@ struct ActiveSessionRecordHistoryTests {
     private let clock = MutableClock("2026-11-02T08:45")
     private let memory = InMemoryWorkoutRepository()
     private let reads: ReadCountingWorkoutRepository
+    private let store = InMemoryActiveSessionStore()
 
     init() {
         reads = ReadCountingWorkoutRepository(inner: memory)
@@ -21,7 +22,7 @@ struct ActiveSessionRecordHistoryTests {
         let userExercises = InMemoryUserExerciseRepository()
         let records = RecordsService(workouts: reads, records: InMemoryPersonalRecordRepository(), userExercises: userExercises,
                                      library: .bundled, now: { clock.now })
-        return ActiveSessionService(store: InMemoryActiveSessionStore(), workouts: reads, profiles: InMemoryProfileRepository(),
+        return ActiveSessionService(store: store, workouts: reads, profiles: InMemoryProfileRepository(),
                                     settings: InMemoryExerciseSettingsRepository(), userExercises: userExercises, records: records,
                                     library: .bundled, restNotifier: StubRestTimerNotifier(),
                                     activity: StubSessionActivityController(), calendar: TestClock.calendar, now: { clock.now })
@@ -54,5 +55,36 @@ struct ActiveSessionRecordHistoryTests {
         let again = await service.beatsRecord(set: sets[1].id, in: next)
         #expect(again)
         #expect(await reads.exerciseReads.count == 2)
+    }
+
+    /// Une longue séance relit l'historique au-delà de `recordHistoryLifetime` : une séance importée ou modifiée entre-temps
+    /// compte pour les records suivants.
+    @Test func aLongSessionReadsTheHistoryAgain() async throws {
+        try await seedBench(70, 5)
+        let service = service()
+        let sets = [Fix.set(72.5, 5, at: "2026-11-02T08:40")]
+        let session = Fix.session([Fix.bench(sets)])
+        _ = await service.beatsRecord(set: sets[0].id, in: session)
+        clock.set(date: clock.now.addingTimeInterval(ActiveSessionService.recordHistoryLifetime - 1))
+        _ = await service.beatsRecord(set: sets[0].id, in: session)
+        #expect(await reads.exerciseReads.count == 1)
+        clock.set(date: clock.now.addingTimeInterval(2))
+        _ = await service.beatsRecord(set: sets[0].id, in: session)
+        #expect(await reads.exerciseReads.count == 2)
+    }
+
+    /// Terminer ou abandonner la séance vide l'historique gardé.
+    @Test func endingTheSessionForgetsTheHistory() async throws {
+        try await seedBench(70, 5)
+        let service = service()
+        let sets = [Fix.set(72.5, 5, at: "2026-11-02T08:40")]
+        let session = Fix.session([Fix.bench(sets)])
+        try await store.save(ActiveSessionSnapshot(id: session.id, startedAt: session.startedAt, updatedAt: session.lastActionAt,
+                                                   payload: try session.encoded()))
+        _ = await service.beatsRecord(set: sets[0].id, in: session)
+        let keptDuring = service.recordHistory.withLock { !$0.isEmpty }
+        _ = try await service.abandon(endedAt: clock.now)
+        let keptAfter = service.recordHistory.withLock { !$0.isEmpty }
+        #expect(keptDuring && !keptAfter)
     }
 }

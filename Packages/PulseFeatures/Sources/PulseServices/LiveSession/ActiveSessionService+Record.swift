@@ -21,15 +21,24 @@ extension ActiveSessionService {
         return Self.beatsRecord(set: setID, of: exercise.exercise, loadKind: exercise.loadKind, draft: draft, history: history)
     }
 
-    /// L'historique de l'exercice avant la séance, sans elle : lu une fois par séance, puis gardé (#291). Il ne bouge pas pendant
-    /// la séance, borné à `historyLimit`. Une lecture qui échoue n'est pas gardée : la série suivante retente.
+    /// L'historique de l'exercice avant la séance, sans elle : lu à la première série validée, puis gardé (#291) au plus
+    /// `recordHistoryLifetime`, pour qu'une séance importée ou modifiée pendant une longue séance compte ensuite. Vidé à la fin de
+    /// la séance. Une lecture qui échoue n'est pas gardée : la série suivante retente.
     private func recordHistory(of exercise: ExerciseReference, in session: LiveSession) async -> [WorkoutSession]? {
-        if let kept = recordHistory.withLock({ $0.history(of: exercise, session: session.id) }) { return kept }
+        let now = now()
+        if let kept = recordHistory.withLock({
+            $0.history(of: exercise, session: session.id, now: now, lifetime: Self.recordHistoryLifetime)
+        }) { return kept }
         guard let read = try? await workouts.sessions(containing: [exercise], from: .distantPast, to: session.historyLimit)
         else { return nil }
         let history = read.filter { $0.id != session.id }
-        recordHistory.withLock { $0.keep(history, of: exercise, session: session.id) }
+        recordHistory.withLock { $0.keep(history, of: exercise, session: session.id, readAt: now) }
         return history
+    }
+
+    /// Vide l'historique gardé par le son des records : la séance est finie.
+    func forgetRecordHistory() {
+        recordHistory.withLock { $0 = RecordHistoryCache() }
     }
 
     /// Le calcul de `beatsRecord(set:in:)`, sur les seules séries de l'exercice : les autres ne changent rien à ses records.
@@ -48,17 +57,23 @@ extension ActiveSessionService {
 /// L'historique gardé par le son des records, pour une seule séance : une autre séance le remplace.
 struct RecordHistoryCache: Sendable {
     private var sessionID: UUID?
-    private var byExercise: [ExerciseReference: [WorkoutSession]] = [:]
+    private var byExercise: [ExerciseReference: (readAt: Date, history: [WorkoutSession])] = [:]
 
-    func history(of exercise: ExerciseReference, session: UUID) -> [WorkoutSession]? {
-        sessionID == session ? byExercise[exercise] : nil
+    var isEmpty: Bool { byExercise.isEmpty }
+
+    /// L'historique gardé, s'il est de cette séance et lu il y a moins de `lifetime`.
+    func history(of exercise: ExerciseReference, session: UUID, now: Date, lifetime: TimeInterval) -> [WorkoutSession]? {
+        guard sessionID == session, let kept = byExercise[exercise], now.timeIntervalSince(kept.readAt) < lifetime else {
+            return nil
+        }
+        return kept.history
     }
 
-    mutating func keep(_ history: [WorkoutSession], of exercise: ExerciseReference, session: UUID) {
+    mutating func keep(_ history: [WorkoutSession], of exercise: ExerciseReference, session: UUID, readAt: Date) {
         if sessionID != session {
             sessionID = session
             byExercise = [:]
         }
-        byExercise[exercise] = history
+        byExercise[exercise] = (readAt, history)
     }
 }

@@ -89,6 +89,7 @@ extension ActiveSessionService {
             guard let snapshot = try await self.store.load() else { throw ActiveSessionError.noSession }
             guard let session = LiveSession.decode(snapshot.payload) else {
                 try await self.store.clear()
+                self.forgetRecordHistory()
                 await self.activity.endAll(except: nil)
                 await self.restNotifier.cancelRestEnd()
                 await self.discardPhotos(of: snapshot.id)
@@ -112,6 +113,7 @@ extension ActiveSessionService {
     public func discardAfterErase() async {
         _ = try? await queue.run {
             try? await self.store.clear()
+            self.forgetRecordHistory()
             await self.activity.endAll(except: nil)
             await self.restNotifier.cancelRestEnd()
         }
@@ -149,6 +151,7 @@ extension ActiveSessionService {
     /// a pas : ses doublures muettes ignorent ces appels.
     private func clearSession() async throws {
         try await store.clear()
+        forgetRecordHistory()
         await activity.end()
         await restNotifier.cancelRestEnd()
     }

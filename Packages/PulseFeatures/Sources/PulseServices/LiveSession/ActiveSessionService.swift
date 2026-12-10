@@ -22,6 +22,8 @@ public final class ActiveSessionService: Sendable {
     /// Les dernières séances lues au moins par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au
     /// cas où la plus récente serait une décharge. `WorkoutRepository.planningSessions` lit plus loin quand il le faut.
     public static let recentSessionCount = 3
+    /// Combien de temps le son des records garde l'historique d'un exercice avant de le relire (#291).
+    public static let recordHistoryLifetime: TimeInterval = 15 * 60
 
     let store: any ActiveSessionStore
     let workouts: any WorkoutRepository
