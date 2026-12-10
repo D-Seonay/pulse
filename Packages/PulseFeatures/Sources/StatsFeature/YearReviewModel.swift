@@ -10,6 +10,8 @@ public final class YearReviewModel {
     public private(set) var review: YearReview?
     public private(set) var hasLoaded = false
     public private(set) var failed = false
+    /// Une lecture est en cours : « Réessayer » est désactivé, un second appel ne relance rien (#291).
+    public private(set) var isLoading = false
 
     @ObservationIgnored let service: YearReviewService?
     @ObservationIgnored let calendar: Calendar
@@ -29,8 +31,11 @@ public final class YearReviewModel {
         hasLoaded = true
     }
 
+    /// Sans effet pendant une lecture en cours.
     public func load() async {
-        guard let service else { return }
+        guard let service, !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
         do {
             review = try await service.review(year: year)
             failed = false

@@ -34,6 +34,7 @@ public struct WeekReviewScreen: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Button(String(localized: "Réessayer", bundle: .module)) { Task { await model.load() } }
                             .buttonStyle(PillButtonStyle())
+                            .disabled(model.isLoading)
                             .frame(maxWidth: .infinity)
                     } else {
                         ProgressView()

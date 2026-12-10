@@ -39,6 +39,7 @@ public struct YearReviewScreen: View {
                 message(String(localized: "Pulse n'a pas pu lire ton année.", bundle: .module))
                 Button(String(localized: "Réessayer", bundle: .module)) { Task { await model.load() } }
                     .buttonStyle(PillButtonStyle())
+                    .disabled(model.isLoading)
             }
         } else if model.hasLoaded {
             message(String(localized: "Pas encore assez de séances cette année pour la raconter.", bundle: .module))
