@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Une page du bilan de l'année, dans la direction « Argentique » : l'étiquette mono, les grands chiffres fins et leur unité en
 /// petit, la trame de points, et la couleur du signal une fois au plus. La page défile si le texte agrandi ne tient pas ; pour
-/// VoiceOver, elle est un seul élément qui dit ses chiffres.
+/// VoiceOver, elle est un seul élément qui dit ses chiffres. Dans l'écran du bilan, ses morceaux entrent l'un après l'autre et
+/// ses chiffres montent quand on y arrive (`YearReveal`).
 struct YearReviewPageView: View {
     let page: YearReviewPage
     let review: YearReview
@@ -17,6 +18,7 @@ struct YearReviewPageView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(YearReviewText.eyebrow(page, year: review.year))
                         .pulseEyebrow(PulsePalette.text2)
+                        .yearReveal(0)
                         .padding(.bottom, 20)
                     // Le contenu au tiers de la place libre : ni collé à l'étiquette, ni perdu au milieu.
                     Spacer(minLength: 0)
@@ -52,22 +54,31 @@ struct YearReviewPageView: View {
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(YearReviewText.year(review.year))
-                .font(PulseFont.score(size: 132))
-                .tracking(-4)
-                .foregroundStyle(PulsePalette.text)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
+            // L'année se resserre en arrivant : les chiffres partent espacés et se rejoignent.
+            YearReveal(order: 1, duration: 1.4) { progress in
+                Text(YearReviewText.year(review.year))
+                    .font(PulseFont.score(size: 132))
+                    .tracking(-4 + 36 * (1 - progress))
+                    .foregroundStyle(PulsePalette.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
             Text(YearReviewText.capitalizedPeriod(review, calendar: calendar))
                 .font(.title3)
                 .foregroundStyle(PulsePalette.text2)
                 .fixedSize(horizontal: false, vertical: true)
-            rule.padding(.vertical, 32)
+                .yearReveal(2)
+            // Le filet se trace de gauche à droite.
+            YearReveal(order: 3) { progress in
+                rule.scaleEffect(x: progress, anchor: .leading)
+            }
+            .padding(.vertical, 32)
             VStack(alignment: .leading, spacing: 24) {
                 figure(YearReviewText.Line(value: "\(review.sessions)", label: YearReviewText.sessionsWord(review.sessions)),
-                       size: 72, unitInline: true)
+                       size: 72, unitInline: true, order: 4)
                 figure(YearReviewText.Line(value: YearReviewText.hours(minutes: review.minutes),
-                                           label: String(localized: "d'entraînement", bundle: .module)), size: 72, unitInline: true)
+                                           label: String(localized: "d'entraînement", bundle: .module)), size: 72, unitInline: true,
+                       order: 5)
             }
         }
     }
@@ -75,8 +86,9 @@ struct YearReviewPageView: View {
     private var volume: some View {
         VStack(alignment: .leading, spacing: 32) {
             lead(String(localized: "Ce que tu as déplacé cette année.", bundle: .module))
-            ForEach(Array(YearReviewText.volumeLines(review).enumerated()), id: \.offset) { _, line in
-                figure(line, size: 64)
+                .yearReveal(1)
+            ForEach(Array(YearReviewText.volumeLines(review).enumerated()), id: \.offset) { index, line in
+                figure(line, size: 64, order: 2 + index)
             }
         }
     }
@@ -86,28 +98,36 @@ struct YearReviewPageView: View {
         return VStack(alignment: .leading, spacing: 28) {
             if let streak = regularity.bestStreak {
                 VStack(alignment: .leading, spacing: 6) {
-                    figureText(YearReviewText.weeks(streak.weeks), size: 88)
+                    YearReveal(order: 1, duration: YearRevealTiming.countDuration) { progress in
+                        figureText(YearCountUp.partial(YearReviewText.weeks(streak.weeks), progress: progress), size: 88)
+                    }
                     let range = YearReviewText.streakRange(streak, review: review, calendar: calendar)
                     Text(String(localized: "Ta meilleure série d'affilée, \(range).", bundle: .module))
                         .font(.body)
                         .foregroundStyle(PulsePalette.text2)
                         .fixedSize(horizontal: false, vertical: true)
+                        .yearReveal(2)
                 }
             } else {
                 let days = YearReviewText.Line(value: "\(regularity.trainedDays)",
                                                label: String(localized: "jours entraînés", bundle: .module))
-                figure(days, size: 88)
+                figure(days, size: 88, order: 1)
             }
-            YearGridBlock(review: review, calendar: calendar)
+            // La grille se remplit semaine après semaine, de janvier à décembre.
+            YearReveal(order: 3, duration: 1.8) { progress in
+                YearGridBlock(review: review, calendar: calendar, reveal: progress)
+            }
             VStack(alignment: .leading, spacing: 14) {
                 if let month = regularity.bestMonth {
                     let name = YearReviewText.capitalized(YearReviewText.month(month.month, calendar: calendar))
                     fact(title: String(localized: "Ton mois le plus régulier", bundle: .module),
                          value: "\(name) · \(YearReviewText.trainedDays(month.trainedDays))")
+                        .yearReveal(5)
                 }
                 if regularity.bestStreak != nil {
                     fact(title: String(localized: "Sur l'année", bundle: .module),
                          value: YearReviewText.trainedDays(regularity.trainedDays))
+                        .yearReveal(6)
                 }
             }
         }
@@ -138,16 +158,28 @@ struct YearReviewPageView: View {
     }
 
     /// Un grand chiffre et ce qu'il compte : « 412,3 t » en grand (l'unité en petit), « soulevées » en étiquette dessous. Avec
-    /// `unitInline`, le mot suit le nombre sur la ligne (« 142 séances »).
-    func figure(_ line: YearReviewText.Line, size: CGFloat, unitInline: Bool = false) -> some View {
+    /// `unitInline`, le mot suit le nombre sur la ligne (« 142 séances »). Avec `order`, il entre à ce rang et le nombre monte
+    /// de zéro.
+    @ViewBuilder
+    func figure(_ line: YearReviewText.Line, size: CGFloat, unitInline: Bool = false, order: Int? = nil) -> some View {
+        if let order {
+            YearReveal(order: order, duration: YearRevealTiming.countDuration) { progress in
+                figureBody(line, value: YearCountUp.partial(line.value, progress: progress), size: size, unitInline: unitInline)
+            }
+        } else {
+            figureBody(line, value: line.value, size: size, unitInline: unitInline)
+        }
+    }
+
+    private func figureBody(_ line: YearReviewText.Line, value: String, size: CGFloat, unitInline: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             if unitInline {
-                ValueUnitText.text(parts: ValueUnitText.parts(line.value) + [ValueUnitText.Part(text: line.label, isUnit: true)],
+                ValueUnitText.text(parts: ValueUnitText.parts(value) + [ValueUnitText.Part(text: line.label, isUnit: true)],
                                    size: size, unitFont: .title3)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             } else {
-                figureText(line.value, size: size)
+                figureText(value, size: size)
                 Text(line.label)
                     .pulseEyebrow(PulsePalette.text2)
             }
@@ -180,11 +212,13 @@ struct YearReviewPageView: View {
 private struct YearGridBlock: View {
     let review: YearReview
     let calendar: Calendar
+    var reveal: Double = 1
 
     var body: some View {
         let weeks = review.regularity.weeks
         VStack(alignment: .leading, spacing: 8) {
-            YearDotGrid(weeks: YearReviewText.gridLevels(review), highlighted: YearReviewText.streakColumns(review.regularity))
+            YearDotGrid(weeks: YearReviewText.gridLevels(review), highlighted: YearReviewText.streakColumns(review.regularity),
+                        reveal: reveal)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Group {
                 if weeks.count < YearReviewText.quarterMarksMinimumWeeks {
