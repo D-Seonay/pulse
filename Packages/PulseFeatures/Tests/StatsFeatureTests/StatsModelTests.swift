@@ -169,10 +169,8 @@ struct StatsModelTests {
         #expect(model.errorMessage == nil && model.hasLoaded)
     }
 
-    /// En décembre, « Année » choisie pendant la lecture du bilan de l'année, après celle de la période : les cartes suivent la
-    /// pastille (#276).
-    @Test func changingPeriodDuringTheYearSummaryReloadsAfterIt() async throws {
-        let yearWorkouts = ScriptedWorkouts()
+    /// L'environnement de décembre, avec un bilan de l'année qui lit ses propres séances.
+    private func decemberEnvironment(yearWorkouts: ScriptedWorkouts) throws -> StatsEnvironment {
         let calendar = environment.calendar
         let december = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 12)))
         var environment = environment
@@ -180,7 +178,32 @@ struct StatsModelTests {
             profiles: InMemoryProfileRepository(), programs: InMemoryProgramRepository(), workouts: yearWorkouts,
             recoveries: InMemoryRecoveryRepository(calendar: calendar), userExercises: InMemoryUserExerciseRepository(),
             library: .bundled, calendar: calendar, now: { december })
-        let model = StatsModel(environment: environment, period: .quarter)
+        return environment
+    }
+
+    /// Changer de période ne relit que les chiffres de la période : l'âge de forme et le bilan de l'année n'en dépendent pas.
+    /// Une relecture demandée (données changées) relit tout.
+    @Test func changingPeriodOnlyRereadsThePeriod() async throws {
+        let yearWorkouts = ScriptedWorkouts()
+        let model = StatsModel(environment: try decemberEnvironment(yearWorkouts: yearWorkouts))
+        await model.load()
+        let yearReads = await yearWorkouts.reads
+        #expect(yearReads > 0)
+
+        model.period = .year
+        await model.reloadTask?.value
+        #expect(model.snapshot?.period == .year)
+        #expect(await yearWorkouts.reads == yearReads)
+
+        await model.load()
+        #expect(await yearWorkouts.reads > yearReads)
+    }
+
+    /// En décembre, « Année » choisie pendant la lecture du bilan de l'année, après celle de la période : les cartes suivent la
+    /// pastille (#276).
+    @Test func changingPeriodDuringTheYearSummaryReloadsAfterIt() async throws {
+        let yearWorkouts = ScriptedWorkouts()
+        let model = StatsModel(environment: try decemberEnvironment(yearWorkouts: yearWorkouts), period: .quarter)
         await yearWorkouts.armGate()
         let first = Task { await model.load() }
         var polls = 0

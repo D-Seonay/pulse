@@ -24,13 +24,14 @@ public final class StatsModel {
     public var period: StatsPeriod {
         didSet {
             guard period != oldValue else { return }
-            reloadTask = Task { await load() }
+            reloadTask = Task { await read(everything: !hasLoaded) }
         }
     }
 
     @ObservationIgnored let environment: StatsEnvironment
     @ObservationIgnored private var isLoading = false
-    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    /// Une relecture demandée pendant une lecture (données changées) : la lecture en cours refait tout à la fin. Un changement
+    /// de période pendant une lecture se lit à la période elle-même.
     @ObservationIgnored private var needsReload = false
     /// La relecture lancée par le dernier changement de période ; les tests l'attendent.
     @ObservationIgnored var reloadTask: Task<Void, Never>?
@@ -40,20 +41,28 @@ public final class StatsModel {
         self.period = period
     }
 
-    /// Relit les statistiques de la période. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours
-    /// en refait une à la fin (une séance supprimée ou importée entre-temps est vue), comme si la période a changé entre-temps,
-    /// y compris pendant la lecture de l'âge de forme et du bilan de l'année (#276) ; si la lecture échoue, l'écran garde son
-    /// dernier état et affiche une erreur.
+    /// Relit les statistiques de la période, l'âge de forme et le bilan de l'année. Un appel pendant une lecture rend la main
+    /// tout de suite, et la lecture en cours refait tout à la fin (une séance supprimée ou importée entre-temps est vue) ; si la
+    /// lecture échoue, l'écran garde son dernier état et affiche une erreur.
     public func load() async {
+        await read(everything: true)
+    }
+
+    /// `everything` : relire aussi l'âge de forme et le bilan de l'année, qui ne dépendent pas de la période ; un changement de
+    /// période ne relit que l'instantané. Une période changée pendant la lecture, y compris pendant celle de l'âge de forme ou
+    /// du bilan (#276), relit l'instantané à la fin.
+    private func read(everything: Bool) async {
         guard !isLoading else {
-            needsReload = true
+            if everything { needsReload = true }
             return
         }
         isLoading = true
         defer { isLoading = false }
+        var everything = everything
         var requested: StatsPeriod
         repeat {
             repeat {
+                if needsReload { everything = true }
                 needsReload = false
                 requested = period
                 do {
@@ -64,8 +73,11 @@ public final class StatsModel {
                     failureCount += 1
                 }
             } while requested != period || needsReload
-            await loadFitnessAge()
-            await loadYearSummary()
+            if everything {
+                everything = false
+                await loadFitnessAge()
+                await loadYearSummary()
+            }
         } while requested != period || needsReload
         hasLoaded = true
     }
