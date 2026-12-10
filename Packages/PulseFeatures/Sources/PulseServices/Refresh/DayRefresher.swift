@@ -182,7 +182,10 @@ public final class DayRefresher: Sendable {
         }
         // iCloud peut redescendre d'anciennes lignes à tout moment : on les déplace avant de lire. Un échec ne retient pas le passage.
         _ = try? await relocation?.relocate()
-        let history = await nightHistory.refresh(now: now)
+        // La phase du cycle, réglage allumé ; une lecture qui échoue (iPhone verrouillé en arrière-plan) garde le calcul habituel.
+        // Lue avant les nuits : la ligne de base lutéale peut demander des nuits plus anciennes que les 60 habituelles (#278).
+        let cycleContext = await cycle?.context(at: now)
+        let history = await nightHistory.refresh(now: now, cycle: cycleContext)
         // Les nuits enregistrées avant les phases les reçoivent si leur total n'a pas bougé ; un échec ne retient pas le passage.
         try? await recovery.backfillSleepStages(history.nights)
         await workoutHistory?.refresh(now: now)
@@ -193,10 +196,9 @@ public final class DayRefresher: Sendable {
         let plannedDay = plan.display
         // Un profil absent prend l'objectif par défaut ; un profil illisible garde le score déjà enregistré.
         let sleepGoal = profileReadFailed ? nil : SleepGoal.minutes(of: profile)
-        // La phase du cycle, réglage allumé ; une lecture qui échoue (iPhone verrouillé en arrière-plan) garde le calcul habituel.
-        let cycleContext = await cycle?.context(at: now)
-        let score = try? await scores.update(nights: history.nights, plannedDay: plan.forScore, sleepGoalMinutes: sleepGoal,
-                                             cycle: cycleContext, now: now)
+        // Les nuits lutéales plus anciennes ne servent qu'à la ligne de base lutéale : les autres bases gardent leurs fenêtres.
+        let score = try? await scores.update(nights: history.cycleNights + history.nights, plannedDay: plan.forScore,
+                                             sleepGoalMinutes: sleepGoal, cycle: cycleContext, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
         let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload, painChanges: plan.painChanges,
                                    block: plan.block)
@@ -217,7 +219,7 @@ public final class DayRefresher: Sendable {
         await runBestEfforts?.refresh(now: now)
         return DayRefresh(profile: profile, nights: history.nights, readAt: history.readAt, plannedDay: plannedDay, score: score,
                           session: session, checkIn: await checkIn(of: scored, now: now), program: plan.program,
-                          cycle: cycleContext)
+                          cycle: cycleContext, cycleNights: history.cycleNights)
     }
 
     /// Annonce le score du matin si la règle le permet, puis retient le jour pour que la livraison suivante se taise. Un score

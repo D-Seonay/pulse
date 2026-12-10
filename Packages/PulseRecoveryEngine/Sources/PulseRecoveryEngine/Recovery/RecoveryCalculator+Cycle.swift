@@ -1,13 +1,23 @@
 import Foundation
 import PulseDomain
 
-/// La ligne de base lutéale (#243) : en phase lutéale, la VFC et la FC au repos du jour se comparent aux nuits lutéales des cycles
-/// précédents plutôt qu'aux nuits d'avant, qui mêlent toutes les phases. Faute d'assez de nuits, le calcul habituel reste.
+/// La ligne de base lutéale (#243) : en phase lutéale, la VFC et la FC au repos du jour se comparent aux nuits lutéales des deux
+/// derniers cycles plutôt qu'aux nuits d'avant, qui mêlent toutes les phases. Faute d'assez de nuits, le calcul habituel reste.
 extension RecoveryCalculator {
     /// Les nuits lutéales qu'il faut, au moins, pour une ligne de base lutéale.
     public static let lutealMinimumNights = 6
     /// Les cycles précédents dont ces nuits doivent venir, au moins : un seul cycle dirait ce cycle-là, pas la phase.
     public static let lutealMinimumCycles = 2
+    /// Les cycles précédents dont les nuits font la ligne de base : les deux derniers, pas plus. Avec tous ceux de l'historique,
+    /// une phase ancienne entrerait puis sortirait de l'historique au fil des jours et la référence bougerait en cours de phase
+    /// sans raison physiologique (#278).
+    public static let lutealBaselineCycles = 2
+
+    /// Les phases lutéales dont les nuits font la ligne de base, de la plus ancienne à la plus récente. L'historique des nuits
+    /// doit les couvrir (`NightHistory` les lit au-delà de ses 60 jours quand il le faut).
+    public static func lutealBaselinePhases(of cycle: CycleContext) -> [ClosedRange<Date>] {
+        Array(cycle.previousLutealPhases.suffix(lutealBaselineCycles))
+    }
 
     /// Une nuit d'une phase lutéale précédente, avec le rang de son cycle.
     struct LutealNight {
@@ -15,12 +25,14 @@ extension RecoveryCalculator {
         var night: NightSample
     }
 
-    /// Les nuits de l'historique tombées dans une phase lutéale des cycles précédents ; aucune hors phase lutéale ou sans cycle.
+    /// Les nuits de l'historique tombées dans la phase lutéale d'un des deux derniers cycles ; aucune hors phase lutéale ou sans
+    /// cycle.
     func lutealNights(history: [NightSample], cycle: CycleContext?) -> [LutealNight] {
         guard let cycle, cycle.phase == .luteal else { return [] }
+        let phases = Self.lutealBaselinePhases(of: cycle)
         return history.compactMap { night in
             let day = calendar.startOfDay(for: night.day)
-            guard let index = cycle.previousLutealPhases.firstIndex(where: { $0.contains(day) }) else { return nil }
+            guard let index = phases.firstIndex(where: { $0.contains(day) }) else { return nil }
             return LutealNight(cycle: index, night: night)
         }
     }

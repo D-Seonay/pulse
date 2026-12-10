@@ -11,6 +11,17 @@ public enum NightSignal: String, Sendable, CaseIterable {
     /// Les jours de fréquence cardiaque brute lus et gardés : la nuit du jour, les 7 de la référence de FC de repos, et de la marge.
     public static let heartRateHistoryDays = 10
 
+    /// Les jours de VFC, de FC au repos et de sommeil lus et gardés pour la ligne de base lutéale (#278), quand le suivi du cycle
+    /// en a besoin : les phases lutéales des deux derniers cycles. Au pire, le jour 47 d'un cycle de 40 jours (fin de la phase
+    /// lutéale, retard compris) après deux cycles de 45 jours : la phase lutéale de l'avant-dernier commence 104 jours avant, sa
+    /// première nuit la veille au soir. La fréquence cardiaque brute n'y est pas : elle ne sert qu'aux 10 derniers jours.
+    public static let cycleHistoryDays = 110
+
+    /// Vrai pour les signaux lus jusqu'à `cycleHistoryDays` quand la ligne de base lutéale le demande.
+    public var servesCycleBaseline: Bool {
+        self != .heartRate
+    }
+
     /// Les signaux dont un nouvel échantillon doit déclencher une lecture en arrière-plan : tous sauf la fréquence cardiaque
     /// brute, écrite plusieurs fois par heure.
     public static var observed: [NightSignal] {
