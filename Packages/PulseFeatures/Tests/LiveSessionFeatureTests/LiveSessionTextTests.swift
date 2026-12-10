@@ -1,6 +1,7 @@
 import Foundation
 @testable import LiveSessionFeature
 import PulseDomain
+import PulseLocaleTesting
 import PulseRecoveryEngine
 import PulseServices
 import Testing
@@ -34,6 +35,16 @@ import Testing
         #expect(LiveSetRow.badge(for: .warmup, index: 0) == "É")
         #expect(LiveSetRow.badge(for: .drop, index: 3) == "D")
         #expect(LiveSetRow.badge(for: .failure, index: 3) == "X")
+    }
+
+    /// Issue #267 : en anglais, la pastille d'échauffement est « W » (warm-up), l'échec « F » (failure).
+    @Test func setBadgeFollowsTheAppLanguage() {
+        AppLanguage.inEnglish {
+            #expect(LiveSetRow.badge(for: .working, index: 2) == "3")
+            #expect(LiveSetRow.badge(for: .warmup, index: 0) == "W")
+            #expect(LiveSetRow.badge(for: .drop, index: 3) == "D")
+            #expect(LiveSetRow.badge(for: .failure, index: 3) == "F")
+        }
     }
 
     // MARK: VoiceOver
