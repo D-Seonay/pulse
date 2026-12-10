@@ -261,9 +261,10 @@ public enum YearReviewCalendar {
         return DateInterval(start: start, end: end)
     }
 
-    /// Les années du bilan sont grégoriennes (#291) : un iPhone en calendrier bouddhiste ou japonais disait « Ton année 2569 ».
-    /// Le fuseau et la langue restent ceux du calendrier donné.
-    private static func gregorian(_ calendar: Calendar) -> Calendar {
+    /// Les années, mois et semaines du bilan sont grégoriens (#291) : un iPhone en calendrier bouddhiste ou japonais disait
+    /// « Ton année 2569 », et un calendrier hégirien ou hébreu découpait ses mois ailleurs. Le fuseau, la langue et le début
+    /// de semaine restent ceux du calendrier donné.
+    static func gregorian(_ calendar: Calendar) -> Calendar {
         guard calendar.identifier != .gregorian else { return calendar }
         var gregorian = Calendar(identifier: .gregorian)
         gregorian.timeZone = calendar.timeZone

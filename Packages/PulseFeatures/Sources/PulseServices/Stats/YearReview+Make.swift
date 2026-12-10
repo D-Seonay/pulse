@@ -18,6 +18,8 @@ extension YearReview {
     /// `recoveries` : les scores de l'année ; `fitnessAge` : l'âge de forme aux deux bouts, déjà lu (`fitnessAgeDates`).
     public static func make(year: Int, sessions: [WorkoutSession], recoveries: [DailyRecovery], directory: ExerciseDirectory,
                             weeklyTarget: Int, fitnessAge: YearFitnessAgeChange?, now: Date, calendar: Calendar) -> YearReview? {
+        // Mois et semaines grégoriens, dans le fuseau de l'iPhone (#291).
+        let calendar = YearReviewCalendar.gregorian(calendar)
         guard let summary = summary(year: year, sessions: sessions, now: now, calendar: calendar),
               let interval = YearReviewCalendar.interval(year: year, calendar: calendar) else { return nil }
         let inYear = sessions.filter { $0.status == .completed && interval.holds($0.startedAt) }
@@ -41,6 +43,7 @@ extension YearReview {
     /// L'annonce du bilan : l'année, ses séances terminées et d'où elle part ; `nil` sous le seuil. `sessions` : l'historique
     /// (la première séance de tout l'historique dit si l'année commence en cours de route).
     public static func summary(year: Int, sessions: [WorkoutSession], now: Date, calendar: Calendar) -> YearReviewSummary? {
+        let calendar = YearReviewCalendar.gregorian(calendar)
         guard let interval = YearReviewCalendar.interval(year: year, calendar: calendar), interval.start <= now else { return nil }
         let completed = sessions.filter { $0.status == .completed }
         let count = completed.filter { interval.holds($0.startedAt) }.count
