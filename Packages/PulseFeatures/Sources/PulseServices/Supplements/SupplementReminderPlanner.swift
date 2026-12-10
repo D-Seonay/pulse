@@ -5,8 +5,9 @@ import PulseDomain
 /// 14 prochains jours, jamais dans le passé ni pour un complément déjà pris ce jour-là.
 public enum SupplementReminderPlanner {
     public static let horizonDays = 14
-    /// iOS garde 64 notifications en attente : les rappels en prennent au plus 48, le reste de l'app garde de la place.
-    public static let maximumCount = 48
+    /// iOS garde 64 notifications en attente : les rappels de compléments prennent ce que les autres types laissent sous le
+    /// plafond de Pulse (`NotificationBudget`, #280), les plus proches d'abord.
+    public static var maximumCount: Int { NotificationBudget.budget(for: .supplements) }
     /// Délai du rappel « après la séance », après la fin réelle de la séance.
     public static let afterWorkoutDelayMinutes = 45
 
@@ -24,7 +25,7 @@ public enum SupplementReminderPlanner {
                                                     body: SupplementText.reminderBody(item.supplement)))
             }
         }
-        return Array(reminders.sorted { $0.fireDate < $1.fireDate }.prefix(maximumCount))
+        return NotificationBudget.soonest(reminders, for: .supplements, fireDate: \.fireDate)
     }
 
     /// L'heure du rappel ; `nil` pour « avant la séance » un jour de repos, et pour « après la séance » tant qu'elle n'est pas finie.

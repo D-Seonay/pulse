@@ -106,7 +106,7 @@ public enum CheckInReminderRule {
               isOffered(lastWatchSample: context.lastWatchSample, onboardingCompletedAt: context.onboardingCompletedAt, now: now,
                         calendar: calendar) else { return [] }
         let today = calendar.startOfDay(for: now)
-        return (0..<horizonDays).compactMap { offset -> CheckInReminder? in
+        let planned = (0..<horizonDays).compactMap { offset -> CheckInReminder? in
             guard offset > 0 || !context.doneToday,
                   let day = calendar.date(byAdding: .day, value: offset, to: today) else { return nil }
             let weekday = Weekday(date: day, calendar: calendar)
@@ -116,5 +116,6 @@ public enum CheckInReminderRule {
                   fire > now else { return nil }
             return CheckInReminder(day: day, fireDate: fire, title: title, body: body)
         }
+        return NotificationBudget.soonest(planned, for: .checkIn, fireDate: \.fireDate)
     }
 }
