@@ -32,6 +32,9 @@ public struct WeekReviewScreen: View {
                             .font(.footnote)
                             .foregroundStyle(PulsePalette.bad)
                             .fixedSize(horizontal: false, vertical: true)
+                        Button(String(localized: "Réessayer", bundle: .module)) { Task { await model.load() } }
+                            .buttonStyle(PillButtonStyle())
+                            .frame(maxWidth: .infinity)
                     } else {
                         ProgressView()
                             .accessibilityLabel(String(localized: "Préparation du bilan", bundle: .module))

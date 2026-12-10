@@ -35,7 +35,11 @@ public struct YearReviewScreen: View {
         if let review = model.review {
             pages(review)
         } else if model.failed {
-            message(String(localized: "Pulse n'a pas pu lire ton année.", bundle: .module))
+            VStack(spacing: 0) {
+                message(String(localized: "Pulse n'a pas pu lire ton année.", bundle: .module))
+                Button(String(localized: "Réessayer", bundle: .module)) { Task { await model.load() } }
+                    .buttonStyle(PillButtonStyle())
+            }
         } else if model.hasLoaded {
             message(String(localized: "Pas encore assez de séances cette année pour la raconter.", bundle: .module))
         } else {

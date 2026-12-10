@@ -1859,6 +1859,16 @@
         }
       }
     },
+    "Réessayer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
     "Régularité." : {
       "localizations" : {
         "en" : {

@@ -93,7 +93,8 @@ public struct StatsScreen: View {
     private var fitnessAgeCard: FitnessAgeCard {
         FitnessAgeCard(reading: model.fitnessAge, failed: model.fitnessAgeFailed, isAuthorizing: model.isAuthorizingFitnessAge,
                        calendar: model.environment.calendar, today: model.environment.now(),
-                       onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: { showsFitnessAge = true })
+                       onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: { showsFitnessAge = true },
+                       onRetry: { Task { await model.retryFitnessAge() } })
     }
 
     private func applyStoredPeriod() {

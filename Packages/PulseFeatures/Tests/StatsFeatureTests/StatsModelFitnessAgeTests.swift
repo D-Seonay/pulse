@@ -29,8 +29,33 @@ private actor PendingFitnessSource: HealthFitnessSource {
     }
 }
 
+/// Une source illisible à la première lecture (iPhone verrouillé, Santé indisponible), lisible ensuite.
+private actor FlakyFitnessSource: HealthFitnessSource {
+    private struct Unreadable: Error {}
+    private var failsNext = true
+
+    func needsVO2MaxAuthorization() async -> Bool { false }
+
+    func vo2MaxSamples(from: Date, to: Date) async throws -> [TimedSample] {
+        if failsNext {
+            failsNext = false
+            throw Unreadable()
+        }
+        return []
+    }
+}
+
 extension StatsModelTests {
     private struct Refused: Error {}
+
+    /// Sans valeur précédente, la carte en échec propose « Réessayer » (#291) : la relecture efface l'échec.
+    @Test func retryingTheFitnessAgeReadsItAgain() async {
+        let model = model(source: FlakyFitnessSource())
+        await model.load()
+        #expect(model.fitnessAge == nil && model.fitnessAgeFailed)
+        await model.retryFitnessAge()
+        #expect(model.fitnessAge == .noMeasurement && !model.fitnessAgeFailed)
+    }
 
     private func model(source: any HealthFitnessSource, requestAccess: @escaping @Sendable () async throws -> Void = {}) -> StatsModel {
         var environment = environment

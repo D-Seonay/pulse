@@ -109,6 +109,11 @@ public final class StatsModel {
         environment.weekReviews.map { WeekReviewListModel(service: $0, calendar: environment.calendar) }
     }
 
+    /// « Réessayer » sur la carte en échec (#291) : relit l'âge de forme seul.
+    public func retryFitnessAge() async {
+        await loadFitnessAge()
+    }
+
     /// Une lecture qui échoue laisse l'écran s'afficher : seule la carte le dit.
     private func loadFitnessAge() async {
         do {
