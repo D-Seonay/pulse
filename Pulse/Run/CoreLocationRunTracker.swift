@@ -7,8 +7,11 @@ import PulseDomain
 /// « lorsque l'app est active ». Les points partent tels quels : le filtre de précision et de vitesse est celui de
 /// `RunTrackBuilder`. Les mises à jour sans position partent aussi, comme états : « immobile » et « indisponible ».
 ///
-/// La session d'arrière-plan affiche la flèche de localisation : elle n'existe qu'entre un `start(keepsRunningInBackground: true)`
-/// et le `stop()` ou le départ suivant, et un arrêt arrivé pendant qu'un départ attendait le fil principal l'emporte.
+/// La session d'arrière-plan affiche la flèche de localisation : elle s'ouvre au premier `start(keepsRunningInBackground: true)`
+/// et dure jusqu'au `stop()` ou à un départ sans arrière-plan (`RunBackgroundSessionStep`). Un départ avec arrière-plan alors
+/// qu'elle est ouverte (le GPS relancé en pleine course, souvent écran verrouillé) la garde et ne relance que les mises à jour :
+/// iOS n'active une nouvelle session qu'au premier plan (#279). Un arrêt arrivé pendant qu'un départ attendait le fil principal
+/// l'emporte.
 actor CoreLocationRunTracker: RunLocationTracking {
     private var updates: Task<Void, Never>?
     private var background: CLBackgroundActivitySession?
@@ -31,22 +34,24 @@ actor CoreLocationRunTracker: RunLocationTracking {
         await LocationPermission.shared.isAccuracyReduced()
     }
 
-    /// Remplace un suivi déjà démarré : le flux précédent se termine. L'acteur est réentrant pendant la création de la session
-    /// sur le fil principal : un arrêt ou un autre départ arrivé entre-temps l'emporte, et ce départ rend un flux déjà terminé
-    /// sans rien garder.
+    /// Remplace un suivi déjà démarré : le flux précédent se termine, la session d'arrière-plan ouverte est gardée si ce départ
+    /// en veut une. L'acteur est réentrant pendant la création de la session sur le fil principal : un arrêt ou un autre départ
+    /// arrivé entre-temps l'emporte, et ce départ rend un flux déjà terminé sans rien garder.
     func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent> {
         generation += 1
         let token = generation
-        var session: CLBackgroundActivitySession?
-        if keepsRunningInBackground { session = await MainActor.run { CLBackgroundActivitySession() } }
+        let step = RunBackgroundSessionStep.onStart(hasSession: background != nil,
+                                                    keepsRunningInBackground: keepsRunningInBackground)
+        var created: CLBackgroundActivitySession?
+        if step == .create { created = await MainActor.run { CLBackgroundActivitySession() } }
         guard token == generation else {
-            session?.invalidate()
+            created?.invalidate()
             return AsyncStream { $0.finish() }
         }
         stopUpdates()
+        apply(step, created: created)
         let (stream, continuation) = AsyncStream.makeStream(of: RunLocationEvent.self)
         self.continuation = continuation
-        background = session
         updates = Task.detached {
             do {
                 for try await update in CLLocationUpdate.liveUpdates(.fitness) {
@@ -73,13 +78,27 @@ actor CoreLocationRunTracker: RunLocationTracking {
     func stop() async {
         generation += 1
         stopUpdates()
+        endBackgroundSession()
     }
 
+    /// Arrête les mises à jour de position et termine leur flux ; la session d'arrière-plan reste.
     private func stopUpdates() {
         updates?.cancel()
         updates = nil
         continuation?.finish()
         continuation = nil
+    }
+
+    /// Garde, ouvre ou ferme la session d'arrière-plan selon `step` ; `created` est celle ouverte pour `.create`.
+    private func apply(_ step: RunBackgroundSessionStep, created: CLBackgroundActivitySession?) {
+        switch step {
+        case .keep, .none: break
+        case .create: background = created
+        case .end: endBackgroundSession()
+        }
+    }
+
+    private func endBackgroundSession() {
         background?.invalidate()
         background = nil
     }

@@ -16,7 +16,8 @@ public protocol RunLocationTracking: Sendable {
     func isAccuracyReduced() async -> Bool
     /// Démarre le suivi ; le flux rend chaque point livré et les états sans point (immobile, indisponible), jusqu'à `stop()`.
     /// `keepsRunningInBackground` garde le suivi écran verrouillé ou app en arrière-plan (la flèche de localisation s'affiche) :
-    /// pour une course, jamais pour l'aperçu du départ.
+    /// pour une course, jamais pour l'aperçu du départ. Un nouveau départ avec arrière-plan pendant le suivi (GPS relancé en
+    /// pleine course) garde ce qui tient déjà l'arrière-plan et ne relance que les positions (`RunBackgroundSessionStep`).
     func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent>
     func stop() async
 }
