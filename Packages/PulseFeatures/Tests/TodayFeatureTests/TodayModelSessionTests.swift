@@ -273,7 +273,7 @@ struct TodayModelSessionTests {
 }
 
 /// Un jour mesuré, « Douleur aiguë » au ressenti du matin ferme la hausse de charge de la séance du jour, et la relecture de
-/// l'accueil la garde fermée : la réponse arrive jusqu'à la politique (#273).
+/// l'accueil la garde fermée : la réponse arrive jusqu'à la politique (#273). « Marquées » la rouvre.
 @MainActor
 struct TodayModelMeasuredPainTests {
     @Test func anAcutePainInTheFeelingBlocksTheIncreaseOnAMeasuredDay() async throws {
@@ -292,7 +292,7 @@ struct TodayModelMeasuredPainTests {
         await model.refresh()
         #expect(try #require(model.shownSessionLaunch()).policy.allowsIncrease == false)
 
-        model.feeling.selection = [.sleep: 4, .pain: 2, .motivation: 4]
+        model.feeling.selection = [.sleep: 4, .pain: 1, .motivation: 4]
         await model.submitFeeling()
         #expect(try #require(model.shownSessionLaunch()).policy.allowsIncrease)
     }

@@ -74,10 +74,12 @@ struct ProgressionPolicyTests {
     }
 
     /// Un jour mesuré, le check-in ne pousse le score que de ± 5 points : une douleur aiguë laisse un 80 normal. « Douleur
-    /// aiguë » ou « Marquées » bloque donc la hausse, mesurée ou estimée (#273) ; « Modérées » et au-delà la laissent.
-    @Test func aMarkedPainBlocksTheIncreaseOfAMeasuredScoreToo() {
+    /// aiguë » bloque donc la hausse d'un score mesuré (#273) ; « Marquées » non (de fortes courbatures aux jambes ne doivent
+    /// pas bloquer le haut du corps), ni « Modérées » et au-delà.
+    @Test func anAcutePainBlocksTheIncreaseOfAMeasuredScore() {
         #expect(!allowsIncrease(.measured(score: 80), pain: 0))
-        #expect(!allowsIncrease(.measured(score: 95), pain: 1))
+        #expect(!allowsIncrease(.measured(score: 95), pain: 0))
+        #expect(allowsIncrease(.measured(score: 95), pain: 1))
         #expect(allowsIncrease(.measured(score: 80), pain: 2))
         #expect(allowsIncrease(.measured(score: 80), pain: 4))
         // Sans check-in, un score mesuré suit sa catégorie : la mesure suffit.

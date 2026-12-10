@@ -74,18 +74,20 @@ struct WhyContent: Equatable, Sendable {
     /// `progress` : la séance faite n'a plus de bouton de départ ni de charges du jour ; celle en cours se reprend.
     /// `sleepGoalMinutes` : l'objectif de sommeil du profil, qui décide si la lecture dit la nuit courte. `insight` : ce que le
     /// calcul dit de lui-même (`TodayInsight`). `runPace` : l'allure cible de la course du jour, dite avec son origine tant que
-    /// la course reste à faire (`calendar` date l'effort d'où elle vient).
+    /// la course reste à faire (`calendar` date l'effort d'où elle vient). `adaptationEnabled` : le réglage du profil ; coupé, la
+    /// douleur du check-in ne ferme pas la hausse et l'écran ne le dit pas.
     static func make(recovery: DailyRecovery, session: TodaySession, checkIn: CheckIn?, directory: ExerciseDirectory,
                      loadAdjustments: [SessionAdjustment]?, progress: Progress = .toStart,
                      sleepGoalMinutes: Int = SleepGoal.defaultMinutes, insight: RecoveryInsight? = nil,
-                     runPace: RunPaceTarget? = nil, calendar: Calendar = .current) -> WhyContent {
+                     runPace: RunPaceTarget? = nil, adaptationEnabled: Bool = true, calendar: Calendar = .current) -> WhyContent {
         let signals = WhySignals.make(recovery: recovery, checkIn: checkIn)
         let pace = progress == .toStart ? runPace.map { WhyRunPace.change($0, calendar: calendar) } : nil
         return WhyContent(
             reading: WhyReading.make(recovery: recovery, session: session, sleepGoalMinutes: sleepGoalMinutes),
             spokenReading: WhyReading.spokenText(recovery: recovery, session: session, sleepGoalMinutes: sleepGoalMinutes),
             changes: WhyChanges.make(recovery: recovery, session: session, directory: directory,
-                                     loadAdjustments: progress == .done ? nil : loadAdjustments, listsLoads: progress != .done)
+                                     loadAdjustments: progress == .done ? nil : loadAdjustments, listsLoads: progress != .done,
+                                     painHold: adaptationEnabled ? WhyChanges.painHold(checkIn: checkIn, recovery: recovery) : nil)
                 + (pace.map { [$0] } ?? []),
             signals: signals.signals,
             formula: signals.formula,

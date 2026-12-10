@@ -4,7 +4,7 @@ import PulseDomain
 import SwiftUI
 
 /// « Ton ressenti ce matin » : les trois questions du check-in, prises en compte à côté du score mesuré comme léger modificateur ;
-/// une douleur aiguë ou marquée y bloque la hausse des charges (#273). Proposé jusqu'au figement de midi.
+/// une douleur aiguë y bloque la hausse des charges (#273). Proposé jusqu'au figement de midi.
 struct WhyFeelingSection: View {
     let model: TodayModel
 
@@ -15,7 +15,7 @@ struct WhyFeelingSection: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(String(localized: """
                         Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie. \
-                        Des douleurs marquées ou aiguës bloquent la hausse des charges.
+                        Une douleur aiguë bloque la hausse des charges.
                         """, bundle: .module))
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.text2)
