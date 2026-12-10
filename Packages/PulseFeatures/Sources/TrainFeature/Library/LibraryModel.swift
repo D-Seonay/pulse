@@ -26,13 +26,26 @@ public final class LibraryModel {
     public private(set) var errorMessage: String?
     /// Les exercices choisis, dans l'ordre des touches.
     private var selectionOrder: [ExerciseReference] = []
-    private var exercises: [ExerciseInfo]
-    private var recent: [ExerciseReference] = []
+    private var exercises: [ExerciseInfo] { didSet { searchCache = nil } }
+    private var recent: [ExerciseReference] = [] { didSet { searchCache = nil } }
     private var recentSet: Set<ExerciseReference> = []
     private var oneRepMaxes: [ExerciseReference: Double] = [:]
-    private var favorites: Set<ExerciseReference> = []
+    private var favorites: Set<ExerciseReference> = [] { didSet { searchCache = nil } }
 
     @ObservationIgnored private let environment: TrainEnvironment
+    /// Le dernier calcul de la recherche, rendu tant que le texte et les filtres n'ont pas changé ; une relecture des exercices,
+    /// des récents ou des favoris l'oublie. La liste, la feuille de filtres et le compte sans filtres le partagent au lieu de
+    /// relancer la recherche (et sa recherche approchée) à chaque rendu.
+    @ObservationIgnored private var searchCache: SearchCache?
+    /// Le nombre de recherches lancées, pour les tests.
+    @ObservationIgnored private(set) var searchCount = 0
+
+    private struct SearchCache {
+        let query: String
+        let filter: ExerciseFilter
+        let outcome: ExerciseSearchOutcome
+        var countWithoutFilters: Int?
+    }
 
     public init(environment: TrainEnvironment, mode: LibraryMode) {
         self.environment = environment
@@ -43,7 +56,13 @@ public final class LibraryModel {
     /// La recherche et les filtres appliqués : avec une recherche, les plus pertinents d'abord ; sinon les favoris, puis les
     /// récents, puis l'ordre alphabétique.
     public var outcome: ExerciseSearchOutcome {
-        ExerciseBrowser.search(exercises, query: query, filter: filter, recent: recent, favorites: favorites)
+        // Chaque entrée est lue même quand le calcul gardé sert : l'écran reste abonné à ce qui le change.
+        let (query, filter, exercises, recent, favorites) = (query, filter, exercises, recent, favorites)
+        if let searchCache, searchCache.query == query, searchCache.filter == filter { return searchCache.outcome }
+        searchCount += 1
+        let outcome = ExerciseBrowser.search(exercises, query: query, filter: filter, recent: recent, favorites: favorites)
+        searchCache = SearchCache(query: query, filter: filter, outcome: outcome)
+        return outcome
     }
 
     /// Les exercices de `outcome`.
@@ -58,7 +77,13 @@ public final class LibraryModel {
 
     /// Combien d'exercices répondraient à la recherche sans les filtres : la piste donnée quand les filtres vident la liste.
     public var countWithoutFilters: Int {
-        ExerciseBrowser.search(exercises, query: query, favorites: favorites).exercises.count
+        let filtered = outcome
+        if filter.isEmpty { return filtered.exercises.count }
+        if let count = searchCache?.countWithoutFilters { return count }
+        searchCount += 1
+        let count = ExerciseBrowser.search(exercises, query: query, favorites: favorites).exercises.count
+        searchCache?.countWithoutFilters = count
+        return count
     }
 
     /// Retire tous les filtres, groupe compris ; la recherche reste.
