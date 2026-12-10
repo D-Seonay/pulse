@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// Les textes des compléments : dose, heure, moment. `PulseFormat` (design system) n'est pas accessible d'ici : les nombres et
-/// les heures sont formatés à la française sur place.
+/// Les textes des compléments : dose, heure, moment. `PulseFormat` (design system) n'est pas accessible d'ici : les nombres sont
+/// formatés sur place dans la locale de l'app, les heures par `PulseClock`.
 public enum SupplementText {
     private static var appLocale: Locale { PulseLocale.current }
 
@@ -61,10 +61,10 @@ public enum SupplementText {
         return "\(weight) × \(Self.ratio(ratio, unit: unit)) = \(Self.dose(dose, unit: unit))"
     }
 
-    /// 480 → « 8:00 ».
-    public static func time(minutes: Int) -> String {
+    /// 480 → « 8:00 » en français, « 8:00 AM » aux États-Unis : l'heure de la région hors du français (#268).
+    public static func time(minutes: Int, locale: Locale = PulseLocale.current) -> String {
         let clamped = min(max(0, minutes), 24 * 60 - 1)
-        return "\(clamped / 60):\(clamped % 60 < 10 ? "0" : "")\(clamped % 60)"
+        return PulseClock.text(minutes: clamped, locale: locale, padsFrenchHour: false)
     }
 
     /// Le libellé court d'un moment de prise : « Heure fixe », « Avant la séance »…

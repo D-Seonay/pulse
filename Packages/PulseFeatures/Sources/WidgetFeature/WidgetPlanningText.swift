@@ -29,11 +29,12 @@ enum WidgetPlanningText {
         }
     }
 
-    /// « L », « M », « M », « J », « V », « S », « D ».
+    /// « L », « M », « M », « J », « V », « S », « D » en français, « M », « T », « W », « T », « F », « S », « S » en anglais :
+    /// l'initiale du jour dans la langue de l'app, comme les boutons des jours (#266).
     static func letter(of day: WidgetDay, calendar: Calendar) -> String {
-        let letters = ["L", "M", "M", "J", "V", "S", "D"]
-        let index = (calendar.component(.weekday, from: day.date) + 5) % 7
-        return letters[index]
+        let weekdays: [Weekday] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
+        let index = (calendar.component(.weekday, from: day.date) - 1) % 7
+        return weekdays[index].localizedInitial()
     }
 
     static func icon(of kind: WidgetDayKind) -> String {

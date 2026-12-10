@@ -92,16 +92,27 @@ public enum CSVTables {
         ]
     }
 
-    /// Une ligne par fichier : contenu, unités, version.
+    /// Une ligne par fichier : contenu, unités, version. L'en-tête et les descriptions suivent la langue de l'app (#269) ; les
+    /// noms de fichiers et de colonnes, lus par les tableurs et les scripts, ne changent jamais.
     public static func readme(for document: ExportDocument) -> String {
+        let exportedAt = ISO8601DateFormatter().string(from: document.exportedAt)
         var lines = [
-            "Export Pulse \(document.appVersion), format \(document.format) v\(document.formatVersion), schéma \(document.schemaVersion),",
-            "contenu \(document.contentVersion), exporté le \(ISO8601DateFormatter().string(from: document.exportedAt)).",
-            "Unités : poids en kg, distances en m, durées en minutes, repos en secondes. Dates ISO 8601 avec décalage horaire.",
-            "Listes jointes par | ; structures en JSON dans la cellule ; cellule vide = absent.",
+            String(localized: """
+                Export Pulse \(document.appVersion), format \(document.format) v\(document.formatVersion), \
+                schéma \(document.schemaVersion),
+                """, bundle: .module),
+            String(localized: "contenu \(document.contentVersion), exporté le \(exportedAt).", bundle: .module),
+            String(localized: """
+                Unités : poids en kg, distances en m, durées en minutes, repos en secondes. Dates ISO 8601 avec décalage horaire.
+                """, bundle: .module),
+            String(localized: "Listes jointes par | ; structures en JSON dans la cellule ; cellule vide = absent.", bundle: .module),
             ""
         ]
-        lines += StoreTable.exported.map { "\($0.fileName).csv : \(description(of: $0))" }
+        lines += StoreTable.exported.map { table in
+            let file = "\(table.fileName).csv"
+            return String(localized: "\(file) : \(description(of: table))", bundle: .module,
+                          comment: "Une ligne du README de l'export : le fichier, puis ce qu'il contient")
+        }
         return lines.joined(separator: "\n") + "\n"
     }
 
@@ -109,26 +120,44 @@ public enum CSVTables {
         CSVTable(header: columns.map(\.name), rows: items.map { item in columns.map { $0.value(item, format) } })
     }
 
-    private static let descriptions: [StoreTable: String] = [
-        .profile: "profil et préférences", .programs: "programmes de l'utilisateur",
-        .routineDays: "jours de chaque programme (fractionné guidé en JSON)",
-        .routineExercises: "exercices de chaque jour", .userExercises: "exercices créés par l'utilisateur",
-        .exerciseSettings: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme, favori)",
-        .workoutSessions: "séances (musculation Pulse, courses et vélos importés)", .workoutSets: "séries de chaque séance",
-        .runTracks: "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance "
-            + "de chaque effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points",
-        .sessionPhotos: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
-        .scheduledDays: "semaine datée : séances placées, déplacées, validées",
-        .dailyRecoveries: "score de récupération par jour ; heures d'endormissement et de réveil des 60 dernières nuits, "
-            + "lues dans Apple Santé au moment de l'export",
-        .checkIns: "check-ins du matin",
-        .journalEntries: "journal du soir : tags (joints par |) et note, un jour par ligne",
-        .painEpisodes: "douleurs signalées en cours d'année : zone, intensité, début, dernière question, guérison",
-        .supplements: "compléments", .supplementIntakes: "prises de compléments",
-        .bodyMeasurements: "poids et masse grasse", .personalRecords: "records personnels"
-    ]
-
+    // swiftlint:disable:next cyclomatic_complexity
     private static func description(of table: StoreTable) -> String {
-        descriptions[table] ?? "table locale, non exportée"
+        switch table {
+        case .profile: String(localized: "profil et préférences", bundle: .module)
+        case .programs: String(localized: "programmes de l'utilisateur", bundle: .module)
+        case .routineDays: String(localized: "jours de chaque programme (fractionné guidé en JSON)", bundle: .module)
+        case .routineExercises: String(localized: "exercices de chaque jour", bundle: .module)
+        case .userExercises: String(localized: "exercices créés par l'utilisateur", bundle: .module)
+        case .exerciseSettings:
+            String(localized: "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme, favori)",
+                   bundle: .module)
+        case .workoutSessions: String(localized: "séances (musculation Pulse, courses et vélos importés)", bundle: .module)
+        case .workoutSets: String(localized: "séries de chaque séance", bundle: .module)
+        case .runTracks:
+            String(localized: """
+                tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance de chaque \
+                effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points
+                """, bundle: .module)
+        case .sessionPhotos:
+            String(localized: "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive",
+                   bundle: .module)
+        case .scheduledDays: String(localized: "semaine datée : séances placées, déplacées, validées", bundle: .module)
+        case .dailyRecoveries:
+            String(localized: """
+                score de récupération par jour ; heures d'endormissement et de réveil des 60 dernières nuits, lues dans Apple Santé \
+                au moment de l'export
+                """, bundle: .module)
+        case .checkIns: String(localized: "check-ins du matin", bundle: .module)
+        case .journalEntries: String(localized: "journal du soir : tags (joints par |) et note, un jour par ligne", bundle: .module)
+        case .painEpisodes:
+            String(localized: "douleurs signalées en cours d'année : zone, intensité, début, dernière question, guérison",
+                   bundle: .module)
+        case .supplements: String(localized: "compléments", bundle: .module)
+        case .supplementIntakes: String(localized: "prises de compléments", bundle: .module)
+        case .bodyMeasurements: String(localized: "poids et masse grasse", bundle: .module)
+        case .personalRecords: String(localized: "records personnels", bundle: .module)
+        case .cachedHealthSamples, .healthQueryAnchors, .activeSessionSnapshots, .runDrafts, .runHealthSummaries:
+            String(localized: "table locale, non exportée", bundle: .module)
+        }
     }
 }
