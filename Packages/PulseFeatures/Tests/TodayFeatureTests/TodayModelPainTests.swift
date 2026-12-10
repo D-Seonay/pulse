@@ -73,6 +73,27 @@ struct TodayModelPainTests {
         #expect(model.session?.painChanges.isEmpty == true)
     }
 
+    /// Deux épisodes actifs pour l'épaule, venus de deux appareils : l'accueil n'en montre qu'un, et « Guéri » rend la séance
+    /// entière sans reposer la question (#277).
+    @Test func twoActiveEpisodesOfTheSameZoneShowAsOneAndHealTogether() async throws {
+        let fixture = TodayFixture()
+        try await adoptPushWithShoulderWork(fixture)
+        for day in ["2026-10-28T09:00", "2026-10-29T09:00"] {
+            let started = TodayClock.date(day)
+            try await fixture.painEpisodes.save(PainEpisode(area: .shoulders, intensity: .pain, startedAt: started,
+                                                            createdAt: started, updatedAt: started))
+        }
+        let model = fixture.makeModel()
+        await model.refresh()
+        #expect(model.activePains.count == 1 && model.activePains.first?.startedAt == TodayClock.date("2026-10-28T09:00"))
+        #expect(model.painFollowUp != nil)
+
+        await model.answerPainFollowUp(.healed)
+        #expect(model.activePains.isEmpty && model.painFollowUp == nil)
+        #expect(model.session?.painChanges.isEmpty == true)
+        #expect(model.session?.originalDay?.exercises.contains { $0.exercise == overheadPress } == true)
+    }
+
     @Test func aZoneThatCannotBeUsedAdvisesToConsult() async throws {
         let fixture = TodayFixture()
         try await fixture.adopt("ppl-3")

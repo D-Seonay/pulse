@@ -51,8 +51,10 @@ public final class TrainModel {
     /// Le profil et le score du jour de la dernière lecture : ils règlent ce qu'une séance lancée applique.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
-    /// Le check-in du jour : sa réponse sur la douleur règle la hausse d'un score estimé.
+    /// Le check-in du jour : sa réponse sur la douleur règle la hausse, score mesuré ou estimé (#273).
     @ObservationIgnored private var checkInToday: CheckIn?
+    /// Les épisodes de douleur de la dernière lecture : toute routine lancée d'ici écarte ce qu'ils écartent (#245, #272).
+    @ObservationIgnored private var painEpisodes: [PainEpisode] = []
     /// Le meilleur effort récent, d'où vient l'allure cible des courses lancées ; relu quand le programme a une course.
     @ObservationIgnored private var paceSource: RunPaceEffort?
     /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
@@ -98,12 +100,14 @@ public final class TrainModel {
             let overrides = try await overrides(now: now)
             var planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
             var painChanges: [PainChange] = []
+            let episodes = await environment.pains?.episodesOrNone() ?? []
             // Une douleur en cours écarte de la séance du jour ce qui sollicite sa zone, comme sur l'accueil (#245).
             if let pains = environment.pains, case .strength(let day) = planned {
-                let adjusted = pains.adjust(day, profile: profile, episodes: await pains.episodesOrNone())
+                let adjusted = pains.adjust(day, profile: profile, episodes: episodes)
                 planned = .strength(adjusted.day)
                 painChanges = adjusted.changes
             }
+            painEpisodes = episodes
             self.profile = profile
             scoredToday = recovery
             checkInToday = checkIn
@@ -175,10 +179,12 @@ public final class TrainModel {
     }
 
     /// La routine `dayID` du programme actif avec les ajustements du jour (le score du jour et « Séance d'origine » s'il a été
-    /// choisie). `nil` pour un jour inconnu ou une course, qui se lance par `runLaunch(routine:)`.
+    /// choisie), sans les exercices qu'une douleur en cours écarte, comme la séance du jour (#272). `nil` pour un jour inconnu
+    /// ou une course, qui se lance par `runLaunch(routine:)`.
     public func launch(routine dayID: UUID) -> SessionLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .strength else { return nil }
-        return launch(day)
+        let spared = environment.pains?.adjust(day, profile: profile, episodes: painEpisodes).day ?? day
+        return launch(spared)
     }
 
     /// `day` avec les ajustements du jour, la décharge (anticipée ou prévue) et la semaine du bloc comprises (#247).
@@ -261,14 +267,15 @@ public final class TrainModel {
         return try await scheduledDays.days(from: today, to: end)
     }
 
-    /// Le score enregistré pour le jour de `now`, et son check-in s'il est estimé ; aucun avant 4 h, l'accueil ne l'ayant pas
-    /// encore calculé.
+    /// Le score enregistré pour le jour de `now`, et le check-in du jour dès qu'il y a un score : il fait le score estimé, ou le
+    /// ressenti ajouté au score mesuré, et sa réponse sur la douleur bloque la hausse dans les deux cas (#273). Aucun avant 4 h,
+    /// l'accueil ne l'ayant pas encore calculé.
     private func todaysRecovery(now: Date) async throws -> (DailyRecovery?, CheckIn?) {
         let calendar = environment.calendar
         let day = calendar.startOfDay(for: now)
         guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return (nil, nil) }
         let recovery = try await environment.recovery.dailyRecoveries(from: day, to: next).first
-        guard recovery?.isEstimated == true else { return (recovery, nil) }
+        guard recovery != nil else { return (nil, nil) }
         return (recovery, try await environment.recovery.checkIns(from: day, to: next).first)
     }
 

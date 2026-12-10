@@ -10,9 +10,10 @@ import PulseServices
 enum WhyChanges {
     typealias Change = WhyContent.Change
 
-    /// `listsLoads` faux : la séance est faite, les charges du jour ne sont plus d'actualité.
+    /// `listsLoads` faux : la séance est faite, les charges du jour ne sont plus d'actualité. `painHold` : la réponse douleur du
+    /// check-in quand elle ferme à elle seule la hausse (`painHold(checkIn:recovery:)`).
     static func make(recovery: DailyRecovery, session: TodaySession, directory: ExerciseDirectory,
-                     loadAdjustments: [SessionAdjustment]?, listsLoads: Bool = true) -> [Change] {
+                     loadAdjustments: [SessionAdjustment]?, listsLoads: Bool = true, painHold: Int? = nil) -> [Change] {
         guard let original = session.originalDay else {
             return [Change(pill: "✓", title: String(localized: "Pas de séance aujourd'hui : rien à ajuster.", bundle: .module),
                            detail: nil)]
@@ -23,11 +24,12 @@ enum WhyChanges {
             let nothing = Change(pill: "✓", title: String(localized: "Rien à alléger aujourd'hui.", bundle: .module), detail: nil)
             // Une douleur, une décharge ou le bloc a déjà changé la séance : « rien à alléger » le contredirait.
             return (pains.isEmpty ? [nothing] : pains) + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
-                                                                                   adjustments: loadAdjustments) : [])
+                                                                                   adjustments: loadAdjustments,
+                                                                                   painHold: painHold) : [])
         }
         let changes = adjusted.adjustments.map { change(for: $0, adjusted: adjusted, original: original, directory: directory) }
         return pains + changes + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
-                                                           adjustments: loadAdjustments) : [])
+                                                           adjustments: loadAdjustments, painHold: painHold) : [])
     }
 
     /// La décharge du jour et la consigne de la semaine du bloc (#247) : décharge prévue ou anticipée (ACWR), semaine de
@@ -162,11 +164,15 @@ enum WhyChanges {
     /// charges (aucune lecture de l'historique), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi. Une
     /// baisse du jour (reprise, plateau, échecs répétés) se dit toujours, même hausse fermée : elle remplace « Charges
     /// inchangées », qui serait faux pour l'exercice baissé.
+    /// Un jour optimal ou normal où la douleur du check-in ferme la hausse (`painHold`), la ligne le dit, suivie des baisses.
     private static func loadChanges(_ category: RecoveryCategory, plannedDay: PlannedDay,
-                                    adjustments: [SessionAdjustment]?) -> [Change] {
+                                    adjustments: [SessionAdjustment]?, painHold: Int?) -> [Change] {
         guard case .strength = plannedDay else { return [] }
         switch category {
         case .optimal, .normal:
+            if let painHold {
+                return [painHoldChange(painHold)] + (adjustments ?? []).filter { ($0.value ?? 0) < 0 }.map(loadChange)
+            }
             guard let adjustments else { return category == .normal ? [unchangedLoads] : [] }
             return adjustments.isEmpty ? [noIncrease] : adjustments.map(loadChange)
         case .moderateFatigue:
@@ -189,6 +195,20 @@ enum WhyChanges {
         default: "+" + units.weightNumber(delta, maxFractionDigits: 2)
         }
         return Change(pill: pill, title: adjustment.reason, detail: nil)
+    }
+
+    /// La réponse douleur du check-in quand elle ferme à elle seule la hausse du jour (`ProgressionPolicy.checkInPainBlocks`,
+    /// #273) : « Douleur aiguë » (0), ou « Marquées » (1) pour un score estimé. `nil` sans check-in ou quand elle ne ferme rien.
+    static func painHold(checkIn: CheckIn?, recovery: DailyRecovery) -> Int? {
+        guard let pain = checkIn?.answers.pain, ProgressionPolicy.checkInPainBlocks(pain, recovery: recovery) else { return nil }
+        return pain
+    }
+
+    private static func painHoldChange(_ pain: Int) -> Change {
+        let title = pain == 0
+            ? String(localized: "Charges de la dernière fois : douleur aiguë au check-in", bundle: .module)
+            : String(localized: "Charges de la dernière fois : douleurs marquées au check-in", bundle: .module)
+        return Change(pill: "=", title: title, detail: nil)
     }
 
     private static var noIncrease: Change {

@@ -301,7 +301,8 @@ public final class TodayModel {
                                             painReturns: painReturns(in: live.recent))
         why = WhyContent.make(recovery: recovery, session: session, checkIn: todayCheckIn, directory: directory,
                                loadAdjustments: loads, progress: whyProgress, sleepGoalMinutes: SleepGoal.minutes(of: profile),
-                               insight: insight, runPace: cardPaceTarget, calendar: environment.calendar)
+                               insight: insight, runPace: cardPaceTarget, adaptationEnabled: profile?.adaptationEnabled ?? true,
+                               calendar: environment.calendar)
     }
 
     /// La séance de la carte vue par l'écran « Pourquoi ».

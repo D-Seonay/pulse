@@ -5230,18 +5230,18 @@
         }
       }
     },
-    "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie." : {
+    "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie. Une douleur aiguë bloque la hausse des charges." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It adds or removes at most 5 points from the measured score, and never raises the category."
+            "value" : "It adds or removes at most 5 points from the measured score, and never raises the category. Sharp pain stops loads from going up."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie."
+            "value" : "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie. Une douleur aiguë bloque la hausse des charges."
           }
         }
       }
@@ -5418,6 +5418,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes."
+          }
+        }
+      }
+    },
+    "Charges de la dernière fois : douleur aiguë au check-in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same loads as last time: sharp pain at the check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges de la dernière fois : douleur aiguë au check-in"
+          }
+        }
+      }
+    },
+    "Charges de la dernière fois : douleurs marquées au check-in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same loads as last time: severe soreness at the check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges de la dernière fois : douleurs marquées au check-in"
           }
         }
       }
