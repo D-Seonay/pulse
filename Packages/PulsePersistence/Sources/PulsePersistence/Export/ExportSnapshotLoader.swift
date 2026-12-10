@@ -49,9 +49,8 @@ public actor ExportSnapshotLoader {
                                            [SortDescriptor(\.name), SortDescriptor(\.createdAt)]).map { $0.toDomain() }
         // Un réglage par exercice, le plus récent, comme l'app le lit (#291) : un doublon iCloud n'exporte pas deux favoris
         // contradictoires.
-        snapshot.exerciseSettings = Self.latestPerExercise(try fetch(StoredExerciseSettings.self, #Predicate { $0.deletedAt == nil },
-                                                                     [SortDescriptor(\.createdAt), SortDescriptor(\.id)])
-                                                               .map { $0.toDomain() })
+        snapshot.exerciseSettings = Self.latestRows(try fetch(StoredExerciseSettings.self, #Predicate { $0.deletedAt == nil },
+                                                              [SortDescriptor(\.createdAt), SortDescriptor(\.id)]).map { $0.toDomain() })
         // Les séances Pulse (magasin synchronisé) et les séances importées d'Apple Health (magasin local), fusionnées ;
         // les courses Pulse retrouvent leur FC et leur RPE estimé dans le résumé local.
         let syncedRows = try fetch(StoredWorkoutSession.self, #Predicate { $0.deletedAt == nil },
@@ -125,16 +124,9 @@ public actor ExportSnapshotLoader {
         try modelContext.fetch(FetchDescriptor<T>(predicate: predicate, sortBy: sort))
     }
 
-    /// Le réglage le plus récent de chaque exercice (`updatedAt`, puis l'identifiant), dans l'ordre de lecture.
-    static func latestPerExercise(_ settings: [ExerciseSettings]) -> [ExerciseSettings] {
-        var latest: [ExerciseReference: ExerciseSettings] = [:]
-        for item in settings {
-            if let kept = latest[item.exercise], (kept.updatedAt, kept.id.uuidString) >= (item.updatedAt, item.id.uuidString) {
-                continue
-            }
-            latest[item.exercise] = item
-        }
-        let keptIDs = Set(latest.values.map(\.id))
-        return settings.filter { keptIDs.contains($0.id) }
+    /// Les lignes gardées par `latestByExercise`, dans l'ordre de lecture.
+    private static func latestRows(_ settings: [ExerciseSettings]) -> [ExerciseSettings] {
+        let kept = Set(settings.latestByExercise.values.map(\.id))
+        return settings.filter { kept.contains($0.id) }
     }
 }
