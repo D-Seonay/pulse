@@ -2,6 +2,7 @@
 import Foundation
 import PulseContent
 import PulseDomain
+import PulseRecoveryEngine
 import PulseServices
 @testable import TrainFeature
 
@@ -94,6 +95,13 @@ struct TrainFixture {
         try await recovery.save(DailyRecovery(
             day: TrainClock.calendar.startOfDay(for: now), score: 72, category: category, isEstimated: false,
             calibration: .ready, originalSessionChosen: originalChosen, createdAt: now, updatedAt: now))
+    }
+
+    /// Enregistre le check-in du jour, avec `pain` à « Courbatures et douleurs » (0 « Douleur aiguë » à 4).
+    func checkInToday(pain: Int) async throws {
+        let answers = CheckInAnswers(sleep: 4, pain: pain, motivation: 4)
+        try await recovery.save(CheckIn(day: TrainClock.calendar.startOfDay(for: now), answers: answers,
+                                        score: CheckInScorer.score(answers), createdAt: now, updatedAt: now))
     }
 
     /// Enregistre un épisode de douleur actif sur `area`, commencé aujourd'hui.

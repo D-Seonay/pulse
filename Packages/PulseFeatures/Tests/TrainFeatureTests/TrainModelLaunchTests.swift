@@ -281,3 +281,21 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     let launch = try #require(model.launch(routine: program.days[pullIndex].id))
     #expect(launch.day?.exercises.contains { $0.exercise == overheadPress } == true)
 }
+
+/// Un jour mesuré, « Douleur aiguë » ou « Marquées » au check-in bloque la hausse de charge comme un jour estimé (#273) : la
+/// réponse arrive jusqu'à la politique des routines, de la séance du jour et de la séance libre.
+@MainActor @Test func aMarkedPainAtTheCheckInBlocksTheIncreaseOnAMeasuredDay() async throws {
+    for (pain, allowed) in [(0, false), (1, false), (2, true)] {
+        let fixture = TrainFixture()
+        let program = pplProgram()
+        try await fixture.activate(program)
+        try await fixture.scoreToday(.normal)
+        try await fixture.checkInToday(pain: pain)
+        let model = TrainModel(environment: fixture.environment)
+        await model.refresh()
+        let pull = try #require(program.days.first { $0.name == "Pull" })
+        #expect(model.launch(routine: pull.id)?.policy.allowsIncrease == allowed)
+        #expect(model.launchToday()?.policy.allowsIncrease == allowed)
+        #expect(model.freeLaunch().policy.allowsIncrease == allowed)
+    }
+}

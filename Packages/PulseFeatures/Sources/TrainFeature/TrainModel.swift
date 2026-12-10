@@ -51,7 +51,7 @@ public final class TrainModel {
     /// Le profil et le score du jour de la dernière lecture : ils règlent ce qu'une séance lancée applique.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
-    /// Le check-in du jour : sa réponse sur la douleur règle la hausse d'un score estimé.
+    /// Le check-in du jour : sa réponse sur la douleur règle la hausse, score mesuré ou estimé (#273).
     @ObservationIgnored private var checkInToday: CheckIn?
     /// Les épisodes de douleur de la dernière lecture : toute routine lancée d'ici écarte ce qu'ils écartent (#245, #272).
     @ObservationIgnored private var painEpisodes: [PainEpisode] = []
@@ -267,14 +267,15 @@ public final class TrainModel {
         return try await scheduledDays.days(from: today, to: end)
     }
 
-    /// Le score enregistré pour le jour de `now`, et son check-in s'il est estimé ; aucun avant 4 h, l'accueil ne l'ayant pas
-    /// encore calculé.
+    /// Le score enregistré pour le jour de `now`, et le check-in du jour dès qu'il y a un score : il fait le score estimé, ou le
+    /// ressenti ajouté au score mesuré, et sa réponse sur la douleur bloque la hausse dans les deux cas (#273). Aucun avant 4 h,
+    /// l'accueil ne l'ayant pas encore calculé.
     private func todaysRecovery(now: Date) async throws -> (DailyRecovery?, CheckIn?) {
         let calendar = environment.calendar
         let day = calendar.startOfDay(for: now)
         guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return (nil, nil) }
         let recovery = try await environment.recovery.dailyRecoveries(from: day, to: next).first
-        guard recovery?.isEstimated == true else { return (recovery, nil) }
+        guard recovery != nil else { return (nil, nil) }
         return (recovery, try await environment.recovery.checkIns(from: day, to: next).first)
     }
 
