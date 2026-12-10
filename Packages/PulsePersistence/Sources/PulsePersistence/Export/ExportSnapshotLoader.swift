@@ -47,8 +47,11 @@ public actor ExportSnapshotLoader {
                                       [SortDescriptor(\.createdAt), SortDescriptor(\.name)]).map { $0.toDomain() }
         snapshot.userExercises = try fetch(StoredUserExercise.self, #Predicate { $0.deletedAt == nil },
                                            [SortDescriptor(\.name), SortDescriptor(\.createdAt)]).map { $0.toDomain() }
-        snapshot.exerciseSettings = try fetch(StoredExerciseSettings.self, #Predicate { $0.deletedAt == nil },
-                                              [SortDescriptor(\.createdAt), SortDescriptor(\.id)]).map { $0.toDomain() }
+        // Un réglage par exercice, le plus récent, comme l'app le lit (#291) : un doublon iCloud n'exporte pas deux favoris
+        // contradictoires.
+        snapshot.exerciseSettings = Self.latestPerExercise(try fetch(StoredExerciseSettings.self, #Predicate { $0.deletedAt == nil },
+                                                                     [SortDescriptor(\.createdAt), SortDescriptor(\.id)])
+                                                               .map { $0.toDomain() })
         // Les séances Pulse (magasin synchronisé) et les séances importées d'Apple Health (magasin local), fusionnées ;
         // les courses Pulse retrouvent leur FC et leur RPE estimé dans le résumé local.
         let syncedRows = try fetch(StoredWorkoutSession.self, #Predicate { $0.deletedAt == nil },
@@ -65,11 +68,14 @@ public actor ExportSnapshotLoader {
                                            [SortDescriptor(\.createdAt), SortDescriptor(\.order), SortDescriptor(\.id)])
             .map { $0.toDomain() }
             .filter { liveSessionIDs.contains($0.sessionID) }
-        snapshot.scheduledDays = try fetch(StoredScheduledDay.self, #Predicate { $0.deletedAt == nil },
-                                           [SortDescriptor(\.date), SortDescriptor(\.createdAt)]).map { $0.toDomain() }
+        let calendar = Calendar.current
+        // Une ligne par programme et par jour civil, celle qui fait foi, à minuit de son jour (#291), comme l'app la lit.
+        snapshot.scheduledDays = ScheduledDayRows.byDay(try fetch(StoredScheduledDay.self, #Predicate { $0.deletedAt == nil }, []),
+                                                        calendar: calendar)
+            .compactMap { key, rows in rows.first?.toDomain(key: key, calendar: calendar) }
+            .sorted { ($0.date, $0.createdAt, $0.id.uuidString) < ($1.date, $1.createdAt, $1.id.uuidString) }
         // Un score et un check-in par jour civil, le plus récent, comme l'app les lit ; les valeurs brutes d'Apple Health viennent
         // du magasin local, recollées sur chaque score.
-        let calendar = Calendar.current
         let recoveries = DayRows.latest(try fetch(StoredDailyRecovery.self, #Predicate { $0.deletedAt == nil }, []), calendar: calendar)
             .map { (key: $0.key, recovery: $0.row.toDomain()) }
         let readings = try fetch(StoredRecoveryReading.self, #Predicate { _ in true }, [SortDescriptor(\.day)])
@@ -117,5 +123,18 @@ public actor ExportSnapshotLoader {
 
     private func fetch<T: PersistentModel>(_ type: T.Type, _ predicate: Predicate<T>, _ sort: [SortDescriptor<T>]) throws -> [T] {
         try modelContext.fetch(FetchDescriptor<T>(predicate: predicate, sortBy: sort))
+    }
+
+    /// Le réglage le plus récent de chaque exercice (`updatedAt`, puis l'identifiant), dans l'ordre de lecture.
+    static func latestPerExercise(_ settings: [ExerciseSettings]) -> [ExerciseSettings] {
+        var latest: [ExerciseReference: ExerciseSettings] = [:]
+        for item in settings {
+            if let kept = latest[item.exercise], (kept.updatedAt, kept.id.uuidString) >= (item.updatedAt, item.id.uuidString) {
+                continue
+            }
+            latest[item.exercise] = item
+        }
+        let keptIDs = Set(latest.values.map(\.id))
+        return settings.filter { keptIDs.contains($0.id) }
     }
 }
