@@ -16,7 +16,7 @@ struct LibraryFilterBar: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         filtersButton
-                        LibraryChip(label: String(localized: "Tous", bundle: .module), isSelected: model.filter.group == nil) {
+                        LibraryChip(label: String(localized: "Tous", bundle: .module), isSelected: model.filter.coversAllMuscles) {
                             model.filter.select(group: nil)
                         }
                         ForEach(MuscleGroup.allCases, id: \.self) { group in

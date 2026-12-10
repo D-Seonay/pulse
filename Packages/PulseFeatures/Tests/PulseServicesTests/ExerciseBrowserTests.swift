@@ -161,6 +161,14 @@ struct ExerciseBrowserTests {
         #expect(filter.muscle == nil && filter.isEmpty)
     }
 
+    /// « Tous » n'est allumé que sans groupe ni muscle : un muscle choisi dans la feuille, sans groupe, filtre déjà la liste.
+    @Test func allMusclesChipNeedsNeitherGroupNorMuscle() {
+        #expect(ExerciseFilter().coversAllMuscles)
+        #expect(ExerciseFilter(equipment: [.cable], favoritesOnly: true).coversAllMuscles)
+        #expect(!ExerciseFilter(muscle: .glutes).coversAllMuscles)
+        #expect(!ExerciseFilter(group: .legs).coversAllMuscles)
+    }
+
     @Test func distanceAllowsOneSwapOrEdit() {
         #expect(ExerciseSearch.distance("squat", "sqaut", limit: 2) == 1)
         #expect(ExerciseSearch.distance("curl", "crul", limit: 2) == 1)
