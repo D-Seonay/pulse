@@ -61,7 +61,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@ · %2$@ × %3$@ à %4$@"
           }
         }

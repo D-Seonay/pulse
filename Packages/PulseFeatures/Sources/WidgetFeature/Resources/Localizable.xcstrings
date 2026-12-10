@@ -1253,23 +1253,6 @@
         }
       }
     },
-    "Recovery" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Recovery"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Récupération"
-          }
-        }
-      }
-    },
     "Récupération" : {
       "localizations" : {
         "en" : {
@@ -1559,7 +1542,6 @@
       }
     },
     "Sous-entraînement" : {
-      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1571,23 +1553,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sous-entraînement"
-          }
-        }
-      }
-    },
-    "Surmenage" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overreached"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Surmenage"
           }
         }
       }
