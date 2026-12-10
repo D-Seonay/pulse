@@ -105,6 +105,26 @@ import Testing
         let result = try result(on: lateDay, nights: 120, cycle: context(flow, on: lateDay))
         #expect(result.insight?.hrvBaselineNights == 26)
         #expect(restingBaseline(result) == 56)
-        #expect(try RecoveryCalculator.lutealBaselinePhases(of: context(flow, on: lateDay)).count == 2)
+        #expect(try RecoveryCalculator.lutealBaselinePhases(of: context(flow, on: lateDay), calendar: TestCalendar.paris).count == 2)
+    }
+
+    /// Des règles non notées il y a environ trois mois : un « cycle » de 56 jours, écarté de la moyenne. La phase lutéale
+    /// d'avant l'oubli n'est pas celle de l'avant-dernier cycle : elle ne fait jamais la ligne de base. Sans cette règle, avec les
+    /// 110 jours lus, elle en faisait partie au jour 16 (11 nuits) et plus du tout au jour 27, et le score sautait en pleine phase.
+    @Test func aForgottenPeriodKeepsTheSameBaselineThroughThePhase() throws {
+        // Le cycle en cours a commencé 34 jours avant `lateDay` ; les règles d'il y a 56 jours n'ont pas été notées.
+        let currentStart = TestCalendar.shift(lateDay, by: -34)
+        let flow = [0, 28, 84, 112].flatMap { ago in (0..<5).map { TestCalendar.shift(currentStart, by: -ago + $0) } }
+        for cycleDay in 16...35 {
+            let day = TestCalendar.shift(currentStart, by: cycleDay - 1)
+            let estimate = try #require(CycleEstimator.estimate(flowDays: flow, on: day, calendar: TestCalendar.paris))
+            let cycle = try #require(estimate.context)
+            #expect(cycle.phase == .luteal, "Jour \(cycleDay)")
+            #expect(cycle.previousLutealPhases.count == 2)
+            #expect(RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: TestCalendar.paris).count == 1, "Jour \(cycleDay)")
+            let result = try result(on: day, nights: 110, cycle: cycle)
+            #expect(result.insight?.cycle?.hrvComparedToCycles == false, "Jour \(cycleDay)")
+            #expect(result.insight?.cycle?.restingHeartRateComparedToCycles == false, "Jour \(cycleDay)")
+        }
     }
 }

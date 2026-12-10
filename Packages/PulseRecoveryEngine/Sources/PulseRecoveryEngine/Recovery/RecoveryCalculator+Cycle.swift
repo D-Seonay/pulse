@@ -12,11 +12,21 @@ extension RecoveryCalculator {
     /// une phase ancienne entrerait puis sortirait de l'historique au fil des jours et la référence bougerait en cours de phase
     /// sans raison physiologique (#278).
     public static let lutealBaselineCycles = 2
+    /// Au plus tôt, la phase lutéale de l'avant-dernier cycle commence ce nombre de jours avant le cycle en cours : le dernier
+    /// cycle compté dure au plus 45 jours (`CycleEstimator.countedLengths`), et la phase lutéale de celui d'avant s'arrête la
+    /// veille de son début et en commence 13 jours avant (14 jours, moins la marge de l'ovulation). 45 + 13 = 58. Une phase plus
+    /// ancienne vient d'avant un cycle écarté, des règles non notées le plus souvent : elle n'est pas celle de l'avant-dernier
+    /// cycle, et `NightHistory` ne la lirait qu'en partie, de moins en moins chaque jour.
+    public static let lutealBaselineReachDays = CycleEstimator.countedLengths.upperBound + CycleEstimator.lutealLength
+        - CycleEstimator.ovulationMargin
 
-    /// Les phases lutéales dont les nuits font la ligne de base, de la plus ancienne à la plus récente. L'historique des nuits
-    /// doit les couvrir (`NightHistory` les lit au-delà de ses 60 jours quand il le faut).
-    public static func lutealBaselinePhases(of cycle: CycleContext) -> [ClosedRange<Date>] {
-        Array(cycle.previousLutealPhases.suffix(lutealBaselineCycles))
+    /// Les phases lutéales dont les nuits font la ligne de base, de la plus ancienne à la plus récente : les deux dernières parmi
+    /// celles qui commencent au plus `lutealBaselineReachDays` jours avant le cycle en cours. Le choix ne bouge pas pendant le
+    /// cycle. L'historique des nuits doit les couvrir (`NightHistory` les lit au-delà de ses 60 jours quand il le faut).
+    public static func lutealBaselinePhases(of cycle: CycleContext, calendar: Calendar) -> [ClosedRange<Date>] {
+        let earliest = cycle.currentCycleStart.flatMap { calendar.date(byAdding: .day, value: -lutealBaselineReachDays, to: $0) }
+        let recent = cycle.previousLutealPhases.filter { phase in earliest.map { phase.lowerBound >= $0 } ?? true }
+        return Array(recent.suffix(lutealBaselineCycles))
     }
 
     /// Une nuit d'une phase lutéale précédente, avec le rang de son cycle.
@@ -29,7 +39,7 @@ extension RecoveryCalculator {
     /// cycle.
     func lutealNights(history: [NightSample], cycle: CycleContext?) -> [LutealNight] {
         guard let cycle, cycle.phase == .luteal else { return [] }
-        let phases = Self.lutealBaselinePhases(of: cycle)
+        let phases = Self.lutealBaselinePhases(of: cycle, calendar: calendar)
         return history.compactMap { night in
             let day = calendar.startOfDay(for: night.day)
             guard let index = phases.firstIndex(where: { $0.contains(day) }) else { return nil }

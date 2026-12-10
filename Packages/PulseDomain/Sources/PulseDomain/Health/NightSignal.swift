@@ -12,9 +12,10 @@ public enum NightSignal: String, Sendable, CaseIterable {
     public static let heartRateHistoryDays = 10
 
     /// Les jours de VFC, de FC au repos et de sommeil lus et gardés pour la ligne de base lutéale (#278), quand le suivi du cycle
-    /// en a besoin : les phases lutéales des deux derniers cycles. Au pire, le jour 47 d'un cycle de 40 jours (fin de la phase
-    /// lutéale, retard compris) après deux cycles de 45 jours : la phase lutéale de l'avant-dernier commence 104 jours avant, sa
-    /// première nuit la veille au soir. La fréquence cardiaque brute n'y est pas : elle ne sert qu'aux 10 derniers jours.
+    /// en a besoin : les phases lutéales des deux derniers cycles, qui commencent au plus 58 jours avant le cycle en cours
+    /// (`RecoveryCalculator.lutealBaselineReachDays`). Au pire, le jour 47 d'un cycle estimé à 40 jours (fin de la phase
+    /// lutéale, retard compris) : 46 + 58 = 104 jours, et la première nuit commence la veille au soir. La fréquence cardiaque
+    /// brute n'y est pas : elle ne sert qu'aux 10 derniers jours.
     public static let cycleHistoryDays = 110
 
     /// Vrai pour les signaux lus jusqu'à `cycleHistoryDays` quand la ligne de base lutéale le demande.

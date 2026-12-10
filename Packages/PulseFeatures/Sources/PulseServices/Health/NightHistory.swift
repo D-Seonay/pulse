@@ -32,7 +32,10 @@ public struct NightHistory: Sendable {
     private let calendar: Calendar
 
     /// `windows` retient jusqu'où la dernière lecture complète de chaque signal est allée : l'ancre d'une lecture de 60 jours
-    /// ne rapporte rien de plus ancien, la lecture élargie doit repartir de zéro une fois.
+    /// ne rapporte rien de plus ancien, la lecture élargie doit repartir de zéro une fois. Tous les `NightHistory` d'un même
+    /// cache doivent partager le même stockage, gardé et vidé avec lui (l'app lui donne celui de ses préférences) : une
+    /// lecture complète de 60 jours retenue ailleurs laisserait croire le cache couvert sur 110. La valeur par défaut, en
+    /// mémoire, ne sert qu'aux tests et aux aperçus.
     public init(source: any HealthSampleSource, cache: any HealthSampleCache, calendar: Calendar,
                 windows: any HealthReadWindowStore = InMemoryHealthReadWindowStore()) {
         self.source = source
@@ -63,7 +66,7 @@ public struct NightHistory: Sendable {
         // La veille du plus ancien jour couvert : sa nuit commence le soir.
         let heartRateStart = calendar.date(byAdding: .day, value: -(NightSignal.heartRateHistoryDays + 1), to: today) ?? today
         let firstDay = days.first ?? today
-        let cycleStart = Self.needsCycleHistory(cycle, firstDay: firstDay)
+        let cycleStart = Self.needsCycleHistory(cycle, firstDay: firstDay, calendar: calendar)
             ? calendar.date(byAdding: .day, value: -NightSignal.cycleHistoryDays, to: today) : nil
 
         var allSucceeded = true
@@ -88,16 +91,16 @@ public struct NightHistory: Sendable {
     }
 
     /// Vrai si une phase lutéale de la ligne de base commence avant `firstDay`, la première des 60 nuits.
-    static func needsCycleHistory(_ cycle: CycleContext?, firstDay: Date) -> Bool {
+    static func needsCycleHistory(_ cycle: CycleContext?, firstDay: Date, calendar: Calendar) -> Bool {
         guard let cycle else { return false }
-        return RecoveryCalculator.lutealBaselinePhases(of: cycle).contains { $0.lowerBound < firstDay }
+        return RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: calendar).contains { $0.lowerBound < firstDay }
     }
 
     /// Les jours (à minuit) des phases lutéales de la ligne de base d'avant `firstDay`, et pas avant `notBefore`, chronologiques.
     static func cycleBaselineDays(_ cycle: CycleContext?, before firstDay: Date, notBefore earliest: Date,
                                   calendar: Calendar) -> [Date] {
         guard let cycle else { return [] }
-        return RecoveryCalculator.lutealBaselinePhases(of: cycle).flatMap { phase -> [Date] in
+        return RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: calendar).flatMap { phase -> [Date] in
             var days: [Date] = []
             var day = calendar.startOfDay(for: phase.lowerBound)
             while day <= phase.upperBound, day < firstDay {

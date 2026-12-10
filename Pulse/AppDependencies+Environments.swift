@@ -15,9 +15,10 @@ import TrainFeature
 // MARK: - Environnements des fonctionnalités
 
 extension AppDependencies {
-    /// Les nuits lues dans la source Apple Santé, mises en cache dans le magasin.
+    /// Les nuits lues dans la source Apple Santé, mises en cache dans le magasin : celles du passage du jour, avec le même
+    /// stockage des fenêtres lues (#278). Une lecture complète faite à l'accueil (cache vide) les tient donc à jour.
     var nightHistory: NightHistory {
-        NightHistory(source: healthSource, cache: healthCache, calendar: calendar)
+        refresher.nightHistory
     }
 
     func onboardingEnvironment() -> OnboardingEnvironment {

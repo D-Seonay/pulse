@@ -112,6 +112,43 @@ struct NightHistoryCycleTests {
         #expect(insight.hrvBaselineNights == 26)
     }
 
+    /// Le pire cas des 110 jours : deux cycles de 45 jours, puis le jour 47 d'un cycle estimé à 40 (la moyenne ramenée à 40,
+    /// dernier jour de la phase lutéale, retard compris). La phase lutéale de l'avant-dernier cycle commence 104 jours avant :
+    /// toutes ses nuits sont là, la première comprise (sa soirée, 105 jours avant, est lue).
+    @Test func theWorstCaseStillReadsEveryNightOfTheOlderPhase() async throws {
+        let flow = [46, 91, 136].flatMap { start in (0..<5).map { daysAgo(start - $0) } }
+        let estimate = try #require(CycleEstimator.estimate(flowDays: flow, on: now, calendar: calendar))
+        try #require(estimate.cycleDay == 47 && estimate.averageLength == 40)
+        let cycle = try #require(estimate.context)
+        try #require(cycle.phase == .luteal)
+        #expect(cycle.previousLutealPhases == [daysAgo(104)...daysAgo(92), daysAgo(59)...daysAgo(47)])
+
+        let snapshot = await NightHistory(source: source(for: cycle), cache: InMemoryHealthSampleCache(), calendar: calendar)
+            .refresh(now: now, cycle: cycle)
+
+        #expect(snapshot.cycleNights.map(\.day) == (92...104).reversed().map(daysAgo))
+        #expect(snapshot.cycleNights.allSatisfy { $0.sdnnMs == 45 && $0.appleRestingHeartRate == 56 && $0.sleep != nil })
+        let nights = snapshot.cycleNights + snapshot.nights
+        let tonight = try #require(nights.last)
+        let insight = RecoveryCalculator(calendar: calendar)
+            .insight(day: today, today: tonight, history: Array(nights.dropLast()), cycle: cycle)
+        #expect(insight.hrvBaselineNights == 26)
+        #expect(insight.cycle?.restingHeartRateComparedToCycles == true)
+    }
+
+    /// Des règles non notées il y a environ trois mois : la phase d'avant l'oubli n'entre pas dans la ligne de base, rien n'est
+    /// lu au-delà des 60 jours et aucune nuit n'est ajoutée.
+    @Test func aForgottenPeriodReadsNothingMore() async throws {
+        let flow = [33, 61, 117, 145].flatMap { start in (0..<5).map { daysAgo(start - $0) } }
+        let cycle = try #require(CycleEstimator.estimate(flowDays: flow, on: now, calendar: calendar)?.context)
+        try #require(cycle.phase == .luteal && cycle.previousLutealPhases.count == 2)
+        let source = source(for: cycle)
+        let snapshot = await NightHistory(source: source, cache: InMemoryHealthSampleCache(), calendar: calendar)
+            .refresh(now: now, cycle: cycle)
+        #expect(snapshot.cycleNights.isEmpty)
+        #expect(source.lastRead(of: .sdnn)?.start == daysAgo(60))
+    }
+
     @Test func withoutCycleTheReadStaysAtSixtyDays() async throws {
         let source = source(for: try cycle(day: 34))
         let snapshot = await NightHistory(source: source, cache: InMemoryHealthSampleCache(), calendar: calendar).refresh(now: now)

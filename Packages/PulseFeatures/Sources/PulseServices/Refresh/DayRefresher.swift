@@ -15,7 +15,8 @@ public final class DayRefresher: Sendable {
     private let profiles: any ProfileRepository
     private let programs: any ProgramRepository
     private let recovery: any RecoveryRepository
-    private let nightHistory: NightHistory
+    /// Les nuits d'Apple Santé : l'accueil lit avec la même instance, pour partager le stockage des fenêtres lues (#278).
+    public let nightHistory: NightHistory
     private let scores: DailyScoreService
     private let widgets: any WidgetPublishing
     private let notifications: any NotificationScheduling
