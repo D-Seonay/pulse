@@ -18,51 +18,79 @@ public final class PainService: Sendable {
         self.now = now
     }
 
-    /// Tous les épisodes, du plus récent au plus ancien.
+    /// Tous les épisodes, du plus récent au plus ancien, les épisodes actifs d'une même zone réunis en un seul
+    /// (`PainRules.merged`, #277).
     public func episodes() async throws -> [PainEpisode] {
-        try await repository.episodes()
+        PainRules.merged(try await repository.episodes())
     }
 
     /// Les épisodes, ou aucun si la lecture échoue : un calcul de séance ne s'arrête pas pour autant.
     public func episodesOrNone() async -> [PainEpisode] {
-        (try? await repository.episodes()) ?? []
+        (try? await episodes()) ?? []
     }
 
     /// Signale une douleur. Une zone déjà douloureuse garde son épisode, avec la nouvelle intensité : deux signalements de la même
-    /// épaule ne font pas deux épisodes.
+    /// épaule ne font pas deux épisodes. Deux épisodes actifs de la zone venus d'un autre appareil prennent tous deux la nouvelle
+    /// intensité ; l'épisode rendu est celui que Pulse montre.
     @discardableResult
     public func report(area: PainArea, intensity: PainIntensity) async throws -> PainEpisode {
         let now = now()
-        if var active = try await repository.episodes().first(where: { $0.isActive && $0.area == area }) {
-            active.intensity = intensity
-            active.updatedAt = now
-            try await repository.save(active)
-            return active
+        let active = try await repository.episodes().filter { $0.isActive && $0.area == area }
+        if !active.isEmpty {
+            var updated: [PainEpisode] = []
+            for var episode in active {
+                episode.intensity = intensity
+                episode.updatedAt = now
+                try await repository.save(episode)
+                updated.append(episode)
+            }
+            return PainRules.merged(updated)[0]
         }
         let episode = PainEpisode(area: area, intensity: intensity, startedAt: now, createdAt: now, updatedAt: now)
         try await repository.save(episode)
         return episode
     }
 
-    /// Répond à « ça va mieux ? » pour l'épisode `id` ; « Guéri » le ferme. Un épisode disparu entre-temps ne fait rien.
+    /// Répond à « ça va mieux ? » pour l'épisode `id` et les autres épisodes actifs de sa zone (#277) ; « Guéri » les ferme tous.
+    /// Un épisode disparu entre-temps ne fait rien.
     public func answer(_ answer: PainFollowUpAnswer, for id: UUID) async throws {
-        guard let episode = try await repository.episodes().first(where: { $0.id == id }) else { return }
-        try await repository.save(PainRules.answering(episode, with: answer, now: now()))
+        let stored = try await repository.episodes()
+        let now = now()
+        for episode in Self.zone(of: id, in: stored) {
+            try await repository.save(PainRules.answering(episode, with: answer, now: now))
+        }
     }
 
     /// Enregistre un épisode corrigé à la main (zone, intensité, début, guérison). Une guérison avant le début est ramenée au
-    /// début, un début dans le futur à maintenant.
+    /// début, un début dans le futur à maintenant. L'épisode corrigé est celui que Pulse montre : les autres épisodes actifs de
+    /// sa zone, réunis avec lui à la lecture, sont supprimés (#277).
     public func correct(_ episode: PainEpisode) async throws {
         var corrected = episode
         let now = now()
         corrected.startedAt = min(corrected.startedAt, now)
         if let healedAt = corrected.healedAt { corrected.healedAt = min(max(healedAt, corrected.startedAt), now) }
         corrected.updatedAt = now
+        let stored = try await repository.episodes()
+        for duplicate in Self.zone(of: episode.id, in: stored) where duplicate.id != episode.id {
+            try await repository.delete(id: duplicate.id)
+        }
         try await repository.save(corrected)
     }
 
+    /// Supprime l'épisode `id`, et les autres épisodes actifs de sa zone s'il est actif : Pulse les montrait comme un seul (#277).
     public func delete(id: UUID) async throws {
+        let zone = Self.zone(of: id, in: try await repository.episodes())
+        for episode in zone where episode.id != id {
+            try await repository.delete(id: episode.id)
+        }
         try await repository.delete(id: id)
+    }
+
+    /// L'épisode `id` et, s'il est actif, les autres épisodes actifs de sa zone ; aucun pour un identifiant inconnu.
+    private static func zone(of id: UUID, in episodes: [PainEpisode]) -> [PainEpisode] {
+        guard let episode = episodes.first(where: { $0.id == id }) else { return [] }
+        guard episode.isActive else { return [episode] }
+        return episodes.filter { $0.isActive && $0.area == episode.area }
     }
 
     /// Le jour de routine sans les exercices qui sollicitent une zone d'un épisode actif, et ce qui a changé ; le programme

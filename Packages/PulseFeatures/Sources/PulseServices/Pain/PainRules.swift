@@ -20,6 +20,32 @@ public enum PainRules {
     /// pause (`LoadDropRule.layoffDays`) prend le relais.
     public static let returnWindowDays = LoadDropRule.layoffDays - 1
 
+    /// Les épisodes tels que Pulse les montre : plusieurs épisodes actifs pour la même zone (ouverts sur deux appareils hors
+    /// ligne, ou sur un nouvel iPhone avant l'arrivée de l'ancien) n'en font qu'un (#277). Il garde l'identifiant et le début du
+    /// plus ancien (la douleur dure depuis le premier signalement), l'intensité du plus récemment mis à jour (le dernier mot de
+    /// l'utilisateur ; à égalité, la plus forte), et la dernière question posée. Les épisodes guéris restent tels quels. Ordre
+    /// du dépôt : du plus récent au plus ancien début. Rien n'est écrit : `PainService` agit sur toute la zone.
+    public static func merged(_ episodes: [PainEpisode]) -> [PainEpisode] {
+        let groups = Dictionary(grouping: episodes.filter(\.isActive), by: \.area)
+        guard groups.values.contains(where: { $0.count > 1 }) else { return episodes }
+        let actives = groups.values.map(mergedGroup)
+        return (episodes.filter { !$0.isActive } + actives)
+            .sorted { ($0.startedAt, $0.createdAt) > ($1.startedAt, $1.createdAt) }
+    }
+
+    /// Un épisode pour les épisodes actifs d'une même zone (au moins un).
+    private static func mergedGroup(_ group: [PainEpisode]) -> PainEpisode {
+        guard group.count > 1,
+              let oldest = group.min(by: { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }),
+              let latest = group.max(by: { ($0.updatedAt, $0.intensity.rank) < ($1.updatedAt, $1.intensity.rank) })
+        else { return group[0] }
+        var merged = oldest
+        merged.intensity = latest.intensity
+        merged.lastAskedAt = group.compactMap(\.lastAskedAt).max()
+        merged.updatedAt = latest.updatedAt
+        return merged
+    }
+
     /// Les zones des épisodes actifs.
     public static func activeAreas(_ episodes: [PainEpisode]) -> Set<PainArea> {
         Set(episodes.filter(\.isActive).map(\.area))
@@ -72,5 +98,16 @@ public enum PainRules {
             return (episode.area, healedAt)
         }
         return healed.filter { entry in lastDoneAt.map { $0 < entry.healedAt } ?? true }.max { $0.healedAt < $1.healedAt }?.area
+    }
+}
+
+extension PainIntensity {
+    /// L'ordre des intensités, de la gêne à la zone inutilisable.
+    var rank: Int {
+        switch self {
+        case .discomfort: 0
+        case .pain: 1
+        case .unusable: 2
+        }
     }
 }
