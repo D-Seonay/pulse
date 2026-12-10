@@ -16,6 +16,14 @@ public struct SwiftDataExporter: DataExporter {
         logger.attempt("Exports précédents non retirés") { try FileManager.default.removeItem(at: directory) }
     }
 
+    /// La même chose pour plusieurs dossiers (#288) : l'app y passe aussi ceux des archives de photos de corps et des GPX,
+    /// qui ne dépendent pas de ce module.
+    public static func removeLeftoverExports(in directories: [URL]) {
+        for directory in directories {
+            removeLeftoverExports(in: directory)
+        }
+    }
+
     public static var exportsDirectory: URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("PulseExports", isDirectory: true)
     }
