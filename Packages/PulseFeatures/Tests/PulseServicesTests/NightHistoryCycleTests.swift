@@ -223,7 +223,7 @@ struct NightHistoryCycleTests {
         #expect(recovery.sdnnBaselineMs.map { Int($0.rounded()) } == 45)
         #expect(refresh.nights.count == 60)
         #expect(refresh.cycleNights.count == 13)
-        let insight = TodayInsight.make(nights: refresh.cycleNights + refresh.nights, now: now, sleepGoalMinutes: 480,
+        let insight = TodayInsight.make(nights: refresh.allNights, now: now, sleepGoalMinutes: 480,
                                         cycle: refresh.cycle, calendar: calendar)
         #expect(insight.cycle?.hrvComparedToCycles == true)
         #expect(insight.cycle?.restingHeartRateComparedToCycles == true)

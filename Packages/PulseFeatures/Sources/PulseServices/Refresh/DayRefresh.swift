@@ -23,6 +23,9 @@ public struct DayRefresh: Sendable, Equatable {
     /// pour dire la même chose que le score.
     public var cycleNights: [NightSample]
 
+    /// Toutes les nuits que le score a lues, chronologiques : `cycleNights` puis `nights`.
+    public var allNights: [NightSample] { cycleNights + nights }
+
     public init(profile: UserProfile?, nights: [NightSample], readAt: Date?, plannedDay: PlannedDay, score: TodayScore?,
                 session: TodaySession, checkIn: CheckIn?, program: Program? = nil,
                 cycle: CycleContext? = nil, cycleNights: [NightSample] = []) {
