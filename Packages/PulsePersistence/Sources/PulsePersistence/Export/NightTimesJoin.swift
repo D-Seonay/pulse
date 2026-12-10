@@ -5,12 +5,17 @@ import PulseDomain
 /// de son réveil (`NightSleep.day`), comme le score. Un score sans nuit (cache vidé, nuit plus vieille que le cache) garde
 /// ses heures vides.
 enum NightTimesJoin {
-    static func fill(_ recoveries: [DailyRecovery], with nights: [NightSleep], calendar: Calendar) -> [DailyRecovery] {
+    /// `keys` : la clé de jour civile de chaque score (#291), par identifiant. Un score écrit dans un autre fuseau porte minuit de
+    /// ce fuseau, qui tombe un autre jour dans celui de l'export : sa clé dit son vrai jour. Sans clé, le jour de `day` dans le
+    /// fuseau de l'export.
+    static func fill(_ recoveries: [DailyRecovery], keys: [UUID: String] = [:], with nights: [NightSleep],
+                     calendar: Calendar) -> [DailyRecovery] {
         guard !nights.isEmpty else { return recoveries }
-        var byDay: [Date: NightSleep] = [:]
-        for night in nights { byDay[calendar.startOfDay(for: night.day)] = night }
+        var byDay: [String: NightSleep] = [:]
+        for night in nights { byDay[DayKey.key(for: night.day, calendar: calendar)] = night }
         return recoveries.map { recovery in
-            guard let night = byDay[calendar.startOfDay(for: recovery.day)] else { return recovery }
+            let key = keys[recovery.id] ?? DayKey.key(for: recovery.day, calendar: calendar)
+            guard let night = byDay[key] else { return recovery }
             var filled = recovery
             filled.fellAsleep = night.fellAsleep
             filled.wokeUp = night.wokeUp

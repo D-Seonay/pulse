@@ -13,6 +13,8 @@ public struct ExportSnapshot: Sendable {
     public var sessionPhotos: [SessionPhoto] = []
     public var scheduledDays: [ScheduledDay] = []
     public var dailyRecoveries: [DailyRecovery] = []
+    /// La clé de jour civile de chaque score, par identifiant : les nuits s'y rattachent (`NightTimesJoin`). Pas exportée.
+    var dailyRecoveryKeys: [UUID: String] = [:]
     public var checkIns: [CheckIn] = []
     public var journalEntries: [JournalEntry] = []
     public var painEpisodes: [PainEpisode] = []
@@ -72,6 +74,7 @@ public actor ExportSnapshotLoader {
             .map { (key: $0.key, recovery: $0.row.toDomain()) }
         let readings = try fetch(StoredRecoveryReading.self, #Predicate { _ in true }, [SortDescriptor(\.day)])
         snapshot.dailyRecoveries = RecoveryReadingJoin.fill(recoveries, with: readings, calendar: calendar)
+        snapshot.dailyRecoveryKeys = Dictionary(recoveries.map { ($0.recovery.id, $0.key) }, uniquingKeysWith: { first, _ in first })
         snapshot.checkIns = DayRows.latest(try fetch(StoredCheckIn.self, #Predicate { $0.deletedAt == nil }, []), calendar: calendar)
             .map { $0.row.toDomain() }
         snapshot.journalEntries = DayRows.latest(try fetch(StoredJournalEntry.self, #Predicate { $0.deletedAt == nil }, []),

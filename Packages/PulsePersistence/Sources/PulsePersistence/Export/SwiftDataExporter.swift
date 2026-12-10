@@ -61,7 +61,8 @@ public struct SwiftDataExporter: DataExporter {
         var snapshot = try await ExportSnapshotLoader(modelContainer: container).snapshot()
         var calendar = Calendar.current
         calendar.timeZone = timeZone
-        snapshot.dailyRecoveries = NightTimesJoin.fill(snapshot.dailyRecoveries, with: await nights(), calendar: calendar)
+        snapshot.dailyRecoveries = NightTimesJoin.fill(snapshot.dailyRecoveries, keys: snapshot.dailyRecoveryKeys,
+                                                       with: await nights(), calendar: calendar)
         return snapshot
     }
 
