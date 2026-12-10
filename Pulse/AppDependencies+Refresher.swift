@@ -54,7 +54,9 @@ extension AppDependencies {
         }
         return DayRefresher(
             profiles: stores.profiles, programs: stores.programs, recovery: stores.recovery,
-            nightHistory: NightHistory(source: wiring.healthSource, cache: stores.healthCache, calendar: calendar), scores: scores,
+            nightHistory: NightHistory(source: wiring.healthSource, cache: stores.healthCache, calendar: calendar,
+                                       windows: UserDefaultsHealthReadWindowStore(suiteName: wiring.defaultsSuite)),
+            scores: scores,
             widgets: wiring.widgets, notifications: wiring.morningScore, activity: stores.activity,
             scheduledDays: stores.scheduledDays, workoutHistory: workoutHistory, bodyHistory: bodyHistory,
             antiInterference: AntiInterferenceService(
