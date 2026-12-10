@@ -18,3 +18,13 @@ export const HOME_LANGUAGES: Record<Locale | "x-default", string> = {
 
 /** La langue Open Graph de chaque version. */
 export const OG_LOCALE: Record<Locale, string> = { fr: "fr_FR", en: "en_GB" };
+
+/** L'adresse des mentions légales dans chaque langue. */
+export const LEGAL_PATH: Record<Locale, string> = { fr: "/mentions-legales", en: "/en/legal" };
+
+/** Les `hreflang` des mentions légales : chaque version cite l'autre et elle-même, `x-default` renvoie au français. */
+export const LEGAL_LANGUAGES: Record<Locale | "x-default", string> = {
+  fr: LEGAL_PATH.fr,
+  en: LEGAL_PATH.en,
+  "x-default": LEGAL_PATH.fr,
+};

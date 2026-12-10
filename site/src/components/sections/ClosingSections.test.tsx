@@ -178,10 +178,7 @@ describe("Footer", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("link", { name: "Privacy policy ↗" })).toHaveAttribute("href", "/en/privacy");
     expect(within(footer).getByRole("link", { name: "Support" })).toHaveAttribute("href", "/en/support");
-    expect(within(footer).getByRole("link", { name: "Legal notice (in French)" })).toHaveAttribute(
-      "href",
-      "/mentions-legales",
-    );
+    expect(within(footer).getByRole("link", { name: "Legal notice" })).toHaveAttribute("href", "/en/legal");
     expect(within(footer).getByRole("link", { name: "Français" })).toHaveAttribute("href", "/");
     expect(footer).toHaveTextContent(
       "Pulse is not a medical device. The score and adjustments are training guidance, not medical advice.",

@@ -1,67 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Email, ExternalLink, Fact, legalLink, Rubrique } from "@/components/legal/LegalParts";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { Grain } from "@/components/visual/Grain";
-import { CONTACT_EMAIL, PRIVACY_URL, STUDIO_URL } from "@/lib/config";
+import { PRIVACY_URL, STUDIO_URL } from "@/lib/config";
+import { LEGAL_LANGUAGES, LEGAL_PATH } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
   description: "Mentions légales du site et de l'application Pulse, édités par Seonay Studio.",
-  alternates: { canonical: "/mentions-legales" },
+  alternates: { canonical: LEGAL_PATH.fr, languages: LEGAL_LANGUAGES },
 };
-
-const link =
-  "focus-ring rounded-sm underline decoration-rule decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink";
-
-function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
-      {children}
-    </a>
-  );
-}
-
-/** The address of the publisher, or an honest placeholder until CONTACT_EMAIL is set. */
-function Email() {
-  return CONTACT_EMAIL ? (
-    <a href={`mailto:${CONTACT_EMAIL}`} className={link}>
-      {CONTACT_EMAIL}
-    </a>
-  ) : (
-    <span className="text-muted">adresse à venir</span>
-  );
-}
-
-function Rubrique({ id, number, title, children }: { id: string; number: number; title: string; children: ReactNode }) {
-  return (
-    <section
-      aria-labelledby={id}
-      className="grid gap-5 border-t border-rule py-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-12 lg:py-12"
-    >
-      <h2
-        id={id}
-        className="font-display text-[1.6rem] leading-[1.05] font-black tracking-[-0.035em] text-balance sm:text-[1.9rem]"
-      >
-        <span aria-hidden="true" className="mr-3 font-mono text-[13px] font-medium tracking-normal text-muted">
-          {number}
-        </span>
-        {title}
-      </h2>
-      <div className="max-w-[62ch] space-y-4 text-[16px] leading-[1.75] text-ink/90">{children}</div>
-    </section>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="grid gap-0.5 border-b border-rule/70 py-3 first:pt-0 last:border-b-0 sm:grid-cols-[13rem_1fr] sm:gap-6">
-      <dt className="text-[14px] text-muted">{label}</dt>
-      <dd>{children}</dd>
-    </div>
-  );
-}
 
 export default function MentionsLegales() {
   return (
@@ -77,6 +27,11 @@ export default function MentionsLegales() {
             <p className="mt-5 max-w-[52ch] text-[17px] leading-relaxed text-muted sm:text-lg">
               Ce qu&apos;il faut savoir sur qui édite ce site et l&apos;application Pulse, et où ils sont hébergés.
             </p>
+            <p className="mt-4 text-[15px] text-muted">
+              <Link href={LEGAL_PATH.en} lang="en" hrefLang="en" className={legalLink}>
+                Read this page in English
+              </Link>
+            </p>
             <div aria-hidden="true" className="legal-dots mt-10 h-3 sm:mt-12" />
           </header>
 
@@ -88,7 +43,7 @@ export default function MentionsLegales() {
               <Fact label="Nom commercial du service">Pulse</Fact>
               <Fact label="Siège social">France</Fact>
               <Fact label="Courrier électronique">
-                <Email />
+                <Email placeholder="adresse à venir" />
               </Fact>
               <Fact label="Directeur de la publication">Le représentant légal de Seonay Studio</Fact>
             </dl>
@@ -136,12 +91,12 @@ export default function MentionsLegales() {
 
           <Rubrique id="contact" number={5} title="Contact">
             <p>
-              Pour toute question sur le site, l&apos;application ou ces mentions : <Email />.
+              Pour toute question sur le site, l&apos;application ou ces mentions : <Email placeholder="adresse à venir" />.
             </p>
           </Rubrique>
 
           <div className="border-t border-rule pt-8">
-            <Link href="/" className={`${link} text-[15px] font-medium`}>
+            <Link href="/" className={`${legalLink} text-[15px] font-medium`}>
               Retour à l&apos;accueil
             </Link>
           </div>

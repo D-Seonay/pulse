@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CONTACT_EMAIL, PRIVACY_PATH, STUDIO_URL, SUPPORT_PATH } from "@/lib/config";
-import { HOME_PATH, type Locale } from "@/lib/i18n";
+import { HOME_PATH, LEGAL_PATH, type Locale } from "@/lib/i18n";
 import { COPY } from "./copy";
 
 export const MEDICAL_DISCLAIMER = COPY.fr.footer.disclaimer;
@@ -61,7 +61,7 @@ export function Footer({ anchorBase = "", locale = "fr" }: { anchorBase?: string
             </Column>
             <Column title={copy.legal}>
               <li>
-                <Link href="/mentions-legales" className={linkClass}>
+                <Link href={LEGAL_PATH[locale]} className={linkClass}>
                   {copy.legalNotice}
                 </Link>
               </li>
