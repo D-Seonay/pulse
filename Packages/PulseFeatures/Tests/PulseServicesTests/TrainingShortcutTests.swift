@@ -191,6 +191,18 @@ struct TrainingShortcutTests {
         #expect(TrainingShortcut.weekSessions([], now: now, calendar: TestClock.calendar) == "Pas encore de séance cette semaine.")
     }
 
+    /// Sur un iPhone américain (semaine du dimanche), la semaine reste celle du Planning : du lundi au dimanche (#281).
+    @Test func theWeekRunsFromMondayToSundayWhateverTheLocale() throws {
+        var sundayFirst = TestClock.calendar
+        sundayFirst.firstWeekday = 1
+        let sunday = TestClock.date("2026-11-29T19:00")
+        let sessions = [session("2026-11-22T10:00"), session("2026-11-23T18:00"), session("2026-11-29T10:00")]
+        #expect(TrainingShortcut.weekSessions(sessions, now: sunday, calendar: sundayFirst)
+                == "2 séances de musculation cette semaine.")
+        let week = try #require(TrainingShortcut.week(of: sunday, calendar: sundayFirst))
+        #expect(week.start == TestClock.date("2026-11-23T00:00") && week.end == TestClock.date("2026-11-30T00:00"))
+    }
+
     @Test func ridesAreCountedToo() {
         let sessions = [session("2026-11-23T18:00", .ride), session("2026-11-24T18:00", .run), session("2026-11-25T18:00", .run)]
         #expect(TrainingShortcut.weekSessions(sessions, now: now, calendar: TestClock.calendar)
