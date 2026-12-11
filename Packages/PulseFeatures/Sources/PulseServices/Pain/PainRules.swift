@@ -20,6 +20,60 @@ public enum PainRules {
     /// pause (`LoadDropRule.layoffDays`) prend le relais.
     public static let returnWindowDays = LoadDropRule.layoffDays - 1
 
+    /// Les épisodes tels que Pulse les montre : les épisodes en double d'une même zone n'en font qu'un (#277). Deux appareils
+    /// hors ligne, ou un nouvel iPhone avant l'arrivée de l'ancien, peuvent ouvrir chacun un épisode pour la même douleur :
+    /// - les épisodes actifs d'une zone sont réunis ;
+    /// - les épisodes guéris d'une zone dont les périodes se chevauchent (début à guérison) sont réunis : deux doublons fermés
+    ///   ensemble par « Guéri », ou guéris sur deux appareils, ne font qu'une ligne dans l'historique.
+    ///
+    /// L'épisode réuni garde l'identifiant et le début du plus ancien (la douleur dure depuis le premier signalement), la
+    /// guérison la plus tardive, l'intensité du plus récemment mis à jour (le dernier mot de l'utilisateur ; à égalité, la plus
+    /// forte) et la dernière question posée. Ordre du dépôt : du plus récent au plus ancien début. Rien n'est écrit :
+    /// `PainService` agit sur tout le groupe (`groups`).
+    public static func merged(_ episodes: [PainEpisode]) -> [PainEpisode] {
+        let groups = groups(episodes)
+        guard groups.contains(where: { $0.count > 1 }) else { return episodes }
+        return groups.map(mergedGroup).sorted { ($0.startedAt, $0.createdAt) > ($1.startedAt, $1.createdAt) }
+    }
+
+    /// Les épisodes rangés par groupe de doublons, chacun montré comme un seul épisode par `merged` : les actifs d'une zone, et
+    /// les guéris d'une zone qui se chevauchent de proche en proche. Un épisode sans doublon fait un groupe à lui seul.
+    public static func groups(_ episodes: [PainEpisode]) -> [[PainEpisode]] {
+        var groups = Array(Dictionary(grouping: episodes.filter(\.isActive), by: \.area).values)
+        let healedByArea = Dictionary(grouping: episodes.filter { !$0.isActive }, by: \.area)
+        for healed in healedByArea.values {
+            var current: [PainEpisode] = []
+            var currentEnd = Date.distantPast
+            for episode in healed.sorted(by: { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }) {
+                let end = episode.healedAt ?? episode.startedAt
+                if !current.isEmpty, episode.startedAt <= currentEnd {
+                    current.append(episode)
+                    currentEnd = max(currentEnd, end)
+                } else {
+                    if !current.isEmpty { groups.append(current) }
+                    current = [episode]
+                    currentEnd = end
+                }
+            }
+            if !current.isEmpty { groups.append(current) }
+        }
+        return groups
+    }
+
+    /// Un épisode pour un groupe de doublons (au moins un).
+    private static func mergedGroup(_ group: [PainEpisode]) -> PainEpisode {
+        guard group.count > 1,
+              let oldest = group.min(by: { ($0.startedAt, $0.createdAt) < ($1.startedAt, $1.createdAt) }),
+              let latest = group.max(by: { ($0.updatedAt, $0.intensity.rank) < ($1.updatedAt, $1.intensity.rank) })
+        else { return group[0] }
+        var merged = oldest
+        merged.intensity = latest.intensity
+        merged.lastAskedAt = group.compactMap(\.lastAskedAt).max()
+        merged.healedAt = group.contains(where: \.isActive) ? nil : group.compactMap(\.healedAt).max()
+        merged.updatedAt = latest.updatedAt
+        return merged
+    }
+
     /// Les zones des épisodes actifs.
     public static func activeAreas(_ episodes: [PainEpisode]) -> Set<PainArea> {
         Set(episodes.filter(\.isActive).map(\.area))
@@ -72,5 +126,16 @@ public enum PainRules {
             return (episode.area, healedAt)
         }
         return healed.filter { entry in lastDoneAt.map { $0 < entry.healedAt } ?? true }.max { $0.healedAt < $1.healedAt }?.area
+    }
+}
+
+extension PainIntensity {
+    /// L'ordre des intensités, de la gêne à la zone inutilisable.
+    var rank: Int {
+        switch self {
+        case .discomfort: 0
+        case .pain: 1
+        case .unusable: 2
+        }
     }
 }

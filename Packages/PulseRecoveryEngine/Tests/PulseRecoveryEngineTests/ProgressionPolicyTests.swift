@@ -69,10 +69,23 @@ struct ProgressionPolicyTests {
         #expect(allowsIncrease(.estimated(score: 83), pain: 2))
         // Sans la réponse, un score estimé ne monte rien : la douleur n'est pas connue.
         #expect(!allowsIncrease(.estimated(score: 92)))
-        // Un score mesuré ne regarde pas le check-in : le ressenti y entre déjà par ailleurs.
-        #expect(allowsIncrease(.measured(score: 72), pain: 0))
         // Adaptation coupée : rien ne bloque.
         #expect(allowsIncrease(.estimated(score: 65), adaptation: false, pain: 0))
+    }
+
+    /// Un jour mesuré, le check-in ne pousse le score que de ± 5 points : une douleur aiguë laisse un 80 normal. « Douleur
+    /// aiguë » bloque donc la hausse d'un score mesuré (#273) ; « Marquées » non (de fortes courbatures aux jambes ne doivent
+    /// pas bloquer le haut du corps), ni « Modérées » et au-delà.
+    @Test func anAcutePainBlocksTheIncreaseOfAMeasuredScore() {
+        #expect(!allowsIncrease(.measured(score: 80), pain: 0))
+        #expect(!allowsIncrease(.measured(score: 95), pain: 0))
+        #expect(allowsIncrease(.measured(score: 95), pain: 1))
+        #expect(allowsIncrease(.measured(score: 80), pain: 2))
+        #expect(allowsIncrease(.measured(score: 80), pain: 4))
+        // Sans check-in, un score mesuré suit sa catégorie : la mesure suffit.
+        #expect(allowsIncrease(.measured(score: 80)))
+        // Adaptation coupée : rien ne bloque.
+        #expect(allowsIncrease(.measured(score: 80), adaptation: false, pain: 0))
     }
 
     @Test func disabledAdaptationAlwaysAllowsTheIncrease() {

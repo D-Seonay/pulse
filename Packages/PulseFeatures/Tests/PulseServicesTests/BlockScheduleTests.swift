@@ -67,6 +67,76 @@ struct BlockScheduleTests {
         #expect(BlockSchedule.today(block: block, profile: older, now: now, calendar: calendar)?.plannedDeloadSkipped == false)
     }
 
+    /// Une décharge anticipée ne remplace la semaine prévue que si elle a duré au moins 5 jours de calendrier, du jour
+    /// d'acceptation au dimanche (#274) : mardi (6 jours) et mercredi (5) la remplacent, jeudi (4), vendredi (3) et samedi (2)
+    /// non.
+    @Test func onlyAnEarlyDeloadOfFiveDaysOrMoreReplacesThePlannedWeek() throws {
+        let now = TestClock.date("2026-12-09T10:00")
+        for (accepted, replaces) in [("2026-12-01T08:00", true), ("2026-12-02T08:00", true), ("2026-12-03T08:00", false),
+                                     ("2026-12-04T08:00", false), ("2026-12-05T08:00", false), ("2026-11-27T08:00", false)] {
+            let early = profile(accepted: accepted)
+            let today = try #require(BlockSchedule.today(block: block, profile: early, now: now, calendar: calendar))
+            #expect(today.plannedDeloadSkipped == replaces, "Acceptée le \(accepted)")
+            #expect(Deload.status(profile: early, block: block, now: now, calendar: calendar).isActive == !replaces,
+                    "Acceptée le \(accepted)")
+        }
+    }
+
+    @Test func earlyDeloadDaysRunFromTheAcceptanceDayToSunday() {
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-12-01T08:00"), calendar: calendar) == 6)
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-12-04T08:00"), calendar: calendar) == 3)
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-12-05T23:00"), calendar: calendar) == 2)
+        // Un dimanche, la fenêtre court jusqu'au dimanche d'après.
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-11-29T08:00"), calendar: calendar) == 8)
+    }
+
+    /// Acceptée pendant la semaine prévue, la décharge anticipée ne la remplace pas : elle la double, inchangé.
+    @Test func anEarlyDeloadAcceptedDuringThePlannedWeekKeepsIt() throws {
+        let during = profile(accepted: "2026-12-08T08:00")
+        let today = try #require(BlockSchedule.today(block: block, profile: during, now: TestClock.date("2026-12-09T10:00"),
+                                                     calendar: calendar))
+        #expect(!today.plannedDeloadSkipped && today.isPlannedDeload)
+    }
+
+    @Test func theAnnouncementSaysNormalWeekOnlyForALongEnoughEarlyDeload() {
+        let now = TestClock.date("2026-12-05T10:00")
+        #expect(BlockSchedule.upcomingDeload(block: block, profile: profile(accepted: "2026-12-01T08:00"), now: now,
+                                             calendar: calendar)?.plannedDeloadSkipped == true)
+        #expect(BlockSchedule.upcomingDeload(block: block, profile: profile(accepted: "2026-12-04T08:00"), now: now,
+                                             calendar: calendar)?.plannedDeloadSkipped == false)
+        #expect(BlockSchedule.upcomingDeload(block: block, profile: profile(accepted: "2026-12-05T08:00"), now: now,
+                                             calendar: calendar)?.plannedDeloadSkipped == false)
+    }
+
+    /// Acceptée le dimanche 6 décembre, la décharge anticipée court jusqu'au dimanche 13 : elle couvre la semaine prévue, qui
+    /// n'est pas « rendue normale ». Le Planning annonce la décharge, et les charges suivent la décharge anticipée.
+    @Test func aSundayEarlyDeloadThatCoversThePlannedWeekKeepsItADeload() throws {
+        let sunday = profile(accepted: "2026-12-06T08:00")
+        let upcoming = try #require(BlockSchedule.upcomingDeload(block: block, profile: sunday,
+                                                                 now: TestClock.date("2026-12-06T10:00"), calendar: calendar))
+        #expect(!upcoming.plannedDeloadSkipped)
+        let now = TestClock.date("2026-12-09T10:00")
+        #expect(BlockSchedule.today(block: block, profile: sunday, now: now, calendar: calendar)?.isPlannedDeload == true)
+        #expect(Deload.status(profile: sunday, block: block, now: now, calendar: calendar)
+            == .active(since: TestClock.date("2026-12-06T08:00"), until: TestClock.date("2026-12-14T00:00")))
+        // Acceptée le dimanche d'avant, elle finit avant la semaine prévue et la remplace.
+        let earlier = profile(accepted: "2026-11-29T08:00")
+        #expect(BlockSchedule.upcomingDeload(block: block, profile: earlier, now: TestClock.date("2026-12-02T10:00"),
+                                             calendar: calendar)?.plannedDeloadSkipped == true)
+    }
+
+    /// Les semaines du changement d'heure (Europe/Paris) : une journée de 25 h ou de 23 h compte pour un jour.
+    @Test func earlyDeloadDaysIgnoreDaylightSavingChanges() {
+        // Passage à l'heure d'hiver le dimanche 25 octobre 2026.
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-10-20T08:00"), calendar: calendar) == 6)
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-10-21T23:30"), calendar: calendar) == 5)
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2026-10-25T08:00"), calendar: calendar) == 8)
+        // Passage à l'heure d'été le dimanche 28 mars 2027.
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2027-03-23T08:00"), calendar: calendar) == 6)
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2027-03-24T00:30"), calendar: calendar) == 5)
+        #expect(BlockSchedule.earlyDeloadDays(acceptedAt: TestClock.date("2027-03-28T08:00"), calendar: calendar) == 8)
+    }
+
     @Test func theUpcomingDeloadIsAnnouncedUntilTheBlockEnds() {
         let upcoming = BlockSchedule.upcomingDeload(block: block, profile: nil, now: TestClock.date("2026-10-28T10:00"),
                                                     calendar: calendar)

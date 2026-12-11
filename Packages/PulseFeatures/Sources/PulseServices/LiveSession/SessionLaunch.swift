@@ -40,8 +40,8 @@ public struct SessionLaunch: Sendable, Equatable {
     /// décharge acceptée ou prévue par le bloc (#247), le jour perd 40 % de ses séries avant tout le reste, ses charges baissent
     /// de 10 % et ne montent pas ; refusée, la décharge est notée parmi les ajustements refusés (spec M6 §10). Sans décharge, la
     /// semaine d'intensification d'un bloc (`block`) relève le RPE visé avant les ajustements de la catégorie
-    /// (`BlockSchedule`). `checkIn` est le check-in du jour : avec un score estimé, sa réponse sur la douleur règle la hausse
-    /// (`ProgressionPolicy.make`).
+    /// (`BlockSchedule`). `checkIn` est le check-in du jour : sa réponse sur la douleur règle la hausse, score mesuré ou estimé
+    /// (`ProgressionPolicy.make`, #273).
     public static func routine(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
                                profile: UserProfile?, checkIn: CheckIn? = nil, deload: DeloadStatus = .none,
                                block: BlockToday? = nil) -> SessionLaunch {
