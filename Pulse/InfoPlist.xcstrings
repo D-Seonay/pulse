@@ -126,6 +126,24 @@
           }
         }
       }
+    },
+    "PulsePrivacyPolicyURL" : {
+      "comment" : "Adresse de la politique de confidentialité ouverte depuis « Mes données » : la page anglaise du site quand l'app n'est pas en français. Ne pas traduire le texte, seulement changer de page.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://pulserecovery.app/en/privacy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://pulserecovery.app/confidentialite"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

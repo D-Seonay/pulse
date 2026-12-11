@@ -140,7 +140,8 @@ extension AppDependencies {
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou
-    /// n'est pas une adresse web (M8 la remplit).
+    /// n'est pas une adresse web (M8 la remplit). La clé est traduite dans `InfoPlist.xcstrings` : la page française en français,
+    /// `/en/privacy` dans les autres langues (#270). C'est la seule source de l'adresse.
     static var privacyPolicyURL: URL? {
         guard let text = Bundle.main.object(forInfoDictionaryKey: "PulsePrivacyPolicyURL") as? String else { return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)

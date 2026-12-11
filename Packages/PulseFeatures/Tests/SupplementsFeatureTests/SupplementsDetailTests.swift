@@ -1,6 +1,7 @@
 // swiftlint:disable force_unwrapping
 import Foundation
 import PulseDomain
+import PulseLocaleTesting
 import PulseServices
 @testable import SupplementsFeature
 import Testing
@@ -72,6 +73,18 @@ struct SupplementsDetailTests {
         // Dû aujourd'hui, l'heure du coucher est celle du jour : elle suit les nuits.
         #expect(SupplementsModel.scheduleText(bed, item: item(bed, plannedMinutes: 22 * 60 + 50)) == "Au coucher · 22:50")
         #expect(SupplementsModel.scheduleText(supplement(timing: .beforeWorkout, minutes: nil), item: nil) == "Avant la séance")
+    }
+
+    /// Issue #268 : en anglais américain, les heures se lisent sur 12 h (« 8:04 PM »), pas sur 24 h.
+    @Test func timesFollowTheRegionClockInEnglish() {
+        let creatine = supplement()
+        let texts = AppLanguage.inEnglish {
+            [SupplementsModel.todayStatus(item(creatine), calendar: Self.calendar),
+             SupplementsModel.todayStatus(item(creatine, intake: intake(creatine, daysAgo: 0)), calendar: Self.calendar),
+             SupplementsModel.scheduleText(supplement(timing: .bedtime, minutes: 22 * 60 + 30), item: nil),
+             SupplementText.time(minutes: 20 * 60 + 4)]
+        }.map { $0.replacing("\u{202F}", with: " ").replacing("\u{00A0}", with: " ") }
+        #expect(texts == ["Due at 8:00 AM", "Taken at 8:04 AM", "At bedtime · 10:30 PM", "8:04 PM"])
     }
 
     @Test func customDaysAreListedFromMonday() {

@@ -4124,6 +4124,39 @@
           }
         }
       }
+    },
+    "É" : {
+      "comment" : "Pastille d'une série d'échauffement, une seule lettre : l'initiale de « échauffement » (warm-up)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        }
+      }
+    },
+    "D" : {
+      "comment" : "Pastille d'une série dégressive, une seule lettre : l'initiale de « dégressive » (drop set)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D"
+          }
+        }
+      }
+    },
+    "X" : {
+      "comment" : "Pastille d'une série à l'échec, une seule lettre (failure)",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "F"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

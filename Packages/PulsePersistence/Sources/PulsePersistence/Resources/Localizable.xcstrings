@@ -1,0 +1,257 @@
+{
+  "sourceLanguage" : "fr",
+  "strings" : {
+    "%@ : %@" : {
+      "comment" : "Une ligne du README de l'export : le fichier, puis ce qu'il contient",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %@"
+          }
+        }
+      }
+    },
+    "check-ins du matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "morning check-ins"
+          }
+        }
+      }
+    },
+    "compléments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "supplements"
+          }
+        }
+      }
+    },
+    "contenu %@, exporté le %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "content %@, exported on %@."
+          }
+        }
+      }
+    },
+    "douleurs signalées en cours d'année : zone, intensité, début, dernière question, guérison" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pain reported during the year: area, intensity, start, last check, recovery"
+          }
+        }
+      }
+    },
+    "exercices créés par l'utilisateur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercises created by the user"
+          }
+        }
+      }
+    },
+    "exercices de chaque jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "exercises of each day"
+          }
+        }
+      }
+    },
+    "Export Pulse %@, format %@ v%lld, schéma %lld," : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse export %@, format %@ v%lld, schema %lld,"
+          }
+        }
+      }
+    },
+    "journal du soir : tags (joints par |) et note, un jour par ligne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "evening journal: tags (joined by |) and note, one day per row"
+          }
+        }
+      }
+    },
+    "jours de chaque programme (fractionné guidé en JSON)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days of each program (guided intervals as JSON)"
+          }
+        }
+      }
+    },
+    "Listes jointes par | ; structures en JSON dans la cellule ; cellule vide = absent." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lists joined by |; structures as JSON in the cell; empty cell = missing."
+          }
+        }
+      }
+    },
+    "photos des séances : une ligne par photo, le fichier est dans le dossier photos/ de l'archive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "session photos: one row per photo, the file is in the archive's photos/ folder"
+          }
+        }
+      }
+    },
+    "poids et masse grasse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weight and body fat"
+          }
+        }
+      }
+    },
+    "prises de compléments" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "supplement intakes"
+          }
+        }
+      }
+    },
+    "profil et préférences" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "profile and preferences"
+          }
+        }
+      }
+    },
+    "programmes de l'utilisateur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "user's programs"
+          }
+        }
+      }
+    },
+    "records personnels" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "personal records"
+          }
+        }
+      }
+    },
+    "réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme, favori)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per-exercise settings (increment, warm-up, bar, RPE, progression, long-term goal, favourite)"
+          }
+        }
+      }
+    },
+    "score de récupération par jour ; heures d'endormissement et de réveil des 60 dernières nuits, lues dans Apple Santé au moment de l'export" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "recovery score per day; bedtime and wake-up times of the last 60 nights, read from Apple Health at export time"
+          }
+        }
+      }
+    },
+    "semaine datée : séances placées, déplacées, validées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dated week: sessions placed, moved, completed"
+          }
+        }
+      }
+    },
+    "séances (musculation Pulse, courses et vélos importés)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sessions (Pulse strength workouts, imported runs and rides)"
+          }
+        }
+      }
+    },
+    "séries de chaque séance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sets of each session"
+          }
+        }
+      }
+    },
+    "table locale, non exportée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "local table, not exported"
+          }
+        }
+      }
+    },
+    "tracé des courses Pulse : temps par km (secondes, joints par |), dénivelé positif, rang, temps et distance de chaque effort d'un fractionné guidé (joints par |, distance vide sans localisation), nombre de points" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse run routes: time per km (seconds, joined by |), elevation gain, rank, time and distance of each effort of a guided interval workout (joined by |, distance empty without location), number of points"
+          }
+        }
+      }
+    },
+    "Unités : poids en kg, distances en m, durées en minutes, repos en secondes. Dates ISO 8601 avec décalage horaire." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Units: weight in kg, distances in m, durations in minutes, rest in seconds. ISO 8601 dates with time zone offset."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
