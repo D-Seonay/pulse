@@ -18,7 +18,7 @@ async function scrollToBottom(page: Page) {
 
 test.describe("privacy", () => {
   // Umami loads on the Vercel production build only (analyticsEnabled): local builds stay first-party.
-  for (const path of ["/", "/en", "/mentions-legales", "/en/legal"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation"]) {
     test(`no third-party requests on ${path}`, async ({ page }) => {
       const urls: string[] = [];
       page.on("request", (request) => urls.push(request.url()));
@@ -119,7 +119,7 @@ test.describe("no JavaScript", () => {
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ["/", "/en", "/mentions-legales", "/en/legal"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation"]) {
     test(`no horizontal scroll on ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -278,4 +278,28 @@ test.describe("English version", () => {
       expect(response.headers().location).toBe(destination);
     });
   }
+});
+
+test.describe("guides", () => {
+  test("an unknown guide answers 404", async ({ request }) => {
+    const response = await request.get("/guides/n-existe-pas");
+    expect(response.status()).toBe(404);
+  });
+
+  test("the guides page leads to every guide, and a guide to the App Store", async ({ page }) => {
+    await page.goto("/guides");
+    const cards = page.getByRole("main").getByRole("heading", { level: 2 }).getByRole("link");
+    expect(await cards.count()).toBe(7);
+    await cards.first().click();
+    await expect(page).toHaveURL(/\/guides\/[a-z-]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator('a[data-umami-event-placement="guide"]')).toHaveAttribute("href", /apps\.apple\.com/);
+  });
+
+  test("a guide never scrolls sideways on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/guides/surcharge-progressive");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBe(0);
+  });
 });

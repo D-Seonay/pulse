@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { CONTACT_EMAIL, PRIVACY_PATH, STUDIO_URL, SUPPORT_PATH } from "@/lib/config";
 import { HOME_PATH, LEGAL_PATH, type Locale } from "@/lib/i18n";
-import { COPY } from "./copy";
+import { COPY, linkHref } from "./copy";
 
 export const MEDICAL_DISCLAIMER = COPY.fr.footer.disclaimer;
 
@@ -53,7 +53,7 @@ export function Footer({ anchorBase = "", locale = "fr" }: { anchorBase?: string
             <Column title={copy.product}>
               {COPY[locale].nav.links.map((link) => (
                 <li key={link.href}>
-                  <a href={`${anchorBase}${link.href}`} className={linkClass}>
+                  <a href={linkHref(anchorBase, link.href)} className={linkClass}>
                     {link.label}
                   </a>
                 </li>

@@ -28,9 +28,19 @@
 - En français et en anglais depuis la version 1.0.6 : l'app suit la langue de l'iPhone, et s'affiche en anglais dans une autre langue. Nom anglais sur l'App Store : Pulse - Recovery & Gym Log.
 - Pulse n'est pas un dispositif médical : le score et les ajustements sont des repères d'entraînement, pas un avis médical.
 
+## Guides (en français)
+- [Sommeil et musculation : combien d'heures dormir pour progresser ?](https://pulserecovery.app/guides/sommeil-et-musculation)
+- [VFC : lire sa variabilité cardiaque sur Apple Watch](https://pulserecovery.app/guides/vfc-variabilite-cardiaque)
+- [Fréquence cardiaque au repos : ce qu'elle dit de ta récupération](https://pulserecovery.app/guides/frequence-cardiaque-au-repos)
+- [Combien de jours de repos entre deux séances de musculation ?](https://pulserecovery.app/guides/jours-de-repos-musculation)
+- [S'entraîner avec des courbatures : bonne ou mauvaise idée ?](https://pulserecovery.app/guides/courbatures-entrainement)
+- [Combien de séries par muscle et par semaine ?](https://pulserecovery.app/guides/series-par-muscle-par-semaine)
+- [Surcharge progressive : comment augmenter ses charges](https://pulserecovery.app/guides/surcharge-progressive)
+
 ## Liens
 - Site : https://pulserecovery.app
 - Site en anglais : https://pulserecovery.app/en
+- Guides : https://pulserecovery.app/guides
 - App Store : https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826
 - Politique de confidentialité : https://pulserecovery.app/confidentialite
 - Politique de confidentialité en anglais : https://pulserecovery.app/en/privacy

@@ -60,8 +60,25 @@ async function readIcon() {
 }
 
 export async function ogImage(locale: Locale) {
-  const iconSrc = await readIcon();
   const text = OG_TEXT[locale];
+  return ogCard({ title: text.title, caption: text.caption });
+}
+
+/**
+ * The card itself, for any two-line title: the home pages pass their hero, each guide its own title
+ * (app/(fr)/guides/[slug]/opengraph-image.tsx). A smaller title size keeps longer guide lines inside the card.
+ */
+export async function ogCard({
+  title,
+  caption,
+  titleSize = 120,
+}: {
+  title: [string, string];
+  caption: string;
+  titleSize?: number;
+}) {
+  const iconSrc = await readIcon();
+  const text = { title, caption };
 
   return new ImageResponse(
     (
@@ -116,9 +133,9 @@ export async function ogImage(locale: Locale) {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                fontSize: 120,
+                fontSize: titleSize,
                 lineHeight: 0.95,
-                letterSpacing: -6,
+                letterSpacing: -titleSize / 20,
                 WebkitTextStroke: `3px ${INK}`,
               }}
             >

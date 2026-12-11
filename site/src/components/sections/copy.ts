@@ -16,6 +16,8 @@ const FR = {
       { href: "#fonctionnalites", label: "Fonctionnalités" },
       { href: "#confidentialite", label: "Confidentialité" },
       { href: "#faq", label: "FAQ" },
+      // Une page à part, en français seulement : le lien ne prend pas le préfixe des ancres.
+      { href: "/guides", label: "Guides" },
     ],
   },
   /** Le lien vers l'autre version de la page, écrit dans la langue d'arrivée. */
@@ -294,3 +296,8 @@ const EN: SiteCopy = {
 };
 
 export const COPY: Record<Locale, SiteCopy> = { fr: FR, en: EN };
+
+/** L'adresse d'un lien du menu : une ancre de l'accueil prend `anchorBase` (« / » hors de l'accueil), une page non. */
+export function linkHref(anchorBase: string, href: string): string {
+  return href.startsWith("/") ? href : `${anchorBase}${href}`;
+}

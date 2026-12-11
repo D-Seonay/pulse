@@ -23,7 +23,7 @@ export type AppStoreBadgeProps = {
   /** Extra classes for the "coming soon" caption, e.g. to hide it visually in a tight nav. */
   captionClassName?: string;
   /** Where the badge sits, sent with the Umami click event to compare placements. */
-  placement: "hero" | "nav" | "menu" | "cta";
+  placement: "hero" | "nav" | "menu" | "cta" | "guide";
 };
 
 /**

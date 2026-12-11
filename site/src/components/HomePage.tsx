@@ -2,6 +2,7 @@ import { Faq } from "@/components/sections/Faq";
 import { Features } from "@/components/sections/Features";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { Footer } from "@/components/sections/Footer";
+import { GuidesTeaser } from "@/components/sections/GuidesTeaser";
 import { Hero } from "@/components/sections/Hero";
 import { Nav } from "@/components/sections/Nav";
 import { Numbers } from "@/components/sections/Numbers";
@@ -26,6 +27,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <Features locale={locale} />
         <Privacy locale={locale} />
         <Numbers locale={locale} />
+        {locale === "fr" ? <GuidesTeaser /> : null}
         <Faq locale={locale} />
         <FinalCta locale={locale} />
       </main>
