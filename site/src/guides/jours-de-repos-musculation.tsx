@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const joursDeRepos: Guide = {
+  key: "restDays",
+  locale: "fr",
   slug: "jours-de-repos-musculation",
   title: "Combien de jours de repos entre deux séances de musculation ?",
   metaTitle: "Jours de repos en musculation : combien ?",
@@ -181,5 +183,5 @@ export const joursDeRepos: Guide = {
       "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults",
     ),
   ],
-  related: ["series-par-muscle-par-semaine", "courbatures-entrainement", "sommeil-et-musculation"],
+  related: ["setsPerMuscle", "soreness", "sleep"],
 };

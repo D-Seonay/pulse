@@ -1,37 +1,23 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { GuideArticle } from "@/components/guides/GuideArticle";
-import { GUIDES, guideBySlug, guidePath } from "@/guides";
+import { GUIDES_BY_LOCALE, guideBySlug } from "@/guides";
+import { guideMetadata } from "@/lib/guide-seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Chaque guide est rendu au build ; une adresse inconnue passe par notFound() et répond 404. */
+/** Chaque guide est rendu au build ; une adresse inconnue répond 404 (src/proxy.ts). */
 export function generateStaticParams() {
-  return GUIDES.map((guide) => ({ slug: guide.slug }));
+  return GUIDES_BY_LOCALE.fr.map((guide) => ({ slug: guide.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const guide = guideBySlug((await params).slug);
-  if (!guide) return {};
-  const path = guidePath(guide.slug);
-  return {
-    title: guide.metaTitle,
-    description: guide.description,
-    alternates: { canonical: path },
-    openGraph: {
-      type: "article",
-      url: path,
-      title: guide.metaTitle,
-      description: guide.description,
-      publishedTime: guide.published,
-      modifiedTime: guide.updated,
-    },
-    twitter: { card: "summary_large_image", title: guide.metaTitle, description: guide.description },
-  };
+  const guide = guideBySlug((await params).slug, "fr");
+  return guide ? guideMetadata(guide) : {};
 }
 
 export default async function GuidePage({ params }: Props) {
-  const guide = guideBySlug((await params).slug);
+  const guide = guideBySlug((await params).slug, "fr");
   if (!guide) notFound();
   return <GuideArticle guide={guide} />;
 }

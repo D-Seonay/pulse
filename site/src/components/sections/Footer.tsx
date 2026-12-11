@@ -27,7 +27,16 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
  * site (/confidentialite, /support, /en/privacy, /en/support), which redirect
  * to the pages GitHub Pages serves: the footer never shows the repository's name.
  */
-export function Footer({ anchorBase = "", locale = "fr" }: { anchorBase?: string; locale?: Locale } = {}) {
+export function Footer({
+  anchorBase = "",
+  locale = "fr",
+  otherLanguageHref,
+}: {
+  anchorBase?: string;
+  locale?: Locale;
+  /** The page in the other language, when it exists; the other home page otherwise. */
+  otherLanguageHref?: string;
+} = {}) {
   const copy = COPY[locale].footer;
   const other = COPY[locale].otherLanguage;
   return (
@@ -90,7 +99,7 @@ export function Footer({ anchorBase = "", locale = "fr" }: { anchorBase?: string
 
         <p className="mt-14 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-[13px] text-paper/60">
           <span>{copy.copyright}</span>
-          <a href={HOME_PATH[other.locale]} lang={other.locale} hrefLang={other.locale} className={linkClass}>
+          <a href={otherLanguageHref ?? HOME_PATH[other.locale]} lang={other.locale} hrefLang={other.locale} className={linkClass}>
             {other.label}
           </a>
         </p>

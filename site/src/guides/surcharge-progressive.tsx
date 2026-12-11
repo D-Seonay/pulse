@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const surchargeProgressive: Guide = {
+  key: "progressiveOverload",
+  locale: "fr",
   slug: "surcharge-progressive",
   title: "Surcharge progressive : comment augmenter ses charges en musculation",
   metaTitle: "Surcharge progressive : augmenter ses charges",
@@ -197,5 +199,5 @@ export const surchargeProgressive: Guide = {
       "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults",
     ),
   ],
-  related: ["series-par-muscle-par-semaine", "jours-de-repos-musculation", "courbatures-entrainement"],
+  related: ["setsPerMuscle", "restDays", "soreness"],
 };

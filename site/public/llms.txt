@@ -50,3 +50,12 @@
 
 ## In English
 Pulse (App Store name: Pulse - Recovery & Gym Log) is a free iPhone app, in English and French, that works out a recovery score every morning from the sleep, heart rate variability (HRV) and resting heart rate read from Apple Health, then adjusts the day's strength workout or run. With an Apple Watch, it also shows a fitness age: the VO2 max read from Apple Health compared with the average of people of each age and sex, as a training benchmark. No account, no subscription, no ads, no Pulse server. It needs an iPhone with iOS 26 or later; there is no Android or iPad version. Pulse is not a medical device. English page: https://pulserecovery.app/en
+
+English guides:
+- [Sleep and muscle growth: how many hours do you need?](https://pulserecovery.app/en/guides/sleep-and-muscle-growth)
+- [Apple Watch HRV: how to read it to know if you've recovered](https://pulserecovery.app/en/guides/apple-watch-hrv)
+- [Resting heart rate: what it says about your recovery](https://pulserecovery.app/en/guides/resting-heart-rate-recovery)
+- [How many rest days do you need between workouts?](https://pulserecovery.app/en/guides/rest-days-between-workouts)
+- [Working out while sore: good idea or not?](https://pulserecovery.app/en/guides/working-out-while-sore)
+- [How many sets per muscle per week to build muscle?](https://pulserecovery.app/en/guides/sets-per-muscle-per-week)
+- [Progressive overload: how to add weight in the gym](https://pulserecovery.app/en/guides/progressive-overload)

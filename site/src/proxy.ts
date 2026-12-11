@@ -7,9 +7,11 @@ import { GUIDE_SLUGS } from "./guides/slugs";
  * route qui n'existe pas, servie par la page 404 globale avec son vrai statut.
  */
 export function proxy(request: NextRequest) {
-  const slug = request.nextUrl.pathname.slice("/guides/".length).replace(/\/$/, "");
-  if (GUIDE_SLUGS.includes(slug)) return NextResponse.next();
+  const { pathname } = request.nextUrl;
+  const english = pathname.startsWith("/en/");
+  const slug = pathname.slice(english ? "/en/guides/".length : "/guides/".length).replace(/\/$/, "");
+  if (GUIDE_SLUGS[english ? "en" : "fr"].includes(slug)) return NextResponse.next();
   return NextResponse.rewrite(new URL("/_guide-introuvable", request.url));
 }
 
-export const config = { matcher: "/guides/:slug" };
+export const config = { matcher: ["/guides/:slug", "/en/guides/:slug"] };
