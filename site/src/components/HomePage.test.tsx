@@ -26,11 +26,12 @@ describe("HomePage, English version", () => {
     expect(titles[0].textContent).toBe("Your night decides your workout.");
   });
 
-  it("keeps the same sections and the same anchors as the French page", () => {
+  it("keeps the same sections and the same anchors as the French page, which adds only its guides", () => {
     const anchors = (doc: Document) => [...doc.querySelectorAll("section[id]")].map((section) => section.id);
     expect(anchors(en)).toEqual(["top", "score", "fonctionnalites", "confidentialite", "chiffres", "faq"]);
-    expect(anchors(en)).toEqual(anchors(fr));
-    expect(en.querySelectorAll("h2")).toHaveLength(fr.querySelectorAll("h2").length);
+    // Les guides n'existent qu'en français : l'accueil français a une section de plus, avant la FAQ.
+    expect(anchors(fr)).toEqual(["top", "score", "fonctionnalites", "confidentialite", "chiffres", "guides", "faq"]);
+    expect(en.querySelectorAll("h2")).toHaveLength(fr.querySelectorAll("h2").length - 1);
   });
 
   it("serves every feature and every answer in English", () => {

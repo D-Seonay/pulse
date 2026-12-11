@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { AppStoreBadge } from "@/components/AppStoreBadge";
 import { HOME_PATH, type Locale } from "@/lib/i18n";
-import { COPY } from "./copy";
+import { COPY, linkHref } from "./copy";
 
 const focusRing =
   "focus-ring rounded-sm";
@@ -93,7 +93,7 @@ export function Nav({ anchorBase = "", locale = "fr" }: { anchorBase?: string; l
         <ul className="hidden items-center gap-7 text-[14px] md:flex">
           {LINKS.map((link) => (
             <li key={link.href}>
-              <a href={`${anchorBase}${link.href}`} className={`text-ink/80 transition-colors hover:text-ink ${focusRing}`}>
+              <a href={linkHref(anchorBase, link.href)} className={`text-ink/80 transition-colors hover:text-ink ${focusRing}`}>
                 {link.label}
               </a>
             </li>
@@ -144,7 +144,7 @@ export function Nav({ anchorBase = "", locale = "fr" }: { anchorBase?: string; l
           {LINKS.map((link) => (
             <li key={link.href} className="border-b border-rule/70">
               <a
-                href={`${anchorBase}${link.href}`}
+                href={linkHref(anchorBase, link.href)}
                 onClick={() => setOpen(false)}
                 className={`block py-3.5 font-display text-2xl font-black tracking-[-0.03em] ${focusRing}`}
               >
