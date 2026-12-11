@@ -6,21 +6,27 @@ import type { Locale } from "@/lib/i18n";
  */
 export const GUIDE_SLUGS: Record<Locale, readonly string[]> = {
   fr: [
+    "score-de-recuperation",
     "sommeil-et-musculation",
     "vfc-variabilite-cardiaque",
     "frequence-cardiaque-au-repos",
+    "temps-de-recuperation-musculaire",
     "jours-de-repos-musculation",
     "courbatures-entrainement",
     "series-par-muscle-par-semaine",
+    "temps-de-repos-entre-series",
     "surcharge-progressive",
   ],
   en: [
+    "recovery-score-apple-watch",
     "sleep-and-muscle-growth",
     "apple-watch-hrv",
     "resting-heart-rate-recovery",
+    "muscle-recovery-time",
     "rest-days-between-workouts",
     "working-out-while-sore",
     "sets-per-muscle-per-week",
+    "rest-between-sets",
     "progressive-overload",
   ],
 };

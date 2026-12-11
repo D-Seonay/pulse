@@ -5,7 +5,7 @@ import { GUIDE_COPY } from "@/guides/copy";
 import type { Locale } from "@/lib/i18n";
 
 /** Les guides mis en avant sur l'accueil : la nuit, la VFC et le volume, les trois questions au cœur du score. */
-const FEATURED: GuideKey[] = ["sleep", "hrv", "setsPerMuscle"];
+const FEATURED: GuideKey[] = ["recoveryScore", "sleep", "hrv"];
 
 /** Sur l'accueil, avant la FAQ : trois guides de la langue de la page et un lien vers tous. */
 export function GuidesTeaser({ locale = "fr" }: { locale?: Locale } = {}) {

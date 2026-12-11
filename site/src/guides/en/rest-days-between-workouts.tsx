@@ -14,7 +14,7 @@ export const restDaysEn: Guide = {
     "Leave about 48 hours between two hard sessions that work the same muscles, and keep at least one day a week without lifting. You can train several days in a row if you alternate muscle groups.",
   ogTitle: ["How many", "rest days?"],
   published: "2026-12-11",
-  updated: "2026-12-11",
+  updated: "2026-12-12",
   minutes: 6,
   sections: [
     {
@@ -148,7 +148,7 @@ export const restDaysEn: Guide = {
   ],
   pulse: {
     title: "In Pulse: your night decides when to rest",
-    text: "Every morning, Pulse compares your sleep, HRV and resting heart rate with your normal. On an Optimal or Normal day, the planned workout stays. On a Moderate fatigue day, it gets lighter: about 20% fewer sets, effort capped at RPE 7.5 and longer rests. When you're Overreached, Pulse offers 20 minutes of mobility or rest, your choice.",
+    text: "Every morning, Pulse compares your sleep, HRV and resting heart rate with your normal. On an Optimal day, the planned workout stays as it is; on a Normal day, only the rests get 15 seconds longer. On a Moderate fatigue day, it gets lighter: about 20% fewer sets, effort capped at RPE 7.5 and longer rests. When you're Overreached, Pulse offers 20 minutes of mobility or rest, your choice.",
   },
   faq: [
     {
