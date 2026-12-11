@@ -70,6 +70,10 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         try await base.delete(id: id)
     }
 
+    public func missingSets(among ids: Set<UUID>) async throws -> Set<UUID> {
+        try await base.missingSets(among: ids)
+    }
+
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) async throws -> [WorkoutSet] {
         try await base.lastSets(for: exercise, startedBefore: date)
     }

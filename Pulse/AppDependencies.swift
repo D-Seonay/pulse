@@ -69,6 +69,8 @@ struct AppDependencies: Sendable {
     /// Le seul recalcul des records : l'import Hevy et les écrans de l'historique le partagent, ses recalculs passent par une même file.
     let records: RecordsService
     let recordsRepair: RecordsRepair
+    /// Ce que chaque import iCloud a touché, lu dans l'historique persistant à partir du jeton retenu dans les préférences (#275).
+    let cloudImports: CloudImportHistory
     /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide.
     let hevyMappings: UserDefaultsHevyMappingStore
     let hevyImporter: HevyImporter
@@ -166,12 +168,8 @@ struct AppDependencies: Sendable {
         #endif
         // Suit le fuseau de l'iPhone : après un voyage, « aujourd'hui » et les jours civils sont ceux du nouveau fuseau.
         let calendar = Calendar.autoupdatingCurrent
-        let now: @Sendable () -> Date
-        if let fixed = launch.fixedNow {
-            now = { fixed }
-        } else {
-            now = { Date.now }
-        }
+        let fixedNow = launch.fixedNow
+        let now: @Sendable () -> Date = { fixedNow ?? Date.now }
         let reader = HealthKitReader.isAvailable ? HealthKitReader() : nil
         let healthSource: any HealthSampleSource
         if let scenario = launch.healthScenario {
@@ -270,8 +268,8 @@ struct AppDependencies: Sendable {
         let cycle = makeCycle(wiring)
         let refresher = makeRefresher(wiring, stores: stores, scores: scores, cycle: cycle)
         let personalRecords = SwiftDataPersonalRecordRepository(modelContainer: container)
-        let records = RecordsService(workouts: workouts, records: personalRecords, userExercises: userExercises,
-                                     library: content, now: wiring.now)
+        let records = makeRecords(wiring, workouts: workouts, records: personalRecords, userExercises: userExercises,
+                                  content: content)
         let (hevyMappings, hevyImporter) = makeHevy(wiring, stores: stores, records: records, library: content)
         let activeSession = SwiftDataActiveSessionStore(modelContainer: container)
         let exerciseSettings = SwiftDataExerciseSettingsRepository(modelContainer: container)
@@ -293,7 +291,8 @@ struct AppDependencies: Sendable {
             planning: planning, recovery: recovery, scores: scores, supplements: supplements, supplementService: supplementService,
             settings: settings, bedtimeReminderService: bedtimeReminderService, bodyMeasurements: bodyMeasurements,
             personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records,
-            recordsRepair: recordsRepair(wiring, records), hevyMappings: hevyMappings, hevyImporter: hevyImporter,
+            recordsRepair: recordsRepair(wiring, records), cloudImports: cloudImports(wiring, container),
+            hevyMappings: hevyMappings, hevyImporter: hevyImporter,
             healthCache: healthCache, activity: activity, once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
             catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite),
             blockReviewDismissals: UserDefaultsBlockReviewDismissals(suiteName: wiring.defaultsSuite), refresher: refresher, cycle: cycle,

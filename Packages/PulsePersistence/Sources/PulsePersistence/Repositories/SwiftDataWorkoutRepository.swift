@@ -95,6 +95,8 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
         if session.source == .appleHealth {
             if let other = try modelContext.first(StoredWorkoutSession.self, where: #Predicate { $0.id == id }) {
                 modelContext.delete(other)
+                // Ses séries partent sans laisser de ligne : leurs records partent avec elles, au lieu d'être attendus (#275).
+                try markRecordsDeleted(sessionID: id, at: stamped.updatedAt)
             }
             if let existing = try modelContext.first(StoredImportedWorkout.self, where: #Predicate { $0.id == id && $0.deletedAt == nil }) {
                 existing.apply(stamped)
@@ -112,6 +114,25 @@ public actor SwiftDataWorkoutRepository: WorkoutRepository {
             }
         }
         try modelContext.saveOrRollback()
+    }
+
+    private func markRecordsDeleted(sessionID: UUID, at date: Date) throws {
+        let records = try modelContext.fetch(FetchDescriptor<StoredPersonalRecord>(
+            predicate: #Predicate { $0.sessionID == sessionID && $0.deletedAt == nil }))
+        for record in records {
+            record.deletedAt = date
+            record.updatedAt = date
+        }
+    }
+
+    /// Les séries supprimées gardent leur ligne (suppression logique) : seule une série jamais arrivée n'en a pas. Une série
+    /// arrivée avant sa séance n'est pas encore rattachée à elle.
+    public func missingSets(among ids: Set<UUID>) throws -> Set<UUID> {
+        guard !ids.isEmpty else { return [] }
+        let wanted = Array(ids)
+        let present = try modelContext.fetch(FetchDescriptor<StoredWorkoutSet>(predicate: #Predicate { wanted.contains($0.id) }))
+            .filter { $0.session != nil }.map(\.id)
+        return ids.subtracting(present)
     }
 
     /// Une séance Pulse emporte son résumé cardio local, son tracé et ses photos (suppression logique, comme la séance).

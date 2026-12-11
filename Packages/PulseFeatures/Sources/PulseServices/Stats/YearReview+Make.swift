@@ -130,12 +130,15 @@ extension YearReview {
 
     /// Les records battus de l'année d'après `RecordBook` (un exercice dans une séance, comme les records récents de Stats), et
     /// les trois plus grands progrès de 1RM estimé : du « avant » de son premier record de l'année (le meilleur de l'an d'avant,
-    /// ou celui de sa première séance pour un exercice découvert dans l'année) au meilleur de l'année.
+    /// ou celui de sa première séance pour un exercice découvert dans l'année) au meilleur de l'année. Seules les séances
+    /// terminées, celles que l'année compte, apportent un record battu ou un progrès (#282) ; une séance abandonnée reste dans
+    /// l'historique auquel elles se comparent, comme sur la page Records.
     private static func records(sessions: [WorkoutSession], interval: DateInterval, directory: ExerciseDirectory,
                                 now: Date) -> YearRecords? {
         let strength = sessions.filter { $0.kind == .strength && $0.startedAt < interval.end }
+        let completed = Set(strength.filter { $0.status == .completed }.map(\.id))
         let entries = RecordBook.compute(sessions: strength, loadKind: directory.loadKind(of:), now: now).sessionRecords
-            .filter { interval.holds($0.date) }
+            .filter { interval.holds($0.date) && completed.contains($0.sessionID) }
         guard !entries.isEmpty else { return nil }
 
         var order: [ExerciseReference] = []
