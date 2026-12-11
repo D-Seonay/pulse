@@ -1,6 +1,6 @@
 # Pulse — fiche App Store Connect
 
-Document à recopier dans App Store Connect. Version de l'app : 1.0.6 (le numéro de build est attribué à l'envoi). La 1.0.6 (10) a été soumise à la revue le 3 décembre 2026 avec les textes de ce document. Historique : 1.0.3 (3) soumise le 24 novembre 2026, puis 1.0.4 (3) soumise le même soir. Dernière relecture contre le code : 28 novembre 2026, `master` à `98ce71c` (jusqu'à la PR #114).
+Document à recopier dans App Store Connect. Version de l'app : 1.0.7 (le numéro de build est attribué à l'envoi ; build à soumettre : 1.0.7 (27), voir §5 quinquies). Historique : 1.0.6 (10) soumise à la revue le 3 décembre 2026 ; 1.0.3 (3) et 1.0.4 (3) soumises le 24 novembre 2026. Textes promotionnels et descriptions (§5, §5 bis) relus contre le code le 10 décembre 2026, `master` à `81d595c5` ; relecture complète précédente : 28 novembre 2026, `master` à `98ce71c` (jusqu'à la PR #114).
 
 Si le code change (nouveau service, nouvelle donnée envoyée hors de l'iPhone, nouvelle analytics), reprends ce document et la politique de confidentialité avant de soumettre : chaque phrase doit rester vraie pour le build envoyé.
 
@@ -155,49 +155,57 @@ Mots indexés par le nom et le sous-titre : pulse, récupération, muscu, suivi,
 
 ### Texte promotionnel (170 caractères max, modifiable sans nouvelle version)
 
+À coller pour la 1.0.7 (10 décembre 2026). L'ancien, collé avec la 1.0.6 : « Nouveau : fractionné guidé avec annonces vocales, kilos ou livres, et Pulse en anglais. Un score de récupération chaque matin, tes données Santé restent sur ton iPhone. »
+
 ```
-Nouveau : fractionné guidé avec annonces vocales, kilos ou livres, et Pulse en anglais. Un score de récupération chaque matin, tes données Santé restent sur ton iPhone.
+Nouveau : blocs d'entraînement, âge de forme, douleurs, bilans de la semaine et de l'année. Un score de récupération chaque matin, tes données Santé sur ton iPhone.
 ```
 
+164 caractères (171 octets).
+
 ### Description
+
+À coller avec la 1.0.7 : elle cite les fonctions de la 1.0.7 (blocs, douleurs, cycle, bibliothèque et fiches d'exercice, âge de forme, bilans de la semaine et de l'année, allure cible, objectif de poids, dose par kilo et fiche de complément, nouveaux raccourcis Siri).
 
 ```
 Pulse t'aide à décider comment t'entraîner aujourd'hui, à partir de ta nuit.
 
 SCORE DE RÉCUPÉRATION
-Chaque matin, Pulse lit ton sommeil, ta variabilité cardiaque (VFC) et ta fréquence cardiaque au repos dans Apple Santé, et les compare à ta propre ligne de base. Tu vois un score, ce qui l'explique, et ce qui manque quand une mesure est absente. Pas de montre ? Un check-in de trois questions prend le relais. L'écran Nuit détaille tes phases de sommeil (profond, paradoxal, léger et éveil), l'écart à ton objectif de sommeil et la régularité de ton coucher.
-
-OBJECTIF DE SOMMEIL
-Choisis ton objectif (de 6 h à 10 h) et ton heure de réveil, en semaine et le week-end. Pulse en déduit ton heure de coucher, peut te la rappeler chaque soir, et tient compte de ton objectif dans ton score.
+Chaque matin, Pulse lit ton sommeil, ta variabilité cardiaque (VFC) et ta fréquence cardiaque au repos dans Apple Santé, et les compare à ta propre ligne de base. Tu vois un score et ce qui l'explique. Pas de montre ? Un check-in de trois questions prend le relais. L'écran Nuit détaille tes phases de sommeil, l'écart à ton objectif et la régularité de ton coucher, que Pulse peut te rappeler chaque soir. Si tu l'actives, Pulse tient compte de ton cycle : en phase lutéale, ta VFC et ta FC au repos sont comparées à celles de tes cycles précédents.
 
 SÉANCES DE MUSCULATION
-Un programme adapté à ton niveau, ton matériel et tes douleurs ou limitations, une séance live avec chrono de repos, séries, records et récap. Pulse ajuste la séance du jour selon ta récupération, et n'augmente les charges que lorsque ta ligne de base le permet. Une charge changée en cours de séance se reporte sur les séries suivantes. Quand un exercice plafonne depuis plusieurs semaines, Pulse te le signale et te propose une variante. Tu peux aussi faire une séance libre, saisir une séance passée ou importer ton historique depuis Hevy.
+Un programme adapté à ton niveau, ton matériel et tes limitations, organisé si tu veux en bloc de 4 à 8 semaines qui monte en intensité, avec une semaine de décharge prévue et un bilan de fin de bloc. Séance live avec chrono de repos, séries, records et récap. Pulse ajuste la séance du jour à ta récupération et n'augmente les charges que si ta ligne de base le permet. Quand un exercice plafonne, il te propose une variante. Signale une douleur : la séance du jour épargne la zone, puis Pulse t'aide à reprendre pas à pas. Séance libre, séance passée ou import depuis Hevy.
+
+BIBLIOTHÈQUE D'EXERCICES
+Cherche par nom, muscle ou matériel, même avec une faute de frappe, filtre et garde tes favoris en tête. Chaque exercice du catalogue a sa silhouette animée, ses prises et variantes avec ce qu'elles changent, le rôle de chaque muscle et ta progression. Chaque muscle a sa fiche, avec tes séries de la semaine.
 
 PLANNING ET STATISTIQUES
-Ton planning de la semaine, avec tes routines et tes jours de course, ta charge d'entraînement sur 28 jours, tes courbes de VFC et de fréquence cardiaque, tes muscles travaillés, ton assiduité et tes records. Tes courses et sorties à vélo d'Apple Santé comptent dans ta charge.
+Ton planning avec tes routines et tes jours de course, ta charge d'entraînement sur 28 jours, tes courbes de VFC et de fréquence cardiaque, tes muscles travaillés, ton assiduité et tes records. Tes courses et sorties à vélo d'Apple Santé comptent dans la charge. L'âge de forme compare ta VO2 max à la moyenne de chaque âge. Chaque dimanche, le bilan de ta semaine ; en décembre et en janvier, ton année avec Pulse. Ta courbe de poids montre ton poids visé.
 
 COURSE GPS
-Lance ta course du jour depuis Pulse, avec son objectif ajusté à ta récupération : distance, allure et temps par kilomètre, annonces vocales à chaque kilomètre, suivi sur l'écran verrouillé, puis ton tracé, ton meilleur segment sur 5 km, 10 km et semi-marathon, et ta course comptée dans ta charge. Fractionné guidé : échauffement, efforts en temps ou en distance, récupérations et retour au calme, avec une annonce vocale à chaque bloc. Tu exportes ton tracé en GPX. Ta position ne sert qu'à la course que tu lances, et ton tracé reste sur ton iPhone, dans ton iCloud privé et dans Apple Santé.
+Lance ta course du jour, son objectif ajusté à ta récupération : distance, allure et temps par kilomètre, annonces vocales, suivi sur l'écran verrouillé, et une alerte quand tu sors de ton allure cible. Puis ton tracé, ton meilleur segment sur 5 km, 10 km et semi-marathon, et l'export GPX. Fractionné guidé : échauffement, efforts en temps ou en distance, récupérations et retour au calme, annoncés bloc par bloc. Ta position ne sert qu'à la course que tu lances.
 
 PHOTOS DE PROGRESSION PRIVÉES
-Ajoute des photos à tes séances et à tes courses : elles restent dans ton iCloud privé, avec la séance. Tes photos de corps (face, profil, dos) ne quittent jamais ton iPhone : ni iCloud, ni sauvegarde. Elles se verrouillent avec Face ID, et tu compares deux dates côte à côte ou en superposition, avec la variation de ton poids. Un rappel, toutes les deux semaines ou tous les mois, t'invite à reprendre ta photo.
+Ajoute des photos à tes séances et à tes courses : elles restent dans ton iCloud privé. Tes photos de corps (face, profil, dos) ne quittent jamais ton iPhone : ni iCloud, ni sauvegarde. Elles se verrouillent avec Face ID et se comparent côte à côte ou en superposition.
 
 PARTAGE
-Partage ta séance, ta course, ta nuit ou tes records en une image prête pour une story ou une publication, ou en sticker sans fond à coller dans Instagram.
+Ta séance, ta course, ta nuit, tes records ou ton bilan en une image prête pour une story, ou en sticker sans fond.
 
 COMPLÉMENTS
-Suis tes prises de vitamine D, de magnésium, de caféine et de protéines, ton stock et ta régularité, avec des rappels. Pulse ne conseille jamais de dose.
+Créatine, vitamine D, magnésium… : suis tes prises, ton stock et ta régularité, avec des rappels et une fiche par complément. Pulse ne conseille jamais de dose ; il calcule la tienne selon ton poids si tu saisis un ratio par kilo.
 
 WIDGETS ET SIRI
-Ton score et ta séance du jour sur l'écran d'accueil et l'écran verrouillé, et ta séance ou ta course en cours en Live Activity : tes séries s'y suivent et s'y valident. Demande ton score à Siri, démarre ta séance du jour, note ta créatine ou lance ta course d'un raccourci.
+Ton score et ta séance du jour sur l'écran d'accueil et l'écran verrouillé, ta séance ou ta course en cours en Live Activity. Demande à Siri ton score, ton 1RM, tes records du mois ou tes séances de la semaine, démarre ta séance, note ta créatine ou lance ta course.
 
 TES DONNÉES
-Pas de compte, pas de serveur, pas de publicité, aucune analytics. Pulse n'écrit jamais dans iCloud les valeurs lues dans Apple Santé : elles restent sur ton iPhone (et dans sa sauvegarde, si tu l'as activée). Ce que tu saisis et ce que Pulse calcule se synchronise dans ton iCloud privé, auquel personne d'autre n'a accès. Tes photos de corps restent seulement sur ton iPhone. Tu exportes tout en JSON ou CSV, ou tu supprimes tout, depuis l'app.
+Pas de compte, pas de serveur, pas de publicité, aucune analytics. Les valeurs lues dans Apple Santé restent sur ton iPhone. Ce que tu saisis et ce que Pulse calcule se synchronise dans ton iCloud privé, auquel personne d'autre n'a accès. Tu exportes tout en JSON ou CSV, ou tu effaces tout, depuis l'app.
 
-Pulse n'est pas un dispositif médical. Le score et les ajustements sont des repères d'entraînement, pas un avis médical.
+Pulse n'est pas un dispositif médical. Le score, l'âge de forme et les ajustements sont des repères d'entraînement, pas un avis médical.
 ```
 
-Points à contrôler avant de coller : chaque fonction citée existe dans le build soumis (widgets, écran verrouillé, Live Activity, import Hevy, rappels de compléments, course GPS et export GPX, photos de séance et photos de corps, objectif de sommeil et rappel de coucher, partage, plateau, raccourcis Siri). Le meilleur segment des records de course est calculé pour les courses suivies dans Pulse et pour celles d'Apple Santé qui ont des échantillons de distance ou un tracé (#88) ; une course sans l'un ni l'autre garde l'allure moyenne.
+3 958 caractères (4 075 octets), limite 4 000. Comptés avec Python (`len()` sur le texte entre les balises, sans le saut de ligne final).
+
+Points à contrôler avant de coller : chaque fonction citée existe dans le build soumis (widgets, écran verrouillé, Live Activity, import Hevy, rappels de compléments, course GPS, allure cible et export GPX, photos de séance et photos de corps, objectif de sommeil et rappel de coucher, partage, plateau, raccourcis Siri, blocs, douleurs, cycle, recherche et filtres de la bibliothèque, favoris, silhouettes animées, fiches de muscle, âge de forme, bilans de la semaine et de l'année, objectif de poids, dose par kilo, fiche de complément). Le meilleur segment des records de course est calculé pour les courses suivies dans Pulse et pour celles d'Apple Santé qui ont des échantillons de distance ou un tracé (#88) ; une course sans l'un ni l'autre garde l'allure moyenne. Les silhouettes animées couvrent les exercices du catalogue ; un exercice créé par l'utilisateur garde une icône, d'où « chaque exercice du catalogue ».
 
 ### Nouveautés de la version 1.0.5
 
@@ -337,10 +345,10 @@ Gym log, sleep & HRV score
 ### Promotional text (170 characters max)
 
 ```
-Now in English. A recovery score every morning, workouts adjusted to your night, guided intervals and GPS runs, with your Apple Health data kept on your iPhone.
+New: training blocks, fitness age, pain reports, weekly and yearly reviews. A recovery score every morning, with your Apple Health data kept on your iPhone.
 ```
 
-160 caractères.
+156 caractères, à coller pour la 1.0.7 (10 décembre 2026) dans les fiches English (U.S.) et (U.K.). L'ancien : « Now in English. A recovery score every morning, workouts adjusted to your night, guided intervals and GPS runs, with your Apple Health data kept on your iPhone. »
 
 ### Description (4,000 characters max)
 
@@ -348,42 +356,42 @@ Now in English. A recovery score every morning, workouts adjusted to your night,
 Pulse helps you decide how to train today, based on last night.
 
 RECOVERY SCORE
-Every morning, Pulse reads your sleep, heart rate variability (HRV) and resting heart rate from Apple Health, and compares them with your own baseline. You see a score, what explains it, and what's missing when a measurement is absent. No watch? A three-question check-in takes over. The Night screen breaks down your sleep stages (deep, REM, core and awake), the gap to your sleep goal and how regular your bedtime is.
-
-SLEEP GOAL
-Pick your goal (6 to 10 hours) and your wake-up time, on weekdays and weekends. Pulse works out your bedtime, can remind you every evening, and takes your goal into account in your score.
+Every morning, Pulse reads your sleep, heart rate variability (HRV) and resting heart rate from Apple Health, and compares them with your own baseline. You see a score and what explains it. No watch? A three-question check-in takes over. The Night screen breaks down your sleep stages, the gap to your sleep goal and how regular your bedtime is, and Pulse can remind you of it every evening. If you turn it on, Pulse takes your cycle into account: in the luteal phase, your HRV and resting heart rate are compared with your previous cycles.
 
 STRENGTH WORKOUTS
-A program fitted to your level, your equipment and your pain or limitations, plus a live workout with a rest timer, sets, PRs and a recap. Pulse adjusts today's workout to your recovery, and only raises the weights when your baseline allows it. A weight changed mid-workout carries over to the next sets. When an exercise has stalled for several weeks, Pulse tells you and suggests a variation. You can also do a free workout, log a past workout or import your history from Hevy.
+A program fitted to your level, your equipment and your limitations, organized if you like as a 4 to 8 week block that builds intensity, with a planned deload week and an end-of-block review. Live workouts with a rest timer, sets, PRs and a recap. Pulse adjusts today's workout to your recovery, and only raises the weights when your baseline allows it. When an exercise stalls, it suggests a variation. Report a pain: today's workout spares that area, then Pulse helps you ease back in step by step. Free workouts, past workouts and Hevy import too.
+
+EXERCISE LIBRARY
+Search by name, muscle or equipment, even with a typo, filter, and keep your favorites at the top. Every exercise in the catalog has an animated figure, its grips and variations with what each one changes, the role of every muscle and your progress. Every muscle has its own page, with your sets this week.
 
 PLANNING AND STATS
-Your weekly plan with your routines and run days, your training load over 28 days, your HRV and heart rate trends, the muscles you worked, your consistency and your PRs. Runs and rides from Apple Health count toward your load.
+Your weekly plan with your routines and run days, your training load over 28 days, your HRV and heart rate trends, the muscles you worked, your consistency and your PRs. Runs and rides from Apple Health count toward your load. Fitness age compares your VO2 max with the average for each age. Every Sunday, your weekly review; in December and January, your year with Pulse. Your weight chart shows your goal weight.
 
 GPS RUNS
-Start today's run from Pulse, with its goal adjusted to your recovery: distance, pace and splits, voice announcements along the way, lock screen tracking, then your route, your best 5K, 10K and half-marathon segments, and your run counted in your load. Guided intervals: warm-up, efforts by time or distance, recoveries and cool-down, with a voice cue at each block. Export your route as GPX. Your location is only used for the run you start, and your route stays on your iPhone, in your private iCloud and in Apple Health.
+Start today's run, with its goal adjusted to your recovery: distance, pace and splits, voice announcements, lock screen tracking, and an alert when you leave your target pace. Then your route, your best 5K, 10K and half-marathon segments, and GPX export. Guided intervals: warm-up, efforts by time or distance, recoveries and cool-down, announced block by block. Your location is only used for the run you start.
 
 PRIVATE PROGRESS PHOTOS
-Add photos to your workouts and runs: they stay in your private iCloud, with the workout. Your body photos (front, side, back) never leave your iPhone: no iCloud, no backup. They lock with Face ID, and you compare two dates side by side or overlaid, with your weight change. A reminder every two weeks or every month prompts you to take a new one.
+Add photos to your workouts and runs: they stay in your private iCloud. Your body photos (front, side, back) never leave your iPhone: no iCloud, no backup. They lock with Face ID and compare side by side or overlaid.
 
 SHARING
-Share your workout, run, night or PRs as an image ready for a story or a post, or as a transparent sticker to paste into Instagram.
+Share your workout, run, night, PRs or review as an image ready for a story, or as a transparent sticker.
 
 SUPPLEMENTS
-Track your vitamin D, magnesium, caffeine and protein, your stock and your consistency, with reminders. Pulse never recommends a dose.
+Creatine, vitamin D, magnesium…: track your intakes, your stock and your consistency, with reminders and a page for each supplement. Pulse never recommends a dose; it works out yours from your weight if you enter a per-kilogram ratio.
 
 WIDGETS AND SIRI
-Your score and today's workout on the Home Screen and Lock Screen, and your ongoing workout or run as a Live Activity: follow and check off your sets right there. Ask Siri for your score, start today's workout, log your creatine or start a run with a shortcut.
+Your score and today's workout on the Home Screen and Lock Screen, and your ongoing workout or run as a Live Activity. Ask Siri for your score, your 1RM, this month's PRs or this week's workouts, start today's workout, log your creatine or start a run.
 
 YOUR UNITS, YOUR LANGUAGE
 Pulse is available in English and French. Weights in kilograms or pounds, distances in kilometers or miles depending on your region.
 
 YOUR DATA
-No account, no server, no ads, no analytics. Pulse never writes the values it reads from Apple Health to iCloud: they stay on your iPhone (and in its backup, if you turned it on). What you enter and what Pulse calculates syncs to your private iCloud, which no one else can access. Your body photos stay on your iPhone only. Export everything as JSON or CSV, or delete everything, right from the app.
+No account, no server, no ads, no analytics. The values Pulse reads from Apple Health stay on your iPhone. What you enter and what Pulse calculates syncs to your private iCloud, which no one else can access. Export everything as JSON or CSV, or delete everything, right from the app.
 
-Pulse is not a medical device. The score and adjustments are training guidance, not medical advice.
+Pulse is not a medical device. The score, fitness age and adjustments are training guidance, not medical advice.
 ```
 
-3592 caractères. Mêmes points à contrôler que la description française.
+3 818 caractères (3 820 octets), limite 4 000, à coller avec la 1.0.7 dans les fiches English (U.S.) et (U.K.). Mêmes points à contrôler que la description française.
 
 ### Keywords (100 characters max, comma-separated, no spaces)
 

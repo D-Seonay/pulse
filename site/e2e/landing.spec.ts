@@ -18,7 +18,7 @@ async function scrollToBottom(page: Page) {
 
 test.describe("privacy", () => {
   // Umami loads on the Vercel production build only (analyticsEnabled): local builds stay first-party.
-  for (const path of ["/", "/en", "/mentions-legales"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal"]) {
     test(`no third-party requests on ${path}`, async ({ page }) => {
       const urls: string[] = [];
       page.on("request", (request) => urls.push(request.url()));
@@ -119,7 +119,7 @@ test.describe("no JavaScript", () => {
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ["/", "/en", "/mentions-legales"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal"]) {
     test(`no horizontal scroll on ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -254,9 +254,13 @@ test.describe("English version", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   });
 
-  test("the legal notice carries no hreflang, and an unknown address answers 404", async ({ request }) => {
-    const legal = await (await request.get("/mentions-legales")).text();
-    expect(legal).not.toMatch(/<link rel="alternate" hrefLang/i);
+  test("the two legal notices point at each other, and an unknown address answers 404", async ({ request }) => {
+    for (const path of ["/mentions-legales", "/en/legal"]) {
+      const legal = await (await request.get(path)).text();
+      expect(legal).toMatch(/<link rel="alternate" hrefLang="fr" href="[^"]*\/mentions-legales"/i);
+      expect(legal).toMatch(/<link rel="alternate" hrefLang="en" href="[^"]*\/en\/legal"/i);
+    }
+    expect(await (await request.get("/en/legal")).text()).toContain('lang="en"');
     const missing = await request.get("/en/nope");
     expect(missing.status()).toBe(404);
     expect(await missing.text()).toContain("Pas de pouls sur cette page.");

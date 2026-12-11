@@ -286,7 +286,7 @@ const EN: SiteCopy = {
     product: "Product",
     legal: "Legal",
     contact: "Contact",
-    legalNotice: "Legal notice (in French)",
+    legalNotice: "Legal notice",
     privacyPolicy: "Privacy policy ↗",
     support: "Support",
     copyright: "© 2026 Pulse by Seonay Studio",
