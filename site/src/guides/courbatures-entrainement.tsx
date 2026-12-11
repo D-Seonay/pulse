@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const courbatures: Guide = {
+  key: "soreness",
+  locale: "fr",
   slug: "courbatures-entrainement",
   title: "S'entraîner avec des courbatures : bonne ou mauvaise idée ?",
   metaTitle: "S'entraîner avec des courbatures ?",
@@ -178,5 +180,5 @@ export const courbatures: Guide = {
       "An Evidence-Based Approach for Choosing Post-exercise Recovery Techniques to Reduce Markers of Muscle Damage, Soreness, Fatigue, and Inflammation: A Systematic Review With Meta-Analysis",
     ),
   ],
-  related: ["jours-de-repos-musculation", "surcharge-progressive", "sommeil-et-musculation"],
+  related: ["restDays", "progressiveOverload", "sleep"],
 };

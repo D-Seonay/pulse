@@ -18,7 +18,16 @@ const focusRing =
  * `locale` picks the language of the labels, of the badge, and the link to the
  * other version of the home page.
  */
-export function Nav({ anchorBase = "", locale = "fr" }: { anchorBase?: string; locale?: Locale } = {}) {
+export function Nav({
+  anchorBase = "",
+  locale = "fr",
+  otherLanguageHref,
+}: {
+  anchorBase?: string;
+  locale?: Locale;
+  /** The page in the other language, when it exists (a guide and its translation); the other home page otherwise. */
+  otherLanguageHref?: string;
+} = {}) {
   const copy = COPY[locale].nav;
   const other = COPY[locale].otherLanguage;
   const LINKS = copy.links;
@@ -100,7 +109,7 @@ export function Nav({ anchorBase = "", locale = "fr" }: { anchorBase?: string; l
           ))}
           <li>
             <a
-              href={HOME_PATH[other.locale]}
+              href={otherLanguageHref ?? HOME_PATH[other.locale]}
               lang={other.locale}
               hrefLang={other.locale}
               aria-label={other.label}
@@ -154,7 +163,7 @@ export function Nav({ anchorBase = "", locale = "fr" }: { anchorBase?: string; l
           ))}
           <li className="border-b border-rule/70">
             <a
-              href={HOME_PATH[other.locale]}
+              href={otherLanguageHref ?? HOME_PATH[other.locale]}
               lang={other.locale}
               hrefLang={other.locale}
               className={`block py-3.5 font-mono text-[13px] tracking-[0.18em] uppercase ${focusRing}`}

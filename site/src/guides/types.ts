@@ -1,4 +1,15 @@
 import type { ReactNode } from "react";
+import type { Locale } from "@/lib/i18n";
+
+/** Ce qui relie les deux versions d'un même guide : la même clé en français et en anglais. */
+export type GuideKey =
+  | "sleep"
+  | "hrv"
+  | "restingHeartRate"
+  | "restDays"
+  | "soreness"
+  | "setsPerMuscle"
+  | "progressiveOverload";
 
 /** Une source citée en bas d'un guide : l'étude ou le texte, et un lien qui s'ouvre partout (PubMed, site officiel). */
 export type GuideSource = { label: string; url: string };
@@ -14,6 +25,8 @@ export type GuideQuestion = { question: string; answer: string };
  * Pulse fait de cette question. Rien n'y promet plus que le build publié, et rien n'y tient lieu d'avis médical.
  */
 export type Guide = {
+  key: GuideKey;
+  locale: Locale;
   slug: string;
   /** Le titre de la page (h1). */
   title: string;
@@ -35,6 +48,6 @@ export type Guide = {
   pulse: { title: string; text: string };
   faq: GuideQuestion[];
   sources: GuideSource[];
-  /** Les guides proposés en fin de page, par leur slug. */
-  related: string[];
+  /** Les guides proposés en fin de page, par leur clé. */
+  related: GuideKey[];
 };

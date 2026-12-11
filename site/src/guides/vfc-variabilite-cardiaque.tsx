@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const vfc: Guide = {
+  key: "hrv",
+  locale: "fr",
   slug: "vfc-variabilite-cardiaque",
   title: "VFC : lire sa variabilité cardiaque sur Apple Watch pour savoir si on a récupéré",
   metaTitle: "VFC Apple Watch : lire sa variabilité cardiaque",
@@ -172,5 +174,5 @@ export const vfc: Guide = {
       "Acute Effect of Alcohol Intake on Cardiovascular Autonomic Regulation During the First Hours of Sleep in a Large Real-World Sample of Finnish Employees: Observational Study",
     ),
   ],
-  related: ["frequence-cardiaque-au-repos", "sommeil-et-musculation", "jours-de-repos-musculation"],
+  related: ["restingHeartRate", "sleep", "restDays"],
 };

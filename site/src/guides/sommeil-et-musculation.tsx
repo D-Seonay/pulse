@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const sommeil: Guide = {
+  key: "sleep",
+  locale: "fr",
   slug: "sommeil-et-musculation",
   title: "Sommeil et musculation : combien d'heures dormir pour progresser ?",
   metaTitle: "Sommeil et musculation : combien d'heures ?",
@@ -167,5 +169,5 @@ export const sommeil: Guide = {
       "Chronic lack of sleep is associated with increased sports injuries in adolescent athletes",
     ),
   ],
-  related: ["vfc-variabilite-cardiaque", "frequence-cardiaque-au-repos", "jours-de-repos-musculation"],
+  related: ["hrv", "restingHeartRate", "restDays"],
 };

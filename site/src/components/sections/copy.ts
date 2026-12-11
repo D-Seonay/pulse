@@ -16,7 +16,7 @@ const FR = {
       { href: "#fonctionnalites", label: "Fonctionnalités" },
       { href: "#confidentialite", label: "Confidentialité" },
       { href: "#faq", label: "FAQ" },
-      // Une page à part, en français seulement : le lien ne prend pas le préfixe des ancres.
+      // Une page à part : le lien ne prend pas le préfixe des ancres.
       { href: "/guides", label: "Guides" },
     ],
   },
@@ -164,6 +164,7 @@ const EN: SiteCopy = {
       { href: "#fonctionnalites", label: "Features" },
       { href: "#confidentialite", label: "Privacy" },
       { href: "#faq", label: "FAQ" },
+      { href: "/en/guides", label: "Guides" },
     ],
   },
   otherLanguage: { locale: "fr", label: "Français", short: "FR" },

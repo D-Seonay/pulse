@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const seriesParMuscle: Guide = {
+  key: "setsPerMuscle",
+  locale: "fr",
   slug: "series-par-muscle-par-semaine",
   title: "Combien de séries par muscle et par semaine pour prendre du muscle ?",
   metaTitle: "Combien de séries par muscle par semaine ?",
@@ -206,5 +208,5 @@ export const seriesParMuscle: Guide = {
       "How many times per week should a muscle be trained to maximize muscle hypertrophy? A systematic review and meta-analysis of studies examining the effects of resistance training frequency",
     ),
   ],
-  related: ["surcharge-progressive", "jours-de-repos-musculation", "courbatures-entrainement"],
+  related: ["progressiveOverload", "restDays", "soreness"],
 };

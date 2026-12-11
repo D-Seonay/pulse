@@ -27,7 +27,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <Features locale={locale} />
         <Privacy locale={locale} />
         <Numbers locale={locale} />
-        {locale === "fr" ? <GuidesTeaser /> : null}
+        <GuidesTeaser locale={locale} />
         <Faq locale={locale} />
         <FinalCta locale={locale} />
       </main>

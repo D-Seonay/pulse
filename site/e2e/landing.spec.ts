@@ -18,7 +18,7 @@ async function scrollToBottom(page: Page) {
 
 test.describe("privacy", () => {
   // Umami loads on the Vercel production build only (analyticsEnabled): local builds stay first-party.
-  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation", "/en/guides", "/en/guides/apple-watch-hrv"]) {
     test(`no third-party requests on ${path}`, async ({ page }) => {
       const urls: string[] = [];
       page.on("request", (request) => urls.push(request.url()));
@@ -119,7 +119,7 @@ test.describe("no JavaScript", () => {
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation", "/en/guides", "/en/guides/apple-watch-hrv"]) {
     test(`no horizontal scroll on ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -281,9 +281,19 @@ test.describe("English version", () => {
 });
 
 test.describe("guides", () => {
-  test("an unknown guide answers 404", async ({ request }) => {
-    const response = await request.get("/guides/n-existe-pas");
-    expect(response.status()).toBe(404);
+  test("an unknown guide answers 404, in both languages", async ({ request }) => {
+    expect((await request.get("/guides/n-existe-pas")).status()).toBe(404);
+    expect((await request.get("/en/guides/does-not-exist")).status()).toBe(404);
+    // A French slug under /en is unknown too.
+    expect((await request.get("/en/guides/sommeil-et-musculation")).status()).toBe(404);
+  });
+
+  test("an English guide switches to its French translation", async ({ page }) => {
+    await page.goto("/en/guides/apple-watch-hrv");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Français" }).click();
+    await expect(page).toHaveURL(/\/guides\/vfc-variabilite-cardiaque$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   });
 
   test("the guides page leads to every guide, and a guide to the App Store", async ({ page }) => {

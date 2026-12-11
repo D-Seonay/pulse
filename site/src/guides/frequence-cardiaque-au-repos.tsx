@@ -3,6 +3,8 @@ import { study } from "./sources";
 import type { Guide } from "./types";
 
 export const fcRepos: Guide = {
+  key: "restingHeartRate",
+  locale: "fr",
   slug: "frequence-cardiaque-au-repos",
   title: "Fréquence cardiaque au repos : ce qu'elle dit de ta récupération",
   metaTitle: "Fréquence cardiaque au repos et récupération",
@@ -146,5 +148,5 @@ export const fcRepos: Guide = {
       "Acute Effect of Alcohol Intake on Cardiovascular Autonomic Regulation During the First Hours of Sleep in a Large Real-World Sample of Finnish Employees: Observational Study",
     ),
   ],
-  related: ["vfc-variabilite-cardiaque", "sommeil-et-musculation", "jours-de-repos-musculation"],
+  related: ["hrv", "sleep", "restDays"],
 };
