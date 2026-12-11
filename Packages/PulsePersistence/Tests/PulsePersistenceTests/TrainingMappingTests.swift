@@ -180,3 +180,23 @@ import Testing
     stored.apply(changed, updatedAt: Fixed.t2)
     #expect(stored.runIntervals == nil)
 }
+
+/// Une durée de bloc écrite par une version plus récente (10 semaines) se lit ramenée à 8, mais un enregistrement du programme
+/// qui ne touche pas au bloc ne la réécrit pas (#291, même famille que #215). Un bloc changé s'enregistre.
+@Test func aBlockDurationFromANewerVersionSurvivesAnUnrelatedSave() throws {
+    var program = Sample.program()
+    program.block = TrainingBlock(weeks: 6, startDayKey: "2026-12-14")
+    let stored = StoredProgram(program)
+    stored.blockWeeks = 10
+    var read = stored.toDomain()
+    #expect(read.block?.weeks == 8)
+    read.name = "Programme renommé"
+    stored.apply(read)
+    #expect(stored.blockWeeks == 10 && stored.name == "Programme renommé")
+    read.block = TrainingBlock(weeks: 5, startDayKey: "2026-12-14")
+    stored.apply(read)
+    #expect(stored.blockWeeks == 5)
+    read.block = nil
+    stored.apply(read)
+    #expect(stored.blockWeeks == nil && stored.blockStartDayKey == nil)
+}

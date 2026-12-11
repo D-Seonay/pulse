@@ -16,7 +16,9 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
     /// photos existantes les ferait balayer comme orphelines. « Tout supprimer » reste possible.
     public struct UnreadableIndexError: Error {}
 
-    /// Préfixe des dossiers de travail de l'export ; ce ne sont jamais des photos, le balayage les ignore.
+    /// Préfixe des dossiers de travail de l'export. Celui d'un export interrompu (app tuée pendant la copie) est supprimé par le
+    /// balayage (#288) : un export en cours ne peut pas en souffrir, il balaie avant de créer le sien et ne rend pas la main
+    /// à l'acteur avant de l'avoir supprimé.
     private static let stagingPrefix = ".export-"
     private static let writeOptions: Data.WritingOptions = [.atomic, .completeFileProtection]
     /// Le début du nom des copies de l'index abîmé, gardées à côté de l'index reconstruit (les dates qu'on n'a pas su relire n'y
@@ -281,11 +283,15 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         return entries
     }
 
-    /// Supprime les `<id>.jpg` et `<id>-thumb.jpg` dont l'identifiant n'est pas dans l'index. Seulement quand l'index a été
-    /// lu (ou n'existe pas) : jamais après un échec de lecture. Les dossiers de travail et les autres fichiers sont laissés.
+    /// Supprime les `<id>.jpg` et `<id>-thumb.jpg` dont l'identifiant n'est pas dans l'index, et les dossiers de travail
+    /// `.export-*` d'un export interrompu (#288). Seulement quand l'index a été lu (ou n'existe pas) : jamais après un échec de
+    /// lecture. Les autres fichiers et dossiers sont laissés.
     private func sweepOrphans(keeping kept: Set<UUID>) {
         // swiftlint:disable:next silent_try - dossier absent avant la première photo
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
+        for name in names where name.hasPrefix(Self.stagingPrefix) {
+            discard(directory.appendingPathComponent(name, isDirectory: true))
+        }
         for name in names where name.hasSuffix(".jpg") {
             var stem = String(name.dropLast(".jpg".count))
             if stem.hasSuffix("-thumb") { stem = String(stem.dropLast("-thumb".count)) }

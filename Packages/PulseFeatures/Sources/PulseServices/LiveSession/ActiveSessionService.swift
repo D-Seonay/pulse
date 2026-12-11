@@ -2,6 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
+import Synchronization
 
 public enum ActiveSessionError: Error, Equatable {
     /// Une séance est déjà enregistrée, lisible ou non : la reprendre ou l'abandonner d'abord.
@@ -21,6 +22,8 @@ public final class ActiveSessionService: Sendable {
     /// Les dernières séances lues au moins par exercice au lancement : deux hors décharge pour les échecs répétés, une de plus au
     /// cas où la plus récente serait une décharge. `WorkoutRepository.planningSessions` lit plus loin quand il le faut.
     public static let recentSessionCount = 3
+    /// Combien de temps le son des records garde l'historique d'un exercice avant de le relire (#291).
+    public static let recordHistoryLifetime: TimeInterval = 15 * 60
 
     let store: any ActiveSessionStore
     let workouts: any WorkoutRepository
@@ -43,6 +46,9 @@ public final class ActiveSessionService: Sendable {
     /// revient après une douleur guérie repart plus léger. `nil` : seules les douleurs du profil comptent.
     let pains: PainService?
     let queue = SerialTaskQueue()
+    /// L'historique lu par le son des records (#291), gardé pour la séance en cours : une lecture par exercice et par séance,
+    /// au lieu d'une à chaque série validée.
+    let recordHistory = Mutex(RecordHistoryCache())
 
     public init(store: any ActiveSessionStore, workouts: any WorkoutRepository, profiles: any ProfileRepository,
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,

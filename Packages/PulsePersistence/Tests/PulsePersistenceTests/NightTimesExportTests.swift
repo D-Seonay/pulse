@@ -26,6 +26,24 @@ private func night(wakingOn day: Date, asleepAt bedtime: (Int, Int), wakeAt wake
     #expect(filled[1].fellAsleep == nil && filled[1].wokeUp == nil)
 }
 
+/// Un score écrit à Tokyo porte minuit de Tokyo, la veille à 16 h à Paris : rattaché par sa clé de jour, il prend la nuit de
+/// son jour civil, pas celle de la veille (#291).
+@Test func aScoreWrittenInAnotherTimeZoneTakesTheNightOfItsDayKey() throws {
+    let cal = Fixed.calendar
+    let today = cal.startOfDay(for: Fixed.t0)
+    let yesterday = try #require(cal.date(byAdding: .day, value: -1, to: today))
+    var tokyo = Calendar(identifier: .gregorian)
+    tokyo.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    let parts = cal.dateComponents([.year, .month, .day], from: today)
+    let tokyoMidnight = try #require(tokyo.date(from: parts))
+    let recovery = Sample.recovery(day: tokyoMidnight)
+    let lastNight = try night(wakingOn: today, asleepAt: (23, 40), wakeAt: (7, 5))
+    let nightBefore = try night(wakingOn: yesterday, asleepAt: (22, 50), wakeAt: (6, 30))
+    let keys = [recovery.id: DayKey.key(for: today, calendar: cal)]
+    let filled = NightTimesJoin.fill([recovery], keys: keys, with: [nightBefore, lastNight], calendar: cal)
+    #expect(filled[0].wokeUp == lastNight.wokeUp)
+}
+
 @Test func csvExportCarriesBedtimeAndWakeTimeOfEachNight() async throws {
     let box = try ModelContainerBox()
     try await SampleDataSeeder(container: box.container, calendar: Fixed.calendar).seed(now: Fixed.t0)

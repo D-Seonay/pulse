@@ -54,8 +54,13 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
             // Chaque rappel attend la fin du passage qu'il partage : HealthKit est prévenu pour chacun.
             await backgroundPass.run()
         }
-        // Les exports d'une session précédente ne restent pas sur l'iPhone jusqu'à l'export suivant (#216).
-        Task.detached(priority: .utility) { SwiftDataExporter.removeLeftoverExports() }
+        // Les exports d'une session précédente ne restent pas sur l'iPhone jusqu'à l'export suivant (#216), ni les archives de
+        // photos de corps et les GPX (#288). Seulement ceux d'avant ce lancement : un export lancé tout de suite reste intact.
+        let launchedAt = Date()
+        Task.detached(priority: .utility) {
+            SwiftDataExporter.removeLeftoverExports(in: [SwiftDataExporter.exportsDirectory, BodyPhotoService.exportDirectory,
+                                                         RunGPXFile.directory], before: launchedAt)
+        }
         return true
     }
 

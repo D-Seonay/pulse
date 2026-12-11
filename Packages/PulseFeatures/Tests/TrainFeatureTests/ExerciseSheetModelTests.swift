@@ -335,3 +335,64 @@ private func benchFixture() async throws -> TrainFixture {
     await model.setRPEEnabled(false)
     #expect(model.recentSessions.first?.maxRPE == nil)
 }
+
+/// Un dépôt qui retient si une lecture a remonté toutes les séances, séries comprises.
+private actor WholeHistoryWatcher: WorkoutRepository {
+    let inner: any WorkoutRepository
+    private(set) var readEverything = false
+    private(set) var exerciseReads: [Set<ExerciseReference>] = []
+
+    init(inner: any WorkoutRepository) { self.inner = inner }
+
+    func sessions(from: Date, to: Date) async throws -> [WorkoutSession] {
+        readEverything = true
+        return try await inner.sessions(from: from, to: to)
+    }
+
+    func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession] {
+        try await inner.sessionHeaders(from: from, to: to)
+    }
+
+    func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
+        exerciseReads.append(exercises)
+        return try await inner.sessions(containing: exercises, from: from, to: to)
+    }
+
+    func session(id: UUID) async throws -> WorkoutSession? { try await inner.session(id: id) }
+    func save(_ session: WorkoutSession) async throws { try await inner.save(session) }
+    func delete(id: UUID) async throws { try await inner.delete(id: id) }
+
+    func lastSets(for exercise: ExerciseReference, startedBefore date: Date) async throws -> [WorkoutSet] {
+        try await inner.lastSets(for: exercise, startedBefore: date)
+    }
+
+    func recentSessions(for exercise: ExerciseReference, startedBefore date: Date, limit: Int) async throws
+        -> [RecentExerciseSession] {
+        try await inner.recentSessions(for: exercise, startedBefore: date, limit: limit)
+    }
+
+    func completedPulseSessionCount(kind: SessionKind) async throws -> Int {
+        try await inner.completedPulseSessionCount(kind: kind)
+    }
+
+    func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date? {
+        try await inner.oldestRecordedStart(before: date, excluding: excluded)
+    }
+}
+
+/// La fiche ne lit que les séances de son exercice (#291) : plus souvent ouverte depuis la page muscle et les variantes, elle ne
+/// remonte plus tout l'historique. Le contenu reste celui de la lecture entière.
+@MainActor @Test func sheetReadsOnlyTheSessionsOfItsExercise() async throws {
+    let fixture = try await benchFixture()
+    try await fixture.log(.content(id: "back-squat-barbell"), on: TrainClock.date(month: 10, day: 20, hour: 18),
+                          sets: [LoggedSet(weightKg: 100, reps: 5)])
+    var environment = fixture.environment
+    let watcher = WholeHistoryWatcher(inner: environment.workouts)
+    environment.workouts = watcher
+    let model = ExerciseSheetModel(environment: environment, reference: bench)
+    await model.load()
+    #expect(await !watcher.readEverything)
+    #expect(await watcher.exerciseReads == [[bench]])
+    #expect(model.chart.count == 3)
+    #expect(model.recentSessions.count == 3)
+}

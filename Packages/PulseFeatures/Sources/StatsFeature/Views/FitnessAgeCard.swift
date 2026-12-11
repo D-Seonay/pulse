@@ -19,6 +19,8 @@ struct FitnessAgeCard: View {
     let today: Date
     let onAuthorize: () -> Void
     let onOpen: () -> Void
+    /// « Réessayer » sous l'échec d'une carte sans chiffre à montrer (#291).
+    var onRetry: () -> Void = {}
 
     var body: some View {
         if case .estimate(let estimate) = reading {
@@ -40,6 +42,11 @@ struct FitnessAgeCard: View {
             StatsChartCard(title: FitnessAgeText.title) {
                 emptyState
                 failureNote
+                if failed {
+                    Button(String(localized: "Réessayer", bundle: .module), action: onRetry)
+                        .buttonStyle(SecondaryButtonStyle())
+                        .disabled(isAuthorizing)
+                }
                 FitnessAgeDisclaimer()
             }
             .accessibilityIdentifier(StatsIdentifiers.fitnessAgeCard)

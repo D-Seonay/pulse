@@ -16,6 +16,26 @@ public struct SwiftDataExporter: DataExporter {
         logger.attempt("Exports précédents non retirés") { try FileManager.default.removeItem(at: directory) }
     }
 
+    /// Au lancement, pour plusieurs dossiers (#288) : l'app y passe aussi ceux des archives de photos de corps et des GPX, qui
+    /// ne dépendent pas de ce module. Seuls les fichiers et dossiers d'avant `launch` partent : le nettoyage tourne en tâche de
+    /// fond, et un export commencé juste après le lancement ne doit pas perdre son fichier. Un dossier absent n'est pas une
+    /// erreur ; un échec est noté, le lancement suivant réessaie.
+    public static func removeLeftoverExports(in directories: [URL], before launch: Date) {
+        let keys: Set<URLResourceKey> = [.creationDateKey, .contentModificationDateKey]
+        for directory in directories {
+            // swiftlint:disable:next silent_try - dossier absent : rien à retirer
+            guard let entries = try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: Array(keys))
+            else { continue }
+            for entry in entries {
+                // swiftlint:disable:next silent_try - sans date lisible, l'entrée reste : l'export suivant videra le dossier
+                guard let values = try? entry.resourceValues(forKeys: keys) else { continue }
+                let latest = [values.creationDate, values.contentModificationDate].compactMap { $0 }.max()
+                guard let latest, latest < launch else { continue }
+                logger.attempt("Export précédent non retiré") { try FileManager.default.removeItem(at: entry) }
+            }
+        }
+    }
+
     public static var exportsDirectory: URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("PulseExports", isDirectory: true)
     }
@@ -53,7 +73,8 @@ public struct SwiftDataExporter: DataExporter {
         var snapshot = try await ExportSnapshotLoader(modelContainer: container).snapshot()
         var calendar = Calendar.current
         calendar.timeZone = timeZone
-        snapshot.dailyRecoveries = NightTimesJoin.fill(snapshot.dailyRecoveries, with: await nights(), calendar: calendar)
+        snapshot.dailyRecoveries = NightTimesJoin.fill(snapshot.dailyRecoveries, keys: snapshot.dailyRecoveryKeys,
+                                                       with: await nights(), calendar: calendar)
         return snapshot
     }
 

@@ -13,6 +13,8 @@ public final class WeekReviewModel {
     public private(set) var errorMessage: String?
     /// Un échec de plus : la même erreur revue est annoncée à nouveau.
     public private(set) var failureCount = 0
+    /// Une lecture est en cours : « Réessayer » est désactivé, un second appel ne relance rien (#291).
+    public private(set) var isLoading = false
 
     @ObservationIgnored let service: WeekReviewService
     @ObservationIgnored let calendar: Calendar
@@ -23,8 +25,11 @@ public final class WeekReviewModel {
         self.calendar = calendar
     }
 
-    /// Lit le bilan ; une lecture ratée garde le dernier bilan et dit l'erreur.
+    /// Lit le bilan ; une lecture ratée garde le dernier bilan et dit l'erreur. Sans effet pendant une lecture en cours.
     public func load() async {
+        guard !isLoading else { return }
+        isLoading = true
+        defer { isLoading = false }
         do {
             review = try await service.review(weekStart: weekStart)
             errorMessage = nil

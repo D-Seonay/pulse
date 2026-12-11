@@ -49,6 +49,19 @@ struct YearReviewTests {
         #expect(YearReviewCalendar.profileYears(now: TestClock.date("2027-06-15T08:00"), calendar: calendar) == [2026, 2027])
     }
 
+    /// Un iPhone en calendrier bouddhiste ou japonais dit « Ton année 2026 », pas 2569 ni 8 (#291) : l'année du bilan est
+    /// grégorienne, dans le fuseau du calendrier de l'iPhone.
+    @Test func theYearIsGregorianWhateverTheCalendarOfTheIPhone() {
+        for identifier in [Calendar.Identifier.buddhist, .japanese] {
+            var other = Calendar(identifier: identifier)
+            other.timeZone = calendar.timeZone
+            #expect(YearReviewCalendar.statsYear(now: TestClock.date("2026-12-10T08:00"), calendar: other) == 2026)
+            #expect(YearReviewCalendar.profileYears(now: TestClock.date("2027-06-15T08:00"), calendar: other) == [2026, 2027])
+            #expect(YearReviewCalendar.interval(year: 2026, calendar: other)
+                == DateInterval(start: TestClock.date("2026-01-01T00:00"), end: TestClock.date("2027-01-01T00:00")))
+        }
+    }
+
     // MARK: - Seuil et période
 
     @Test func anEmptyYearHasNoReview() {
@@ -211,6 +224,25 @@ struct YearReviewTests {
         #expect(review.regularity.trainedDays == 13)
         let levels = review.regularity.weeks.joined().compactMap(\.level)
         #expect(levels.filter { $0 > 0 }.count == 13)
+    }
+
+    /// Sur un iPhone en calendrier hégirien ou hébreu, le meilleur mois et la régularité restent en mois et semaines
+    /// grégoriens : « mars », pas un mois hégirien à cheval sur février et mars (#291).
+    @Test func theBestMonthIsGregorianWhateverTheCalendarOfTheIPhone() throws {
+        let pairs = weekly(from: "2026-03-02T18:00", count: 6) + weekly(from: "2026-03-04T18:00", count: 6)
+        let expected = try #require(make(pairs + [strength("2026-05-04T18:00")]))
+        for identifier in [Calendar.Identifier.islamicUmmAlQura, .hebrew] {
+            var other = Calendar(identifier: identifier)
+            other.timeZone = calendar.timeZone
+            other.firstWeekday = calendar.firstWeekday
+            other.minimumDaysInFirstWeek = calendar.minimumDaysInFirstWeek
+            let review = try #require(YearReview.make(year: 2026, sessions: pairs + [strength("2026-05-04T18:00")], recoveries: [],
+                                                      directory: directory, weeklyTarget: 2, fitnessAge: nil, now: december,
+                                                      calendar: other))
+            #expect(review.regularity.bestMonth == expected.regularity.bestMonth)
+            #expect(review.regularity.weeks.count == expected.regularity.weeks.count)
+            #expect(review.start == expected.start && review.end == expected.end)
+        }
     }
 
     // MARK: - Corps

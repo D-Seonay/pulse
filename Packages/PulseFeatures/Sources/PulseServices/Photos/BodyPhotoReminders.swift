@@ -24,9 +24,10 @@ public enum BodyPhotoReminderPlanner {
         guard let due = adding(interval, times: 1, to: base, calendar: calendar).flatMap({ atHour($0, calendar: calendar) }),
               let first = due > now ? due : nextHour(after: now, calendar: calendar) else { return [] }
         let firstDay = calendar.startOfDay(for: first)
-        return (0..<count).compactMap { index in
+        let planned = (0..<count).compactMap { index in
             adding(interval, times: index, to: firstDay, calendar: calendar).flatMap { atHour($0, calendar: calendar) }
         }
+        return NotificationBudget.soonest(planned, for: .bodyPhoto) { $0 }
     }
 
     private static func adding(_ interval: BodyPhotoReminderInterval, times: Int, to day: Date, calendar: Calendar) -> Date? {

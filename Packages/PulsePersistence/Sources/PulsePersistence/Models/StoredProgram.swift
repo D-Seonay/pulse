@@ -32,8 +32,12 @@ public final class StoredProgram {
         sessionsPerWeek = program.sessionsPerWeek
         weekLayout = CodableColumn.encode(program.weekLayout)
         isArchived = program.isArchived
-        blockWeeks = program.block?.weeks
-        blockStartDayKey = program.block?.startDayKey
+        // Le bloc n'est réécrit que si sa valeur de domaine a changé (#291, comme #215) : une durée d'une version plus récente,
+        // ramenée dans la plage à la lecture, reste intacte quand on enregistre le programme pour autre chose.
+        if program.block != block {
+            blockWeeks = program.block?.weeks
+            blockStartDayKey = program.block?.startDayKey
+        }
         updatedAt = program.updatedAt
         var remaining = Dictionary((days ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for day in program.days {
@@ -59,7 +63,8 @@ public final class StoredProgram {
                 block: block, createdAt: createdAt, updatedAt: updatedAt)
     }
 
-    /// Le bloc, quand ses deux champs sont là ; une durée hors de 4 à 8 semaines est ramenée dans la plage.
+    /// Le bloc, quand ses deux champs sont là ; une durée hors de 4 à 8 semaines est ramenée dans la plage (la colonne, elle,
+    /// garde sa valeur tant que le bloc ne change pas).
     private var block: TrainingBlock? {
         guard let blockWeeks, let blockStartDayKey else { return nil }
         return TrainingBlock(weeks: blockWeeks, startDayKey: blockStartDayKey)
