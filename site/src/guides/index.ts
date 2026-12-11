@@ -1,6 +1,9 @@
 import type { Locale } from "@/lib/i18n";
 import { courbatures } from "./courbatures-entrainement";
 import { hrvEn } from "./en/apple-watch-hrv";
+import { recoveryTimeEn } from "./en/muscle-recovery-time";
+import { recoveryScoreEn } from "./en/recovery-score-apple-watch";
+import { restBetweenSetsEn } from "./en/rest-between-sets";
 import { progressiveOverloadEn } from "./en/progressive-overload";
 import { restDaysEn } from "./en/rest-days-between-workouts";
 import { restingHeartRateEn } from "./en/resting-heart-rate-recovery";
@@ -9,9 +12,12 @@ import { sleepEn } from "./en/sleep-and-muscle-growth";
 import { sorenessEn } from "./en/working-out-while-sore";
 import { fcRepos } from "./frequence-cardiaque-au-repos";
 import { joursDeRepos } from "./jours-de-repos-musculation";
+import { scoreRecuperation } from "./score-de-recuperation";
 import { seriesParMuscle } from "./series-par-muscle-par-semaine";
 import { sommeil } from "./sommeil-et-musculation";
 import { surchargeProgressive } from "./surcharge-progressive";
+import { tempsRecuperation } from "./temps-de-recuperation-musculaire";
+import { reposEntreSeries } from "./temps-de-repos-entre-series";
 import type { Guide, GuideKey } from "./types";
 import { vfc } from "./vfc-variabilite-cardiaque";
 
@@ -22,8 +28,30 @@ export type { Guide, GuideKey } from "./types";
  * français a sa version anglaise, de même clé : un test le vérifie.
  */
 export const GUIDES_BY_LOCALE: Record<Locale, readonly Guide[]> = {
-  fr: [sommeil, vfc, fcRepos, joursDeRepos, courbatures, seriesParMuscle, surchargeProgressive],
-  en: [sleepEn, hrvEn, restingHeartRateEn, restDaysEn, sorenessEn, setsPerMuscleEn, progressiveOverloadEn],
+  fr: [
+    scoreRecuperation,
+    sommeil,
+    vfc,
+    fcRepos,
+    tempsRecuperation,
+    joursDeRepos,
+    courbatures,
+    seriesParMuscle,
+    reposEntreSeries,
+    surchargeProgressive,
+  ],
+  en: [
+    recoveryScoreEn,
+    sleepEn,
+    hrvEn,
+    restingHeartRateEn,
+    recoveryTimeEn,
+    restDaysEn,
+    sorenessEn,
+    setsPerMuscleEn,
+    restBetweenSetsEn,
+    progressiveOverloadEn,
+  ],
 };
 
 /** Les guides français, ceux de la racine du site. */

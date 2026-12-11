@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FEATURES } from "../src/components/sections/features-data";
 import { FAQ } from "../src/components/sections/faq-data";
+import { GUIDE_SLUGS } from "../src/guides/slugs";
 
 const ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 const DISCLAIMER = "Pulse n'est pas un dispositif médical";
@@ -299,7 +300,7 @@ test.describe("guides", () => {
   test("the guides page leads to every guide, and a guide to the App Store", async ({ page }) => {
     await page.goto("/guides");
     const cards = page.getByRole("main").getByRole("heading", { level: 2 }).getByRole("link");
-    expect(await cards.count()).toBe(7);
+    expect(await cards.count()).toBe(GUIDE_SLUGS.fr.length);
     await cards.first().click();
     await expect(page).toHaveURL(/\/guides\/[a-z-]+$/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

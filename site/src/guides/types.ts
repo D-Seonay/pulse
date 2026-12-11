@@ -9,7 +9,10 @@ export type GuideKey =
   | "restDays"
   | "soreness"
   | "setsPerMuscle"
-  | "progressiveOverload";
+  | "progressiveOverload"
+  | "recoveryTime"
+  | "restBetweenSets"
+  | "recoveryScore";
 
 /** Une source citée en bas d'un guide : l'étude ou le texte, et un lien qui s'ouvre partout (PubMed, site officiel). */
 export type GuideSource = { label: string; url: string };

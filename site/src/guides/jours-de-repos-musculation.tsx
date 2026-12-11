@@ -14,7 +14,7 @@ export const joursDeRepos: Guide = {
     "Laisse environ 48 heures entre deux séances difficiles qui sollicitent les mêmes muscles, et garde au moins un jour sans musculation par semaine. Tu peux t'entraîner plusieurs jours de suite si tu alternes les groupes musculaires.",
   ogTitle: ["Combien de jours", "de repos ?"],
   published: "2026-12-11",
-  updated: "2026-12-11",
+  updated: "2026-12-12",
   minutes: 6,
   sections: [
     {
@@ -150,7 +150,7 @@ export const joursDeRepos: Guide = {
   ],
   pulse: {
     title: "Dans Pulse : ta nuit décide du repos",
-    text: "Chaque matin, Pulse compare ton sommeil, ta VFC et ta fréquence cardiaque au repos à ta normale. En forme normale ou optimale, la séance prévue reste. En fatigue modérée, elle s'allège : environ 20 % de séries en moins, effort plafonné à RPE 7,5 et repos rallongés. En surmenage, Pulse te propose 20 minutes de mobilité ou du repos, au choix.",
+    text: "Chaque matin, Pulse compare ton sommeil, ta VFC et ta fréquence cardiaque au repos à ta normale. En forme optimale, la séance prévue reste telle quelle ; en forme normale, seuls les repos s'allongent de 15 secondes. En fatigue modérée, elle s'allège : environ 20 % de séries en moins, effort plafonné à RPE 7,5 et repos rallongés. En surmenage, Pulse te propose 20 minutes de mobilité ou du repos, au choix.",
   },
   faq: [
     {
