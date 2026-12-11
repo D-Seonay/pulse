@@ -478,13 +478,13 @@ Note du 6 décembre 2026, à reprendre avec la première version qui contient l'
 
 ## 5 quinquies. Soumission de la 1.0.7
 
-Préparé le 9 décembre 2026 contre `master` 8367dad3 (jusqu'à la PR #254) et la PR #255 (« Ton année avec Pulse »). **Si la PR #255 n'est pas fusionnée avant la soumission, retirer la première puce.** Les notes pour la revue (§4) sont à recoller en entier ; le §5 quater (âge de forme) reste valable.
+Préparé le 9 décembre 2026 contre `master` 81d595c5 (jusqu'aux PR #255 à #261, fusionnées le 9 décembre), envoyé sur TestFlight en **1.0.7 (27)** : c'est le build à choisir pour la soumission. Les notes pour la revue (§4) sont à recoller en entier ; le §5 quater (âge de forme) reste valable. Les fiches d'exercice et la recherche (#259 à #261) ne demandent aucune permission nouvelle : rien à ajouter aux notes pour la revue.
 
 - **Nouveau type lu dans Apple Santé depuis la 1.0.6 : les règles** (`HKCategoryType(.menstrualFlow)`), seulement si l'utilisateur active le cycle, lues à la demande, jamais stockées. Le texte d'autorisation (`Pulse/InfoPlist.xcstrings`) et la politique de confidentialité (`docs/confidentialite/`) le disent déjà ; les réponses de confidentialité (§1) ne changent pas.
 - **Schéma CloudKit** : à déployer en production avant la soumission (§6), sinon la synchro iCloud ne marche pas.
 - **Vocabulaire** : douleurs et cycle restent des aides à l'entraînement, jamais un avis médical ni un « suivi de santé » (règle 1.4.1).
 
-### Nouveautés (fiche française), 1382 caractères
+### Nouveautés (fiche française), 1688 caractères
 
 ```
 Nouveautés de la 1.0.7
@@ -497,6 +497,8 @@ Nouveautés de la 1.0.7
 • Douleurs : signale une douleur, la séance du jour s'adapte, puis Pulse t'aide à reprendre pas à pas.
 • Cycle, si tu l'actives : en phase lutéale, ta VFC et ta FC au repos sont comparées à celles de tes cycles précédents.
 • Objectif de poids, tracé sur ta courbe.
+• Fiches d'exercice plus riches : les prises et variantes et ce qu'elles changent, le rôle de chaque muscle, et une fiche par muscle avec tes séries de la semaine.
+• Bibliothèque : recherche par nom, muscle ou matériel, même avec une faute de frappe, et des filtres (muscle, matériel, isolation, favoris).
 • Exercices favoris, en tête de la bibliothèque, et une silhouette animée pour chaque exercice.
 • Un son quand tu bats un record, le repos en plein écran et un son à la fin du repos.
 • Dose de compléments calculée selon ton poids, et une fiche pour chaque complément.
@@ -504,7 +506,7 @@ Nouveautés de la 1.0.7
 • Premier lancement, séance, planning, nuit, stats, compléments et paramètres redessinés, et de nombreuses corrections.
 ```
 
-### What's New (fiches English (U.S.) et (U.K.)), 1281 characters
+### What's New (fiches English (U.S.) et (U.K.)), 1549 characters
 
 ```
 What's new in 1.0.7
@@ -517,6 +519,8 @@ What's new in 1.0.7
 • Pain: report a pain, today's workout adapts, then Pulse helps you ease back in step by step.
 • Cycle, if you turn it on: in the luteal phase, your HRV and resting heart rate are compared with your previous cycles.
 • Weight goal, drawn on your weight chart.
+• Richer exercise pages: grips and variations and what each one changes, the role of every muscle, and a page per muscle with your sets this week.
+• Library: search by name, muscle or equipment, even with a typo, and filters (muscle, equipment, isolation, favorites).
 • Favorite exercises at the top of the library, and an animated figure for every exercise.
 • A sound when you beat a record, a full-screen rest timer and a sound when rest ends.
 • Supplement doses based on your weight, and a detail page for each supplement.
