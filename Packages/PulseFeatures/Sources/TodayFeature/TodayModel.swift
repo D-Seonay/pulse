@@ -229,7 +229,7 @@ public final class TodayModel {
         if let updated = day.score {
             apply(updated)
             todayCheckIn = day.checkIn
-            insight = TodayInsight.make(nights: day.nights, now: environment.now(), sleepGoalMinutes: SleepGoal.minutes(of: day.profile),
+            insight = TodayInsight.make(nights: day.allNights, now: environment.now(), sleepGoalMinutes: SleepGoal.minutes(of: day.profile),
                                         cycle: day.cycle, calendar: environment.calendar)
             show(day.session)
         } else {

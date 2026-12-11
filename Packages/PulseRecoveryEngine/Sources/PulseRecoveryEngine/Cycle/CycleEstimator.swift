@@ -9,16 +9,21 @@ public enum CyclePhase: String, Sendable, Equatable, CaseIterable {
     case luteal
 }
 
-/// Ce que le moteur reçoit du cycle pour un jour : la phase estimée, et les phases lutéales des cycles précédents (une plage de
-/// jours par cycle, du plus ancien au plus récent), dont les nuits font la ligne de base lutéale. Pur : rien n'est lu ici.
+/// Ce que le moteur reçoit du cycle pour un jour : la phase estimée, les phases lutéales des cycles précédents (une plage de
+/// jours par cycle, du plus ancien au plus récent), dont les nuits font la ligne de base lutéale, et le premier jour du cycle en
+/// cours. Pur : rien n'est lu ici.
 public struct CycleContext: Sendable, Equatable {
     public var phase: CyclePhase
     /// Le premier et le dernier jour (à minuit) de la phase lutéale de chaque cycle complet d'avant le cycle en cours.
     public var previousLutealPhases: [ClosedRange<Date>]
+    /// Le premier jour (à minuit) des dernières règles. Il ne bouge pas pendant le cycle : la ligne de base lutéale s'y mesure
+    /// (`RecoveryCalculator.lutealBaselinePhases`). `nil` : aucune borne (contextes écrits à la main).
+    public var currentCycleStart: Date?
 
-    public init(phase: CyclePhase, previousLutealPhases: [ClosedRange<Date>]) {
+    public init(phase: CyclePhase, previousLutealPhases: [ClosedRange<Date>], currentCycleStart: Date? = nil) {
         self.phase = phase
         self.previousLutealPhases = previousLutealPhases
+        self.currentCycleStart = currentCycleStart
     }
 }
 
@@ -44,7 +49,7 @@ public struct CycleEstimate: Sendable, Equatable {
 
     /// Ce que le moteur reçoit ; `nil` sans phase.
     public var context: CycleContext? {
-        phase.map { CycleContext(phase: $0, previousLutealPhases: previousLutealPhases) }
+        phase.map { CycleContext(phase: $0, previousLutealPhases: previousLutealPhases, currentCycleStart: lastPeriodStart) }
     }
 }
 

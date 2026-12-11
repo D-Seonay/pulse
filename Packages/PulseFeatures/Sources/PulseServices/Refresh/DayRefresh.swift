@@ -19,10 +19,16 @@ public struct DayRefresh: Sendable, Equatable {
 
     /// La phase du cycle du jour, quand « Tenir compte de mon cycle » est allumé et qu'elle s'estime (#243).
     public var cycle: CycleContext?
+    /// Les nuits lutéales plus anciennes que `nights` auxquelles le score s'est comparé (#278) ; l'écran « Pourquoi » les relit
+    /// pour dire la même chose que le score.
+    public var cycleNights: [NightSample]
+
+    /// Toutes les nuits que le score a lues, chronologiques : `cycleNights` puis `nights`.
+    public var allNights: [NightSample] { cycleNights + nights }
 
     public init(profile: UserProfile?, nights: [NightSample], readAt: Date?, plannedDay: PlannedDay, score: TodayScore?,
                 session: TodaySession, checkIn: CheckIn?, program: Program? = nil,
-                cycle: CycleContext? = nil) {
+                cycle: CycleContext? = nil, cycleNights: [NightSample] = []) {
         self.profile = profile
         self.nights = nights
         self.readAt = readAt
@@ -32,6 +38,7 @@ public struct DayRefresh: Sendable, Equatable {
         self.checkIn = checkIn
         self.program = program
         self.cycle = cycle
+        self.cycleNights = cycleNights
     }
 
     /// Un rafraîchissement qui n'a rien lu : ni nuits, ni programme, ni score.
