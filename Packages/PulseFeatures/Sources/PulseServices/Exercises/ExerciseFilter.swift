@@ -41,10 +41,19 @@ public struct ExerciseFilter: Sendable, Equatable {
         group == nil && refinementCount == 0
     }
 
-    /// Change de groupe en oubliant le muscle précis s'il n'en fait pas partie.
+    /// Vrai quand ni groupe ni muscle précis ne sont posés : la puce « Tous » est allumée. Un muscle choisi dans la feuille sans
+    /// groupe filtre déjà la liste, « Tous » ne doit pas paraître choisi.
+    public var coversAllMuscles: Bool {
+        group == nil && muscle == nil
+    }
+
+    /// Change de groupe en oubliant le muscle précis s'il n'en fait pas partie. Sans groupe (« Tous »), le muscle est oublié
+    /// aussi : « Tous » ne doit pas paraître choisi pendant que la liste reste filtrée sur un muscle.
     public mutating func select(group: MuscleGroup?) {
         self.group = group
-        if let muscle, let group, MuscleGroup(muscle) != group { self.muscle = nil }
+        guard let muscle else { return }
+        if let group, MuscleGroup(muscle) == group { return }
+        self.muscle = nil
     }
 
     public func admits(_ exercise: ExerciseInfo, isFavorite: Bool) -> Bool {

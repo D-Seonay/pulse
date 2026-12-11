@@ -60,6 +60,9 @@ public final class ExerciseSheetModel {
     /// Les séances lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
     @ObservationIgnored var history: [WorkoutSession] = []
     @ObservationIgnored var trendFit: StrengthTrend.Fit?
+    /// L'état voulu par le dernier appui sur l'étoile, tant qu'il n'est pas enregistré.
+    private var pendingFavorite: Bool?
+    @ObservationIgnored private var isSavingFavorite = false
 
     public init(environment: TrainEnvironment, reference: ExerciseReference) {
         self.environment = environment
@@ -114,20 +117,37 @@ public final class ExerciseSheetModel {
         }
     }
 
-    /// Vrai quand l'exercice est en favori.
+    /// Vrai quand l'exercice est en favori, ou va l'être : l'étoile suit le dernier appui sans attendre l'écriture.
     public var isFavorite: Bool {
-        exerciseSettings?.isFavorite ?? false
+        pendingFavorite ?? storedFavorite
     }
 
-    /// Met l'exercice en favori, ou l'en retire, en gardant ses autres réglages ; en cas d'échec, l'étoile garde l'état stocké.
+    /// Met l'exercice en favori, ou l'en retire, en gardant ses autres réglages. L'étoile change tout de suite ; les écritures se
+    /// suivent, une à la fois, jusqu'à rejoindre le dernier appui. Si une écriture échoue, l'étoile revient à l'état enregistré
+    /// et une erreur s'affiche.
     public func toggleFavorite() async {
-        do {
-            exerciseSettings = try await FavoriteStore(settings: environment.exerciseSettings)
-                .save(!isFavorite, for: reference, now: environment.now())
-            errorMessage = nil
-        } catch {
-            errorMessage = String(localized: "Pulse n'a pas pu enregistrer le favori.", bundle: .module)
+        pendingFavorite = !isFavorite
+        // Une écriture en cours reprendra le nouvel état à sa fin : deux écritures croisées pourraient finir dans le désordre.
+        guard !isSavingFavorite else { return }
+        isSavingFavorite = true
+        defer {
+            isSavingFavorite = false
+            pendingFavorite = nil
         }
+        while let wanted = pendingFavorite, wanted != storedFavorite {
+            do {
+                exerciseSettings = try await FavoriteStore(settings: environment.exerciseSettings)
+                    .save(wanted, for: reference, now: environment.now())
+                errorMessage = nil
+            } catch {
+                errorMessage = String(localized: "Pulse n'a pas pu enregistrer le favori.", bundle: .module)
+                return
+            }
+        }
+    }
+
+    private var storedFavorite: Bool {
+        exerciseSettings?.isFavorite ?? false
     }
 
     /// Les régions de la carte musculaire : principaux au niveau 4, secondaires au niveau 2.

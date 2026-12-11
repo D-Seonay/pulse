@@ -150,3 +150,29 @@ func userExercise(name: String, isArchived: Bool = false) -> UserExercise {
     #expect(MuscleDetailView.setsText(1.5).hasSuffix("série") || MuscleDetailView.setsText(1.5).hasSuffix("set"))
     #expect(MuscleDetailView.weekComment(0).contains("7"))
 }
+
+/// La recherche n'est calculée qu'une fois par changement de texte, de filtre ou d'exercices : la liste, la feuille de filtres et
+/// le compte sans filtres relisent le même résultat au lieu de la relancer à chaque rendu.
+@MainActor @Test func theSearchRunsOncePerChange() async {
+    let model = LibraryModel(environment: TrainFixture().environment, mode: .browse)
+    await model.load()
+    let start = model.searchCount
+    _ = (model.outcome, model.results, model.results.count, model.countWithoutFilters)
+    #expect(model.searchCount == start + 1)
+
+    model.query = "ecarte"
+    _ = (model.outcome, model.results.isEmpty, model.results.count)
+    #expect(model.searchCount == start + 2)
+    model.query = "ecarte"
+    _ = model.results
+    #expect(model.searchCount == start + 2)
+
+    model.filter.equipment = [.kettlebell]
+    _ = (model.outcome, model.results.isEmpty, model.results.count, model.countWithoutFilters, model.countWithoutFilters)
+    #expect(model.results.isEmpty && model.countWithoutFilters > 0)
+    #expect(model.searchCount == start + 4)
+
+    await model.toggleFavorite(.content(id: "plank"))
+    _ = (model.results, model.results)
+    #expect(model.searchCount == start + 5)
+}
