@@ -252,7 +252,18 @@ private extension View {
     /// L'espace entre deux cartes ; la liste du Mac, où les tests tournent, n'a pas ce réglage.
     func liveSectionSpacing() -> some View {
         #if os(iOS)
-        listSectionSpacing(12)
+        listSectionSpacing(LiveExerciseCard.cardSpacing)
+        #else
+        self
+        #endif
+    }
+}
+
+extension View {
+    /// L'espace sous une carte d'exercice : serré entre deux membres d'un super set.
+    func liveCardSpacing(_ spacing: CGFloat) -> some View {
+        #if os(iOS)
+        listSectionSpacing(spacing)
         #else
         self
         #endif
