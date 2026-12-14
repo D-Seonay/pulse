@@ -33,7 +33,7 @@ struct OnboardingProgramChoicesTests {
     @Test func programsWithinTheRequestedSessionsComeBeforeLargerOnes() async {
         let choices = await modelAtProgram().programChoices
         #expect(choices.fitting.map(\.id) == ["ppl-3", "upper-lower"])
-        #expect(choices.larger.map(\.id) == ["ppl-6", "runner-strength"])
+        #expect(choices.larger.map(\.id) == ["ppl-6", "runner-strength", "hyrox"])
         #expect(choices.fitting.allSatisfy { $0.plan.sessions <= 3 })
         #expect(choices.larger.allSatisfy { $0.plan.sessions > 3 })
     }
@@ -41,7 +41,7 @@ struct OnboardingProgramChoicesTests {
     @Test func aSixSessionRequestLeavesNoLargerProgram() async {
         let choices = await modelAtProgram(days: 6).programChoices
         #expect(choices.larger.isEmpty)
-        #expect(choices.fitting.count == 4)
+        #expect(choices.fitting.count == 5)
     }
 
     @Test func aChoiceCountsTheSessionsItsWeekReallyHolds() async throws {
