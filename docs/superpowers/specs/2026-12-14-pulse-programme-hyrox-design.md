@@ -8,7 +8,7 @@ Proposer dans Pulse un programme pour les **utilisateurs qui préparent une Hyro
 
 ## Objectifs / non-objectifs
 
-- **Objectifs** : un 6ᵉ modèle de programme (5 séances/semaine) qui couvre la course, la force fonctionnelle et les stations. Il est proposé à l'onboarding pour « équilibré, 5 jours ».
+- **Objectifs** : un 6ᵉ modèle de programme (5 séances/semaine) qui couvre la course, la force fonctionnelle et les stations. Il apparaît dans la liste des programmes (voir §5 pour la recommandation).
 - **Non-objectifs (ticket séparé, approche B)** : saisir les stations en **mètres** et créer des **jours mixtes course + stations** (course « compromise »). Cette version n'en fait rien.
 - **Anti-objectifs** : un programme qu'un pratiquant jugerait faux, avec par exemple des stations remplacées par du curl ; casser les programmes déjà adoptés ; toucher à la séance en direct.
 
@@ -42,7 +42,7 @@ Point de départ : Pulse sait déjà chronométrer une série (`tracksDuration`,
 
 4. **Règle de validation des durées** (`TemplateRules`) : pour un exercice chronométré, `repsMin`/`repsMax` sont des secondes, autorisées de **10 à 300**. Les exercices en reps gardent 1 à 30. *Découverte au passage* : les gainages des programmes existants (`plank`, `side-plank`, `copenhagen-plank` dans full-body, upper-lower et runner-strength) sont réglés à **1 seconde**. Ils passent à des valeurs réalistes (30 à 45 s environ). Les programmes déjà adoptés ne changent pas, puisque l'adoption les copie.
 
-5. **Le programme `hyrox.json`**, ajouté à `programs.json`, `recommendedFor` équilibré, 5 jours :
+5. **Le programme `hyrox.json`**, ajouté à `programs.json` **après** `runner-strength`, `recommendedFor` **endurance**, 5 jours. *Correction du constructeur, faite en écrivant le plan* : le recommandeur de l'onboarding choisit d'abord le modèle qui correspond au focus, puis celui dont le nombre de jours de muscu est le plus proche. En « équilibré », le modèle Hyrox (2 jours de muscu) aurait remplacé Full Body chez tout utilisateur qui demande 2 séances de muscu. En « endurance » et rangé après `runner-strength`, il est à égalité avec lui, et c'est donc toujours `runner-strength` qui gagne. Le modèle Hyrox reste visible dans la liste des programmes sans jamais être recommandé d'office, et il ne se raccourcit pas (`canBeShortened` est faux), si bien que le jour des stations n'est jamais retiré.
    - **Course facile** : 40 min.
    - **Force fonctionnelle** : back squat, soulevé de terre roumain, fentes marchées, rowing barre, développé militaire, farmer's carry.
    - **Fractionné** : 35 min (répétitions de 1 km au rythme course).
