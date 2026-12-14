@@ -102,7 +102,7 @@ describe("CounterBand", () => {
     for (const figure of figures) {
       expect(screen.getByText(figure.label)).toBeInTheDocument();
     }
-    expect(container.querySelector(".counter-band")).toHaveTextContent("93");
+    expect(container.querySelector(".counter-band")).toHaveTextContent("100");
     expect(container.querySelectorAll(".counter-reel").length).toBe(figures.reduce((n, f) => n + f.value.length, 0));
     expect(container.querySelector(".counter-band")).toHaveAttribute("data-roll", "off");
   });
@@ -111,7 +111,7 @@ describe("CounterBand", () => {
     reducedMotion = true;
     const { container } = render(<CounterBand figures={figures} />);
     expect(container.querySelectorAll(".counter-reel")).toHaveLength(0);
-    expect(container.querySelector(".counter-band")).toHaveTextContent("93");
+    expect(container.querySelector(".counter-band")).toHaveTextContent("100");
   });
 
   it("lands the reels on their values when the band is seen", () => {
