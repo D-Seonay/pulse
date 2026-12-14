@@ -96,12 +96,15 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
 
 @Test func hyroxStationsReplaceOnlyByStations() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    let stations = ["ski-erg", "rowing-machine", "sled-push", "sled-pull", "farmers-carry", "burpee-broad-jump", "wall-ball"]
-    #expect(lib.exercises.filter { $0.pattern == .conditioning }.map(\.id) == Array(stations.dropFirst(2)))
+    let stations = ["sled-push", "sled-pull", "farmers-carry", "burpee-broad-jump", "wall-ball"]
+    #expect(lib.exercises.filter { $0.pattern == .conditioning }.map(\.id) == stations)
     for id in stations {
         let exercise = try #require(lib.exercise(id: id))
         #expect(exercise.alternatives.allSatisfy(stations.contains), Comment(rawValue: id))
     }
+    // Le SkiErg et le rameur, machines de cardio, se remplacent l'un l'autre avant les autres machines.
+    #expect(lib.exercise(id: "ski-erg")?.alternatives.first == "rowing-machine")
+    #expect(lib.exercise(id: "rowing-machine")?.alternatives.first == "ski-erg")
     #expect(lib.exercise(id: "wall-ball")?.equipment == .medicineBall)
     #expect(lib.exercise(id: "ski-erg")?.tracksDuration == true && lib.exercise(id: "wall-ball")?.tracksDuration == false)
     // Le SkiErg et le rameur sont des machines de cardio : une durée, sans charge ni progression.
@@ -173,14 +176,11 @@ private func added(_ id: String, _ pattern: MovementPattern, _ equipment: Equipm
     let ids = ["ski-erg", "rowing-machine", "treadmill", "stair-climber", "elliptical-trainer", "stationary-bike", "recumbent-bike",
                "air-bike"]
     #expect(lib.exercises.filter(\.pattern.isCardio).map(\.id) == ids)
-    // Le SkiErg et le rameur, aussi des stations Hyrox, se remplacent par d'autres stations.
-    let endurance: Set<MovementPattern> = [.cardio, .conditioning]
     for id in ids {
         let exercise = try #require(lib.exercise(id: id), Comment(rawValue: id))
         #expect(exercise.pattern.isCardio && exercise.tracksDuration, Comment(rawValue: id))
         #expect(exercise.loadKind == .bodyweight && exercise.equipment == .machine, Comment(rawValue: id))
-        let patterns = exercise.alternatives.compactMap { lib.exercise(id: $0)?.pattern }
-        #expect(patterns.count == exercise.alternatives.count && patterns.allSatisfy(endurance.contains), Comment(rawValue: id))
+        #expect(exercise.alternatives.allSatisfy(ids.contains), Comment(rawValue: id))
     }
     #expect(lib.exercise(id: "treadmill")?.name.fr == "Tapis de course")
     #expect(lib.exercise(id: "rowing-machine")?.name.en == "Rowing Machine")
