@@ -16,6 +16,8 @@ private func check(_ raw: String, _ name: String) {
     #expect(Muscle.chest.localizedName == "Pectoraux")
     #expect(Equipment.cable.localizedName == "Poulie")
     #expect(MovementPattern.horizontalPull.localizedName == "Tirage horizontal")
+    #expect(MovementPattern.conditioning.localizedName == "Conditionnement")
+    #expect(Equipment.medicineBall.localizedName == "Medicine ball")
 }
 
 @Test func runTypeAndFocusHaveFrenchNames() {

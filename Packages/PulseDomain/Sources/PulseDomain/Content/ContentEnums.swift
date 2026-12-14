@@ -28,6 +28,7 @@ public enum Equipment: String, Sendable, Codable, CaseIterable {
     case ezBar
     case dumbbell
     case kettlebell
+    case medicineBall
     case machine
     case cable
     case smithMachine
@@ -56,6 +57,7 @@ public enum MovementPattern: String, Sendable, Codable, CaseIterable {
     case calfRaise
     case coreFlexion
     case coreStability
+    case conditioning
 }
 
 /// Haut, bas du corps ou tronc : fixe l'incrément de progression par défaut.

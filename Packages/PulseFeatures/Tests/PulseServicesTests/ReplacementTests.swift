@@ -196,3 +196,49 @@ struct ReplacementTests {
         #expect(saved.sets[1].replacedExercise == Fix.bench && saved.sets[1].replacementReason == .machineBusy)
     }
 }
+
+/// Un exercice tenu se compte en secondes : le remplaçant garde l'unité, ou repart de la fourchette d'un exercice ajouté.
+extension ReplacementTests {
+    private var skiErg: ExerciseReference { .content(id: "ski-erg") }
+    private var rowing: ExerciseReference { .content(id: "rowing-machine") }
+    private var wallBall: ExerciseReference { .content(id: "wall-ball") }
+
+    private func liveSession(_ reference: ExerciseReference, reps: ClosedRange<Int>) -> LiveSession {
+        Fix.session(Fix.launch(Fix.day([Fix.exercise(reference, sets: 4, reps: reps)]), nil))
+    }
+
+    private func workingSets(replacing reference: ExerciseReference, reps: ClosedRange<Int>,
+                             with replacement: ExerciseReference) throws -> [LiveSet] {
+        let session = liveSession(reference, reps: reps)
+        let replaced = try #require(ReplacementPlanner.replacement(
+            of: session.exercises[0], with: replacement, reason: .machineBusy, directory: Fix.directory, history: [],
+            settings: nil, profile: Fix.profile(), policy: session.policy))
+        return replaced.sets.filter { $0.setType == .working }
+    }
+
+    @Test func aTimedReplacementKeepsTheSeconds() throws {
+        // 4 × 60 s de SkiErg font 4 × 60 s de rameur, pas 4 × 8 s.
+        let sets = try workingSets(replacing: skiErg, reps: 60...60, with: rowing)
+        #expect(sets.map(\.proposed.durationSeconds) == [60, 60, 60, 60])
+        #expect(sets.allSatisfy { $0.proposed.reps == nil && $0.proposed.weightKg == nil })
+        let skiErgs = liveSession(skiErg, reps: 60...60)
+        #expect(ReplacementPlanner.targetRange(of: skiErgs.exercises[0].sets, from: skiErgs.exercises[0], to: true) == 60...60)
+    }
+
+    @Test func repsReplacedByATimedExerciseStartFromTheAddedSeconds() throws {
+        // 4 × 15–20 wall balls ne font pas 4 × 15–20 s de SkiErg : 30 à 60 s, comme un exercice ajouté.
+        let sets = try workingSets(replacing: wallBall, reps: 15...20, with: skiErg)
+        #expect(sets.map(\.proposed.durationSeconds) == [30, 30, 30, 30])
+        #expect(sets.allSatisfy { $0.proposed.reps == nil && $0.proposed.weightKg == nil })
+        let wallBalls = liveSession(wallBall, reps: 15...20)
+        #expect(ReplacementPlanner.targetRange(of: wallBalls.exercises[0].sets, from: wallBalls.exercises[0], to: true) == 30...60)
+    }
+
+    @Test func secondsReplacedByARepsExerciseStartFromTheAddedReps() throws {
+        let sets = try workingSets(replacing: skiErg, reps: 60...60, with: wallBall)
+        #expect(sets.map(\.proposed.reps) == [8, 8, 8, 8])
+        #expect(sets.allSatisfy { $0.proposed.durationSeconds == nil })
+        let skiErgs = liveSession(skiErg, reps: 60...60)
+        #expect(ReplacementPlanner.targetRange(of: skiErgs.exercises[0].sets, from: skiErgs.exercises[0], to: false) == 8...12)
+    }
+}
