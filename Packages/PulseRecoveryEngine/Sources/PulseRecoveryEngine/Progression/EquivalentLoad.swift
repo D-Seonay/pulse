@@ -16,7 +16,7 @@ public enum EquivalentLoad {
         case .cable: 0.7
         case .dumbbell: 0.4
         case .kettlebell: 0.35
-        case .band, .bodyweight: nil
+        case .band, .bodyweight, .medicineBall: nil
         }
     }
 

@@ -13,7 +13,7 @@ private final class Marker {}
 
 @Test func bundledLibraryLoads() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    #expect(lib.contentVersion == "1.2.0")
+    #expect(lib.contentVersion == "1.3.0")
     #expect(lib.exercise(id: "does-not-exist") == nil)
     #expect(lib.programTemplate(id: "does-not-exist") == nil)
 }

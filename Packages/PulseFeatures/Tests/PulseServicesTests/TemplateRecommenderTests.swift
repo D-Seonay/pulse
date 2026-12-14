@@ -69,7 +69,9 @@ struct TemplateRecommenderTests {
 
     @Test func allowedEquipmentByAccess() {
         #expect(EquipmentAccess.fullGym.allowedEquipment == Set(Equipment.allCases))
-        #expect(EquipmentAccess.homeGym.allowedEquipment == [.dumbbell, .kettlebell, .band, .bodyweight])
+        #expect(EquipmentAccess.homeGym.allowedEquipment == [.dumbbell, .kettlebell, .medicineBall, .band, .bodyweight])
         #expect(EquipmentAccess.bodyweight.allowedEquipment == [.bodyweight])
+        #expect(EquipmentAccess.homeGym.allowedEquipment.contains(.medicineBall))
+        #expect(!EquipmentAccess.bodyweight.allowedEquipment.contains(.medicineBall))
     }
 }

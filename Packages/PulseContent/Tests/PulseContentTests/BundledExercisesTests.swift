@@ -40,8 +40,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
                                            .superset, .runTarget, .suggestedWeek, .sessionsPerWeek, .dayID]
     let issues = ContentValidator.issues(in: lib, ignoring: templateRules)
     #expect(issues.isEmpty, Comment(rawValue: issues.map(\.description).joined(separator: "\n")))
-    #expect(lib.exercises.count == 93)
-    #expect(lib.activeExercises.count == 93)
+    #expect(lib.exercises.count == 100)
+    #expect(lib.activeExercises.count == 100)
     for pattern in MovementPattern.allCases {
         #expect(lib.exercises.filter { $0.pattern == pattern }.count >= 4, Comment(rawValue: pattern.rawValue))
     }
@@ -82,15 +82,27 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
         == ["cable-curl", "ez-bar-preacher-curl", "hammer-curl-dumbbell"])
 }
 
-@Test func catalogHas93ValidExercises() throws {
+@Test func catalogHas100ValidExercises() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    #expect(lib.exercises.count == 93)
-    #expect(lib.contentVersion == "1.2.0")
+    #expect(lib.exercises.count == 100)
+    #expect(lib.contentVersion == "1.3.0")
     #expect(ContentValidator.issues(in: lib).isEmpty)
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)
     #expect(["plank", "side-plank", "copenhagen-plank"].allSatisfy { lib.exercise(id: $0)?.tracksDuration == true })
     #expect(lib.exercises.filter(\.tracksDuration).count == 3)
+}
+
+@Test func hyroxStationsReplaceOnlyByStations() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let stations = ["ski-erg", "rowing-machine", "sled-push", "sled-pull", "farmers-carry", "burpee-broad-jump", "wall-ball"]
+    #expect(lib.exercises.filter { $0.pattern == .conditioning }.map(.id) == stations)
+    for id in stations {
+        let exercise = try #require(lib.exercise(id: id))
+        #expect(exercise.alternatives.allSatisfy { lib.exercise(id: $0)?.pattern == .conditioning }, Comment(rawValue: id))
+    }
+    #expect(lib.exercise(id: "wall-ball")?.equipment == .medicineBall)
+    #expect(lib.exercise(id: "ski-erg")?.tracksDuration == true && lib.exercise(id: "wall-ball")?.tracksDuration == false)
 }
 
 private struct AddedExercise {
