@@ -97,7 +97,7 @@ private let specTemplateJSON = Data("""
 @Test func enumCountsMatchSpec() {
     #expect(Muscle.allCases.count == 20)
     #expect(Equipment.allCases.count == 9)
-    #expect(MovementPattern.allCases.count == 19)
+    #expect(MovementPattern.allCases.count == 20)
     #expect(BodyRegion.allCases.count == 3)
     #expect(LoadKind.allCases.count == 3)
 }

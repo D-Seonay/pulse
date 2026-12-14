@@ -113,6 +113,11 @@ public final class RoutineEditorModel {
         directory.info(reference)?.tracksDuration ?? false
     }
 
+    /// Une machine de cardio se règle à la minute.
+    public func isCardio(_ reference: ExerciseReference) -> Bool {
+        directory.info(reference)?.pattern.isCardio ?? false
+    }
+
     /// Vrai si l'exercice `index` est en super set avec le suivant.
     public func isSuperset(at index: Int) -> Bool {
         guard day.exercises.indices.contains(index), day.exercises.indices.contains(index + 1),

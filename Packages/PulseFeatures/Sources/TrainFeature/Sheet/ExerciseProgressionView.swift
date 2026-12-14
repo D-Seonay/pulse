@@ -25,7 +25,10 @@ struct ProgressionPane: View {
             if model.trendState != .unavailable {
                 LongTermGoalCard(model: model)
             }
-            IncrementCard(model: model)
+            // Une machine de cardio n'a ni charge ni progression proposée : seul le RPE reste à régler.
+            if model.info?.pattern.isCardio != true {
+                IncrementCard(model: model)
+            }
             ExerciseOptionsCard(model: model)
             sessions
         }

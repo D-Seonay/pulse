@@ -15,8 +15,8 @@ public enum RoutineIssue: Sendable, Equatable {
 public enum RoutineRules {
     public static let sets = 1...10
     public static let reps = 1...30
-    /// Les bornes d'un exercice tenu, en secondes.
-    public static let seconds = 5...600
+    /// Les bornes d'un exercice tenu, en secondes : de 5 s de gainage à 90 min de cardio.
+    public static let seconds = 5...5_400
     public static let rpe = 6.0...10.0
     public static let rpeStep = 0.5
     public static let rest = 0...300
@@ -40,6 +40,13 @@ public enum RoutineRules {
             issues.append(.setTargets)
         }
         return issues
+    }
+
+    /// Ce que Pulse donne à un exercice ajouté sans plan : 3 séries de 8 à 12 répétitions, 3 séries de 30 à 60 s pour un exercice
+    /// tenu, une série de 10 à 20 min pour une machine de cardio.
+    public static func defaultTarget(for info: ExerciseInfo?) -> (sets: Int, range: ClosedRange<Int>) {
+        if info?.pattern.isCardio == true { return (1, 600...1_200) }
+        return info?.tracksDuration == true ? (3, 30...60) : (3, 8...12)
     }
 
     /// `seconds` arrondi au pas de `restStep` et ramené dans `rest` : le repos par défaut d'un exercice (jusqu'à 600 s pour un

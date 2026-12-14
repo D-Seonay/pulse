@@ -40,8 +40,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
                                            .superset, .runTarget, .suggestedWeek, .sessionsPerWeek, .dayID]
     let issues = ContentValidator.issues(in: lib, ignoring: templateRules)
     #expect(issues.isEmpty, Comment(rawValue: issues.map(\.description).joined(separator: "\n")))
-    #expect(lib.exercises.count == 94)
-    #expect(lib.activeExercises.count == 94)
+    #expect(lib.exercises.count == 101)
+    #expect(lib.activeExercises.count == 101)
     for pattern in MovementPattern.allCases {
         #expect(lib.exercises.filter { $0.pattern == pattern }.count >= 4, Comment(rawValue: pattern.rawValue))
     }
@@ -70,7 +70,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
         "reverse-lunge-dumbbell": [.knees], "leg-extension-machine": [.knees], "single-leg-extension-machine": [.knees],
         "push-up": [.wrists], "barbell-curl": [.wrists], "wrist-curl-barbell": [.wrists], "reverse-wrist-curl-barbell": [.wrists],
         "assisted-dips-machine": [.shoulders], "back-extension-machine": [.lowerBack], "hyperextension": [.lowerBack],
-        "seated-wrist-curl-dumbbell": [.wrists]
+        "seated-wrist-curl-dumbbell": [.wrists],
+        "treadmill": [.knees], "stair-climber": [.knees], "rowing-machine": [.lowerBack]
     ]
     let tagged = ContentLibrary.bundled.exercises.filter { !$0.riskAreas.isEmpty }
     let actual = Dictionary(uniqueKeysWithValues: tagged.map { ($0.id, $0.riskAreas) })
@@ -82,15 +83,15 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
         == ["cable-curl", "ez-bar-preacher-curl", "hammer-curl-dumbbell"])
 }
 
-@Test func catalogHas93ValidExercises() throws {
+@Test func catalogHas101ValidExercises() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    #expect(lib.exercises.count == 94)
-    #expect(lib.contentVersion == "1.5.0")
+    #expect(lib.exercises.count == 101)
+    #expect(lib.contentVersion == "1.6.0")
     #expect(ContentValidator.issues(in: lib).isEmpty)
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)
     #expect(["plank", "side-plank", "copenhagen-plank"].allSatisfy { lib.exercise(id: $0)?.tracksDuration == true })
-    #expect(lib.exercises.filter(\.tracksDuration).count == 3)
+    #expect(lib.exercises.filter(\.tracksDuration).count == 10)
 }
 
 private struct AddedExercise {
@@ -151,4 +152,18 @@ private func added(_ id: String, _ pattern: MovementPattern, _ equipment: Equipm
     #expect(exercise.name.fr == "Développé décliné iso-latéral")
     #expect(exercise.illustration == "seated-decline-press")
     #expect(exercise.alternatives.first == "decline-chest-press-machine")
+}
+
+@Test func cardioMachinesAreTimedAndUnloaded() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let ids = ["treadmill", "stair-climber", "rowing-machine", "elliptical-trainer", "stationary-bike", "recumbent-bike", "air-bike"]
+    expectCounts([.cardio: ids.count], in: lib)
+    for id in ids {
+        let exercise = try #require(lib.exercise(id: id), Comment(rawValue: id))
+        #expect(exercise.pattern.isCardio && exercise.tracksDuration, Comment(rawValue: id))
+        #expect(exercise.loadKind == .bodyweight && exercise.equipment == .machine, Comment(rawValue: id))
+        #expect(exercise.alternatives.allSatisfy(ids.contains), Comment(rawValue: id))
+    }
+    #expect(lib.exercise(id: "treadmill")?.name.fr == "Tapis de course")
+    #expect(lib.exercise(id: "rowing-machine")?.name.en == "Rowing Machine")
 }

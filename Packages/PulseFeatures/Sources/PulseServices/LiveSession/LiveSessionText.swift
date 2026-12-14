@@ -25,6 +25,20 @@ public enum SetDurationText {
             : String(localized: "\(minutes) minutes", bundle: .module)
         return rest == 0 ? minutesText : String(localized: "\(minutesText) \(rest)", bundle: .module)
     }
+
+    /// La fourchette écrite d'un exercice tenu : « 30–60 s », « 45 s », ou « 10–20 min » quand les deux bornes tombent sur des
+    /// minutes entières (une machine de cardio).
+    public static func range(min low: Int, max high: Int) -> String {
+        let inMinutes = isInMinutes(low) && isInMinutes(high)
+        let scale = inMinutes ? 60 : 1
+        let values = low == high ? "\(low / scale)" : "\(low / scale)\u{2013}\(high / scale)"
+        return values + (inMinutes ? " min" : " s")
+    }
+
+    /// Vrai pour une durée qui se dit en minutes entières : une minute ou plus, sans secondes.
+    public static func isInMinutes(_ seconds: Int) -> Bool {
+        seconds >= 60 && seconds.isMultiple(of: 60)
+    }
 }
 
 /// Les textes d'un exercice en séance : « précédent » par série, « Dernière fois… » et la ligne qui dit ce que le jour a changé.

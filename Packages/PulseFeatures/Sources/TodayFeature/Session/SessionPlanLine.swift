@@ -29,10 +29,12 @@ struct SessionPlanLine: Equatable {
         return directory.name(of: reference, fallback: fallback)
     }
 
-    /// « 3 × 6–10 », ou « 4 × 8 » quand la fourchette n'en est pas une ; « 3 × 30–60 s » pour un exercice tenu en secondes.
+    /// « 3 × 6–10 », ou « 4 × 8 » quand la fourchette n'en est pas une ; « 3 × 30–60 s » pour un exercice tenu en secondes,
+    /// « 1 × 10–20 min » pour une machine de cardio.
     private static func prescription(_ exercise: RoutineExercise, held: Bool) -> String {
+        if held { return "\(exercise.sets) × " + SetDurationText.range(min: exercise.repsMin, max: exercise.repsMax) }
         let reps = exercise.repsMin == exercise.repsMax ? "\(exercise.repsMin)" : "\(exercise.repsMin)–\(exercise.repsMax)"
-        return "\(exercise.sets) × \(reps)" + (held ? " s" : "")
+        return "\(exercise.sets) × \(reps)"
     }
 
     /// « repos 2 min 45 » ; « super set, sans repos » avant un autre membre du groupe, « super set · repos 1 min » après le dernier.

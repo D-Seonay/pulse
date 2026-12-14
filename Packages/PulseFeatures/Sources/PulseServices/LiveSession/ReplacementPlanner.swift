@@ -6,7 +6,6 @@ import PulseRecoveryEngine
 /// prêt à saisir. Pur : l'historique, les réglages et le profil sont lus avant l'appel.
 public enum ReplacementPlanner {
     public static let alternativeCount = 3
-    static let defaultReps = 8...12
 
     /// Jusqu'à trois alternatives : celles que le contenu donne pour l'exercice, puis d'autres exercices du même plan de
     /// mouvement, toutes faisables avec le matériel du profil et sans zone à risque qu'il déclare douloureuse, ni zone d'une
@@ -33,18 +32,28 @@ public enum ReplacementPlanner {
 
     // swiftlint:disable function_parameter_count
     /// Les séries restantes de `exercise` passées à `reference` : autant de séries de travail que celles qui n'étaient pas
-    /// validées, la même fourchette de répétitions, le même repos et le même plafond de RPE. Avec un historique, les valeurs
-    /// proposées viennent de lui (§8.1) ; sans, de la charge équivalente au 1RM estimé de l'exercice remplacé, affichée comme
-    /// une proposition à ajuster. `nil` quand il ne reste aucune série à remplacer. `loadFactor` baisse les charges venues de
-    /// l'historique comme au lancement (0,9 en décharge) ; la charge équivalente part de l'exercice remplacé, déjà baissé.
+    /// validées, la même fourchette de répétitions (ou de secondes), le même repos et le même plafond de RPE. Un remplaçant d'une
+    /// autre sorte (une machine de cardio pour un exercice chargé, un exercice tenu pour des répétitions) prend sa cible par
+    /// défaut (`RoutineRules.defaultTarget(for:)`). Avec un historique, les valeurs proposées viennent de lui (§8.1) ; sans, de
+    /// la charge équivalente au 1RM estimé de l'exercice remplacé, affichée comme une proposition à ajuster. `nil` quand il ne
+    /// reste aucune série à remplacer. `loadFactor` baisse les charges venues de l'historique comme au lancement (0,9 en
+    /// décharge) ; la charge équivalente part de l'exercice remplacé, déjà baissé.
     public static func replacement(of exercise: LiveExercise, with reference: ExerciseReference, reason: ReplacementReason,
                                    directory: ExerciseDirectory, history: [WorkoutSet], settings: ExerciseSettings?,
                                    profile: UserProfile?, policy: ProgressionPolicy, loadFactor: Double = 1) -> LiveExercise? {
         let remaining = exercise.sets.filter { $0.setType != .warmup && $0.completedAt == nil }
         guard !remaining.isEmpty else { return nil }
-        let reps = remaining.compactMap { $0.proposed.reps ?? $0.reps }
-        let range = (reps.min() ?? defaultReps.lowerBound)...(reps.max() ?? defaultReps.upperBound)
-        let routineExercise = RoutineExercise(order: 0, exercise: reference, sets: remaining.count, repsMin: range.lowerBound,
+        let info = directory.info(reference)
+        let fallback = RoutineRules.defaultTarget(for: info)
+        let sameKind = exercise.tracksDuration == (info?.tracksDuration ?? false)
+            && exercise.showsLoad == !(info?.pattern.isCardio ?? false)
+        let values = remaining.compactMap { set in
+            exercise.tracksDuration ? set.proposed.durationSeconds ?? set.durationSeconds : set.proposed.reps ?? set.reps
+        }
+        let range = sameKind ? (values.min() ?? fallback.range.lowerBound)...(values.max() ?? fallback.range.upperBound)
+            : fallback.range
+        let routineExercise = RoutineExercise(order: 0, exercise: reference, sets: sameKind ? remaining.count : fallback.sets,
+                                              repsMin: range.lowerBound,
                                               repsMax: range.upperBound, targetRPE: exercise.rpeCap ?? 8,
                                               restSeconds: exercise.restSeconds)
         var replacement = LiveSessionPlanner.exercise(

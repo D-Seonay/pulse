@@ -121,6 +121,16 @@
         }
       }
     },
+    "Cardio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cardio"
+          }
+        }
+      }
+    },
     "Charge externe" : {
       "localizations" : {
         "en" : {

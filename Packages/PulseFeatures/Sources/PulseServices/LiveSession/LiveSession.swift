@@ -250,10 +250,18 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     /// Pour un remplaçant entré dans un super set en cours : les tours que l'exercice remplacé avait déjà faits. Sa première
     /// série de travail est celle du tour suivant, pas du premier. `nil` vaut 0 ; optionnel, comme `loadDrop`.
     public var roundOffset: Int?
+    /// Faux pour une machine de cardio : la série n'a pas de colonne de charge. `nil` la montre, comme une séance enregistrée
+    /// avant.
+    public var tracksLoad: Bool?
 
     /// Vrai quand la ligne de série montre la case du RPE.
     public var asksRPE: Bool {
         rpeEnabled ?? true
+    }
+
+    /// Vrai quand la ligne de série montre la case de la charge.
+    public var showsLoad: Bool {
+        tracksLoad ?? true
     }
 
     public init(id: UUID = UUID(), exercise: ExerciseReference, name: String, loadKind: LoadKind, tracksDuration: Bool,
@@ -262,7 +270,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
                 sets: [LiveSet],
                 warmupPlan: LiveWarmupPlan? = nil, replacedExercise: ExerciseReference? = nil,
                 replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil, barType: BarType? = nil,
-                rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil) {
+                rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil, tracksLoad: Bool? = nil) {
         self.id = id
         self.exercise = exercise
         self.name = name
@@ -285,6 +293,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         self.barType = barType
         self.rpeEnabled = rpeEnabled
         self.longTermGoal = longTermGoal
+        self.tracksLoad = tracksLoad
     }
 }
 

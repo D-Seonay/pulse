@@ -66,6 +66,7 @@ extension MovementPattern {
         case .calfRaise: String(localized: "Mollets", bundle: .module)
         case .coreFlexion: String(localized: "Flexion du tronc", bundle: .module)
         case .coreStability: String(localized: "Gainage", bundle: .module)
+        case .cardio: String(localized: "Cardio", bundle: .module)
         }
     }
 }

@@ -272,7 +272,8 @@ public final class LiveSessionModel {
         if field.kind == .weight {
             self.focus(KeypadField(exercise: exercise.id, set: field.set, kind: valueKind))
         } else if index + 1 < exercise.sets.count {
-            self.focus(KeypadField(exercise: exercise.id, set: exercise.sets[index + 1].id, kind: .weight))
+            self.focus(KeypadField(exercise: exercise.id, set: exercise.sets[index + 1].id,
+                                   kind: exercise.showsLoad ? .weight : valueKind))
         } else {
             focus = nil
         }

@@ -148,19 +148,20 @@ struct RoutineExerciseEditor: View {
     @ViewBuilder
     private func repetitions(_ exercise: RoutineExercise) -> some View {
         let held = model.tracksDuration(exercise.exercise)
+        let step = model.isCardio(exercise.exercise) ? 60 : (held ? 5 : 1)
         if let targets = exercise.setTargets {
             ForEach(Array(targets.enumerated()), id: \.offset) { position, target in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(String(localized: "Série \(position + 1)", bundle: .module))
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(PulsePalette.text2)
-                    RangeSteppers(target: target, held: held, setNumber: position + 1) {
+                    RangeSteppers(target: target, held: held, step: step, setNumber: position + 1) {
                         model.updateSetTarget($0, set: position, at: index)
                     }
                 }
             }
         } else {
-            RangeSteppers(target: SetTarget(repsMin: exercise.repsMin, repsMax: exercise.repsMax), held: held) {
+            RangeSteppers(target: SetTarget(repsMin: exercise.repsMin, repsMax: exercise.repsMax), held: held, step: step) {
                 model.setRange($0, at: index)
             }
         }
@@ -176,17 +177,18 @@ struct RoutineExerciseEditor: View {
 private struct RangeSteppers: View {
     let target: SetTarget
     let held: Bool
+    /// Le pas : une répétition, 5 s pour un exercice tenu, une minute pour une machine de cardio.
+    let step: Int
     /// Le numéro de la série (à partir de 1) quand la fourchette est propre à une série ; `nil` pour la fourchette commune.
     var setNumber: Int?
     let onChange: (SetTarget) -> Void
 
     var body: some View {
         let bounds = held ? RoutineRules.seconds : RoutineRules.reps
-        let step = held ? 5 : 1
-        let unit = held ? String(localized: "s", bundle: .module) : String(localized: "reps", bundle: .module)
         Stepper(value: Binding(get: { target.repsMin }, set: { onChange(SetTarget(repsMin: $0, repsMax: max($0, target.repsMax))) }),
                 in: bounds, step: step) {
-            Text(String(localized: "Minimum : \(target.repsMin) \(unit)", bundle: .module))
+            let low = shown(target.repsMin)
+            Text(String(localized: "Minimum : \(low.value) \(low.unit)", bundle: .module))
                 .foregroundStyle(PulsePalette.text)
         }
         .accessibilityLabel(TrainText.rangeStepperLabel(isMaximum: false, tracksDuration: held, setNumber: setNumber))
@@ -194,12 +196,20 @@ private struct RangeSteppers: View {
         .frame(minHeight: 44)
         Stepper(value: Binding(get: { target.repsMax }, set: { onChange(SetTarget(repsMin: min(target.repsMin, $0), repsMax: $0)) }),
                 in: bounds, step: step) {
-            Text(String(localized: "Maximum : \(target.repsMax) \(unit)", bundle: .module))
+            let high = shown(target.repsMax)
+            Text(String(localized: "Maximum : \(high.value) \(high.unit)", bundle: .module))
                 .foregroundStyle(PulsePalette.text)
         }
         .accessibilityLabel(TrainText.rangeStepperLabel(isMaximum: true, tracksDuration: held, setNumber: setNumber))
         .accessibilityValue(TrainText.rangeStepperValue(target.repsMax, tracksDuration: held))
         .frame(minHeight: 44)
+    }
+
+    /// La valeur affichée et son unité : « 8 reps », « 30 s », « 20 min » pour une machine de cardio réglée à la minute.
+    private func shown(_ value: Int) -> (value: Int, unit: String) {
+        guard held else { return (value, String(localized: "reps", bundle: .module)) }
+        if step == 60, SetDurationText.isInMinutes(value) { return (value / 60, "min") }
+        return (value, String(localized: "s", bundle: .module))
     }
 }
 
@@ -210,7 +220,7 @@ extension RoutineIssue {
         case .sets:
             String(localized: "Entre 1 et 10 séries.", bundle: .module)
         case .reps where tracksDuration:
-            String(localized: "Entre 5 et 600 secondes, le minimum sous le maximum.", bundle: .module)
+            String(localized: "Entre 5 secondes et 90 minutes, le minimum sous le maximum.", bundle: .module)
         case .reps:
             String(localized: "Entre 1 et 30 répétitions, le minimum sous le maximum.", bundle: .module)
         case .rpe:

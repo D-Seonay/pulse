@@ -56,6 +56,13 @@ public enum MovementPattern: String, Sendable, Codable, CaseIterable {
     case calfRaise
     case coreFlexion
     case coreStability
+    /// Cardio machines (treadmill, rower, bike…): a set is timed, carries no load and does not progress automatically.
+    case cardio
+}
+
+public extension MovementPattern {
+    /// True for cardio machines: the set is logged as a duration, with no load column and no automatic progression.
+    var isCardio: Bool { self == .cardio }
 }
 
 /// Haut, bas du corps ou tronc : fixe l'incrément de progression par défaut.

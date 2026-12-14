@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "1.5.0",
+  "contentVersion": "1.6.0",
   "exercises": [
     {
       "id": "bench-press-barbell",
@@ -7814,6 +7814,570 @@
           },
           "emphasis": [
             "forearms"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "treadmill",
+      "name": {
+        "fr": "Tapis de course",
+        "en": "Treadmill"
+      },
+      "primaryMuscles": [
+        "quads",
+        "calves"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "glutes",
+        "hipFlexors"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Regard devant soi, buste droit, épaules relâchées.",
+          "Pied sous le bassin, foulée courte et légère.",
+          "Lâcher les poignées : les bras balancent librement."
+        ],
+        "en": [
+          "Eyes forward, chest up, shoulders relaxed.",
+          "Feet land under the hips, short and light strides.",
+          "Let go of the handrails: the arms swing freely."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Se tenir aux poignées en pente, ce qui annule l'effort.",
+          "Attaquer par le talon loin devant le corps."
+        ],
+        "en": [
+          "Holding the handrails on an incline, which cancels the effort.",
+          "Striking heel-first far in front of the body."
+        ]
+      },
+      "alternatives": [
+        "elliptical-trainer",
+        "stair-climber",
+        "stationary-bike"
+      ],
+      "riskAreas": [
+        "knees"
+      ],
+      "tracksDuration": true,
+      "illustration": "treadmill-run",
+      "variants": [
+        {
+          "name": {
+            "fr": "Marche inclinée",
+            "en": "Incline walk"
+          },
+          "effect": {
+            "fr": "Pente de 8 à 12 % en marchant : fessiers et ischios travaillent davantage, sans impact.",
+            "en": "8 to 12% incline at a walk: glutes and hamstrings work harder, without impact."
+          },
+          "emphasis": [
+            "glutes",
+            "hamstrings"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Fractionné",
+            "en": "Intervals"
+          },
+          "effect": {
+            "fr": "Alterner sprints courts et récupération : plus intense, en moins de temps.",
+            "en": "Alternate short sprints and recovery: harder, in less time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "stair-climber",
+      "name": {
+        "fr": "Simulateur d'escalier",
+        "en": "Stair Climber"
+      },
+      "primaryMuscles": [
+        "glutes",
+        "quads"
+      ],
+      "secondaryMuscles": [
+        "calves",
+        "hamstrings"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Buste légèrement penché, mains posées sans s'appuyer.",
+          "Poser tout le pied sur la marche et pousser par le talon.",
+          "Choisir une vitesse tenable sans se pendre aux barres."
+        ],
+        "en": [
+          "Torso slightly forward, hands resting without leaning.",
+          "Place the whole foot on the step and drive through the heel.",
+          "Pick a speed you can hold without hanging on the rails."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Porter son poids sur les bras tendus.",
+          "Monter sur la pointe des pieds seulement."
+        ],
+        "en": [
+          "Supporting your weight on locked arms.",
+          "Climbing on the balls of the feet only."
+        ]
+      },
+      "alternatives": [
+        "treadmill",
+        "elliptical-trainer",
+        "stationary-bike"
+      ],
+      "riskAreas": [
+        "knees"
+      ],
+      "tracksDuration": true,
+      "illustration": "stair-climber",
+      "variants": [
+        {
+          "name": {
+            "fr": "Monter une marche sur deux",
+            "en": "Skip a step"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude : fessiers et quadriceps travaillent davantage.",
+            "en": "Longer range: the glutes and quads work harder."
+          },
+          "emphasis": [
+            "glutes",
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Sans les mains",
+            "en": "Hands free"
+          },
+          "effect": {
+            "fr": "Plus de gainage et d'équilibre, à vitesse un peu plus basse.",
+            "en": "More core and balance work, at a slightly lower speed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "rowing-machine",
+      "name": {
+        "fr": "Rameur",
+        "en": "Rowing Machine"
+      },
+      "primaryMuscles": [
+        "quads",
+        "upperBack",
+        "lats"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "glutes",
+        "biceps",
+        "lowerBack"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Pousser d'abord avec les jambes, puis basculer le buste.",
+          "Tirer la poignée vers le bas des côtes, coudes près du corps.",
+          "Revenir dans l'ordre inverse : bras, buste, puis jambes."
+        ],
+        "en": [
+          "Drive with the legs first, then swing the torso back.",
+          "Pull the handle to the lower ribs, elbows close to the body.",
+          "Return in reverse order: arms, torso, then legs."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Tirer avec les bras avant que les jambes aient poussé.",
+          "Arrondir le bas du dos en fin de tirage.",
+          "Résistance au maximum : le tirage devient du renforcement."
+        ],
+        "en": [
+          "Pulling with the arms before the legs have pushed.",
+          "Rounding the lower back at the end of the pull.",
+          "Damper at maximum: the stroke turns into strength work."
+        ]
+      },
+      "alternatives": [
+        "air-bike",
+        "elliptical-trainer",
+        "stationary-bike"
+      ],
+      "riskAreas": [
+        "lowerBack"
+      ],
+      "tracksDuration": true,
+      "illustration": "rowing-machine",
+      "variants": [
+        {
+          "name": {
+            "fr": "Cadence basse, tirage puissant",
+            "en": "Low stroke rate, powerful drive"
+          },
+          "effect": {
+            "fr": "Moins de coups par minute, plus de force : plus de jambes et de dos.",
+            "en": "Fewer strokes per minute, more power: more legs and back."
+          },
+          "emphasis": [
+            "quads",
+            "upperBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Bras seuls",
+            "en": "Arms only"
+          },
+          "effect": {
+            "fr": "Jambes tendues : le haut du dos et les biceps font tout le travail.",
+            "en": "Legs straight: the upper back and biceps do all the work."
+          },
+          "emphasis": [
+            "upperBack",
+            "biceps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elliptical-trainer",
+      "name": {
+        "fr": "Vélo elliptique",
+        "en": "Elliptical Trainer"
+      },
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "calves",
+        "chest",
+        "upperBack"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Buste droit, pieds à plat sur les pédales.",
+          "Pousser et tirer les poignées pour faire travailler le haut.",
+          "Régler la résistance pour garder un mouvement fluide."
+        ],
+        "en": [
+          "Torso upright, feet flat on the pedals.",
+          "Push and pull the handles to work the upper body.",
+          "Set the resistance so the motion stays smooth."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Résistance trop faible : les jambes tournent dans le vide.",
+          "Se pencher en avant sur l'écran."
+        ],
+        "en": [
+          "Resistance too low: the legs spin with no load.",
+          "Leaning forward onto the console."
+        ]
+      },
+      "alternatives": [
+        "treadmill",
+        "stationary-bike",
+        "rowing-machine"
+      ],
+      "tracksDuration": true,
+      "illustration": "elliptical-trainer",
+      "variants": [
+        {
+          "name": {
+            "fr": "Pédaler en arrière",
+            "en": "Pedal backwards"
+          },
+          "effect": {
+            "fr": "Les ischios et les fessiers prennent une plus grande part du travail.",
+            "en": "The hamstrings and glutes take a larger share of the work."
+          },
+          "emphasis": [
+            "hamstrings",
+            "glutes"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Sans les poignées",
+            "en": "No handles"
+          },
+          "effect": {
+            "fr": "Les jambes font tout le travail, avec plus de gainage.",
+            "en": "The legs do all the work, with more core engagement."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stationary-bike",
+      "name": {
+        "fr": "Vélo d'appartement",
+        "en": "Stationary Bike"
+      },
+      "primaryMuscles": [
+        "quads"
+      ],
+      "secondaryMuscles": [
+        "glutes",
+        "hamstrings",
+        "calves"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Selle à hauteur de hanche : jambe presque tendue en bas.",
+          "Genoux dans l'axe des pieds, buste stable.",
+          "Cadence régulière, résistance qui fait vraiment pousser."
+        ],
+        "en": [
+          "Saddle at hip height: leg almost straight at the bottom.",
+          "Knees in line with the feet, torso steady.",
+          "Steady cadence, with resistance you really push against."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Selle trop basse : les genoux remontent haut.",
+          "Balancer les hanches d'un côté à l'autre."
+        ],
+        "en": [
+          "Saddle too low: the knees come up high.",
+          "Rocking the hips from side to side."
+        ]
+      },
+      "alternatives": [
+        "recumbent-bike",
+        "elliptical-trainer",
+        "air-bike"
+      ],
+      "tracksDuration": true,
+      "illustration": "stationary-bike",
+      "variants": [
+        {
+          "name": {
+            "fr": "En danseuse",
+            "en": "Out of the saddle"
+          },
+          "effect": {
+            "fr": "Debout sur les pédales : plus de fessiers et de mollets, plus intense.",
+            "en": "Standing on the pedals: more glutes and calves, more intense."
+          },
+          "emphasis": [
+            "glutes",
+            "calves"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Fractionné",
+            "en": "Intervals"
+          },
+          "effect": {
+            "fr": "Alterner pointes de résistance et récupération : plus intense, en moins de temps.",
+            "en": "Alternate hard bursts and recovery: harder, in less time."
+          }
+        }
+      ]
+    },
+    {
+      "id": "recumbent-bike",
+      "name": {
+        "fr": "Vélo semi-allongé",
+        "en": "Recumbent Bike"
+      },
+      "primaryMuscles": [
+        "quads"
+      ],
+      "secondaryMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Dos calé contre le dossier, mains sur les poignées.",
+          "Siège réglé pour garder un léger pli du genou en avant.",
+          "Pousser la pédale avec tout le pied, cadence régulière."
+        ],
+        "en": [
+          "Back against the backrest, hands on the grips.",
+          "Seat set so the knee stays slightly bent at full reach.",
+          "Push the pedal with the whole foot, steady cadence."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Siège trop près : les genoux montent vers la poitrine.",
+          "Décoller le dos du dossier pour pousser."
+        ],
+        "en": [
+          "Seat too close: the knees rise toward the chest.",
+          "Lifting the back off the backrest to push."
+        ]
+      },
+      "alternatives": [
+        "stationary-bike",
+        "elliptical-trainer",
+        "air-bike"
+      ],
+      "tracksDuration": true,
+      "illustration": "recumbent-bike",
+      "variants": [
+        {
+          "name": {
+            "fr": "Résistance haute",
+            "en": "High resistance"
+          },
+          "effect": {
+            "fr": "Moins de tours, plus de force : les quadriceps et les fessiers chauffent.",
+            "en": "Fewer revolutions, more force: the quads and glutes burn."
+          },
+          "emphasis": [
+            "quads",
+            "glutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "air-bike",
+      "name": {
+        "fr": "Vélo à air",
+        "en": "Air Bike"
+      },
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "chest",
+        "frontDelts",
+        "upperBack"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Pousser et tirer les poignées en même temps que les pédales.",
+          "Buste droit, gainé, sans tirer avec les épaules.",
+          "Plus tu pédales vite, plus l'air résiste : doser l'effort."
+        ],
+        "en": [
+          "Push and pull the handles in time with the pedals.",
+          "Torso upright and braced, without shrugging the shoulders.",
+          "The faster you pedal, the more the fan resists: pace yourself."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Partir trop vite et s'effondrer après une minute.",
+          "Ne bouger que les jambes et laisser les bras suivre."
+        ],
+        "en": [
+          "Starting too fast and fading after a minute.",
+          "Moving only the legs and letting the arms tag along."
+        ]
+      },
+      "alternatives": [
+        "rowing-machine",
+        "stationary-bike",
+        "elliptical-trainer"
+      ],
+      "tracksDuration": true,
+      "illustration": "air-bike",
+      "variants": [
+        {
+          "name": {
+            "fr": "Jambes seules",
+            "en": "Legs only"
+          },
+          "effect": {
+            "fr": "Mains sur le support central : les jambes font tout le travail.",
+            "en": "Hands on the centre post: the legs do all the work."
+          },
+          "emphasis": [
+            "quads"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Bras seuls",
+            "en": "Arms only"
+          },
+          "effect": {
+            "fr": "Pieds sur les repose-pieds : le haut du corps fait tourner la roue.",
+            "en": "Feet on the pegs: the upper body drives the fan."
+          },
+          "emphasis": [
+            "chest",
+            "upperBack"
           ]
         }
       ]

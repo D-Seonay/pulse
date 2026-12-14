@@ -11,7 +11,7 @@ struct RoutineRulesTests {
     }
 
     @Test func rangesMatchTheSpec() {
-        #expect(RoutineRules.sets == 1...10 && RoutineRules.reps == 1...30 && RoutineRules.seconds == 5...600)
+        #expect(RoutineRules.sets == 1...10 && RoutineRules.reps == 1...30 && RoutineRules.seconds == 5...5_400)
         #expect(RoutineRules.rpe == 6.0...10.0 && RoutineRules.rest == 0...300)
         #expect(RoutineRules.rpeStep == 0.5 && RoutineRules.restStep == 15)
         #expect(RoutineRules.overallRPE == 1...10)
@@ -35,7 +35,7 @@ struct RoutineRulesTests {
         #expect(RoutineRules.issues(in: exercise(reps: 0...12), tracksDuration: false) == [.reps])
         #expect(RoutineRules.issues(in: exercise(reps: 30...60), tracksDuration: false) == [.reps])
         #expect(RoutineRules.issues(in: exercise(reps: 4...60), tracksDuration: true) == [.reps])
-        #expect(RoutineRules.issues(in: exercise(reps: 30...601), tracksDuration: true) == [.reps])
+        #expect(RoutineRules.issues(in: exercise(reps: 30...5_401), tracksDuration: true) == [.reps])
     }
 
     @Test func invertedRangesAreReportedWithoutTrapping() {

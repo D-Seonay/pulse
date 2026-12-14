@@ -3,7 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Une série : le numéro (son menu change le type), le précédent, la charge, les répétitions (ou secondes), le RPE et la coche.
+/// Une série : le numéro (son menu change le type), le précédent, la charge (sauf sur une machine de cardio), les répétitions
+/// (ou secondes), le RPE et la coche.
 /// Les cibles font 56 pt de haut et au moins 44 de large. Dès `xLarge`, la ligne passe sur deux lignes et chaque cellule
 /// porte son titre.
 struct LiveSetRow: View {
@@ -42,7 +43,9 @@ struct LiveSetRow: View {
                         checkButton
                     }
                     HStack(alignment: .bottom, spacing: 8) {
-                        titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
+                        if exercise.showsLoad {
+                            titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
+                        }
                         titled(Self.cellTitle(for: valueKind, loadKind: exercise.loadKind)) { valueCell }
                         if exercise.asksRPE {
                             titled(String(localized: "RPE", bundle: .module)) { rpeCell }
@@ -53,7 +56,7 @@ struct LiveSetRow: View {
                 HStack(spacing: 6) {
                     typeMenu
                     previous
-                    weightCell
+                    if exercise.showsLoad { weightCell }
                     valueCell
                     if exercise.asksRPE { rpeCell }
                     checkButton
