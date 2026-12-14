@@ -90,13 +90,13 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)
     #expect(["plank", "side-plank", "copenhagen-plank"].allSatisfy { lib.exercise(id: $0)?.tracksDuration == true })
-    #expect(lib.exercises.filter(\.tracksDuration).count == 3)
+    #expect(lib.exercises.filter(\.tracksDuration).count == 8)
 }
 
 @Test func hyroxStationsReplaceOnlyByStations() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     let stations = ["ski-erg", "rowing-machine", "sled-push", "sled-pull", "farmers-carry", "burpee-broad-jump", "wall-ball"]
-    #expect(lib.exercises.filter { $0.pattern == .conditioning }.map(.id) == stations)
+    #expect(lib.exercises.filter { $0.pattern == .conditioning }.map(\.id) == stations)
     for id in stations {
         let exercise = try #require(lib.exercise(id: id))
         #expect(exercise.alternatives.allSatisfy { lib.exercise(id: $0)?.pattern == .conditioning }, Comment(rawValue: id))
