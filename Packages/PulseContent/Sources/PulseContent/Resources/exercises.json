@@ -4612,7 +4612,7 @@
       "region": "upper",
       "isCompound": true,
       "isUnilateral": false,
-      "loadKind": "bodyweight",
+      "loadKind": "external",
       "defaultIncrementKg": 2.5,
       "defaultRestSeconds": 90,
       "cues": {
@@ -4667,7 +4667,7 @@
       "region": "upper",
       "isCompound": true,
       "isUnilateral": false,
-      "loadKind": "bodyweight",
+      "loadKind": "external",
       "defaultIncrementKg": 2.5,
       "defaultRestSeconds": 90,
       "cues": {

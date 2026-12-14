@@ -103,6 +103,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
     }
     #expect(lib.exercise(id: "wall-ball")?.equipment == .medicineBall)
     #expect(lib.exercise(id: "ski-erg")?.tracksDuration == true && lib.exercise(id: "wall-ball")?.tracksDuration == false)
+    // Une machine d'endurance n'a pas de lest : sans charge saisie, rien n'est proposé.
+    #expect(["ski-erg", "rowing-machine"].allSatisfy { lib.exercise(id: $0)?.loadKind == .external })
 }
 
 private struct AddedExercise {

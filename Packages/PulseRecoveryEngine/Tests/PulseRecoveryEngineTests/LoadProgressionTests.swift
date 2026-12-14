@@ -328,4 +328,15 @@ extension LoadProgressionTests {
         #expect(ballasted.loadAdjustment?.reason
                 == "Développé couché à la barre : 12 répétitions à RPE 9 la dernière fois, même charge pour confirmer")
     }
+
+    @Test func anErgWithoutALoadProposesNoWeight() {
+        // SkiErg, rameur : une charge externe jamais saisie. 60 s atteintes en 60–60 : ni lest proposé, ni hausse.
+        let last = [done(nil, nil, seconds: 60), done(nil, nil, seconds: 60)]
+        let proposal = propose(routine(sets: 2, range: 60...60), last: last, kind: .external, timed: true)
+        #expect(proposal.sets.map(\.weightKg) == [nil, nil])
+        #expect(proposal.sets.map(\.durationSeconds) == [60, 60])
+        #expect(proposal.sets.map(\.reps) == [nil, nil])
+        #expect(proposal.sets.map(\.isIncrease) == [false, false])
+        #expect(proposal.loadAdjustment == nil)
+    }
 }

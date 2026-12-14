@@ -101,8 +101,8 @@ Les exercices, à reprendre tels quels. Les consignes et les erreurs sont rédig
 
 | id | fr / en | primary | secondary | equipment | region | compound | loadKind | incr. | rest | tracksDuration | alternatives |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `ski-erg` | SkiErg / SkiErg | lats, triceps | abs, glutes, upperBack | machine | upper | oui | bodyweight | 2.5 | 90 | oui | rowing-machine, sled-pull, burpee-broad-jump |
-| `rowing-machine` | Rameur / Rowing Machine | upperBack, lats | quads, glutes, biceps, abs | machine | upper | oui | bodyweight | 2.5 | 90 | oui | ski-erg, sled-pull, farmers-carry |
+| `ski-erg` | SkiErg / SkiErg | lats, triceps | abs, glutes, upperBack | machine | upper | oui | external | 2.5 | 90 | oui | rowing-machine, sled-pull, burpee-broad-jump |
+| `rowing-machine` | Rameur / Rowing Machine | upperBack, lats | quads, glutes, biceps, abs | machine | upper | oui | external | 2.5 | 90 | oui | ski-erg, sled-pull, farmers-carry |
 | `sled-push` | Poussée de traîneau / Sled Push | quads, glutes | calves, hamstrings, triceps, abs | machine | lower | oui | external | 5 | 120 | oui | sled-pull, wall-ball, burpee-broad-jump |
 | `sled-pull` | Tirage de traîneau / Sled Pull | hamstrings, glutes, upperBack | lats, biceps, forearms, calves | machine | lower | oui | external | 5 | 120 | oui | sled-push, rowing-machine, farmers-carry |
 | `farmers-carry` | Farmer's carry / Farmer's Carry | forearms, traps | abs, obliques, glutes | kettlebell | upper | oui | external | 2.5 | 90 | oui | sled-pull, sled-push, rowing-machine |
