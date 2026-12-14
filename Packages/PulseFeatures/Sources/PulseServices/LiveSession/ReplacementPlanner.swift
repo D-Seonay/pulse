@@ -10,7 +10,7 @@ public enum ReplacementPlanner {
 
     /// Jusqu'à trois alternatives : celles que le contenu donne pour l'exercice, puis d'autres exercices du même plan de
     /// mouvement, toutes faisables avec le matériel du profil et sans zone à risque qu'il déclare douloureuse, ni zone d'une
-    /// douleur en cours (`avoiding`, #245). Les exercices déjà dans la séance sont écartés.
+    /// douleur en cours (`avoiding`, #245). Les exercices de `excluding` (ceux déjà faits ou remplacés dans la séance) sont écartés.
     public static func alternatives(for reference: ExerciseReference, directory: ExerciseDirectory, profile: UserProfile?,
                                     excluding: Set<ExerciseReference>, avoiding: Set<PainArea> = []) -> [ExerciseInfo] {
         guard let original = directory.info(reference) else { return [] }

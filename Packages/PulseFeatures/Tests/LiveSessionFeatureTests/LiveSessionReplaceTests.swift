@@ -64,3 +64,21 @@ import Testing
     #expect(model.session.exercises.map(\.exercise) == [LiveFixture.bench, picked, LiveFixture.pecDeck])
     #expect(!model.isReplacing)
 }
+
+// Changer d'exercice ne repropose pas un exercice déjà fait ou remplacé dans la séance.
+
+@MainActor @Test func theReplacedExerciseIsNotProposedAgain() async throws {
+    let fixture = LiveFixture()
+    try await fixture.seedBenchHistory()
+    let model = try await fixture.startedModel()
+    let bench = model.session.exercises[0]
+    let option = try #require(await model.replacementOptions(for: bench.id, reason: .machineBusy).first)
+    await model.replace(bench.id, with: option.exercise)
+    let replacement = model.session.exercises[0]
+    #expect(replacement.exercise == option.info.reference)
+
+    let options = await model.replacementOptions(for: replacement.id, reason: .machineBusy)
+    #expect(!options.contains { model.usedExercises.contains($0.info.reference) })
+    #expect(!options.contains { $0.info.reference == bench.exercise })
+    #expect(model.usedExercises.isSuperset(of: [bench.exercise, replacement.exercise]))
+}

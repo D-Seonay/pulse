@@ -176,3 +176,13 @@ func userExercise(name: String, isArchived: Bool = false) -> UserExercise {
     _ = (model.results, model.results)
     #expect(model.searchCount == start + 5)
 }
+
+@MainActor @Test func aPickerHidesTheExcludedExercises() async {
+    let excluded: Set<ExerciseReference> = [.content(id: "pec-deck-machine"), .content(id: "bench-press-barbell")]
+    let model = LibraryModel(environment: TrainFixture().environment, mode: .pick(multiple: false), excluding: excluded)
+    await model.load()
+    #expect(model.results.count == ContentLibrary.bundled.activeExercises.count - excluded.count)
+    #expect(!model.results.contains { excluded.contains($0.reference) })
+    model.query = "ecarte"
+    #expect(!model.results.contains { excluded.contains($0.reference) })
+}

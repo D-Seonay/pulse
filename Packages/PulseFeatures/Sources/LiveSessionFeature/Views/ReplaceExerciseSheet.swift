@@ -85,7 +85,9 @@ struct ReplaceExerciseSheet: View {
 
     private var library: some View {
         NavigationStack {
-            LibraryView(model: LibraryModel(environment: model.train, mode: .pick(multiple: false))) { references in
+            // Les exercices déjà faits ou remplacés dans la séance n'y sont pas proposés.
+            LibraryView(model: LibraryModel(environment: model.train, mode: .pick(multiple: false),
+                                            excluding: model.usedExercises)) { references in
                 isSearching = false
                 guard let picked = references.first, let reason, !model.isReplacing else { return }
                 Task {

@@ -14,6 +14,11 @@ extension LiveSessionModel {
         }
     }
 
+    /// Les exercices déjà faits, prévus ou remplacés dans la séance : la bibliothèque ouverte pour remplacer les cache.
+    public var usedExercises: Set<ExerciseReference> {
+        session.usedExercises
+    }
+
     /// Remplace l'exercice par une alternative déjà planifiée. Sans effet pendant un autre remplacement.
     public func replace(_ exercise: UUID, with replacement: LiveExercise) async {
         await replacing {

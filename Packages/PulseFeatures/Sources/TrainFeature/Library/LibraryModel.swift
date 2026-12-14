@@ -20,6 +20,8 @@ public final class LibraryModel {
     private static let recentDays = 30
 
     public let mode: LibraryMode
+    /// Les exercices cachés de la liste : en séance, ceux déjà faits ou remplacés, qu'un remplacement ne doit pas reproposer.
+    public let excluded: Set<ExerciseReference>
     public var query = ""
     /// Groupe musculaire, muscle précis, matériels, type, un côté à la fois, favoris seulement.
     public var filter = ExerciseFilter()
@@ -47,10 +49,12 @@ public final class LibraryModel {
         var countWithoutFilters: Int?
     }
 
-    public init(environment: TrainEnvironment, mode: LibraryMode) {
+    public init(environment: TrainEnvironment, mode: LibraryMode, excluding excluded: Set<ExerciseReference> = []) {
         self.environment = environment
         self.mode = mode
+        self.excluded = excluded
         exercises = ExerciseDirectory(library: environment.library, userExercises: []).active
+            .filter { !excluded.contains($0.reference) }
     }
 
     /// La recherche et les filtres appliqués : avec une recherche, les plus pertinents d'abord ; sinon les favoris, puis les
@@ -117,6 +121,7 @@ public final class LibraryModel {
         let settings = try? await environment.exerciseSettings.all()
         if let userExercises {
             exercises = ExerciseDirectory(library: environment.library, userExercises: userExercises).active
+                .filter { !excluded.contains($0.reference) }
         }
         if let sessions {
             recent = RecentExercises.references(in: sessions, now: environment.now(), calendar: environment.calendar,
