@@ -171,6 +171,17 @@ struct ReplacementTests {
         #expect(session.exercises.map(\.exercise) == [chestPress, Fix.pecDeck])
     }
 
+    @Test func anExerciseReplacedInPlaceStaysAmongTheUsedExercises() throws {
+        var session = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench, order: 0), Fix.exercise(Fix.pecDeck, order: 1)]),
+                                             nil), history: [Fix.bench: flatBench])
+        let replacement = try #require(ReplacementPlanner.replacement(
+            of: session.exercises[0], with: chestPress, reason: .machineBusy, directory: Fix.directory, history: [],
+            settings: nil, profile: Fix.profile(), policy: session.policy))
+        session.applyStructure(.replaceExercise(session.exercises[0].id, with: replacement), now: .t0)
+        #expect(session.exercises.map(\.exercise) == [chestPress, Fix.pecDeck])
+        #expect(session.usedExercises == [Fix.bench, chestPress, Fix.pecDeck])
+    }
+
     @Test func savedSetsRememberWhatTheyReplaced() throws {
         var session = benchSession()
         let replacement = try #require(ReplacementPlanner.replacement(

@@ -65,6 +65,11 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     /// Le facteur des charges proposées aux exercices ajoutés ou remplacés : celui du lancement.
     public var addedLoadFactor: Double { loadFactor ?? 1 }
 
+    /// Les exercices déjà dans la séance et ceux qu'un remplacement en a retirés : changer d'exercice ne les repropose pas.
+    public var usedExercises: Set<ExerciseReference> {
+        Set(exercises.map(\.exercise) + exercises.compactMap(\.replacedExercise))
+    }
+
     /// Les séries de travail prévues, échauffement exclu.
     public var plannedWorkingSets: Int {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.setType != .warmup }.count }
