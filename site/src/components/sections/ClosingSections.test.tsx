@@ -117,13 +117,14 @@ describe("Faq", () => {
 
 describe("CounterBand", () => {
   const figures = NUMBERS.map(({ value, label }) => ({ value, label }));
+  const exerciseCount = figures.find((figure) => /exercices/i.test(figure.label))?.value ?? "";
 
   it("reads every figure and label, and rolls reels once on the client", () => {
     const { container } = render(<CounterBand figures={figures} />);
     for (const figure of figures) {
       expect(screen.getByText(figure.label)).toBeInTheDocument();
     }
-    expect(container.querySelector(".counter-band")).toHaveTextContent("93");
+    expect(container.querySelector(".counter-band")).toHaveTextContent(exerciseCount);
     expect(container.querySelectorAll(".counter-reel").length).toBe(figures.reduce((n, f) => n + f.value.length, 0));
     expect(container.querySelector(".counter-band")).toHaveAttribute("data-roll", "off");
   });
@@ -132,7 +133,7 @@ describe("CounterBand", () => {
     reducedMotion = true;
     const { container } = render(<CounterBand figures={figures} />);
     expect(container.querySelectorAll(".counter-reel")).toHaveLength(0);
-    expect(container.querySelector(".counter-band")).toHaveTextContent("93");
+    expect(container.querySelector(".counter-band")).toHaveTextContent(exerciseCount);
   });
 
   it("lands the reels on their values when the band is seen", () => {

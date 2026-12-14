@@ -12,7 +12,7 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
 
 @Test func upperBodyPushPullExercisesArePresentAndValid() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    expectCounts([.horizontalPush: 7, .chestFly: 4, .verticalPush: 4, .shoulderIsolation: 5, .verticalPull: 5, .horizontalPull: 5], in: lib)
+    expectCounts([.horizontalPush: 8, .chestFly: 4, .verticalPush: 4, .shoulderIsolation: 5, .verticalPull: 5, .horizontalPull: 5], in: lib)
     #expect(lib.exercise(id: "bench-press-barbell")?.name.fr == "Développé couché à la barre")
     #expect(lib.exercise(id: "chest-press-machine")?.equipment == .machine)
     #expect(lib.exercise(id: "lat-pulldown-machine")?.pattern == .verticalPull)
@@ -40,8 +40,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
                                            .superset, .runTarget, .suggestedWeek, .sessionsPerWeek, .dayID]
     let issues = ContentValidator.issues(in: lib, ignoring: templateRules)
     #expect(issues.isEmpty, Comment(rawValue: issues.map(\.description).joined(separator: "\n")))
-    #expect(lib.exercises.count == 93)
-    #expect(lib.activeExercises.count == 93)
+    #expect(lib.exercises.count == 94)
+    #expect(lib.activeExercises.count == 94)
     for pattern in MovementPattern.allCases {
         #expect(lib.exercises.filter { $0.pattern == pattern }.count >= 4, Comment(rawValue: pattern.rawValue))
     }
@@ -84,8 +84,8 @@ private func expectCounts(_ expected: [MovementPattern: Int], in lib: ContentLib
 
 @Test func catalogHas93ValidExercises() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    #expect(lib.exercises.count == 93)
-    #expect(lib.contentVersion == "1.4.0")
+    #expect(lib.exercises.count == 94)
+    #expect(lib.contentVersion == "1.5.0")
     #expect(ContentValidator.issues(in: lib).isEmpty)
     #expect(lib.exercise(id: "assisted-dips-machine")?.loadKind == .assisted)
     #expect(lib.exercise(id: "hyperextension")?.loadKind == .bodyweight)
@@ -140,4 +140,15 @@ private func added(_ id: String, _ pattern: MovementPattern, _ equipment: Equipm
     #expect(close.emphasis == [.triceps])
     #expect(close.effect.en?.isEmpty == false)
     #expect(lib.activeExercises.filter { !$0.variants.isEmpty }.count >= 80)
+}
+
+@Test func isoLateralDeclinePressIsInTheLibrary() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let exercise = try #require(lib.exercise(id: "decline-press-machine-iso-lateral"))
+    #expect(exercise.pattern == .horizontalPush && exercise.equipment == .machine && exercise.isCompound)
+    #expect(exercise.primaryMuscles == [.chest])
+    #expect(exercise.defaultIncrementKg == 2.5 && exercise.defaultRestSeconds == 90)
+    #expect(exercise.name.fr == "Développé décliné iso-latéral")
+    #expect(exercise.illustration == "seated-decline-press")
+    #expect(exercise.alternatives.first == "decline-chest-press-machine")
 }
