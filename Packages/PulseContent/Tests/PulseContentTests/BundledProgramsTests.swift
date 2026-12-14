@@ -24,9 +24,9 @@ private struct Row: Equatable {
     }
 }
 
-@Test func fiveTemplatesInOrderAndValid() throws {
+@Test func sixTemplatesInOrderAndValid() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
-    #expect(lib.programTemplates.map(\.id) == ["ppl-3", "ppl-6", "upper-lower", "full-body", "runner-strength"])
+    #expect(lib.programTemplates.map(\.id) == ["ppl-3", "ppl-6", "upper-lower", "full-body", "runner-strength", "hyrox"])
     let issues = ContentValidator.issues(in: lib)
     #expect(issues.isEmpty, Comment(rawValue: issues.map(\.description).joined(separator: "\n")))
 }
@@ -69,6 +69,32 @@ private struct Row: Equatable {
     #expect(runner.recommendedFor.focus == .endurance && runner.sessionsPerWeek == 5)
     #expect(runner.days.filter { $0.kind == .run }.map { $0.run?.type } == [.easy, .intervals, .long])
     #expect(runner.suggestedWeek == ["easy-run", "strength-a", nil, "intervals", "strength-b", nil, "long-run"])
+}
+
+@Test func hyroxMatchesItsFrame() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let hyrox = try #require(lib.programTemplate(id: "hyrox"))
+    #expect(hyrox.recommendedFor == TemplateRecommendation(focus: .endurance, daysPerWeek: [5]) && hyrox.sessionsPerWeek == 5)
+    #expect(hyrox.suggestedWeek == ["functional-strength", "easy-run", "stations", nil, "intervals", "long-run", nil])
+    #expect(hyrox.days.filter { $0.kind == .run }.map { $0.run } == [
+        RunTarget(type: .easy, targetMinutes: 40), RunTarget(type: .intervals, targetMinutes: 35), RunTarget(type: .long, targetMinutes: 60)
+    ])
+    let rows: [Row] = [
+        Row("functional-strength", "back-squat-barbell", 4, 5, 8, 8, 180),
+        Row("functional-strength", "romanian-deadlift-barbell", 3, 6, 10, 8, 120),
+        Row("functional-strength", "walking-lunge-dumbbell", 3, 10, 12, 8, 90),
+        Row("functional-strength", "barbell-row", 3, 8, 10, 8, 90),
+        Row("functional-strength", "overhead-press-barbell", 3, 6, 10, 8, 90),
+        Row("functional-strength", "farmers-carry", 3, 40, 60, 8, 90),
+        Row("stations", "ski-erg", 4, 60, 60, 8, 60, 1), Row("stations", "wall-ball", 4, 15, 20, 8, 60, 1),
+        Row("stations", "sled-push", 4, 30, 30, 8, 120, 1),
+        Row("stations", "rowing-machine", 3, 60, 60, 8, 60, 2), Row("stations", "burpee-broad-jump", 3, 8, 10, 8, 60, 2),
+        Row("stations", "walking-lunge-dumbbell", 3, 10, 12, 8, 60, 2), Row("stations", "farmers-carry", 3, 45, 45, 8, 120, 2)
+    ]
+    let flat = hyrox.days.flatMap { day in
+        day.exercises.map { Row(day.id, $0.exercise, $0.sets, $0.repsMin, $0.repsMax, $0.targetRPE, $0.restSeconds, $0.supersetGroup) }
+    }
+    #expect(flat == rows)
 }
 
 @Test func coreHoldsLastRealisticSeconds() throws {
