@@ -72,16 +72,16 @@
         {
           "exercise": "side-plank",
           "sets": 3,
-          "repsMin": 1,
-          "repsMax": 1,
+          "repsMin": 20,
+          "repsMax": 30,
           "targetRPE": 8,
           "restSeconds": 60
         },
         {
           "exercise": "copenhagen-plank",
           "sets": 3,
-          "repsMin": 1,
-          "repsMax": 1,
+          "repsMin": 15,
+          "repsMax": 20,
           "targetRPE": 8,
           "restSeconds": 60
         }

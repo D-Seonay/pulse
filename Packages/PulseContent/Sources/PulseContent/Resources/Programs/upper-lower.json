@@ -242,8 +242,8 @@
         {
           "exercise": "plank",
           "sets": 3,
-          "repsMin": 1,
-          "repsMax": 1,
+          "repsMin": 30,
+          "repsMax": 45,
           "targetRPE": 8,
           "restSeconds": 60
         }

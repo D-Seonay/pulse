@@ -70,3 +70,17 @@ private struct Row: Equatable {
     #expect(runner.days.filter { $0.kind == .run }.map { $0.run?.type } == [.easy, .intervals, .long])
     #expect(runner.suggestedWeek == ["easy-run", "strength-a", nil, "intervals", "strength-b", nil, "long-run"])
 }
+
+@Test func coreHoldsLastRealisticSeconds() throws {
+    let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
+    let holds = lib.programTemplates.flatMap { template in
+        template.days.flatMap { day in
+            day.exercises.filter { lib.exercise(id: $0.exercise)?.tracksDuration == true }
+                .map { "\(template.id)/\($0.exercise) \($0.repsMin)-\($0.repsMax)" }
+        }
+    }
+    #expect(holds.filter { !$0.hasPrefix("hyrox/") } == [
+        "upper-lower/plank 30-45", "full-body/plank 30-45",
+        "runner-strength/side-plank 20-30", "runner-strength/copenhagen-plank 15-20"
+    ])
+}

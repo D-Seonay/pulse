@@ -58,13 +58,22 @@ enum TemplateRules {
             add(.templateExercise, "exercice inconnu")
         }
         if !(1...6).contains(exercise.sets) { add(.templateSets, "1 à 6 séries") }
-        if exercise.repsMin < 1 || exercise.repsMin > exercise.repsMax || exercise.repsMax > 30 { add(.templateReps, "1 ≤ min ≤ max ≤ 30") }
+        if library.exercise(id: exercise.exercise)?.tracksDuration == true {
+            if !durationSeconds.contains(exercise.repsMin) || exercise.repsMin > exercise.repsMax || !durationSeconds.contains(exercise.repsMax) {
+                add(.templateReps, "durée : 10 ≤ min ≤ max ≤ 300 s")
+            }
+        } else if exercise.repsMin < 1 || exercise.repsMin > exercise.repsMax || exercise.repsMax > 30 {
+            add(.templateReps, "1 ≤ min ≤ max ≤ 30")
+        }
         if exercise.targetRPE < 6 || exercise.targetRPE > 10 || (exercise.targetRPE * 2).rounded() != exercise.targetRPE * 2 {
             add(.templateRPE, "RPE de 6 à 10 par pas de 0,5")
         }
         if !ContentValidator.allowedRests.contains(exercise.restSeconds) { add(.templateRest, "repos : 60, 90, 120 ou 180 s") }
         return issues
     }
+
+    /// Pour un exercice tenu dans le temps (gainage…), `repsMin` et `repsMax` sont des secondes.
+    static let durationSeconds = 10...300
 
     /// Les tailles permises d'un super set : une paire, un tri-set, jusqu'à un circuit de cinq exercices.
     static let supersetSizes = 2...5
