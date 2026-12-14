@@ -17,7 +17,7 @@ public enum SettingsError: Error, Equatable {
 /// l'app pour qu'elle replanifie ce qui en dépend (notifications du matin, rappels de compléments, widgets).
 public struct SettingsService: Sendable {
     public static let restChoices = [60, 90, 120, 180]
-    public static let heightRange = 100.0...250.0
+    public static let heightRange = HeightLimits.centimeters
     /// Minutes après minuit : de 6 h à 12 h.
     public static let deadlineRange = 360...720
     /// Heure de réveil habituelle, en minutes après minuit : de 4 h à 12 h, par pas de 5 min.

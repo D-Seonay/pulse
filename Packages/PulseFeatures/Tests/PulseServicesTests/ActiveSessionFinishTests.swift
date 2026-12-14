@@ -68,6 +68,23 @@ struct ActiveSessionFinishTests {
         }
     }
 
+    /// Issue #205 : une séance sans série validée ne s'enregistre pas comme terminée. Elle reste en cours, à abandonner.
+    @Test func finishWithoutAnyValidatedSetWritesNothing() async throws {
+        let (service, live) = try await fixture.startPush()
+        await #expect(throws: ActiveSessionError.nothingValidated) {
+            try await service.finish(overallRPE: 6, note: nil, endedAt: ended)
+        }
+        let today = try await fixture.workouts.sessions(from: live.startedAt, to: .distantFuture)
+        #expect(today.isEmpty)
+        #expect(try await fixture.stored() == live)
+        #expect(await fixture.activity.endCount == 0)
+        // L'abandon, lui, fait le ménage sans rien écrire.
+        let abandoned = try await service.abandon(endedAt: ended)
+        #expect(abandoned.sets.isEmpty)
+        #expect(try await fixture.workouts.sessions(from: live.startedAt, to: .distantFuture).isEmpty)
+        #expect(try await fixture.store.load() == nil)
+    }
+
     @Test func abandonKeepsValidatedSetsAsAbandoned() async throws {
         let live = benchSession()
         let service = try await fixture.resume(live)

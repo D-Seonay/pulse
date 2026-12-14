@@ -1,36 +1,23 @@
 import Foundation
+import PulseDomain
 
 /// La clé civile d'un jour, « 2026-11-27 » : la même à Paris et à New York, contrairement à minuit local. Les lignes « une par
-/// jour » (scores, check-ins, lectures de nuit) se retrouvent par elle ; leur `day` reste minuit du calendrier qui l'a écrite.
+/// jour » (scores, check-ins, lectures de nuit, semaine datée) se retrouvent par elle ; leur `day` reste minuit du calendrier
+/// qui l'a écrite.
 public enum DayKey {
     /// La plus grande différence entre deux fuseaux (UTC−12 à UTC+14) est de 26 h : une fenêtre de 36 h autour de minuit local
     /// contient le minuit de n'importe quel fuseau pour le même jour civil.
     static let window: TimeInterval = 36 * 3_600
 
-    /// « 2026-11-27 » pour `date` lue dans le fuseau de `calendar`, toujours en grégorien : un iPhone réglé sur le calendrier
-    /// bouddhiste (Réglages > Calendrier) écrit la même clé qu'un iPad grégorien.
+    /// « 2026-11-27 » pour `date` lue dans le fuseau de `calendar`, toujours en grégorien (`CivilDay`, partagé avec les doublures
+    /// en mémoire des services).
     public static func key(for date: Date, calendar: Calendar) -> String {
-        let gregorian = gregorian(in: calendar)
-        let parts = gregorian.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
+        CivilDay.key(for: date, calendar: calendar)
     }
 
     /// Minuit de ce jour civil (grégorien) dans le fuseau de `calendar` ; `nil` pour une clé illisible.
     public static func date(for key: String, calendar: Calendar) -> Date? {
-        let parts = key.split(separator: "-").compactMap { Int($0) }
-        guard parts.count == 3 else { return nil }
-        let gregorian = gregorian(in: calendar)
-        let components = DateComponents(year: parts[0], month: parts[1], day: parts[2])
-        return gregorian.date(from: components).map { gregorian.startOfDay(for: $0) }
-    }
-
-    /// Le calendrier grégorien du fuseau de `calendar`, dans lequel toutes les clés s'écrivent et se lisent.
-    private static func gregorian(in calendar: Calendar) -> Calendar {
-        if calendar.identifier == .gregorian { return calendar }
-        var gregorian = Calendar(identifier: .gregorian)
-        gregorian.timeZone = calendar.timeZone
-        gregorian.locale = Locale(identifier: "en_US_POSIX")
-        return gregorian
+        CivilDay.date(for: key, calendar: calendar)
     }
 
     /// La clé enregistrée ; pour une ligne écrite avant la V9 (ou par une version plus ancienne de l'app, sur un autre appareil),

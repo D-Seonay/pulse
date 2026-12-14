@@ -10,6 +10,8 @@ public final class StoredProfile {
     public var birthDate: Date?
     public var heightCm: Double?
     public var weightKg: Double?
+    /// Ajouté en V16 : un profil d'avant se relit sans objectif de poids.
+    public var targetWeightKg: Double?
     public var strengthLevel: String = TrainingLevel.beginner.rawValue
     public var runningLevel: String = TrainingLevel.beginner.rawValue
     public var focus: Double = 0.5
@@ -32,6 +34,8 @@ public final class StoredProfile {
     public var defaultRestSeconds: Int = 90
     public var autoWarmupEnabled: Bool = true
     public var theme: String = Theme.amber.rawValue
+    /// Ajouté en V13 : un profil d'avant se relit en clair.
+    public var appearance: String = Appearance.light.rawValue
     public var morningScoreNotification: Bool = true
     public var morningScoreDeadlineMinutes: Int?
     public var supplementRemindersEnabled: Bool = true
@@ -52,38 +56,64 @@ public final class StoredProfile {
     public init(_ profile: UserProfile) {
         id = profile.id
         createdAt = profile.createdAt
-        apply(profile)
+        applyPlainColumns(profile)
+        applyDecodedColumns(profile, replacing: nil)
     }
 
-    /// Recopie tous les champs sauf `id` et `createdAt`.
+    /// Recopie tous les champs sauf `id` et `createdAt`. Une colonne relue par décodage (énumération en texte, liste JSON) n'est
+    /// réécrite que si sa valeur de domaine a changé : une valeur écrite par une version plus récente, illisible ici et relue
+    /// par son repli, reste telle quelle au lieu d'être effacée sur tous les appareils (#215).
     public func apply(_ profile: UserProfile) {
+        let current = toDomain()
+        applyPlainColumns(profile)
+        applyDecodedColumns(profile, replacing: current)
+    }
+
+    /// Les colonnes relues par décodage. `current` est le profil relu avant l'écriture ; `nil` pour une ligne neuve, qui les
+    /// écrit toutes.
+    private func applyDecodedColumns(_ profile: UserProfile, replacing current: UserProfile?) {
+        applyEnumColumns(profile, replacing: current)
+        if profile.restWeekdays != current?.restWeekdays { restWeekdays = CodableColumn.encode(profile.restWeekdays) }
+        if profile.painAreas != current?.painAreas { painAreas = CodableColumn.encode(profile.painAreas) }
+        if profile.antiInterferenceRulesDisabled != current?.antiInterferenceRulesDisabled {
+            antiInterferenceRulesDisabled = CodableColumn.encode(profile.antiInterferenceRulesDisabled)
+        }
+        if profile.availablePlatesKg != current?.availablePlatesKg {
+            availablePlatesKg = CodableColumn.encode(profile.availablePlatesKg)
+        }
+    }
+
+    /// Les énumérations gardées en texte : une valeur inconnue se relit par son repli.
+    private func applyEnumColumns(_ profile: UserProfile, replacing current: UserProfile?) {
+        if profile.sex != current?.sex { sex = profile.sex.rawValue }
+        if profile.strengthLevel != current?.strengthLevel { strengthLevel = profile.strengthLevel.rawValue }
+        if profile.runningLevel != current?.runningLevel { runningLevel = profile.runningLevel.rawValue }
+        if profile.equipmentAccess != current?.equipmentAccess { equipmentAccess = profile.equipmentAccess.rawValue }
+        if profile.weightUnit != current?.weightUnit { weightUnit = profile.weightUnit.rawValue }
+        if profile.theme != current?.theme { theme = profile.theme.rawValue }
+        if profile.appearance != current?.appearance { appearance = profile.appearance.rawValue }
+        if current == nil || profile.trainingAge != current?.trainingAge { trainingAge = profile.trainingAge?.rawValue }
+    }
+
+    /// Les colonnes écrites telles quelles : nombres, dates, booléens, texte libre.
+    private func applyPlainColumns(_ profile: UserProfile) {
         firstName = profile.firstName
-        sex = profile.sex.rawValue
         birthDate = profile.birthDate
         heightCm = profile.heightCm
         weightKg = profile.weightKg
-        strengthLevel = profile.strengthLevel.rawValue
-        runningLevel = profile.runningLevel.rawValue
+        targetWeightKg = profile.targetWeightKg
         focus = profile.focus
         trainingDaysPerWeek = profile.trainingDaysPerWeek
-        restWeekdays = CodableColumn.encode(profile.restWeekdays)
-        equipmentAccess = profile.equipmentAccess.rawValue
-        painAreas = CodableColumn.encode(profile.painAreas)
-        weightUnit = profile.weightUnit.rawValue
         adaptationEnabled = profile.adaptationEnabled
-        antiInterferenceRulesDisabled = CodableColumn.encode(profile.antiInterferenceRulesDisabled)
         upperIncrementKg = profile.upperIncrementKg
         lowerIncrementKg = profile.lowerIncrementKg
         barWeightKg = profile.barWeightKg
         womenBarWeightKg = profile.womenBarWeightKg
         ezBarWeightKg = profile.ezBarWeightKg
         trapBarWeightKg = profile.trapBarWeightKg
-        trainingAge = profile.trainingAge?.rawValue
         trainingAgeSetAt = profile.trainingAgeSetAt
-        availablePlatesKg = CodableColumn.encode(profile.availablePlatesKg)
         defaultRestSeconds = profile.defaultRestSeconds
         autoWarmupEnabled = profile.autoWarmupEnabled
-        theme = profile.theme.rawValue
         morningScoreNotification = profile.morningScoreNotification
         morningScoreDeadlineMinutes = profile.morningScoreDeadlineMinutes
         supplementRemindersEnabled = profile.supplementRemindersEnabled
@@ -103,7 +133,7 @@ public final class StoredProfile {
     public func toDomain() -> UserProfile {
         UserProfile(
             id: id, firstName: firstName, sex: .stored(sex, default: .unspecified), birthDate: birthDate, heightCm: heightCm,
-            weightKg: weightKg,
+            weightKg: weightKg, targetWeightKg: targetWeightKg,
             strengthLevel: .stored(strengthLevel, default: .beginner), runningLevel: .stored(runningLevel, default: .beginner),
             trainingAge: trainingAge.flatMap(TrainingAge.init(rawValue:)), trainingAgeSetAt: trainingAgeSetAt,
             focus: focus, trainingDaysPerWeek: trainingDaysPerWeek,
@@ -117,6 +147,7 @@ public final class StoredProfile {
             womenBarWeightKg: womenBarWeightKg, ezBarWeightKg: ezBarWeightKg, trapBarWeightKg: trapBarWeightKg,
             availablePlatesKg: CodableColumn.decode([Double].self, from: availablePlatesKg, default: []),
             defaultRestSeconds: defaultRestSeconds, autoWarmupEnabled: autoWarmupEnabled, theme: .stored(theme, default: .amber),
+            appearance: .stored(appearance, default: .light),
             morningScoreNotification: morningScoreNotification, morningScoreDeadlineMinutes: morningScoreDeadlineMinutes,
             supplementRemindersEnabled: supplementRemindersEnabled, restTimerNotificationEnabled: restTimerNotificationEnabled,
             sleepGoalMinutes: sleepGoalMinutes, weekdayWakeMinutes: weekdayWakeMinutes, weekendWakeMinutes: weekendWakeMinutes,

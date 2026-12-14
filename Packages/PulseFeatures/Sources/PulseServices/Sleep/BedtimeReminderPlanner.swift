@@ -16,14 +16,15 @@ public enum BedtimeReminderPlanner {
                                  sessionName: (Date) -> String?, now: Date, calendar: Calendar) -> [BedtimeReminder] {
         guard plan.reminderEnabled else { return [] }
         let today = calendar.startOfDay(for: now)
-        return (-1..<horizonEvenings).compactMap { offset -> BedtimeReminder? in
+        let planned = (-1..<horizonEvenings).compactMap { offset -> BedtimeReminder? in
             guard let evening = calendar.date(byAdding: .day, value: offset, to: today),
                   let fire = plan.reminderDate(onEvening: evening, calendar: calendar), fire > now,
                   let bedtime = plan.bedtime(onEvening: evening, calendar: calendar),
                   let tomorrow = calendar.date(byAdding: .day, value: 1, to: evening),
                   let wake = plan.wakeMinutes(weekend: SleepPlan.wakesOnWeekend(afterEvening: evening, calendar: calendar))
             else { return nil }
-            let lastNight = nightAsleepMinutes(evening)
+            // Une nuit incomplète (moins de 3 h enregistrées) vaut une nuit inconnue : ni « nuit courte », ni écart à l'objectif.
+            let lastNight = nightAsleepMinutes(evening).flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : $0 }
             let shortNight = lastNight.flatMap { SleepGoal.isShortNight(asleepMinutes: $0, goalMinutes: plan.goalMinutes) ? $0 : nil }
             let lastNightGap = max(0, plan.goalMinutes - (lastNight ?? plan.goalMinutes))
             let debt = sleepDebtMinutes(evening).flatMap {
@@ -34,5 +35,6 @@ public enum BedtimeReminderPlanner {
             return BedtimeReminder(evening: evening, fireDate: fire,
                                    title: BedtimeReminderText.title(bedtime: bedtime, calendar: calendar), body: body)
         }
+        return NotificationBudget.soonest(planned, for: .bedtime, fireDate: \.fireDate)
     }
 }

@@ -71,6 +71,26 @@
         }
       }
     },
+    "%@ au lieu de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ instead of %@"
+          }
+        }
+      }
+    },
+    "%lld min au lieu de %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min instead of %lld"
+          }
+        }
+      }
+    },
     "%lld répétitions" : {
       "localizations" : {
         "en" : {
@@ -191,6 +211,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deux séances sous la fourchette : −%lld %%"
+          }
+        }
+      }
+    },
+    "Décharge prévue du bloc : volume −40 %, charges −10 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned block deload: volume −40%, weights −10%"
           }
         }
       }
@@ -317,6 +347,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprise après plus de 4 semaines : −%lld %%"
+          }
+        }
+      }
+    },
+    "Sortie longue raccourcie : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shorter long run: %@"
+          }
+        }
+      }
+    },
+    "Reprise après ta douleur : −%lld %%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back after your pain: −%lld%%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise après ta douleur : −%lld %%"
+          }
+        }
+      }
+    },
+    "Semaine d'intensification : RPE visé + 0,5" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensification week: target RPE + 0.5"
           }
         }
       }

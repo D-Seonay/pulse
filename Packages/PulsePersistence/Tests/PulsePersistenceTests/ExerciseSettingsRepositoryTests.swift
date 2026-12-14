@@ -14,6 +14,15 @@ import Testing
     #expect(try await repo.settings(for: .content(id: "pec-deck-machine")) == nil)
 }
 
+@Test func favoriteIsSavedAndReadBack() async throws {
+    let repo = SwiftDataExerciseSettingsRepository(modelContainer: try TestContainer.make())
+    let bench = ExerciseReference.content(id: "bench-press-barbell")
+    try await repo.save(ExerciseSettings(exercise: bench, isFavorite: true, createdAt: Fixed.t0, updatedAt: Fixed.t0))
+    #expect(try await repo.settings(for: bench)?.isFavorite == true)
+    try await repo.save(ExerciseSettings(exercise: bench, isFavorite: false, createdAt: Fixed.t1, updatedAt: Fixed.t1))
+    #expect(try await repo.settings(for: bench)?.isFavorite == false)
+}
+
 @Test func savingSettingsAgainKeepsTheStoredID() async throws {
     let repo = SwiftDataExerciseSettingsRepository(modelContainer: try TestContainer.make())
     let custom = ExerciseReference.user(id: UUID())

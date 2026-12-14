@@ -6,8 +6,11 @@ import SwiftUI
 
 // MARK: - Mon profil
 
-/// Prénom, date de naissance, sexe et taille. Le prénom et la taille s'écrivent à la validation ou quand le champ perd le focus.
+/// Prénom, date de naissance, sexe et taille (`SettingsHeightRow`). Le prénom s'écrit à la validation ou quand le champ perd le
+/// focus.
 struct ProfileSettingsSection: View {
+    nonisolated static let settings: [SettingID] = [.firstName, .birthDate, .sex, .trainingAge, .height]
+
     let model: SettingsModel
     let profile: UserProfile
     /// « Renseigner » ouvre un sélecteur ; rien n'est écrit avant « Enregistrer ».
@@ -32,15 +35,12 @@ struct ProfileSettingsSection: View {
             .pickerStyle(.menu)
             .tint(PulsePalette.text2)
             .frame(minHeight: 44)
-            trainingAge
-            SettingsTextField(title: String(localized: "Taille", bundle: .module), spokenTitle: ProfileText.heightFieldLabel,
-                              prompt: String(localized: "Facultatif", bundle: .module), stored: Self.height(profile.heightCm),
-                              unit: String(localized: "cm", bundle: .module), isNumeric: true) { [model] text in
-                await model.commitHeight(text)
-                return Self.height(model.profile?.heightCm)
+            // La silhouette de femme choisie : « Tenir compte de mon cycle » est proposé ici aussi, coupé par défaut (#243).
+            if profile.sex == .female {
+                CycleSettingsRows(model: model, explanation: CycleSettingsText.profileOffer, showsReading: false)
             }
-        } header: {
-            Text(String(localized: "Mon profil", bundle: .module))
+            trainingAge
+            SettingsHeightRow(model: model, heightCm: profile.heightCm)
         }
         .listRowBackground(PulsePalette.surface)
     }
@@ -147,10 +147,6 @@ struct ProfileSettingsSection: View {
         .frame(minHeight: 44)
     }
 
-    /// « 178 », « 178,5 » ; vide sans taille.
-    static func height(_ centimeters: Double?) -> String {
-        centimeters.map { PulseFormat.decimal($0, maxFractionDigits: 1) } ?? ""
-    }
 }
 
 /// Un champ de texte qui n'écrit qu'à la validation ou quand il perd le focus, jamais à chaque frappe. `onCommit` écrit le texte
@@ -241,6 +237,7 @@ struct SettingsTextField: View {
 struct HealthSettingsSection: View {
     /// L'ordre de la spec : le sommeil et la variabilité d'abord, le corps à la fin.
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
+    nonisolated static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch, .considerCycle]
 
     let model: SettingsModel
     /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.
@@ -285,8 +282,7 @@ struct HealthSettingsSection: View {
                 PulseAnnouncement.post(isRefreshing ? ProfileText.healthReadStarted : ProfileText.healthReadFinished)
             }
             noWatchRows
-        } header: {
-            Text(String(localized: "Apple Santé", bundle: .module))
+            CycleSettingsRows(model: model, explanation: CycleSettingsText.explanation)
         } footer: {
             Text(footer)
         }

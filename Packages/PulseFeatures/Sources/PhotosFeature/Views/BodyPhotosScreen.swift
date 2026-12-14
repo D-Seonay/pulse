@@ -297,7 +297,7 @@ private struct BodyPhotoDayRow: View {
     private func slot(_ pose: BodyPose) -> some View {
         if let photo = day.photos[pose] {
             Button { onOpen(photo) } label: {
-                PhotoSquare(data: model.thumbnails[photo.id])
+                PhotoSquare(data: model.thumbnails[photo.id], photoID: photo.id, cache: model.decoded)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(model.spokenLabel(of: photo))

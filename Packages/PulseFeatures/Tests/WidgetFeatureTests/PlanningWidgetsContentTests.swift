@@ -1,6 +1,7 @@
 import Foundation
 import PulseDesignSystem
 import PulseDomain
+import PulseLocaleTesting
 import SwiftUI
 import Testing
 @testable import WidgetFeature
@@ -156,5 +157,13 @@ struct PlanningWidgetsContentTests {
         let early = WeekWidgetContent.make(snapshot: snapshot(loadRatio: nil), at: now, calendar: calendar)
         #expect(early.acwrZone == nil)
         #expect(WeekWidgetContent.make(snapshot: snapshot(loadRatio: 1.4), at: now, calendar: calendar).acwrZone == .elevated)
+    }
+
+    /// Issue #266 : les lettres des jours suivent la langue de l'app (« M T W T F S S » en anglais).
+    @Test func weekLettersFollowTheAppLanguage() {
+        let letters = AppLanguage.inEnglish {
+            WeekWidgetContent.make(snapshot: snapshot(), at: now, calendar: calendar).days.map(\.letter)
+        }
+        #expect(letters == ["M", "T", "W", "T", "F", "S", "S"])
     }
 }

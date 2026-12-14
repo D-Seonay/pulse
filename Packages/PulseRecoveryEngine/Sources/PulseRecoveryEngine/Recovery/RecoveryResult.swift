@@ -45,7 +45,9 @@ public struct RecoveryResult: Sendable, Equatable {
         self.feeling = feeling
     }
 
-    /// La surcharge progressive n'est proposée qu'avec une ligne de base complète et tous les facteurs présents (spec §6.3).
+    /// Vrai avec une ligne de base complète et tous les facteurs présents (spec V1 §6.3). Ce n'est plus la règle de hausse
+    /// des charges : `ProgressionPolicy.make` la décide sur la catégorie du jour, calibration en cours ou facteur manquant
+    /// compris (issue #201). Gardé pour les scénarios du moteur, qui le lisent encore.
     public var allowsProgressiveOverload: Bool {
         calibration == .ready && missing.isEmpty
     }

@@ -109,7 +109,8 @@ extension PlanningService {
         let today = calendar.startOfDay(for: now)
         let start = calendar.date(byAdding: .day, value: -28, to: today) ?? today
         let end = calendar.date(byAdding: .day, value: 1, to: today) ?? now
-        let sessions = try await workouts.sessions(from: start, to: end)
+        // La charge ne lit que la durée et le RPE des séances : leurs en-têtes (#214).
+        let sessions = try await workouts.sessionHeaders(from: start, to: end)
         let extra = await activities?.loadSessions(from: start, to: end, excluding: sessions) ?? []
         let ratio = TrainingLoad.acwr(sessions: sessions, extra: extra, historyStart: overview.loadHistoryStart, now: now,
                                       calendar: calendar)?.ratio

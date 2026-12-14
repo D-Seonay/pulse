@@ -1,13 +1,16 @@
 import { CounterBand } from "@/components/visual/CounterBand";
 import { Grain } from "@/components/visual/Grain";
-import { NUMBERS } from "./numbers-data";
+import type { Locale } from "@/lib/i18n";
+import { COPY } from "./copy";
+import { numbersFor } from "./numbers-data";
 
 /**
  * Les chiffres: five figures that can all be checked in the app's code or the
  * store sheet (numbers-data.ts says where). They roll like a film counter when
  * the band comes into view; the figures are in the served HTML.
  */
-export function Numbers() {
+export function Numbers({ locale = "fr" }: { locale?: Locale } = {}) {
+  const copy = COPY[locale].numbers;
   return (
     <section id="chiffres" aria-labelledby="numbers-title" className="relative isolate overflow-clip border-b border-rule">
       <Grain />
@@ -16,22 +19,21 @@ export function Numbers() {
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
               <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
-              Les chiffres
+              {copy.eyebrow}
             </p>
             <h2
               id="numbers-title"
               className="mt-5 font-display text-[clamp(2.5rem,1rem+5vw,4.75rem)] leading-[0.9] font-black tracking-[-0.05em] text-balance text-ink"
             >
-              Pulse en cinq chiffres.
+              {copy.title}
             </h2>
           </div>
           <p className="max-w-[44ch] text-[17px] leading-relaxed text-muted lg:pb-2">
-            Chacun se vérifie dans le code de l&apos;app ou dans sa fiche App Store. Aucun n&apos;est arrondi pour faire
-            joli.
+            {copy.intro}
           </p>
         </header>
 
-        <CounterBand figures={NUMBERS.map(({ value, label }) => ({ value, label }))} />
+        <CounterBand figures={numbersFor(locale)} />
       </div>
     </section>
   );

@@ -6,7 +6,8 @@ import PulseServices
 import Testing
 
 @MainActor
-@Suite struct AppRootModelTests {
+/// En série : deux tests posent l'unité de poids de l'app, que les autres lisent.
+@Suite(.serialized) struct AppRootModelTests {
     private static let day = Date(timeIntervalSince1970: 1_793_000_000)
 
     private static func completedProfile() -> UserProfile {
@@ -49,6 +50,46 @@ import Testing
         model.onboardingFinished()
         #expect(model.destination == .main)
         #expect(model.today != nil && model.onboarding == nil)
+    }
+
+    /// Un parcours terminé en région États-Unis (brouillon en livres) : l'unité de l'app est en livres dès la fin de
+    /// l'onboarding, avant la relecture du profil (issue #195).
+    @Test func finishingAPoundDraftPutsTheAppInPounds() async throws {
+        PulseUnits.setWeightUnit(.kg)
+        let model = AppRootModel(dependencies: .testing())
+        await model.load()
+        let onboarding = try #require(model.onboarding)
+        await onboarding.start()
+        WeightUnitDefaults.applyRegionDefaults(to: &onboarding.profile, measurementSystem: .us)
+        await onboarding.finish()
+        #expect(onboarding.isFinished)
+        model.onboardingFinished()
+        #expect(PulseUnits.current.weightUnit == .lb)
+        // La relecture du profil, lancée par la racine, repose l'unité : on l'attend avant de rendre les kilos aux autres tests.
+        for _ in 0..<200 where model.profile == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(model.profile?.weightUnit == .lb)
+        PulseUnits.setWeightUnit(.kg)
+    }
+
+    /// Un profil terminé en kilos, plus ancien, restauré depuis iCloud pendant l'onboarding d'un brouillon en livres : l'app
+    /// reste en kilos, sans passage par les livres du brouillon écarté.
+    @Test func aRestoredKilogramProfileKeepsTheAppInKilograms() async throws {
+        defer { PulseUnits.setWeightUnit(.kg) }
+        PulseUnits.setWeightUnit(.kg)
+        let dependencies = AppDependencies.testing()
+        let model = AppRootModel(dependencies: dependencies)
+        await model.load()
+        let onboarding = try #require(model.onboarding)
+        await onboarding.start()
+        WeightUnitDefaults.applyRegionDefaults(to: &onboarding.profile, measurementSystem: .us)
+        #expect(onboarding.profile.weightUnit == .lb)
+        try await dependencies.profiles.save(Self.completedProfile())
+        #expect(await onboarding.checkForRestoredProfile())
+        model.onboardingFinished()
+        #expect(PulseUnits.current.weightUnit == .kg)
+        #expect(model.destination == .main)
     }
 
     @Test func launchClosesLiveActivitiesWithoutASession() async throws {

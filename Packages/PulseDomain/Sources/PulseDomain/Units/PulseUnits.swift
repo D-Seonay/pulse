@@ -8,8 +8,8 @@ public enum DistanceUnit: String, Sendable, CaseIterable {
 }
 
 /// Les unités d'affichage (prérequis de la version anglaise, #95). Tout est stocké en kilos et en mètres ; seuls l'affichage et
-/// la saisie convertissent. Le poids suit `UserProfile.weightUnit`, la distance le système de mesure de la région
-/// (`Locale.current.measurementSystem`) : aucun champ de profil en plus. Les nombres suivent la locale de l'app (`PulseLocale`),
+/// la saisie convertissent. Le poids suit `UserProfile.weightUnit`, la distance et la saisie de la taille le système de mesure de
+/// la région (`Locale.current.measurementSystem`) : aucun champ de profil en plus. Les nombres suivent la locale de l'app (`PulseLocale`),
 /// sans décimale superflue, comme `PulseFormat` : en français avec les réglages par défaut, rien ne change à l'écran.
 public struct PulseUnits: Sendable, Equatable {
     static let poundsPerKilogram = 2.204_622_621_848_776
@@ -19,12 +19,15 @@ public struct PulseUnits: Sendable, Equatable {
 
     public let weightUnit: WeightUnit
     public let distanceUnit: DistanceUnit
+    /// L'unité de la taille saisie : pieds et pouces là où les distances sont en miles, centimètres ailleurs.
+    public let heightUnit: HeightUnit
     let locale: Locale
 
     public init(weightUnit: WeightUnit = .kg, measurementSystem: Locale.MeasurementSystem = Locale.current.measurementSystem,
                 locale: Locale = PulseLocale.current) {
         self.weightUnit = weightUnit
         distanceUnit = measurementSystem == .metric ? .km : .mi
+        heightUnit = measurementSystem == .metric ? .centimeters : .feetAndInches
         self.locale = locale
     }
 
@@ -191,6 +194,16 @@ public struct PulseUnits: Sendable, Equatable {
         let rest = seconds % 60
         let padded = "\(rest < 10 ? "0" : "")\(rest)"
         return PulseLocale.isFrench(locale) ? "\(seconds / 60)'\(padded)\"" : "\(seconds / 60):\(padded)"
+    }
+
+    /// « 6:10–6:40 /km », « 9:56–10:44 /mi » : une fourchette d'allure en secondes par kilomètre, de la plus rapide à la plus
+    /// lente, à la manière d'un chrono dans toutes les langues.
+    public func paceRange(fastest: Int, slowest: Int) -> String {
+        func clock(_ secondsPerKilometer: Int) -> String {
+            let seconds = paceSeconds(secondsPerKilometer: Double(secondsPerKilometer))
+            return "\(seconds / 60):\(seconds % 60 < 10 ? "0" : "")\(seconds % 60)"
+        }
+        return "\(clock(fastest))\u{2013}\(clock(slowest)) \(paceSuffix)"
     }
 
     // MARK: - Nombres

@@ -108,7 +108,8 @@ public struct BiometryStats: Sendable, Equatable {
         return BiometryStats(
             hrv: comparison { $0.sdnnMs },
             restingHeartRate: comparison { $0.restingHeartRate },
-            sleepMinutes: comparison { $0.asleepMinutes.map(Double.init) },
+            // Une nuit incomplète (moins de 3 h enregistrées, #197) ne compte pas dans la moyenne ; les barres la montrent encore.
+            sleepMinutes: comparison { $0.asleepMinutes.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : Double($0) } },
             deepShare: deepShare(of: measured),
             stageShares: stageShares(of: measured.map(\.recovery)),
             score: comparison({ $0.score }, measuredOnly: false),

@@ -90,8 +90,12 @@ struct TodayFixture {
     let once = InMemoryOnceLog()
     /// Les questions de rattrapage refusées : partagées par tous les modèles de la fixture, comme sur l'appareil.
     let dismissals = InMemoryCatchUpDismissals()
-    let scheduledDays = InMemoryScheduledDayRepository()
+    /// Les bilans de fin de bloc écartés (#247), partagés de même.
+    let blockDismissals = InMemoryBlockReviewDismissals()
+    let scheduledDays = InMemoryScheduledDayRepository(calendar: TodayClock.calendar)
     let planning: PlanningService
+    /// Les douleurs en cours d'année (#245), lues par le passage du jour, la séance et l'accueil.
+    let painEpisodes = InMemoryPainEpisodeRepository()
     let environment: TodayEnvironment
 
     /// `health` remplace la source du scénario (par exemple une source qui compte ses lectures) ; `recovery` le dépôt des scores.
@@ -108,24 +112,25 @@ struct TodayFixture {
         let planning = PlanningService(profiles: profiles, programs: programs, workouts: workouts, scheduledDays: scheduledDays,
                                        calendar: calendar, now: { clock.now })
         self.planning = planning
+        let pains = PainService(repository: painEpisodes, library: .bundled, calendar: calendar, now: { clock.now })
         let refresher = DayRefresher(
             profiles: profiles, programs: programs, recovery: recovery,
             nightHistory: NightHistory(source: source, cache: healthCache, calendar: calendar),
             scores: DailyScoreService(recovery: recovery, calendar: calendar),
             widgets: StubWidgetPublisher(), notifications: StubNotificationScheduler(), activity: InMemoryDayActivityLog(),
-            scheduledDays: scheduledDays, planning: planning, calendar: calendar, now: { clock.now })
+            scheduledDays: scheduledDays, planning: planning, pains: pains, calendar: calendar, now: { clock.now })
         let records = RecordsService(workouts: workouts, records: InMemoryPersonalRecordRepository(), userExercises: userExercises,
                                      library: .bundled, now: { clock.now })
         liveSession = ActiveSessionService(
             store: InMemoryActiveSessionStore(), workouts: workouts, profiles: profiles, settings: exerciseSettings,
             userExercises: userExercises, records: records, library: .bundled, restNotifier: StubRestTimerNotifier(),
-            activity: StubSessionActivityController(), calendar: calendar, now: { clock.now })
+            activity: StubSessionActivityController(), calendar: calendar, now: { clock.now }, pains: pains)
         environment = TodayEnvironment(
             refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
             activeSession: liveSession, library: .bundled, calendar: calendar, now: { clock.now },
             nights: NightDetailService(cache: healthCache, calendar: calendar, now: { clock.now }),
             healthAccess: HealthAccess(source: source, cache: healthCache, once: once),
-            planning: planning, catchUpDismissals: dismissals)
+            planning: planning, catchUpDismissals: dismissals, pains: pains, blockReviewDismissals: blockDismissals)
     }
 
     func makeModel() -> TodayModel {

@@ -72,6 +72,8 @@ export type ScoreDialProps = {
   /** Colour under the needle, to detour it from the ticks. */
   cardColor?: string;
   className?: string;
+  /** The caption under the number, in the language of the page. */
+  outOf?: string;
 };
 
 /**
@@ -79,7 +81,13 @@ export type ScoreDialProps = {
  * dial is hidden from assistive tech. The number is the rounded value, as
  * RecoveryGauge.roundedScore.
  */
-export function ScoreDial({ value, category, cardColor = "var(--color-card)", className }: ScoreDialProps) {
+export function ScoreDial({
+  value,
+  category,
+  cardColor = "var(--color-card)",
+  className,
+  outOf = "sur 100",
+}: ScoreDialProps) {
   const score = clampScore(value);
   const fraction = score / 100;
   const tone = TONE[category];
@@ -187,7 +195,7 @@ export function ScoreDial({ value, category, cardColor = "var(--color-card)", cl
           className="font-mono font-medium tracking-[0.16em] text-muted uppercase"
           style={{ fontSize: `max(10px, ${cqw(SIDE * 0.045)})` }}
         >
-          sur 100
+          {outOf}
         </span>
       </div>
     </div>

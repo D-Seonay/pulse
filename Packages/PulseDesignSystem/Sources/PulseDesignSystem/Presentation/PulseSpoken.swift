@@ -97,6 +97,16 @@ public enum PulseSpoken {
             : String(localized: "\(duration(seconds: seconds)) par mile", bundle: .module)
     }
 
+    /// « 6 minutes 10 à 6 minutes 40 par kilomètre » ; « par mile » dans une région en miles : une fourchette d'allure en secondes
+    /// par kilomètre, de la plus rapide à la plus lente.
+    public static func paceRange(fastest: Int, slowest: Int, units: PulseUnits = .current) -> String {
+        let from = duration(seconds: units.paceSeconds(secondsPerKilometer: Double(fastest)))
+        let to = duration(seconds: units.paceSeconds(secondsPerKilometer: Double(slowest)))
+        return units.distanceUnit == .km
+            ? String(localized: "\(from) à \(to) par kilomètre", bundle: .module)
+            : String(localized: "\(from) à \(to) par mile", bundle: .module)
+    }
+
     /// « 8 heures », « 8 heures 30 ».
     public static func clock(hour: Int, minute: Int) -> String {
         let hours = hoursText(hour)

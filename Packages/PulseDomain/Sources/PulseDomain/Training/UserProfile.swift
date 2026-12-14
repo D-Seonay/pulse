@@ -52,6 +52,14 @@ public enum Theme: String, Sendable, Codable, CaseIterable {
     case amethyst
 }
 
+/// L'apparence de l'app (issue #185) : celle du système, ou forcée en clair ou en sombre. Le papier clair reste celui des profils
+/// d'avant ce réglage. La séance en direct et son récap restent noirs quel que soit le choix.
+public enum Appearance: String, Sendable, Codable, CaseIterable {
+    case system
+    case light
+    case dark
+}
+
 /// Le profil de l'utilisateur, un seul enregistrement (spec M2 §5.3). `focus` : 0 = force, 1 = endurance.
 public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
@@ -61,6 +69,8 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var birthDate: Date?
     public var heightCm: Double?
     public var weightKg: Double?
+    /// Le poids visé, en kilos ; nul tant qu'aucun objectif n'est choisi. Montré sur la courbe et la carte Poids.
+    public var targetWeightKg: Double?
     public var strengthLevel: TrainingLevel
     public var runningLevel: TrainingLevel
     /// L'ancienneté en musculation, facultative (issue #150) ; nulle tant qu'elle n'est pas renseignée.
@@ -86,6 +96,8 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var defaultRestSeconds: Int
     public var autoWarmupEnabled: Bool
     public var theme: Theme
+    /// Clair, sombre ou celui du système ; clair par défaut, comme l'app avant ce réglage.
+    public var appearance: Appearance
     public var morningScoreNotification: Bool
     public var morningScoreDeadlineMinutes: Int?
     public var supplementRemindersEnabled: Bool
@@ -114,6 +126,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         birthDate: Date? = nil,
         heightCm: Double? = nil,
         weightKg: Double? = nil,
+        targetWeightKg: Double? = nil,
         strengthLevel: TrainingLevel = .beginner,
         runningLevel: TrainingLevel = .beginner,
         trainingAge: TrainingAge? = nil,
@@ -136,6 +149,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         defaultRestSeconds: Int = 90,
         autoWarmupEnabled: Bool = true,
         theme: Theme = .amber,
+        appearance: Appearance = .light,
         morningScoreNotification: Bool = true,
         morningScoreDeadlineMinutes: Int? = nil,
         supplementRemindersEnabled: Bool = true,
@@ -158,6 +172,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         self.birthDate = birthDate
         self.heightCm = heightCm
         self.weightKg = weightKg
+        self.targetWeightKg = targetWeightKg
         self.strengthLevel = strengthLevel
         self.runningLevel = runningLevel
         self.trainingAge = trainingAge
@@ -180,6 +195,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         self.defaultRestSeconds = defaultRestSeconds
         self.autoWarmupEnabled = autoWarmupEnabled
         self.theme = theme
+        self.appearance = appearance
         self.morningScoreNotification = morningScoreNotification
         self.morningScoreDeadlineMinutes = morningScoreDeadlineMinutes
         self.supplementRemindersEnabled = supplementRemindersEnabled

@@ -64,6 +64,7 @@ struct OnboardingResumeTests {
         let model = fixture.makeModel()
         await model.start()
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         model.choseCustomProgram = true
         await model.adoptProgram()
         let resumed = await relaunch(fixture)
@@ -138,6 +139,7 @@ struct OnboardingSaveFailureTests {
         let model = fixture.makeModel()
         await model.start()
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         #expect(model.step == .program)
         await profiles.setFailsOnSave(true)
         await model.adoptProgram()

@@ -30,10 +30,15 @@ public enum CheckInText {
                        bundle: .module))
     }
 
-    /// Vrai quand la bannière s'affiche : toujours, sauf si la personne a dit ne pas avoir de montre là où elle peut la masquer
-    /// (l'accueil). L'onboarding la garde : elle y explique pourquoi le check-in remplace le score mesuré.
-    public static func showsBanner(noWatch: Bool, canHideBanner: Bool) -> Bool {
-        !(noWatch && canHideBanner)
+    /// Vrai quand la bannière s'affiche : toujours, sauf si la personne a dit ne pas avoir de montre.
+    public static func showsBanner(noWatch: Bool) -> Bool {
+        !noWatch
+    }
+
+    /// Ce qu'un score estimé change pour les charges : la règle de `ProgressionPolicy.make`.
+    public static var increaseNote: String {
+        String(localized: "Avec un score estimé, les charges ne montent ni un jour de fatigue, ni avec des douleurs marquées ou aiguës.",
+               bundle: .module)
     }
 
     /// Ce qu'on annonce quand l'estimation devient disponible ou change ; `nil` tant qu'il manque une réponse.

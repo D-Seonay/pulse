@@ -16,6 +16,12 @@ public struct StatsScreen: View {
     @State private var showsNights = false
     /// Le modèle de l'écran Nuit, créé au toucher du lien : il garde la nuit affichée tant que l'écran reste poussé.
     @State private var nightModel: NightModel?
+    /// Vrai quand le détail de l'âge de forme est poussé depuis sa carte de la vue Biométrie.
+    @State private var showsFitnessAge = false
+    /// La liste des bilans de la semaine, créée au toucher de sa ligne : elle garde ses bilans tant qu'elle reste poussée.
+    @State private var weekReviewList: WeekReviewListModel?
+    /// Le bilan de l'année, ouvert en plein écran depuis la carte « Ton année ».
+    @State private var yearReview: YearReviewModel?
     /// Une astuce au plus par ouverture : celle de la vue choisie, si elle n'a pas déjà été vue (issue #100). L'onglet reste en
     /// mémoire : la place se rouvre chaque fois qu'il redevient visible, par exemple après « Revoir les astuces ».
     @State private var tipPlace = PulseTipPlace(.firstAvailable) {
@@ -38,7 +44,14 @@ public struct StatsScreen: View {
                 .navigationDestination(isPresented: $showsNights) {
                     if let nightModel { NightScreen(model: nightModel) }
                 }
+                .navigationDestination(isPresented: $showsFitnessAge) {
+                    FitnessAgeDetailScreen(model: model)
+                }
+                .navigationDestination(isPresented: showsWeekReviews) {
+                    if let weekReviewList { WeekReviewListScreen(model: weekReviewList) }
+                }
         }
+        .yearReviewCover(model: $yearReview)
         .onAppear {
             applyStoredPeriod()
             tipPlace.reset()
@@ -72,6 +85,18 @@ public struct StatsScreen: View {
         showsNights = true
     }
 
+    /// La liste des bilans poussée tant que son modèle existe ; revenir en arrière l'oublie.
+    private var showsWeekReviews: Binding<Bool> {
+        Binding(get: { weekReviewList != nil }, set: { if !$0 { weekReviewList = nil } })
+    }
+
+    private var fitnessAgeCard: FitnessAgeCard {
+        FitnessAgeCard(reading: model.fitnessAge, failed: model.fitnessAgeFailed, isAuthorizing: model.isAuthorizingFitnessAge,
+                       calendar: model.environment.calendar, today: model.environment.now(),
+                       onAuthorize: { Task { await model.authorizeFitnessAge() } }, onOpen: { showsFitnessAge = true },
+                       onRetry: { Task { await model.retryFitnessAge() } })
+    }
+
     private func applyStoredPeriod() {
         model.period = StatsPeriod(rawValue: storedPeriod) ?? .month
     }
@@ -80,6 +105,11 @@ public struct StatsScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
                 header
+                if let summary = model.yearSummary {
+                    YearReviewCard(summary: summary, calendar: model.environment.calendar) {
+                        yearReview = model.yearReviewModel()
+                    }
+                }
                 StatsViewSegment(model: model)
                 ChoicePills(options: StatsPeriod.allCases.map { (value: $0, label: $0.title) }, selection: periodSelection,
                             groupLabel: String(localized: "Période", bundle: .module))
@@ -92,6 +122,9 @@ public struct StatsScreen: View {
                 if let snapshot = model.snapshot {
                     PulseTipView(place: tipPlace)
                     section(snapshot)
+                    if model.environment.weekReviews != nil {
+                        WeekReviewsRow { weekReviewList = model.weekReviewListModel() }
+                    }
                 } else if !model.hasLoaded {
                     ProgressView()
                         .accessibilityLabel(String(localized: "Chargement des statistiques", bundle: .module))
@@ -156,7 +189,7 @@ public struct StatsScreen: View {
         case .load:
             LoadSection(load: snapshot.load, window: window)
         case .biometry:
-            BiometrySection(biometry: snapshot.biometry, window: window, onOpenNights: openNights)
+            BiometrySection(biometry: snapshot.biometry, window: window, onOpenNights: openNights, fitnessAge: fitnessAgeCard)
         case .muscles:
             MusclesSection(muscles: snapshot.muscles, window: window)
         case .attendance:

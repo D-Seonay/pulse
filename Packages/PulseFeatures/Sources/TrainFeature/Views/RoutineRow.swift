@@ -4,81 +4,81 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Une routine de « Mes routines » : icône, nom et résumé (« 5 exercices · ~ 65 min · lundi, jeudi »), chevron vers l'éditeur,
-/// et « Lancer » (musculation) ou « Courir » (course), une pastille à part de la touche qui ouvre l'éditeur.
+/// Une routine de « Mes routines », une ligne de la carte : nom et résumé (« 5 exercices · ~ 65 min · lundi, jeudi »), qui ouvrent
+/// l'éditeur, et à droite un bouton rond qui lance la séance (musculation) ou la course. VoiceOver lit la ligne en un élément ; le
+/// lancement y est une action.
 struct RoutineRow: View {
     let routine: RoutineSummary
     /// Le programme dont la routine ou la course s'ouvre dans son éditeur ; `nil` sans éditeur à ouvrir.
     let programID: UUID?
-    /// Lance la routine : la séance de musculation, ou la course ; `nil` sans pastille.
+    /// Lance la routine : la séance de musculation, ou la course ; `nil` sans bouton.
     let onLaunch: (() -> Void)?
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
-        ObsidianCard {
-            layout {
-                summary
-                if let onLaunch {
-                    let isRun = routine.day.kind == .run
-                    Button(action: onLaunch) {
-                        Label(isRun ? String(localized: "Courir", bundle: .module) : String(localized: "Lancer", bundle: .module),
-                              systemImage: isRun ? "figure.run" : "play.fill")
-                            .labelStyle(.titleAndIcon)
-                    }
-                    .buttonStyle(PillButtonStyle(prominent: true))
-                    .accessibilityLabel(isRun ? String(localized: "Lancer la course \(routine.day.name)", bundle: .module)
-                                            : String(localized: "Lancer \(routine.day.name)", bundle: .module))
-                    .accessibilityIdentifier(TrainIdentifiers.routineLaunchPrefix + routine.day.id.uuidString)
-                }
-            }
-        }
+    private var isRun: Bool {
+        routine.day.kind == .run
     }
 
-    /// L'icône, le nom et le résumé : ouvre l'éditeur quand la routine s'y prête.
+    var body: some View {
+        HStack(spacing: 8) {
+            summary
+            if let onLaunch {
+                // VoiceOver a déjà l'action sur la ligne : le bouton ne s'y ajoute pas une seconde fois.
+                Button(action: onLaunch) {
+                    IconChip(systemName: isRun ? "figure.run" : "play.fill", size: 36)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressableButtonStyle())
+                .accessibilityHidden(true)
+                .accessibilityIdentifier(TrainIdentifiers.routineLaunchPrefix + routine.day.id.uuidString)
+            }
+        }
+        .pulseListRow()
+    }
+
+    private var launchLabel: String {
+        isRun ? String(localized: "Lancer la course \(routine.day.name)", bundle: .module)
+            : String(localized: "Lancer \(routine.day.name)", bundle: .module)
+    }
+
+    /// Le nom et le résumé : ouvrent l'éditeur quand la routine s'y prête.
     @ViewBuilder
     private var summary: some View {
+        let label = String(localized: "\(routine.day.name), \(spokenSubtitle)", bundle: .module)
         if let programID {
-            let isRun = routine.day.kind == .run
             NavigationLink(value: isRun ? TrainDestination.run(program: programID, day: routine.day.id)
                                : TrainDestination.routine(program: programID, day: routine.day.id)) {
                 summaryContent
             }
             .buttonStyle(PressableButtonStyle())
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(String(localized: "\(routine.day.name), \(spokenSubtitle)", bundle: .module))
+            .accessibilityLabel(label)
             .accessibilityHint(isRun ? String(localized: "Ouvre l'éditeur de la course", bundle: .module)
                                 : String(localized: "Ouvre l'éditeur de la routine", bundle: .module))
             .accessibilityAddTraits(.isButton)
+            .launchAction(named: launchLabel, onLaunch)
             .accessibilityIdentifier(TrainIdentifiers.routinePrefix + routine.day.id.uuidString)
         } else {
             summaryContent
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(String(localized: "\(routine.day.name), \(spokenSubtitle)", bundle: .module))
+                .accessibilityLabel(label)
+                .launchAction(named: launchLabel, onLaunch)
                 .accessibilityIdentifier(TrainIdentifiers.routinePrefix + routine.day.id.uuidString)
         }
     }
 
     private var summaryContent: some View {
-        let isRun = routine.day.kind == .run
-        return HStack(spacing: 12) {
-            IconChip(systemName: isRun ? "figure.run" : "dumbbell.fill", tone: isRun ? .neutral : .accent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(routine.day.name)
-                    .font(.headline)
-                    .foregroundStyle(PulsePalette.text)
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if programID != nil {
-                RowChevron()
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(routine.day.name)
+                .font(.headline)
+                .foregroundStyle(PulsePalette.text)
+            Text(subtitle)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(minHeight: 44)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
     }
 
@@ -90,5 +90,17 @@ struct RoutineRow: View {
     /// Le même résumé dit en mots : « environ 55 minutes » plutôt que « ~ 55 min ».
     private var spokenSubtitle: String {
         TrainText.routineSubtitleSpoken(routine)
+    }
+}
+
+private extension View {
+    /// Le lancement en action VoiceOver de la ligne, quand la routine se lance.
+    @ViewBuilder
+    func launchAction(named name: String, _ action: (() -> Void)?) -> some View {
+        if let action {
+            accessibilityAction(named: name, action)
+        } else {
+            self
+        }
     }
 }

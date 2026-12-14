@@ -25,6 +25,7 @@ extension TodayModel {
             todayCheckIn = CheckIn(day: updated.day, answers: answers, score: CheckInScorer.score(answers),
                                    createdAt: updated.updatedAt, updatedAt: updated.updatedAt)
             applyWritten(updated)
+            environment.onDataChanged()
         } catch DailyScoreError.frozen {
             // Midi est passé entre-temps : le score figé ne bouge plus, l'accueil se relit.
             await refresh()

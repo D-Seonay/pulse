@@ -25,6 +25,8 @@ public final class OnboardingModel {
     public var choseCustomProgram = false
     public var notifyWhenScoreReady = true
     public internal(set) var calibration: CalibrationPhase = .idle
+    /// Ce que le programme adopté prévoit aujourd'hui, connu une fois le score calculé ; `nil` avant, et après un retour.
+    public internal(set) var todayPlan: PlannedDay?
     public let checkIn = CheckInForm()
     public private(set) var isFinished = false
     public internal(set) var errorMessage: String?
@@ -47,7 +49,11 @@ public final class OnboardingModel {
     public init(environment: OnboardingEnvironment) {
         self.environment = environment
         adopter = ProgramAdopter(library: environment.library)
-        profile = UserProfile(createdAt: environment.now())
+        // Un brouillon neuf prend l'unité de poids de la région et son matériel (issue #195) ; `start()` le remplace par le
+        // brouillon déjà enregistré, qui garde la sienne.
+        var draft = UserProfile(createdAt: environment.now())
+        WeightUnitDefaults.applyRegionDefaults(to: &draft, measurementSystem: environment.measurementSystem)
+        profile = draft
     }
 
     // MARK: - Reprise
@@ -56,6 +62,8 @@ public final class OnboardingModel {
         defer { hasStarted = true }
         let stored = try? await environment.profiles.load()
         if let stored, stored.onboardingCompletedAt != nil {
+            // Le profil retenu remplace le brouillon neuf : la racine lit son unité de poids, pas celle de la région.
+            profile = stored
             isFinished = true
             return
         }
@@ -72,7 +80,8 @@ public final class OnboardingModel {
         }
     }
 
-    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés.
+    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés, et `profile`
+    /// devient le profil restauré (son unité de poids est celle que l'app applique, pas celle du brouillon).
     public func checkForRestoredProfile() async -> Bool {
         guard let restored = try? await environment.profiles.load(),
               restored.onboardingCompletedAt != nil, restored.id != profile.id else { return false }
@@ -81,6 +90,7 @@ public final class OnboardingModel {
         }
         try? await environment.profiles.delete(id: profile.id)
         environment.stepStore.clear()
+        profile = restored
         isFinished = true
         return true
     }
@@ -126,7 +136,7 @@ public final class OnboardingModel {
 
     public func continueFromProfile() async {
         errorMessage = nil
-        let increments = profile.strengthLevel.defaultIncrementsKg
+        let increments = profile.strengthLevel.defaultIncrementsKg(in: profile.weightUnit)
         profile.upperIncrementKg = increments.upper
         profile.lowerIncrementKg = increments.lower
         // Valider l'étape vaut accord pour les valeurs proposées par Apple Santé : elles partent avec le brouillon.
@@ -135,6 +145,12 @@ public final class OnboardingModel {
     }
 
     public func continueFromGoals() async {
+        errorMessage = nil
+        await advance(to: .constraints)
+    }
+
+    /// Repos, matériel et douleurs validés : la recommandation se calcule, le modèle recommandé est choisi d'avance.
+    public func continueFromConstraints() async {
         errorMessage = nil
         recommendedTemplateID = recommendation()
         selectedTemplateID = recommendedTemplateID
@@ -196,6 +212,7 @@ public final class OnboardingModel {
         guard let previous = OnboardingStep(rawValue: step.rawValue - 1) else { return }
         if step == .calibration {
             calibration = .idle
+            todayPlan = nil
             calibrationGeneration += 1
         }
         step = previous

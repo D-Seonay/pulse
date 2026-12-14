@@ -20,6 +20,29 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     return true
 }
 
+/// La relecture demandée par un écran qui vient d'écrire (#207) : elle part toujours, et l'enregistrement qui l'a causée ne fait
+/// pas relire une seconde fois au retour au premier plan suivant.
+@Test func aRequestedReloadIsNotRedoneByTheNextActivation() {
+    var gate = ActivationReloadGate()
+    #expect((activate(&gate, at: at(9, 0)) as Bool))
+    gate.noteSave()
+    let started = gate.beginRequestedReload()
+    #expect(started, "Elle part même sans échéance")
+    gate.noteSave()
+    gate.endReload(at: at(9, 1))
+    #expect(!(activate(&gate, at: at(9, 2)) as Bool))
+    #expect((activate(&gate, at: at(9, 11)) as Bool))
+}
+
+@Test func aRequestedReloadLeavesARunningReloadAlone() {
+    var gate = ActivationReloadGate()
+    let activation = gate.beginReload(at: at(9, 0), calendar: paris)
+    let requested = gate.beginRequestedReload()
+    #expect(activation && !requested, "La relecture en cours garde la porte")
+    gate.endReload(at: at(9, 0))
+    #expect(!gate.isReloading)
+}
+
 @Test func theFirstActivationReloads() {
     var gate = ActivationReloadGate()
     #expect((activate(&gate, at: at(9, 0)) as Bool))

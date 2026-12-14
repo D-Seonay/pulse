@@ -25,11 +25,11 @@ private func entry(_ offset: Int, _ tags: [JournalTag]) -> JournalEntry {
     JournalEntry(day: day(offset), tags: tags, createdAt: start, updatedAt: start)
 }
 
-/// 30 matins ; les soirées 0, 4, 8… (tous les 4 jours) sont taguées alcool, et leur lendemain a une VFC basse et une FC haute.
-private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry], recoveries: [DailyRecovery]) {
+/// 60 matins ; les soirées 0, 4, 8… (tous les 4 jours) sont taguées alcool, et leur lendemain a une VFC basse et une FC haute.
+private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntry], recoveries: [DailyRecovery]) {
     let evenings = (0..<taggedEvenings).map { $0 * 4 }
     let mornings = Set(evenings.map { $0 + 1 })
-    let recoveries = (0..<30).map { offset in
+    let recoveries = (0..<60).map { offset in
         mornings.contains(offset)
             ? recovery(offset, hrv: 40 + Double(offset % 3), rhr: 60)
             : recovery(offset, hrv: 50 + Double(offset % 5), rhr: 54 + Double(offset % 2))
@@ -42,7 +42,7 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
     let impacts = TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries, calendar: calendar)
     let alcohol = try #require(impacts.first)
     #expect(alcohol.factor == .journal(.alcohol) && alcohol.hasEnoughData && alcohol.comparison == .allMornings)
-    #expect(alcohol.taggedCount == 6 && alcohol.otherCount == 24)
+    #expect(alcohol.taggedCount == 12 && alcohol.otherCount == 48)
     let hrv = try #require(alcohol.effects.first { $0.metric == .hrv })
     #expect(hrv.relativeChange < -0.15 && hrv.isNotable && hrv.isUnfavorable)
     let rhr = try #require(alcohol.effects.first { $0.metric == .restingHeartRate })
@@ -54,10 +54,10 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
 }
 
 @Test func belowTheMinimumNothingIsCompared() throws {
-    let scenario = alcoholScenario(taggedEvenings: 4)
+    let scenario = alcoholScenario(taggedEvenings: 9)
     let impact = try #require(TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries,
                                                          calendar: calendar).first)
-    #expect(impact.taggedCount == 4 && !impact.hasEnoughData && impact.effects.isEmpty)
+    #expect(impact.taggedCount == 9 && !impact.hasEnoughData && impact.effects.isEmpty)
 }
 
 /// Un tag porté tous les soirs n'a pas de groupe témoin.
@@ -70,12 +70,12 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
 
 /// Les matins sans mesure (journal rempli, montre oubliée) et les matins estimés ne comptent pas.
 @Test func missingAndEstimatedMorningsAreSkipped() throws {
-    var scenario = alcoholScenario(taggedEvenings: 7)
+    var scenario = alcoholScenario(taggedEvenings: 12)
     scenario.recoveries.removeAll { $0.day == day(1) }
     scenario.recoveries = scenario.recoveries.map { $0.day == day(5) ? recovery(5, hrv: 40, estimated: true) : $0 }
     let impact = try #require(TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries,
                                                          calendar: calendar).first)
-    #expect(impact.taggedCount == 5 && impact.hasEnoughData)
+    #expect(impact.taggedCount == 10 && impact.hasEnoughData)
 }
 
 /// Un écart de mesure qui manque d'un côté (pas de VFC les matins tagués) n'est pas comparé, les autres le sont.
@@ -104,31 +104,79 @@ private func alcoholScenario(taggedEvenings: Int = 6) -> (entries: [JournalEntry
 }
 
 @Test func identicalOtherMorningsMakeAnyDifferenceNotable() throws {
-    let recoveries = (0..<20).map { offset in recovery(offset, hrv: offset % 4 == 1 ? 45 : 50) }
-    let entries = stride(from: 0, to: 20, by: 4).map { entry($0, [.lateMeal]) }
+    let recoveries = (0..<40).map { offset in recovery(offset, hrv: offset % 4 == 1 ? 45 : 50) }
+    let entries = stride(from: 0, to: 40, by: 4).map { entry($0, [.lateMeal]) }
     let impact = try #require(TagImpactAnalyzer.impacts(entries: entries, recoveries: recoveries, calendar: calendar).first)
     let hrv = try #require(impact.effects.first { $0.metric == .hrv })
     #expect(hrv.isNotable && hrv.effectSize < 0)
     #expect(abs(hrv.relativeChange - -0.1) < 0.0001)
 }
 
+// MARK: - Effectif et erreur type (#200)
+
+/// 5 lendemains ne suffisent plus : le hasard seul y franchit trop souvent le seuil. Rien n'est comparé avant 10.
+@Test func fiveMorningsAreNotEnoughToCompare() throws {
+    #expect(TagImpactAnalyzer.minimumCount == 10)
+    let scenario = alcoholScenario(taggedEvenings: 5)
+    let impact = try #require(TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries,
+                                                         calendar: calendar).first)
+    #expect(impact.taggedCount == 5 && !impact.hasEnoughData && impact.effects.isEmpty && impact.notableEffects.isEmpty)
+}
+
+/// 10 lendemains très dispersés, sans effet réel : la moyenne s'écarte de plus d'une demi-variabilité habituelle (l'ancien
+/// seuil), mais de bien moins de deux erreurs types. L'écart n'est pas dit net.
+@Test func aNoisySmallSampleIsNotAClearEffect() throws {
+    let noisy: [Double] = [30, 70, 35, 65, 40, 60, 45, 62, 38, 85]
+    let recoveries = (0..<40).map { offset in
+        offset % 4 == 1 ? recovery(offset, hrv: noisy[offset / 4]) : recovery(offset, hrv: offset.isMultiple(of: 2) ? 45 : 55)
+    }
+    let entries = stride(from: 0, to: 40, by: 4).map { entry($0, [.alcohol]) }
+    let impact = try #require(TagImpactAnalyzer.impacts(entries: entries, recoveries: recoveries, calendar: calendar).first)
+    let hrv = try #require(impact.effects.first { $0.metric == .hrv })
+    #expect(impact.hasEnoughData && hrv.taggedCount == 10)
+    #expect(abs(hrv.effectSize) >= TagImpactAnalyzer.notableEffectSize, "l'ancien seuil l'aurait dit net")
+    #expect(abs(hrv.taggedMean - hrv.otherMean) < TagImpactAnalyzer.notableStandardErrors * hrv.standardError)
+    #expect(!hrv.isNotable && impact.notableEffects.isEmpty)
+}
+
+/// Un grand échantillon avec un effet réel : l'écart dépasse largement deux erreurs types, il est net.
+@Test func aLargeSampleWithARealEffectIsClear() throws {
+    let recoveries = (0..<88).map { offset in
+        offset % 4 == 1 ? recovery(offset, hrv: 43 + Double(offset % 5)) : recovery(offset, hrv: 49 + Double(offset % 7))
+    }
+    let entries = stride(from: 0, to: 88, by: 4).map { entry($0, [.alcohol]) }
+    let impact = try #require(TagImpactAnalyzer.impacts(entries: entries, recoveries: recoveries, calendar: calendar).first)
+    let hrv = try #require(impact.effects.first { $0.metric == .hrv })
+    #expect(hrv.taggedCount == 22 && hrv.standardError > 0)
+    #expect(abs(hrv.taggedMean - hrv.otherMean) >= 2 * hrv.standardError)
+    #expect(hrv.isNotable && hrv.isUnfavorable)
+}
+
+/// Une nuit incomplète (moins de 3 h enregistrées, #197) n'est pas une mesure de sommeil pour le journal.
+@Test func anIncompleteNightIsNotASleepMeasure() {
+    #expect(TagImpactMetric.sleep.value(of: recovery(0, hrv: 50, sleep: 20)) == nil)
+    #expect(TagImpactMetric.sleep.value(of: recovery(0, hrv: 50, sleep: 180)) == 180)
+    #expect(TagImpactMetric.hrv.value(of: recovery(0, hrv: 50, sleep: 20)) == 50)
+}
+
 // MARK: - Soirées notées (#143)
 
-/// Dès 5 soirées notées sans le tag (« Rien de particulier » compris), elles seules servent de comparaison : une soirée
+/// Dès 10 soirées notées sans le tag (« Rien de particulier » compris), elles seules servent de comparaison : une soirée
 /// alcool oubliée, non notée, ne dilue plus l'écart.
 @Test func loggedEveningsBecomeTheComparisonGroup() throws {
     var scenario = alcoholScenario()
     // Les matins non tagués non notés ont une VFC aussi basse que les lendemains d'alcool : ils dilueraient l'écart.
-    let calm = [2, 6, 10, 14, 18, 22]
+    let calm = Array(stride(from: 2, to: 44, by: 4))
+    let taggedMornings = Set(scenario.entries.map { calendar.dateComponents([.day], from: start, to: $0.day).day! + 1 })
     scenario.recoveries = scenario.recoveries.map { morning in
         let offset = calendar.dateComponents([.day], from: start, to: morning.day).day!
-        if [1, 5, 9, 13, 17, 21].contains(offset) { return morning }
+        if taggedMornings.contains(offset) { return morning }
         return calm.contains(offset - 1) ? recovery(offset, hrv: 52) : recovery(offset, hrv: 41)
     }
     scenario.entries += calm.map { entry($0, [.nothing]) }
     let impact = try #require(TagImpactAnalyzer.impacts(entries: scenario.entries, recoveries: scenario.recoveries,
                                                          calendar: calendar).first)
-    #expect(impact.comparison == .loggedEvenings && impact.otherCount == 6)
+    #expect(impact.comparison == .loggedEvenings && impact.otherCount == 11)
     let hrv = try #require(impact.effects.first { $0.metric == .hrv })
     #expect(hrv.isNotable && hrv.relativeChange < -0.15)
 }
@@ -167,14 +215,14 @@ private func session(_ offset: Int, hour: Int, minutes: Double = 60, kind: Sessi
 }
 
 @Test func detectedTagsAreComparedLikeJournalTags() throws {
-    let lateEvenings = stride(from: 0, to: 24, by: 4).map { $0 }
+    let lateEvenings = stride(from: 0, to: 48, by: 4).map { $0 }
     let sessions = lateEvenings.map { session($0, hour: 20) }
-    let recoveries = (0..<30).map { offset in
+    let recoveries = (0..<60).map { offset in
         lateEvenings.contains(offset - 1) ? recovery(offset, hrv: 40 + Double(offset % 3)) : recovery(offset, hrv: 50 + Double(offset % 5))
     }
     let impact = try #require(TagImpactAnalyzer.impacts(entries: [], sessions: sessions, recoveries: recoveries,
                                                          calendar: calendar).first)
-    #expect(impact.factor == .detected(.lateWorkout) && impact.taggedCount == 6 && impact.hasEnoughData)
+    #expect(impact.factor == .detected(.lateWorkout) && impact.taggedCount == 12 && impact.hasEnoughData)
     #expect(impact.effects.first { $0.metric == .hrv }?.isUnfavorable == true)
 }
 
@@ -183,10 +231,10 @@ private func session(_ offset: Int, hour: Int, minutes: Double = 60, kind: Sessi
 @Test func notableKeepsOnlyLastEveningFactorsWithAClearEffect() {
     let scenario = alcoholScenario()
     var entries = scenario.entries
-    entries.append(entry(28, [.alcohol, .nap]))
+    entries.append(entry(58, [.alcohol, .nap]))
     let impacts = TagImpactAnalyzer.impacts(entries: entries, recoveries: scenario.recoveries, calendar: calendar)
-    let last = TagImpactAnalyzer.notable(impacts, on: day(28), entries: entries, sessions: [], calendar: calendar)
+    let last = TagImpactAnalyzer.notable(impacts, on: day(58), entries: entries, sessions: [], calendar: calendar)
     #expect(last.map(\.factor) == [.journal(.alcohol)])
-    #expect(TagImpactAnalyzer.notable(impacts, on: day(27), entries: entries, sessions: [], calendar: calendar).isEmpty)
+    #expect(TagImpactAnalyzer.notable(impacts, on: day(57), entries: entries, sessions: [], calendar: calendar).isEmpty)
 }
 // swiftlint:enable force_unwrapping

@@ -51,8 +51,16 @@ public final class TrainModel {
     /// Le profil et le score du jour de la dernière lecture : ils règlent ce qu'une séance lancée applique.
     @ObservationIgnored private var profile: UserProfile?
     @ObservationIgnored private var scoredToday: DailyRecovery?
+    /// Le check-in du jour : sa réponse sur la douleur règle la hausse, score mesuré ou estimé (#273).
+    @ObservationIgnored private var checkInToday: CheckIn?
+    /// Les épisodes de douleur de la dernière lecture : toute routine lancée d'ici écarte ce qu'ils écartent (#245, #272).
+    @ObservationIgnored private var painEpisodes: [PainEpisode] = []
+    /// Le meilleur effort récent, d'où vient l'allure cible des courses lancées ; relu quand le programme a une course.
+    @ObservationIgnored private var paceSource: RunPaceEffort?
     /// Vrai pendant une lecture : le raccourci « Lancer une course » l'attend avant de choisir la course.
     @ObservationIgnored public private(set) var isRefreshing = false
+    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    @ObservationIgnored private var needsRefresh = false
 
     public init(environment: TrainEnvironment) {
         self.environment = environment
@@ -60,11 +68,22 @@ public final class TrainModel {
     }
 
     /// Relit le profil, le programme actif, le score du jour et les exercices de l'utilisateur. Un appel pendant une lecture
-    /// est ignoré ; si une lecture échoue, l'écran garde son dernier état et affiche une erreur.
+    /// rend la main tout de suite, et la lecture en cours en refait une à la fin (un check-in, une séance supprimée ou importée
+    /// entre-temps est vu) ; si une lecture échoue, l'écran garde son dernier état et affiche une erreur.
     public func refresh() async {
-        guard !isRefreshing else { return }
+        guard !isRefreshing else {
+            needsRefresh = true
+            return
+        }
         isRefreshing = true
         defer { isRefreshing = false }
+        repeat {
+            needsRefresh = false
+            await read()
+        } while needsRefresh
+    }
+
+    private func read() async {
         let now = environment.now()
         await refreshDirectory()
         let active = await environment.activeSession.current()
@@ -77,16 +96,34 @@ public final class TrainModel {
         do {
             let profile = try await environment.profiles.load()
             let program = try await activeProgram(of: profile)
-            let recovery = try await todaysRecovery(now: now)
+            let (recovery, checkIn) = try await todaysRecovery(now: now)
             let overrides = try await overrides(now: now)
-            let planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
+            var planned = TodayPlanner.plan(program: program, on: now, calendar: environment.calendar, overrides: overrides)
+            var painChanges: [PainChange] = []
+            let episodes = await environment.pains?.episodesOrNone() ?? []
+            // Une douleur en cours écarte de la séance du jour ce qui sollicite sa zone, comme sur l'accueil (#245).
+            if let pains = environment.pains, case .strength(let day) = planned {
+                let adjusted = pains.adjust(day, profile: profile, episodes: episodes)
+                planned = .strength(adjusted.day)
+                painChanges = adjusted.changes
+            }
+            painEpisodes = episodes
             self.profile = profile
             scoredToday = recovery
+            checkInToday = checkIn
             self.program = program
             weekday = Weekday(date: now, calendar: environment.calendar)
             today = TodaySession(plannedDay: planned, recovery: recovery,
-                                 deload: Deload.status(profile: profile, now: now, calendar: environment.calendar).isActive)
+                                 deload: Deload.status(profile: profile, block: program?.block, now: now,
+                                                       calendar: environment.calendar).isActive,
+                                 painChanges: painChanges,
+                                 block: BlockSchedule.today(block: program?.block, profile: profile, now: now,
+                                                            calendar: environment.calendar))
             routines = program.map(summaries(of:)) ?? []
+            paceSource = program?.days.contains(where: { $0.kind == .run }) == true
+                ? await RunPaceReferences.best(workouts: environment.workouts, store: environment.runEfforts, now: now,
+                                               calendar: environment.calendar)
+                : nil
             let upcoming = program.flatMap { nextRun(in: $0, now: now, overrides: overrides) }
             nextRun = upcoming?.session
             nextRunDaysAhead = upcoming?.daysAhead
@@ -142,24 +179,38 @@ public final class TrainModel {
     }
 
     /// La routine `dayID` du programme actif avec les ajustements du jour (le score du jour et « Séance d'origine » s'il a été
-    /// choisie). `nil` pour un jour inconnu ou une course, qui se lance par `runLaunch(routine:)`.
+    /// choisie), sans les exercices qu'une douleur en cours écarte, comme la séance du jour (#272). `nil` pour un jour inconnu
+    /// ou une course, qui se lance par `runLaunch(routine:)`.
     public func launch(routine dayID: UUID) -> SessionLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .strength else { return nil }
-        return SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
-                                     originalChosen: scoredToday?.originalSessionChosen == true, profile: profile,
-                                     deload: Deload.status(profile: profile, now: environment.now(), calendar: environment.calendar))
+        let spared = environment.pains?.adjust(day, profile: profile, episodes: painEpisodes).day ?? day
+        return launch(spared)
     }
 
-    /// La séance de musculation du jour, ajustée ou d'origine ; `nil` un jour de repos, de course ou sans programme.
+    /// `day` avec les ajustements du jour, la décharge (anticipée ou prévue) et la semaine du bloc comprises (#247).
+    private func launch(_ day: RoutineDay) -> SessionLaunch {
+        let now = environment.now()
+        return SessionLaunch.routine(day, programID: program?.id, recovery: scoredToday,
+                                     originalChosen: scoredToday?.originalSessionChosen == true, profile: profile,
+                                     checkIn: checkInToday,
+                                     deload: Deload.status(profile: profile, block: program?.block, now: now,
+                                                           calendar: environment.calendar),
+                                     block: BlockSchedule.today(block: program?.block, profile: profile, now: now,
+                                                                calendar: environment.calendar))
+    }
+
+    /// La séance de musculation du jour, ajustée ou d'origine, sans les exercices qu'une douleur en cours écarte ; `nil` un jour
+    /// de repos, de course ou sans programme.
     public func launchToday() -> SessionLaunch? {
         guard case .strength(let day) = today?.plannedDay else { return nil }
-        return launch(routine: day.id)
+        return launch(day)
     }
 
     /// Une séance sans routine, sous la règle de hausse du jour.
     public func freeLaunch() -> SessionLaunch {
         let policy = ProgressionPolicy.make(recovery: scoredToday, adaptationEnabled: profile?.adaptationEnabled ?? true,
-                                            startsOriginalAfterOverreach: scoredToday?.category == .overreached)
+                                            startsOriginalAfterOverreach: scoredToday?.category == .overreached,
+                                            checkInPain: checkInToday?.answers.pain)
         return SessionLaunch.free(policy: policy)
     }
 
@@ -167,15 +218,18 @@ public final class TrainModel {
     /// sinon une course libre. La prochaine course d'un autre jour ne se lance pas : « Courir » ne la devance pas.
     public func runLaunch() -> RunLaunch {
         guard let day = todaysRun else { return .free() }
-        return .planned(day, programID: program?.id, adjusted: today?.status == .adjusted ? today?.adjusted : nil)
+        return .planned(day, programID: program?.id, adjusted: today?.status == .adjusted ? today?.adjusted : nil,
+                        paceSource: paceSource, easesPace: today?.easesRunPace == true)
     }
 
     /// La course `dayID` de « Mes routines », titrée comme sur l'accueil, et ajustée comme lui quand c'est la course du jour ;
     /// `nil` pour un jour inconnu ou une routine de musculation.
     public func runLaunch(routine dayID: UUID) -> RunLaunch? {
         guard let day = program?.days.first(where: { $0.id == dayID }), day.kind == .run else { return nil }
-        let adjusted = todaysRun?.id == dayID && today?.status == .adjusted ? today?.adjusted : nil
-        return .planned(day, programID: program?.id, adjusted: adjusted)
+        let isToday = todaysRun?.id == dayID
+        let adjusted = isToday && today?.status == .adjusted ? today?.adjusted : nil
+        return .planned(day, programID: program?.id, adjusted: adjusted, paceSource: paceSource,
+                        easesPace: isToday && today?.easesRunPace == true)
     }
 
     /// Vrai quand `runLaunch()` rend la course du jour plutôt qu'une course libre ; le libellé du bouton en dépend, pour dire ce
@@ -213,12 +267,16 @@ public final class TrainModel {
         return try await scheduledDays.days(from: today, to: end)
     }
 
-    /// Le score enregistré pour le jour de `now` ; aucun avant 4 h, l'accueil ne l'ayant pas encore calculé.
-    private func todaysRecovery(now: Date) async throws -> DailyRecovery? {
+    /// Le score enregistré pour le jour de `now`, et le check-in du jour dès qu'il y a un score : il fait le score estimé, ou le
+    /// ressenti ajouté au score mesuré, et sa réponse sur la douleur bloque la hausse dans les deux cas (#273). Aucun avant 4 h,
+    /// l'accueil ne l'ayant pas encore calculé.
+    private func todaysRecovery(now: Date) async throws -> (DailyRecovery?, CheckIn?) {
         let calendar = environment.calendar
         let day = calendar.startOfDay(for: now)
-        guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return nil }
-        return try await environment.recovery.dailyRecoveries(from: day, to: next).first
+        guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { return (nil, nil) }
+        let recovery = try await environment.recovery.dailyRecoveries(from: day, to: next).first
+        guard recovery != nil else { return (nil, nil) }
+        return (recovery, try await environment.recovery.checkIns(from: day, to: next).first)
     }
 
     /// Les jours du programme dans leur ordre, avec les jours de la semaine type où ils tombent.

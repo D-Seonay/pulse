@@ -18,6 +18,18 @@ struct TrendTileTests {
         TrendTile.make(nights: await nights(scenario), day: calendar.startOfDay(for: monday), calendar: calendar)
     }
 
+    /// Une nuit incomplète (moins de 3 h enregistrées, #197) vaut une nuit sans mesure dans la tuile Sommeil.
+    @Test func anIncompleteNightIsLeftOutOfTheSleepTile() {
+        let day = calendar.startOfDay(for: monday)
+        let nights = [(0, 20), (1, 420), (2, 480)].map { offset, asleep in
+            NightSample(day: calendar.date(byAdding: .day, value: -offset, to: day) ?? day, sdnnMs: nil, restingHeartRate: nil,
+                        sleep: SleepSummary(asleepMinutes: asleep, deepMinutes: nil))
+        }
+        let sleep = TrendTile.make(nights: nights, day: day, calendar: calendar)[2]
+        #expect(sleep.valueText == "7 h 30")
+        #expect(sleep.values.suffix(3) == [480, 420, nil])
+    }
+
     @Test func threeTilesOverFourteenDays() async {
         let tiles = await tiles(.goodNight)
         #expect(tiles.map(\.title) == ["Variabilité, 14 jours", "FC repos, 14 jours", "Sommeil, 14 jours"])

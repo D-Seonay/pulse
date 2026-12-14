@@ -29,7 +29,12 @@ public enum AdjustmentKind: String, Sendable, Codable, CaseIterable {
     case swapIntervalsForEasy
     /// Moins de répétitions dans un fractionné guidé.
     case lighterIntervals
+    /// Une sortie longue raccourcie (objectif de durée ou de distance réduit).
+    case shorterRun
     case deload
+    /// La semaine d'intensification d'un bloc (#247) : RPE visé relevé. Une version plus ancienne de l'app saute cet ajustement à
+    /// la lecture (`CodableColumn.decodeList`).
+    case blockIntensification
 }
 
 /// Un ajustement nommé avec sa raison en français au moment de la génération.
@@ -105,6 +110,13 @@ public struct WorkoutSession: Sendable, Equatable, Codable, Identifiable {
 }
 
 extension WorkoutSession {
+    /// La séance sans ses séries : ce que rend `WorkoutRepository.sessionHeaders(from:to:)`.
+    public var header: WorkoutSession {
+        var header = self
+        header.sets = []
+        return header
+    }
+
     /// Vrai pour une séance faite pendant une décharge appliquée (spec M6 §10) : ses charges, baissées de 10 %, ne sont ni un
     /// niveau atteint (plateau) ni une référence pour les charges proposées ensuite. Une décharge refusée ne compte pas : la
     /// séance a été faite aux charges habituelles.

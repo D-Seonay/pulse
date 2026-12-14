@@ -4,12 +4,13 @@ import PulseDomain
 import Testing
 
 @Test func scheduledDaysRangeAndDelete() async throws {
-    let repo = SwiftDataScheduledDayRepository(modelContainer: try TestContainer.make())
-    let first = Sample.scheduledDay(date: Fixed.t0)
-    let second = Sample.scheduledDay(date: Fixed.t0.addingTimeInterval(86_400))
-    let outside = Sample.scheduledDay(date: Fixed.t0.addingTimeInterval(10 * 86_400))
+    let repo = SwiftDataScheduledDayRepository(modelContainer: try TestContainer.make(), calendar: Fixed.calendar)
+    let start = Fixed.calendar.startOfDay(for: Fixed.t0)
+    let first = Sample.scheduledDay(date: start)
+    let second = Sample.scheduledDay(date: start.addingTimeInterval(86_400))
+    let outside = Sample.scheduledDay(date: start.addingTimeInterval(10 * 86_400))
     for day in [second, outside, first] { try await repo.save(day) }
-    let found = try await repo.days(from: Fixed.t0, to: Fixed.t0.addingTimeInterval(7 * 86_400))
+    let found = try await repo.days(from: start, to: start.addingTimeInterval(7 * 86_400))
     #expect(found.map(\.id) == [first.id, second.id])
     #expect(found[0] .moveReason == .antiInterferenceAfterHeavyLegs)
     var updated = first

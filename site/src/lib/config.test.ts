@@ -3,17 +3,36 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   analyticsEnabled,
+  APP_STORE_CAMPAIGN_URLS,
+  APP_STORE_URLS,
   assertPublishable,
+  PRIVACY_PATH,
   PRIVACY_URL,
+  PRIVACY_URL_EN,
   PUBLIC_PAGE_REDIRECTS,
   resolveSiteUrl,
+  SUPPORT_PATH,
   SUPPORT_URL,
+  SUPPORT_URL_EN,
 } from "./config";
 
 describe("public page redirects", () => {
   it("serves the privacy and support addresses the app and the App Store listing know", () => {
-    expect(PUBLIC_PAGE_REDIRECTS.map((redirect) => redirect.source)).toEqual(["/confidentialite", "/support"]);
-    expect(PUBLIC_PAGE_REDIRECTS.map((redirect) => redirect.destination)).toEqual([PRIVACY_URL, SUPPORT_URL]);
+    expect(PUBLIC_PAGE_REDIRECTS.slice(0, 2).map((redirect) => redirect.source)).toEqual(["/confidentialite", "/support"]);
+    expect(PUBLIC_PAGE_REDIRECTS.slice(0, 2).map((redirect) => redirect.destination)).toEqual([PRIVACY_URL, SUPPORT_URL]);
+  });
+  it("serves the English privacy and support pages under /en", () => {
+    expect(PUBLIC_PAGE_REDIRECTS.slice(2).map((redirect) => redirect.source)).toEqual(["/en/privacy", "/en/support"]);
+    expect(PUBLIC_PAGE_REDIRECTS.slice(2).map((redirect) => redirect.destination)).toEqual([PRIVACY_URL_EN, SUPPORT_URL_EN]);
+    expect(PRIVACY_PATH).toEqual({ fr: "/confidentialite", en: "/en/privacy" });
+    expect(SUPPORT_PATH).toEqual({ fr: "/support", en: "/en/support" });
+  });
+  it("redirects every address to a page that exists in docs/, in the language of the address", () => {
+    for (const { destination } of PUBLIC_PAGE_REDIRECTS) {
+      const file = resolve(__dirname, "../../../docs", destination.replace("https://d-seonay.github.io/pulse/", ""), "index.html");
+      const html = readFileSync(file, "utf8");
+      expect(html, destination).toContain(destination.endsWith("/en/") ? '<html lang="en">' : '<html lang="fr">');
+    }
   });
   it("matches the privacy address written in the app's Info.plist", () => {
     const plist = readFileSync(resolve(__dirname, "../../../Pulse/Info.plist"), "utf8");
@@ -23,6 +42,22 @@ describe("public page redirects", () => {
   it("points at the repository's current GitHub Pages path", () => {
     expect(PRIVACY_URL).toBe("https://d-seonay.github.io/pulse/confidentialite/");
     expect(SUPPORT_URL).toBe("https://d-seonay.github.io/pulse/support/");
+    expect(PRIVACY_URL_EN).toBe("https://d-seonay.github.io/pulse/confidentialite/en/");
+    expect(SUPPORT_URL_EN).toBe("https://d-seonay.github.io/pulse/support/en/");
+  });
+});
+
+describe("App Store addresses", () => {
+  it("opens the same listing in each language, with the campaign parameters on the badges only", () => {
+    expect(APP_STORE_URLS.fr).toBe("https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826");
+    expect(APP_STORE_URLS.en).toBe(`${APP_STORE_URLS.fr}?l=en-GB`);
+    expect(APP_STORE_CAMPAIGN_URLS.fr).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=site&mt=8`);
+    expect(APP_STORE_CAMPAIGN_URLS.en).toBe(`${APP_STORE_URLS.fr}?l=en-GB&pt=129703446&ct=site&mt=8`);
+  });
+  it("never sends a visitor to the American or British store, where the app is not published yet (#193)", () => {
+    for (const url of [...Object.values(APP_STORE_URLS), ...Object.values(APP_STORE_CAMPAIGN_URLS)]) {
+      expect(url).not.toMatch(/apps\.apple\.com\/(us|gb)\//);
+    }
   });
 });
 

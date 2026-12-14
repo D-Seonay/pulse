@@ -18,7 +18,10 @@ struct RunLiveMetrics: View {
                 time
                 distance
             }
-            paces
+            VStack(spacing: 6) {
+                paces
+                if let target = snapshot.launch.paceTarget { paceTarget(target) }
+            }
             if let progress = snapshot.targetProgress { RunProgressBar(progress: progress) }
             if let bpm = snapshot.heartRate { heartRate(bpm) }
         }
@@ -82,6 +85,15 @@ struct RunLiveMetrics: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spokenName)
         .accessibilityValue(RunText.paceSpoken(seconds))
+    }
+
+    /// La fourchette de l'allure cible, sous les allures : discrète, en gris, la couleur signal reste à la distance.
+    private func paceTarget(_ target: RunPaceTarget) -> some View {
+        Text(RunText.paceTargetLine(target))
+            .font(PulseFont.value(.subheadline))
+            .foregroundStyle(PulsePalette.text2)
+            .accessibilityLabel(RunText.paceTargetSpoken(target))
+            .accessibilityIdentifier(RunIdentifiers.paceTarget)
     }
 
     // MARK: FC

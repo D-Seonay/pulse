@@ -3,23 +3,24 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Ce qu'une tranche de barre de sommeil représente : une phase, ou l'ancien découpage à l'encre des barres sans phases.
+/// Ce qu'une tranche de barre de sommeil représente : une phase, ou l'ancien découpage des barres sans phases. Aucune couleur :
+/// chaque tranche a un motif à l'encre, celui de l'écran Nuit (`SleepStage.inkPattern`).
 enum SleepLayerKind: Hashable {
     case stage(SleepStage)
-    /// Le profond d'une barre sans phases, à l'encre pleine.
+    /// Le profond d'une barre sans phases, plein comme le profond d'une barre à phases.
     case deepInk
-    /// Le reste d'une barre sans phases, à l'encre claire.
+    /// Le reste d'une barre sans phases, à l'encre pâle comme le temps sans phase.
     case otherInk
 
     /// L'ordre des tranches de bas en haut, et celui de la légende.
     static let order: [SleepLayerKind] = [.stage(.deep), .stage(.core), .stage(.rem), .stage(.asleepUnspecified), .deepInk,
                                           .otherInk]
 
-    var style: Color {
+    var pattern: InkPattern {
         switch self {
-        case let .stage(stage): stage.color
-        case .deepInk: StatsInk.full
-        case .otherInk: StatsInk.light
+        case let .stage(stage): stage.inkPattern
+        case .deepInk: .solid
+        case .otherInk: .faded
         }
     }
 }
@@ -31,7 +32,7 @@ struct SleepLayer: Identifiable, Equatable {
     let end: Double
 
     var id: SleepLayerKind { kind }
-    var style: Color { kind.style }
+    var pattern: InkPattern { kind.pattern }
 }
 
 /// Le découpage des barres de sommeil de Stats et la légende qui va avec.
@@ -74,21 +75,20 @@ enum SleepChartLayers {
 
     /// La légende nomme exactement les tranches dessinées sur la période affichée : une entrée n'y figure que si au moins une
     /// barre en dessine une tranche non vide, dans l'ordre d'empilement. Une barre à phases qui n'a pas de paradoxal n'ajoute
-    /// donc pas « Paradoxal ». Le profond à l'encre se dit « Profond, sans détail » quand des tranches de phase sont aussi
-    /// dessinées, pour le distinguer du profond en couleur.
-    static func legend(of points: [SleepPoint]) -> [(label: String, style: Color)] {
+    /// donc pas « Paradoxal ». Un motif n'y figure qu'une fois : le profond d'une barre sans phases, plein lui aussi, se range
+    /// sous « Profond », et son reste à l'encre pâle sous « Sans phase » quand cette entrée existe déjà.
+    static func legend(of points: [SleepPoint]) -> [(label: String, pattern: InkPattern)] {
         let drawn = Set(points.flatMap { layers(of: $0).map(\.kind) })
-        let hasStageLayers = drawn.contains { if case .stage = $0 { true } else { false } }
-        return SleepLayerKind.order.filter(drawn.contains).map { kind in
-            (label(of: kind, besideStages: hasStageLayers), kind.style)
+        var patterns: Set<InkPattern> = []
+        return SleepLayerKind.order.filter(drawn.contains).compactMap { kind in
+            patterns.insert(kind.pattern).inserted ? (label(of: kind), kind.pattern) : nil
         }
     }
 
-    private static func label(of kind: SleepLayerKind, besideStages: Bool) -> String {
+    private static func label(of kind: SleepLayerKind) -> String {
         switch kind {
         case .stage(.asleepUnspecified): String(localized: "Sans phase", bundle: .module)
         case let .stage(stage): stage.displayName
-        case .deepInk where besideStages: String(localized: "Profond, sans détail", bundle: .module)
         case .deepInk: String(localized: "Profond", bundle: .module)
         case .otherInk: String(localized: "Autres phases", bundle: .module)
         }

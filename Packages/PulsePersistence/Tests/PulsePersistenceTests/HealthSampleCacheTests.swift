@@ -86,7 +86,7 @@ private func all(_ cache: SwiftDataHealthSampleCache, _ kind: HealthSampleKind) 
 
 @Test func runSamplesAreKeptForAYear() async throws {
     let cache = SwiftDataHealthSampleCache(modelContainer: try TestContainer.make())
-    try await cache.insert([anchored(.run, uuid: "RUN", at: -300 * 86_400), anchored(uuid: "OLD", at: -70 * 86_400)])
+    try await cache.insert([anchored(.run, uuid: "RUN", at: -300 * 86_400), anchored(uuid: "OLD", at: -120 * 86_400)])
     try await cache.apply(HealthSampleChanges(kind: .run, added: [anchored(.run, uuid: "NEW")], deletedHealthKitUUIDs: [],
                                               anchor: Data([1]), isFullRead: false))
     try await cache.apply(HealthSampleChanges(kind: .sdnn, added: [anchored(uuid: "NEW")], deletedHealthKitUUIDs: [],
@@ -97,9 +97,9 @@ private func all(_ cache: SwiftDataHealthSampleCache, _ kind: HealthSampleKind) 
 
 @Test func applyingPrunesSamplesBeyondTheRetentionOfTheKind() async throws {
     let cache = SwiftDataHealthSampleCache(modelContainer: try TestContainer.make())
-    let old = anchored(uuid: "OLD", at: -63 * 86_400)
-    let kept = anchored(uuid: "KEPT", at: -61 * 86_400)
-    let oldSleep = anchored(.sleep, uuid: "SLEEP", at: -90 * 86_400)
+    let old = anchored(uuid: "OLD", at: -113 * 86_400)
+    let kept = anchored(uuid: "KEPT", at: -111 * 86_400)
+    let oldSleep = anchored(.sleep, uuid: "SLEEP", at: -140 * 86_400)
     try await cache.insert([old, kept, oldSleep])
     let newest = anchored(uuid: "NEW")
     try await cache.apply(HealthSampleChanges(kind: .sdnn, added: [newest], deletedHealthKitUUIDs: [],
@@ -107,7 +107,7 @@ private func all(_ cache: SwiftDataHealthSampleCache, _ kind: HealthSampleKind) 
     #expect(try await all(cache, .sdnn).map(\.healthKitUUID) == ["KEPT", "NEW"])
     #expect(try await all(cache, .sleep) == [oldSleep])
 
-    let tooOld = anchored(uuid: "TOO_OLD", at: -70 * 86_400)
+    let tooOld = anchored(uuid: "TOO_OLD", at: -120 * 86_400)
     try await cache.apply(HealthSampleChanges(kind: .sdnn, added: [tooOld, newest], deletedHealthKitUUIDs: [],
                                               anchor: Data([2]), isFullRead: true))
     #expect(try await all(cache, .sdnn).map(\.healthKitUUID) == ["NEW"])

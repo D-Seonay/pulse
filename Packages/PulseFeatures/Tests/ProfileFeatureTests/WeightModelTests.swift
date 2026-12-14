@@ -37,6 +37,39 @@ struct WeightModelTests {
         try await measurements.save(measurement)
     }
 
+    @Test func committingATargetSetsKeepsAndClearsTheGoal() async throws {
+        try await profiles.save(UserProfile(createdAt: ProfileTestClock.now, updatedAt: ProfileTestClock.now))
+        let (model, changes) = model()
+        await model.load()
+        #expect(model.overview?.targetWeightKg == nil)
+
+        #expect(await model.commitTarget(" 74,5 ") == "74,5")
+        #expect(model.overview?.targetWeightKg == 74.5 && model.errorMessage == nil)
+        #expect(try await profiles.load()?.targetWeightKg == 74.5)
+        #expect(changes.value == 1, "La page Profil se recharge après l'écriture")
+
+        // Le même texte relu : rien n'est écrit.
+        #expect(await model.commitTarget("74,5") == "74,5")
+        #expect(changes.value == 1)
+
+        #expect(await model.commitTarget("") == "")
+        #expect(model.overview?.targetWeightKg == nil && changes.value == 2)
+        #expect(try await profiles.load()?.targetWeightKg == nil)
+    }
+
+    @Test func anUnreadableOrOutOfRangeTargetKeepsTheGoal() async throws {
+        try await profiles.save(UserProfile(targetWeightKg: 70, createdAt: ProfileTestClock.now, updatedAt: ProfileTestClock.now))
+        let (model, changes) = model()
+        await model.load()
+
+        for text in ["abc", "10", "999"] {
+            #expect(await model.commitTarget(text) == "70")
+            #expect(model.errorMessage == WeightModel.invalidWeightMessage)
+        }
+        #expect(model.failureCount == 3 && changes.value == 0)
+        #expect(try await profiles.load()?.targetWeightKg == 70)
+    }
+
     @Test func savingADraftAddsAManualWeighIn() async throws {
         let (model, changes) = model()
         await model.load()

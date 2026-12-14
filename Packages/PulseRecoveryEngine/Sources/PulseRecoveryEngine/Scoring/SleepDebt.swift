@@ -6,7 +6,8 @@ import PulseDomain
 ///   `(7 − âge) / 7`, de 1 à 1/7). La dette ne dépasse donc jamais la somme des écarts : une seule nuit d'une heure trop courte
 ///   fait une heure de dette, et 30 min de moins chaque nuit en font 2 h (30 × 4).
 /// - Un surplus ne rembourse qu'à moitié (`surplusRepayment`).
-/// - Une nuit sans donnée ne compte ni en dette ni en surplus.
+/// - Une nuit sans donnée ne compte ni en dette ni en surplus ; une nuit incomplète (moins de 3 h enregistrées,
+///   `SleepGoal.isIncompleteNight`) non plus : c'est une montre posée, pas une nuit courte.
 /// - La dette n'est jamais négative : des nuits longues ne mettent pas de sommeil « en réserve ».
 public enum SleepDebt {
     /// Le nombre de nuits de la fenêtre, la dernière comprise.
@@ -27,9 +28,10 @@ public enum SleepDebt {
         }
     }
 
-    /// La dette en minutes, arrondie ; les nuits hors de la fenêtre (âge négatif ou ≥ 7) sont ignorées.
+    /// La dette en minutes, arrondie ; les nuits hors de la fenêtre (âge négatif ou ≥ 7) et les nuits incomplètes sont ignorées.
     public static func minutes(nights: [Night], goalMinutes: Int) -> Int {
-        let weighted = nights.filter { (0..<windowNights).contains($0.age) }.reduce(0.0) { total, night in
+        let counted = nights.filter { (0..<windowNights).contains($0.age) && !SleepGoal.isIncompleteNight(asleepMinutes: $0.asleepMinutes) }
+        let weighted = counted.reduce(0.0) { total, night in
             let gap = Double(goalMinutes - night.asleepMinutes)
             return total + weight(age: night.age) * (gap < 0 ? gap * surplusRepayment : gap)
         }

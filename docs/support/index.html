@@ -6,6 +6,9 @@
 <meta name="color-scheme" content="light">
 <title>Pulse — Assistance</title>
 <meta name="description" content="Questions fréquentes sur Pulse : score absent, calibration, export, suppression, nouvel iPhone.">
+<link rel="alternate" hreflang="fr" href="https://d-seonay.github.io/pulse/support/">
+<link rel="alternate" hreflang="en" href="https://d-seonay.github.io/pulse/support/en/">
+<link rel="alternate" hreflang="x-default" href="https://d-seonay.github.io/pulse/support/">
 <style>
   :root { --paper: #F4F1EA; --ink: #141414; --muted: #4A463F; --rule: #CFC9BC; }
   * { box-sizing: border-box; }
@@ -26,6 +29,7 @@
   a:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
   .lead { font-size: 1.125rem; }
   .note { color: var(--muted); font-size: .9375rem; }
+  .lang { margin: .75rem 0 0; font-size: .9375rem; }
   footer { margin-top: 3rem; border-top: 2px solid var(--ink); padding-top: 1rem; }
 </style>
 </head>
@@ -34,6 +38,7 @@
 <header>
   <p class="brand">Pulse</p>
   <h1>Assistance</h1>
+  <p class="lang"><a href="en/" lang="en" hreflang="en">Read this page in English</a></p>
 </header>
 
 <p class="lead">Les réponses aux questions les plus fréquentes. Si tu ne trouves pas la tienne, le contact est en bas de page.</p>
@@ -57,7 +62,15 @@
 
 <section id="calibration">
   <h2>Combien de temps dure la calibration ?</h2>
-  <p>Pulse construit ta ligne de base de VFC sur tes 14 dernières nuits. Le facteur VFC peut entrer dans ton score dès 5 nuits. La ligne de base est complète à 14 nuits, et l'app affiche « En calibration » jusque-là. Pendant ce temps, Pulse ne te propose pas d'augmenter tes charges.</p>
+  <p>Pulse construit ta ligne de base de VFC sur tes 14 dernières nuits. Le facteur VFC peut entrer dans ton score dès 5 nuits. La ligne de base est complète à 14 nuits, et l'app affiche « En calibration » jusque-là. Pendant ce temps, Pulse te propose quand même d'augmenter tes charges les jours où ta récupération est normale ou optimale.</p>
+</section>
+
+<section id="age-de-forme">
+  <h2>Comment est calculé mon âge de forme ?</h2>
+  <p>Dans l'app : <strong>Stats, puis Biométrie</strong>. Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, du même sexe que toi. Si la tienne est celle d'une personne moyenne de 32 ans, ton âge de forme est 32 ans. Les moyennes viennent d'un registre américain de tests d'effort sur tapis (FRIEND, 2015).</p>
+  <p>Pulse retient la médiane de tes mesures des 90 derniers jours : le chiffre bouge lentement, sur des semaines d'endurance régulière. Il va de 20 à 80 ans. Sans sexe renseigné dans ton profil, la comparaison se fait hommes et femmes confondus, et la carte le dit.</p>
+  <p><strong>Pas d'âge de forme ?</strong> Il faut une VO2 max dans Apple Santé. L'Apple Watch l'estime pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes. Si tu en as fait récemment, vérifie que Pulse peut lire la VO2 max dans Réglages, puis Santé, puis Accès aux données. La VO2 max est lue à la demande : Pulse ne la garde pas et ne la synchronise pas.</p>
+  <p>C'est un repère d'entraînement, pas un avis médical.</p>
 </section>
 
 <section id="exporter">
@@ -79,6 +92,12 @@
   </ul>
 </section>
 
+<section id="langue-unites">
+  <h2>Changer la langue ou les unités</h2>
+  <p>Pulse existe en français et en anglais. Il suit la langue de ton iPhone ; dans une autre langue que le français ou l'anglais, il s'affiche en anglais. Pour choisir toi-même : <strong>Profil, puis Paramètres, puis « Langue »</strong>, qui ouvre le choix de langue d'iOS pour Pulse.</p>
+  <p>Pour les charges : <strong>Profil, puis Paramètres, puis « Unité de poids »</strong>, en kilos ou en livres. Les distances et les allures suivent la région de ton iPhone, en kilomètres ou en miles.</p>
+</section>
+
 <section id="liens">
   <h2>Politique de confidentialité et contact</h2>
   <p>Lis la <a href="../confidentialite/">politique de confidentialité</a> pour savoir ce que Pulse lit, écrit et stocke.</p>
@@ -86,7 +105,7 @@
 </section>
 
 <footer>
-  <p class="note">Mise à jour le 26 novembre 2026.</p>
+  <p class="note">Mise à jour le 6 décembre 2026.</p>
 </footer>
 </main>
 </body>

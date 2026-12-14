@@ -61,7 +61,7 @@
         },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
+            "state" : "translated",
             "value" : "%1$@ · %2$@ × %3$@ à %4$@"
           }
         }
@@ -1207,22 +1207,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprendre"
-          }
-        }
-      }
-    },
-    "Séance en cours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workout in progress"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séance en cours"
           }
         }
       }

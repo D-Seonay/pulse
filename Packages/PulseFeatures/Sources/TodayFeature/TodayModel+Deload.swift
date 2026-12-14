@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 
 extension TodayModel {
-    /// La décharge du profil relu par l'accueil, à l'instant présent.
+    /// La décharge du profil et du bloc du programme actif relus par l'accueil, à l'instant présent (#247).
     var deloadStatus: DeloadStatus {
-        Deload.status(profile: profile, now: environment.now(), calendar: environment.calendar)
+        Deload.status(profile: profile, block: program?.block, now: environment.now(), calendar: environment.calendar)
     }
 
     /// Accepte ou refuse la semaine de décharge proposée, puis relit l'accueil : la séance du jour suit la décision. Une écriture

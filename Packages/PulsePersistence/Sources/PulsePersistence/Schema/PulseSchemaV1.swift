@@ -18,8 +18,8 @@ public enum PulseSchemaV1: VersionedSchema {
     public static var models: [any PersistentModel.Type] {
         [StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
          PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self,
-         PulseSchemaV2.StoredWorkoutSession.self, PulseSchemaV2.StoredWorkoutSet.self, PulsePersistence.StoredScheduledDay.self,
-         StoredDailyRecovery.self, PulseSchemaV8.StoredCheckIn.self, PulsePersistence.StoredSupplement.self,
+         PulseSchemaV2.StoredWorkoutSession.self, PulseSchemaV2.StoredWorkoutSet.self, PulseSchemaV14.StoredScheduledDay.self,
+         StoredDailyRecovery.self, PulseSchemaV8.StoredCheckIn.self, PulseSchemaV13.StoredSupplement.self,
          PulsePersistence.StoredSupplementIntake.self, PulsePersistence.StoredBodyMeasurement.self,
          PulsePersistence.StoredPersonalRecord.self] + frozenLocalModels
     }

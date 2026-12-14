@@ -32,6 +32,8 @@ struct AppDependencies: Sendable {
     let liveSessionNotifications: any NotificationAuthorizing
     /// Le rappel de check-in pour qui n'a pas de montre : replanifié avec les autres rappels et après un check-in.
     let checkInReminders: CheckInReminderService
+    /// Le rappel du bilan de la semaine, le dimanche soir : replanifié avec les autres rappels et quand son réglage change.
+    let weekReviewReminders: WeekReviewReminders
     let onboardingSteps: any OnboardingStepStore
     let now: @Sendable () -> Date
     let launch: LaunchOptions
@@ -66,6 +68,9 @@ struct AppDependencies: Sendable {
     let exerciseSettings: any ExerciseSettingsRepository
     /// Le seul recalcul des records : l'import Hevy et les écrans de l'historique le partagent, ses recalculs passent par une même file.
     let records: RecordsService
+    let recordsRepair: RecordsRepair
+    /// Ce que chaque import iCloud a touché, lu dans l'historique persistant à partir du jeton retenu dans les préférences (#275).
+    let cloudImports: CloudImportHistory
     /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide.
     let hevyMappings: UserDefaultsHevyMappingStore
     let hevyImporter: HevyImporter
@@ -76,8 +81,11 @@ struct AppDependencies: Sendable {
     let once: any OnceLog
     /// Les questions de rattrapage de l'accueil écartées (« Garder »), dans la même suite de préférences que `once`.
     let catchUpDismissals: any CatchUpDismissals
+    /// Les bilans de fin de bloc écartés sur l'accueil (« Plus tard », #247), dans la même suite de préférences.
+    let blockReviewDismissals: any BlockReviewDismissals
     /// Le seul passage qui lit Apple Santé et met le score du jour à jour, au premier plan comme en arrière-plan.
     let refresher: DayRefresher
+    let cycle: CycleTracking? // « Tenir compte de mon cycle » (#243) : passage du jour et Paramètres ; `nil` sans Apple Santé.
     /// Les réveils d'Apple Santé ; `nil` sans Apple Santé, avec un scénario de lancement et en mode mémoire.
     let backgroundDelivery: HealthKitBackgroundDelivery?
     let activeSession: any ActiveSessionStore
@@ -85,10 +93,14 @@ struct AppDependencies: Sendable {
     let liveSession: ActiveSessionService
     /// La Live Activity de la séance ; la racine y ferme, au lancement, celles qui ne correspondent plus à la séance en cours.
     let sessionActivity: any SessionActivityControlling
+    /// « Son de fin de repos » et « Bips 3-2-1 » : l'écran de séance les lit, les réglages les écrivent.
+    let restSounds: any RestSoundPreferencesStore
     /// La course : son seul service, ses tracés, ses réglages et sa séance HealthKit.
     let run: RunDependencies
     /// Les photos de séance et de corps, avec le verrou et l'authentification des photos de corps.
     let photos: PhotoDependencies
+    /// Le seul chemin vers les douleurs en cours d'année (#245) : l'accueil, le Profil, la séance du jour et la séance en direct.
+    let pains: PainService
     let inspector: any StoreInspector
     /// La dernière synchronisation iCloud réussie et la dernière erreur ; rien à dire hors du mode iCloud.
     let cloudSync: any CloudSyncMonitoring
@@ -156,12 +168,8 @@ struct AppDependencies: Sendable {
         #endif
         // Suit le fuseau de l'iPhone : après un voyage, « aujourd'hui » et les jours civils sont ceux du nouveau fuseau.
         let calendar = Calendar.autoupdatingCurrent
-        let now: @Sendable () -> Date
-        if let fixed = launch.fixedNow {
-            now = { fixed }
-        } else {
-            now = { Date.now }
-        }
+        let fixedNow = launch.fixedNow
+        let now: @Sendable () -> Date = { fixedNow ?? Date.now }
         let reader = HealthKitReader.isAvailable ? HealthKitReader() : nil
         let healthSource: any HealthSampleSource
         if let scenario = launch.healthScenario {
@@ -218,12 +226,10 @@ struct AppDependencies: Sendable {
             liveSessionNotifications: StubNotificationAuthorizer(granted: false), healthEraser: healthEraser, healthWriter: nil,
             widgets: StubWidgetPublisher(), morningScore: StubNotificationScheduler(), restNotifier: StubRestTimerNotifier(),
             supplementReminders: StubSupplementReminderScheduler(), bedtimeReminders: StubBedtimeReminderScheduler(),
-            bodyPhotoReminders: StubBodyPhotoReminderScheduler(),
-            supplementHealth: nil,
+            bodyPhotoReminders: StubBodyPhotoReminderScheduler(), supplementHealth: nil,
             sessionActivity: StubSessionActivityController(), run: .stubs, bodyPhotos: InMemoryBodyPhotoStore(),
-            notificationCanceling: nil,
-            backgroundDelivery: nil, inspector: inspector, notificationStatus: { .authorized }, defaultsSuite: testingDefaultsSuite,
-            calendar: calendar, now: now, launch: LaunchOptions())
+            notificationCanceling: nil, backgroundDelivery: nil, inspector: inspector, notificationStatus: { .authorized },
+            defaultsSuite: testingDefaultsSuite, calendar: calendar, now: now, launch: LaunchOptions())
         guard let dependencies = try? make(wiring, mode: .inMemory, error: storeError) else { crash(nil) }
         return dependencies
     }
@@ -249,7 +255,7 @@ struct AppDependencies: Sendable {
         // Tout le monde lit les séances sans les doublons de la montre, sauf `WorkoutHistory` (spec V2a §5.3).
         let storedWorkouts = SwiftDataWorkoutRepository(modelContainer: container)
         let workouts = DeduplicatingWorkoutRepository(base: storedWorkouts)
-        let scheduledDays = SwiftDataScheduledDayRepository(modelContainer: container)
+        let scheduledDays = SwiftDataScheduledDayRepository(modelContainer: container, calendar: calendar)
         let userExercises = SwiftDataUserExerciseRepository(modelContainer: container)
         let bodyMeasurements = SwiftDataBodyMeasurementRepository(modelContainer: container)
         let planning = PlanningService(profiles: profiles, programs: programs, workouts: workouts, scheduledDays: scheduledDays,
@@ -257,11 +263,13 @@ struct AppDependencies: Sendable {
         let stores = RefresherStores(
             profiles: profiles, programs: programs, recovery: recovery, storedWorkouts: storedWorkouts, scheduledDays: scheduledDays,
             userExercises: userExercises, bodyMeasurements: bodyMeasurements, healthCache: healthCache, activity: activity,
-            planning: planning, container: container, runBestEfforts: UserDefaultsRunBestEffortStore(suiteName: wiring.defaultsSuite))
-        let refresher = makeRefresher(wiring, stores: stores, scores: scores)
+            planning: planning, container: container, runBestEfforts: UserDefaultsRunBestEffortStore(suiteName: wiring.defaultsSuite),
+            pains: makePains(wiring, container: container, content: content))
+        let cycle = makeCycle(wiring)
+        let refresher = makeRefresher(wiring, stores: stores, scores: scores, cycle: cycle)
         let personalRecords = SwiftDataPersonalRecordRepository(modelContainer: container)
-        let records = RecordsService(workouts: workouts, records: personalRecords, userExercises: userExercises,
-                                     library: content, now: wiring.now)
+        let records = makeRecords(wiring, workouts: workouts, records: personalRecords, userExercises: userExercises,
+                                  content: content)
         let (hevyMappings, hevyImporter) = makeHevy(wiring, stores: stores, records: records, library: content)
         let activeSession = SwiftDataActiveSessionStore(modelContainer: container)
         let exerciseSettings = SwiftDataExerciseSettingsRepository(modelContainer: container)
@@ -271,24 +279,29 @@ struct AppDependencies: Sendable {
         let liveSession = ActiveSessionService(
             store: activeSession, workouts: workouts, profiles: profiles, settings: exerciseSettings, userExercises: userExercises,
             records: records, library: content, restNotifier: wiring.restNotifier, activity: wiring.sessionActivity, calendar: calendar,
-            now: wiring.now, health: healthExporter(wiring, workouts, profiles, bodyMeasurements), sessionPhotos: photos.sessionRepository)
+            now: wiring.now, health: healthExporter(wiring, workouts, profiles, bodyMeasurements), sessionPhotos: photos.sessionRepository,
+            pains: stores.pains)
         return AppDependencies(
             health: wiring.health, healthSource: wiring.healthSource, notifications: wiring.notifications,
             liveSessionNotifications: wiring.liveSessionNotifications, checkInReminders: checkIns(wiring, stores, refresher),
+            weekReviewReminders: weekReviewReminders(wiring),
             onboardingSteps: UserDefaultsOnboardingStepStore(suiteName: wiring.defaultsSuite), now: wiring.now, launch: wiring.launch,
             calendar: calendar, content: content, container: container, storeMode: mode, storeError: error,
             profiles: profiles, programs: programs, userExercises: userExercises, workouts: workouts, scheduledDays: scheduledDays,
             planning: planning, recovery: recovery, scores: scores, supplements: supplements, supplementService: supplementService,
             settings: settings, bedtimeReminderService: bedtimeReminderService, bodyMeasurements: bodyMeasurements,
-            personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records, hevyMappings: hevyMappings,
-            hevyImporter: hevyImporter, healthCache: healthCache, activity: activity,
-            once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
-            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite), refresher: refresher,
+            personalRecords: personalRecords, exerciseSettings: exerciseSettings, records: records,
+            recordsRepair: recordsRepair(wiring, records), cloudImports: cloudImports(wiring, container),
+            hevyMappings: hevyMappings, hevyImporter: hevyImporter,
+            healthCache: healthCache, activity: activity, once: UserDefaultsOnceLog(suiteName: wiring.defaultsSuite),
+            catchUpDismissals: UserDefaultsCatchUpDismissals(suiteName: wiring.defaultsSuite),
+            blockReviewDismissals: UserDefaultsBlockReviewDismissals(suiteName: wiring.defaultsSuite), refresher: refresher, cycle: cycle,
             backgroundDelivery: wiring.backgroundDelivery, activeSession: activeSession, liveSession: liveSession,
-            sessionActivity: wiring.sessionActivity,
+            sessionActivity: wiring.sessionActivity, restSounds: UserDefaultsRestSoundPreferencesStore(suiteName: wiring.defaultsSuite),
             run: RunDependencies(wiring, container: container, workouts: workouts, profiles: profiles, bestEfforts: stores.runBestEfforts),
-            photos: photos, inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
-            cloudSync: wiring.cloudSync, exporter: makeExporter(container: container, content: content),
+            photos: photos, pains: stores.pains,
+            inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
+            cloudSync: wiring.cloudSync, exporter: makeExporter(wiring, stores: stores, content: content),
             eraser: makeEraser(wiring, container: container, refresher: refresher),
             seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus)
     }
@@ -321,26 +334,18 @@ struct AppDependencies: Sendable {
         }
     }
     #endif
-
-    private static func crash(_ error: (any Error)?) -> Never {
-        fatalError("Impossible de créer le conteneur SwiftData : \(error.map { String(describing: $0) } ?? "inconnu")")
-    }
 }
 
 // MARK: - Données
 
 extension AppDependencies {
-    /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
-    static var appVersion: String {
-        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
-        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
-        return "\(short) (\(build))"
-    }
-
-    /// Les exports JSON et CSV, avec la version de l'app et celle du contenu.
-    private static func makeExporter(container: ModelContainer, content: ContentLibrary) -> any DataExporter {
-        SwiftDataExporter(container: container, appVersion: appVersion, contentVersion: content.contentVersion,
-                          exerciseNames: { content.exercise(id: $0)?.name.localized })
+    /// Les exports JSON et CSV, avec la version de l'app et celle du contenu. Les heures d'endormissement et de réveil des
+    /// nuits de l'écran Nuit sont relues dans le cache local à chaque export, jamais enregistrées (frontière M8).
+    private static func makeExporter(_ wiring: Wiring, stores: RefresherStores, content: ContentLibrary) -> any DataExporter {
+        let nights = NightDetailService(cache: stores.healthCache, calendar: wiring.calendar, now: wiring.now)
+        return SwiftDataExporter(container: stores.container, appVersion: appVersion, contentVersion: content.contentVersion,
+                                 exerciseNames: { content.exercise(id: $0)?.name.localized },
+                                 nights: { await nights.nights().map(\.night) })
     }
 
     /// Les correspondances Hevy retenues, dans la suite de préférences que la suppression totale vide, et l'import qui les lit :
@@ -367,34 +372,4 @@ extension AppDependencies {
                                     runGPXDirectory: RunGPXFile.directory)
         return DiagnosticReportsEraser(inner: SerializedDataEraser(refresher: refresher, inner: store), reports: diagnosticReports)
     }
-}
-
-// MARK: - Doublures des tests d'interface
-
-extension AppDependencies.Wiring {
-    #if DEBUG
-    /// Les modes des tests d'interface (mémoire, disque) n'écrivent ni dans les préférences, ni dans le groupe d'apps, ni dans
-    /// les notifications, ni dans le dossier des photos de corps de l'app réelle. L'écran en direct y a l'autorisation ;
-    /// l'onboarding garde le refus.
-    mutating func useMemoryDoubles(defaultsSuite suite: String) {
-        defaultsSuite = suite
-        notifications = StubNotificationAuthorizer(granted: false)
-        liveSessionNotifications = StubNotificationAuthorizer(granted: true)
-        widgets = StubWidgetPublisher()
-        morningScore = StubNotificationScheduler()
-        restNotifier = StubRestTimerNotifier()
-        supplementReminders = StubSupplementReminderScheduler()
-        bedtimeReminders = StubBedtimeReminderScheduler()
-        bodyPhotoReminders = StubBodyPhotoReminderScheduler()
-        sessionActivity = StubSessionActivityController()
-        run = .stubs
-        bodyPhotos = InMemoryBodyPhotoStore()
-        healthWriter = nil
-        supplementHealth = nil
-        healthEraser = StubHealthEraser()
-        notificationCanceling = nil
-        notificationStatus = { .authorized }
-        backgroundDelivery = nil
-    }
-    #endif
 }

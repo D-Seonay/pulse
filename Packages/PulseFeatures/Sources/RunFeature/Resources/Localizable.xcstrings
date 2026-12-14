@@ -145,6 +145,16 @@
         }
       }
     },
+    "Allure cible, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target pace, %@"
+          }
+        }
+      }
+    },
     "Allure de chaque effort" : {
       "localizations" : {
         "fr" : {
@@ -173,6 +183,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort pace: %@. "
+          }
+        }
+      }
+    },
+    "Allure des efforts, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace, %@"
           }
         }
       }
@@ -977,6 +997,22 @@
         }
       }
     },
+    "Position indisponible : la course continue au temps." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location unavailable: the run continues on time only."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position indisponible : la course continue au temps."
+          }
+        }
+      }
+    },
     "Progression de l'objectif" : {
       "localizations" : {
         "en" : {
@@ -1085,6 +1121,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu terminer la course."
+          }
+        }
+      }
+    },
+    "Ralentis, allure cible %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow down, target pace %@."
           }
         }
       }
@@ -1217,6 +1263,38 @@
         }
       }
     },
+    "Signal GPS perdu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal lost"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal GPS perdu"
+          }
+        }
+      }
+    },
+    "Signal GPS perdu : la distance reprend dès qu'il revient." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal lost: distance resumes when it comes back."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal GPS perdu : la distance reprend dès qu'il revient."
+          }
+        }
+      }
+    },
     "Signal GPS prêt" : {
       "localizations" : {
         "en" : {
@@ -1245,6 +1323,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signal faible"
+          }
+        }
+      }
+    },
+    "Signal GPS retrouvé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GPS signal restored"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signal GPS retrouvé"
           }
         }
       }
@@ -1409,6 +1503,26 @@
         }
       }
     },
+    "Trop lent, vise %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too slow, aim for %@."
+          }
+        }
+      }
+    },
+    "Trop rapide, vise %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too fast, aim for %@."
+          }
+        }
+      }
+    },
     "Une course interrompue attend : enregistre-la ou supprime-la d'abord." : {
       "localizations" : {
         "en" : {
@@ -1453,6 +1567,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "allure km"
+          }
+        }
+      }
+    },
+    "cible %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "target %@"
+          }
+        }
+      }
+    },
+    "efforts %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "efforts %@"
           }
         }
       }

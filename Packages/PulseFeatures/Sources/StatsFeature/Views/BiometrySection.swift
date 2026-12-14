@@ -5,16 +5,19 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Biométrie (spec M7 §7) : VFC, FC repos, sommeil et score moyens contre la période précédente, puis la VFC face à sa
-/// ligne de base, la FC repos, le sommeil par nuit et les journées par état de forme.
+/// La vue Biométrie (spec M7 §7) : l'âge de forme, VFC, FC repos, sommeil et score moyens contre la période précédente, puis
+/// la VFC face à sa ligne de base, la FC repos, le sommeil par nuit et les journées par état de forme.
 struct BiometrySection: View {
     let biometry: BiometryStats
     let window: StatsWindow
     /// Ouvre l'écran Nuit ; sans lui, la carte Sommeil n'a pas de lien.
     var onOpenNights: (() -> Void)?
+    /// La carte « Âge de forme », en haut de la vue : elle ne dépend pas de la période. Sans elle (aperçus), rien.
+    var fitnessAge: FitnessAgeCard?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
+            if let fitnessAge { fitnessAge }
             StatsTileGrid(tiles: tiles)
             BaselineChartCard(title: String(localized: "Variabilité et ligne de base", bundle: .module), unit: "ms",
                               measure: .hrv, points: biometry.hrvPoints, style: .points, window: window)
@@ -97,8 +100,13 @@ private struct BaselineChartCard: View {
                 StatsEmptyNote(reason: String(localized: "aucune nuit mesurée sur la période", bundle: .module))
             } else {
                 chart
-                StatsLegend(items: [(String(localized: "Mesure", bundle: .module), StatsInk.full),
-                                    (String(localized: "Ligne de base", bundle: .module), StatsInk.medium)])
+                // L'échantillon de chaque série est son tracé : des points ou une courbe, la ligne de base en pointillés.
+                StatsLegend(samples: [
+                    StatsLegendEntry(label: String(localized: "Mesure", bundle: .module),
+                                     sample: style == .points ? .point : .line, style: StatsInk.full),
+                    StatsLegendEntry(label: String(localized: "Ligne de base", bundle: .module), sample: .dashedLine,
+                                     style: StatsInk.medium)
+                ])
             }
         }
     }
@@ -114,7 +122,7 @@ private struct BaselineChartCard: View {
                     LineMark(x: .value(dateLabel, point.date, unit: dateUnit), y: .value(valueLabel, baseline),
                              series: .value(String(localized: "Série", bundle: .module), "baseline"))
                         .foregroundStyle(StatsInk.medium)
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                        .lineStyle(StatsStroke.baseline)
                         .accessibilityHidden(true)
                 }
                 switch style {
@@ -131,7 +139,7 @@ private struct BaselineChartCard: View {
                     LineMark(x: .value(dateLabel, point.date, unit: dateUnit), y: .value(valueLabel, point.value),
                              series: .value(String(localized: "Série", bundle: .module), "value"))
                         .foregroundStyle(StatsInk.full)
-                        .lineStyle(StrokeStyle(lineWidth: 2, lineJoin: .round))
+                        .lineStyle(StatsStroke.curve)
                         .accessibilityHidden(true)
                 }
             }
@@ -158,8 +166,9 @@ private struct BaselineChartCard: View {
 
 // MARK: - Sommeil
 
-/// Les heures dormies par nuit. Une barre à phases s'empile de bas en haut : profond, léger, paradoxal, sans phase, chacun de
-/// sa couleur. Une barre d'avant les phases garde l'ancien découpage à l'encre : le profond en bas, le reste au-dessus.
+/// Les heures dormies par nuit. Une barre à phases s'empile de bas en haut : profond, léger, paradoxal, sans phase, chacun à
+/// son motif à l'encre, celui de l'écran Nuit. Une barre d'avant les phases garde l'ancien découpage : le profond plein en
+/// bas, le reste à l'encre pâle au-dessus.
 private struct SleepChartCard: View {
     let points: [SleepPoint]
     let deepShare: Double?
@@ -176,7 +185,7 @@ private struct SleepChartCard: View {
                 StatsEmptyNote(reason: Self.emptyReason)
             } else {
                 chart
-                StatsLegend(items: legend)
+                StatsLegend(patterns: legend)
             }
             if let onOpenNights {
                 Button(action: onOpenNights) {
@@ -191,7 +200,7 @@ private struct SleepChartCard: View {
     }
 
     /// Seules les tranches réellement dessinées sur la période (voir `SleepChartLayers.legend`).
-    private var legend: [(label: String, style: Color)] {
+    private var legend: [(label: String, pattern: InkPattern)] {
         SleepChartLayers.legend(of: points)
     }
 
@@ -205,12 +214,21 @@ private struct SleepChartCard: View {
             let layers = SleepChartLayers.marks(of: point)
             // La barre entière est lue une fois, sur sa première tranche, avec le total et les phases ; les autres sont tues.
             ForEach(layers) { layer in
+                // La marque ne se voit pas : elle porte l'échelle, la lecture au doigt et VoiceOver. Les motifs sont dessinés
+                // par-dessus, d'un seul tracé (`SleepBarPatterns`).
                 BarMark(x: .value(dateLabel, point.date, unit: unit), yStart: .value(hoursLabel, layer.start),
-                        yEnd: .value(hoursLabel, layer.end))
-                    .foregroundStyle(layer.style)
+                        yEnd: .value(hoursLabel, layer.end), width: .ratio(SleepBarPatterns.widthRatio))
+                    .foregroundStyle(.clear)
                     .accessibilityLabel(spoken.label)
                     .accessibilityValue(spoken.value)
                     .accessibilityHidden(layer.id != layers.first?.id)
+            }
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let anchor = proxy.plotFrame {
+                    SleepBarPatterns(points: points, unit: unit, calendar: window.calendar, plot: geometry[anchor], proxy: proxy)
+                }
             }
         }
         .statsPinnedDomain(window)
@@ -222,6 +240,39 @@ private struct SleepChartCard: View {
                                                    period: window.period, calendar: window.calendar))
         .accessibilityChartDescriptor(StatsChartDescriptors.sleep(points: points, deepShare: deepShare, stageShares: stageShares,
                                                                   window: window))
+    }
+}
+
+/// Les barres de sommeil, dessinées d'un seul `Canvas` sur la zone de tracé : chaque tranche au motif de sa phase, à la place
+/// exacte de sa marque (même unité de date, même part de la largeur).
+private struct SleepBarPatterns: View {
+    /// La part de l'unité de date que la barre occupe ; la marque invisible prend la même.
+    static let widthRatio = 0.8
+
+    let points: [SleepPoint]
+    let unit: Calendar.Component
+    let calendar: Calendar
+    let plot: CGRect
+    let proxy: ChartProxy
+
+    var body: some View {
+        Canvas { context, _ in
+            // Une barre de semaine datée du lundi d'avant la période ne déborde pas sur l'axe.
+            context.clip(to: Path(plot))
+            for point in points {
+                guard let interval = calendar.dateInterval(of: unit, for: point.date),
+                      let start = proxy.position(forX: interval.start), let end = proxy.position(forX: interval.end) else { continue }
+                let width = (end - start) * Self.widthRatio
+                let minX = plot.minX + (start + end) / 2 - width / 2
+                for layer in SleepChartLayers.layers(of: point) {
+                    guard let bottom = proxy.position(forY: layer.start), let top = proxy.position(forY: layer.end) else { continue }
+                    let rect = CGRect(x: minX, y: plot.minY + top, width: width, height: bottom - top)
+                    layer.pattern.fill(rect, in: &context, cornerRadius: 0)
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

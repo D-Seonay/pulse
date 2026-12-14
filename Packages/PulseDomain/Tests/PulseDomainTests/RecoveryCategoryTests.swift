@@ -9,3 +9,12 @@ import Testing
 func categoryThresholds(score: Double, expected: RecoveryCategory) {
     #expect(RecoveryCategory(score: score) == expected)
 }
+
+/// Sous 3 h endormies, la nuit est dite incomplète : une montre remise au poignet à l'aube, pas une nuit courte (#197).
+@Test func aNightUnderThreeHoursIsIncomplete() {
+    #expect(SleepGoal.minimumNightMinutes == 180)
+    #expect(SleepGoal.isIncompleteNight(asleepMinutes: 20))
+    #expect(SleepGoal.isIncompleteNight(asleepMinutes: 179))
+    #expect(!SleepGoal.isIncompleteNight(asleepMinutes: 180))
+    #expect(!SleepGoal.isIncompleteNight(asleepMinutes: 300))
+}

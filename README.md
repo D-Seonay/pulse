@@ -104,7 +104,7 @@ Le score global pondère trois piliers dès lors qu'ils sont disponibles :
 $$\text{Score} = 0.50 \times \text{Score}_{\text{VFC}} + 0.25 \times \text{Score}_{\text{Sommeil}} + 0.25 \times \text{Score}_{\text{FCR}}$$
 
 - **VFC ($\text{SDNN}$)** : La valeur de la nuit est la moyenne des mesures prises endormi, dans le bloc de sommeil principal (une sieste ou un assoupissement du soir n'y entrent pas). Elle est traitée sous transformation logarithmique naturelle $\ln(\text{SDNN})$ pour normaliser sa distribution, puis comparée à la ligne de base mobile de l'utilisateur : médiane et écart absolu médian (MAD × 1,4826, plancher 0,05) des nuits valides des 14 jours précédents, minimum 5 nuits, pour qu'une nuit aberrante (alcool, maladie, montre mal serrée) ne déplace pas la base. Une nuit dont moins de 2 mesures SDNN tombent dans le sommeil est écartée de la base (nuit trop courte, montre retirée), sauf s'il ne resterait alors pas 5 nuits ; l'écran « Pourquoi » dit sur combien de nuits la base repose et combien ont été écartées. Un $z\text{-score} \ge 0.5$ donne 100/100 ; le score descend ensuite par paliers (80 à $z = -0.5$, 50 à $z = -1.5$) jusqu'au plancher de 10/100, atteint à $z \le -3.1$.
-- **Calibration** : La ligne de base est dite prête dès 14 nuits valides sur les 28 derniers jours (nuits peu mesurées comprises) ; une nuit sans montre ne remet donc pas le compteur à zéro. D'ici là, le score est marqué « en calibration » et la surcharge progressive n'est pas proposée.
+- **Calibration** : La ligne de base est dite prête dès 14 nuits valides sur les 28 derniers jours (nuits peu mesurées comprises) ; une nuit sans montre ne remet donc pas le compteur à zéro. D'ici là, le score est marqué « en calibration » ; la surcharge progressive reste proposée un jour optimal ou normal, comme avec un facteur manquant (une fatigue ou un surmenage la bloquent toujours). Avec un score estimé par le check-in, une douleur aiguë ou marquée la bloque aussi.
 - **Sommeil** : 70 % la dernière nuit, 30 % la dette de sommeil des 7 dernières nuits. La dernière nuit combine la durée totale par rapport à l'objectif de sommeil du profil (8 h par défaut), pour 70 %, et la part de sommeil profond (cible : 20 % de la nuit), pour 30 % ; sans stades de sommeil, la durée compte seule. La dette est la somme pondérée des écarts à l'objectif : la dernière nuit compte en entier, chaque nuit plus ancienne d'un septième de moins ; un surplus ne rembourse qu'à moitié, une nuit sans données ne compte pas, et la dette n'est jamais négative. Son score descend de 100 (aucune dette) à 0 (une nuit d'objectif entière en retard). Elle s'affiche sur l'écran Nuit (« 3 h 40 de retard sur 7 nuits ») et, quand les nuits d'avant y ajoutent au moins une heure, dans le rappel du coucher.
 - **Fréquence cardiaque au repos (FCR)** : La FC la plus basse de la nuit, lue dans la fréquence cardiaque brute : le 5e centile (interpolé) des mesures prises endormi dans le bloc de sommeil principal, au moins 5 mesures entre 35 et 200 bpm (en dehors, une montre qui glisse). À défaut, l'échantillon « FC au repos » d'Apple Santé le plus proche du réveil, plutôt que le dernier de la journée : le score du matin ne bouge plus entre le réveil et midi sans nouvelle nuit. Elle est comparée à la moyenne des 7 jours précédents (minimum 3 valeurs), toujours lue à la même source : chaque nuit garde aussi son échantillon Apple, si bien qu'une nuit trop peu mesurée se compare aux échantillons Apple des nuits d'avant, jamais à leurs minima nocturnes (3 à 8 bpm plus bas). Une nuit « FC la plus basse » sans assez de nuits de même source se compare par son échantillon Apple ; sans 3 valeurs comparables, la FCR manque ce jour-là. L'écran « Pourquoi » dit d'où vient la valeur. Égale ou plus basse, elle donne 100/100 ; chaque battement au-dessus de la ligne de base coûte 8,5 points jusqu'à $+7\text{ bpm}$, puis le score chute à 0 dès $+11\text{ bpm}$.
 - **Ressenti du matin** : Le check-in de trois questions est aussi accepté quand le score est mesuré, depuis l'écran « Pourquoi », et enregistré à côté. Il ajoute un dixième de l'écart entre son score et le score mesuré, plafonné à ± 5 points et affiché à part de la formule ; il peut faire baisser la catégorie (et alléger la séance), jamais la faire monter : un meilleur ressenti s'arrête au plus haut score entier de la catégorie (64 en fatigue modérée), pour que le score affiché, arrondi, n'en sorte pas non plus. Un jour rouge ne passe jamais au vert. Il se donne jusqu'à midi. Plus tard : après 30 jours de check-ins, mesurer l'écart moyen ressenti / mesuré pour ajuster les poids dans une fourchette bornée.
@@ -150,7 +150,7 @@ graph TD
 | **`PulseRecoveryEngine`** | Algorithmes physiologiques purs, calculs ACWR, scénarios de charge, ajustements de volume. Testé sur fixtures JSON. |
 | **`PulseHealth`** | Abstraction d'Apple Santé via le protocole `HealthReading`. Fournit `HealthKitReader` (production) et `StubHealthReader` (développement & tests). |
 | **`PulsePersistence`** | Modèles SwiftData, synchronisation CloudKit privée, export de données (JSON / CSV), purge complète. |
-| **`PulseContent`** | 80 exercices et 4 programmes types intégrés au bundle en JSON statique bilingue (FR/EN) avec versionnage stable. |
+| **`PulseContent`** | 94 exercices et 5 programmes types intégrés au bundle en JSON statique bilingue (FR/EN) avec versionnage stable. |
 | **`PulseDesignSystem`** | Système de design natif : thèmes noir profond et ambre/opale, cartes verre obsidienne, silhouettes musculaires vectorielles SVG 2D. |
 | **`PulseFeatures`** | Écrans SwiftUI modulaires assemblés par onglets : *Aujourd'hui*, *Entraîner*, *Planning*, *Statistiques*, *Profil*. |
 | **`Pulse` (App)** | Point d'entrée de l'application, injection de dépendances racine (`AppDependencies`), navigation. |
@@ -189,7 +189,18 @@ fitness/
 
 ### Où en est l'app
 
-**1.0.3** est en ligne sur l'App Store. **1.0.4** (Live Activity, balayage des séries, vibrations et animations) attend la revue d'Apple depuis le 24/11/2026.
+**1.0.6** est en ligne sur l'App Store depuis le 03/12/2026, en français et en anglais. Le dépôt est en **1.0.7**, la version en cours, dont les builds partent sur TestFlight.
+
+Ce qui a changé depuis la 1.0.3 (le détail est dans [docs/app-store/fiche.md](docs/app-store/fiche.md), « Nouveautés ») :
+
+| Version | Ce qu'elle apporte |
+| :---: | :--- |
+| **1.0.4** | Séance en direct repensée (série à faire mise en avant, anneau de progression par exercice), balayage d'une série pour la valider ou la supprimer, séries suivies dans la Dynamic Island et sur l'écran verrouillé. |
+| **1.0.5** | Journal du soir et Carnet, objectif de sommeil et rappel de coucher, progression plus fine (reprise allégée, plateau), objectifs par série, records à 1, 3, 5, 8, 10 et 12 répétitions, onglet Séances des statistiques, partage en image ou en sticker, raccourcis Siri, export GPX et records de course, rappel de photo de corps. |
+| **1.0.6** (en ligne) | Pulse en anglais (app, Siri, widgets, annonces vocales, bibliothèque d'exercices), fractionné guidé avec annonces vocales, kilos ou livres et kilomètres ou miles, rattrapage d'une séance manquée, « Je n'ai pas de montre », astuces sur les gestes cachés, une icône par exercice. |
+| **1.0.7** (en cours) | Apparence Clair, Sombre ou Système, minuteur de repos en plein écran et son de fin de repos, pastille « Collagène », dose d'un complément selon le poids, illustration animée de chaque exercice. |
+
+Le site vitrine ([pulserecovery.app](https://pulserecovery.app), dossier `site/`) existe en français et en anglais (`/en`) ; la politique de confidentialité et l'assistance (`docs/`) aussi.
 
 | Jalon | Intitulé | Statut | Ce qui est livré |
 | :---: | :--- | :---: | :--- |
@@ -258,7 +269,7 @@ Relevé des « suivis connus » des PR et des revues. Chaque point est à revér
 ### Hors code
 
 - [ ] Déployer les schémas CloudKit **V5** (tracés de course) et **V6** (photos de séance) en production. V7 (sommeil) est local et n'a rien à déployer.
-- [ ] Lancer les tests jamais exécutés : les tests d'interface `LiveSessionResumeUITests`, `SupplementsUITests`, `AccessibilityAuditUITests`, et dans `PulseTests` les tests de câblage de la course (`SessionIntentWiringTests`, fin d'`AppRootModelTests`), compilés mais lancés seulement sur simulateur.
+- [ ] Créer le workflow Xcode Cloud « Tests » (plan de test `Pulse` sur simulateur iOS, étapes dans [docs/ci/xcode-cloud-tests.md](docs/ci/xcode-cloud-tests.md)), puis corriger ou désactiver avec un ticket ce qui est rouge au premier passage. Jamais lancés jusqu'ici : les tests d'interface `LiveSessionResumeUITests` (dont le repos en plein écran), `SupplementsUITests` (dont la pastille « Collagène »), `AccessibilityAuditUITests`, et dans `PulseTests` les tests de câblage de la course (`SessionIntentWiringTests`, fin d'`AppRootModelTests`) et `restEndPlaysThePulseSound`.
 - [ ] Faire les vérifications sur iPhone listées dans les PR #22 (course), #23 (photos), #24 (passe UI/UX), #26 (Nuit), #40 (Dynamic Island), #43 et #78 (partage) et #79 à #84 (passe « reste à faire »).
 - [ ] Faire pointer les épingles Pinterest vers la fiche App Store au lieu de la page support.
 
@@ -296,8 +307,11 @@ make test
 # Lancer uniquement les tests unitaires ultra-rapides des packages Swift (sans simulateur)
 make test-packages
 
-# Lancer les tests de l'application sur le simulateur iPhone
+# Lancer le plan de test Pulse sur le simulateur iPhone (PulseTests, PulseUITests et tests des packages)
 make test-app
+
+# Le même sans les tests d'interface
+make test-app PLAN=PulseUnit
 
 # Vérifier la conformité du code avec SwiftLint en mode strict
 make lint
@@ -316,7 +330,22 @@ Pour tester le comportement de l'application sur simulateur ou sans capteur rée
 Pulse applique les plus hauts standards de rigueur logicielle :
 - **Swift Testing (`import Testing`)** : Utilisation exclusive du nouveau framework de test natif Swift (`@Test`, `@Suite`, tests paramétrés `#expect`).
 - **Fixtures Physiologiques** : Le moteur est validé contre des jeux de données réels sérialisés au format JSON (`bonne-nuit.json`, `mauvaise-nuit.json`, `vfc-manquante.json`, `huit-nuits.json`, etc.).
-- **Intégration Continue (CI)** : À chaque pull request et à chaque push sur `master`, **GitHub Actions** (`.github/workflows/ci.yml`) lance `make lint`, `make test-packages` et `make build-release`, sur le même Xcode que les builds envoyés à TestFlight. Les tests de la cible app et les tests d'interface demandent un simulateur : ils ne tournent pas encore en CI (issue #97). Les builds TestFlight sont archivés et envoyés depuis le poste de développement.
+- **Plans de test** : le schéma `Pulse` lance `Pulse.xctestplan` (tous les tests, par défaut) ou `PulseUnit.xctestplan` (les mêmes sans les tests d'interface). Les tests unitaires y tournent en français, région France, fuseau Europe/Paris ; les tests d'interface posent eux-mêmes leur langue et leur fuseau.
+- **Intégration Continue (CI)** : À chaque pull request et à chaque push sur `master`, **GitHub Actions** (`.github/workflows/ci.yml`) lance `make lint`, `make test-packages`, `make build-release` et `make build-app` (compilation Debug de l'app et de toutes ses cibles de test, sans simulateur), sur le même Xcode que les builds envoyés à TestFlight, et, pour le site, `npm ci`, le lint, le typage, les tests Vitest et le build. Un premier job trie les fichiers modifiés : les jobs de l'app ne tournent pas pour un changement limité au site ou à la documentation, et inversement. SwiftLint est figé à la version de `.swiftlint-version`, installée par `scripts/install-swiftlint.sh` sur GitHub Actions comme sur Xcode Cloud. Les tests de la cible app et les tests d'interface demandent un simulateur : ils reviennent à **Xcode Cloud**, qui exécute `ci_scripts/ci_post_clone.sh` (SwiftLint en mode strict, à la même version) après le clonage, puis, dans le workflow « Tests » à créer dans Xcode ou App Store Connect, lance le plan `Pulse` sur simulateur et échoue si un test échoue : voir [docs/ci/xcode-cloud-tests.md](docs/ci/xcode-cloud-tests.md). Les builds TestFlight sont archivés et envoyés depuis le poste de développement.
+
+Quels tests tournent où :
+
+| Tests | Sur un Mac | GitHub Actions | Xcode Cloud |
+| :--- | :--- | :--- | :--- |
+| SwiftLint `--strict` | `make lint` | `make lint` | `ci_post_clone.sh`, avant chaque build |
+| Packages sous macOS (`swift test`, sans `PulseHealth`, qui ne vise qu'iOS) | `make test-packages` | `make test-packages` | Non |
+| Compilation Release de l'app | `make build-release` | `make build-release` | Non |
+| Compilation Debug de l'app et des cibles de test (`PulseTests`, `PulseUITests`, packages, `PulseHealthTests` compris), sans rien exécuter | `make build-app` | `make build-app` | Non |
+| Site (`site/`) : lint, typage, Vitest, build | `npm run lint`, `typecheck`, `test`, `build` | Job « Site » | Non |
+| Site : Playwright | `npm run e2e` | Non | Non |
+| Packages sur simulateur iOS (les 20 cibles de test) | `make test-app` | Non | Workflow « Tests », plans `Pulse` et `PulseUnit` |
+| `PulseTests` (app hôte) | `make test-app` | Non | Workflow « Tests », plans `Pulse` et `PulseUnit` |
+| `PulseUITests` (tests d'interface) | `make test-app` | Non | Workflow « Tests », plan `Pulse` seulement |
 
 ---
 

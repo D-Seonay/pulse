@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// Les textes des compléments : dose, heure, moment. `PulseFormat` (design system) n'est pas accessible d'ici : les nombres et
-/// les heures sont formatés à la française sur place.
+/// Les textes des compléments : dose, heure, moment. `PulseFormat` (design system) n'est pas accessible d'ici : les nombres sont
+/// formatés sur place dans la locale de l'app, les heures par `PulseClock`.
 public enum SupplementText {
     private static var appLocale: Locale { PulseLocale.current }
 
@@ -29,10 +29,42 @@ public enum SupplementText {
         dose(supplement.dose, unit: supplement.unit)
     }
 
-    /// 480 → « 8:00 ».
-    public static func time(minutes: Int) -> String {
+    /// « 0,1 », « 0,0005 », « 1,23 », « 40 » : un ratio avec au moins trois chiffres significatifs, sans zéro superflu ni
+    /// séparateur de milliers. Un petit ratio ne s'affiche jamais « 0 ».
+    public static func ratioNumber(_ ratio: Double) -> String {
+        guard ratio.isFinite, ratio > 0 else { return number(ratio) }
+        let decimals = min(max(0, 2 - Int(log10(ratio).rounded(.down))), 9)
+        return ratio.formatted(.number.locale(appLocale).precision(.fractionLength(0...decimals)).grouping(.never))
+    }
+
+    /// « 0,1 g/kg », « 3 mg/kg », « 40 UI/kg » : le ratio d'une dose selon le poids (#182).
+    public static func ratio(_ ratio: Double, unit: DoseUnit) -> String {
+        let value = ratioNumber(ratio)
+        return switch unit {
+        case .gram: String(localized: "\(value) g/kg", bundle: .module)
+        case .mg: String(localized: "\(value) mg/kg", bundle: .module)
+        case .microgram: String(localized: "\(value) µg/kg", bundle: .module)
+        case .iu: String(localized: "\(value) UI/kg", bundle: .module)
+        case .ml: String(localized: "\(value) ml/kg", bundle: .module)
+        case .serving: "\(value)/kg"
+        }
+    }
+
+    /// « 75 kg × 0,1 g/kg = 7,5 g » : le calcul d'une dose selon le poids, avec le poids du calcul (au dixième de kilo). En
+    /// livres, le ratio restant par kilo, le poids lu (en livres) est suivi des kilos du calcul : « 165 lb (74,8 kg) × 0,1 g/kg
+    /// = 7,5 g ». `nil` sans poids, sans ratio, ou en doses.
+    public static func perKgPreview(ratio: Double, unit: DoseUnit, weightKg: Double?, units: PulseUnits) -> String? {
+        guard let weightKg, let dose = SupplementDosePerKg.dose(ratio: ratio, weightKg: weightKg, unit: unit) else { return nil }
+        let kilograms = SupplementDosePerKg.calculationWeight(weightKg)
+        let kilogramText = "\(kilograms.formatted(.number.locale(appLocale).precision(.fractionLength(0...1)))) kg"
+        let weight = units.weightUnit == .kg ? kilogramText : "\(units.weight(weightKg, maxFractionDigits: 1)) (\(kilogramText))"
+        return "\(weight) × \(Self.ratio(ratio, unit: unit)) = \(Self.dose(dose, unit: unit))"
+    }
+
+    /// 480 → « 8:00 » en français, « 8:00 AM » aux États-Unis : l'heure de la région hors du français (#268).
+    public static func time(minutes: Int, locale: Locale = PulseLocale.current) -> String {
         let clamped = min(max(0, minutes), 24 * 60 - 1)
-        return "\(clamped / 60):\(clamped % 60 < 10 ? "0" : "")\(clamped % 60)"
+        return PulseClock.text(minutes: clamped, locale: locale, padsFrenchHour: false)
     }
 
     /// Le libellé court d'un moment de prise : « Heure fixe », « Avant la séance »…

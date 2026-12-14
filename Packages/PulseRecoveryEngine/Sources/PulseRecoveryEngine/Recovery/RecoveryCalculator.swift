@@ -31,10 +31,12 @@ public struct RecoveryCalculator: Sendable {
 
     /// `sleepGoalMinutes` : l'objectif de sommeil du profil, contre lequel le facteur sommeil mesure la durée et la dette.
     /// `checkIn` : le ressenti du matin, qui ajoute au score mesuré un léger modificateur (`FeelingAdjustment`).
+    /// `cycle` : la phase du cycle et les phases lutéales précédentes (#243), quand le réglage est allumé ; `nil` sinon.
     public func compute(day: Date, today: NightSample, history: [NightSample],
-                        sleepGoalMinutes: Int = SleepGoal.defaultMinutes, checkIn: CheckInAnswers? = nil) -> RecoveryOutcome {
-        let hrv = hrvFactor(day: day, today: today, history: history)
-        let restingHeartRate = restingHeartRateFactor(day: day, today: today, history: history)
+                        sleepGoalMinutes: Int = SleepGoal.defaultMinutes, checkIn: CheckInAnswers? = nil,
+                        cycle: CycleContext? = nil) -> RecoveryOutcome {
+        let hrv = hrvFactor(day: day, today: today, history: history, cycle: cycle)
+        let restingHeartRate = restingHeartRateFactor(day: day, today: today, history: history, cycle: cycle)
         let sleep = sleepFactor(day: day, today: today, history: history, goalMinutes: sleepGoalMinutes)
         let present = [hrv.score, restingHeartRate?.score, sleep.score].compactMap { $0 }
 
@@ -51,10 +53,12 @@ public struct RecoveryCalculator: Sendable {
         }
         let measured = Self.weightedScore(present.map { ($0.factor, $0.score) })
         let feeling = checkIn.map { FeelingAdjustment.apply(measured: measured, checkInScore: CheckInScorer.score($0)) }
+        // `measured` et le ressenti sont déjà en points entiers (`RecoveryScore`) : la catégorie se lit sur le nombre affiché.
         let score = feeling?.score ?? measured
         let insight = RecoveryInsight(hrvBaselineNights: hrv.nights.used, hrvSetAsideNights: hrv.nights.setAside,
                                       restingHeartRateSource: restingHeartRate?.source,
-                                      sleepDebtMinutes: sleep.debtMinutes)
+                                      sleepDebtMinutes: sleep.debtMinutes,
+                                      cycle: Self.cycleInsight(cycle, hrv: hrv.nights, restingHeartRate: restingHeartRate))
         return .measured(RecoveryResult(day: day, score: score, category: RecoveryCategory(score: score),
                                         factors: factors, missing: missing, calibration: hrv.calibration,
                                         insight: insight, feeling: feeling))
@@ -63,19 +67,22 @@ public struct RecoveryCalculator: Sendable {
     /// Ce que l'écran « Pourquoi » dit du calcul (nuits de la ligne de base, origine de la FC de repos, dette de sommeil), même
     /// quand le score lui-même est figé ou enregistré.
     public func insight(day: Date, today: NightSample, history: [NightSample],
-                        sleepGoalMinutes: Int = SleepGoal.defaultMinutes) -> RecoveryInsight {
-        let nights = hrvNights(day: day, history: history)
+                        sleepGoalMinutes: Int = SleepGoal.defaultMinutes, cycle: CycleContext? = nil) -> RecoveryInsight {
+        let nights = hrvSelection(day: day, history: history, cycle: cycle)
+        let restingHeartRate = restingHeartRateFactor(day: day, today: today, history: history, cycle: cycle)
         return RecoveryInsight(hrvBaselineNights: nights.used, hrvSetAsideNights: nights.setAside,
-                               restingHeartRateSource: restingHeartRateFactor(day: day, today: today, history: history)?.source,
+                               restingHeartRateSource: restingHeartRate?.source,
                                sleepDebtMinutes: sleepFactor(day: day, today: today, history: history,
-                                                             goalMinutes: sleepGoalMinutes).debtMinutes)
+                                                             goalMinutes: sleepGoalMinutes).debtMinutes,
+                               cycle: Self.cycleInsight(cycle, hrv: nights, restingHeartRate: restingHeartRate))
     }
 
-    /// Le score pondéré des sous-scores présents : poids nominaux renormalisés sur eux. Le même calcul relit un score enregistré.
+    /// Le score pondéré des sous-scores présents : poids nominaux renormalisés sur eux, arrondi à l'entier (`RecoveryScore`) :
+    /// c'est ici, et seulement ici, que le score mesuré est arrondi. Le même calcul relit un score enregistré.
     public static func weightedScore(_ scores: [(factor: Factor, score: Double)]) -> Double {
         let total = scores.reduce(0) { $0 + nominalWeight(for: $1.factor) }
         guard total > 0 else { return 0 }
-        return scores.reduce(0) { $0 + $1.score * nominalWeight(for: $1.factor) / total }
+        return RecoveryScore.rounded(scores.reduce(0) { $0 + $1.score * nominalWeight(for: $1.factor) / total })
     }
 
     /// Nombre de jours calendaires entre la nuit et le jour calculé.
@@ -99,12 +106,15 @@ public struct RecoveryInsight: Sendable, Equatable {
     public var restingHeartRateSource: RestingHeartRateSource?
     /// La dette de sommeil des 7 nuits, en minutes ; `nil` sans sommeil la dernière nuit.
     public var sleepDebtMinutes: Int?
+    /// La phase du cycle et ce qu'elle a changé au calcul (#243) ; `nil` quand le cycle n'est pas pris en compte.
+    public var cycle: CycleInsight?
 
     public init(hrvBaselineNights: Int, hrvSetAsideNights: Int, restingHeartRateSource: RestingHeartRateSource?,
-                sleepDebtMinutes: Int?) {
+                sleepDebtMinutes: Int?, cycle: CycleInsight? = nil) {
         self.hrvBaselineNights = hrvBaselineNights
         self.hrvSetAsideNights = hrvSetAsideNights
         self.restingHeartRateSource = restingHeartRateSource
         self.sleepDebtMinutes = sleepDebtMinutes
+        self.cycle = cycle
     }
 }

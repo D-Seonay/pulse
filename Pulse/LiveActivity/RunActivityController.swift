@@ -49,7 +49,9 @@ struct RunActivityController: RunActivityControlling {
             intervalSeconds: interval.seconds, intervalMeters: interval.meters, intervalEndsAt: interval.endsAt)
     }
 
-    private static func content(for state: RunActivityState) -> ActivityContent<PulseRunAttributes.ContentState> {
-        ActivityContent(state: contentState(for: state), staleDate: nil)
+    /// La péremption vient de l'état : chaque mise à jour la repousse, et sans mise à jour (app arrêtée de force) le widget
+    /// montre l'activité « interrompue » au lieu d'un chrono qui tourne encore.
+    static func content(for state: RunActivityState) -> ActivityContent<PulseRunAttributes.ContentState> {
+        ActivityContent(state: contentState(for: state), staleDate: state.staleDate)
     }
 }

@@ -13,6 +13,13 @@ public enum DeloadAdjuster {
                           value: volumeReduction)
     }
 
+    /// L'ajustement nommé d'une séance lancée pendant la semaine de décharge prévue d'un bloc (#247) : la même décharge, prévue.
+    public static var plannedAdjustment: SessionAdjustment {
+        SessionAdjustment(kind: .deload,
+                          reason: String(localized: "Décharge prévue du bloc : volume −40 %, charges −10 %", bundle: .module),
+                          value: volumeReduction)
+    }
+
     /// Retire 40 % des séries d'un jour de musculation ; un jour de course reste tel quel.
     public static func apply(_ day: RoutineDay) -> AdjustedSession {
         guard day.kind == .strength else { return AdjustedSession(day: day) }

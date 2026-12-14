@@ -32,10 +32,17 @@ public struct RunSnapshot: Sendable, Equatable {
     public var locationDenied: Bool
     /// Où en est le fractionné guidé ; `nil` pour une course libre.
     public var interval: IntervalProgress?
+    /// Vrai quand le signal, déjà reçu pendant cette course, ne donne plus de point : `gps` est repassé en recherche et la
+    /// distance n'avance plus (issue #206). Faux tant que la course attend son premier point.
+    public var signalLost: Bool
+    /// Vrai quand le flux de localisation s'est fermé et n'a pas pu être relancé : la course continue au temps, sans promesse
+    /// de retour de la distance.
+    public var positionUnavailable: Bool
 
     public init(sessionID: UUID, launch: RunLaunch, startedAt: Date, pauses: [RunPause], isPaused: Bool, movingSeconds: Double,
                 distanceMeters: Double?, currentKilometerPace: Int?, averagePace: Int?, heartRate: Double?,
-                targetProgress: Double?, gps: RunGPSQuality, locationDenied: Bool, interval: IntervalProgress? = nil) {
+                targetProgress: Double?, gps: RunGPSQuality, locationDenied: Bool, interval: IntervalProgress? = nil,
+                signalLost: Bool = false, positionUnavailable: Bool = false) {
         self.sessionID = sessionID
         self.launch = launch
         self.startedAt = startedAt
@@ -50,6 +57,8 @@ public struct RunSnapshot: Sendable, Equatable {
         self.gps = gps
         self.locationDenied = locationDenied
         self.interval = interval
+        self.signalLost = signalLost
+        self.positionUnavailable = positionUnavailable
     }
 }
 

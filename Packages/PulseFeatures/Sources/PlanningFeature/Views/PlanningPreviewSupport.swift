@@ -53,7 +53,7 @@ enum PlanningPreviewSupport {
             userExercises: userExercises, exerciseSettings: settings, personalRecords: personalRecords, records: records,
             importer: importer, library: library, activeSession: activeSession, calendar: calendar, now: clock)
         let service = PlanningService(profiles: profiles, programs: programs, workouts: workouts,
-                                      scheduledDays: InMemoryScheduledDayRepository(), calendar: calendar, now: clock)
+                                      scheduledDays: InMemoryScheduledDayRepository(calendar: calendar), calendar: calendar, now: clock)
 
         let push = RoutineDay(order: 0, name: "Push", kind: .strength)
         let pull = RoutineDay(order: 1, name: "Pull", kind: .strength)

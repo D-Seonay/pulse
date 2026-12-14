@@ -152,6 +152,12 @@ struct BedtimeReminderPlannerTests {
         #expect(saturday?.body.contains("Nuit courte") == false)
     }
 
+    /// 20 minutes enregistrées ne font pas une « nuit courte (20 min) » : la nuit est incomplète, le rappel n'en parle pas (#197).
+    @Test func anIncompleteNightIsNotCalledShort() {
+        let planned = reminders(nights: ["2026-11-20": 20], now: TestClock.date("2026-11-20T12:00"))
+        #expect(planned.first { $0.evening == evening("2026-11-20") }?.body.contains("Nuit courte") == false)
+    }
+
     @Test func durationsAreWrittenLikeTheApp() {
         #expect(BedtimeReminderText.duration(minutes: 480) == "8 h")
         #expect(BedtimeReminderText.duration(minutes: 370) == "6 h 10")

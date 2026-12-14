@@ -6,7 +6,7 @@ import WidgetKit
 
 /// La Live Activity de la course : le temps, la distance GPS filtrée, l'allure moyenne et, pour un fractionné guidé, le bloc en
 /// cours sur l'écran verrouillé et dans la Dynamic Island, avec Pause et Reprendre. Elle n'affiche rien d'autre que
-/// `ContentState`, jamais de fréquence cardiaque.
+/// `ContentState`, jamais de fréquence cardiaque. Périmée (plus de mise à jour depuis deux minutes), elle se dit interrompue.
 struct RunLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PulseRunAttributes.self) { context in
@@ -40,7 +40,7 @@ struct RunLiveActivity: Widget {
 
 extension ActivityViewContext<PulseRunAttributes> {
     fileprivate var model: RunActivityModel {
-        RunActivityModel(sessionID: attributes.sessionID, content: state)
+        RunActivityModel(sessionID: attributes.sessionID, content: state, isStale: isStale)
     }
 }
 
@@ -51,7 +51,8 @@ extension PulseRunAttributes {
 
 extension PulseRunAttributes.ContentState {
     fileprivate static var running: Self {
-        Self(title: "Sortie facile", timerStart: .now.addingTimeInterval(-1_450), distanceMeters: 4_380, averagePaceSecondsPerKm: 332)
+        Self(title: "Sortie facile", timerStart: .now.addingTimeInterval(-1_450), frozenElapsedSeconds: 1_450, distanceMeters: 4_380,
+             averagePaceSecondsPerKm: 332)
     }
 
     fileprivate static var intervals: Self {
@@ -69,6 +70,11 @@ extension PulseRunAttributes.ContentState {
     RunLockScreenView(state: RunActivityModel(sessionID: UUID(), content: .paused))
         .background(PulsePalette.liveBackground)
         .environment(\.dynamicTypeSize, .accessibility3)
+}
+
+#Preview("Verrouillé, interrompue") {
+    RunLockScreenView(state: RunActivityModel(sessionID: UUID(), content: .running, isStale: true))
+        .background(PulsePalette.liveBackground)
 }
 
 #Preview("Verrouillé", as: .content, using: PulseRunAttributes.preview) {

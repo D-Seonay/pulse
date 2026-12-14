@@ -3,8 +3,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'hypnogramme : une rangée libellée par phase, un bloc coloré par segment, de l'endormissement au réveil. Un trou sans
-/// donnée reste vide. Les autres blocs comptés dans la nuit (une sieste) sont listés dessous.
+/// L'hypnogramme : une rangée libellée par phase, un bloc par segment au motif de sa phase (`SleepStage.inkPattern` :
+/// plein, trame, hachures, contour), de l'endormissement au réveil. Aucune couleur. Un trou sans donnée reste vide.
+/// Les autres blocs comptés dans la nuit (une sieste) sont listés dessous.
 struct HypnogramCard: View {
     let night: NightSleep
     let calendar: Calendar
@@ -68,8 +69,16 @@ struct HypnogramChart: View {
         return Chart(segments.indices, id: \.self) { index in
             RectangleMark(xStart: .value(timeLabel, segments[index].start), xEnd: .value(timeLabel, segments[index].end),
                           y: .value(stageLabel, name(of: segments[index].stage)))
-                .foregroundStyle(segments[index].stage.color)
+                // La marque ne se voit pas : elle pose les axes et l'échelle. Le motif est dessiné par-dessus, d'un seul tracé.
+                .foregroundStyle(.clear)
                 .accessibilityHidden(true)
+        }
+        .chartOverlay { proxy in
+            GeometryReader { geometry in
+                if let anchor = proxy.plotFrame {
+                    HypnogramBlocks(segments: segments, rows: rows, plot: geometry[anchor]) { proxy.position(forX: $0) }
+                }
+            }
         }
         .chartYScale(domain: rows.map(name(of:)))
         .chartXScale(domain: night.fellAsleep...max(night.wokeUp, night.fellAsleep.addingTimeInterval(60)))
@@ -88,5 +97,31 @@ struct HypnogramChart: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(NightText.spokenSummary(night, calendar: calendar))
         .accessibilityChartDescriptor(NightChartDescriptor.hypnogram(night, calendar: calendar))
+    }
+}
+
+/// Les blocs de l'hypnogramme, dessinés d'un seul `Canvas` sur la zone de tracé : chaque segment dans la bande de sa phase,
+/// rempli de son motif à l'encre.
+private struct HypnogramBlocks: View {
+    let segments: [SleepSegment]
+    let rows: [SleepStage]
+    let plot: CGRect
+    /// L'abscisse d'une date dans la zone de tracé.
+    let position: (Date) -> CGFloat?
+
+    var body: some View {
+        Canvas { context, _ in
+            guard !rows.isEmpty else { return }
+            let band = plot.height / CGFloat(rows.count)
+            for segment in segments {
+                guard let row = rows.firstIndex(of: segment.stage), let start = position(segment.start),
+                      let end = position(segment.end) else { continue }
+                let rect = CGRect(x: plot.minX + start, y: plot.minY + CGFloat(row) * band + band * 0.15,
+                                  width: max(end - start, 1), height: band * 0.7)
+                segment.stage.inkPattern.fill(rect, in: &context)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }

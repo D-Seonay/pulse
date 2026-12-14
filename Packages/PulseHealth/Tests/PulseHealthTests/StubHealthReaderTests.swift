@@ -39,8 +39,26 @@ import Testing
         #expect(try await stub.sampleCount(of: .bodyMass, from: t0, to: t2) == 0)
     }
 
+    @Test func vo2MaxIsFilteredByBoundsAndTellsWhetherToAsk() async throws {
+        struct Boom: Error {}
+        let samples = [TimedSample(date: t0, value: 44.1), TimedSample(date: t2, value: 45.3)]
+        let stub = StubHealthReader(vo2Max: samples, needsVO2MaxRequest: true)
+        #expect(try await stub.vo2MaxSamples(from: t0, to: t1) == [samples[0]])
+        #expect(await stub.needsVO2MaxAuthorization())
+        #expect(await StubHealthReader().needsVO2MaxAuthorization() == false)
+        await #expect(throws: Boom.self) { try await StubHealthReader(error: Boom()).vo2MaxSamples(from: t0, to: t2) }
+    }
+
+    @Test func menstrualFlowIsFilteredByBounds() async throws {
+        struct Boom: Error {}
+        let stub = StubHealthReader(menstrualFlow: [t0, t1, t2.addingTimeInterval(1)])
+        #expect(try await stub.menstrualFlowDays(from: t0, to: t2) == [t0, t1])
+        await #expect(throws: Boom.self) { try await StubHealthReader(error: Boom()).menstrualFlowDays(from: t0, to: t2) }
+        await #expect(throws: Boom.self) { try await StubHealthReader(error: Boom()).requestMenstrualFlowAuthorization() }
+    }
+
     @Test func dataTypesHaveFrenchTitles() {
-        #expect(HealthDataType.allCases.count == 6)
+        #expect(HealthDataType.allCases.count == 7)
         #expect(HealthDataType.hrvSDNN.title == "VFC (SDNN)")
         #expect(HealthDataType.allCases.allSatisfy { !$0.title.isEmpty })
     }

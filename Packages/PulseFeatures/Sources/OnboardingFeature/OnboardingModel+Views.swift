@@ -9,6 +9,13 @@ extension OnboardingModel {
         return [recommended] + all.filter { $0.id != recommended.id }
     }
 
+    /// Les unités du parcours : le poids dans l'unité du brouillon, la taille et les distances d'après la région. Pendant
+    /// l'onboarding, l'unité de l'app (`PulseUnits.current`) n'est pas encore celle du brouillon : elle le devient au profil
+    /// terminé, quand la racine le relit.
+    public var units: PulseUnits {
+        PulseUnits(weightUnit: profile.weightUnit, measurementSystem: environment.measurementSystem)
+    }
+
     /// La date proposée quand la date de naissance est renseignée à la main : trente ans avant aujourd'hui.
     public var suggestedBirthDate: Date {
         let calendar = environment.calendar
@@ -39,5 +46,10 @@ extension OnboardingModel {
         case .idle, .reading: return false
         case .scored, .needsCheckIn: return true
         }
+    }
+
+    /// Le niveau en course ne se demande que si le curseur met des sorties dans la semaine.
+    public var asksRunningLevel: Bool {
+        requestedRuns > 0
     }
 }

@@ -108,7 +108,8 @@ public enum AntiInterference {
         guard busy, let since = calendar.date(byAdding: .day, value: -(daysWithoutRest - 1), to: today) else { return false }
         let goal = SleepGoal.minutes(of: input.profile)
         let scores = input.nights.filter { $0.day >= since && $0.day <= today }.compactMap { night -> Double? in
-            guard let sleep = night.sleep, sleep.asleepMinutes > 0 else { return nil }
+            // Une nuit incomplète (moins de 3 h enregistrées) ne compte pas, comme dans le score.
+            guard let sleep = night.sleep, !SleepGoal.isIncompleteNight(asleepMinutes: sleep.asleepMinutes) else { return nil }
             return SleepScorer.score(asleepMinutes: sleep.asleepMinutes, deepMinutes: sleep.deepMinutes, targetMinutes: goal)
         }
         guard scores.count >= minimumNights else { return false }

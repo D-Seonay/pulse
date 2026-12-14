@@ -35,8 +35,8 @@ extension OnboardingModel {
         let baseline = baseline(of: snapshot.nights, at: now)
         var phase = CalibrationPhase.needsCheckIn(missing: Factor.allCases, baseline: baseline)
         var failure: String?
+        let plannedDay = await plannedDay(at: now)
         do {
-            let plannedDay = await plannedDay(at: now)
             switch try await environment.scores.update(nights: snapshot.nights, plannedDay: plannedDay,
                                                        sleepGoalMinutes: SleepGoal.minutes(of: profile), now: now) {
             case .scored(let recovery):
@@ -53,6 +53,7 @@ extension OnboardingModel {
         if let failure {
             errorMessage = failure
         }
+        todayPlan = plannedDay
         calibration = phase
     }
 
@@ -65,8 +66,10 @@ extension OnboardingModel {
         let generation = calibrationGeneration
         do {
             let now = environment.now()
-            let recovery = try await environment.scores.saveCheckIn(answers, plannedDay: await plannedDay(at: now), now: now)
+            let plannedDay = await plannedDay(at: now)
+            let recovery = try await environment.scores.saveCheckIn(answers, plannedDay: plannedDay, now: now)
             guard generation == calibrationGeneration else { return }
+            todayPlan = plannedDay
             calibration = .scored(recovery, baseline)
         } catch {
             guard generation == calibrationGeneration else { return }

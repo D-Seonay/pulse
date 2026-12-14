@@ -11,6 +11,15 @@ public enum RunActivityText {
     public static var pauseTitle: String { String(localized: "Pause", bundle: .module) }
     public static var resumeTitle: String { String(localized: "Reprendre", bundle: .module) }
 
+    /// « Interrompue » : l'activité n'a plus été mise à jour, plus rien n'enregistre la course.
+    public static var interruptedTitle: String { String(localized: "Interrompue", bundle: .module) }
+    public static var interruptedHint: String { String(localized: "Ouvre Pulse pour retrouver ta course", bundle: .module) }
+
+    /// Une activité périmée hors pause est interrompue ; en pause, rien ne tourne et elle ne se périme pas.
+    public static func isInterrupted(isStale: Bool, isPaused: Bool) -> Bool {
+        isStale && !isPaused
+    }
+
     public static var pauseLabel: String { String(localized: "Mettre la course en pause", bundle: .module) }
     public static var resumeLabel: String { String(localized: "Reprendre la course", bundle: .module) }
 
@@ -63,8 +72,13 @@ public enum RunActivityText {
     }
 
     /// Ce que VoiceOver lit pour l'activité. En marche, le temps n'y est pas : le minuteur système le porte et reste juste entre deux
-    /// mises à jour. En pause, le temps est figé, donc dit.
-    public static func accessibilityLabel(_ state: RunActivityState) -> String {
+    /// mises à jour. En pause, le temps est figé, donc dit. Interrompue, elle le dit et lit le temps de sa dernière mise à jour.
+    public static func accessibilityLabel(_ state: RunActivityState, isInterrupted: Bool = false) -> String {
+        if isInterrupted {
+            let parts = heading(state) + [String(localized: "interrompue", bundle: .module),
+                                          PulseSpoken.duration(seconds: state.frozenElapsedSeconds)] + spokenMetrics(state)
+            return parts.joined(separator: ", ")
+        }
         if state.isPaused { return spokenSummary(state, elapsed: state.frozenElapsedSeconds) }
         return (heading(state) + spokenMetrics(state)).joined(separator: ", ")
     }

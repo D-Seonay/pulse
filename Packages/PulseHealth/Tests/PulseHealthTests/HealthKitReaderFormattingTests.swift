@@ -25,4 +25,11 @@ import Testing
                                       start: start, end: start.addingTimeInterval(3 * 60))
         #expect(HealthKitReader.valueText(for: sample, type: .sleepAnalysis) == "3 min éveillé")
     }
+
+    @Test func vo2MaxIsReadInMillilitersPerKilogramMinute() {
+        let quantity = HKQuantity(unit: HealthKitReader.millilitersPerKilogramMinute, doubleValue: 46.24)
+        let sample = HKQuantitySample(type: HKQuantityType(.vo2Max), quantity: quantity, start: start, end: start)
+        #expect(sample.quantity.doubleValue(for: HKUnit(from: "ml/kg*min")) == 46.24)
+        #expect(HealthKitReader.valueText(for: sample, type: .vo2Max).hasSuffix(" mL/kg/min"))
+    }
 }

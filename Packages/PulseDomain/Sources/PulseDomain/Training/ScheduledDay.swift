@@ -56,3 +56,12 @@ public struct ScheduledDay: Sendable, Equatable, Codable, Identifiable {
         self.updatedAt = updatedAt
     }
 }
+
+extension ScheduledDay {
+    /// Vrai pour une ligne qui tient son jour devant une ligne de règle : posée par l'utilisateur (ou sans raison de
+    /// déplacement), validée à la main, ou liée à une séance faite. Quand deux appareils laissent deux lignes pour un même jour
+    /// et un même programme, celle-là fait foi ; à égalité, la plus récente.
+    public var holdsItsDay: Bool {
+        moveReason == nil || moveReason == .user || validatedManually || sessionID != nil || status == .completed
+    }
+}

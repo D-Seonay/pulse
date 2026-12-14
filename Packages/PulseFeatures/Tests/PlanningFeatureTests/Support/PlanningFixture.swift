@@ -32,7 +32,7 @@ struct PlanningFixture {
     let profiles = InMemoryProfileRepository()
     let programs = InMemoryProgramRepository()
     let workouts = InMemoryWorkoutRepository()
-    let scheduled = InMemoryScheduledDayRepository()
+    let scheduled = InMemoryScheduledDayRepository(calendar: PlanningClock.calendar)
     let tracks = InMemoryRunTrackRepository()
     let environment: PlanningEnvironment
     /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.

@@ -7,6 +7,7 @@ public enum PlanningIdentifiers {
     public static let dayPrefix = "planning.day."
     public static let stripPrefix = "planning.strip."
     public static let restoreWeek = "planning.restore"
+    public static let block = "planning.block"
     public static let month = "planning.month"
     public static let monthPrevious = "planning.month.previous"
     public static let monthNext = "planning.month.next"

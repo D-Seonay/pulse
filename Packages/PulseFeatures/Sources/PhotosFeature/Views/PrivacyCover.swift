@@ -1,9 +1,10 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le cache des photos de corps : une trame argentique opaque sur tout l'écran et un cadenas. Verrouillé, il dit « Photos de
-/// corps verrouillées » et propose « Déverrouiller » ; quand l'app n'est simplement plus active, il ne montre que la trame, si bien
-/// que l'aperçu du sélecteur d'apps ne montre jamais une photo.
+/// Le cache des photos de corps : le papier, opaque sur tout l'écran, et au centre un cadenas cerné d'un halo de trame qui
+/// s'éteint vers les bords. Verrouillé, il dit « Photos de corps verrouillées » et propose « Déverrouiller » ; quand l'app n'est
+/// simplement plus active (sélecteur d'apps, Face ID en cours), il ne montre que le cadenas, si bien que l'aperçu du sélecteur
+/// d'apps ne montre jamais une photo.
 struct PrivacyCover: View {
     /// `nil` : pas de bouton (scène inactive, ou écran poussé qui sera fermé).
     var onUnlock: (() -> Void)?
@@ -11,34 +12,87 @@ struct PrivacyCover: View {
     var isAuthenticating = false
 
     var body: some View {
-        ZStack {
-            PulsePalette.page
-            HalftoneField(spacing: 9) { point in
-                0.18 + 0.55 * Halftone.glow(at: point, center: CGPoint(x: 0.5, y: 0.32), spread: 0.42)
-            }
+        VStack(spacing: 16) {
+            IconChip(systemName: "lock.fill", tone: .inverted, size: 56)
+                .anchorPreference(key: CoverMarksKey.self, value: .bounds) { [CoverMark(anchor: $0, isLock: true)] }
             if isLocked {
-                VStack(spacing: 16) {
-                    IconChip(systemName: "lock.fill", tone: .inverted, size: 56)
-                    Text(PhotoText.lockedTitle)
-                        .font(PulseFont.title(.title3, weight: .semibold))
-                        .foregroundStyle(PulsePalette.text)
-                        .multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if let onUnlock {
-                        Button(PhotoText.unlock, action: onUnlock)
-                            .buttonStyle(PrimaryButtonStyle())
-                            .disabled(isAuthenticating)
-                    }
+                Text(PhotoText.lockedTitle)
+                    .font(PulseFont.title(.title3, weight: .semibold))
+                    .foregroundStyle(PulsePalette.text)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .coverClearing()
+                if let onUnlock {
+                    Button(PhotoText.unlock, action: onUnlock)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(isAuthenticating)
+                        .coverClearing()
                 }
-                .padding(PulseMetrics.spacing * 1.5)
-                .background(PulsePalette.page.opacity(0.92),
-                            in: RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny * 2, style: .continuous))
-                .padding(PulseMetrics.spacing)
             }
         }
+        .padding(.horizontal, PulseMetrics.spacing * 2)
+        // Un peu au-dessus du centre, là où le regard tombe.
+        .padding(.bottom, 60)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .backgroundPreferenceValue(CoverMarksKey.self) { marks in
+            GeometryReader { proxy in
+                CoverHalo(lock: marks.first(where: \.isLock).map { proxy[$0.anchor] } ?? .zero,
+                          clearings: marks.filter { !$0.isLock }.map { proxy[$0.anchor] })
+            }
+        }
+        .background(PulsePalette.page)
         .ignoresSafeArea()
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// Un cadre du contenu du cache, repéré pour le halo : le cadenas (son centre) ou un texte à dégager.
+private struct CoverMark {
+    let anchor: Anchor<CGRect>
+    let isLock: Bool
+}
+
+private struct CoverMarksKey: PreferenceKey {
+    static let defaultValue: [CoverMark] = []
+
+    static func reduce(value: inout [CoverMark], nextValue: () -> [CoverMark]) {
+        value += nextValue()
+    }
+}
+
+private extension View {
+    func coverClearing() -> some View {
+        anchorPreference(key: CoverMarksKey.self, value: .bounds) { [CoverMark(anchor: $0, isLock: false)] }
+    }
+}
+
+/// Le halo du cache : une lumière ronde centrée sur le cadenas. Les points naissent à distance du rond, grossissent puis
+/// s'éteignent en cloche vers le papier, et rapetissent jusqu'à disparaître autour du titre et du bouton.
+private struct CoverHalo: View {
+    /// Le cadenas et les textes à dégager, en points dans l'écran.
+    let lock: CGRect
+    let clearings: [CGRect]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            let center = CGPoint(x: lock.midX, y: lock.midY)
+            let inner = Double(max(lock.width, lock.height)) / 2
+            HalftoneField(spacing: 7.5, maxRadius: 2.1, color: PulsePalette.ink.opacity(0.5)) { [size, center, inner, clearings] point in
+                let position = CGPoint(x: point.x * size.width, y: point.y * size.height)
+                let dx = Double(position.x - center.x)
+                let dy = Double(position.y - center.y)
+                let radius = (dx * dx + dy * dy).squareRoot()
+                // Rien contre le cadenas, puis une montée douce sur 40 pt.
+                let ramp = min(max((radius - inner - 14) / 40, 0), 1)
+                let rise = ramp * ramp * (3 - 2 * ramp)
+                let peak = inner + 44
+                let fade = radius <= peak ? 1 : exp(-((radius - peak) * (radius - peak)) / (2 * 78 * 78))
+                return 0.75 * rise * fade * Halftone.clearance(at: position, around: clearings, margin: 10, feather: 30)
+            }
+        }
+        .opacity(lock == .zero ? 0 : 1)
     }
 }
 
@@ -88,5 +142,10 @@ extension View {
 
 #Preview("Cache, app inactive") {
     PrivacyCover(isLocked: false)
+}
+
+#Preview("Cache, verrouillé, sombre") {
+    PrivacyCover(onUnlock: {})
+        .preferredColorScheme(.dark)
 }
 #endif

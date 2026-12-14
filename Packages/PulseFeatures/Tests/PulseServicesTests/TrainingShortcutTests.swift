@@ -1,4 +1,5 @@
 import Foundation
+import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
@@ -10,6 +11,7 @@ struct TrainingShortcutTests {
     private let now = TestClock.date("2026-11-26T19:00")   // un jeudi
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
     private let squat = ExerciseReference.content(id: "back-squat-barbell")
+    private let pullUp = ExerciseReference.content(id: "pull-up")
 
     private func record(_ exercise: ExerciseReference, _ name: String, _ kind: RecordKind, _ value: Double, weightKg: Double? = nil,
                         on day: String) -> PersonalRecord {
@@ -134,6 +136,39 @@ struct TrainingShortcutTests {
 
     // MARK: - Exercice inconnu
 
+    /// Le raccourci ne lit plus tout l'historique (#214) : les séances des exercices du mois donnent la même phrase.
+    @Test func theSessionsOfTheMonthsExercisesGiveTheSameRecords() async throws {
+        let memory = InMemoryWorkoutRepository()
+        let reads = ReadCountingWorkoutRepository(inner: memory)
+        let history = [
+            lifting("2026-08-03T18:00", bench, "Développé couché", 60, 5), lifting("2026-08-05T18:00", squat, "Squat", 100, 5),
+            lifting("2026-09-10T18:00", pullUp, "Tractions", 0, 8), lifting("2026-10-12T18:00", squat, "Squat", 140, 5),
+            lifting("2026-11-03T18:00", bench, "Développé couché", 62.5, 5), lifting("2026-11-10T18:00", pullUp, "Tractions", 0, 10),
+            // Égalé, puis battu ; une séance du mois d'un exercice jamais fait avant ; une séance d'après « maintenant ».
+            lifting("2026-11-17T18:00", bench, "Développé couché", 62.5, 5), lifting("2026-11-24T18:00", bench, "Développé couché", 65, 5),
+            lifting("2026-11-25T18:00", .content(id: "pec-deck-machine"), "Écarté", 40, 10),
+            lifting("2026-11-27T18:00", bench, "Développé couché", 80, 5)
+        ]
+        for session in history { try await memory.save(session) }
+        let directory = ExerciseDirectory(library: .bundled, userExercises: [])
+        for moment in ["2026-11-26T19:00", "2026-11-01T00:00", "2026-10-31T23:00", "2026-12-15T12:00", "2026-07-01T12:00"] {
+            let now = TestClock.date(moment)
+            let whole = try await memory.sessions(from: .distantPast, to: now)
+            await reads.reset()
+            let bounded = try await TrainingShortcut.monthRecordSessions(in: reads, now: now, calendar: TestClock.calendar)
+            #expect(await reads.readTheWholeHistory == false)
+            #expect(TrainingShortcut.monthRecords(sessions: bounded, loadKind: directory.loadKind(of:), now: now,
+                                                  calendar: TestClock.calendar)
+                == TrainingShortcut.monthRecords(sessions: whole, loadKind: directory.loadKind(of:), now: now,
+                                                 calendar: TestClock.calendar), "\(moment)")
+        }
+        let november = try await TrainingShortcut.monthRecordSessions(in: reads, now: now, calendar: TestClock.calendar)
+        // Le squat, absent de novembre, n'est pas lu.
+        #expect(november.count == 7 && !november.contains { $0.sets.contains { $0.exercise == squat } })
+        #expect(TrainingShortcut.monthRecords(sessions: november, loadKind: directory.loadKind(of:), now: now,
+                                              calendar: TestClock.calendar).hasPrefix("5 records ce mois-ci"))
+    }
+
     @Test func aRemovedExerciseIsSaidPlainly() {
         #expect(TrainingShortcut.unknownExercise == "Cet exercice n'est plus dans Pulse.")
     }
@@ -154,6 +189,18 @@ struct TrainingShortcutTests {
         let runs = [session("2026-11-23T07:00", .run), session("2026-11-25T07:00", .run)]
         #expect(TrainingShortcut.weekSessions(runs, now: now, calendar: TestClock.calendar) == "2 courses cette semaine.")
         #expect(TrainingShortcut.weekSessions([], now: now, calendar: TestClock.calendar) == "Pas encore de séance cette semaine.")
+    }
+
+    /// Sur un iPhone américain (semaine du dimanche), la semaine reste celle du Planning : du lundi au dimanche (#281).
+    @Test func theWeekRunsFromMondayToSundayWhateverTheLocale() throws {
+        var sundayFirst = TestClock.calendar
+        sundayFirst.firstWeekday = 1
+        let sunday = TestClock.date("2026-11-29T19:00")
+        let sessions = [session("2026-11-22T10:00"), session("2026-11-23T18:00"), session("2026-11-29T10:00")]
+        #expect(TrainingShortcut.weekSessions(sessions, now: sunday, calendar: sundayFirst)
+                == "2 séances de musculation cette semaine.")
+        let week = try #require(TrainingShortcut.week(of: sunday, calendar: sundayFirst))
+        #expect(week.start == TestClock.date("2026-11-23T00:00") && week.end == TestClock.date("2026-11-30T00:00"))
     }
 
     @Test func ridesAreCountedToo() {

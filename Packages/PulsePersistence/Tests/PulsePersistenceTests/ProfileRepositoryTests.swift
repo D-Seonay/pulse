@@ -21,6 +21,40 @@ import Testing
     #expect(try context.fetchCount(FetchDescriptor<StoredProfile>()) == 1)
 }
 
+/// L'apparence (issue #185) : clair pour un profil neuf, puis chaque choix relu tel quel.
+@Test func saveKeepsTheAppearance() async throws {
+    let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
+    try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))
+    var profile = try #require(try await repo.load())
+    #expect(profile.appearance == .light)
+    for appearance in [Appearance.dark, .system, .light] {
+        profile.appearance = appearance
+        try await repo.save(profile)
+        #expect(try await repo.load()?.appearance == appearance)
+    }
+}
+
+/// Une valeur inconnue (écrite par une version future, par exemple) se relit en clair.
+@Test func unknownStoredAppearanceReadsAsLight() throws {
+    let stored = StoredProfile(UserProfile(appearance: .dark))
+    stored.appearance = "sépia"
+    #expect(stored.toDomain().appearance == .light)
+}
+
+/// L'objectif de poids : absent pour un profil neuf, relu tel quel, puis effacé.
+@Test func saveKeepsTheTargetWeight() async throws {
+    let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
+    try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))
+    var profile = try #require(try await repo.load())
+    #expect(profile.targetWeightKg == nil)
+    profile.targetWeightKg = 72.5
+    try await repo.save(profile)
+    #expect(try await repo.load()?.targetWeightKg == 72.5)
+    profile.targetWeightKg = nil
+    try await repo.save(profile)
+    #expect(try await repo.load()?.targetWeightKg == nil)
+}
+
 @Test func saveKeepsTheSleepSettings() async throws {
     let repo = SwiftDataProfileRepository(modelContainer: try TestContainer.make())
     try await repo.save(UserProfile(createdAt: Fixed.t0, updatedAt: Fixed.t0))

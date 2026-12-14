@@ -15,9 +15,10 @@ import TrainFeature
 // MARK: - Environnements des fonctionnalités
 
 extension AppDependencies {
-    /// Les nuits lues dans la source Apple Santé, mises en cache dans le magasin.
+    /// Les nuits lues dans la source Apple Santé, mises en cache dans le magasin : celles du passage du jour, avec le même
+    /// stockage des fenêtres lues (#278). Une lecture complète faite à l'accueil (cache vide) les tient donc à jour.
     var nightHistory: NightHistory {
-        NightHistory(source: healthSource, cache: healthCache, calendar: calendar)
+        refresher.nightHistory
     }
 
     func onboardingEnvironment() -> OnboardingEnvironment {
@@ -39,12 +40,16 @@ extension AppDependencies {
         HealthActivities(healthCache, profiles, calendar)
     }
 
-    func todayEnvironment() -> TodayEnvironment {
+    /// `onDataChanged` : ce que la racine fait quand un écran change des données que d'autres onglets affichent (un check-in ici ;
+    /// une séance supprimée ou corrigée, un import Hevy dans les environnements qui suivent). Rien par défaut (onboarding, séance
+    /// en direct, tests).
+    func todayEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> TodayEnvironment {
         TodayEnvironment(refresher: refresher, workouts: workouts, userExercises: userExercises, exerciseSettings: exerciseSettings,
                          activeSession: liveSession, library: content, calendar: calendar, now: now,
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
-                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals)
+                         journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals, pains: pains,
+                         blockReviewDismissals: blockReviewDismissals, runEfforts: run.bestEfforts, onDataChanged: onDataChanged)
     }
 
     /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
@@ -54,31 +59,59 @@ extension AppDependencies {
                        workouts: workouts, calendar: calendar, now: now)
     }
 
-    func trainEnvironment() -> TrainEnvironment {
+    func trainEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> TrainEnvironment {
         TrainEnvironment(profiles: profiles, programs: programs, recovery: recovery, workouts: workouts, userExercises: userExercises,
                          exerciseSettings: exerciseSettings, personalRecords: personalRecords, records: records,
                          importer: hevyImporter, library: content, activeSession: liveSession, scheduledDays: scheduledDays,
-                         calendar: calendar, now: now, sessionPhotos: photos.sessions)
+                         calendar: calendar, now: now, sessionPhotos: photos.sessions, runEfforts: run.bestEfforts,
+                         onDataChanged: onDataChanged, pains: pains)
     }
 
-    func planningEnvironment() -> PlanningEnvironment {
-        PlanningEnvironment(service: planning, train: trainEnvironment(), calendar: calendar, now: now, tracks: run.tracks)
+    func planningEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> PlanningEnvironment {
+        PlanningEnvironment(service: planning, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar, now: now,
+                            tracks: run.tracks)
     }
 
     /// Le service des statistiques ne garde rien (il relit les dépôts à chaque lecture) : on le construit ici, avec les dépôts de l'app.
-    func statsEnvironment() -> StatsEnvironment {
+    func statsEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> StatsEnvironment {
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                    records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
                                    now: now, runEfforts: run.bestEfforts, activities: healthActivities,
                                    exerciseSettings: exerciseSettings)
-        return StatsEnvironment(service: service, train: trainEnvironment(), calendar: calendar, now: now,
-                                nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now))
+        return StatsEnvironment(service: service, train: trainEnvironment(onDataChanged: onDataChanged), calendar: calendar,
+                                now: now,
+                                nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
+                                fitnessAge: fitnessAge(onAccessRequested: onDataChanged), weekReviews: weekReviews,
+                                yearReview: yearReview())
+    }
+
+    /// Le bilan de l'année (« Ton année avec Pulse ») : il relit les dépôts à chaque ouverture, et la VO2 max d'Apple Santé pour
+    /// l'âge de forme aux deux bouts de l'année, sans jamais demander l'accès.
+    func yearReview() -> YearReviewService {
+        YearReviewService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
+                          userExercises: userExercises, library: content, calendar: calendar, now: now, fitnessAge: fitnessAge())
+    }
+
+    /// L'âge de forme : la VO2 max est lue à la demande par la source Apple Santé de l'app (le scénario en mode démo). Le bouton
+    /// de la carte passe par la demande d'accès de l'app, qui porte sur tous les types lus et relance les observateurs : la carte
+    /// l'appelle « Connecter Apple Santé » tant qu'Apple Santé n'a jamais été demandé, « Autoriser la VO2 max » ensuite. La
+    /// demande passée, les onglets se relisent (`onAccessRequested`) : la bannière « Connecter Apple Santé » de l'accueil suit.
+    func fitnessAge(onAccessRequested: @escaping DataChangeHandler = {}) -> FitnessAgeService {
+        let access = healthAccess
+        return FitnessAgeService(
+            profiles: profiles, source: (healthSource as? any HealthFitnessSource) ?? UnavailableHealthSource(),
+            healthWasRequested: { await access.wasRequested() },
+            requestAccess: {
+                try await access.request()
+                await onAccessRequested()
+            },
+            calendar: calendar, now: now)
     }
 
     /// L'onglet Profil : le résumé et les pesées relisent les dépôts à chaque lecture, les réglages passent par le service partagé,
     /// et « Relire maintenant » lance le passage du jour comme un retour au premier plan. Les photos de corps arrivent avec leur
     /// authentification : sans elle, la ligne n'est pas proposée.
-    func profileEnvironment() -> ProfileEnvironment {
+    func profileEnvironment(onDataChanged: @escaping DataChangeHandler = {}) -> ProfileEnvironment {
         let profile = ProfileService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recovery,
                                      records: personalRecords, userExercises: userExercises, library: content, calendar: calendar,
                                      now: now, runEfforts: run.bestEfforts)
@@ -93,13 +126,23 @@ extension AppDependencies {
             refreshHealth: { _ = await refresher.refresh(origin: .foreground) },
             appVersion: Self.appVersion, privacyPolicyURL: Self.privacyPolicyURL, calendar: calendar, now: now,
             runPreferences: run.preferences, bodyPhotos: photos.body, ownerAuthentication: photos.ownerAuthentication,
-            bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders, train: trainEnvironment(),
+            bodyPhotoLock: photos.bodyLock, bodyPhotoReminders: photos.reminders,
+            train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
-            cloudSync: cloudSync)
+            weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds, pains: pains,
+            cycle: cycle, yearReview: yearReview())
+    }
+
+    /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
+    static var appVersion: String {
+        let short = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        return "\(short) (\(build))"
     }
 
     /// La politique de confidentialité, lue dans l'Info.plist (`PulsePrivacyPolicyURL`) ; `nil` tant que la clé est vide ou
-    /// n'est pas une adresse web (M8 la remplit).
+    /// n'est pas une adresse web (M8 la remplit). La clé est traduite dans `InfoPlist.xcstrings` : la page française en français,
+    /// `/en/privacy` dans les autres langues (#270). C'est la seule source de l'adresse.
     static var privacyPolicyURL: URL? {
         guard let text = Bundle.main.object(forInfoDictionaryKey: "PulsePrivacyPolicyURL") as? String else { return nil }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -113,7 +156,7 @@ extension AppDependencies {
     func liveSessionEnvironment() -> LiveSessionEnvironment {
         LiveSessionEnvironment(service: liveSession, train: trainEnvironment(), notifications: liveSessionNotifications,
                                supplements: supplementsEnvironment(), calendar: calendar, now: now, reviewPrompt: reviewPrompt,
-                               once: once)
+                               once: once, soundPreferences: restSounds)
     }
 
     /// La demande de note au récap (au plus une par version, gardée dans `UserDefaults`) ; aucune dans les modes des tests
@@ -133,9 +176,12 @@ extension AppDependencies {
     }
 
     /// Les compléments demandent l'autorisation des notifications comme l'écran en direct : par l'autorisateur de l'app (une
-    /// doublure dans les modes des tests d'interface et dans les tests).
+    /// doublure dans les modes des tests d'interface et dans les tests). Une pesée ajoutée depuis le formulaire (dose selon le
+    /// poids, #182) passe par le même service que l'écran Poids.
     func supplementsEnvironment() -> SupplementsEnvironment {
-        SupplementsEnvironment(service: supplementService, notifications: liveSessionNotifications, calendar: calendar, now: now)
+        SupplementsEnvironment(service: supplementService, notifications: liveSessionNotifications,
+                               body: BodyService(measurements: bodyMeasurements, profiles: profiles, calendar: calendar, now: now),
+                               calendar: calendar, now: now)
     }
 
     /// La saisie d'une séance passée (spec M4 §19.4) : un service à part, en mémoire, sans notification ni Live Activity, pour

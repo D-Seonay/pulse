@@ -59,6 +59,7 @@ actor StoreCounter {
         .dailyRecoveries: { try live(StoredDailyRecovery.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .checkIns: { try live(StoredCheckIn.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .journalEntries: { try live(StoredJournalEntry.self, #Predicate { $0.deletedAt == nil }, in: $0) },
+        .painEpisodes: { try live(StoredPainEpisode.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .supplements: { try live(StoredSupplement.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .supplementIntakes: { try live(StoredSupplementIntake.self, #Predicate { $0.deletedAt == nil }, in: $0) },
         .bodyMeasurements: {

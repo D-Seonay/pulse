@@ -15,4 +15,15 @@ struct HealthKitTypeSetsTests {
         guard types.contains(HKSeriesType.workoutRoute()) else { return }
         #expect(types.contains(HKWorkoutType.workoutType()), "\(name) : le tracé sans l'entraînement")
     }
+
+    /// L'âge de forme lit la VO2 max : elle fait partie de la demande d'accès, comme les autres types lus.
+    @Test func vo2MaxIsRead() {
+        #expect(HealthKitTypes.read.contains(HKQuantityType(.vo2Max)))
+    }
+
+    /// Le flux menstruel n'est demandé qu'à qui allume « Tenir compte de mon cycle » (#243), jamais avec les autres types.
+    @Test func menstrualFlowIsOnlyAskedOnItsOwn() {
+        #expect(!HealthKitTypes.read.contains(HKCategoryType(.menstrualFlow)))
+        #expect(HealthKitReader.cycleTypes == [HKCategoryType(.menstrualFlow)])
+    }
 }

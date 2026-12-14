@@ -3,7 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Écran 3, `profil-init` : prénom, morphologie, unités et niveaux. Rien n'est obligatoire, « Continuer » n'est jamais bloqué.
+/// Écran 3, `profil-init` : prénom, morphologie, unités et ancienneté en musculation. Rien n'est obligatoire, « Continuer »
+/// n'est jamais bloqué.
 struct ProfileStepView: View {
     /// Les champs numériques : le clavier décimal n'a pas de touche Retour, « OK » le referme.
     private enum MeasureField: Hashable {
@@ -24,20 +25,18 @@ struct ProfileStepView: View {
                 nameField
                 sexField
                 birthDateField
-                pair {
+                if model.units.heightUnit == .feetAndInches {
+                    // Deux menus (pieds, pouces) ne tiennent pas dans une demi-largeur : la taille prend sa ligne.
                     heightField
-                } second: {
                     weightField
+                } else {
+                    pair {
+                        heightField
+                    } second: {
+                        weightField
+                    }
                 }
                 trainingAgeField
-                levelField(
-                    title: String(localized: "Expérience en course à pied", bundle: .module),
-                    selection: model.optionalBinding(\.runningLevel),
-                    labels: [
-                        String(localized: "Je débute", bundle: .module),
-                        String(localized: "Je cours régulièrement", bundle: .module),
-                        String(localized: "Je prépare des courses", bundle: .module)
-                    ])
             }
         } footer: {
             OnboardingButton(
@@ -119,17 +118,25 @@ struct ProfileStepView: View {
         }
     }
 
+    /// En centimètres, ou en pieds et pouces dans une région au système américain ou britannique : deux menus, la taille reste
+    /// stockée en centimètres.
     private var heightField: some View {
-        OnboardingField(title: String(localized: "Taille", bundle: .module)) {
-            measureInput(
-                title: String(localized: "Taille", bundle: .module), value: $model.profile.heightCm,
-                unit: String(localized: "cm", bundle: .module), spokenUnit: .centimeters, field: .height)
+        let title = String(localized: "Taille", bundle: .module)
+        return OnboardingField(title: title) {
+            if model.units.heightUnit == .feetAndInches {
+                ImperialHeightPicker(title: title, centimeters: model.profile.heightCm) { model.profile.heightCm = $0 }
+                    .onboardingInput()
+            } else {
+                measureInput(
+                    title: title, value: $model.profile.heightCm,
+                    unit: String(localized: "cm", bundle: .module), spokenUnit: .centimeters, field: .height)
+            }
         }
     }
 
     private var weightField: some View {
         OnboardingField(title: String(localized: "Poids actuel", bundle: .module)) {
-            let units = PulseUnits.current
+            let units = model.units
             measureInput(
                 title: String(localized: "Poids actuel", bundle: .module), value: weightBinding(units: units),
                 unit: units.weightSymbol, spokenUnit: OnboardingCopy.MeasureUnit(weightIn: units), field: .weight)
@@ -183,17 +190,9 @@ struct ProfileStepView: View {
         }
     }
 
-    private func levelField(title: String, selection: Binding<TrainingLevel?>, labels: [String]) -> some View {
-        OnboardingField(title: title) {
-            ChoicePills(
-                options: Array(zip(TrainingLevel.allCases, labels)).map { (value: $0.0, label: $0.1) }, selection: selection,
-                groupLabel: title)
-        }
-    }
-
     // MARK: - Liens
 
-    /// Le poids dans l'unité de l'app ; le profil le garde en kilos.
+    /// Le poids dans l'unité du brouillon (celle de la région) ; le profil le garde en kilos.
     private func weightBinding(units: PulseUnits) -> Binding<Double?> {
         Binding(get: { OnboardingCopy.displayedBodyWeight(model.profile.weightKg, units: units) },
                 set: { model.profile.weightKg = OnboardingCopy.storedBodyWeight($0, units: units) })

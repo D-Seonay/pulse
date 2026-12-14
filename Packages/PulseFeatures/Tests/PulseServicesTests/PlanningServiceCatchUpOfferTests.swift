@@ -8,7 +8,7 @@ struct PlanningServiceCatchUpOfferTests {
     private let profiles = InMemoryProfileRepository()
     private let programs = InMemoryProgramRepository()
     private let workouts = InMemoryWorkoutRepository()
-    private let scheduled = InMemoryScheduledDayRepository()
+    private let scheduled = InMemoryScheduledDayRepository(calendar: TestClock.calendar)
     private let clock: MutableClock
     private let service: PlanningService
 

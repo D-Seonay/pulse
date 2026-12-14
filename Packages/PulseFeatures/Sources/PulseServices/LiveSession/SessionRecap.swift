@@ -124,12 +124,24 @@ struct LoadHistory: Sendable, Equatable {
     var historyStart: Date?
     var calendar: Calendar
 
+    /// Depuis tout l'historique : les tests y comparent la lecture bornée du récap.
     init(sessions: [WorkoutSession], onboardingCompletedAt: Date?, endedAt: Date, calendar: Calendar) {
-        let windowStart = calendar.date(byAdding: .day, value: -LoadCalculator.requiredHistoryDays,
-                                        to: calendar.startOfDay(for: endedAt)) ?? endedAt
+        let windowStart = Self.windowStart(endedAt: endedAt, calendar: calendar)
         self.sessions = sessions.filter { $0.startedAt >= windowStart }
         historyStart = TrainingLoad.historyStart(sessions: sessions, onboardingCompletedAt: onboardingCompletedAt)
         self.calendar = calendar
+    }
+
+    /// Depuis les seules séances de la fenêtre (`windowStart`) et le début de l'historique déjà lu au dépôt.
+    init(recent: [WorkoutSession], calendar: Calendar, historyStart: Date?) {
+        sessions = recent
+        self.historyStart = historyStart
+        self.calendar = calendar
+    }
+
+    /// Le début de la fenêtre que lit le ratio : 28 jours avant le jour de la fin de séance.
+    static func windowStart(endedAt: Date, calendar: Calendar) -> Date {
+        calendar.date(byAdding: .day, value: -LoadCalculator.requiredHistoryDays, to: calendar.startOfDay(for: endedAt)) ?? endedAt
     }
 }
 

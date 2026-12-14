@@ -259,6 +259,8 @@ public final class HevyImportModel {
         } catch {
             step = .failed(message(for: error))
         }
+        // Les séances importées (même en partie, si l'import s'est arrêté en route) changent l'accueil, les stats et le profil.
+        environment.onDataChanged()
     }
 
     /// Le message à montrer pour `error`.

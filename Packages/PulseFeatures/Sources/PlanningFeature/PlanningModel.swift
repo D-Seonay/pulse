@@ -18,23 +18,32 @@ public final class PlanningModel {
 
     @ObservationIgnored let environment: PlanningEnvironment
     @ObservationIgnored private var isLoading = false
+    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    @ObservationIgnored private var needsReload = false
 
     public init(environment: PlanningEnvironment) {
         self.environment = environment
     }
 
-    /// Relit la semaine et la série. Un appel pendant une lecture est ignoré ; si la lecture échoue, l'écran garde son dernier
+    /// Relit la semaine et la série. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours en refait
+    /// une à la fin (une séance supprimée ou importée entre-temps est vue) ; si la lecture échoue, l'écran garde son dernier
     /// état et affiche une erreur.
     public func load() async {
-        guard !isLoading else { return }
+        guard !isLoading else {
+            needsReload = true
+            return
+        }
         isLoading = true
         defer { isLoading = false }
-        do {
-            overview = try await environment.service.overview()
-            errorMessage = nil
-        } catch {
-            errorMessage = String(localized: "Pulse n'a pas pu lire ton planning.", bundle: .module)
-        }
+        repeat {
+            needsReload = false
+            do {
+                overview = try await environment.service.overview()
+                errorMessage = nil
+            } catch {
+                errorMessage = String(localized: "Pulse n'a pas pu lire ton planning.", bundle: .module)
+            }
+        } while needsReload
         hasLoaded = true
     }
 
@@ -151,6 +160,25 @@ public final class PlanningModel {
     /// médian ni abréviation.
     public func spokenDetail(of day: PlanningDay) -> String {
         detail(of: day, spoken: true)
+    }
+
+    /// Ce qu'une séance faite a donné, à droite de sa ligne : « 11 240 kg », « 8,2 km + 5 400 kg » ; `nil` sans séance faite.
+    public func resultText(of day: PlanningDay) -> String? {
+        guard day.state == .done, !day.sessions.isEmpty else { return nil }
+        return day.sessions.map { PlanningText.result(of: $0) }.joined(separator: " + ")
+    }
+
+    /// Sous le nom, dans la ligne de la semaine : ce que le jour a de particulier (« Manquée », « Sortie facile · 45 min »,
+    /// « Déplacée de mardi », « En plus », la raison d'une règle). `nil` quand il n'y a rien à dire de plus que l'état de droite :
+    /// une séance validée ou simplement prévue, un repos ordinaire.
+    public func rowSubtitle(of day: PlanningDay) -> String? {
+        if day.state == .done, resultText(of: day) != nil {
+            return day.routine == nil ? String(localized: "En plus", bundle: .module) : nil
+        }
+        let text = detail(of: day)
+        let ordinary = [String(localized: "Prévue", bundle: .module), String(localized: "Récupération", bundle: .module),
+                        String(localized: "Choisi à l'inscription", bundle: .module), ""]
+        return ordinary.contains(text) ? nil : text
     }
 
     /// « mercredi 18, aujourd'hui, Legs, Prévue » : ce que VoiceOver lit d'un jour de la bande ou de la liste.

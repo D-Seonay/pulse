@@ -30,7 +30,8 @@ import Testing
         let today = NightSample(day: day, sdnnMs: 60, restingHeartRate: 49, sleep: .init(asleepMinutes: 480, deepMinutes: 100))
         let r = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
         // Sommeil : 100 la nuit dernière, mais 30 min de moins chacune des 6 nuits d'avant → 1 h 30 de dette (score 81,25).
-        #expect(abs(r.score - 98.59375) < 1e-6)
+        // 98,59 avant l'arrondi du moteur.
+        #expect(r.score == 99)
         #expect(r.category == .optimal)
         #expect(r.calibration == .ready)
         #expect(r.missing.isEmpty)
@@ -42,7 +43,7 @@ import Testing
     @Test func missingHRVRenormalizesWeights() throws {
         let today = NightSample(day: day, sdnnMs: nil, restingHeartRate: 52, sleep: .init(asleepMinutes: 420, deepMinutes: 84))
         let r = try measured(calculator.compute(day: day, today: today, history: fourteenNights))
-        #expect(abs(r.score - 83.75) < 1e-6) // sommeil 91,25 la nuit dernière, 2 h 30 de dette
+        #expect(r.score == 84) // 83,75 : sommeil 91,25 la nuit dernière, 2 h 30 de dette
         #expect(r.category == .normal)
         #expect(r.missing == [.hrv])
         #expect(r.calibration == .ready)
@@ -85,7 +86,7 @@ import Testing
         let r = try measured(calculator.compute(day: day, today: today, history: history))
         #expect(r.missing == [.hrv])
         #expect(r.calibration == .calibrating(nights: 3))
-        #expect(abs(r.score - 95.53125) < 1e-6) // 1 h 34 de dette sur les 4 nuits connues
+        #expect(r.score == 96) // 95,53 // 1 h 34 de dette sur les 4 nuits connues
     }
 
     @Test func twoMissingFactorsNeedsCheckIn() {

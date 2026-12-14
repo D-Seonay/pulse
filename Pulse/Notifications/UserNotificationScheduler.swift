@@ -1,9 +1,11 @@
 import Foundation
 import PulseDomain
+import PulseServices
 import UserNotifications
 
 /// La notification du score du matin, envoyée tout de suite, celle de la fin du repos, les rappels de compléments, ceux du
-/// coucher, celui d'une course oubliée, celui des photos de corps, et la suppression des notifications de Pulse.
+/// coucher, celui d'une course oubliée, celui des photos de corps, et la suppression des notifications de Pulse. Le rappel de
+/// check-in et celui du bilan de la semaine sont dans leurs extensions.
 struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling, RestTimerNotifying, SupplementReminderScheduling,
     BedtimeReminderScheduling, RunReminderScheduling, BodyPhotoReminderScheduling {
     static let morningScoreIdentifier = "fr.seonay.pulse.morning-score"
@@ -16,24 +18,37 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
     static let supplementTakeAction = "fr.seonay.pulse.supplement.take"
     static let supplementIDKey = "supplementID"
     static let supplementDayKey = "day"
+    /// Le jour civil du rappel, « 2026-11-20 » (#216) : `supplementDayKey`, un instant absolu, change de jour avec le fuseau.
+    /// Il reste écrit pour une version d'avant qui relirait la notification.
+    static let supplementCivilDayKey = "civilDay"
     /// Le début de l'identifiant d'un rappel de coucher, suivi du jour du soir concerné.
     static let bedtimePrefix = "fr.seonay.pulse.bedtime."
     /// Un seul identifiant : chaque report du rappel remplace le précédent.
     static let runForgottenIdentifier = "fr.seonay.pulse.run-forgotten"
     /// Le début de l'identifiant d'un rappel de photos de corps, suivi de son rang.
     static let bodyPhotoPrefix = "fr.seonay.pulse.body-photo."
+    /// Le son de fin de repos de Pulse (#186), le même que joue l'écran de séance : `Pulse/Sounds`, à la racine du paquet.
+    static let restEndSoundName = UNNotificationSoundName(PulseSound.restEnd.fileName)
 
     let now: @Sendable () -> Date
 
-    /// Remplace la notification précédente du même identifiant. Un refus du système laisse simplement l'app sans notification.
-    func scheduleMorningScore(_ message: MorningScoreMessage) async {
+    /// Remplace la notification précédente du même identifiant, en attente comprise : une notification planifiée pour plus tard
+    /// (score sans sommeil, #199) ne sonne plus une fois remplacée. Avec `fireDate` à venir, elle part à cette heure locale ;
+    /// sinon tout de suite. Un refus du système laisse simplement l'app sans notification.
+    func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
         content.sound = .default
         content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue]
-        let request = UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: nil)
-        await UNUserNotificationCenter.current().addLogged(request)
+        var trigger: UNNotificationTrigger?
+        if let fireDate, fireDate > now() {
+            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
+            trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        }
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [Self.morningScoreIdentifier])
+        await center.addLogged(UNNotificationRequest(identifier: Self.morningScoreIdentifier, content: content, trigger: trigger))
     }
 
     func cancelMorningScore() async {
@@ -64,12 +79,14 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         center.removeDeliveredNotifications(withIdentifiers: [Self.restTimerIdentifier])
     }
 
-    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2).
+    /// « Repos terminé » et la série suivante, en Time Sensitive pour passer le mode de concentration Sport (spec M4 §15.2), avec
+    /// le son Pulse. Comme tout son de notification, il se tait en mode silencieux ; le réglage « Son de fin de repos » ne le
+    /// coupe pas (il ne vaut que dans l'app), les réglages d'iOS le peuvent.
     static func restEndContent(_ message: RestEndMessage) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = message.title
         content.body = message.body
-        content.sound = .default
+        content.sound = UNNotificationSound(named: restEndSoundName)
         content.interruptionLevel = .timeSensitive
         return content
     }
@@ -97,7 +114,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         for reminder in reminders {
             let components = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: reminder.fireDate)
             let request = UNNotificationRequest(identifier: Self.supplementIdentifier(reminder, calendar: calendar),
-                                                content: Self.supplementContent(reminder),
+                                                content: Self.supplementContent(reminder, calendar: calendar),
                                                 trigger: UNCalendarNotificationTrigger(dateMatching: components, repeats: false))
             await center.addLogged(request)
         }
@@ -110,7 +127,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         return "\(supplementPrefix)\(reminder.supplementID.uuidString).\(day)"
     }
 
-    static func supplementContent(_ reminder: SupplementReminder) -> UNMutableNotificationContent {
+    static func supplementContent(_ reminder: SupplementReminder, calendar: Calendar = .current) -> UNMutableNotificationContent {
         let content = UNMutableNotificationContent()
         content.title = reminder.title
         content.body = reminder.body
@@ -119,7 +136,8 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         content.userInfo = [
             NotificationRouter.linkKey: AppLink.supplements.rawValue,
             supplementIDKey: reminder.supplementID.uuidString,
-            supplementDayKey: reminder.day.timeIntervalSince1970
+            supplementDayKey: reminder.day.timeIntervalSince1970,
+            supplementCivilDayKey: ReminderDay.key(for: reminder.day, calendar: calendar)
         ]
         return content
     }

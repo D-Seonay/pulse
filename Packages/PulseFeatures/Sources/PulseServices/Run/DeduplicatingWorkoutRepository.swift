@@ -18,6 +18,12 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
         return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
     }
 
+    /// Les mêmes séances sans leurs séries, par la lecture « en-têtes » du dépôt : les doublons se résolvent sur l'en-tête.
+    public func sessionHeaders(from: Date, to: Date) async throws -> [WorkoutSession] {
+        let wide = try await base.sessionHeaders(from: from.addingTimeInterval(-Self.margin), to: to.addingTimeInterval(Self.margin))
+        return RunDuplicates.resolve(wide).filter { $0.startedAt >= from && $0.startedAt < to }
+    }
+
     /// Les doublons masqués sont des séances de la montre : le compte des séances Pulse est celui du dépôt brut.
     public func completedPulseSessionCount(kind: SessionKind) async throws -> Int {
         try await base.completedPulseSessionCount(kind: kind)
@@ -26,6 +32,16 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
     /// Les doublons masqués viennent d'Apple Santé : ils ne font jamais le début de l'historique, lu au dépôt brut.
     public func oldestRecordedStart() async throws -> Date? {
         try await base.oldestRecordedStart()
+    }
+
+    public func oldestRecordedStart(before date: Date, excluding excluded: UUID?) async throws -> Date? {
+        try await base.oldestRecordedStart(before: date, excluding: excluded)
+    }
+
+    /// Les séances qui ont des séries sont de la musculation : aucune n'est un doublon de course ni n'en emprunte la FC, la
+    /// lecture du dépôt brut est déjà celle que rendrait `sessions(from:to:)` filtrée.
+    public func sessions(containing exercises: Set<ExerciseReference>, from: Date, to: Date) async throws -> [WorkoutSession] {
+        try await base.sessions(containing: exercises, from: from, to: to)
     }
 
     /// Une course Pulse se lit avec la FC et le RPE estimé de son doublon, comme dans les listes.
@@ -52,6 +68,10 @@ public struct DeduplicatingWorkoutRepository: WorkoutRepository {
 
     public func delete(id: UUID) async throws {
         try await base.delete(id: id)
+    }
+
+    public func missingSets(among ids: Set<UUID>) async throws -> Set<UUID> {
+        try await base.missingSets(among: ids)
     }
 
     public func lastSets(for exercise: ExerciseReference, startedBefore date: Date) async throws -> [WorkoutSet] {

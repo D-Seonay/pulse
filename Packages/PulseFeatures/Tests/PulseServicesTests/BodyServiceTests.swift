@@ -32,6 +32,33 @@ struct BodyServiceTests {
         #expect(profile.weightKg == 78.5 && profile.updatedAt == now)
     }
 
+    @Test func overviewCarriesTheTargetWeight() async throws {
+        try await profiles.save(UserProfile(targetWeightKg: 74, createdAt: now, updatedAt: now))
+        try await measurements.save(measurement(78, at: "2026-11-20T07:00", source: .manual))
+
+        let overview = try await service.overview()
+        #expect(overview.targetWeightKg == 74)
+        #expect(overview.goal?.direction == .lose && overview.goal?.remainingKg == 4)
+    }
+
+    @Test func setTargetWeightWritesClearsAndRejectsOutOfRange() async throws {
+        let before = TestClock.date("2026-11-01T12:00")
+        try await profiles.save(UserProfile(weightKg: 80, createdAt: before, updatedAt: before))
+
+        try await service.setTargetWeight(72.5)
+        var profile = try #require(try await profiles.load())
+        #expect(profile.targetWeightKg == 72.5 && profile.updatedAt == now && profile.weightKg == 80)
+
+        for weight in [15.0, 500.0] {
+            await #expect(throws: BodyServiceError.invalidWeight) { try await service.setTargetWeight(weight) }
+        }
+        #expect(try await profiles.load()?.targetWeightKg == 72.5)
+
+        try await service.setTargetWeight(nil)
+        profile = try #require(try await profiles.load())
+        #expect(profile.targetWeightKg == nil)
+    }
+
     @Test func invalidWeightIsRejected() async throws {
         try await profiles.save(UserProfile(weightKg: 80, createdAt: now, updatedAt: now))
 

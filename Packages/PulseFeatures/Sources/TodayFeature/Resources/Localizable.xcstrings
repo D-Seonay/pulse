@@ -33,6 +33,36 @@
         }
       }
     },
+    "%@ terminées : %@, %lld records battus." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done: %@, %lld records broken."
+          }
+        }
+      }
+    },
+    "%@ terminées : %@, 1 record battu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done: %@, 1 record broken."
+          }
+        }
+      }
+    },
+    "%@ terminées : %@, pas de nouveau record cette fois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ done: %@, no new record this time."
+          }
+        }
+      }
+    },
     "%@ vs 14 j" : {
       "localizations" : {
         "en" : {
@@ -45,6 +75,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vs 14 j"
+          }
+        }
+      }
+    },
+    "%@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
           }
         }
       }
@@ -151,6 +197,16 @@
         }
       }
     },
+    "%lld séances faites" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sessions done"
+          }
+        }
+      }
+    },
     "%lld séries" : {
       "localizations" : {
         "en" : {
@@ -191,6 +247,56 @@
         }
       }
     },
+    "Allure cible %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target pace %@"
+          }
+        }
+      }
+    },
+    "Allure cible : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Target pace: %@"
+          }
+        }
+      }
+    },
+    "Allure des efforts %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace %@"
+          }
+        }
+      }
+    },
+    "Allure des efforts : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort pace: %@"
+          }
+        }
+      }
+    },
+    "1 séance faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 session done"
+          }
+        }
+      }
+    },
     "Aucune séance prévue" : {
       "localizations" : {
         "en" : {
@@ -203,6 +309,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune séance prévue"
+          }
+        }
+      }
+    },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
+          }
+        }
+      }
+    },
+    "Bloc terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block complete"
+          }
+        }
+      }
+    },
+    "Choisis la zone et l'intensité : la séance du jour s'adapte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick the area and how bad it is: today's workout adapts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis la zone et l'intensité : la séance du jour s'adapte"
           }
         }
       }
@@ -235,6 +377,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Créer une routine"
+          }
+        }
+      }
+    },
+    "D'après ta sortie de %@ en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your %@ run in %@ on %@"
+          }
+        }
+      }
+    },
+    "D'après ton 10 km en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your 10K in %@ on %@"
+          }
+        }
+      }
+    },
+    "D'après ton 5 km en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your 5K in %@ on %@"
+          }
+        }
+      }
+    },
+    "D'après ton semi-marathon en %@ du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your half marathon in %@ on %@"
+          }
+        }
+      }
+    },
+    "Douleurs en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Douleurs en cours"
+          }
+        }
+      }
+    },
+    "Décharge anticipée : volume −40 %, charges −10 %" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Early deload: volume −40%, weights −10%"
           }
         }
       }
@@ -319,12 +527,32 @@
         }
       }
     },
+    "Fatigue modérée : %lld s/km plus lente que d'habitude." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate fatigue: %lld s/km slower than usual."
+          }
+        }
+      }
+    },
     "Fatigue modérée : remplace le fractionné par une sortie facile de %lld min." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moderate fatigue: replace the intervals with an easy %lld-min run."
+          }
+        }
+      }
+    },
+    "Fatigue modérée : sortie longue raccourcie de 20 %, à allure facile." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moderate fatigue: long run cut by 20%, at an easy pace."
           }
         }
       }
@@ -361,6 +589,22 @@
         }
       }
     },
+    "J'ai une douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I'm in pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'ai une douleur"
+          }
+        }
+      }
+    },
     "La dette de sommeil (%lld %% du sommeil) est nulle sur 7 nuits." : {
       "localizations" : {
         "en" : {
@@ -387,6 +631,26 @@
         }
       }
     },
+    "Même allure facile, seulement moins longtemps : la fatigue ne s'accumule pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same easy pace, just shorter: fatigue doesn't build up."
+          }
+        }
+      }
+    },
+    "Masquer le bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the weekly review"
+          }
+        }
+      }
+    },
     "Même échauffement, même effort, même récupération : seulement moins de répétitions." : {
       "localizations" : {
         "fr" : {
@@ -399,6 +663,250 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Same warm-up, same effort, same recovery: just fewer reps."
+          }
+        }
+      }
+    },
+    "Noté, douleur guérie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it, pain healed."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté, douleur guérie."
+          }
+        }
+      }
+    },
+    "Noté. Pulse te redemande dans 3 jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it. Pulse will ask again in 3 days."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noté. Pulse te redemande dans 3 jours."
+          }
+        }
+      }
+    },
+    "Plus tard" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Later"
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ta douleur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your pain."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ta douleur."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ta réponse." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your answer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer ta réponse."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu relancer le bloc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't start a new block."
+          }
+        }
+      }
+    },
+    "Relancer un bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new block"
+          }
+        }
+      }
+    },
+    "Semaine %lld / %lld du bloc, juste avant la décharge : mêmes séries, RPE plafonné à 9." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld / %lld of the block, just before the deload: same sets, RPE capped at 9."
+          }
+        }
+      }
+    },
+    "Semaine %lld / %lld, la dernière du bloc : la décharge était prévue, Pulse ne te la propose pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week %lld / %lld, the last of the block: the deload was planned, so Pulse doesn't offer it."
+          }
+        }
+      }
+    },
+    "Semaine de décharge prévue rendue normale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload week back to normal"
+          }
+        }
+      }
+    },
+    "Signaler une autre douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report another pain"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler une autre douleur"
+          }
+        }
+      }
+    },
+    "Suivi de ta douleur" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pain check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivi de ta douleur"
+          }
+        }
+      }
+    },
+    "Ta charge des 7 derniers jours a dépassé 1,5 fois ta moyenne des 4 semaines : une semaine plus légère avant de reprendre." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your load over the last 7 days went above 1.5 times your 4-week average: a lighter week before you build again."
+          }
+        }
+      }
+    },
+    "Ta séance du jour laisse ces zones au repos. Pulse te demande tous les 3 jours si ça va mieux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's workout lets these areas rest. Pulse asks every 3 days whether it's better."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta séance du jour laisse ces zones au repos. Pulse te demande tous les 3 jours si ça va mieux."
+          }
+        }
+      }
+    },
+    "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your program doesn't change: the exercise comes back when you answer “Healed”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »."
+          }
+        }
+      }
+    },
+    "Tu as fait une décharge anticipée il y a moins de 10 jours : pas de seconde décharge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You did an early deload less than 10 days ago: no second deload."
+          }
+        }
+      }
+    },
+    "Un nouveau bloc reprend la même durée, à partir du lundi suivant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A new block keeps the same length, starting next Monday."
+          }
+        }
+      }
+    },
+    "aucune séance faite" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no session done"
+          }
+        }
+      }
+    },
+    "nuit incomplète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "incomplete night"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nuit incomplète"
           }
         }
       }
@@ -611,6 +1119,22 @@
         }
       }
     },
+    "Seulement %@ de sommeil enregistrées, trop peu pour compter. Le score repose sur la variabilité et la fréquence au repos." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only %@ of sleep recorded, too little to count. The score relies on HRV and resting heart rate."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement %@ de sommeil enregistrées, trop peu pour compter. Le score repose sur la variabilité et la fréquence au repos."
+          }
+        }
+      }
+    },
     "Synchro, %@, %@" : {
       "localizations" : {
         "en" : {
@@ -623,6 +1147,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Synchro, %@, %@"
+          }
+        }
+      }
+    },
+    "Ta semaine est prête : séances, sommeil, records." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your week is ready: workouts, sleep, records."
+          }
+        }
+      }
+    },
+    "Voir le bilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the review"
           }
         }
       }
@@ -4686,18 +5230,18 @@
         }
       }
     },
-    "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie." : {
+    "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie. Une douleur aiguë bloque la hausse des charges." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "It adds or removes at most 5 points from the measured score, and never raises the category."
+            "value" : "It adds or removes at most 5 points from the measured score, and never raises the category. Sharp pain stops loads from going up."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie."
+            "value" : "Il ajoute ou retire au plus 5 points au score mesuré, et ne fait jamais monter la catégorie. Une douleur aiguë bloque la hausse des charges."
           }
         }
       }
@@ -4810,6 +5354,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "demain"
+          }
+        }
+      }
+    },
+    "Phase lutéale : VFC comparée à tes cycles précédents." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal phase: HRV compared with your previous cycles."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase lutéale : VFC comparée à tes cycles précédents."
+          }
+        }
+      }
+    },
+    "Phase lutéale : pas encore assez de cycles pour comparer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luteal phase: not enough cycles yet to compare."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phase lutéale : pas encore assez de cycles pour comparer."
+          }
+        }
+      }
+    },
+    "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR: the lowest of your night, compared with that of your previous luteal phases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos : la plus basse de ta nuit, comparée à celle de tes phases lutéales précédentes."
+          }
+        }
+      }
+    },
+    "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR: the Apple Health value closest to when you woke up, compared with that of your previous luteal phases."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FC au repos : la valeur d'Apple Santé la plus proche de ton réveil, comparée à celle de tes phases lutéales précédentes."
+          }
+        }
+      }
+    },
+    "Charges de la dernière fois : douleur aiguë au check-in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same loads as last time: sharp pain at the check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges de la dernière fois : douleur aiguë au check-in"
+          }
+        }
+      }
+    },
+    "Charges de la dernière fois : douleurs marquées au check-in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same loads as last time: severe soreness at the check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges de la dernière fois : douleurs marquées au check-in"
           }
         }
       }

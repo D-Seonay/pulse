@@ -7,11 +7,19 @@ public struct BodyOverview: Sendable, Equatable {
     /// Les 365 derniers jours, plus récente d'abord.
     public var measurements: [BodyMeasurement]
     public var hasAppleHealthData: Bool
+    /// Le poids visé, en kilos (`UserProfile.targetWeightKg`) ; nul sans objectif.
+    public var targetWeightKg: Double?
 
-    public init(trend: WeightTrend, measurements: [BodyMeasurement], hasAppleHealthData: Bool) {
+    public init(trend: WeightTrend, measurements: [BodyMeasurement], hasAppleHealthData: Bool, targetWeightKg: Double? = nil) {
         self.trend = trend
         self.measurements = measurements
         self.hasAppleHealthData = hasAppleHealthData
+        self.targetWeightKg = targetWeightKg
+    }
+
+    /// Où en est la tendance par rapport à l'objectif ; nul sans objectif ou sans tendance.
+    public var goal: WeightGoal? {
+        WeightGoal(targetKg: targetWeightKg, currentKg: trend.current)
     }
 }
 
@@ -43,8 +51,21 @@ public struct BodyService: Sendable {
         let end = calendar.date(byAdding: .day, value: 1, to: today) ?? today
         let all = try await measurements.measurements(from: start, to: end)
         let newestFirst = all.sorted { lhs, rhs in lhs.date != rhs.date ? lhs.date > rhs.date : lhs.createdAt > rhs.createdAt }
+        // Un profil illisible ne cache pas les pesées : l'écran les montre, sans objectif.
+        let target = (try? await profiles.load())?.targetWeightKg
         return BodyOverview(trend: WeightTrend.make(measurements: all, now: now(), calendar: calendar), measurements: newestFirst,
-                            hasAppleHealthData: all.contains { $0.source == .appleHealth })
+                            hasAppleHealthData: all.contains { $0.source == .appleHealth }, targetWeightKg: target)
+    }
+
+    /// Règle le poids visé, en kilos, dans les bornes d'une pesée ; `nil` retire l'objectif. N'écrit que si la valeur change.
+    public func setTargetWeight(_ kilograms: Double?) async throws {
+        if let kilograms, !Self.weightRange.contains(kilograms) { throw BodyServiceError.invalidWeight }
+        let stamp = now()
+        try await profiles.update { profile in
+            guard profile.targetWeightKg != kilograms else { return }
+            profile.targetWeightKg = kilograms
+            profile.updatedAt = stamp
+        }
     }
 
     public func addManual(weightKg: Double, date: Date) async throws {

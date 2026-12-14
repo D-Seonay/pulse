@@ -2,16 +2,23 @@ import Foundation
 import PulseDomain
 import SwiftData
 
+/// Un jour de la semaine datée, synchronisé. `date` et `movedFromDate` sont minuit du fuseau qui a écrit la ligne ; `dayKey` et
+/// `movedFromDayKey` (V15), leur jour civil, les retrouvent depuis n'importe quel fuseau. Les clés sont posées par le dépôt
+/// (`write(_:calendar:)`), pas par `apply`.
 @Model
 public final class StoredScheduledDay {
     public var id: UUID = UUID()
     public var date: Date = Date()
+    /// Ajoutée en V15 : « 2026-11-27 », le jour civil de `date` ; nulle pour une ligne d'avant, jusqu'à sa réparation.
+    public var dayKey: String?
     public var programID: UUID?
     public var routineDayID: UUID?
     public var title: String = ""
     public var kind: String = ScheduledDayKind.strength.rawValue
     public var status: String = ScheduledDayStatus.planned.rawValue
     public var movedFromDate: Date?
+    /// Ajoutée en V15 : le jour civil de `movedFromDate`.
+    public var movedFromDayKey: String?
     public var moveReason: String?
     public var moveReasonText: String?
     public var validatedManually: Bool = false

@@ -174,7 +174,7 @@ public struct RecordStats: Sendable, Equatable {
 
     // MARK: - Course
 
-    private static func runBests(sessions: [WorkoutSession], efforts: [UUID: RunBestEfforts], interval: DateInterval) -> [RunBest] {
+    static func runBests(sessions: [WorkoutSession], efforts: [UUID: RunBestEfforts], interval: DateInterval) -> [RunBest] {
         let runs = sessions.filter { $0.kind == .run && $0.status == .completed }
         return RunDistance.allCases.map { distance in
             let timed = runs.compactMap { run in time(of: run, over: distance, segment: efforts[run.id]) }

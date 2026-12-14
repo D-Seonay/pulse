@@ -11,5 +11,9 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     exclude: ["e2e/**", "node_modules/**", ".next/**"],
+    // Des délais larges : sur une machine chargée ou un runner de CI, le rendu d'une page entière sous jsdom dépasse
+    // les 5 s par défaut sans que rien soit cassé.
+    testTimeout: 30_000,
+    hookTimeout: 60_000,
   },
 });

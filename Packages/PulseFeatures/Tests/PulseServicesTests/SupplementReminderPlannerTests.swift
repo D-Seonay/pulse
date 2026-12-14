@@ -49,7 +49,7 @@ struct SupplementReminderPlannerTests {
         #expect(after.map(\.fireDate) == [TestClock.date("2026-11-20T09:25")])
     }
 
-    @Test func keepsTheEarliestFortyEight() {
+    @Test func keepsTheEarliestWithinTheBudget() {
         let many = (0..<5).map { Fixture.supplement("S\($0)", minutes: 10 * 60 + $0, order: $0) }
         let reminders = SupplementReminderPlanner.reminders(schedule: Fixture.schedule(many), now: now, enabled: true)
         #expect(reminders.count == SupplementReminderPlanner.maximumCount)

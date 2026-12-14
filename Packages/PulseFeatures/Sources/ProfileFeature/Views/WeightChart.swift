@@ -10,19 +10,29 @@ enum WeightInk {
     static let weighInOpacity = 0.6
     static let trend = PulsePalette.ink.opacity(trendOpacity)
     static let weighIn = PulsePalette.ink.opacity(weighInOpacity)
+    /// L'objectif : la même encre que les pesées, en pointillés pour s'en distinguer sans couleur.
+    static let goal = PulsePalette.ink.opacity(weighInOpacity)
+    static let goalDash: [CGFloat] = [5, 4]
 }
 
 /// Le descripteur de graphique audio du poids : la tendance et les pesées, les axes et le résumé dits en français. Les valeurs
 /// sont dans l'unité affichée (kilos ou livres), comme la courbe.
 enum WeightChartDescriptor {
-    static func make(weighed: [WeightDay], line: [StatsPoint], current: Double?, calendar: Calendar, today: Date,
-                     units: PulseUnits = .current) -> PulseChartDescriptor {
+    static func make(weighed: [WeightDay], line: [StatsPoint], current: Double?, target: Double? = nil, calendar: Calendar,
+                     today: Date, units: PulseUnits = .current) -> PulseChartDescriptor {
         let shown = { (kilograms: Double) in units.displayedWeight(kilograms: kilograms) }
-        let values = weighed.map { shown($0.weightKg) } + line.map { shown($0.value) }
+        let values = weighed.map { shown($0.weightKg) } + line.map { shown($0.value) } + (target.map { [shown($0)] } ?? [])
+        // L'objectif est une droite : un point au premier et au dernier jour pesés.
+        let span = [weighed.map(\.date).min(), weighed.map(\.date).max()].compactMap { $0 }
+        let goalSeries = target.map { kilograms in
+            [PulseChartDescriptor.Series(name: String(localized: "Objectif", bundle: .module),
+                                         points: span.map { .init(date: $0, y: shown(kilograms)) })]
+        } ?? []
         let (low, high) = (values.min() ?? 0, values.max() ?? 0)
         return PulseChartDescriptor(
             title: String(localized: "Poids sur 90 jours", bundle: .module),
-            summary: ProfileText.weightChartSummary(weighed: weighed, current: current, calendar: calendar, today: today),
+            summary: [ProfileText.weightChartSummary(weighed: weighed, current: current, calendar: calendar, today: today),
+                      ProfileText.goalLineSpoken(target: target, current: current)].compactMap { $0 }.joined(separator: ", "),
             xAxis: .dates(title: String(localized: "Jour", bundle: .module)),
             yAxis: .init(title: ProfileUnits.weightFieldLabel(units: units), unit: "",
                          range: low < high ? low...high : (low - 1)...(high + 1),
@@ -30,7 +40,7 @@ enum WeightChartDescriptor {
             series: [.init(name: String(localized: "Tendance", bundle: .module),
                            points: line.map { .init(date: $0.date, y: shown($0.value)) }),
                      .init(name: String(localized: "Pesées", bundle: .module),
-                           points: weighed.map { .init(date: $0.date, y: shown($0.weightKg)) })],
+                           points: weighed.map { .init(date: $0.date, y: shown($0.weightKg)) })] + goalSeries,
             calendar: calendar)
     }
 
@@ -40,12 +50,14 @@ enum WeightChartDescriptor {
     }
 }
 
-/// Les 90 derniers jours : un point par jour pesé, la ligne de la tendance sur 7 jours. Le domaine des dates est épinglé aux 90
-/// jours et la zone du graphique rognée, comme les courbes de Stats.
+/// Les 90 derniers jours : un point par jour pesé, la ligne de la tendance sur 7 jours et, s'il y en a un, l'objectif en
+/// pointillés. Le domaine des dates est épinglé aux 90 jours et la zone du graphique rognée, comme les courbes de Stats.
 struct WeightChart: View {
     static let days = 90
 
     let trend: WeightTrend
+    /// Le poids visé, en kilos ; nul sans objectif.
+    var targetWeightKg: Double?
     let calendar: Calendar
     let today: Date
     @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 180
@@ -82,8 +94,18 @@ struct WeightChart: View {
         let units = PulseUnits.current
         let weightLabel = ProfileUnits.weightFieldLabel(units: units)
         let curveName = String(localized: "Courbe", bundle: .module)
-        let summary = ProfileText.weightChartSummary(weighed: weighed, current: trend.current, calendar: calendar, today: today)
+        let summary = [ProfileText.weightChartSummary(weighed: weighed, current: trend.current, calendar: calendar, today: today),
+                       ProfileText.goalLineSpoken(target: targetWeightKg, current: trend.current)]
+            .compactMap { $0 }.joined(separator: ", ")
         return Chart {
+            // L'objectif, sous la courbe et les pesées : il entre dans le domaine des poids, donc reste visible même loin des pesées.
+            if let target = targetWeightKg {
+                RuleMark(y: .value(weightLabel, units.displayedWeight(kilograms: target)))
+                    .foregroundStyle(WeightInk.goal)
+                    .lineStyle(StrokeStyle(lineWidth: 1.5, dash: WeightInk.goalDash))
+                    .accessibilityLabel(String(localized: "Objectif", bundle: .module))
+                    .accessibilityValue(ProfileText.weightSpoken(target))
+            }
             // La courbe est décorative : le résumé et le descripteur disent la tendance, et chaque pesée est lue une fois, avec sa date.
             ForEach(line) { point in
                 LineMark(x: .value(dateLabel, point.date, unit: .day),
@@ -111,7 +133,8 @@ struct WeightChart: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel(summary)
         .accessibilityChartDescriptor(WeightChartDescriptor.make(weighed: weighed, line: line, current: trend.current,
-                                                                 calendar: calendar, today: today, units: units))
+                                                                 target: targetWeightKg, calendar: calendar, today: today,
+                                                                 units: units))
     }
 
     /// « Pesée » et « Tendance sur 7 jours » côte à côte, l'une sous l'autre quand la largeur manque.
@@ -130,6 +153,16 @@ struct WeightChart: View {
         }
         legendItem(String(localized: "Tendance sur 7 jours", bundle: .module)) {
             Capsule().fill(WeightInk.trend).frame(width: 14, height: 2)
+        }
+        if targetWeightKg != nil {
+            legendItem(String(localized: "Objectif", bundle: .module)) {
+                Path { path in
+                    path.move(to: CGPoint(x: 0, y: 1))
+                    path.addLine(to: CGPoint(x: 14, y: 1))
+                }
+                .stroke(WeightInk.goal, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                .frame(width: 14, height: 2)
+            }
         }
     }
 

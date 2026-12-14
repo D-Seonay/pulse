@@ -23,13 +23,20 @@ extension LiveSetRow {
         return loadKind == .external ? "\u{2013}" : "0"
     }
 
-    /// La pastille du numéro : la position pour une série normale, « É », « D » ou « X » sinon.
+    /// La pastille du numéro : la position pour une série normale, « É », « D » ou « X » sinon ; « W », « D » et « F » en anglais
+    /// (#267). Une seule lettre : la pastille fait 30 points de large.
     nonisolated static func badge(for type: SetType, index: Int) -> String {
         switch type {
         case .working: "\(index + 1)"
-        case .warmup: "É"
-        case .drop: "D"
-        case .failure: "X"
+        case .warmup:
+            String(localized: "É", bundle: .module,
+                   comment: "Pastille d'une série d'échauffement, une seule lettre : l'initiale de « échauffement » (warm-up)")
+        case .drop:
+            String(localized: "D", bundle: .module,
+                   comment: "Pastille d'une série dégressive, une seule lettre : l'initiale de « dégressive » (drop set)")
+        case .failure:
+            String(localized: "X", bundle: .module,
+                   comment: "Pastille d'une série à l'échec, une seule lettre (failure)")
         }
     }
 

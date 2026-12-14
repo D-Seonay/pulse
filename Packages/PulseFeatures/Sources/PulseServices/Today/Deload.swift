@@ -9,6 +9,9 @@ public enum DeloadStatus: Sendable, Equatable {
     case active(since: Date, until: Date)
     /// Refusée : les séances lancées portent la décharge refusée jusqu'au dimanche.
     case declined(until: Date)
+    /// La semaine de décharge prévue d'un bloc (#247), du lundi `since` au lundi `until` (exclu) : les séances sont allégées
+    /// comme pendant une décharge acceptée, sans proposition.
+    case planned(since: Date, until: Date)
 }
 
 /// La proposition d'une semaine de décharge : le ratio du jour, qui dépasse le seuil depuis deux jours.
@@ -53,9 +56,10 @@ public enum Deload {
     /// `historyStart` vient de `TrainingLoad.historyStart`, lu sur tout l'historique. Sans trois séances dans les deux
     /// semaines d'avant la semaine aiguë, le ratio élevé est celui d'une reprise après une pause : rien n'est proposé. `extra` :
     /// la charge des autres entraînements d'Apple Santé (`HealthActivities`).
+    /// Pendant la semaine de décharge prévue d'un bloc (`block`), rien n'est proposé : la décharge a déjà lieu.
     public static func offer(sessions: [WorkoutSession], extra: [LoadSession] = [], historyStart: Date?, profile: UserProfile?,
-                             now: Date, calendar: Calendar) -> DeloadOffer? {
-        guard let profile, status(profile: profile, now: now, calendar: calendar) == .none,
+                             block: TrainingBlock? = nil, now: Date, calendar: Calendar) -> DeloadOffer? {
+        guard let profile, status(profile: profile, block: block, now: now, calendar: calendar) == .none,
               let yesterday = calendar.date(byAdding: .day, value: -1, to: now) else { return nil }
         let midnight = calendar.startOfDay(for: now)
         guard let today = TrainingLoad.acwr(sessions: sessions, extra: extra, historyStart: historyStart, now: now, calendar: calendar),
@@ -70,7 +74,11 @@ public enum Deload {
 }
 
 extension DeloadStatus {
+    /// Vrai quand les séances sont allégées : décharge acceptée ou semaine de décharge prévue.
     public var isActive: Bool {
-        if case .active = self { true } else { false }
+        switch self {
+        case .active, .planned: true
+        case .none, .declined: false
+        }
     }
 }

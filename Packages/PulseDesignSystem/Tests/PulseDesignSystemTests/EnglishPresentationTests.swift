@@ -70,6 +70,8 @@ struct EnglishPresentationTests {
             #expect(PulseSpoken.duration(seconds: 7_500) == "2 hours 5 minutes")
             #expect(PulseSpoken.pace(secondsPerKilometer: 329, units: kilograms) == "5 minutes 29 per kilometer")
             #expect(PulseSpoken.pace(secondsPerKilometer: 329, units: pounds) == "8 minutes 49 per mile")
+            #expect(PulseSpoken.paceRange(fastest: 370, slowest: 400, units: kilograms)
+                == "6 minutes 10 to 6 minutes 40 per kilometer")
         }
     }
 
@@ -87,5 +89,12 @@ struct EnglishPresentationTests {
         let date = try #require(calendar.date(from: DateComponents(year: 2026, month: 10, day: 28, hour: 23, minute: 10)))
         #expect(PulseDateText.time(date, calendar: calendar, locale: AppLanguage.english) == "11:10\u{202F}PM")
         #expect(PulseDateText.time(date, calendar: calendar, locale: AppLanguage.french) == "23:10")
+    }
+
+    @Test("noms d'apparence : System, Light, Dark")
+    func appearanceTitles() {
+        AppLanguage.inEnglish {
+            #expect(Appearance.allCases.map(\.title) == ["System", "Light", "Dark"])
+        }
     }
 }

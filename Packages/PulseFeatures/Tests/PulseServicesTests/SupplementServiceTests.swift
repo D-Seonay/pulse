@@ -163,7 +163,7 @@ struct SupplementServiceTests {
         let program = Fixture.program()
         try await programs.save(program)
         try await profiles.save(UserProfile(activeProgramID: program.id))
-        let scheduled = InMemoryScheduledDayRepository()
+        let scheduled = InMemoryScheduledDayRepository(calendar: TestClock.calendar)
         let friday = TestClock.date("2026-11-20T00:00")
         let saturday = TestClock.date("2026-11-21T00:00")
         let push = try #require(program.days.first)

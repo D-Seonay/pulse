@@ -83,21 +83,21 @@ private struct Fixture {
 /// Les soirées taguées des 90 derniers jours sont reliées au matin suivant, y compris le matin d'aujourd'hui.
 @Test func impactsReadTheLastNinetyDays() async throws {
     let fixture = Fixture()
-    for offset in -29...0 {
+    for offset in -44...0 {
         let tagged = offset % 4 == 0
         try await fixture.recovery.save(recovery(offset, hrv: tagged ? 40 : 50 + Double(offset % 3)))
         if tagged { try await fixture.service.save(day: day(offset - 1), tags: [.alcohol], note: nil) }
     }
     try await fixture.service.save(day: day(-200), tags: [.alcohol], note: nil)
     let impact = try #require(try await fixture.service.impacts().first)
-    #expect(impact.factor == .journal(.alcohol) && impact.taggedCount == 8 && impact.otherCount == 22)
+    #expect(impact.factor == .journal(.alcohol) && impact.taggedCount == 12 && impact.otherCount == 33)
     #expect(impact.effects.first { $0.metric == .hrv }?.isUnfavorable == true)
 }
 
 /// Hier soir : alcool (écart net connu) et sieste (pas assez de soirées) ; seul l'alcool remonte dans « Pourquoi ».
 @Test func lastEveningImpactsKeepTheNotableFactorsOfYesterday() async throws {
     let fixture = Fixture()
-    for offset in -29...0 {
+    for offset in -44...0 {
         let tagged = offset % 4 == 0
         try await fixture.recovery.save(recovery(offset, hrv: tagged ? 40 : 50 + Double(offset % 3)))
         if tagged { try await fixture.service.save(day: day(offset - 1), tags: [.alcohol], note: nil) }
@@ -110,7 +110,7 @@ private struct Fixture {
 /// Une séance finie tard compte comme tag détecté, sans rien saisir.
 @Test func lateSessionsCountAsDetectedTags() async throws {
     let fixture = Fixture()
-    for offset in -29...0 {
+    for offset in -44...0 {
         let late = offset % 4 == 0
         try await fixture.recovery.save(recovery(offset, hrv: late ? 40 : 50 + Double(offset % 3)))
         if late {
@@ -121,6 +121,6 @@ private struct Fixture {
         }
     }
     let impact = try #require(try await fixture.service.impacts().first)
-    #expect(impact.factor == .detected(.lateWorkout) && impact.taggedCount == 8 && impact.hasEnoughData)
+    #expect(impact.factor == .detected(.lateWorkout) && impact.taggedCount == 12 && impact.hasEnoughData)
 }
 // swiftlint:enable force_unwrapping

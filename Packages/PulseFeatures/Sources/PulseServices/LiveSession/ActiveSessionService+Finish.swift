@@ -27,16 +27,17 @@ extension ActiveSessionService {
             let draft = session.workoutSession(status: .completed, endedAt: endedAt, overallRPE: nil, note: nil,
                                                savedAt: self.now())
             // Une séance déjà écrite par un `finish` dont la suite a échoué ne compte pas deux fois. Une séance passée se compare
-            // à ce qui la précède : records battus et ratio aigu / chronique de ce jour-là.
-            let history = try await self.workouts.sessions(from: .distantPast, to: session.historyLimit)
+            // à ce qui la précède : records battus et ratio aigu / chronique de ce jour-là. Les records et les plateaus d'un
+            // exercice ne lisent que les séances qui le contiennent : seules celles des exercices de la séance sont chargées.
+            let history = try await self.workouts
+                .sessions(containing: Set(draft.sets.map(\.exercise)), from: .distantPast, to: session.historyLimit)
                 .filter { $0.id != session.id }
             let directory = ExerciseDirectory(library: self.library,
                                               userExercises: try await self.userExercises.all(includeArchived: true))
             // Le genre de charge de la séance en cours prime : il a été lu à l'ajout de l'exercice.
             let loadKinds = Dictionary(session.exercises.map { ($0.exercise, $0.loadKind) }, uniquingKeysWith: { first, _ in first })
             let profile = try? await self.profiles.load()
-            let load = LoadHistory(sessions: history, onboardingCompletedAt: profile?.onboardingCompletedAt,
-                                   endedAt: endedAt, calendar: self.calendar)
+            let load = try await self.loadHistory(of: session, endedAt: endedAt, profile: profile)
             let goals = Dictionary(session.exercises.compactMap { exercise in exercise.longTermGoal.map { (exercise.exercise, $0) } },
                                    uniquingKeysWith: { first, _ in first })
             return SessionRecap.make(draft: draft, history: history, directory: directory,
@@ -49,9 +50,13 @@ extension ActiveSessionService {
     /// Live Activity et annule la notification de repos, puis écrit l'entraînement dans Apple Santé si c'est permis. La
     /// `WorkoutSession` garde l'identifiant de la séance en cours : si l'écriture échoue, l'erreur remonte, le snapshot reste,
     /// et un nouvel appel réécrit la même séance sans doublon. Apple Santé ne retient jamais la séance.
+    ///
+    /// Sans aucune série validée, rien n'est écrit, ni dans l'historique ni dans Apple Santé : `nothingValidated` remonte et la
+    /// séance reste en cours, à abandonner (issue #205).
     public func finish(overallRPE: Int, note: String?, endedAt: Date) async throws -> WorkoutSession {
         try await queue.run {
             guard let session = try await self.loadSession() else { throw ActiveSessionError.noSession }
+            guard session.hasValidatedSet else { throw ActiveSessionError.nothingValidated }
             let saved = try await self.write(session.workoutSession(status: .completed, endedAt: endedAt,
                                                                      overallRPE: overallRPE, note: note, savedAt: self.now()))
             try await self.clearSession()
@@ -84,6 +89,7 @@ extension ActiveSessionService {
             guard let snapshot = try await self.store.load() else { throw ActiveSessionError.noSession }
             guard let session = LiveSession.decode(snapshot.payload) else {
                 try await self.store.clear()
+                self.forgetRecordHistory()
                 await self.activity.endAll(except: nil)
                 await self.restNotifier.cancelRestEnd()
                 await self.discardPhotos(of: snapshot.id)
@@ -107,16 +113,31 @@ extension ActiveSessionService {
     public func discardAfterErase() async {
         _ = try? await queue.run {
             try? await self.store.clear()
+            self.forgetRecordHistory()
             await self.activity.endAll(except: nil)
             await self.restNotifier.cancelRestEnd()
         }
     }
 
-    /// Écrit la séance, puis recalcule les records. Rend la séance relue, avec ses marques de record.
+    /// Ce que le ratio aigu / chronique du récap lit, sans charger l'historique (#214) : les séances de la fenêtre de 28 jours
+    /// et le début de l'historique, lu au dépôt. Les mêmes bornes que le récap : avant `historyLimit`, sans la séance elle-même.
+    private func loadHistory(of session: LiveSession, endedAt: Date, profile: UserProfile?) async throws -> LoadHistory {
+        let recent = try await workouts
+            .sessions(from: LoadHistory.windowStart(endedAt: endedAt, calendar: calendar), to: session.historyLimit)
+            .filter { $0.id != session.id }
+        let oldest = try await workouts.oldestRecordedStart(before: session.historyLimit, excluding: session.id)
+        return LoadHistory(recent: recent, calendar: calendar,
+                           historyStart: TrainingLoad.historyStart(oldestRecorded: oldest,
+                                                                   onboardingCompletedAt: profile?.onboardingCompletedAt))
+    }
+
+    /// Écrit la séance, puis recalcule les records de ses exercices. Rend la séance relue, avec ses marques de record.
     private func write(_ session: WorkoutSession) async throws -> WorkoutSession {
+        // Une version déjà écrite par un `finish` dont la suite a échoué a pu porter d'autres exercices : eux aussi sont refaits.
+        let replaced = (try? await workouts.session(id: session.id))?.sets.map(\.exercise) ?? []
         try await workouts.save(session)
         // Un recalcul raté ne retient pas la séance : le prochain recalcul (import, suppression, séance) posera les marques.
-        _ = try? await records.recomputeAll()
+        _ = try? await records.recompute(exercises: Set(session.sets.map(\.exercise) + replaced))
         return (try? await workouts.session(id: session.id)) ?? session
     }
 
@@ -130,6 +151,7 @@ extension ActiveSessionService {
     /// a pas : ses doublures muettes ignorent ces appels.
     private func clearSession() async throws {
         try await store.clear()
+        forgetRecordHistory()
         await activity.end()
         await restNotifier.cancelRestEnd()
     }

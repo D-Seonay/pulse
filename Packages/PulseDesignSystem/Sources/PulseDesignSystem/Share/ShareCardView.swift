@@ -82,6 +82,12 @@ public struct ShareCardView: View {
                 highlights
                     .padding(.top, 16)
             }
+            if content.signsSticker {
+                Text(verbatim: "pulserecovery.app")
+                    .font(.system(size: 11, weight: .medium, design: .monospaced))
+                    .foregroundStyle(labelInk)
+                    .padding(.top, 18)
+            }
         }
         .padding(.horizontal, 28)
         .padding(.vertical, 28)
@@ -99,7 +105,7 @@ public struct ShareCardView: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: height)
                 .padding(.vertical, 20)
-        } else if content.visual.isHero {
+        } else if content.visual.isFigure {
             drawing
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 20)
@@ -115,7 +121,8 @@ public struct ShareCardView: View {
         case .muscles: 180
         case .route: 180
         case .hypnogram: 150
-        case .hero, .none: nil
+        case .yearGrid: 110
+        case .hero, .figure, .none: nil
         }
     }
 
@@ -125,7 +132,7 @@ public struct ShareCardView: View {
     private var background: some View {
         if let photo {
             SharePhotoBackground(photo: photo, size: format.size, paper: Self.paper, ink: Self.ink,
-                                 isVeiled: content.visual.isHero)
+                                 isVeiled: content.visual.isFigure)
         } else {
             halftoneBackground
         }
@@ -182,7 +189,7 @@ public struct ShareCardView: View {
     @ViewBuilder
     private var visual: some View {
         // Sur une photo, le dessin s'efface : la photo est le sujet. Le chiffre d'un record reste, il est la carte.
-        if photo != nil, !content.visual.isHero {
+        if photo != nil, !content.visual.isFigure {
             Color.clear
         } else {
             drawing
@@ -196,6 +203,11 @@ public struct ShareCardView: View {
             Color.clear
         case .hero(let value, let label):
             ShareHeroView(value: value, label: label, ink: Self.ink, muted: labelInk, isStory: isStory, weight: numberWeight)
+        case .figure(let value, let label):
+            ShareFigureView(value: value, label: label, ink: Self.ink, muted: labelInk, isStory: isStory, weight: numberWeight)
+        case .yearGrid(let weeks, let highlighted):
+            YearDotGrid(weeks: weeks, highlighted: highlighted, ink: Self.ink, highlight: Color(PulsePalette.badRGBA))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         case .hypnogram(let hypnogram):
             ShareHypnogramView(hypnogram: hypnogram, ink: Self.ink, muted: labelInk, line: Self.line)
                 .frame(maxHeight: .infinity, alignment: .center)
@@ -278,13 +290,6 @@ public struct ShareCardView: View {
             .font(.system(size: 11, weight: .medium, design: .monospaced))
             .foregroundStyle(labelInk)
         }
-    }
-}
-
-extension ShareCardContent.Visual {
-    var isHero: Bool {
-        if case .hero = self { return true }
-        return false
     }
 }
 

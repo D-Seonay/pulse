@@ -60,8 +60,15 @@ public final class HealthKitBackgroundDelivery: @unchecked Sendable {
                 }
             }
             store.execute(query)
-            // Sans l'autorisation ou le droit d'arrière-plan, l'activation échoue : les lectures au premier plan restent.
-            store.enableBackgroundDelivery(for: type, frequency: .immediate) { _, _ in }
+            // Sans l'autorisation ou le droit d'arrière-plan, l'activation échoue : les lectures au premier plan restent, et
+            // l'échec est noté (#216), sinon rien ne dirait pourquoi le score du matin n'arrive plus app fermée.
+            store.enableBackgroundDelivery(for: type, frequency: .immediate) { enabled, error in
+                if let error {
+                    logger.failure("Livraison Apple Santé en arrière-plan non activée", error)
+                } else if !enabled {
+                    logger.notice("Livraison Apple Santé en arrière-plan refusée")
+                }
+            }
             return query
         }
     }

@@ -1,5 +1,7 @@
 // Port of Scoring/HRVScorer.swift, RHRScorer.swift, SleepScorer.swift, Recovery/RecoveryCalculator.swift and PulseDomain RecoveryCategory.swift.
 
+import type { Locale } from "../i18n";
+
 export type Category = "optimal" | "normal" | "moderateFatigue" | "overreached";
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -7,6 +9,19 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   normal: "Forme normale",
   moderateFatigue: "Fatigue modérée",
   overreached: "Surmenage",
+};
+
+/** Les noms des catégories dans l'app en anglais (RecoveryCategory, catalogue de chaînes de PulseDomain). */
+export const CATEGORY_LABEL_EN: Record<Category, string> = {
+  optimal: "Optimal",
+  normal: "Normal",
+  moderateFatigue: "Moderate fatigue",
+  overreached: "Overreached",
+};
+
+export const CATEGORY_LABELS: Record<Locale, Record<Category, string>> = {
+  fr: CATEGORY_LABEL,
+  en: CATEGORY_LABEL_EN,
 };
 
 export const WEIGHTS = { hrv: 0.5, restingHeartRate: 0.25, sleep: 0.25 } as const;

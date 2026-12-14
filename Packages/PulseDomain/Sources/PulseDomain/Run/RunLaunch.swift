@@ -13,9 +13,13 @@ public struct RunLaunch: Sendable, Equatable, Codable {
     /// Le fractionné à guider, bloc par bloc, après l'ajustement du moteur ; `nil` pour une course libre. Absent des brouillons
     /// plus anciens.
     public var intervals: IntervalWorkout?
+    /// L'allure cible tirée des meilleurs efforts récents (sortie facile ou longue, ou efforts du fractionné) ; `nil` sans effort
+    /// exploitable ou pour une course libre. Absente des brouillons plus anciens.
+    public var paceTarget: RunPaceTarget?
 
     public init(title: String, programID: UUID? = nil, routineDayID: UUID? = nil, runType: RunType? = nil,
-                targetMinutes: Int? = nil, targetKm: Double? = nil, adjustmentNote: String? = nil, intervals: IntervalWorkout? = nil) {
+                targetMinutes: Int? = nil, targetKm: Double? = nil, adjustmentNote: String? = nil, intervals: IntervalWorkout? = nil,
+                paceTarget: RunPaceTarget? = nil) {
         self.title = title
         self.programID = programID
         self.routineDayID = routineDayID
@@ -24,6 +28,7 @@ public struct RunLaunch: Sendable, Equatable, Codable {
         self.targetKm = targetKm
         self.adjustmentNote = adjustmentNote
         self.intervals = intervals
+        self.paceTarget = paceTarget
     }
 
     /// Progression 0…1 vers l'objectif ; `nil` sans objectif, ou sans distance quand l'objectif en est une.

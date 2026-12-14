@@ -32,6 +32,8 @@ public enum RunText {
             return effortPaceSpoken(pace) + String(localized: "\(title), \(length).", bundle: .module)
         case .intervalsFinished(let pace):
             return effortPaceSpoken(pace) + String(localized: "Fractionné terminé.", bundle: .module)
+        case .pace(let alert):
+            return paceAlertSpoken(alert)
         }
     }
 

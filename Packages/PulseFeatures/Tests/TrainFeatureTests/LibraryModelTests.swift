@@ -23,12 +23,18 @@ import Testing
     let model = LibraryModel(environment: TrainFixture().environment, mode: .browse)
     await model.load()
     #expect(model.results.count == ContentLibrary.bundled.activeExercises.count)
-    model.group = .chest
-    model.equipment = .dumbbell
+    model.filter.group = .chest
+    model.filter.equipment = [.dumbbell]
     #expect(!model.results.isEmpty)
-    #expect(model.results.allSatisfy { $0.group == .chest && $0.equipment == .dumbbell })
+    #expect(model.results.allSatisfy { $0.primaryMuscles.contains(.chest) && $0.equipment == .dumbbell })
     model.query = "zzz introuvable"
     #expect(model.results.isEmpty)
+    #expect(model.isSearching)
+    model.clearFilters()
+    #expect(model.filter.isEmpty)
+    model.query = "ecarte poulie"
+    #expect(model.results.first?.reference == .content(id: "cable-crossover")
+        || model.results.first?.reference == .content(id: "low-to-high-cable-fly"))
 }
 
 @MainActor @Test func libraryListsRecentExercisesFirst() async throws {
@@ -128,4 +134,55 @@ func userExercise(name: String, isArchived: Bool = false) -> UserExercise {
 @Test func eachMovementHasItsOwnSymbol() {
     let symbols = MovementPattern.allCases.map(\.symbolName)
     #expect(Set(symbols).count == MovementPattern.allCases.count)
+}
+
+@MainActor @Test func muscleDetailListsTargetingExercisesMainMuscleFirst() async {
+    let model = MuscleDetailModel(environment: TrainFixture().environment, muscle: .glutes)
+    await model.load()
+    #expect(model.primaryExercises.first?.primaryMuscles.first == .glutes)
+    #expect(model.primaryExercises.allSatisfy { $0.primaryMuscles.contains(.glutes) })
+    #expect(model.secondaryExercises.allSatisfy { $0.secondaryMuscles.contains(.glutes) && !$0.primaryMuscles.contains(.glutes) })
+    #expect(model.weeklySets == 0)
+    #expect(!model.guide.tips.fr.isEmpty)
+}
+
+@Test func muscleWeekTextsFollowFrenchGrammar() {
+    #expect(MuscleDetailView.setsText(1.5).hasSuffix("série") || MuscleDetailView.setsText(1.5).hasSuffix("set"))
+    #expect(MuscleDetailView.weekComment(0).contains("7"))
+}
+
+/// La recherche n'est calculée qu'une fois par changement de texte, de filtre ou d'exercices : la liste, la feuille de filtres et
+/// le compte sans filtres relisent le même résultat au lieu de la relancer à chaque rendu.
+@MainActor @Test func theSearchRunsOncePerChange() async {
+    let model = LibraryModel(environment: TrainFixture().environment, mode: .browse)
+    await model.load()
+    let start = model.searchCount
+    _ = (model.outcome, model.results, model.results.count, model.countWithoutFilters)
+    #expect(model.searchCount == start + 1)
+
+    model.query = "ecarte"
+    _ = (model.outcome, model.results.isEmpty, model.results.count)
+    #expect(model.searchCount == start + 2)
+    model.query = "ecarte"
+    _ = model.results
+    #expect(model.searchCount == start + 2)
+
+    model.filter.equipment = [.kettlebell]
+    _ = (model.outcome, model.results.isEmpty, model.results.count, model.countWithoutFilters, model.countWithoutFilters)
+    #expect(model.results.isEmpty && model.countWithoutFilters > 0)
+    #expect(model.searchCount == start + 4)
+
+    await model.toggleFavorite(.content(id: "plank"))
+    _ = (model.results, model.results)
+    #expect(model.searchCount == start + 5)
+}
+
+@MainActor @Test func aPickerHidesTheExcludedExercises() async {
+    let excluded: Set<ExerciseReference> = [.content(id: "pec-deck-machine"), .content(id: "bench-press-barbell")]
+    let model = LibraryModel(environment: TrainFixture().environment, mode: .pick(multiple: false), excluding: excluded)
+    await model.load()
+    #expect(model.results.count == ContentLibrary.bundled.activeExercises.count - excluded.count)
+    #expect(!model.results.contains { excluded.contains($0.reference) })
+    model.query = "ecarte"
+    #expect(!model.results.contains { excluded.contains($0.reference) })
 }

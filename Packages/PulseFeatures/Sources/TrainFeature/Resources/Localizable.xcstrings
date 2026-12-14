@@ -1,6 +1,196 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "%@ sans les filtres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ without the filters."
+          }
+        }
+      }
+    },
+    "%@ série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ set"
+          }
+        }
+      }
+    },
+    "%@ séries" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sets"
+          }
+        }
+      }
+    },
+    "%@, %@. %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@. %3$@"
+          }
+        }
+      }
+    },
+    "%@, dès le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, from %@"
+          }
+        }
+      }
+    },
+    "%@. %@ Accent : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@. %2$@ Focus: %3$@."
+          }
+        }
+      }
+    },
+    "%lld semaines d'accumulation, 1 d'intensification (RPE visé + 0,5), 1 de décharge (volume −40 %, charges −10 %). Ensuite, le bloc s'arrête : tu choisis d'en relancer un." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld accumulation weeks, 1 intensification week (target RPE + 0.5), 1 deload week (volume −40%, weights −10%). Then the block stops: you choose whether to start another."
+          }
+        }
+      }
+    },
+    "Accent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus: %@"
+          }
+        }
+      }
+    },
+    "Au-dessus de 20 séries par semaine : surveille la récupération." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Above 20 sets a week: keep an eye on recovery."
+          }
+        }
+      }
+    },
+    "Aucun exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercises"
+          }
+        }
+      }
+    },
+    "Aucun exercice du catalogue n'en fait son muscle principal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise in the catalogue uses it as the primary muscle."
+          }
+        }
+      }
+    },
+    "Aucun exercice ne correspond." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No exercise matches."
+          }
+        }
+      }
+    },
+    "Aucune série ces 7 derniers jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets in the last 7 days."
+          }
+        }
+      }
+    },
+    "Bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        }
+      }
+    },
+    "Change la durée ou le début du bloc, ou le retire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changes the block's length or start, or removes it"
+          }
+        }
+      }
+    },
+    "Chaque bras travaille seul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each arm works on its own"
+          }
+        }
+      }
+    },
+    "Conseils" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tips"
+          }
+        }
+      }
+    },
+    "Dans le repère de 10 à 20 séries par semaine pour progresser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within the rule of thumb of 10 to 20 sets a week to progress."
+          }
+        }
+      }
+    },
+    "De 4 à 8 semaines : accumulation, une semaine d'intensification, puis une semaine de décharge prévue. Une charge trop haute déclenche toujours la décharge anticipée." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4 to 8 weeks: accumulation, one intensification week, then a planned deload week. A load that runs too high still triggers an early deload."
+          }
+        }
+      }
+    },
     "Effort" : {
       "localizations" : {
         "fr" : {
@@ -13,6 +203,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort"
+          }
+        }
+      }
+    },
+    "Emplacement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location"
+          }
+        }
+      }
+    },
+    "Emplacement : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Location: %@"
+          }
+        }
+      }
+    },
+    "Filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters"
+          }
+        }
+      }
+    },
+    "Filtres · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters · %lld"
+          }
+        }
+      }
+    },
+    "Filtres, %lld actifs" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filters, %lld active"
           }
         }
       }
@@ -65,6 +305,26 @@
         }
       }
     },
+    "Isolation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolation"
+          }
+        }
+      }
+    },
+    "Les deux côtés ensemble" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both sides together"
+          }
+        }
+      }
+    },
     "Longueur de l'effort" : {
       "localizations" : {
         "fr" : {
@@ -77,6 +337,186 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort length"
+          }
+        }
+      }
+    },
+    "Moins : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Less: %@"
+          }
+        }
+      }
+    },
+    "Mouvement isolé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Isolation"
+          }
+        }
+      }
+    },
+    "Muscle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle"
+          }
+        }
+      }
+    },
+    "Muscle principal dans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary muscle in"
+          }
+        }
+      }
+    },
+    "Muscle secondaire dans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary muscle in"
+          }
+        }
+      }
+    },
+    "Muscle, matériel, type d'exercice et favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muscle, equipment, exercise type and favourites"
+          }
+        }
+      }
+    },
+    "Mêmes muscles principaux" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same primary muscles"
+          }
+        }
+      }
+    },
+    "Nom, muscle ou matériel" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name, muscle or equipment"
+          }
+        }
+      }
+    },
+    "Organiser en bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Organize as a block"
+          }
+        }
+      }
+    },
+    "Ouvre la fiche du muscle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the muscle page"
+          }
+        }
+      }
+    },
+    "Pas encore commencé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not started yet"
+          }
+        }
+      }
+    },
+    "Plus : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More: %@"
+          }
+        }
+      }
+    },
+    "Plus de stabilisation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "More stabilising"
+          }
+        }
+      }
+    },
+    "Principal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Primary"
+          }
+        }
+      }
+    },
+    "Prises et variantes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grips and variations"
+          }
+        }
+      }
+    },
+    "Retirer le bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove block"
+          }
+        }
+      }
+    },
+    "Retirer le filtre %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the %@ filter"
+          }
+        }
+      }
+    },
+    "Retirer les filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove filters"
           }
         }
       }
@@ -97,6 +537,16 @@
         }
       }
     },
+    "Rien d'exact pour « %@ ». Exercices proches :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing exact for “%@”. Close matches:"
+          }
+        }
+      }
+    },
     "Récupération" : {
       "localizations" : {
         "fr" : {
@@ -113,6 +563,16 @@
         }
       }
     },
+    "Réinitialiser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        }
+      }
+    },
     "Répétitions" : {
       "localizations" : {
         "fr" : {
@@ -125,6 +585,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Repetitions"
+          }
+        }
+      }
+    },
+    "Rôle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Role"
+          }
+        }
+      }
+    },
+    "Secondaire" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary"
+          }
+        }
+      }
+    },
+    "Seulement mes favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only my favourites"
+          }
+        }
+      }
+    },
+    "Sous le repère de 10 à 20 séries par semaine pour progresser." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Below the rule of thumb of 10 to 20 sets a week to progress."
+          }
+        }
+      }
+    },
+    "Tension constante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constant tension"
+          }
+        }
+      }
+    },
+    "Terminé : choisis un nouveau début pour en relancer un" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Complete: pick a new start to run another"
+          }
+        }
+      }
+    },
+    "Tes 7 derniers jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your last 7 days"
+          }
+        }
+      }
+    },
+    "Tes séances avancent de nouveau séance par séance, sans semaines de bloc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your sessions progress one at a time again, without block weeks."
           }
         }
       }
@@ -157,6 +697,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "none"
+          }
+        }
+      }
+    },
+    "Tout effacer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear all"
+          }
+        }
+      }
+    },
+    "Trajectoire guidée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guided path"
+          }
+        }
+      }
+    },
+    "Type d'exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise type"
+          }
+        }
+      }
+    },
+    "Un côté à la fois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "One side at a time"
+          }
+        }
+      }
+    },
+    "Une série en muscle secondaire compte pour une demie." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A set as a secondary muscle counts as half."
+          }
+        }
+      }
+    },
+    "Voir %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %@"
+          }
+        }
+      }
+    },
+    "Voir les %lld autres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show %lld more"
+          }
+        }
+      }
+    },
+    "Voir moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show less"
           }
         }
       }
@@ -2633,22 +3253,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La tendance apparaîtra après 6 semaines de séances réparties sur 8 semaines."
-          }
-        }
-      }
-    },
-    "Lancer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Start"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lancer"
           }
         }
       }
@@ -7559,22 +8163,6 @@
         }
       }
     },
-    "Ta course du jour, ou une course libre avec le GPS" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's run, or a free run with GPS"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta course du jour, ou une course libre avec le GPS"
-          }
-        }
-      }
-    },
     "Saisir une séance passée" : {
       "localizations" : {
         "en" : {
@@ -7684,6 +8272,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune autre séance prévue cette semaine."
+          }
+        }
+      }
+    },
+    "Favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favoris"
+          }
+        }
+      }
+    },
+    "Favori" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favorite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Favori"
+          }
+        }
+      }
+    },
+    "Ajouter %@ aux favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add %@ to favorites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter %@ aux favoris"
+          }
+        }
+      }
+    },
+    "Retirer %@ des favoris" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove %@ from favorites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@ des favoris"
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer le favori." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save the favorite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas pu enregistrer le favori."
           }
         }
       }

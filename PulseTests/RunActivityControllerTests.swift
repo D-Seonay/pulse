@@ -27,6 +27,14 @@ import WidgetFeature
         #expect(fields.interval(isPaused: content.isPaused) == interval)
     }
 
+    /// Issue #206 : la date de péremption de l'état devient celle du contenu ActivityKit ; en pause, aucune.
+    @Test func staleDateFollowsTheState() {
+        var running = state(interval: nil)
+        running.staleDate = Self.start.addingTimeInterval(120)
+        #expect(RunActivityController.content(for: running).staleDate == Self.start.addingTimeInterval(120))
+        #expect(RunActivityController.content(for: state(interval: nil, isPaused: true)).staleDate == nil)
+    }
+
     @Test func freeRunLeavesTheIntervalFieldsEmpty() {
         let content = RunActivityController.contentState(for: state(interval: nil))
         #expect(content.intervalKind == nil && content.intervalRepetition == nil && content.intervalRepetitions == nil)

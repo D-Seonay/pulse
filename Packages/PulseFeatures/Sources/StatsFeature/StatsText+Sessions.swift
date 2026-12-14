@@ -9,12 +9,12 @@ import PulseServices
 extension StatsText {
     // MARK: Écarts
 
-    /// « +0,4 par rapport aux 30 jours précédents » : l'écart du RPE moyen, en points. Sans série notée dans la fenêtre
+    /// « +0,4 vs 30 j préc. » : l'écart du RPE moyen, en points, écrit en court. Sans série notée dans la fenêtre
     /// d'avant : « pas de période précédente » sans séance dedans (`previousSessions`), sinon « aucune série notée sur la
     /// période précédente ».
     static func rpeDelta(_ comparison: StatsComparison, days: Int, previousSessions: Int) -> String {
         guard let previous = comparison.previous else { return noPreviousRPE(previousSessions: previousSessions) }
-        return delta(signedDecimal(comparison.value - previous), days: days)
+        return shortDelta(signedDecimal(comparison.value - previous), days: days)
     }
 
     /// « plus 0,4 par rapport aux 30 jours précédents ».
@@ -28,10 +28,10 @@ extension StatsText {
             : String(localized: "aucune série notée sur la période précédente", bundle: .module)
     }
 
-    /// « +4 min par rapport aux 30 jours précédents » ; « pas de période précédente ».
+    /// « +4 min vs 30 j préc. » ; « pas de période précédente ».
     static func minutesDelta(_ comparison: StatsComparison, days: Int) -> String {
         guard let previous = comparison.previous else { return noPreviousPeriod }
-        return delta(PulseFormat.signedInteger(comparison.value - previous, unit: "min"), days: days)
+        return shortDelta(PulseFormat.signedInteger(comparison.value - previous, unit: "min"), days: days)
     }
 
     /// « plus 4 minutes par rapport aux 30 jours précédents ».

@@ -57,9 +57,12 @@ public final class ExerciseSheetModel {
     public internal(set) var goalStatus: LongTermGoalStatus?
 
     @ObservationIgnored let environment: TrainEnvironment
-    /// Les séances lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
+    /// Les séances de l'exercice lues au dernier chargement, pour situer un nouvel objectif sans tout relire.
     @ObservationIgnored var history: [WorkoutSession] = []
     @ObservationIgnored var trendFit: StrengthTrend.Fit?
+    /// L'état voulu par le dernier appui sur l'étoile, tant qu'il n'est pas enregistré.
+    private var pendingFavorite: Bool?
+    @ObservationIgnored private var isSavingFavorite = false
 
     public init(environment: TrainEnvironment, reference: ExerciseReference) {
         self.environment = environment
@@ -75,7 +78,9 @@ public final class ExerciseSheetModel {
             let profile = try await environment.profiles.load()
             let settings = try await environment.exerciseSettings.settings(for: reference)
             let records = try await environment.personalRecords.records(for: reference)
-            let sessions = try await environment.workouts.sessions(from: .distantPast, to: .distantFuture)
+            // Les seules séances de l'exercice, entières (#291) : la courbe, la tendance, la note, les dernières séances et le
+            // plateau ne regardent qu'elles, et la fiche ne remonte plus tout l'historique à chaque ouverture.
+            let sessions = try await environment.workouts.sessions(containing: [reference], from: .distantPast, to: .distantFuture)
             info = directory.info(reference)
             userExercise = userExercises.first { .user(id: $0.id) == reference }
             alternatives = (info?.content?.alternatives ?? []).compactMap { directory.info(.content(id: $0)) }.filter(\.isActive)
@@ -112,6 +117,39 @@ public final class ExerciseSheetModel {
             increment = previous
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer l'incrément.", bundle: .module)
         }
+    }
+
+    /// Vrai quand l'exercice est en favori, ou va l'être : l'étoile suit le dernier appui sans attendre l'écriture.
+    public var isFavorite: Bool {
+        pendingFavorite ?? storedFavorite
+    }
+
+    /// Met l'exercice en favori, ou l'en retire, en gardant ses autres réglages. L'étoile change tout de suite ; les écritures se
+    /// suivent, une à la fois, jusqu'à rejoindre le dernier appui. Si une écriture échoue, l'étoile revient à l'état enregistré
+    /// et une erreur s'affiche.
+    public func toggleFavorite() async {
+        pendingFavorite = !isFavorite
+        // Une écriture en cours reprendra le nouvel état à sa fin : deux écritures croisées pourraient finir dans le désordre.
+        guard !isSavingFavorite else { return }
+        isSavingFavorite = true
+        defer {
+            isSavingFavorite = false
+            pendingFavorite = nil
+        }
+        while let wanted = pendingFavorite, wanted != storedFavorite {
+            do {
+                exerciseSettings = try await FavoriteStore(settings: environment.exerciseSettings)
+                    .save(wanted, for: reference, now: environment.now())
+                errorMessage = nil
+            } catch {
+                errorMessage = String(localized: "Pulse n'a pas pu enregistrer le favori.", bundle: .module)
+                return
+            }
+        }
+    }
+
+    private var storedFavorite: Bool {
+        exerciseSettings?.isFavorite ?? false
     }
 
     /// Les régions de la carte musculaire : principaux au niveau 4, secondaires au niveau 2.
@@ -202,6 +240,11 @@ public final class ExerciseSheetModel {
     /// Le modèle de la fiche d'un autre exercice, par exemple une alternative.
     public func sheet(for reference: ExerciseReference) -> ExerciseSheetModel {
         ExerciseSheetModel(environment: environment, reference: reference)
+    }
+
+    /// La fiche d'un muscle sollicité par l'exercice.
+    public func muscleDetail(for muscle: Muscle) -> MuscleDetailModel {
+        MuscleDetailModel(environment: environment, muscle: muscle)
     }
 
     /// Le formulaire de modification de l'exercice perso ; `nil` pour un exercice du contenu.

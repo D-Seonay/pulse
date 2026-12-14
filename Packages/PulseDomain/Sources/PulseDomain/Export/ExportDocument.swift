@@ -34,6 +34,8 @@ public struct ExportDocument: Sendable, Equatable, Codable {
     public var checkIns: [CheckIn]
     /// Les tags et la note du soir, une entrée par jour civil (issue #139).
     public var journalEntries: [JournalEntry]
+    /// Les douleurs signalées en cours d'année, actives et guéries (#245).
+    public var painEpisodes: [PainEpisode]
     public var supplements: [Supplement]
     public var supplementIntakes: [SupplementIntake]
     public var bodyMeasurements: [BodyMeasurement]
@@ -46,7 +48,8 @@ public struct ExportDocument: Sendable, Equatable, Codable {
                 exerciseSettings: [ExerciseSettings] = [], workoutSessions: [WorkoutSession], runTracks: [RunTrack] = [],
                 sessionPhotos: [SessionPhoto] = [],
                 scheduledDays: [ScheduledDay], dailyRecoveries: [DailyRecovery], checkIns: [CheckIn],
-                journalEntries: [JournalEntry] = [], supplements: [Supplement], supplementIntakes: [SupplementIntake],
+                journalEntries: [JournalEntry] = [], painEpisodes: [PainEpisode] = [], supplements: [Supplement],
+                supplementIntakes: [SupplementIntake],
                 bodyMeasurements: [BodyMeasurement], personalRecords: [PersonalRecord], contentExercises: [String: String]) {
         self.schemaVersion = schemaVersion
         self.contentVersion = contentVersion
@@ -64,6 +67,7 @@ public struct ExportDocument: Sendable, Equatable, Codable {
         self.dailyRecoveries = dailyRecoveries
         self.checkIns = checkIns
         self.journalEntries = journalEntries
+        self.painEpisodes = painEpisodes
         self.supplements = supplements
         self.supplementIntakes = supplementIntakes
         self.bodyMeasurements = bodyMeasurements
@@ -77,7 +81,7 @@ public struct ExportDocument: Sendable, Equatable, Codable {
         ExportDocument(schemaVersion: schemaVersion, contentVersion: contentVersion, appVersion: appVersion, exportedAt: exportedAt,
                        locale: locale, profile: nil, programs: [], userExercises: [], exerciseSettings: [], workoutSessions: [],
                        runTracks: [], sessionPhotos: [], scheduledDays: [], dailyRecoveries: [], checkIns: [], journalEntries: [],
-                       supplements: [],
+                       painEpisodes: [], supplements: [],
                        supplementIntakes: [], bodyMeasurements: [], personalRecords: [], contentExercises: [:])
     }
 }

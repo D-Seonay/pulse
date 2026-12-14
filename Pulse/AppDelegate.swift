@@ -1,7 +1,9 @@
 import AppIntents
 import HealthKit
 import HealthKitUI
+import LiveSessionFeature
 import PulseDesignSystem
+import PulsePersistence
 import PulseServices
 import UIKit
 import UserNotifications
@@ -18,13 +20,25 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
     private var notificationRouter: NotificationRouter?
     /// Les rapports de plantage et de lenteur de MetricKit, gardés sur l'iPhone pour l'écran Diagnostic.
     private let metricKitReports = MetricKitReportCollector()
+    /// Le passage du jour en arrière-plan, partagé (#214) : les trois rappels d'une livraison Apple Santé (VFC, FC de repos,
+    /// sommeil) et le déverrouillage n'en lancent qu'un, au lieu d'en empiler trois.
+    private lazy var backgroundPass: SharedPass = { [dependencies] in
+        // L'arrière-plan est retesté quand le passage commence : resté en attente derrière un autre, il ne tourne pas si
+        // l'app est revenue au premier plan entre-temps, où elle lit elle-même.
+        // Sans magasin ouvert, le passage lirait et écrirait un magasin de secours vide (#216) : il ne tourne pas.
+        SharedPass(shouldRun: { await Self.runsBackgroundPass(dependencies) }, operation: { await Self.refreshInBackground(dependencies) })
+    }()
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         // Avant tout texte : l'unité de poids partagée, en attendant la lecture du profil.
         SharedWeightUnit.restore()
-        let notificationRouter = NotificationRouter(router: router, supplements: dependencies.supplementService,
-                                                    checkIns: dependencies.checkInReminders)
+        let now = dependencies.now
+        // La séance des onglets, posée sur `sessionIntents` par la racine : sans elle, aucun écran de séance ne voit le repos.
+        let notificationRouter = NotificationRouter(
+            router: router, supplements: dependencies.supplementService, checkIns: dependencies.checkInReminders,
+            storageUnavailable: dependencies.isStorageUnavailable,
+            sessionWatchesRestEnd: { [weak self] in self?.sessionIntents.coordinator?.isWatchingRestEnd(at: now()) ?? false })
         UNUserNotificationCenter.current().delegate = notificationRouter
         UNUserNotificationCenter.current().setNotificationCategories(
             UserNotificationScheduler.supplementCategories.union(UserNotificationScheduler.checkInCategories))
@@ -33,11 +47,19 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         PulseTips.configure(hidesAll: Self.hidesTips)
         metricKitReports.start()
         installShortcuts()
-        let dependencies = dependencies
+        let backgroundPass = backgroundPass
         dependencies.backgroundDelivery?.start {
             // L'app ouverte lit elle-même au premier plan : une lecture d'arrière-plan l'annoncerait pendant qu'on la regarde.
             guard await Self.isInBackground() else { return }
-            await Self.refreshInBackground(dependencies)
+            // Chaque rappel attend la fin du passage qu'il partage : HealthKit est prévenu pour chacun.
+            await backgroundPass.run()
+        }
+        // Les exports d'une session précédente ne restent pas sur l'iPhone jusqu'à l'export suivant (#216), ni les archives de
+        // photos de corps et les GPX (#288). Seulement ceux d'avant ce lancement : un export lancé tout de suite reste intact.
+        let launchedAt = Date()
+        Task.detached(priority: .utility) {
+            SwiftDataExporter.removeLeftoverExports(in: [SwiftDataExporter.exportsDirectory, BodyPhotoService.exportDirectory,
+                                                         RunGPXFile.directory], before: launchedAt)
         }
         return true
     }
@@ -53,11 +75,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         return UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
     }
 
+    /// L'app reste en portrait ; seul le minuteur de repos en plein écran permet le paysage, pour le lire téléphone posé à
+    /// l'horizontale (issue #184). L'Info.plist liste le paysage pour que ce réglage puisse l'ouvrir.
+    func application(_ application: UIApplication,
+                     supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask {
+        LiveSessionOrientation.supported
+    }
+
     /// Une livraison reçue iPhone verrouillé n'a rien pu lire : la lecture est refaite au déverrouillage.
     func applicationProtectedDataDidBecomeAvailable(_ application: UIApplication) {
         guard Self.isInBackground() else { return }
-        let dependencies = dependencies
-        Task { await Self.refreshInBackground(dependencies) }
+        let backgroundPass = backgroundPass
+        Task { await backgroundPass.run() }
     }
 
     /// Le passage du jour en arrière-plan, puis les rappels de compléments et du coucher : les règles anti-interférence du passage
@@ -89,6 +118,12 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         #else
         return false
         #endif
+    }
+
+    /// Le passage d'arrière-plan tourne en arrière-plan, et seulement sur le vrai magasin.
+    private static func runsBackgroundPass(_ dependencies: AppDependencies) async -> Bool {
+        guard !dependencies.isStorageUnavailable else { return false }
+        return await isInBackground()
     }
 
     private static func isInBackground() -> Bool {

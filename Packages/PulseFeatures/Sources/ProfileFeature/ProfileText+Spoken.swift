@@ -68,8 +68,8 @@ extension ProfileText {
         return String(localized: "masse grasse \(reading)", bundle: .module)
     }
 
-    /// La carte Poids de la page : titre, tendance, variation sur 30 jours et masse grasse en une phrase.
-    static func weightCardSpoken(trend: WeightTrend?, calendar: Calendar, today: Date) -> String {
+    /// La carte Poids de la page : titre, tendance, variation sur 30 jours, objectif et masse grasse en une phrase.
+    static func weightCardSpoken(trend: WeightTrend?, targetWeightKg: Double? = nil, calendar: Calendar, today: Date) -> String {
         var parts = [String(localized: "Poids et corps", bundle: .module)]
         if let trendText = weightTrendSpoken(trend, calendar: calendar, today: today) {
             parts.append(trendText)
@@ -77,6 +77,7 @@ extension ProfileText {
             parts.append(String(localized: "pas encore de pesée", bundle: .module))
             parts.append(String(localized: "ajoute une pesée ou autorise le poids dans Apple Santé", bundle: .module))
         }
+        if let goal = goalLineSpoken(target: targetWeightKg, current: trend?.current) { parts.append(goal) }
         if let fat = bodyFatLineSpoken(trend, calendar: calendar, today: today) { parts.append(fat) }
         return parts.joined(separator: ", ")
     }

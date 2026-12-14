@@ -1,4 +1,5 @@
 import Foundation
+import PulseDesignSystem
 import PulseDomain
 import PulseServices
 @testable import StatsFeature
@@ -35,10 +36,25 @@ struct SleepChartLayersTests {
         #expect(labels([point(0, asleep: 480, deep: 60, core: 300, rem: 120)]) == ["Profond", "Léger", "Paradoxal"])
     }
 
-    /// Une seule barre à phases parmi des barres sans phases : la légende nomme ses phases, puis l'ancien découpage.
-    @Test func mixedPeriodNamesBothSplits() {
+    /// Une seule barre à phases parmi des barres sans phases : la légende nomme ses phases, puis le reste des barres sans
+    /// phases. Leur profond, plein comme celui des barres à phases, n'a pas d'entrée à lui.
+    @Test func mixedPeriodNamesEachPatternOnce() {
         let points = [point(0, asleep: 480, deep: 60, core: 300, rem: 120), point(1, asleep: 420, deep: 70)]
-        #expect(labels(points) == ["Profond", "Léger", "Paradoxal", "Profond, sans détail", "Autres phases"])
+        #expect(labels(points) == ["Profond", "Léger", "Paradoxal", "Autres phases"])
+        let withUnstaged = [point(0, asleep: 480, deep: 60, core: 280, rem: 120, unspecified: 20), point(1, asleep: 420, deep: 70)]
+        #expect(labels(withUnstaged) == ["Profond", "Léger", "Paradoxal", "Sans phase"])
+    }
+
+    /// Chaque tranche a le motif de sa phase, le même que sur l'écran Nuit ; aucune entrée de légende ne partage son motif.
+    @Test func layersCarryTheStagePatterns() {
+        #expect(SleepLayerKind.stage(.deep).pattern == .solid)
+        #expect(SleepLayerKind.stage(.core).pattern == .dots)
+        #expect(SleepLayerKind.stage(.rem).pattern == .hatch)
+        #expect(SleepLayerKind.stage(.asleepUnspecified).pattern == .faded)
+        #expect(SleepLayerKind.deepInk.pattern == .solid && SleepLayerKind.otherInk.pattern == .faded)
+        let legend = SleepChartLayers.legend(of: [point(0, asleep: 480, deep: 60, core: 280, rem: 120, unspecified: 20),
+                                                  point(1, asleep: 420, deep: 70)])
+        #expect(Set(legend.map(\.pattern)).count == legend.count)
     }
 
     @Test func legendLeavesOutAStageNoBarDraws() {

@@ -16,6 +16,9 @@ public final class ProfileModel {
     public private(set) var syncWarning: String?
     /// Une lecture ratée de plus : la même erreur revue est annoncée à nouveau.
     public private(set) var failureCount = 0
+    /// L'annonce du bilan de l'année (l'année de Stats en décembre et en janvier, la dernière année finie sinon) ; `nil` : pas
+    /// de ligne « Ton année ».
+    public private(set) var yearSummary: YearReviewSummary?
 
     @ObservationIgnored let environment: ProfileEnvironment
     /// Prévient l'app qu'un réglage a réécrit le profil (thème, prénom) ; appelé par les écrans poussés depuis la page.
@@ -61,6 +64,8 @@ public final class ProfileModel {
             }
         } while needsReload
         syncWarning = CloudSyncText.durableWarning(await environment.cloudSync.status(), now: environment.now())
+        // Une lecture qui échoue retire la ligne, sans message : le reste de la page n'en dépend pas.
+        yearSummary = try? await environment.yearReview?.profileSummary()
         hasLoaded = true
     }
 }

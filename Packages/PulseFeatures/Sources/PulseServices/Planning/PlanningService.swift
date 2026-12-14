@@ -61,16 +61,18 @@ public struct PlanningService: Sendable {
         self.now = now
     }
 
-    /// La semaine en cours et la série. Toutes les séances sont lues, pour que la série remonte aussi loin que l'historique.
+    /// La semaine en cours et la série. La série remonte aussi loin que l'historique, mais ne lit que l'en-tête des séances
+    /// (#214) ; seules les séances de la semaine, que l'écran montre, sont lues avec leurs séries.
     public func overview() async throws -> PlanningOverview {
         let now = now()
         let (profile, program) = try await profileAndProgram()
         let weekStart = WeekSchedule.weekStart(of: now, calendar: calendar)
         let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? now
         let overrides = try await scheduledDays.days(from: weekStart, to: weekEnd)
-        let sessions = try await workouts.sessions(from: .distantPast, to: weekEnd)
+        let sessions = try await workouts.sessionHeaders(from: .distantPast, to: weekEnd)
         let historyStart = ([profile?.onboardingCompletedAt] + [sessions.first?.startedAt]).compactMap { $0 }.min()
-        let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions.filter { $0.startedAt >= weekStart },
+        let week = try await workouts.sessions(from: weekStart, to: weekEnd)
+        let context = ScheduleContext(program: program, overrides: overrides, sessions: week,
                                       restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
         let days = WeekSchedule.days(weekStart: weekStart, context: context, now: now)
         let streak = WeekStreak.summary(sessions: sessions, target: WeekStreak.target(program: program, profile: profile),

@@ -315,7 +315,7 @@ private actor GatedRunLocationTracker: RunLocationTracking {
         await inner.isAccuracyReduced()
     }
 
-    func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunTrackPoint> {
+    func start(keepsRunningInBackground: Bool) async -> AsyncStream<RunLocationEvent> {
         await inner.start(keepsRunningInBackground: keepsRunningInBackground)
     }
 

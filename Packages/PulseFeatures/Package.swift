@@ -45,7 +45,7 @@ let package = Package(
         ),
         .target(
             name: "CheckInFeature",
-            dependencies: [domain, recoveryEngine, designSystem],
+            dependencies: ["PulseServices", domain, recoveryEngine, designSystem],
             resources: [.process("Resources")],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
@@ -133,12 +133,13 @@ let package = Package(
         ),
         .testTarget(
             name: "PulseServicesTests",
-            dependencies: [localeTesting, "PulseTestSupport", "PulseServices", domain, recoveryEngine, content],
+            dependencies: [localeTesting, .product(name: "PulseRepositoryContracts", package: "PulseDomain"), "PulseTestSupport",
+                           "PulseServices", domain, recoveryEngine, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
             name: "CheckInFeatureTests",
-            dependencies: [localeTesting, "CheckInFeature", domain],
+            dependencies: [localeTesting, "CheckInFeature", "PulseServices", domain],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
@@ -170,7 +171,7 @@ let package = Package(
         ),
         .testTarget(
             name: "ProfileFeatureTests",
-            dependencies: [localeTesting, "ProfileFeature", "PulseServices", designSystem, domain, content],
+            dependencies: [localeTesting, "ProfileFeature", "PulseServices", "CheckInFeature", designSystem, domain, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
@@ -180,7 +181,7 @@ let package = Package(
         ),
         .testTarget(
             name: "StatsFeatureTests",
-            dependencies: [localeTesting, "StatsFeature", "PulseServices", designSystem, domain, content],
+            dependencies: [localeTesting, "StatsFeature", "PulseServices", designSystem, domain, recoveryEngine, content],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

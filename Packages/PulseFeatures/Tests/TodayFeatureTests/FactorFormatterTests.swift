@@ -92,6 +92,13 @@ struct FactorFormatterTests {
         #expect(!displays[1].isMissing)
     }
 
+    /// Moins de 3 h enregistrées, facteur absent : la colonne dit « nuit incomplète », à l'écran comme à VoiceOver (#197).
+    @Test func anIncompleteNightIsNamed() {
+        let sleep = FactorFormatter.displays(for: recovery(asleep: 20, deep: nil, missing: [.sleep]))[0]
+        #expect(sleep.isMissing && sleep.detail == "nuit incomplète")
+        #expect(sleep.accessibilityLabel == "Sommeil, nuit incomplète")
+    }
+
     @Test func unknownDeepSleep() {
         let sleep = FactorFormatter.displays(for: recovery(deep: nil))[0]
         #expect(sleep.value == "5 h 10")

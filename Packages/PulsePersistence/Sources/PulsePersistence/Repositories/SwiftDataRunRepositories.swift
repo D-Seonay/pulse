@@ -26,13 +26,13 @@ public actor SwiftDataRunTrackRepository: RunTrackRepository {
         } else {
             modelContext.insert(StoredRunTrack(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Suppression logique, comme les séances : le miroir CloudKit propage la marque, sans les coordonnées.
     public func delete(sessionID: UUID) throws {
         guard try modelContext.markRunTracksDeleted(sessionID: sessionID, at: Date()) else { return }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }
 

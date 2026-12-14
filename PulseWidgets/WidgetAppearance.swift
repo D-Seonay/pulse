@@ -1,13 +1,18 @@
+import PulseDesignSystem
 import SwiftUI
+import WidgetFeature
 import WidgetKit
 
 extension View {
-    /// L'app est toujours sur papier (`AppRootView` la force en clair) : sur l'écran d'accueil, un widget se compose en clair lui
-    /// aussi, sinon l'apparence sombre du système le passerait au noir alors que l'app reste claire. Comme la Live Activity fixe
-    /// son apparence, le widget fixe la sienne. Les familles de l'écran verrouillé gardent l'apparence du système, qui les teinte.
-    func pulsePaperAppearance(for family: WidgetFamily) -> some View {
-        transformEnvironment(\.colorScheme) { scheme in
-            if family.isHomeScreen { scheme = .light }
+    /// Sur l'écran d'accueil, un widget prend l'apparence choisie dans l'app (issue #185), partagée par le groupe d'apps : clair ou
+    /// sombre imposé, ou celle du système pour « Système ». Clair tant que rien n'est partagé, comme l'app sans profil ; sans ça,
+    /// l'apparence sombre du système passerait au noir un widget alors que l'app reste claire. Les familles de l'écran verrouillé
+    /// gardent l'apparence du système, qui les teinte.
+    func pulseAppearance(for family: WidgetFamily) -> some View {
+        let appearance = WidgetThemeStore.appGroup().readAppearance()
+        return transformEnvironment(\.colorScheme) { scheme in
+            guard family.isHomeScreen, let forced = appearance.colorScheme else { return }
+            scheme = forced
         }
     }
 }

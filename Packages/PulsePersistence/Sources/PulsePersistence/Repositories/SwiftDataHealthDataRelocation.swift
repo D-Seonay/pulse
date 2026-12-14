@@ -129,7 +129,7 @@ public actor SwiftDataHealthDataRelocation: HealthDataRelocating {
     private func commit(_ changes: () throws -> Void) throws {
         do {
             try changes()
-            if modelContext.hasChanges { try modelContext.save() }
+            if modelContext.hasChanges { try modelContext.saveOrRollback() }
         } catch {
             modelContext.rollback()
             throw error

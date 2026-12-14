@@ -49,6 +49,22 @@
         }
       }
     },
+    "%@ → %@ · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ → %@ · %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ → %@ · %@"
+          }
+        }
+      }
+    },
     "%lld réveils" : {
       "localizations" : {
         "en" : {
@@ -789,6 +805,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "sans phase"
+          }
+        }
+      }
+    },
+    "Trop peu de sommeil enregistré pour compter" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Too little sleep recorded to count"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop peu de sommeil enregistré pour compter"
           }
         }
       }

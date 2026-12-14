@@ -114,6 +114,8 @@ private struct ProfileTile: View {
 /// La tendance, sa variation sur 30 jours et la dernière masse grasse ; ouvre l'écran Poids.
 struct WeightCard: View {
     let trend: WeightTrend?
+    /// Le poids visé, en kilos ; nul sans objectif.
+    var targetWeightKg: Double?
     let calendar: Calendar
     let today: Date
 
@@ -134,6 +136,12 @@ struct WeightCard: View {
                                          reason: String(localized: "ajoute une pesée ou autorise le poids dans Apple Santé",
                                                         bundle: .module))
                     }
+                    if let goal = ProfileText.goalLine(target: targetWeightKg, current: trend?.current) {
+                        Text(goal)
+                            .font(.subheadline)
+                            .foregroundStyle(PulsePalette.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if let fat = trend?.latestBodyFat {
                         Text(String(localized: "Masse grasse \(ProfileText.bodyFat(fat, calendar: calendar, today: today))",
                                     bundle: .module))
@@ -144,7 +152,8 @@ struct WeightCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(ProfileText.weightCardSpoken(trend: trend, calendar: calendar, today: today))
+            .accessibilityLabel(ProfileText.weightCardSpoken(trend: trend, targetWeightKg: targetWeightKg, calendar: calendar,
+                                                             today: today))
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityHint(String(localized: "Ouvre l'écran Poids", bundle: .module))
@@ -256,13 +265,18 @@ private struct BadgeProgressBar: View {
 // MARK: - Liens
 
 /// Statistiques (l'onglet Stats), Compléments, Paramètres et Mes données, avec l'alerte d'une synchronisation iCloud en échec.
-struct ProfileLinks: View {
+struct ProfileLinks<Leading: View>: View {
     /// Une synchronisation iCloud en échec depuis plus d'un jour ; elle remplace le détail de « Mes données ».
     var syncWarning: String?
+    /// Vrai avec le service des douleurs : la ligne « Douleurs » ouvre leur historique (#245).
+    var offersPains = false
     let onOpenStats: () -> Void
+    /// Une ligne posée avant « Statistiques », au même pas que les autres : « Ton année », quand le bilan s'annonce.
+    @ViewBuilder var leading: () -> Leading
 
     var body: some View {
         VStack(spacing: 10) {
+            leading()
             Button(action: onOpenStats) {
                 PulseRow(systemImage: "chart.bar.xaxis", title: String(localized: "Statistiques", bundle: .module),
                          detail: String(localized: "Charge, biométrie, muscles, assiduité et records", bundle: .module))
@@ -270,6 +284,10 @@ struct ProfileLinks: View {
             .buttonStyle(PressableButtonStyle())
             link(.supplements, systemImage: "pills", title: String(localized: "Compléments", bundle: .module),
                  detail: String(localized: "Prises du jour, stock et régularité", bundle: .module))
+            if offersPains {
+                link(.pains, systemImage: "bandage", title: String(localized: "Douleurs", bundle: .module),
+                     detail: String(localized: "Signaler une douleur, suivre son retour", bundle: .module))
+            }
             link(.settings, systemImage: "gearshape", title: String(localized: "Paramètres", bundle: .module),
                  detail: String(localized: "Profil, Apple Santé, séance et notifications", bundle: .module))
             link(.myData, systemImage: "externaldrive", title: String(localized: "Mes données", bundle: .module),

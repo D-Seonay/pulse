@@ -78,6 +78,10 @@ public final class TodayModel {
     var lastEveningImpacts: [TagImpact] = []
     var isSubmittingFeeling = false
     var feelingError: String?
+    /// Les douleurs en cours d'année, la feuille « J'ai une douleur » et la question de suivi (#245).
+    var pain = TodayPainState()
+    /// Le bilan du bloc fini du programme actif, avec « Relancer un bloc » et « Plus tard » (#247).
+    var blockEnd = TodayBlockEndState()
 
     @ObservationIgnored let environment: TodayEnvironment
     /// Le contenu et les exercices de l'utilisateur, relus à chaque actualisation pour nommer et compter les muscles des séances.
@@ -93,8 +97,12 @@ public final class TodayModel {
     @ObservationIgnored private var insight: RecoveryInsight?
     /// Le jour de la dernière actualisation : un jour de plus et le formulaire du check-in repart de zéro.
     @ObservationIgnored private var lastRefreshDay: Date?
+    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    @ObservationIgnored private var needsRefresh = false
     /// Le profil de la dernière actualisation : il règle la hausse de charge et le lancement de la séance.
     @ObservationIgnored private(set) var profile: UserProfile?
+    /// Le programme actif de la dernière actualisation : son bloc règle la décharge prévue et la carte de fin de bloc (#247).
+    @ObservationIgnored private(set) var program: Program?
     /// La séance en cours, le bilan du jour et l'historique des exercices, relus à chaque actualisation.
     @ObservationIgnored private var live = LiveReading()
 
@@ -128,23 +136,23 @@ public final class TodayModel {
         }
     }
 
-    /// Une lecture déjà en cours fait revenir `refresh()` tout de suite, sur des données d'avant la demande : on l'attend,
-    /// quelques secondes au plus, puis on relit.
-    func refreshAfterCurrentRead() async {
-        var waits = 0
-        while isLoading, waits < 50 {
-            try? await Task.sleep(for: .milliseconds(100))
-            waits += 1
-        }
-        await refresh()
-    }
-
-    /// Relit le profil, le programme actif et Apple Santé, recalcule le score et la séance. Un appel pendant une lecture
-    /// est ignoré : l'activation de la scène ne peut pas courir contre une actualisation manuelle.
+    /// Relit le profil, le programme actif et Apple Santé, recalcule le score et la séance. Un appel pendant une lecture rend
+    /// la main tout de suite : l'activation de la scène ne peut pas courir contre une actualisation manuelle. La lecture en
+    /// cours en refait une à la fin, une seule : une séance supprimée ou un import arrivé entre-temps est vu (#207).
     public func refresh() async {
-        guard !isLoading else { return }
+        guard !isLoading else {
+            needsRefresh = true
+            return
+        }
         isLoading = true
         defer { isLoading = false }
+        repeat {
+            needsRefresh = false
+            await read()
+        } while needsRefresh
+    }
+
+    private func read() async {
         let now = environment.now()
         let epoch = scoreEpoch
         dateText = Self.dateText(now, calendar: environment.calendar)
@@ -154,7 +162,9 @@ public final class TodayModel {
         healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
         await refreshDirectory()
         await refreshJournal()
+        await refreshPains()
         profile = day.profile
+        program = day.program
         live = await environment.readLive(plannedDay: day.plannedDay, previous: live, directory: directory)
         greeting = Self.greeting(firstName: day.profile?.firstName)
         if let readAt = day.readAt {
@@ -164,6 +174,7 @@ public final class TodayModel {
             showScoreAndSession(of: day)
         }
         await refreshCatchUpOffer()
+        await refreshBlockReview(now: now)
         await updateLoadAndTrends(day: day, now: now)
     }
 
@@ -184,6 +195,7 @@ public final class TodayModel {
                                    createdAt: estimated.createdAt, updatedAt: estimated.updatedAt)
             applyWritten(estimated)
             await environment.checkInReminders?.reschedule()
+            environment.onDataChanged()
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu enregistrer ton check-in.", bundle: .module)
         }
@@ -217,12 +229,13 @@ public final class TodayModel {
         if let updated = day.score {
             apply(updated)
             todayCheckIn = day.checkIn
-            insight = TodayInsight.make(nights: day.nights, now: environment.now(), sleepGoalMinutes: SleepGoal.minutes(of: day.profile),
-                                        calendar: environment.calendar)
+            insight = TodayInsight.make(nights: day.allNights, now: environment.now(), sleepGoalMinutes: SleepGoal.minutes(of: day.profile),
+                                        cycle: day.cycle, calendar: environment.calendar)
             show(day.session)
         } else {
-            // Le calcul a échoué : le score affiché reste, la séance suit le programme relu.
-            show(TodaySession(plannedDay: day.plannedDay, recovery: scoredToday, deload: session?.isDeload == true))
+            // Le calcul a échoué : le score affiché reste s'il est du jour, la séance suit le programme relu.
+            dropScoreOfAnotherDay()
+            show(day.session.rescored(scoredToday, deload: session?.isDeload == true))
         }
     }
 
@@ -252,8 +265,8 @@ public final class TodayModel {
         load = LoadCardContent.make(TrainingLoad.acwr(
             sessions: sessions.filter { $0.startedAt >= loadStart }, extra: extra.filter { $0.date >= loadStart },
             historyStart: historyStart, now: now, calendar: calendar))
-        deloadOffer = Deload.offer(sessions: sessions, extra: extra, historyStart: historyStart, profile: day.profile, now: now,
-                                   calendar: calendar)
+        deloadOffer = Deload.offer(sessions: sessions, extra: extra, historyStart: historyStart, profile: day.profile,
+                                   block: day.program?.block, now: now, calendar: calendar)
     }
 
     /// Affiche un score que l'accueil vient d'écrire, et la séance qu'il ajuste.
@@ -261,7 +274,7 @@ public final class TodayModel {
         scoreEpoch += 1
         scoreFailed = false
         apply(.scored(recovery))
-        show(TodaySession(plannedDay: session?.plannedDay ?? .noProgram, recovery: recovery, deload: session?.isDeload == true))
+        show(session?.rescored(recovery) ?? TodaySession(plannedDay: .noProgram, recovery: recovery))
     }
 
     var scoredToday: DailyRecovery? {
@@ -272,7 +285,7 @@ public final class TodayModel {
         self.session = session
         card = SessionCardState.make(session: session, score: score, directory: directory, done: live.done,
                                      runDone: live.runDone, inProgressTitle: live.inProgressTitle,
-                                     programID: profile?.activeProgramID)
+                                     programID: profile?.activeProgramID, paceSource: live.paceSource)
         updateWhy()
     }
 
@@ -283,11 +296,13 @@ public final class TodayModel {
             isShowingWhy = false
             return
         }
-        let loads = LoadPreview.adjustments(session: session, recovery: recovery, profile: profile, reading: live,
-                                            directory: directory, now: environment.now(), calendar: environment.calendar)
+        let loads = LoadPreview.adjustments(session: session, recovery: recovery, checkIn: todayCheckIn, profile: profile, reading: live,
+                                            directory: directory, now: environment.now(), calendar: environment.calendar,
+                                            painReturns: painReturns(in: live.recent))
         why = WhyContent.make(recovery: recovery, session: session, checkIn: todayCheckIn, directory: directory,
                                loadAdjustments: loads, progress: whyProgress, sleepGoalMinutes: SleepGoal.minutes(of: profile),
-                               insight: insight)
+                               insight: insight, runPace: cardPaceTarget, adaptationEnabled: profile?.adaptationEnabled ?? true,
+                               calendar: environment.calendar)
     }
 
     /// La séance de la carte vue par l'écran « Pourquoi ».
@@ -303,8 +318,17 @@ public final class TodayModel {
         let day = environment.calendar.startOfDay(for: now)
         if let lastRefreshDay, lastRefreshDay != day {
             checkIn.selection = [:]
+            feeling.selection = [:]
         }
         lastRefreshDay = day
+    }
+
+    /// Un score calculé un autre jour ne passe pas pour celui d'aujourd'hui : sans lui, la carte dit que le calcul a échoué.
+    private func dropScoreOfAnotherDay() {
+        guard let shown = scoredToday, !environment.calendar.isDate(shown.day, inSameDayAs: environment.now()) else { return }
+        score = nil
+        factors = []
+        marker = nil
     }
 
     private func apply(_ updated: TodayScore) {

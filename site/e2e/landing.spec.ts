@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FEATURES } from "../src/components/sections/features-data";
 import { FAQ } from "../src/components/sections/faq-data";
+import { GUIDE_SLUGS } from "../src/guides/slugs";
 
 const ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 const DISCLAIMER = "Pulse n'est pas un dispositif médical";
@@ -18,7 +19,7 @@ async function scrollToBottom(page: Page) {
 
 test.describe("privacy", () => {
   // Umami loads on the Vercel production build only (analyticsEnabled): local builds stay first-party.
-  for (const path of ["/", "/mentions-legales"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation", "/en/guides", "/en/guides/apple-watch-hrv"]) {
     test(`no third-party requests on ${path}`, async ({ page }) => {
       const urls: string[] = [];
       page.on("request", (request) => urls.push(request.url()));
@@ -119,7 +120,7 @@ test.describe("no JavaScript", () => {
 test.describe("360 px", () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ["/", "/mentions-legales"]) {
+  for (const path of ["/", "/en", "/mentions-legales", "/en/legal", "/guides", "/guides/sommeil-et-musculation", "/en/guides", "/en/guides/apple-watch-hrv"]) {
     test(`no horizontal scroll on ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -222,4 +223,94 @@ test("performance: Chrome reports a largest contentful paint on the home page", 
     .toBeGreaterThan(0);
   const lcp = await page.evaluate(() => (window as unknown as { __lcp: number[] }).__lcp.at(-1) ?? Infinity);
   expect(lcp).toBeLessThan(1500);
+});
+
+test.describe("English version", () => {
+  test("the raw HTML of /en is an English document that cites both versions", async ({ request }) => {
+    const html = await (await request.get("/en")).text();
+    expect(html).toMatch(/<html[^>]* lang="en"/);
+    expect(html).toContain("Your night decides");
+    expect(html).toMatch(/<link rel="canonical" href="[^"]*\/en"/);
+    expect(html).toMatch(/<link rel="alternate" hrefLang="fr" href="[^"]*"/i);
+    expect(html).toMatch(/<link rel="alternate" hrefLang="en" href="[^"]*\/en"/i);
+    expect(html).toMatch(/<link rel="alternate" hrefLang="x-default" href="[^"]*"/i);
+    expect(html).toContain("/badges/app-store-en.svg");
+    expect(html).not.toContain("/badges/app-store-fr.svg");
+  });
+
+  test("the raw HTML of / stays French and cites the English version", async ({ request }) => {
+    const html = await (await request.get("/")).text();
+    expect(html).toMatch(/<html[^>]* lang="fr"/);
+    expect(html).toMatch(/<link rel="alternate" hrefLang="en" href="[^"]*\/en"/i);
+    expect(html).toContain("/badges/app-store-fr.svg");
+    expect(html).not.toContain("uniquement en français");
+  });
+
+  test("the badge of /en opens the listing in English, and the nav leads back to French", async ({ page }) => {
+    await page.goto("/en");
+    const badge = page.getByRole("link", { name: "Download Pulse on the App Store" }).first();
+    await expect(badge).toHaveAttribute("href", /id6829265826\?l=en-GB&pt=129703446&ct=site&mt=8$/);
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Français" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  });
+
+  test("the two legal notices point at each other, and an unknown address answers 404", async ({ request }) => {
+    for (const path of ["/mentions-legales", "/en/legal"]) {
+      const legal = await (await request.get(path)).text();
+      expect(legal).toMatch(/<link rel="alternate" hrefLang="fr" href="[^"]*\/mentions-legales"/i);
+      expect(legal).toMatch(/<link rel="alternate" hrefLang="en" href="[^"]*\/en\/legal"/i);
+    }
+    expect(await (await request.get("/en/legal")).text()).toContain('lang="en"');
+    const missing = await request.get("/en/nope");
+    expect(missing.status()).toBe(404);
+    expect(await missing.text()).toContain("Pas de pouls sur cette page.");
+  });
+
+  for (const [path, destination] of [
+    ["/confidentialite", "https://d-seonay.github.io/pulse/confidentialite/"],
+    ["/support", "https://d-seonay.github.io/pulse/support/"],
+    ["/en/privacy", "https://d-seonay.github.io/pulse/confidentialite/en/"],
+    ["/en/support", "https://d-seonay.github.io/pulse/support/en/"],
+  ]) {
+    test(`${path} redirects to its GitHub Pages page`, async ({ request }) => {
+      const response = await request.get(path, { maxRedirects: 0 });
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(destination);
+    });
+  }
+});
+
+test.describe("guides", () => {
+  test("an unknown guide answers 404, in both languages", async ({ request }) => {
+    expect((await request.get("/guides/n-existe-pas")).status()).toBe(404);
+    expect((await request.get("/en/guides/does-not-exist")).status()).toBe(404);
+    // A French slug under /en is unknown too.
+    expect((await request.get("/en/guides/sommeil-et-musculation")).status()).toBe(404);
+  });
+
+  test("an English guide switches to its French translation", async ({ page }) => {
+    await page.goto("/en/guides/apple-watch-hrv");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await page.getByRole("contentinfo").getByRole("link", { name: "Français" }).click();
+    await expect(page).toHaveURL(/\/guides\/vfc-variabilite-cardiaque$/);
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  });
+
+  test("the guides page leads to every guide, and a guide to the App Store", async ({ page }) => {
+    await page.goto("/guides");
+    const cards = page.getByRole("main").getByRole("heading", { level: 2 }).getByRole("link");
+    expect(await cards.count()).toBe(GUIDE_SLUGS.fr.length);
+    await cards.first().click();
+    await expect(page).toHaveURL(/\/guides\/[a-z-]+$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.locator('a[data-umami-event-placement="guide"]')).toHaveAttribute("href", /apps\.apple\.com/);
+  });
+
+  test("a guide never scrolls sideways on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto("/guides/surcharge-progressive");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBe(0);
+  });
 });

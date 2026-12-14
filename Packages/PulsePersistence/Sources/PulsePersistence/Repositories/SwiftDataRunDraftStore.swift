@@ -8,7 +8,9 @@ import SwiftData
 /// est écrit (autre course, points retirés) est réécrit en entier.
 @ModelActor
 public actor SwiftDataRunDraftStore: RunDraftStore {
-    /// Un brouillon d'avant la V9 (tout dans l'en-tête) se relit tel quel ; `nil` si l'en-tête ou un paquet ne se relit plus.
+    /// Un brouillon d'avant la V9 (tout dans l'en-tête) se relit tel quel ; `nil` si l'en-tête ne se relit plus. Un paquet
+    /// illisible ne fait pas perdre la course (#216) : les paquets lisibles sont gardés, dans l'ordre, et le brouillon est
+    /// réécrit avec eux, pour que la sauvegarde suivante le prolonge sans compter les points perdus.
     public func load() throws -> RunDraft? {
         guard let header = try modelContext.fetch(FetchDescriptor<StoredRunDraft>()).first,
               var draft = header.decodedPayload() else { return nil }
@@ -16,11 +18,16 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         let id = header.id
         let chunks = try modelContext.fetch(FetchDescriptor<StoredRunDraftChunk>(
             predicate: #Predicate { $0.draftID == id }, sortBy: [SortDescriptor(\.order)]))
-        do {
-            draft.points = try chunks.flatMap { try $0.decodedPoints() }
-            draft.heartRates = try chunks.flatMap { try $0.decodedHeartRates() }
-        } catch {
-            return nil
+        let points = chunks.map { chunk in logger.attempt("Points d'un paquet du brouillon illisibles") { try chunk.decodedPoints() } }
+        let heartRates = chunks.map { chunk in logger.attempt("FC d'un paquet du brouillon illisibles") { try chunk.decodedHeartRates() } }
+        draft.points = points.flatMap { $0 ?? [] }
+        draft.heartRates = heartRates.flatMap { $0 ?? [] }
+        if points.contains(where: { $0 == nil }) || heartRates.contains(where: { $0 == nil }) {
+            // Une réécriture qui échoue ne retient pas la reprise : le brouillon relu est rendu, la prochaine sauvegarde réessaie.
+            logger.attempt("Brouillon de course non réécrit après un paquet illisible") {
+                try rewrite(draft)
+                try modelContext.saveOrRollback()
+            }
         }
         return draft
     }
@@ -35,13 +42,13 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         } else {
             try rewrite(draft)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func clear() throws {
         try modelContext.delete(model: StoredRunDraft.self)
         try modelContext.delete(model: StoredRunDraftChunk.self)
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Vrai si `draft` prolonge ce qui est déjà écrit en paquets : rien n'a été retiré et le dernier point écrit est à sa place.

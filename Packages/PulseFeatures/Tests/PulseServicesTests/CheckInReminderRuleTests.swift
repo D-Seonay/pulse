@@ -93,6 +93,6 @@ struct CheckInReminderRuleTests {
 
     @Test func quickAnswersAreFullCheckIns() {
         #expect(CheckInQuickAnswer.allCases.map(\.title) == ["En forme", "Moyen", "Fatigué"])
-        #expect(CheckInQuickAnswer.allCases.map { CheckInScorer.score($0.answers) } == [75, 50, 33.75])
+        #expect(CheckInQuickAnswer.allCases.map { CheckInScorer.score($0.answers) } == [75, 50, 34])
     }
 }

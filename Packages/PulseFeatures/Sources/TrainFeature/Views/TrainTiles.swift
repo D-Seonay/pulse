@@ -21,7 +21,9 @@ struct TrainTiles: View {
         layout {
             StrengthTile(subtitle: model.strengthSubtitle, spokenSubtitle: model.strengthSubtitleSpoken,
                          onOpenToday: onOpenToday, onStart: onStart)
-            RunTile(subtitle: model.runSubtitle, startLabel: model.runStartLabel, onStart: onStartRun)
+            // Un seul gros bouton noir à l'écran : « Courir » ne l'est que le jour d'une course, où il n'y a pas de « Démarrer ».
+            RunTile(subtitle: model.runSubtitle, startLabel: model.runStartLabel, isMainAction: model.runLaunchIsPlanned,
+                    onStart: onStartRun)
         }
     }
 }
@@ -74,6 +76,8 @@ private struct RunTile: View {
     let subtitle: String
     /// Ce que le bouton lance, dit à VoiceOver.
     let startLabel: String
+    /// La course est la séance du jour : son bouton est le bouton principal de l'écran ; sinon il est secondaire.
+    let isMainAction: Bool
     let onStart: () -> Void
 
     var body: some View {
@@ -92,11 +96,22 @@ private struct RunTile: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Course : \(subtitle)", bundle: .module))
                 .accessibilityIdentifier(TrainIdentifiers.runTile)
-                Button(String(localized: "Courir", bundle: .module), action: onStart)
-                    .buttonStyle(PrimaryButtonStyle())
+                runButton
                     .accessibilityLabel(startLabel)
                     .accessibilityIdentifier(TrainIdentifiers.runStart)
             }
+        }
+    }
+}
+
+private extension RunTile {
+    @ViewBuilder
+    var runButton: some View {
+        let button = Button(String(localized: "Courir", bundle: .module), action: onStart)
+        if isMainAction {
+            button.buttonStyle(PrimaryButtonStyle())
+        } else {
+            button.buttonStyle(SecondaryButtonStyle())
         }
     }
 }

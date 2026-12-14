@@ -33,7 +33,7 @@ public actor SwiftDataProfileRepository: ProfileRepository {
         let now = Date()
         stored.deletedAt = now
         stored.updatedAt = now
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Enregistre le profil avec `updatedAt` à l'heure de l'écriture et le rend tel qu'enregistré.
@@ -47,7 +47,7 @@ public actor SwiftDataProfileRepository: ProfileRepository {
         } else {
             modelContext.insert(StoredProfile(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
         return stamped
     }
 }

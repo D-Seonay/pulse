@@ -50,6 +50,8 @@ import Testing
     #expect(profile.contains("running_level,training_age,training_age_set_at,focus,"))
     let recoveries = try String(contentsOf: folder.appendingPathComponent("daily_recoveries.csv"), encoding: .utf8)
     #expect(recoveries.contains("frozen_at,original_session_chosen"))
+    let supplements = try String(contentsOf: folder.appendingPathComponent("supplements.csv"), encoding: .utf8)
+    #expect(supplements.hasPrefix("id,name,form,dose,unit,dose_per_kg,timing,"))
 }
 
 @Test func csvCarriesExerciseSettingsAndTheV3Columns() async throws {
@@ -62,7 +64,7 @@ import Testing
     let settings = try #require(tables[.exerciseSettings])
     #expect(settings.header == ["id", "content_exercise_id", "user_exercise_id", "increment_kg", "warmup_set_count",
                                 "bar_type", "rpe_enabled", "progression_enabled", "goal_weight_kg", "goal_reps", "goal_set_at",
-                                "created_at", "updated_at"])
+                                "is_favorite", "created_at", "updated_at"])
     #expect(settings.rows.count == 1)
     #expect(try #require(tables[.workoutSessions]).header.contains("exercise_notes"))
     #expect(try #require(tables[.workoutSets]).header.contains("duration_seconds"))
@@ -74,7 +76,7 @@ import Testing
     let userHeader = try #require(tables[.userExercises]).header
     #expect(["load_kind", "is_compound", "tracks_duration"].allSatisfy(userHeader.contains))
     #expect(CSVTables.readme(for: document).contains(
-        "exercise_settings.csv : réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme)"))
+        "exercise_settings.csv : réglages par exercice (incrément, échauffement, barre, RPE, progression, objectif à long terme, favori)"))
 }
 
 @Test func csvIncludesLocalHealthValues() async throws {

@@ -22,7 +22,7 @@ public actor SwiftDataSupplementRepository: SupplementRepository {
         } else {
             modelContext.insert(StoredSupplement(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
@@ -30,7 +30,7 @@ public actor SwiftDataSupplementRepository: SupplementRepository {
             return
         }
         stored.deletedAt = Date()
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func intakes(from: Date, to: Date) throws -> [SupplementIntake] {
@@ -49,13 +49,13 @@ public actor SwiftDataSupplementRepository: SupplementRepository {
         } else {
             modelContext.insert(StoredSupplementIntake(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(intakeID: UUID) throws {
         let predicate: Predicate<StoredSupplementIntake> = #Predicate { $0.id == intakeID && $0.deletedAt == nil }
         guard let stored = try modelContext.first(StoredSupplementIntake.self, where: predicate) else { return }
         stored.deletedAt = Date()
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }

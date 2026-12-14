@@ -15,6 +15,7 @@ public enum ContentRule: String, Sendable, CaseIterable {
     case rest
     case alternatives
     case riskAreas
+    case variants
     case patternPopulation
     case templateExercise
     case templateSets
@@ -28,6 +29,7 @@ public enum ContentRule: String, Sendable, CaseIterable {
     case sessionsPerWeek
     case dayID
     case hevyNames
+    case illustration
 }
 
 /// Un problème de contenu, avec l'identifiant concerné et un message lisible.
@@ -47,11 +49,13 @@ public struct ContentIssue: Sendable, Equatable, CustomStringConvertible {
 
 /// Valide une bibliothèque entière et renvoie tous les problèmes d'un coup.
 public enum ContentValidator {
-    static let expectedExerciseCount = 100
+    static let expectedExerciseCount = 101
     static let minimumPerPattern = 4
     static let allowedIncrements: Set<Double> = [1.25, 2.5, 5]
     static let allowedRests: Set<Int> = [60, 90, 120, 180]
     static let maxTextLength = 90
+    static let maxVariantNameLength = 40
+    static let maxVariants = 4
     static func isValidID(_ id: String) -> Bool {
         id.wholeMatch(of: /^[a-z0-9]+(-[a-z0-9]+)*$/) != nil
     }
@@ -75,6 +79,7 @@ public enum ContentValidator {
         }
         issues += patternPopulationIssues(in: library)
         issues += hevyNameIssues(in: library)
+        issues += IllustrationRules.issues(in: library)
         for template in library.programTemplates {
             issues += TemplateRules.issues(for: template, in: library)
         }

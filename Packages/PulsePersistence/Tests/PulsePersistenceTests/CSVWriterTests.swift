@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseLocaleTesting
 @testable import PulsePersistence
 import Testing
 
@@ -84,4 +85,31 @@ import Testing
     let profile = try #require(tables[.profile])
     #expect(profile.rows[0][profile.header.firstIndex(of: "available_plates_kg") ?? 0] == "25|20|15|10|5|2.5|1.25")
     #expect(CSVTables.readme(for: doc).contains("workout_sets.csv"))
+}
+
+/// Le bloc d'un programme (#247) sort en deux colonnes ; sans bloc, elles restent vides.
+@Test func programsCarryTheirBlock() throws {
+    var doc = ExportDocument.empty(exportedAt: Fixed.t0, appVersion: "1.0 (1)", schemaVersion: 18, contentVersion: "1.0.0", locale: "fr_FR")
+    var blocked = Sample.program(days: 1)
+    blocked.block = TrainingBlock(weeks: 6, startDayKey: "2026-12-14")
+    doc.programs = [blocked, Sample.program(days: 1)]
+    let tables = CSVTables.tables(from: doc, timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
+    let programs = try #require(tables[.programs])
+    let weeks = try #require(programs.header.firstIndex(of: "block_weeks"))
+    let start = try #require(programs.header.firstIndex(of: "block_start_day"))
+    #expect(programs.rows.map { [$0[weeks], $0[start]] } == [["6", "2026-12-14"], [nil, nil]])
+}
+
+/// Issue #269 : en anglais, l'en-tête et les descriptions du README sont traduits ; les noms de fichiers et de colonnes ne
+/// changent pas (tableurs et scripts).
+@Test func csvReadmeFollowsTheAppLanguageButNotTheColumns() {
+    let doc = ExportDocument.empty(exportedAt: Fixed.t0, appVersion: "1.0 (1)", schemaVersion: 1, contentVersion: "1.0.0", locale: "en_US")
+    let timeZone = TimeZone(identifier: "Europe/Paris") ?? .current
+    let french = CSVTables.tables(from: doc, timeZone: timeZone)
+    let (readme, english) = AppLanguage.inEnglish { (CSVTables.readme(for: doc), CSVTables.tables(from: doc, timeZone: timeZone)) }
+    #expect(readme.hasPrefix("Pulse export 1.0 (1), format pulse-export v1, schema 1,\ncontent 1.0.0, exported on "))
+    #expect(readme.contains("Units: weight in kg, distances in m, durations in minutes, rest in seconds."))
+    #expect(readme.contains("workout_sets.csv: sets of each session"))
+    #expect(!readme.contains("séances"))
+    #expect(StoreTable.exported.allSatisfy { english[$0]?.header == french[$0]?.header })
 }

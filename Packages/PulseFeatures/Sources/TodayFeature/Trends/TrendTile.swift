@@ -31,7 +31,10 @@ struct TrendTile: Equatable {
         }
         let hrv = window.map { night in night?.sdnnMs.flatMap { HRVBaseline.isValid(sdnnMs: $0) ? $0 : nil } }
         let heartRate = window.map { night in night?.restingHeartRate.flatMap { $0.isFinite && $0 > 0 ? $0 : nil } }
-        let sleep = window.map { night in night?.sleep.map { Double($0.asleepMinutes) } }
+        // Une nuit incomplète (moins de 3 h enregistrées, #197) vaut une nuit sans mesure.
+        let sleep = window.map { night in
+            night?.sleep.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0.asleepMinutes) ? nil : Double($0.asleepMinutes) }
+        }
         return [
             last(.hrv, title: String(localized: "Variabilité, 14 jours", bundle: .module), values: hrv) {
                 PulseFormat.integer($0, unit: "ms")

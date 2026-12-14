@@ -47,6 +47,20 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(try await store.image(of: photo.id) == image)
     }
 
+    /// La vignette se lit seule : l'image entière n'est pas ouverte (ici, elle n'existe même plus).
+    @Test func thumbnailIsReadWithoutTheFullImage() async throws {
+        let directory = temporaryDirectory()
+        let store = FileBodyPhotoStore(directory: directory)
+        let photo = bodyPhoto(.front)
+        let image = Sample.photoImage(seed: 3)
+        try await store.save(photo, image: image)
+        #expect(try await store.thumbnail(of: photo.id) == image.thumbnail)
+
+        try FileManager.default.removeItem(at: directory.appendingPathComponent("\(photo.id.uuidString).jpg"))
+        #expect(try await store.thumbnail(of: photo.id) == image.thumbnail)
+        #expect(try await store.thumbnail(of: UUID()) == nil, "Une photo inconnue n'a pas de vignette")
+    }
+
     @Test func saveWithSameIDReplaces() async throws {
         let store = FileBodyPhotoStore(directory: temporaryDirectory())
         let photo = bodyPhoto(.front)
@@ -142,6 +156,36 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         #expect(try await store.photos() == [kept])
         let expected = ["\(kept.id.uuidString)-thumb.jpg", "\(kept.id.uuidString).jpg", "index.json", "notes.txt"]
         #expect(files(in: directory) == expected.sorted())
+    }
+
+    /// Un export interrompu (app tuée pendant la copie) laisse son dossier de travail `.export-<uuid>`, avec des copies pleine
+    /// résolution : le balayage suivant le supprime (#288). Les autres dossiers restent.
+    @Test func interruptedExportFoldersAreSwept() async throws {
+        let directory = temporaryDirectory()
+        let store = FileBodyPhotoStore(directory: directory)
+        let kept = bodyPhoto(.front)
+        try await store.save(kept, image: Sample.photoImage(seed: 1))
+        let staging = directory.appendingPathComponent(".export-\(UUID().uuidString)/Pulse-photos-de-corps", isDirectory: true)
+        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+        try Data([1]).write(to: staging.appendingPathComponent("2026-08-01-face.jpg"))
+        let other = directory.appendingPathComponent("autre", isDirectory: true)
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        #expect(try await store.photos() == [kept])
+        #expect(!files(in: directory).contains { $0.hasPrefix(".export-") })
+        #expect(files(in: directory).contains("autre"))
+    }
+
+    /// Index illisible (iPhone verrouillé) : rien n'est balayé, pas même un dossier de travail.
+    @Test func interruptedExportFoldersStayWhileTheIndexIsUnreadable() async throws {
+        let directory = temporaryDirectory()
+        let store = FileBodyPhotoStore(directory: directory)
+        try await store.save(bodyPhoto(.front), image: Sample.photoImage(seed: 1))
+        let staging = directory.appendingPathComponent(".export-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
+        try lockIndex(in: directory)
+        defer { try? unlockIndex(in: directory) }
+        #expect(try await store.photos().isEmpty)
+        #expect(files(in: directory).contains(staging.lastPathComponent))
     }
 
     @Test func unreadableIndexRefusesWritesAndKeepsEveryPhoto() async throws {

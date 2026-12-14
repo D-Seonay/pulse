@@ -44,6 +44,19 @@ struct DayActivityLogTests {
         #expect(log.lastNotifiedDay() == nil)
     }
 
+    /// L'heure de la notification planifiée pour plus tard (#199) se relit, sur les deux journaux.
+    @Test func thePendingMorningScoreDateRoundTrips() {
+        clearSuite()
+        defer { clearSuite() }
+        let logs: [any DayActivityLog] = [UserDefaultsDayActivityLog(suiteName: suite), InMemoryDayActivityLog()]
+        for log in logs {
+            #expect(log.pendingMorningScoreDate() == nil)
+            log.markMorningScorePending(at: opened)
+            #expect(log.pendingMorningScoreDate() == opened)
+        }
+        #expect(UserDefaults(suiteName: suite)?.object(forKey: "pulse.pendingMorningScoreAt") as? Date == opened)
+    }
+
     @Test func inMemoryLogRoundTrips() {
         let log = InMemoryDayActivityLog()
         #expect(log.lastOpenedAt() == nil)

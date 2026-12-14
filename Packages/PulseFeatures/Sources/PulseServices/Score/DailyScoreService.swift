@@ -23,10 +23,12 @@ public final class DailyScoreService: Sendable {
 
     /// `plannedDay` à `nil` veut dire « programme illisible » : le score est calculé, les ajustements déjà enregistrés sont gardés.
     /// `sleepGoalMinutes` est l'objectif de sommeil du profil ; à `nil`, « profil illisible » : le score déjà enregistré pour le jour
-    /// est gardé tel quel, et sans score enregistré le calcul prend l'objectif par défaut.
-    public func update(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, now: Date) async throws -> TodayScore {
+    /// est gardé tel quel, et sans score enregistré le calcul prend l'objectif par défaut. `cycle` : la phase du cycle du jour et
+    /// les phases lutéales précédentes quand « Tenir compte de mon cycle » est allumé (#243) ; `nil` sinon.
+    public func update(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, cycle: CycleContext? = nil,
+                       now: Date) async throws -> TodayScore {
         try await queue.run {
-            try await self.score(nights: nights, plannedDay: plannedDay, sleepGoalMinutes: sleepGoalMinutes, now: now)
+            try await self.score(nights: nights, plannedDay: plannedDay, sleepGoalMinutes: sleepGoalMinutes, cycle: cycle, now: now)
         }
     }
 
@@ -53,7 +55,8 @@ public final class DailyScoreService: Sendable {
 
     // MARK: - Interne
 
-    private func score(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, now: Date) async throws -> TodayScore {
+    private func score(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, cycle: CycleContext?,
+                       now: Date) async throws -> TodayScore {
         let day = calendar.startOfDay(for: now)
         let hour = calendar.component(.hour, from: now)
         let isAfterFreeze = hour >= Self.freezeHour
@@ -70,7 +73,7 @@ public final class DailyScoreService: Sendable {
         let history = nights.filter { !calendar.isDate($0.day, inSameDayAs: day) }
         let outcome = RecoveryCalculator(calendar: calendar).compute(
             day: day, today: tonight, history: history, sleepGoalMinutes: sleepGoalMinutes ?? SleepGoal.defaultMinutes,
-            checkIn: try await checkIn(on: day)?.answers)
+            checkIn: try await checkIn(on: day)?.answers, cycle: cycle)
 
         // Un profil illisible ne fait pas retomber le score du jour sur l'objectif par défaut : le score enregistré reste.
         if sleepGoalMinutes == nil, let existing {

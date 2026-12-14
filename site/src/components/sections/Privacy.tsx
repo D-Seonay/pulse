@@ -1,52 +1,17 @@
-import type { ReactNode } from "react";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
-import { PRIVACY_URL } from "@/lib/config";
-
-type Stop = {
-  id: string;
-  where: string;
-  title: ReactNode;
-  body: string;
-  /** The stop where nothing arrives: a hollow node and a struck title. */
-  none?: boolean;
-};
-
-/** The route a night's data takes (or does not take). Each line follows the store sheet, section 1. */
-const ROUTE: Stop[] = [
-  {
-    id: "iphone",
-    where: "Sur ton iPhone",
-    title: "Apple Santé",
-    body: "Ton sommeil, ta variabilité cardiaque et ta fréquence cardiaque au repos sont lus sur ton iPhone. Pulse ne les écrit jamais dans iCloud. Tes photos de corps restent aussi sur ton iPhone, hors sauvegarde, derrière Face ID.",
-  },
-  {
-    id: "icloud",
-    where: "Dans ton iCloud privé",
-    title: "Ce que tu saisis",
-    body: "Tes séances et leurs photos, tes courses et leur tracé, tes compléments, ton journal du soir et les scores que Pulse calcule se synchronisent dans ton iCloud privé, auquel personne d'autre n'a accès.",
-  },
-  {
-    id: "serveur",
-    where: "Chez nous",
-    title: <span className="privacy-strike">Un serveur Pulse</span>,
-    body: "Il n'y en a pas. Rien ne part vers le développeur, ni vers un tiers.",
-    none: true,
-  },
-  {
-    id: "export",
-    where: "Quand tu veux",
-    title: "Tout emporter, ou tout effacer",
-    body: "Tu exportes tes données en JSON ou CSV, une course en GPX, ou tu supprimes tout, directement depuis l'app.",
-  },
-];
+import { PRIVACY_PATH } from "@/lib/config";
+import type { Locale } from "@/lib/i18n";
+import { COPY } from "./copy";
 
 /**
  * Confidentialité: the negative of the page. The section is ink with a paper
  * halftone, like a print held up as its own negative, and the data's route
- * reads top to bottom with the one stop that stays empty struck out. All the
- * text is in the served HTML.
+ * reads top to bottom with the one stop that stays empty struck out (a hollow
+ * node and a struck title). Each line follows the store sheet, section 1. All
+ * the text is in the served HTML.
  */
-export function Privacy() {
+export function Privacy({ locale = "fr" }: { locale?: Locale } = {}) {
+  const copy = COPY[locale].privacy;
   return (
     <section
       id="confidentialite"
@@ -60,33 +25,33 @@ export function Privacy() {
         <div className="lg:sticky lg:top-28 lg:self-start lg:pt-2">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-paper/65 uppercase">
             <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
-            Confidentialité
+            {copy.eyebrow}
           </p>
           <h2
             id="privacy-title"
             className="mt-5 font-display text-[clamp(2.5rem,1rem+5vw,4.75rem)] leading-[0.9] font-black tracking-[-0.05em] text-balance"
           >
-            Ta nuit reste sur ton iPhone.
+            {copy.title}
           </h2>
           <p className="mt-6 max-w-[44ch] text-[17px] leading-relaxed text-paper/75">
-            Pas de compte à créer, aucun serveur Pulse où envoyer tes données, pas de publicité, aucune analytics.
+            {copy.intro}
           </p>
           <a
-            href={PRIVACY_URL}
+            href={PRIVACY_PATH[locale]}
             target="_blank"
             rel="noopener noreferrer"
             className="focus-ring mt-8 inline-block rounded-sm text-[15px] font-medium text-paper underline decoration-paper/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-paper"
           >
-            Lire la politique de confidentialité ↗
+            {copy.policyLink}
           </a>
         </div>
 
         <ul className="privacy-route">
-          {ROUTE.map((stop) => (
+          {copy.route.map((stop) => (
             <li key={stop.id} className="privacy-stop" data-none={stop.none ? "true" : undefined}>
               <p className="font-mono text-[11px] tracking-[0.18em] text-paper/60 uppercase">{stop.where}</p>
               <h3 className="mt-2 font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-[1] font-black tracking-[-0.04em] text-balance">
-                {stop.title}
+                {stop.none ? <span className="privacy-strike">{stop.title}</span> : stop.title}
               </h3>
               <p className="mt-2.5 max-w-[48ch] text-[16px] leading-relaxed text-paper/75">{stop.body}</p>
             </li>

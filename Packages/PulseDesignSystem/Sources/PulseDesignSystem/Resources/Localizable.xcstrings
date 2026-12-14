@@ -129,6 +129,26 @@
         }
       }
     },
+    "%@ à %@ par kilomètre" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@ per kilometer"
+          }
+        }
+      }
+    },
+    "%@ à %@ par mile" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to %@ per mile"
+          }
+        }
+      }
+    },
     "%@, intensité %@." : {
       "localizations" : {
         "en" : {
@@ -633,6 +653,23 @@
         }
       }
     },
+    "Clair" : {
+      "comment" : "Choix d’apparence : clair",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clair"
+          }
+        }
+      }
+    },
     "D" : {
       "comment" : "Initiale de dimanche",
       "localizations" : {
@@ -778,6 +815,22 @@
         }
       }
     },
+    "Illustration du mouvement : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement illustration: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Illustration du mouvement : %@"
+          }
+        }
+      }
+    },
     "Retour au calme" : {
       "localizations" : {
         "fr" : {
@@ -902,6 +955,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "répétitions"
+          }
+        }
+      }
+    },
+    "Sombre" : {
+      "comment" : "Choix d’apparence : sombre",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sombre"
+          }
+        }
+      }
+    },
+    "Système" : {
+      "comment" : "Choix d’apparence : celle du système",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Système"
           }
         }
       }
@@ -2449,6 +2536,150 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Carte obsidienne"
+          }
+        }
+      }
+    },
+    "%lld pi" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ft"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pi"
+          }
+        }
+      }
+    },
+    "%lld po" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld po"
+          }
+        }
+      }
+    },
+    "%@, en pieds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, in feet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, en pieds"
+          }
+        }
+      }
+    },
+    "%@, en pouces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, in inches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, en pouces"
+          }
+        }
+      }
+    },
+    "pied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "foot"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pied"
+          }
+        }
+      }
+    },
+    "pieds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "feet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pieds"
+          }
+        }
+      }
+    },
+    "pouce" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pouce"
+          }
+        }
+      }
+    },
+    "pouces" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inches"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pouces"
+          }
+        }
+      }
+    },
+    "Non renseignée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not set"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non renseignée"
           }
         }
       }

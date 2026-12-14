@@ -15,7 +15,19 @@ public final class LiveSessionModel {
     /// Le champ édité par le clavier ; `nil` clavier fermé.
     public private(set) var focus: KeypadField?
     public private(set) var keypad = KeypadInput(field: .weight, increment: 2.5)
-    public private(set) var errorMessage: String?
+    public internal(set) var errorMessage: String?
+    /// Vrai pendant un remplacement d'exercice : un second appui dans « Remplacer » est ignoré (issue #204).
+    public internal(set) var isReplacing = false
+    /// La demande d'ouverture du minuteur de repos en plein écran (issue #184), que la vue présente. Ouvert et fermé par
+    /// `openRestFullScreen()` et `closeRestFullScreen()` (`LiveSessionModel+RestFullScreen.swift`).
+    public internal(set) var isRestFullScreen = false
+    /// Vrai entre l'apparition et la disparition du plein écran à l'écran : la veille et l'orientation suivent ce drapeau, pas
+    /// la demande.
+    @ObservationIgnored var isRestScreenShown = false
+    /// L'heure de la demande d'ouverture : restée une seconde sans affichage, elle est tenue pour perdue.
+    @ObservationIgnored var restFullScreenRequestedAt: Date?
+    /// La demande refaite au tour suivant quand l'anneau trouve une demande perdue.
+    @ObservationIgnored var restFullScreenReopen: Task<Void, Never>?
     public var isSaving: Bool { pendingChanges > 0 }
     /// Les photos de la séance, prises sous l'identifiant de la séance enregistrée (`ActiveSessionService.finish` le garde). Le
     /// récap reprend ce modèle. `nil` sans service des photos et pour une saisie après coup : la fabrique des séances passées ne
@@ -31,16 +43,25 @@ public final class LiveSessionModel {
     private(set) var reachedRestEnd: Date?
     /// La dernière seconde du compte à rebours qui a fait vibrer : la `TimelineView` peut redessiner deux fois la même seconde.
     @ObservationIgnored private var lastCountdown: RestCountdownMark?
+    /// Le son de fin de repos et les bips 3-2-1 (#186).
+    @ObservationIgnored private var restSound: RestSoundCue
+    /// Les sons de la séance ; le son des records part d'ici (`LiveSessionModel+Record.swift`).
+    @ObservationIgnored let sounds: LiveSessionSounds
+    /// Les séries qui ont déjà sonné leur record : dévalider puis revalider ne le rejoue pas.
+    @ObservationIgnored var recordSetsRung: Set<UUID> = []
 
     private struct RestCountdownMark: Equatable {
         var restStartedAt: Date
         var second: Int
     }
 
-    init(session: LiveSession, environment: LiveSessionEnvironment, haptics: LiveSessionHaptics = .system) {
+    init(session: LiveSession, environment: LiveSessionEnvironment, haptics: LiveSessionHaptics = .system,
+         sounds: LiveSessionSounds = .system) {
         self.session = session
         self.environment = environment
         self.haptics = haptics
+        self.sounds = sounds
+        restSound = RestSoundCue(sounds: sounds, preferences: environment.soundPreferences)
         photos = session.isPastEntry ? nil : environment.train.sessionPhotos.map {
             SessionPhotosModel(service: $0, sessionID: session.id, calendar: environment.calendar)
         }
@@ -53,6 +74,7 @@ public final class LiveSessionModel {
     func sync(with session: LiveSession) {
         guard pendingChanges == 0, session.id == self.session.id else { return }
         self.session = session
+        closeRestFullScreenIfRestStopped()
     }
 
     // MARK: Série
@@ -68,10 +90,17 @@ public final class LiveSessionModel {
             if await perform(.unvalidate(exercise: exercise.id, set: id)) { haptics.soft() }
         } else if let missing = Self.missingField(of: set, in: exercise) {
             focus(KeypadField(exercise: exercise.id, set: id, kind: missing))
-        } else if await perform(.validate(exercise: exercise.id, set: id)) {
+        } else {
+            let restBefore = session.rest
+            guard await perform(.validate(exercise: exercise.id, set: id)) else { return }
             haptics.validation()
             celebrateCompletion(of: exercise.id)
             if let focus, focus.set == id { moveFocus(afterValidating: focus) }
+            // Le réglage « Repos en plein écran automatiquement » : un repos qui vient de partir s'ouvre en grand.
+            if let rest = session.rest, rest != restBefore, environment.restScreen.opensAutomatically() {
+                openRestFullScreen()
+            }
+            await ringIfRecord(set: id)
         }
     }
 
@@ -212,84 +241,16 @@ public final class LiveSessionModel {
         await perform(.setRemainingLoad(exercise: exercise, weightKg: weightKg))
     }
 
-    // MARK: Remplacer
-
-    /// Les alternatives à l'exercice, planifiées avec leur charge proposée (spec M4 §19.3) ; aucune si la lecture échoue.
-    public func replacementOptions(for exercise: UUID, reason: ReplacementReason) async -> [ReplacementOption] {
-        do {
-            return try await environment.service.replacementOptions(for: exercise, reason: reason)
-        } catch {
-            errorMessage = Self.saveFailure
-            return []
-        }
-    }
-
-    /// Remplace l'exercice par une alternative déjà planifiée.
-    public func replace(_ exercise: UUID, with replacement: LiveExercise) async {
-        focus(nil)
-        await perform(.replaceExercise(exercise, with: replacement))
-    }
-
-    /// Remplace l'exercice par un exercice choisi dans la bibliothèque.
-    public func replace(_ exercise: UUID, withPicked reference: ExerciseReference, reason: ReplacementReason) async {
-        do {
-            guard let replacement = try await environment.service.replacement(for: exercise, with: reference,
-                                                                              reason: reason) else { return }
-            await replace(exercise, with: replacement)
-        } catch {
-            errorMessage = Self.saveFailure
-        }
-    }
-
-    // MARK: Repos
-
-    public func restMinus30() async {
-        await perform(.restMinus30)
-    }
-
-    public func restPlus30() async {
-        await perform(.restPlus30)
-    }
-
-    public func skipRest() async {
-        await perform(.skipRest)
-    }
-
-    /// Le temps de repos restant à `now`, ou `nil` sans repos ou une fois fini.
-    public func restRemaining(at now: Date) -> TimeInterval? {
-        guard let rest = session.rest, rest.endsAt > now else { return nil }
-        return rest.endsAt.timeIntervalSince(now)
-    }
-
-    /// L'écran appelle cette méthode à chaque seconde du repos : un tic sec pour chacune des trois dernières (3, 2, 1), une seule
-    /// fois par seconde et par repos, pour lever la tête du téléphone avant la vibration longue.
-    public func restCountdown(secondsLeft: Int) {
-        guard let rest = session.rest, (1...Self.countdownSeconds).contains(secondsLeft),
-              reachedRestEnd != rest.startedAt else { return }
-        let mark = RestCountdownMark(restStartedAt: rest.startedAt, second: secondsLeft)
-        guard lastCountdown != mark else { return }
-        lastCountdown = mark
-        haptics.tick()
-    }
-
-    static let countdownSeconds = 3
-
-    /// L'écran appelle cette méthode quand le repos arrive à sa fin : une vibration longue, une seule fois par repos.
-    public func didReachRestEnd() {
-        guard let rest = session.rest, reachedRestEnd != rest.startedAt else { return }
-        reachedRestEnd = rest.startedAt
-        haptics.restEnded()
-    }
-
     // MARK: Interne
 
     @discardableResult
-    private func perform(_ change: LiveSessionChange) async -> Bool {
+    func perform(_ change: LiveSessionChange) async -> Bool {
         pendingChanges += 1
         defer { pendingChanges -= 1 }
         do {
             session = try await environment.service.apply(change)
             errorMessage = nil
+            closeRestFullScreenIfRestStopped()
             return true
         } catch {
             errorMessage = Self.saveFailure
@@ -329,6 +290,26 @@ public final class LiveSessionModel {
         self.focus(KeypadField(exercise: exercise.id, set: next.id, kind: field.kind))
     }
 
+    static var saveFailure: String {
+        String(localized: "Pulse n'a pas pu enregistrer ta séance.", bundle: .module)
+    }
+}
+
+// MARK: - Fin du repos vue en direct
+
+extension LiveSessionModel {
+    /// Vrai quand l'écran voit le repos en cours finir en direct, et joue donc lui-même le son de fin (`RestSoundCue`) : la
+    /// notification de fin de repos arrivée au premier plan se tait. Faux sans repos, ou quand l'écran ne l'affichait plus.
+    public func isWatchingRestEnd(at now: Date) -> Bool {
+        guard let rest = session.rest else { return false }
+        return restSound.isWatchingEnd(of: rest, at: now)
+    }
+}
+
+// MARK: - Valeurs de la validation
+
+// Hors du corps de la classe, qui touche la limite de longueur de SwiftLint.
+extension LiveSessionModel {
     /// Le champ à remplir avant de valider : la charge d'un exercice à charge externe, puis les répétitions ou les secondes.
     /// Les valeurs sont celles que la validation prendrait (la proposition tant que la série n'est pas modifiée).
     private static func missingField(of set: LiveSet, in exercise: LiveExercise) -> KeypadField.Kind? {
@@ -346,20 +327,53 @@ public final class LiveSessionModel {
         case .duration: set.durationSeconds.map(Double.init)
         }
     }
-
-    private static var saveFailure: String {
-        String(localized: "Pulse n'a pas pu enregistrer ta séance.", bundle: .module)
-    }
 }
 
-// MARK: - Abandon
+// MARK: - Repos
 
 extension LiveSessionModel {
-    /// Après un abandon : une séance abandonnée sans série validée n'est pas enregistrée (`ActiveSessionService.abandon`), et
-    /// ses photos ne doivent pas rester dans iCloud. L'abandon les a supprimées, mais un ajout encore en cours pouvait en écrire
-    /// une après lui : le modèle des photos arrête ses ajouts et supprime ce qui reste. Une séance enregistrée garde ses photos.
-    func discardPhotosIfUnsaved(after abandoned: WorkoutSession) async {
-        guard abandoned.sets.isEmpty else { return }
-        await photos?.discard()
+    public func restMinus30() async {
+        await perform(.restMinus30)
+    }
+
+    public func restPlus30() async {
+        await perform(.restPlus30)
+    }
+
+    public func skipRest() async {
+        await perform(.skipRest)
+    }
+
+    /// Le temps de repos restant à `now`, ou `nil` sans repos ou une fois fini.
+    public func restRemaining(at now: Date) -> TimeInterval? {
+        guard let rest = session.rest, rest.endsAt > now else { return nil }
+        return rest.endsAt.timeIntervalSince(now)
+    }
+
+    /// L'écran appelle cette méthode à chaque seconde du repos : un tic sec pour chacune des trois dernières (3, 2, 1), une seule
+    /// fois par seconde et par repos, pour lever la tête du téléphone avant la vibration longue (et un bip avec « Bips 3-2-1 »).
+    /// Un écran qui affiche le repos doit l'appeler : le son de fin en dépend (`RestSoundCue`).
+    public func restCountdown(secondsLeft: Int) {
+        guard let rest = session.rest, (1...Self.countdownSeconds).contains(secondsLeft),
+              reachedRestEnd != rest.startedAt else { return }
+        let mark = RestCountdownMark(restStartedAt: rest.startedAt, second: secondsLeft)
+        guard lastCountdown != mark else { return }
+        lastCountdown = mark
+        haptics.tick()
+        restSound.countdown(secondsLeft: secondsLeft, of: rest, at: environment.now())
+    }
+
+    static let countdownSeconds = 3
+
+    /// L'écran appelle cette méthode quand le repos arrive à sa fin : une vibration longue et le son de fin, une seule fois par
+    /// repos, puis le plein écran se ferme. Après +30 s, la nouvelle fin le ferme aussi, sans vibrer ni sonner une deuxième fois.
+    public func didReachRestEnd() {
+        guard let rest = session.rest else { return }
+        if reachedRestEnd != rest.startedAt {
+            reachedRestEnd = rest.startedAt
+            haptics.restEnded()
+            restSound.restEnded(rest, at: environment.now())
+        }
+        closeRestFullScreen()
     }
 }

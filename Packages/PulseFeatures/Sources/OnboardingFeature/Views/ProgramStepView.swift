@@ -3,49 +3,48 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Écran 5, « Ton programme » (sans maquette) : les modèles en cartes, le recommandé en tête, puis « Je construis le mien ».
+/// Écran « Ton programme » : le modèle recommandé en grand, avec sa semaine ; les autres en lignes, rangés selon qu'ils
+/// tiennent ou non dans les séances par semaine demandées ; puis « Je construis le mien ». Chaque modèle annonce la semaine
+/// que son adoption donnera, pas celle de sa fiche.
 struct ProgramStepView: View {
     @Bindable var model: OnboardingModel
-    @Environment(\.pulseTheme) private var theme
 
     var body: some View {
+        let choices = model.programChoices
         OnboardingScreen(errorMessage: model.errorMessage) {
             OnboardingTitle(
                 title: String(localized: "Ton programme", bundle: .module),
                 subtitle: String(
-                    localized: """
-                        Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos. Celui qui colle le mieux\
-                         à ton curseur est en tête.
-                        """,
-                    bundle: .module))
+                    localized: "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos.", bundle: .module))
             WeekPreviewLegend()
-            if model.requestedRuns > 0 {
-                Text(OnboardingCopy.runsPlacement(sessions: model.profile.trainingDaysPerWeek))
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+            if let recommended = choices.recommended {
+                RecommendedProgramCard(choice: recommended, isSelected: isSelected(recommended)) { select(recommended) }
             }
-            VStack(spacing: 10) {
-                ForEach(model.templates) { template in
-                    ProgramTemplateCard(
-                        template: template, plan: model.weekPlan(for: template),
-                        isRecommended: template.id == model.recommendedTemplateID,
-                        isSelected: !model.choseCustomProgram && model.selectedTemplateID == template.id
-                    ) {
-                        model.selectedTemplateID = template.id
-                        model.choseCustomProgram = false
-                    }
-                }
-                customCard
-            }
+            group(OnboardingCopy.fittingProgramsTitle(sessions: model.profile.trainingDaysPerWeek), choices.fitting)
+            group(OnboardingCopy.largerProgramsTitle, choices.larger)
+            customCard
         } footer: {
             OnboardingButton(
-                title: model.choseCustomProgram
-                    ? String(localized: "Continuer sans programme", bundle: .module)
-                    : String(localized: "Adopter ce programme", bundle: .module),
-                identifier: OnboardingIdentifiers.programAdopt, style: PrimaryButtonStyle()
+                title: buttonTitle(choices), identifier: OnboardingIdentifiers.programAdopt, style: PrimaryButtonStyle()
             ) { await model.adoptProgram() }
+        }
+    }
+
+    /// Un groupe de modèles en lignes, sous son titre ; rien quand il est vide.
+    @ViewBuilder
+    private func group(_ title: String, _ list: [ProgramChoice]) -> some View {
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(title)
+                    .pulseEyebrow()
+                    .padding(.horizontal, 4)
+                    .accessibilityAddTraits(.isHeader)
+                PulseListCard {
+                    ForEach(list) { choice in
+                        ProgramChoiceRow(choice: choice, isSelected: isSelected(choice)) { select(choice) }
+                    }
+                }
+            }
         }
     }
 
@@ -58,15 +57,33 @@ struct ProgramStepView: View {
             isSelected: model.choseCustomProgram
         ) { model.choseCustomProgram = true }
     }
+
+    private func isSelected(_ choice: ProgramChoice) -> Bool {
+        !model.choseCustomProgram && model.selectedTemplateID == choice.id
+    }
+
+    private func select(_ choice: ProgramChoice) {
+        guard !isSelected(choice) else { return }
+        model.selectedTemplateID = choice.id
+        model.choseCustomProgram = false
+        PulseHaptics.selection()
+    }
+
+    /// « Adopter Full Body », ou « Continuer sans programme » pour « Je construis le mien ».
+    private func buttonTitle(_ choices: ProgramChoices) -> String {
+        let all = [choices.recommended].compactMap { $0 } + choices.fitting + choices.larger
+        guard !model.choseCustomProgram, let selected = all.first(where: { $0.id == model.selectedTemplateID }) else {
+            return String(localized: "Continuer sans programme", bundle: .module)
+        }
+        return OnboardingCopy.adoptTitle(programName: selected.template.name.localized)
+    }
 }
 
-/// La carte d'un modèle : nom, badge « Recommandé », résumé, séances par semaine, focus et aperçu de la semaine L à D telle que
-/// l'adoption la donnera, sorties du curseur comprises. Quand la semaine laisse des routines de côté (un modèle raccourci aux
-/// séances demandées), une ligne le dit.
-struct ProgramTemplateCard: View {
-    let template: ProgramTemplate
-    let plan: TemplateWeekPlan
-    let isRecommended: Bool
+/// La carte du modèle recommandé : nom, badge, la semaine que l'adoption donnera (en mots puis jour par jour) et, quand le
+/// modèle est raccourci aux séances demandées, ce qui reste de côté. La phrase de sa fiche n'est montrée que pour un modèle
+/// entier : raccourci, elle annoncerait des séances que la semaine n'a pas.
+struct RecommendedProgramCard: View {
+    let choice: ProgramChoice
     let isSelected: Bool
     let onSelect: () -> Void
     @Environment(\.pulseTheme) private var theme
@@ -75,21 +92,22 @@ struct ProgramTemplateCard: View {
     var body: some View {
         let palette = PulsePalette.accent(for: theme)
         let shape = RoundedRectangle(cornerRadius: PulseMetrics.radius, style: .continuous)
-        Button {
-            guard !isSelected else { return }
-            onSelect()
-            PulseHaptics.selection()
-        } label: {
+        Button(action: onSelect) {
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 10) {
                     header(palette)
-                    Text(template.summary.localized)
-                        .font(.subheadline)
-                        .foregroundStyle(PulsePalette.text2)
+                    Text(OnboardingCopy.weekSummary(strength: choice.plan.strength, runs: choice.plan.runs))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(PulsePalette.text)
                         .multilineTextAlignment(.leading)
-                    tags(plan.week)
-                    WeekPreviewRow(days: plan.week)
-                    if let note = OnboardingCopy.unplacedRoutines(plan.unplacedRoutines) {
+                    if choice.plan.unplacedRoutines == 0 {
+                        Text(choice.template.summary.localized)
+                            .font(.subheadline)
+                            .foregroundStyle(PulsePalette.text2)
+                            .multilineTextAlignment(.leading)
+                    }
+                    WeekPreviewRow(days: choice.plan.week)
+                    if let note = OnboardingCopy.unplacedRoutines(choice.plan.unplacedRoutines) {
                         Text(note)
                             .font(.footnote)
                             .foregroundStyle(PulsePalette.text2)
@@ -109,35 +127,19 @@ struct ProgramTemplateCard: View {
     /// Le nom et le badge « Recommandé » sur une ligne ; le badge passe sous le nom aux tailles d'accessibilité.
     @ViewBuilder
     private func header(_ palette: AccentPalette) -> some View {
-        let name = Text(template.name.localized)
+        let name = Text(choice.template.name.localized)
             .font(.headline)
             .foregroundStyle(PulsePalette.text)
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
                 name
-                if isRecommended { recommendedBadge(palette) }
+                recommendedBadge(palette)
             }
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 name
                 Spacer(minLength: 0)
-                if isRecommended { recommendedBadge(palette) }
-            }
-        }
-    }
-
-    /// Les séances par semaine et le focus : côte à côte, ou l'un sous l'autre quand ils ne tiennent pas sur une ligne.
-    private func tags(_ week: [WeekPreviewDay]) -> some View {
-        let sessions = String(localized: "\(ProgramWeekPreview.sessionCount(week)) séances par semaine", bundle: .module)
-        let focus = template.recommendedFor.focus.localizedName
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                tag(sessions)
-                tag(focus)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                tag(sessions)
-                tag(focus)
+                recommendedBadge(palette)
             }
         }
     }
@@ -150,14 +152,84 @@ struct ProgramTemplateCard: View {
             .frame(minHeight: 24)
             .background(palette.soft, in: Capsule())
     }
+}
 
-    private func tag(_ text: String) -> some View {
-        Text(text)
-            .font(.system(.caption, weight: .semibold))
-            .foregroundStyle(PulsePalette.text2)
-            .padding(.horizontal, 10)
-            .frame(minHeight: 24)
-            .background(PulsePalette.surface2, in: Capsule())
+/// La ligne d'un autre modèle : son nom, sa semaine en mots, la même semaine en sept petites cases et la coche du choix. Aux
+/// tailles d'accessibilité les cases passent sous le texte.
+struct ProgramChoiceRow: View {
+    let choice: ProgramChoice
+    let isSelected: Bool
+    let onSelect: () -> Void
+    @Environment(\.pulseTheme) private var theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let palette = PulsePalette.accent(for: theme)
+        Button(action: onSelect) {
+            HStack(spacing: 12) {
+                if dynamicTypeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        texts
+                        MiniWeekRow(days: choice.plan.week)
+                    }
+                    Spacer(minLength: 0)
+                } else {
+                    texts
+                    Spacer(minLength: 8)
+                    MiniWeekRow(days: choice.plan.week)
+                }
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? Color(palette.accent) : PulsePalette.muted)
+            }
+            .pulseListRow(tinted: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ProgramWeekPreview.choiceLabel(for: choice))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private var texts: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(choice.template.name.localized)
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(PulsePalette.text)
+            Text(OnboardingCopy.weekSummary(strength: choice.plan.strength, runs: choice.plan.runs))
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
+        }
+        .multilineTextAlignment(.leading)
+    }
+}
+
+/// La semaine d'une ligne, en sept petites cases : les mêmes pictogrammes que la légende, un repos en pointillés.
+struct MiniWeekRow: View {
+    let days: [WeekPreviewDay]
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(days.indices, id: \.self) { index in
+                cell(days[index].kind)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func cell(_ kind: WeekPreviewDay.Kind) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
+        if let systemImage = kind.systemImage {
+            Image(systemName: systemImage)
+                .font(.system(size: 8, weight: .semibold))
+                .foregroundStyle(kind == .run ? PulsePalette.run : PulsePalette.text)
+                .frame(width: 15, height: 15)
+                .background(kind == .run ? PulsePalette.runSoft : PulsePalette.surface2, in: shape)
+        } else {
+            shape
+                .strokeBorder(PulsePalette.muted.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                .frame(width: 15, height: 15)
+        }
     }
 }
 

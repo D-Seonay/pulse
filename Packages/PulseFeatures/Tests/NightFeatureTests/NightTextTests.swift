@@ -20,6 +20,7 @@ struct NightTextTests {
     @Test func timesSayOneOrSeveralAwakenings() {
         #expect(NightText.times(NightFixtures.typicalNight(awakenings: 1), calendar: calendar)
             == "Endormi à 23:10 · Réveillé à 06:50 · 1 réveil")
+        #expect(NightText.shortTimes(NightFixtures.typicalNight(awakenings: 1), calendar: calendar) == "23:10 → 06:50 · 1 réveil")
         #expect(NightText.times(NightFixtures.typicalNight(awakenings: 2), calendar: calendar).hasSuffix("· 2 réveils"))
         #expect(NightText.times(NightFixtures.typicalNight(awakenings: 0), calendar: calendar).hasSuffix("· aucun réveil"))
     }
@@ -73,19 +74,6 @@ struct NightTextTests {
         #expect(rows.map(\.stage) == [.deep, .core, .rem, .awake])
     }
 
-    @Test func barIsHiddenAtZeroMinutes() {
-        let empty = BreakdownRow(stage: .awake, minutes: 0, share: 0, delta: nil)
-        #expect(empty.barWidth(available: 300, minimum: 8) == 0)
-    }
-
-    @Test func barKeepsAMinimumWidthWhenPresent() {
-        let tiny = BreakdownRow(stage: .awake, minutes: 1, share: 0.002, delta: nil)
-        #expect(tiny.barWidth(available: 300, minimum: 8) == 8)
-        let half = BreakdownRow(stage: .core, minutes: 225, share: 0.5, delta: nil)
-        #expect(half.barWidth(available: 300, minimum: 8) == 150)
-        #expect(tiny.barWidth(available: 4, minimum: 8) == 4)
-    }
-
     @Test func breakdownIsEmptyWithoutStages() {
         #expect(NightText.breakdownRows(NightDetail(night: NightFixtures.typicalNight(hasStages: false), averages: nil)).isEmpty)
     }
@@ -122,6 +110,13 @@ struct NightTextTests {
 
     @Test func goalGapSaysHowMuchIsMissing() {
         #expect(NightText.goalGap(asleepMinutes: 430, goalMinutes: 480) == "Objectif 8 h · 50 min de moins")
+    }
+
+    /// Moins de 3 h enregistrées (#197) : pas d'« il manque 7 h 40 », la nuit ne se mesure pas à l'objectif.
+    @Test func goalGapOfAnIncompleteNightSaysItDoesNotCount() {
+        #expect(NightText.goalGap(asleepMinutes: 20, goalMinutes: 480) == "Trop peu de sommeil enregistré pour compter")
+        #expect(NightText.spokenGoalGap(asleepMinutes: 179, goalMinutes: 480) == "Trop peu de sommeil enregistré pour compter")
+        #expect(NightText.goalGap(asleepMinutes: 180, goalMinutes: 480) == "Objectif 8 h · 5 h de moins")
     }
 
     @Test func goalGapSaysWhenTheGoalIsMet() {

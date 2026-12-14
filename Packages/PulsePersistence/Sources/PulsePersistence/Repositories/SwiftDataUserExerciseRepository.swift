@@ -22,7 +22,7 @@ public actor SwiftDataUserExerciseRepository: UserExerciseRepository {
         } else {
             modelContext.insert(StoredUserExercise(stamped))
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
@@ -30,6 +30,6 @@ public actor SwiftDataUserExerciseRepository: UserExerciseRepository {
             return
         }
         stored.deletedAt = Date()
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }

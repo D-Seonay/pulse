@@ -5,10 +5,13 @@ import PulseServices
 /// Une feuille ouverte depuis la carte « Séance du jour ».
 public enum TodaySheet: Identifiable, Equatable {
     case mobility
+    /// « J'ai une douleur » (#245).
+    case painReport
 
     public var id: String {
         switch self {
         case .mobility: "mobility"
+        case .painReport: "painReport"
         }
     }
 }
@@ -20,7 +23,8 @@ extension TodayModel {
     public func sessionLaunch(startsOriginal: Bool) -> SessionLaunch? {
         guard case .strength = card, let day = session?.originalDay else { return nil }
         return SessionLaunch.routine(day, programID: profile?.activeProgramID, recovery: scoredToday,
-                                     originalChosen: startsOriginal, profile: profile, deload: deloadStatus)
+                                     originalChosen: startsOriginal, profile: profile, checkIn: todayCheckIn,
+                                     deload: deloadStatus, block: session?.block)
     }
 
     /// La séance telle que la carte la montre : l'originale si elle a été rétablie, l'ajustée sinon. L'app la lance aussi depuis le

@@ -40,6 +40,22 @@ struct WidgetThemeStoreTests {
         }
     }
 
+    /// L'apparence (issue #185) : Clair sans valeur écrite, réécrite seulement quand elle change, effacée avec les données.
+    @Test func appearanceDefaultsToLightAndIsRewrittenOnlyWhenItChanges() {
+        withStore { store, defaults in
+            #expect(store.readAppearance() == .light)
+            #expect(store.write(Appearance.system))
+            #expect(store.readAppearance() == .system)
+            #expect(!store.write(Appearance.system))
+            #expect(store.read() == .amber, "L'apparence ne touche pas l'ambiance")
+            defaults.set("sépia", forKey: WidgetThemeStore.appearanceKey)
+            #expect(store.readAppearance() == .light)
+            store.write(Appearance.dark)
+            store.clear()
+            #expect(store.readAppearance() == .light)
+        }
+    }
+
     @Test func anUnknownValueReadsIvory() {
         withStore { store, defaults in
             defaults.set("sépia", forKey: WidgetThemeStore.key)

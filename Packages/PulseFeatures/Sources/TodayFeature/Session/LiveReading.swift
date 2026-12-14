@@ -15,6 +15,8 @@ struct LiveReading {
     var recent: [ExerciseReference: [RecentExerciseSession]] = [:]
     /// Les exercices du jour en plateau (`PlateauDetector`) : leurs charges baissent de 10 %.
     var plateaus: Set<ExerciseReference> = []
+    /// Un jour de course : le meilleur effort récent, d'où vient l'allure cible (`RunPaceReferences`) ; `nil` sinon.
+    var paceSource: RunPaceEffort?
 }
 
 extension TodayEnvironment {
@@ -28,6 +30,11 @@ extension TodayEnvironment {
            let today = try? await workouts.sessions(from: start, to: end) {
             reading.done = DoneCard.latest(in: today)
             reading.runDone = today.contains { $0.kind == .run && $0.status == .completed }
+        }
+        if case .run = plannedDay {
+            reading.paceSource = await RunPaceReferences.best(workouts: workouts, store: runEfforts, now: now(), calendar: calendar)
+        } else {
+            reading.paceSource = nil
         }
         reading.history = [:]
         reading.settings = [:]

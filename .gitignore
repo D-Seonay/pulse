@@ -15,3 +15,6 @@ Packages/*/.build/
 *.mobileprovision
 # Worktrees des sessions Claude
 .claude/worktrees/
+# Dossiers d'outils d'IA locaux (#290)
+.agents/
+.gemini/

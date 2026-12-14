@@ -15,6 +15,8 @@ public final class StoredExerciseSettings {
     public var goalWeightKg: Double?
     public var goalReps: Int?
     public var goalSetAt: Date?
+    /// L'exercice est en favori : la bibliothèque le montre en tête (V19).
+    public var isFavorite: Bool = false
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
@@ -36,6 +38,7 @@ public final class StoredExerciseSettings {
         goalWeightKg = settings.longTermGoal?.weightKg
         goalReps = settings.longTermGoal?.reps
         goalSetAt = settings.longTermGoal?.setAt
+        isFavorite = settings.isFavorite
         updatedAt = settings.updatedAt
     }
 
@@ -43,7 +46,7 @@ public final class StoredExerciseSettings {
         ExerciseSettings(id: id, exercise: ExerciseReference(contentID: contentExerciseID, userID: userExerciseID) ?? .content(id: ""),
                          incrementKg: incrementKg, warmupSetCount: warmupSetCount, barType: barType.flatMap(BarType.init(rawValue:)),
                          rpeEnabled: rpeEnabled, progressionEnabled: progressionEnabled, longTermGoal: longTermGoal,
-                         createdAt: createdAt, updatedAt: updatedAt)
+                         isFavorite: isFavorite, createdAt: createdAt, updatedAt: updatedAt)
     }
 
     /// L'objectif à long terme, s'il a ses trois champs (un appareil plus ancien les ignore).

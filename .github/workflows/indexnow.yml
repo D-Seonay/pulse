@@ -1,0 +1,39 @@
+# Après chaque mise en ligne du site, annonce ses pages aux moteurs qui suivent IndexNow (site/scripts/indexnow.mjs).
+# Vercel publie le site tout seul à chaque push sur master qui touche site/ : le job attend que la production serve ce
+# commit (site/src/app/version.txt), puis envoie le plan du site.
+name: IndexNow
+
+on:
+  push:
+    branches: [master]
+    paths: ["site/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: indexnow
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    name: Annoncer les pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      # actions/checkout v5.1.0, épinglé par SHA : une étiquette peut être déplacée, pas un commit.
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+      - name: Attendre la mise en ligne de ce commit
+        if: github.event_name == 'push'
+        run: |
+          for attempt in $(seq 1 40); do
+            served=$(curl -fsS --max-time 10 "https://pulserecovery.app/version.txt?run=$attempt" || true)
+            if [ "$served" = "$GITHUB_SHA" ]; then echo "En ligne : $served"; exit 0; fi
+            echo "Production : ${served:-injoignable}, en attente de $GITHUB_SHA"
+            sleep 30
+          done
+          echo "Le commit n'est pas en ligne après 20 minutes." >&2
+          exit 1
+      - name: Envoyer le plan du site
+        run: node site/scripts/indexnow.mjs https://pulserecovery.app

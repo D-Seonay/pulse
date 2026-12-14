@@ -3,10 +3,10 @@ import SwiftData
 
 /// Remplit la clé de jour civil des lignes qui n'en ont pas et retire les doublons d'un même jour, le plus récent gagnant ; seulement
 /// pour les jours sûrs (clé enregistrée ou minuit pile de `calendar`), jamais sur une estimation.
-/// Les scores et check-ins en trop sont marqués supprimés (la marque part dans iCloud : les autres appareils, qui appliquent la
-/// même règle, gardent la même ligne) ; les lectures locales en trop sont supprimées pour de bon. Sans drapeau « déjà fait » :
-/// lancé à chaque ouverture du magasin, il ne fait rien quand tout est en ordre, et rattrape les lignes arrivées d'iCloud depuis
-/// un appareil resté sur une version plus ancienne.
+/// Les scores, les check-ins et les lignes de la semaine datée (V15, par programme) en trop sont marqués supprimés (la marque part
+/// dans iCloud : les autres appareils, qui appliquent la même règle, gardent la même ligne) ; les lectures locales en trop sont
+/// supprimées pour de bon. Sans drapeau « déjà fait » : lancé à chaque ouverture du magasin, il ne fait rien quand tout est en
+/// ordre, et rattrape les lignes arrivées d'iCloud depuis un appareil resté sur une version plus ancienne.
 enum DayKeyRepair {
     /// Rend vrai si quelque chose a changé (et a été enregistré).
     @discardableResult
@@ -18,6 +18,11 @@ enum DayKeyRepair {
         }
         let checkIns = try context.fetch(FetchDescriptor<StoredCheckIn>(predicate: #Predicate { $0.deletedAt == nil }))
         for duplicate in repair(checkIns, calendar: calendar) {
+            duplicate.deletedAt = now
+            duplicate.updatedAt = now
+        }
+        let scheduled = try context.fetch(FetchDescriptor<StoredScheduledDay>(predicate: #Predicate { $0.deletedAt == nil }))
+        for duplicate in ScheduledDayRows.repair(scheduled, calendar: calendar) {
             duplicate.deletedAt = now
             duplicate.updatedAt = now
         }

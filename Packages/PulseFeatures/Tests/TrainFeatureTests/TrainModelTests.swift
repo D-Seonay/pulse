@@ -3,6 +3,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 import PulseServices
+import PulseTestSupport
 import Testing
 @testable import TrainFeature
 
@@ -108,6 +109,29 @@ func pplProgram(withRun run: Bool = false) -> Program {
     #expect(model.routines.isEmpty)
     #expect(model.today == nil)
     #expect(!model.showsNoProgram)
+}
+/// Une écriture arrivée pendant une lecture (import, séance supprimée) : la relecture demandée a lieu après elle (#207).
+@MainActor @Test func trainModelRefreshDuringARefreshRereadsAfterIt() async throws {
+    let profiles = GatedProfileRepository(base: InMemoryProfileRepository())
+    let fixture = TrainFixture(profiles: profiles)
+    let model = TrainModel(environment: fixture.environment)
+    await profiles.armGate()
+    let first = Task { await model.refresh() }
+    guard await profiles.waitUntilSuspended() else {
+        Issue.record("La lecture ne s'est jamais suspendue")
+        return
+    }
+
+    // La lecture en cours a lu « aucun profil » ; le programme devient actif avant qu'elle ne finisse.
+    let program = pplProgram()
+    try await fixture.activate(program)
+    await model.refresh()
+    #expect(model.isRefreshing, "L'appel pendant la lecture rend la main sans lire")
+    await profiles.releaseGate()
+    await first.value
+
+    #expect(model.program?.id == program.id, "La relecture demandée voit le programme activé entre-temps")
+    #expect(!model.isRefreshing && model.hasLoaded)
 }
 // swiftlint:enable force_unwrapping
 

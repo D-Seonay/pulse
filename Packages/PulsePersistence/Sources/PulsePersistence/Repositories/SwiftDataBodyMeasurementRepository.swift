@@ -39,7 +39,7 @@ public actor SwiftDataBodyMeasurementRepository: BodyMeasurementRepository {
                 modelContext.insert(StoredBodyMeasurement(stamped))
             }
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     public func delete(id: UUID) throws {
@@ -51,6 +51,6 @@ public actor SwiftDataBodyMeasurementRepository: BodyMeasurementRepository {
         } else {
             return
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 }

@@ -14,13 +14,6 @@ struct BreakdownRow: Equatable, Identifiable {
 
     /// Les lignes n'existent que pour une nuit à phases : le reste sans phase s'y nomme « Sans phase ».
     var name: String { NightText.stageName(stage, hasStages: true) }
-
-    /// La largeur de la barre colorée dans une piste de `available` points. Une phase absente (0 min) n'a pas de barre, seule
-    /// la piste reste ; une phase présente garde au moins `minimum`, pour rester visible à côté des autres.
-    func barWidth(available: CGFloat, minimum: CGFloat) -> CGFloat {
-        guard minutes > 0, share > 0 else { return 0 }
-        return min(available, max(minimum, available * share))
-    }
 }
 
 /// Les textes de l'écran Nuit, affichés et parlés. Vocabulaire neutre : l'écran montre, il ne diagnostique pas.
@@ -49,12 +42,27 @@ enum NightText {
         return String(localized: "Endormi à \(asleep) · Réveillé à \(awake) · \(awakenings(night.awakenings))", bundle: .module)
     }
 
+    /// « 23:10 → 06:50 · 1 réveil » : la même ligne en court, sur l'écran ; VoiceOver garde `times`.
+    static func shortTimes(_ night: NightSleep, calendar: Calendar) -> String {
+        let asleep = PulseDateText.time(night.fellAsleep, calendar: calendar)
+        let awake = PulseDateText.time(night.wokeUp, calendar: calendar)
+        return String(localized: "\(asleep) → \(awake) · \(awakenings(night.awakenings))", bundle: .module)
+    }
+
     /// « Objectif 8 h · 50 min de moins », « Objectif 8 h atteint ».
     static func goalGap(asleepMinutes: Int, goalMinutes: Int) -> String {
+        // Une nuit incomplète (moins de 3 h enregistrées, #197) ne se mesure pas à l'objectif.
+        guard !SleepGoal.isIncompleteNight(asleepMinutes: asleepMinutes) else { return incompleteNight }
         let goal = PulseFormat.duration(minutes: goalMinutes)
         guard asleepMinutes < goalMinutes else { return String(localized: "Objectif \(goal) atteint", bundle: .module) }
         let missing = PulseFormat.duration(minutes: goalMinutes - asleepMinutes)
         return String(localized: "Objectif \(goal) · \(missing) de moins", bundle: .module)
+    }
+
+    /// Ce qui remplace l'écart à l'objectif quand trop peu de sommeil est enregistré : la nuit ne compte ni dans le score ni
+    /// dans la dette.
+    static var incompleteNight: String {
+        String(localized: "Trop peu de sommeil enregistré pour compter", bundle: .module)
     }
 
     /// « 3 h 40 de retard sur 7 nuits », « Aucun retard de sommeil sur 7 nuits » : la dette pondérée des 7 nuits (`SleepDebt`).
@@ -195,6 +203,7 @@ enum NightText {
 
     /// « Objectif 8 heures, 50 minutes de moins », « Objectif 8 heures atteint ».
     static func spokenGoalGap(asleepMinutes: Int, goalMinutes: Int) -> String {
+        guard !SleepGoal.isIncompleteNight(asleepMinutes: asleepMinutes) else { return incompleteNight }
         let goal = spokenMinutes(goalMinutes)
         guard asleepMinutes < goalMinutes else { return String(localized: "Objectif \(goal) atteint", bundle: .module) }
         let missing = spokenMinutes(goalMinutes - asleepMinutes)

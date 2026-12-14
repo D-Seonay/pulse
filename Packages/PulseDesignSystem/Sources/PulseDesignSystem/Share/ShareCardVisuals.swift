@@ -1,5 +1,20 @@
 import SwiftUI
 
+extension ShareCardContent.Visual {
+    var isHero: Bool {
+        if case .hero = self { return true }
+        return false
+    }
+
+    /// Un chiffre au centre, avec ou sans trophée : il reste sur une photo (voilée), et prend sa propre hauteur sans fond.
+    var isFigure: Bool {
+        switch self {
+        case .hero, .figure: true
+        case .none, .muscles, .route, .hypnogram, .yearGrid: false
+        }
+    }
+}
+
 /// Le chiffre d'un record, en très grand et fin, sous son étiquette mono.
 struct ShareHeroView: View {
     let value: String
@@ -27,6 +42,45 @@ struct ShareHeroView: View {
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Un chiffre du bilan de l'année, en très grand et fin, sans trophée : le nombre en grand, son unité éventuelle en petit
+/// (« 412,3 » et « t »), sous lui son étiquette mono.
+struct ShareFigureView: View {
+    let value: String
+    let label: String
+    let ink: Color
+    let muted: Color
+    let isStory: Bool
+    var weight: Font.Weight = .thin
+
+    var body: some View {
+        VStack(spacing: 10) {
+            figure
+                .foregroundStyle(ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.4)
+            Text(label)
+                .font(.system(size: 11, weight: .medium, design: .monospaced))
+                .tracking(1.6)
+                .textCase(.uppercase)
+                .foregroundStyle(muted)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var figure: Text {
+        let size: CGFloat = isStory ? 112 : 84
+        var result = AttributedString()
+        for (index, part) in ValueUnitText.parts(value).enumerated() {
+            if index > 0 { result.append(AttributedString("\u{00A0}")) }
+            var run = AttributedString(part.text)
+            run.font = part.isUnit ? .system(size: size * 0.28, weight: .light) : .system(size: size, weight: weight).monospacedDigit()
+            result.append(run)
+        }
+        return Text(result)
     }
 }
 

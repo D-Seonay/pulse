@@ -92,12 +92,16 @@ public struct WorkoutHistory: Sendable {
     private func align(_ signal: WorkoutSignal, from start: Date, to end: Date, now: Date, birthDate: Date?) async -> Bool {
         guard let cached = try? await cache.samples(kind: signal.kind, from: start, to: end),
               let sessions = try? await workouts.sessions(from: start, to: end) else { return false }
-        // Un entraînement écrit par Pulse n'est pas importé, et une séance déjà importée de cette source part comme « disparue ».
-        let samples = cached.filter { ownBundleIdentifier == nil || $0.sourceBundleID != ownBundleIdentifier }
         let imported = sessions.filter { $0.source == .appleHealth && $0.kind == signal.sessionKind }
         // Deux appareils qui importent le même entraînement avant de se synchroniser en font deux séances : celle qui porte un RPE
         // ou une note saisis dans Pulse est gardée, sinon la plus ancienne.
         let (byUUID, duplicates) = HealthImportDuplicates.split(imported, uuid: \.healthKitUUID, isPreferred: Self.isPreferred)
+        // Un entraînement écrit par Pulse n'est pas importé, et un entraînement écrit par deux apps ne l'est qu'une fois
+        // (`HealthWorkoutDuplicates`) : la séance déjà importée de l'écarté part comme « disparue », sauf si elle porte une saisie.
+        let own = cached.filter { ownBundleIdentifier == nil || $0.sourceBundleID != ownBundleIdentifier }
+        let samples = HealthWorkoutDuplicates.resolve(own) { sample in
+            sample.healthKitUUID.flatMap { byUUID[$0] }.map(Self.hasUserData) ?? false
+        }
         var changed = await delete(duplicates.map(\.id))
         var seen = Set<String>()
         for sample in samples {

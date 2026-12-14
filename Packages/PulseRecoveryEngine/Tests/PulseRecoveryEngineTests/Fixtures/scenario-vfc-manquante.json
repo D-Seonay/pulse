@@ -141,7 +141,7 @@
   "expected": {
     "outcome": "measured",
     "category": "normal",
-    "score": 83.75,
+    "score": 84,
     "calibration": "ready",
     "missing": [
       "hrv"

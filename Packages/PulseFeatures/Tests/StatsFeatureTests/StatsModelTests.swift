@@ -78,8 +78,12 @@ struct StatsModelTests {
         let service = StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries,
                                    records: personalRecords, userExercises: userExercises, library: library, calendar: calendar,
                                    now: clock)
-        environment = StatsEnvironment(service: service, train: train, calendar: calendar, now: clock,
-                                       nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock))
+        environment = StatsEnvironment(
+            service: service, train: train, calendar: calendar, now: clock,
+            nights: NightDetailService(cache: InMemoryHealthSampleCache(), calendar: calendar, now: clock),
+            fitnessAge: FitnessAgeService(
+                profiles: profiles, source: ScenarioHealthSource(scenario: .goodNight, now: now, calendar: calendar),
+                healthWasRequested: { true }, requestAccess: {}, calendar: calendar, now: clock))
     }
 
     @Test func loadFillsSnapshot() async {
@@ -110,6 +114,33 @@ struct StatsModelTests {
         #expect(await workouts.reads == 2)
     }
 
+    /// Une séance supprimée ou importée pendant que les stats se lisent : la demande de relecture n'est pas perdue (#207).
+    @Test func loadDuringALoadRereadsOnceAfterIt() async {
+        let model = StatsModel(environment: environment)
+        await workouts.armGate()
+        let first = Task { await model.load() }
+        var polls = 0
+        while !(await workouts.isSuspended) {
+            polls += 1
+            guard polls < 10_000 else {
+                Issue.record("La lecture ne s'est jamais suspendue")
+                await workouts.releaseGate()
+                await first.value
+                return
+            }
+            await Task.yield()
+        }
+
+        await model.load()
+        await model.load()
+        #expect(await workouts.reads == 1, "Les appels suivants rendent la main sans lire")
+        await workouts.releaseGate()
+        await first.value
+
+        #expect(await workouts.reads == 2, "Une seule relecture, après la première")
+        #expect(model.errorMessage == nil && model.hasLoaded)
+    }
+
     @Test func changingPeriodDuringALoadReloadsAfterIt() async {
         let model = StatsModel(environment: environment)
         await workouts.armGate()
@@ -130,6 +161,66 @@ struct StatsModelTests {
         // La relecture lancée par ce changement est ignorée par la garde : la lecture en cours doit la reprendre.
         model.period = .year
         await workouts.releaseGate()
+        await first.value
+        await model.reloadTask?.value
+
+        #expect(model.snapshot?.period == .year)
+        #expect(await workouts.reads == 2)
+        #expect(model.errorMessage == nil && model.hasLoaded)
+    }
+
+    /// L'environnement de décembre, avec un bilan de l'année qui lit ses propres séances.
+    private func decemberEnvironment(yearWorkouts: ScriptedWorkouts) throws -> StatsEnvironment {
+        let calendar = environment.calendar
+        let december = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 12)))
+        var environment = environment
+        environment.yearReview = YearReviewService(
+            profiles: InMemoryProfileRepository(), programs: InMemoryProgramRepository(), workouts: yearWorkouts,
+            recoveries: InMemoryRecoveryRepository(calendar: calendar), userExercises: InMemoryUserExerciseRepository(),
+            library: .bundled, calendar: calendar, now: { december })
+        return environment
+    }
+
+    /// Changer de période ne relit que les chiffres de la période : l'âge de forme et le bilan de l'année n'en dépendent pas.
+    /// Une relecture demandée (données changées) relit tout.
+    @Test func changingPeriodOnlyRereadsThePeriod() async throws {
+        let yearWorkouts = ScriptedWorkouts()
+        let model = StatsModel(environment: try decemberEnvironment(yearWorkouts: yearWorkouts))
+        await model.load()
+        let yearReads = await yearWorkouts.reads
+        #expect(yearReads > 0)
+
+        model.period = .year
+        await model.reloadTask?.value
+        #expect(model.snapshot?.period == .year)
+        #expect(await yearWorkouts.reads == yearReads)
+
+        await model.load()
+        #expect(await yearWorkouts.reads > yearReads)
+    }
+
+    /// En décembre, « Année » choisie pendant la lecture du bilan de l'année, après celle de la période : les cartes suivent la
+    /// pastille (#276).
+    @Test func changingPeriodDuringTheYearSummaryReloadsAfterIt() async throws {
+        let yearWorkouts = ScriptedWorkouts()
+        let model = StatsModel(environment: try decemberEnvironment(yearWorkouts: yearWorkouts), period: .quarter)
+        await yearWorkouts.armGate()
+        let first = Task { await model.load() }
+        var polls = 0
+        while !(await yearWorkouts.isSuspended) {
+            polls += 1
+            guard polls < 10_000 else {
+                Issue.record("Le bilan de l'année ne s'est jamais suspendu")
+                await yearWorkouts.releaseGate()
+                await first.value
+                return
+            }
+            await Task.yield()
+        }
+        #expect(model.snapshot?.period == .quarter && !model.hasLoaded)
+
+        model.period = .year
+        await yearWorkouts.releaseGate()
         await first.value
         await model.reloadTask?.value
 

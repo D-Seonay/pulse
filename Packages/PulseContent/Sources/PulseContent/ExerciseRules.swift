@@ -37,6 +37,7 @@ enum ExerciseRules {
         if Set(exercise.riskAreas).count != exercise.riskAreas.count {
             add(.riskAreas, "zones à risque en double")
         }
+        issues += variantIssues(for: exercise)
         issues += englishIssues(for: exercise)
         issues += alternativeIssues(for: exercise, in: library)
         return issues
@@ -58,6 +59,33 @@ enum ExerciseRules {
                                        message: "erreurs anglaises : autant que les françaises, de 90 caractères au plus"))
         }
         return issues
+    }
+
+    /// Au plus 4 prises ou variantes ; chacune a un nom court et un effet en une phrase, en français et en anglais, et ne
+    /// cite pas deux fois le même muscle.
+    private static func variantIssues(for exercise: Exercise) -> [ContentIssue] {
+        var messages: [String] = []
+        if exercise.variants.count > ContentValidator.maxVariants {
+            messages.append("\(ContentValidator.maxVariants) variantes au plus")
+        }
+        func isMissing(_ text: String?) -> Bool { (text ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+        for variant in exercise.variants {
+            let names = [variant.name.fr, variant.name.en ?? ""]
+            let effects = [variant.effect.fr, variant.effect.en ?? ""]
+            if isMissing(variant.name.fr) || isMissing(variant.name.en) || isMissing(variant.effect.fr) || isMissing(variant.effect.en) {
+                messages.append("variante « \(variant.name.fr) » : nom et effet fr et en obligatoires")
+            }
+            if names.contains(where: { $0.count > ContentValidator.maxVariantNameLength })
+                || effects.contains(where: { $0.count > ContentValidator.maxTextLength }) {
+                messages.append("variante « \(variant.name.fr) » : nom de 40 caractères et effet de 90 caractères au plus")
+            }
+            if variant.emphasis.count > 3 || Set(variant.emphasis).count != variant.emphasis.count {
+                messages.append("variante « \(variant.name.fr) » : 0 à 3 muscles mis en avant, sans doublon")
+            }
+        }
+        let names = exercise.variants.map(\.name.fr)
+        if Set(names).count != names.count { messages.append("variantes en double") }
+        return messages.map { ContentIssue(rule: .variants, subject: exercise.id, message: $0) }
     }
 
     private static func alternativeIssues(for exercise: Exercise, in library: ContentLibrary) -> [ContentIssue] {

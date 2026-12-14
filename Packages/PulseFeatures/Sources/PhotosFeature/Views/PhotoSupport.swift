@@ -21,15 +21,24 @@ extension Image {
     }
 }
 
-/// Une vignette carrée : l'image remplit la case, rognée au centre ; sans image, un fond neutre.
+/// Une vignette carrée : l'image remplit la case, rognée au centre ; sans image, un fond neutre. Avec `photoID` et `cache`, la
+/// vignette n'est décodée qu'une fois (les listes) ; sans eux, elle l'est à chaque passage (un aperçu seul à l'écran).
 struct PhotoSquare: View {
     let data: Data?
+    var photoID: UUID?
+    var cache: DecodedPhotoCache?
+
+    private var image: Image? {
+        guard let data else { return nil }
+        if let photoID, let cache { return cache.image(for: photoID, data: data) }
+        return Image(photoData: data)
+    }
 
     var body: some View {
         Color.clear
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                if let data, let image = Image(photoData: data) {
+                if let image {
                     image.resizable().scaledToFill()
                 } else {
                     PulsePalette.surface2

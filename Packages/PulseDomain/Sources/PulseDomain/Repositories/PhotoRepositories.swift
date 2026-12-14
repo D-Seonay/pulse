@@ -15,12 +15,21 @@ public protocol BodyPhotoStore: Sendable {
     /// Les photos dont le fichier existe, sans ordre garanti.
     func photos() async throws -> [BodyPhoto]
     func image(of photoID: UUID) async throws -> PhotoImage?
+    /// La vignette seule (JPEG), sans lire l'image entière : une liste de photos n'a besoin que d'elle.
+    func thumbnail(of photoID: UUID) async throws -> Data?
     /// Crée ou remplace la photo de même identifiant.
     func save(_ photo: BodyPhoto, image: PhotoImage) async throws
     func delete(photoID: UUID) async throws
     func deleteAll() async throws
     /// Écrit une archive zip des images dans `directory` et rend son URL.
     func exportArchive(to directory: URL) async throws -> URL
+}
+
+extension BodyPhotoStore {
+    /// Par défaut, la vignette de l'image lue en entier : un dépôt sur fichiers lit le seul fichier de la vignette.
+    public func thumbnail(of photoID: UUID) async throws -> Data? {
+        try await image(of: photoID)?.thumbnail
+    }
 }
 
 /// Le code de l'iPhone, qui verrouille les photos de corps.

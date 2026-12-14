@@ -11,6 +11,14 @@ public final class LiveSessionCoordinator {
     /// La séance enregistrée, pour le bandeau « Reprendre la séance » ; `nil` sans séance en cours.
     public private(set) var current: LiveSession?
     public var isPresented = false
+
+    /// La séance que le bandeau montre : celle du modèle ouvert, que chaque geste de l'écran de séance tient à jour (série
+    /// validée, repos lancé), sinon la séance relue du service. `refresh()` aligne les deux après un bouton de la Live Activity.
+    public var bannerSession: LiveSession? {
+        guard let current else { return nil }
+        guard let live = liveModel?.session, live.id == current.id else { return current }
+        return live
+    }
     public private(set) var errorMessage: String?
     /// Un avertissement affiché une seule fois par appareil (notifications refusées).
     public private(set) var notice: String?
@@ -131,10 +139,18 @@ public final class LiveSessionCoordinator {
         return flow
     }
 
+    /// Vrai quand l'écran de séance est présenté et voit le repos finir en direct : il joue alors lui-même le son de fin, et la
+    /// notification de fin de repos se tait au premier plan. Séance réduite (autre onglet) ou bandeau de repos qui ne se
+    /// redessine plus (écran recouvert) : faux, la notification sonne.
+    public func isWatchingRestEnd(at now: Date) -> Bool {
+        isPresented && liveModel?.isWatchingRestEnd(at: now) == true
+    }
+
     /// Le chevron de l'écran de séance : l'écran se ferme, la séance continue (repos, Live Activity) et le bandeau « Reprendre
     /// la séance » la rouvre sur le même modèle.
     public func minimize() {
         guard current != nil else { return }
+        liveModel?.restFullScreenDidDisappear()
         isPresented = false
     }
 
@@ -146,6 +162,9 @@ public final class LiveSessionCoordinator {
     }
 
     private func dropModels() {
+        // L'écran de séance part avec son modèle, et le minuteur en plein écran avec lui : la veille revient sans attendre la
+        // disparition de la vue.
+        liveModel?.restFullScreenDidDisappear()
         liveModel = nil
         flowModel = nil
     }

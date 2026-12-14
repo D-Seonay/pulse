@@ -187,16 +187,6 @@ struct OnboardingViewSupportTests {
 
     // MARK: - Textes
 
-    @Test func proposalNamesBothHalvesOfTheWeek() {
-        #expect(OnboardingCopy.proposal(strength: 3, runs: 2) == "Proposition : 3 séances de musculation et 2 sorties par semaine.")
-        #expect(OnboardingCopy.proposal(strength: 1, runs: 1) == "Proposition : 1 séance de musculation et 1 sortie par semaine.")
-    }
-
-    @Test func proposalOmitsAnEmptyHalf() {
-        #expect(OnboardingCopy.proposal(strength: 4, runs: 0) == "Proposition : 4 séances de musculation par semaine.")
-        #expect(OnboardingCopy.proposal(strength: 0, runs: 2) == "Proposition : 2 sorties par semaine.")
-    }
-
     private func recovery(estimated: Bool, calibration: CalibrationState, missing: [Factor] = []) -> DailyRecovery {
         DailyRecovery(
             day: OnboardingClock.now, score: 70, category: .normal, isEstimated: estimated, missingFactors: missing,
@@ -216,6 +206,7 @@ struct OnboardingViewSupportTests {
         await model.start()
         model.profile.focus = 0.9
         await model.continueFromGoals()
+        await model.continueFromConstraints()
         let all = ContentLibrary.bundled.programTemplates
         let templates = model.templates
         #expect(templates.count == all.count)

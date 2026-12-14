@@ -126,4 +126,23 @@ struct RecordBookTests {
         #expect(Set(dipsRecords.map(\.kind)) == [.maxWeight, .estimatedOneRepMax])
         #expect(result.recordSetIDs.isEmpty)
     }
+
+    /// 150 lb saisies au clavier (68,0389 kg) et 150 lb proposées par le moteur (68,04 kg, au centième) sont la même charge
+    /// (issue #196) : ni record de charge, ni record de 1RM d'un gramme, et les répétitions se comparent entre elles.
+    @Test func aLoadStoredToTheCentIsTheSameLoadAsTheTypedOne() {
+        let typed = 150 / 2.204_622_621_848_776
+        let rounded = 68.04
+        for (first, second) in [(typed, rounded), (rounded, typed)] {
+            let same = compute([session(on: day1, bench: [(first, 5)]), session(on: day2, bench: [(second, 5)])])
+            #expect(same.records.allSatisfy { $0.date == day1 })
+            #expect(same.recordSetIDs.isEmpty)
+            #expect(same.sessionRecords.isEmpty)
+
+            let moreReps = compute([session(on: day1, bench: [(first, 5)]), session(on: day2, bench: [(second, 6)])])
+            let later = moreReps.records.filter { $0.date == day2 }
+            #expect(Set(later.map(\.kind)) == [.estimatedOneRepMax, .repsAtWeight])
+            #expect(later.first { $0.kind == .repsAtWeight }?.value == 6)
+            #expect(moreReps.sessionRecords.first?.beaten.contains { $0.criterion == .maxWeight } == false)
+        }
+    }
 }

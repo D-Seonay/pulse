@@ -317,6 +317,22 @@
         }
       }
     },
+    "Aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui"
+          }
+        }
+      }
+    },
     "Aujourd'hui · %@ %@" : {
       "localizations" : {
         "en" : {
@@ -345,6 +361,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aujourd'hui, %@ %@"
+          }
+        }
+      }
+    },
+    "Bloc" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Block"
+          }
+        }
+      }
+    },
+    "Bloc de %lld semaines terminé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-week block complete"
+          }
+        }
+      }
+    },
+    "Bloc de %lld semaines à partir du %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld-week block starting %@"
           }
         }
       }
@@ -573,6 +619,46 @@
         }
       }
     },
+    "Décharge prévue cette semaine : volume −40 %, charges −10 %." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload this week: volume −40%, weights −10%."
+          }
+        }
+      }
+    },
+    "Décharge prévue la semaine du %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload the week of %@."
+          }
+        }
+      }
+    },
+    "Décharge prévue la semaine prochaine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload next week."
+          }
+        }
+      }
+    },
+    "Décharge prévue remplacée par ta décharge anticipée : la dernière semaine reste normale." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned deload replaced by your early deload: the last week stays normal."
+          }
+        }
+      }
+    },
     "Déplacer" : {
       "localizations" : {
         "en" : {
@@ -633,6 +719,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déplacée de %@"
+          }
+        }
+      }
+    },
+    "En plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En plus"
           }
         }
       }
@@ -1305,6 +1407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rattrapée %@"
+          }
+        }
+      }
+    },
+    "Relance-le depuis l'accueil ou depuis ton programme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start a new one from Today or from your program."
           }
         }
       }

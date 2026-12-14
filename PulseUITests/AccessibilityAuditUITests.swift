@@ -14,6 +14,9 @@ final class AccessibilityAuditUITests: XCTestCase {
     @MainActor
     func testEveryMainScreenPassesTheAccessibilityAudit() throws {
         let app = XCUIApplication()
+        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
+        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        app.launchEnvironment["TZ"] = "Europe/Paris"
         // Mêmes arguments que `OnboardingFlowUITests` : magasin en mémoire, Santé simulée (nuit « goodNight »), horloge figée
         // au lundi 2 novembre 2026.
         app.launchArguments = [
@@ -72,6 +75,7 @@ final class AccessibilityAuditUITests: XCTestCase {
         tapWhenHittable(app.buttons["onboarding.health.allow"], in: app)
         tapWhenHittable(app.buttons["onboarding.profile.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.goals.continue"], in: app)
+        tapWhenHittable(app.buttons["onboarding.constraints.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.program.adopt"], in: app)
         XCTAssertTrue(app.staticTexts["onboarding.calibration.score"].waitForExistence(timeout: 15))
         tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)

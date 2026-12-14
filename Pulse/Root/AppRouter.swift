@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import PulseDomain
 
@@ -5,7 +6,7 @@ import PulseDomain
 /// rappel touché ; l'écran Photos de corps, qu'ouvre le rappel de photos ; et un compteur qui change quand l'action « Pris »
 /// d'un rappel a enregistré une prise. Un lien vers l'accueil referme l'écran qui y était poussé ; le contrôle « Séance du
 /// jour » demande en plus de lancer la séance du jour. Les raccourcis Siri demandent aussi l'écran « Pourquoi » du score et
-/// le départ de la course du jour ; un rappel de coucher touché demande l'écran Nuit.
+/// le départ de la course du jour ; un rappel de coucher touché demande l'écran Nuit, celui du dimanche le bilan de la semaine.
 @MainActor
 @Observable
 final class AppRouter {
@@ -33,6 +34,9 @@ final class AppRouter {
     var pendingRunStart = false
     /// Vrai quand un rappel de photos touché demande l'écran Photos de corps : l'onglet Profil y va, puis le remet à faux.
     var opensBodyPhotos = false
+    /// Le bilan de la semaine à présenter en feuille par-dessus les onglets : le rappel du dimanche touché, ou l'entrée de
+    /// l'accueil. La feuille fermée le remet à `nil`.
+    var weekReview: WeekReviewRequest?
 
     func open(_ link: AppLink) {
         switch link {
@@ -63,6 +67,8 @@ final class AppRouter {
         case .run:
             pendingRunStart = true
             runStartRequests += 1
+        case .weekReview:
+            weekReview = WeekReviewRequest(weekStart: nil)
         }
     }
 
@@ -72,6 +78,7 @@ final class AppRouter {
         pendingWhy = false
         pendingNight = false
         pendingRunStart = false
+        weekReview = nil
     }
 
     /// Une prise vient d'être enregistrée hors de l'écran : les vues des compléments se relisent.
@@ -85,4 +92,11 @@ final class AppRouter {
         isShowingSupplements = false
         todayRootVersion += 1
     }
+}
+
+/// Une demande de bilan de la semaine : la semaine choisie (son lundi), ou `nil` pour la semaine qui se termine au moment de
+/// l'afficher (`WeekReviewCalendar.endingWeek`). Chaque demande est neuve : la même semaine redemandée rouvre la feuille.
+struct WeekReviewRequest: Identifiable, Equatable {
+    let id = UUID()
+    let weekStart: Date?
 }

@@ -62,7 +62,9 @@ enum ProfilePreviewSupport {
             appVersion: "1.0.2 (14)", privacyPolicyURL: nil, calendar: calendar, now: clock,
             bodyPhotos: BodyPhotoService(store: InMemoryBodyPhotoStore(), measurements: measurements, calendar: calendar, now: clock),
             ownerAuthentication: PreviewOwnerAuthentication(),
-            sleepPlan: { SleepPlan(profile: try? await profiles.load(), wokeUp: wokeUp, calendar: calendar) })
+            sleepPlan: { SleepPlan(profile: try? await profiles.load(), wokeUp: wokeUp, calendar: calendar) },
+            yearReview: YearReviewService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries,
+                                          userExercises: userExercises, library: library, calendar: calendar, now: clock))
     }
 
     /// Le jour `offset` (0 = aujourd'hui, négatif = passé) à l'heure donnée.

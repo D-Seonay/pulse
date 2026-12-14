@@ -7,7 +7,8 @@ enum CSVColumns {
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "first_name") { item, _ in item.firstName },
         .init(name: "sex") { $1.raw($0.sex) },
         .init(name: "birth_date") { $1.date($0.birthDate) }, .init(name: "height_cm") { $1.num($0.heightCm) },
-        .init(name: "weight_kg") { $1.num($0.weightKg) }, .init(name: "strength_level") { $1.raw($0.strengthLevel) },
+        .init(name: "weight_kg") { $1.num($0.weightKg) }, .init(name: "target_weight_kg") { $1.num($0.targetWeightKg) },
+        .init(name: "strength_level") { $1.raw($0.strengthLevel) },
         .init(name: "running_level") { $1.raw($0.runningLevel) }, .init(name: "training_age") { $1.raw($0.trainingAge) },
         .init(name: "training_age_set_at") { $1.date($0.trainingAgeSetAt) }, .init(name: "focus") { $1.num($0.focus) },
         .init(name: "training_days_per_week") { $1.int($0.trainingDaysPerWeek) },
@@ -22,6 +23,7 @@ enum CSVColumns {
         .init(name: "available_plates_kg") { $1.doubles($0.availablePlatesKg) },
         .init(name: "default_rest_seconds") { $1.int($0.defaultRestSeconds) },
         .init(name: "auto_warmup_enabled") { $1.bool($0.autoWarmupEnabled) }, .init(name: "theme") { $1.raw($0.theme) },
+        .init(name: "appearance") { $1.raw($0.appearance) },
         .init(name: "morning_score_notification") { $1.bool($0.morningScoreNotification) },
         .init(name: "morning_score_deadline_minutes") { $1.int($0.morningScoreDeadlineMinutes) },
         .init(name: "supplement_reminders_enabled") { $1.bool($0.supplementRemindersEnabled) },
@@ -42,6 +44,7 @@ enum CSVColumns {
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "name") { item, _ in item.name },
         .init(name: "template_id") { item, _ in item.templateID }, .init(name: "sessions_per_week") { $1.int($0.sessionsPerWeek) },
         .init(name: "week_layout") { $1.json($0.weekLayout) }, .init(name: "is_archived") { $1.bool($0.isArchived) },
+        .init(name: "block_weeks") { $1.int($0.block?.weeks) }, .init(name: "block_start_day") { item, _ in item.block?.startDayKey },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 
@@ -81,7 +84,7 @@ enum CSVColumns {
         .init(name: "warmup_set_count") { $1.int($0.warmupSetCount) }, .init(name: "bar_type") { $1.raw($0.barType) },
         .init(name: "rpe_enabled") { $1.bool($0.rpeEnabled) }, .init(name: "progression_enabled") { $1.bool($0.progressionEnabled) },
         .init(name: "goal_weight_kg") { $1.num($0.longTermGoal?.weightKg) }, .init(name: "goal_reps") { $1.int($0.longTermGoal?.reps) },
-        .init(name: "goal_set_at") { $1.date($0.longTermGoal?.setAt) },
+        .init(name: "goal_set_at") { $1.date($0.longTermGoal?.setAt) }, .init(name: "is_favorite") { $1.bool($0.isFavorite) },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 

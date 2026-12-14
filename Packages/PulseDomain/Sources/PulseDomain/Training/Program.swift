@@ -76,11 +76,13 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
     public var weekLayout: [UUID?]
     public var isArchived: Bool
     public var days: [RoutineDay]
+    /// Le bloc de 4 à 8 semaines qui organise le programme (#247) ; `nil` : la progression avance séance par séance, sans bloc.
+    public var block: TrainingBlock?
     public var createdAt: Date
     public var updatedAt: Date
 
     public init(id: UUID = UUID(), name: String, templateID: String? = nil, sessionsPerWeek: Int, weekLayout: [UUID?],
-                isArchived: Bool = false, days: [RoutineDay], createdAt: Date, updatedAt: Date) {
+                isArchived: Bool = false, days: [RoutineDay], block: TrainingBlock? = nil, createdAt: Date, updatedAt: Date) {
         self.id = id
         self.name = name
         self.templateID = templateID
@@ -88,11 +90,12 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
         self.weekLayout = weekLayout
         self.isArchived = isArchived
         self.days = days
+        self.block = block
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
 
-    /// Copie un modèle du bundle en programme modifiable (spec M2 §4.3).
+    /// Copie un modèle du bundle en programme modifiable (spec M2 §4.3), sans bloc : les modèles fournis en sont dispensés (#247).
     public init(template: ProgramTemplate, now: Date) {
         let days = template.days.enumerated().map { index, day in
             RoutineDay(order: index, name: day.name.localized, kind: day.kind, runType: day.run?.type,

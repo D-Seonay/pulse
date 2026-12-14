@@ -3,14 +3,15 @@ import PulseDomain
 
 /// La liste unique des types Apple Santé que Pulse lit, et la correspondance avec les signaux de la nuit.
 public enum HealthKitTypes {
-    /// Tout ce que Pulse lit : nuits, VFC, fréquences cardiaques, entraînements (avec la distance et le tracé des courses, pour
-    /// leur meilleur segment), mensurations et caractéristiques du profil.
+    /// Tout ce que Pulse lit : nuits, VFC, fréquences cardiaques, VO2 max (pour l'âge de forme), entraînements (avec la distance
+    /// et le tracé des courses, pour leur meilleur segment), mensurations et caractéristiques du profil.
     public static var read: Set<HKObjectType> {
         [
             HKCategoryType(.sleepAnalysis),
             HKQuantityType(.heartRateVariabilitySDNN),
             HKQuantityType(.restingHeartRate),
             HKQuantityType(.heartRate),
+            HKQuantityType(.vo2Max),
             HKWorkoutType.workoutType(),
             HKQuantityType(.distanceWalkingRunning),
             HKSeriesType.workoutRoute(),

@@ -2,7 +2,14 @@ import Foundation
 import PlanningFeature
 import PulseDomain
 import PulseServices
+import PulseTestSupport
 import Testing
+
+/// Compte les appels de `onDataChanged`, le rappel que la racine de l'app branche sur la relecture de ses onglets.
+@MainActor
+private final class ChangeCounter {
+    var count = 0
+}
 
 @MainActor
 struct PlanningModelTests {
@@ -24,6 +31,34 @@ struct PlanningModelTests {
         #expect(model.detail(of: model.days[6]) == "Choisi à l'inscription")
         #expect(model.today?.routine?.name == "Legs")
         #expect(model.weekdayText(model.days[0]) == "lun." && model.dayNumber(model.days[0]) == "16")
+    }
+
+    /// Une écriture arrivée pendant une lecture (import, séance supprimée) : la relecture demandée a lieu après elle (#207).
+    @Test func loadDuringALoadRereadsAfterIt() async throws {
+        let fixture = PlanningFixture()
+        let profiles = GatedProfileRepository(base: fixture.profiles)
+        let now = fixture.now
+        let service = PlanningService(profiles: profiles, programs: fixture.programs, workouts: fixture.workouts,
+                                      scheduledDays: fixture.scheduled, calendar: PlanningClock.calendar, now: { now })
+        var environment = fixture.environment
+        environment.service = service
+        let model = PlanningModel(environment: environment)
+        await profiles.armGate()
+        let first = Task { await model.load() }
+        guard await profiles.waitUntilSuspended() else {
+            Issue.record("La lecture ne s'est jamais suspendue")
+            return
+        }
+
+        // La lecture en cours a lu « aucun profil » ; le programme est adopté avant qu'elle ne finisse.
+        try await fixture.activate()
+        await model.load()
+        #expect(!model.hasLoaded, "L'appel pendant la lecture rend la main sans lire")
+        await profiles.releaseGate()
+        await first.value
+
+        #expect(model.today?.routine?.name == "Legs", "La relecture demandée voit le programme adopté entre-temps")
+        #expect(model.hasLoaded && model.errorMessage == nil)
     }
 
     @Test func destinationsOpenTheRightDetail() async throws {
@@ -77,7 +112,10 @@ struct PlanningModelTests {
         let fixture = PlanningFixture()
         try await fixture.activate()
         let run = try await fixture.log(day: 17, hour: 7, kind: .run, meters: 8_200, source: .appleHealth)
-        let model = PlanningModel(environment: fixture.environment).activityDetailModel(sessionID: run.id)
+        let changes = ChangeCounter()
+        var environment = fixture.environment
+        environment.train.onDataChanged = { changes.count += 1 }
+        let model = PlanningModel(environment: environment).activityDetailModel(sessionID: run.id)
         await model.load()
         #expect(model.metrics.map(\.value) == ["8,2 km", "45 min", "5:29 /km", "150 bpm", "7"])
         #expect(model.dateText == "mardi 17 novembre à 07:00")
@@ -89,6 +127,7 @@ struct PlanningModelTests {
         await model.save()
         let saved = try #require(try await fixture.workouts.session(id: run.id))
         #expect(saved.overallRPE == 8 && saved.note == "Vent de face" && !model.hasChanges)
+        #expect(changes.count == 1, "Le RPE compte dans la charge : les autres onglets se relisent (#207)")
     }
 
     private func track(for session: WorkoutSession, points: Int = 3, splits: Int = 1) -> RunTrack {

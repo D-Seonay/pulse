@@ -96,7 +96,7 @@ public struct MuscleStats: Sendable, Equatable {
     // swiftlint:enable function_parameter_count
 
     /// Les muscles qui ont des séries, du plus au moins travaillé ; à égalité, l'ordre de `Muscle.allCases`.
-    private static func ranked(_ weights: [Muscle: Double]) -> [MuscleLoad] {
+    static func ranked(_ weights: [Muscle: Double]) -> [MuscleLoad] {
         Muscle.allCases
             .compactMap { muscle in weights[muscle].map { MuscleLoad(muscle: muscle, sets: $0) } }
             .enumerated()

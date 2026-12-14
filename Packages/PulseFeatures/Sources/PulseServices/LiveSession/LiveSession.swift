@@ -65,6 +65,11 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     /// Le facteur des charges proposées aux exercices ajoutés ou remplacés : celui du lancement.
     public var addedLoadFactor: Double { loadFactor ?? 1 }
 
+    /// Les exercices déjà dans la séance et ceux qu'un remplacement en a retirés : changer d'exercice ne les repropose pas.
+    public var usedExercises: Set<ExerciseReference> {
+        Set(exercises.map(\.exercise) + exercises.compactMap(\.replacedExercise))
+    }
+
     /// Les séries de travail prévues, échauffement exclu.
     public var plannedWorkingSets: Int {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.setType != .warmup }.count }
@@ -73,6 +78,12 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
     /// Les séries de travail validées.
     public var doneWorkingSets: Int {
         exercises.reduce(0) { $0 + $1.sets.filter { $0.setType != .warmup && $0.completedAt != nil }.count }
+    }
+
+    /// Vrai dès qu'une série est validée, échauffement compris : c'est ce qu'une séance terminée ou abandonnée enregistre. Sans
+    /// aucune, il n'y a rien à enregistrer (issue #205).
+    public var hasValidatedSet: Bool {
+        exercises.contains { $0.sets.contains { $0.completedAt != nil } }
     }
 
     /// Le tonnage des séries validées (spec M4 §8.2).
@@ -109,27 +120,79 @@ public struct LiveSession: Sendable, Equatable, Codable, Identifiable {
         return (order[start...] + order[..<start]).first { exercises[$0.exerciseIndex].sets[$0.setIndex].completedAt == nil }
     }
 
-    /// Toutes les séries dans l'ordre de la séance. Les exercices d'un même super set alternent : A1, B1, A2, B2…
+    /// Toutes les séries dans l'ordre de la séance. Un exercice seul garde ses séries dans leur ordre. Les exercices d'un même
+    /// super set font d'abord leurs échauffements, exercice par exercice, puis alternent leurs séries de travail : A1, B1, A2,
+    /// B2… Un tour apparie les séries de même rang parmi les séries de travail, pas de même rang brut (issue #203). Un
+    /// remplaçant entré en cours de route reprend au tour de l'exercice remplacé (`roundOffset`) ; ses échauffements passent
+    /// juste avant sa première série de travail, pas avant les tours déjà faits.
     private var orderedSets: [(exerciseIndex: Int, setIndex: Int)] {
         var order: [(exerciseIndex: Int, setIndex: Int)] = []
         var start = 0
         while start < exercises.count {
-            let end = blockEnd(from: start)
-            let rounds = exercises[start..<end].map(\.sets.count).max() ?? 0
-            for round in 0..<rounds {
-                for index in start..<end where round < exercises[index].sets.count { order.append((index, round)) }
+            let block = block(containing: start)
+            if block.count == 1 {
+                order += exercises[start].sets.indices.map { (start, $0) }
+            } else {
+                order += orderedSets(ofSuperset: block)
             }
-            start = end
+            start = block.upperBound
         }
         return order
     }
 
-    /// Fin du bloc qui commence à `start` : l'exercice seul, ou les exercices voisins du même super set.
-    private func blockEnd(from start: Int) -> Int {
-        guard let group = exercises[start].supersetGroup else { return start + 1 }
-        var end = start + 1
+    private func orderedSets(ofSuperset block: Range<Int>) -> [(exerciseIndex: Int, setIndex: Int)] {
+        var order: [(exerciseIndex: Int, setIndex: Int)] = []
+        let lanes = block.map { index in
+            (index: index, offset: roundOffset(of: index), warmups: exercises[index].sets.indices.filter { !isWorking($0, of: index) },
+             working: exercises[index].sets.indices.filter { isWorking($0, of: index) })
+        }
+        for lane in lanes where lane.offset == 0 || lane.working.isEmpty {
+            order += lane.warmups.map { (lane.index, $0) }
+        }
+        for round in 0..<(lanes.map { $0.offset + $0.working.count }.max() ?? 0) {
+            for lane in lanes where lane.working.indices.contains(round - lane.offset) {
+                if round == lane.offset, lane.offset > 0 { order += lane.warmups.map { (lane.index, $0) } }
+                order.append((lane.index, lane.working[round - lane.offset]))
+            }
+        }
+        return order
+    }
+
+    /// Les tours du super set déjà faits avant la première série de travail de l'exercice : 0, sauf pour un remplaçant.
+    /// Borné des deux côtés : une valeur négative ou énorme, lue d'un JSON abîmé, ne casse ni ne ralentit l'ordre des séries.
+    private func roundOffset(of exerciseIndex: Int) -> Int {
+        min(max(0, exercises[exerciseIndex].roundOffset ?? 0), Self.maxRoundOffset)
+    }
+
+    /// Aucun super set ne fait autant de tours.
+    static let maxRoundOffset = 100
+
+    private func isWorking(_ setIndex: Int, of exerciseIndex: Int) -> Bool {
+        exercises[exerciseIndex].sets[setIndex].setType != .warmup
+    }
+
+    /// L'exercice seul, ou les exercices voisins du même super set.
+    func block(containing index: Int) -> Range<Int> {
+        guard let group = exercises[index].supersetGroup else { return index..<(index + 1) }
+        var start = index
+        while start > 0, exercises[start - 1].supersetGroup == group { start -= 1 }
+        var end = index + 1
         while end < exercises.count, exercises[end].supersetGroup == group { end += 1 }
-        return end
+        return start..<end
+    }
+
+    /// Le tour d'une série dans son super set : son rang parmi les séries de travail de l'exercice. `nil` pour un échauffement,
+    /// qui passe avant le premier tour.
+    func round(ofSet setIndex: Int, in exerciseIndex: Int) -> Int? {
+        guard isWorking(setIndex, of: exerciseIndex) else { return nil }
+        return roundOffset(of: exerciseIndex) + exercises[exerciseIndex].sets[..<setIndex].count(where: { $0.setType != .warmup })
+    }
+
+    /// Vrai quand la série de travail du tour `round` reste à faire sur l'exercice ; faux s'il n'a pas autant de séries.
+    func isRoundPending(_ round: Int, in exerciseIndex: Int) -> Bool {
+        let working = exercises[exerciseIndex].sets.filter { $0.setType != .warmup }
+        let rank = round - roundOffset(of: exerciseIndex)
+        return working.indices.contains(rank) && working[rank].completedAt == nil
     }
 
     public func encoded() throws -> Data {
@@ -184,6 +247,9 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     /// L'objectif à long terme de la fiche (issue #150), figé au lancement s'il n'était pas encore atteint : la série qui
     /// l'atteint porte sa marque. Optionnel : une séance enregistrée avant se relit sans.
     public var longTermGoal: LongTermGoal?
+    /// Pour un remplaçant entré dans un super set en cours : les tours que l'exercice remplacé avait déjà faits. Sa première
+    /// série de travail est celle du tour suivant, pas du premier. `nil` vaut 0 ; optionnel, comme `loadDrop`.
+    public var roundOffset: Int?
 
     /// Vrai quand la ligne de série montre la case du RPE.
     public var asksRPE: Bool {

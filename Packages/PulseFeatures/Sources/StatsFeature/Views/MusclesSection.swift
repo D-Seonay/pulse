@@ -5,8 +5,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Muscles (spec M7 §8) : la carte de chaleur face et dos et les huit muscles les plus travaillés, les groupes peu
-/// sollicités en couleur signal, puis l'équilibre pousser / tirer et haut / bas.
+/// La vue Muscles (spec M7 §8) : la carte de chaleur face et dos et une barre en trame par muscle travaillé, ceux des groupes
+/// peu sollicités dans la couleur signal et nommés d'une ligne sous la liste, puis l'équilibre pousser / tirer et haut / bas.
 struct MusclesSection: View {
     let muscles: MuscleStats
     let window: StatsWindow
@@ -14,51 +14,109 @@ struct MusclesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             MuscleMapCard(muscles: muscles, window: window)
-            // Sous 30 jours ou sans séance chaque semaine, aucune ligne : ni groupe délaissé, ni faux « tout va bien ».
-            if !muscles.neglected.isEmpty {
-                NeglectedCard(groups: muscles.neglected, window: window)
-            }
             BalanceCard(muscles: muscles)
         }
     }
-
-    static func setsText(_ sets: Double) -> String { StatsText.setsText(sets) }
-
-    static func inlineName(_ muscle: Muscle) -> String { StatsText.inlineName(muscle) }
 }
 
-// MARK: - Carte et plus travaillés
+// MARK: - Carte et séries par muscle
 
-/// La carte de chaleur face et dos, puis les huit muscles au plus haut total de séries pondérées.
+/// La carte de chaleur face et dos, puis une ligne par muscle : son nom, une barre en trame proportionnelle au plus travaillé
+/// et son nombre de séries pondérées, du plus au moins sollicité. Sous la liste, une ligne calme nomme les peu sollicités.
 private struct MuscleMapCard: View {
     let muscles: MuscleStats
     let window: StatsWindow
     @ScaledMetric(relativeTo: .body) private var mapHeight: CGFloat = 200
+    @ScaledMetric(relativeTo: .subheadline) private var flagDot: CGFloat = 6
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
+        let rows = MuscleRows.rows(weights: muscles.weights, neglected: muscles.neglected)
         StatsChartCard(title: String(localized: "Séries par muscle", bundle: .module), trailing: sessionsText) {
-            if muscles.top.isEmpty {
+            if rows.isEmpty {
                 StatsEmptyNote(reason: emptyReason)
             } else {
                 MuscleMapView(levels: MuscleIntensity.levels(weights: muscles.weights),
                               label: StatsText.mapSummary(top: muscles.top, period: window.period), height: mapHeight)
                     .frame(maxWidth: .infinity)
-                Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 8) {
-                    ForEach(muscles.top) { load in
-                        GridRow {
-                            Text(load.muscle.localizedName)
-                                .font(.subheadline)
-                                .foregroundStyle(PulsePalette.text)
-                            Text(MusclesSection.setsText(load.sets))
-                                .font(PulseFont.value(.subheadline))
-                                .foregroundStyle(PulsePalette.text2)
-                                .gridColumnAlignment(.trailing)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
+                list(rows)
+                // Sous 30 jours ou sans séance chaque semaine, aucune ligne : ni groupe délaissé, ni faux « tout va bien ».
+                if let names = MuscleRows.lowNames(muscles.neglected) {
+                    Divider().overlay(PulsePalette.line)
+                    lowLine(names)
                 }
             }
         }
+    }
+
+    @ViewBuilder
+    private func list(_ rows: [MuscleRow]) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            // Aux très grandes tailles, le nom et le nombre sur une ligne, la barre dessous.
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(rows) { row in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            name(row)
+                            Spacer(minLength: 8)
+                            count(row)
+                        }
+                        bar(row)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(MuscleRows.spoken(row))
+                }
+            }
+        } else {
+            Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 10) {
+                ForEach(rows) { row in
+                    GridRow {
+                        name(row)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                        bar(row)
+                        count(row)
+                            .gridColumnAlignment(.trailing)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(MuscleRows.spoken(row))
+                }
+            }
+        }
+    }
+
+    private func name(_ row: MuscleRow) -> some View {
+        Text(row.muscle.localizedName)
+            .font(.subheadline)
+            .foregroundStyle(PulsePalette.text)
+    }
+
+    /// La barre : à l'encre, ou dans la couleur signal pour un muscle peu sollicité (le mot est écrit sous la liste).
+    private func bar(_ row: MuscleRow) -> some View {
+        DotBar(fraction: row.fraction, color: row.isLow ? PulsePalette.signal : PulsePalette.ink)
+            .frame(maxWidth: .infinity)
+    }
+
+    private func count(_ row: MuscleRow) -> some View {
+        Text(PulseFormat.decimal(row.sets, maxFractionDigits: 1))
+            .font(PulseFont.value(.subheadline, weight: .regular))
+            .foregroundStyle(PulsePalette.text2)
+    }
+
+    /// « ● Peu sollicités sur 30 jours : pectoraux et abdominaux. » : un point signal, le fait en gras, les noms à la suite.
+    private func lowLine(_ names: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle()
+                .fill(PulsePalette.signal)
+                .frame(width: flagDot, height: flagDot)
+                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + flagDot * 0.3 }
+                .accessibilityHidden(true)
+            (Text(MuscleRows.lowLead(period: window.period)).fontWeight(.semibold).foregroundStyle(PulsePalette.text)
+                + Text(" \(names).").foregroundStyle(PulsePalette.text2))
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private var sessionsText: String? {
@@ -76,62 +134,15 @@ private struct MuscleMapCard: View {
     }
 }
 
-// MARK: - Peu sollicités
-
-/// Une phrase factuelle par groupe délaissé, en couleur signal ; pas de conseil de programme (spec M7 §8).
-private struct NeglectedCard: View {
-    let groups: [NeglectedGroup]
-    let window: StatsWindow
-
-    var body: some View {
-        StatsChartCard(title: String(localized: "Peu sollicités", bundle: .module)) {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(groups) { group in
-                    Text(Self.sentence(group, period: window.period))
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(PulsePalette.signal)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    /// « Tronc peu sollicité : 14 séries en 30 jours — abdominaux 8, obliques 6. » ; « … : aucune série en 30 jours. »
-    static func sentence(_ group: NeglectedGroup, period: StatsPeriod) -> String {
-        let head = headline(group.group)
-        let days = period.title
-        guard !group.muscles.isEmpty else {
-            return String(localized: "\(head) : aucune série en \(days).", bundle: .module)
-        }
-        let total = MusclesSection.setsText(group.muscles.reduce(0) { $0 + $1.sets })
-        let detail = group.muscles
-            .map { "\(MusclesSection.inlineName($0.muscle)) \(PulseFormat.decimal($0.sets, maxFractionDigits: 1))" }
-            .joined(separator: ", ")
-        return String(localized: "\(head) : \(total) en \(days) — \(detail).", bundle: .module)
-    }
-
-    /// Le groupe et son adjectif accordé.
-    private static func headline(_ group: MuscleGroup) -> String {
-        switch group {
-        case .chest: String(localized: "Pectoraux peu sollicités", bundle: .module)
-        case .back: String(localized: "Dos peu sollicité", bundle: .module)
-        case .shoulders: String(localized: "Épaules peu sollicitées", bundle: .module)
-        case .arms: String(localized: "Bras peu sollicités", bundle: .module)
-        case .legs: String(localized: "Jambes peu sollicitées", bundle: .module)
-        case .core: String(localized: "Tronc peu sollicité", bundle: .module)
-        }
-    }
-}
-
 // MARK: - Équilibre
 
-/// Pousser / tirer et haut / bas : les séries de travail de chaque côté et leur rapport, en signal hors de 0,67 – 1,5.
+/// Pousser / tirer et haut / bas : les séries de travail de chaque côté et le verdict, en signal hors de 0,67 – 1,5.
 private struct BalanceCard: View {
     let muscles: MuscleStats
 
     var body: some View {
         StatsChartCard(title: String(localized: "Équilibre", bundle: .module)) {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 10) {
                 BalanceRow(title: String(localized: "Pousser / tirer", bundle: .module),
                            spokenTitle: String(localized: "Pousser et tirer", bundle: .module),
                            first: muscles.push, second: muscles.pull, isUnbalanced: muscles.isPushPullUnbalanced,
@@ -161,8 +172,9 @@ private struct BalanceCard: View {
     }
 }
 
-/// Une ligne d'équilibre : « 18 / 9 séries » et « ratio 2 » ; sans série d'aucun côté, « Pas assez de données ». Hors de la
-/// plage équilibrée, le mot « déséquilibré » s'écrit, avec une icône : la couleur ne porte jamais seule l'information.
+/// Une ligne d'équilibre : le titre à gauche, « 18 / 9 » et « équilibré » ou « déséquilibré » à droite ; sans série d'aucun
+/// côté, « Pas assez de données ». Le verdict est un mot écrit : la couleur signal ne porte jamais seule l'information.
+/// VoiceOver dit aussi le rapport.
 private struct BalanceRow: View {
     let title: String
     let spokenTitle: String
@@ -175,45 +187,35 @@ private struct BalanceRow: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).pulseEyebrow()
-            if first == 0, second == 0 {
+        let isLarge = dynamicTypeSize.isAccessibilitySize
+        let isEmpty = first == 0 && second == 0
+        let layout = isLarge || isEmpty
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        layout {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(PulsePalette.text)
+            if isEmpty {
                 StatsEmptyNote(reason: emptyReason)
             } else {
-                values
+                if !isLarge { Spacer(minLength: 8) }
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: "\(first) / \(second)")
+                        .font(PulseFont.value(.subheadline, weight: .semibold))
+                        .foregroundStyle(PulsePalette.text)
+                    Text(isUnbalanced ? String(localized: "déséquilibré", bundle: .module)
+                        : String(localized: "équilibré", bundle: .module))
+                        .font(.footnote.weight(isUnbalanced ? .semibold : .regular))
+                        .foregroundStyle(isUnbalanced ? PulsePalette.signal : PulsePalette.text2)
+                }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(StatsText.balanceSpoken(title: spokenTitle, first: first, second: second, isUnbalanced: isUnbalanced,
                                                     emptyReason: emptyReason, firstMissing: firstMissing,
                                                     secondMissing: secondMissing))
-    }
-
-    private var values: some View {
-        let isLarge = dynamicTypeSize.isAccessibilitySize
-        let layout = isLarge
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return layout {
-            Text(String(localized: "\(first) / \(second) séries", bundle: .module))
-                .font(PulseFont.value(.title3))
-                .foregroundStyle(PulsePalette.text)
-                .fixedSize(horizontal: false, vertical: true)
-            if !isLarge { Spacer(minLength: 8) }
-            VStack(alignment: isLarge ? .leading : .trailing, spacing: 2) {
-                Text(StatsText.balanceRatioText(first: first, second: second, firstMissing: firstMissing,
-                                                secondMissing: secondMissing))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(isUnbalanced ? PulsePalette.signal : PulsePalette.text2)
-                    .multilineTextAlignment(isLarge ? .leading : .trailing)
-                    .fixedSize(horizontal: false, vertical: true)
-                if isUnbalanced {
-                    Label(String(localized: "déséquilibré", bundle: .module), systemImage: "exclamationmark.triangle")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(PulsePalette.signal)
-                }
-            }
-        }
     }
 }
 

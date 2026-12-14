@@ -26,6 +26,7 @@ extension CSVColumns {
         .init(name: "core_minutes") { $1.int($0.coreMinutes) }, .init(name: "rem_minutes") { $1.int($0.remMinutes) },
         .init(name: "unspecified_minutes") { $1.int($0.unspecifiedMinutes) },
         .init(name: "awake_minutes") { $1.int($0.awakeMinutes) },
+        .init(name: "fell_asleep_at") { $1.date($0.fellAsleep) }, .init(name: "woke_up_at") { $1.date($0.wokeUp) },
         .init(name: "missing_factors") { $1.list($0.missingFactors) }, .init(name: "calibration") { $1.calibration($0.calibration) },
         .init(name: "adjustments") { $1.json($0.adjustments) }, .init(name: "frozen_at") { $1.date($0.frozenAt) },
         .init(name: "original_session_chosen") { item, format in item.originalSessionChosen.map(format.bool) },
@@ -45,9 +46,17 @@ extension CSVColumns {
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 
+    static let painEpisodes: [CSVColumn<PainEpisode>] = [
+        .init(name: "id") { $1.uuid($0.id) }, .init(name: "area") { $1.raw($0.area) },
+        .init(name: "intensity") { $1.raw($0.intensity) }, .init(name: "started_at") { $1.date($0.startedAt) },
+        .init(name: "last_asked_at") { $1.date($0.lastAskedAt) }, .init(name: "healed_at") { $1.date($0.healedAt) },
+        .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
+    ]
+
     static let supplements: [CSVColumn<Supplement>] = [
         .init(name: "id") { $1.uuid($0.id) }, .init(name: "name") { item, _ in item.name }, .init(name: "form") { $1.raw($0.form) },
-        .init(name: "dose") { $1.num($0.dose) }, .init(name: "unit") { $1.raw($0.unit) }, .init(name: "timing") { $1.raw($0.timing) },
+        .init(name: "dose") { $1.num($0.dose) }, .init(name: "unit") { $1.raw($0.unit) },
+        .init(name: "dose_per_kg") { $1.num($0.dosePerKg) }, .init(name: "timing") { $1.raw($0.timing) },
         .init(name: "time_of_day_minutes") { $1.int($0.timeOfDayMinutes) }, .init(name: "days") { $1.raw($0.days) },
         .init(name: "custom_weekdays") { $1.list($0.customWeekdays) }, .init(name: "stock_doses") { $1.num($0.stockDoses) },
         .init(name: "low_stock_threshold") { $1.num($0.lowStockThreshold) },

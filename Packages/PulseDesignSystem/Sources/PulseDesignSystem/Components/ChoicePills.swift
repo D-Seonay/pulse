@@ -110,10 +110,56 @@ public struct MultiChoicePills<Value: Hashable>: View {
     }
 }
 
+/// Une échelle à choix unique sur une seule ligne : des cases de même largeur, de la pire réponse à la meilleure. La case
+/// montre un repère court (« 1 » à « 5 ») ; `spokenLabel` en donne le sens à VoiceOver (« Bon »).
+public struct ScalePills<Value: Hashable>: View {
+    /// Une case de l'échelle : sa valeur, le repère qu'elle montre et ce que VoiceOver en dit.
+    public struct Option {
+        public let value: Value
+        public let label: String
+        public let spokenLabel: String
+
+        public init(value: Value, label: String, spokenLabel: String) {
+            self.value = value
+            self.label = label
+            self.spokenLabel = spokenLabel
+        }
+    }
+
+    private let options: [Option]
+    @Binding private var selection: Value?
+    private let groupLabel: String?
+
+    public init(options: [Option], selection: Binding<Value?>, groupLabel: String? = nil) {
+        self.options = options
+        _selection = selection
+        self.groupLabel = groupLabel
+    }
+
+    public var body: some View {
+        HStack(spacing: 6) {
+            ForEach(options.indices, id: \.self) { index in
+                let option = options[index]
+                PillButton(
+                    label: option.label, spokenLabel: option.spokenLabel, isSelected: selection == option.value,
+                    fillsWidth: true
+                ) {
+                    guard selection != option.value else { return }
+                    selection = option.value
+                    PulseHaptics.selection()
+                }
+            }
+        }
+        .modifier(PillGroupModifier(label: groupLabel))
+    }
+}
+
 struct PillButton: View {
     let label: String
     var spokenLabel: String?
     let isSelected: Bool
+    /// Vrai dans une échelle : la pilule prend sa part de la ligne au lieu de la largeur de son texte.
+    var fillsWidth = false
     let action: () -> Void
     @Environment(\.pulseTheme) private var theme
 
@@ -123,8 +169,8 @@ struct PillButton: View {
             Text(label)
                 .font(.footnote.weight(isSelected ? .heavy : .semibold))
                 .foregroundStyle(isSelected ? Color(palette.accentInk) : PulsePalette.text2)
-                .padding(.horizontal, 16)
-                .frame(minHeight: PillAccessibility.minHeight)
+                .padding(.horizontal, fillsWidth ? 0 : 16)
+                .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: PillAccessibility.minHeight)
                 .background {
                     if isSelected {
                         Capsule().fill(Color(palette.accent))

@@ -116,6 +116,7 @@ struct LiveExerciseCard: View {
 
     private var details: some View {
         LiveExerciseDetails(exercise: exercise, supersetLabel: model.session.supersetLabel(of: exercise.id),
+                            movement: LiveMovement(reference: exercise.exercise, library: model.train.library),
                             onEditNote: editNote) {
             Task { await model.restoreLoads(exercise: exercise.id) }
         }
@@ -146,9 +147,15 @@ struct LiveExerciseCard: View {
             Button(action: editNote) {
                 Label(String(localized: "Note", bundle: .module), systemImage: "note.text")
             }
-            Picker(String(localized: "Incrément", bundle: .module), selection: incrementBinding) {
-                ForEach(Self.incrementChoices(), id: \.self) { Text(Self.incrementText($0)).tag($0) }
+            // Sous-menu titré : en liste à plat, les poids s'affichaient sans dire à quoi ils servent.
+            Picker(selection: incrementBinding) {
+                Section(String(localized: "Pas des boutons − et + et des hausses de charge proposées", bundle: .module)) {
+                    ForEach(Self.incrementChoices(), id: \.self) { Text(Self.incrementText($0)).tag($0) }
+                }
+            } label: {
+                Label(String(localized: "Incrément de charge", bundle: .module), systemImage: "plusminus")
             }
+            .pickerStyle(.menu)
             if exercise.warmupPlan != nil {
                 Picker(String(localized: "Échauffement", bundle: .module), selection: warmupBinding) {
                     Text(String(localized: "Automatique", bundle: .module)).tag(Int?.none)

@@ -59,22 +59,6 @@
         }
       }
     },
-    "%@ : %@ en %@ — %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: %@ in %@ — %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : %@ en %@ — %@."
-          }
-        }
-      }
-    },
     "%@ : %@, %@." : {
       "localizations" : {
         "en" : {
@@ -123,22 +107,6 @@
         }
       }
     },
-    "%@ : aucune série en %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@: no sets in %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ : aucune série en %@."
-          }
-        }
-      }
-    },
     "%@ : pas encore couru." : {
       "localizations" : {
         "en" : {
@@ -167,6 +135,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ au poids du corps"
+          }
+        }
+      }
+    },
+    "%@ au-dessus de ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over your goal"
           }
         }
       }
@@ -203,6 +181,26 @@
         }
       }
     },
+    "%@ cette semaine. Chaque séance compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ this week. Every workout counts."
+          }
+        }
+      }
+    },
+    "%@ courus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ run"
+          }
+        }
+      }
+    },
     "%@ et %@" : {
       "localizations" : {
         "en" : {
@@ -215,6 +213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ et %@"
+          }
+        }
+      }
+    },
+    "%@ millilitres par kilo et par minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ milliliters per kilogram per minute"
           }
         }
       }
@@ -267,6 +275,22 @@
         }
       }
     },
+    "%@ sur l'année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ over the year."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sur l'année."
+          }
+        }
+      }
+    },
     "%@ série" : {
       "localizations" : {
         "en" : {
@@ -295,6 +319,110 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ séries"
+          }
+        }
+      }
+    },
+    "%@ soulevés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ lifted"
+          }
+        }
+      }
+    },
+    "%@ sous ton objectif" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ under your goal"
+          }
+        }
+      }
+    },
+    "%@ sur %lld prévues. Chaque séance compte." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ out of %lld planned. Every workout counts."
+          }
+        }
+      }
+    },
+    "%@ t" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ t"
+          }
+        }
+      }
+    },
+    "%@ vs %lld j préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. %lld d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs %lld j préc."
+          }
+        }
+      }
+    },
+    "%@ vs an préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. year"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs an préc."
+          }
+        }
+      }
+    },
+    "%@ vs sem. passée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs last wk"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs sem. passée"
+          }
+        }
+      }
+    },
+    "%@ vs semaine préc." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vs prev. week"
           }
         }
       }
@@ -379,6 +507,22 @@
         }
       }
     },
+    "%@, %@, peu sollicité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, underworked"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@, peu sollicité"
+          }
+        }
+      }
+    },
     "%lld" : {
       "localizations" : {
         "en" : {
@@ -395,34 +539,302 @@
         }
       }
     },
-    "%lld / %lld séries" : {
+    "%lld ans" : {
       "localizations" : {
         "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld sets"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
+                }
+              }
+            }
           }
         },
         "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld / %lld séries"
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans"
+                }
+              }
+            }
           }
         }
       }
     },
-    "%lld depuis le %@" : {
+    "%lld ans de moins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de moins"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de moins"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de moins qu'il y a trois mois" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger than three months ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger than three months ago"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de moins qu'il y a trois mois"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de moins qu'il y a trois mois"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de moins que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year younger than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years younger than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de moins que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de moins que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de plus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de plus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de plus qu'il y a trois mois" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older than three months ago"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older than three months ago"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de plus qu'il y a trois mois"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de plus qu'il y a trois mois"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans de plus que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year older than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years older than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld an de plus que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ans de plus que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld ans ou moins" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld since %@"
+            "value" : "%lld years or younger"
           }
-        },
-        "fr" : {
+        }
+      }
+    },
+    "%lld ans ou plus" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld depuis le %@"
+            "value" : "%lld years or older"
           }
         }
       }
@@ -499,6 +911,134 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld jours d'entraînement"
+          }
+        }
+      }
+    },
+    "%lld mesures, la dernière le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld measurements, the latest on %@"
+          }
+        }
+      }
+    },
+    "%lld points de moins que la semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point less than the previous week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points less than the previous week"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point de moins que la semaine précédente"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points de moins que la semaine précédente"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld points de plus que la semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point more than the previous week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points more than the previous week"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point de plus que la semaine précédente"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points de plus que la semaine précédente"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld records"
+          }
+        }
+      }
+    },
+    "%lld records battus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld PR set"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld PRs set"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld records battus"
           }
         }
       }
@@ -659,6 +1199,16 @@
         }
       }
     },
+    "%lld sur %lld prévues" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld of %lld planned"
+          }
+        }
+      }
+    },
     "%lld/%lld exercice" : {
       "localizations" : {
         "en" : {
@@ -779,6 +1329,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 jour d'entraînement"
+          }
+        }
+      }
+    },
+    "1 mesure sur 90 jours, le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 measurement in 90 days, on %@"
+          }
+        }
+      }
+    },
+    "1 mesure, le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 measurement, on %@"
+          }
+        }
+      }
+    },
+    "1 record" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 record"
+          }
+        }
+      }
+    },
+    "1 record battu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 PR set"
           }
         }
       }
@@ -1051,6 +1641,972 @@
         }
       }
     },
+    "Année %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Year %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Année %@"
+          }
+        }
+      }
+    },
+    "Ce que ton corps a enregistré." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What your body recorded."
+          }
+        }
+      }
+    },
+    "Ce que tu as déplacé cette année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What you moved this year."
+          }
+        }
+      }
+    },
+    "Chargement de ton année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading your year"
+          }
+        }
+      }
+    },
+    "Corps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body"
+          }
+        }
+      }
+    },
+    "Corps." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Body."
+          }
+        }
+      }
+    },
+    "En séries de travail : une série compte entière pour le muscle principal, à moitié pour les autres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In working sets: a set counts in full for the main muscle, half for the others."
+          }
+        }
+      }
+    },
+    "FC repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resting HR"
+          }
+        }
+      }
+    },
+    "Les muscles que tu as le plus travaillés." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The muscles you trained the most."
+          }
+        }
+      }
+    },
+    "Ma régularité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My consistency"
+          }
+        }
+      }
+    },
+    "Mes muscles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My muscles"
+          }
+        }
+      }
+    },
+    "Mes records" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My PRs"
+          }
+        }
+      }
+    },
+    "Mon année %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon année %@"
+          }
+        }
+      }
+    },
+    "Mon année avec Pulse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My year with Pulse"
+          }
+        }
+      }
+    },
+    "Mon corps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My body"
+          }
+        }
+      }
+    },
+    "Mon volume" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "My volume"
+          }
+        }
+      }
+    },
+    "Ouvre le bilan de ton année, page par page" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens your year in review, page by page"
+          }
+        }
+      }
+    },
+    "Page %lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld of %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Page %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Pas encore assez de séances cette année pour la raconter." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough workouts this year to tell it yet."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire ton année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your year."
+          }
+        }
+      }
+    },
+    "Réessayer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try again"
+          }
+        }
+      }
+    },
+    "Régularité." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consistency."
+          }
+        }
+      }
+    },
+    "Sur l'année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over the year"
+          }
+        }
+      }
+    },
+    "Ta meilleure série : %@ d'affilée, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your longest streak: %@ in a row, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta meilleure série : %@ d'affilée, %@."
+          }
+        }
+      }
+    },
+    "Ta meilleure série d'affilée, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your longest streak in a row, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta meilleure série d'affilée, %@."
+          }
+        }
+      }
+    },
+    "Tes muscles les plus travaillés : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your most trained muscles: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes muscles les plus travaillés : %@."
+          }
+        }
+      }
+    },
+    "Tes plus grands progrès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your biggest gains"
+          }
+        }
+      }
+    },
+    "Tes plus grands progrès en 1RM estimé : %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your biggest gains in estimated 1RM: %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes plus grands progrès en 1RM estimé : %@."
+          }
+        }
+      }
+    },
+    "Ton année %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton année %@"
+          }
+        }
+      }
+    },
+    "Ton année %@ avec Pulse. %@ : %@, %@ d'entraînement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ with Pulse. %@: %@, %@ of training."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton année %@ avec Pulse. %@ : %@, %@ d'entraînement."
+          }
+        }
+      }
+    },
+    "Ton année %@ en un coup d'œil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your %@ at a glance."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton année %@ en un coup d'œil."
+          }
+        }
+      }
+    },
+    "Ton année avec Pulse" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your year with Pulse"
+          }
+        }
+      }
+    },
+    "Ton mois le plus régulier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your most consistent month"
+          }
+        }
+      }
+    },
+    "Ton mois le plus régulier : %@, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your most consistent month: %@, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton mois le plus régulier : %@, %@."
+          }
+        }
+      }
+    },
+    "VFC" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HRV"
+          }
+        }
+      }
+    },
+    "Voilà ton année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That was your year."
+          }
+        }
+      }
+    },
+    "Volume de l'année." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume of the year."
+          }
+        }
+      }
+    },
+    "d'après ta VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "based on your VO2 max"
+          }
+        }
+      }
+    },
+    "d'entraînement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "of training"
+          }
+        }
+      }
+    },
+    "depuis le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "since %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "depuis le %@"
+          }
+        }
+      }
+    },
+    "depuis le début de l'année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "since the start of the year"
+          }
+        }
+      }
+    },
+    "en courant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "running"
+          }
+        }
+      }
+    },
+    "jour en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "day in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jour en %@"
+          }
+        }
+      }
+    },
+    "jours en %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "days in %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jours en %@"
+          }
+        }
+      }
+    },
+    "jours entraînés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "training days"
+          }
+        }
+      }
+    },
+    "meilleure série" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "longest streak"
+          }
+        }
+      }
+    },
+    "record battu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PR set"
+          }
+        }
+      }
+    },
+    "records battus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRs set"
+          }
+        }
+      }
+    },
+    "semaine d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "week in a row"
+          }
+        }
+      }
+    },
+    "semaines d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "weeks in a row"
+          }
+        }
+      }
+    },
+    "soulevées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lifted"
+          }
+        }
+      }
+    },
+    "soulevés" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lifted"
+          }
+        }
+      }
+    },
+    "toute l'année" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "all year"
+          }
+        }
+      }
+    },
+    "À partager si tu veux, à garder pour toi sinon." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share it if you like, or keep it to yourself."
+          }
+        }
+      }
+    },
+    "à l'échec" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "failure"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à l'échec"
+          }
+        }
+      }
+    },
+    "Aiguë, 7 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acute, 7d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aiguë, 7 j"
+          }
+        }
+      }
+    },
+    "Aucune nuit mesurée cette semaine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No night measured this week."
+          }
+        }
+      }
+    },
+    "Aucune séance prévue pour l'instant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No workout planned yet."
+          }
+        }
+      }
+    },
+    "Aucune série %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No %@ sets."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série %@."
+          }
+        }
+      }
+    },
+    "Aucune série de %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No sets of %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune série de %@."
+          }
+        }
+      }
+    },
+    "Bilan de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly review"
+          }
+        }
+      }
+    },
+    "Bilans de la semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weekly reviews"
+          }
+        }
+      }
+    },
+    "Chaque semaine du lundi au dimanche, avec les mêmes chiffres que tes statistiques." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each week from Monday to Sunday, with the same numbers as your stats."
+          }
+        }
+      }
+    },
+    "Chargement des bilans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading reviews"
+          }
+        }
+      }
+    },
+    "Chron., 28 j" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chronic, 28d"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chron., 28 j"
+          }
+        }
+      }
+    },
+    "Comme la semaine précédente" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as the previous week"
+          }
+        }
+      }
+    },
+    "d'échauffement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "warm-up"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d'échauffement"
+          }
+        }
+      }
+    },
+    "de musculation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "strength"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de musculation"
+          }
+        }
+      }
+    },
+    "Début de séance le plus fréquent : %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Most common workout start: %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début de séance le plus fréquent : %@"
+          }
+        }
+      }
+    },
+    "dégressive" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "drop"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dégressive"
+          }
+        }
+      }
+    },
+    "En cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In progress"
+          }
+        }
+      }
+    },
+    "Fermer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        }
+      }
+    },
+    "Les huit dernières semaines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The last eight weeks"
+          }
+        }
+      }
+    },
+    "normale" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "working"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "normale"
+          }
+        }
+      }
+    },
+    "Objectif %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal %@"
+          }
+        }
+      }
+    },
+    "Ouvre le bilan de cette semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens this week's review"
+          }
+        }
+      }
+    },
+    "par semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "per week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par semaine"
+          }
+        }
+      }
+    },
+    "Pas de score cette semaine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No score this week."
+          }
+        }
+      }
+    },
+    "Pas de score la semaine d'avant" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No score the week before"
+          }
+        }
+      }
+    },
+    "Peu sollicités sur %@ :" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Underworked over %@:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peu sollicités sur %@ :"
+          }
+        }
+      }
+    },
+    "Âge de forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fitness age"
+          }
+        }
+      }
+    },
     "Allure" : {
       "localizations" : {
         "en" : {
@@ -1079,6 +2635,166 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assiduité"
+          }
+        }
+      }
+    },
+    "au moins %lld ans de moins" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year younger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years younger"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de moins"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de moins"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "au moins %lld ans de moins que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year younger than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years younger than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de moins que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de moins que ton âge"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "au moins %lld ans de plus" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year older"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years older"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de plus"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de plus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "au moins %lld ans de plus que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld year older than your age"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "at least %lld years older than your age"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld an de plus que ton âge"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "au moins %lld ans de plus que ton âge"
+                }
+              }
+            }
           }
         }
       }
@@ -1143,6 +2859,16 @@
         }
       }
     },
+    "Aucune mesure de VO2 max sur les 90 derniers jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No VO2 max measurement in the last 90 days."
+          }
+        }
+      }
+    },
     "Aujourd'hui" : {
       "localizations" : {
         "en" : {
@@ -1187,6 +2913,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aussi : %@."
+          }
+        }
+      }
+    },
+    "Autoriser la VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow VO2 max"
           }
         }
       }
@@ -1255,18 +2991,22 @@
         }
       }
     },
-    "Bras peu sollicités" : {
+    "C'est ton âge" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Arms underworked"
+            "value" : "Same as your age"
           }
-        },
-        "fr" : {
+        }
+      }
+    },
+    "Ce qui fait bouger le chiffre" : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bras peu sollicités"
+            "value" : "What moves the number"
           }
         }
       }
@@ -1287,22 +3027,6 @@
         }
       }
     },
-    "Charge aiguë, 7 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acute load, 7d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge aiguë, 7 j"
-          }
-        }
-      }
-    },
     "Charge aiguë, 7 jours" : {
       "localizations" : {
         "en" : {
@@ -1315,22 +3039,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charge aiguë, 7 jours"
-          }
-        }
-      }
-    },
-    "Charge chronique, 28 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chronic load, 28d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge chronique, 28 j"
           }
         }
       }
@@ -1447,6 +3155,16 @@
         }
       }
     },
+    "Chargement de l'âge de forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loading fitness age"
+          }
+        }
+      }
+    },
     "Chargement des statistiques" : {
       "localizations" : {
         "en" : {
@@ -1459,6 +3177,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chargement des statistiques"
+          }
+        }
+      }
+    },
+    "comme il y a trois mois" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "same as three months ago"
+          }
+        }
+      }
+    },
+    "Comment c'est calculé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How it is worked out"
+          }
+        }
+      }
+    },
+    "Connecter Apple Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connect Apple Health"
           }
         }
       }
@@ -1539,22 +3287,6 @@
         }
       }
     },
-    "Discipline" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Activity"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discipline"
-          }
-        }
-      }
-    },
     "Distance courue" : {
       "localizations" : {
         "en" : {
@@ -1583,22 +3315,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distance roulée"
-          }
-        }
-      }
-    },
-    "Dos peu sollicité" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Back underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos peu sollicité"
           }
         }
       }
@@ -1875,22 +3591,6 @@
         }
       }
     },
-    "Heure habituelle" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Usual time"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heure habituelle"
-          }
-        }
-      }
-    },
     "Heures de sommeil" : {
       "localizations" : {
         "en" : {
@@ -1935,6 +3635,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hier, %@"
+          }
+        }
+      }
+    },
+    "Hommes et femmes confondus : précise ton sexe dans ton profil pour un repère plus juste." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Men and women together: add your sex in your profile for a closer benchmark."
           }
         }
       }
@@ -1995,22 +3705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il y a %lld jours, %@"
-          }
-        }
-      }
-    },
-    "Jambes peu sollicitées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Legs underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jambes peu sollicitées"
           }
         }
       }
@@ -2079,6 +3773,26 @@
         }
       }
     },
+    "L'Apple Watch estime ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple Watch estimates your VO2 max during an outdoor walk, run or hike of at least 20 minutes."
+          }
+        }
+      }
+    },
+    "L'endurance régulière : marcher vite, courir, rouler, nager, semaine après semaine. Le chiffre bouge lentement, sur des semaines : une seule séance ne le change pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular endurance work: brisk walking, running, cycling, swimming, week after week. The number moves slowly, over weeks: a single session won't change it."
+          }
+        }
+      }
+    },
     "La date et les valeurs du point touché s'affichent au-dessus de la courbe." : {
       "localizations" : {
         "fr" : {
@@ -2091,6 +3805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The date and values of the touched point appear above the curve."
+          }
+        }
+      }
+    },
+    "Le chiffre se précisera avec les prochaines sorties." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The number will sharpen with your next outings."
           }
         }
       }
@@ -2183,6 +3907,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lundi en haut"
+          }
+        }
+      }
+    },
+    "Médiane de %lld mesures sur 90 jours. Dernière mesure le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Median of %lld measurements over 90 days. Last measurement on %@"
           }
         }
       }
@@ -2303,6 +4037,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Moins"
+          }
+        }
+      }
+    },
+    "Moyenne à ton âge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average at your age"
+          }
+        }
+      }
+    },
+    "Moyenne des femmes de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average for women aged %@"
+          }
+        }
+      }
+    },
+    "Moyenne des hommes de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average for men aged %@"
+          }
+        }
+      }
+    },
+    "Moyenne des hommes et des femmes de %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average for men and women aged %@"
+          }
+        }
+      }
+    },
+    "Moyennes de référence : registre FRIEND (Kaminsky et al., Mayo Clinic Proceedings, 2015), tests d'effort sur tapis aux États-Unis." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reference averages: FRIEND registry (Kaminsky et al., Mayo Clinic Proceedings, 2015), treadmill exercise tests in the United States."
           }
         }
       }
@@ -2451,6 +4235,16 @@
         }
       }
     },
+    "Ouvre le détail du calcul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens how it is worked out"
+          }
+        }
+      }
+    },
     "Partager ce record" : {
       "localizations" : {
         "en" : {
@@ -2499,6 +4293,16 @@
         }
       }
     },
+    "Pas encore d'âge de forme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No fitness age yet"
+          }
+        }
+      }
+    },
     "Pas encore de semaine réussie" : {
       "localizations" : {
         "en" : {
@@ -2515,34 +4319,12 @@
         }
       }
     },
-    "Pectoraux peu sollicités" : {
+    "Pile ton objectif" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chest underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pectoraux peu sollicités"
-          }
-        }
-      }
-    },
-    "Peu sollicités" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Peu sollicités"
+            "value" : "Right on your goal"
           }
         }
       }
@@ -2595,6 +4377,16 @@
         }
       }
     },
+    "Préparation du bilan" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preparing your review"
+          }
+        }
+      }
+    },
     "Profond" : {
       "localizations" : {
         "en" : {
@@ -2611,22 +4403,6 @@
         }
       }
     },
-    "Profond, sans détail" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deep, no detail"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Profond, sans détail"
-          }
-        }
-      }
-    },
     "Progression" : {
       "localizations" : {
         "en" : {
@@ -2639,6 +4415,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Progression"
+          }
+        }
+      }
+    },
+    "Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge (hommes et femmes confondus : ton profil ne précise pas ton sexe)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse compares your VO2 max, estimated by Apple Watch and read from Apple Health, with the average VO2 max of people of each age (men and women together: your profile doesn't give your sex)."
+          }
+        }
+      }
+    },
+    "Pulse compare ta VO2 max, estimée par l'Apple Watch et lue dans Apple Santé, à la VO2 max moyenne des gens de chaque âge, du même sexe que toi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse compares your VO2 max, estimated by Apple Watch and read from Apple Health, with the average VO2 max of people of each age and of your sex."
+          }
+        }
+      }
+    },
+    "Pulse le calcule à partir de la VO2 max d'Apple Santé. Autorise sa lecture pour l'afficher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse works it out from the VO2 max in Apple Health. Allow Pulse to read it to see yours."
+          }
+        }
+      }
+    },
+    "Pulse le calcule à partir de la VO2 max d'Apple Santé. Connecte Apple Santé pour l'afficher." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse works it out from the VO2 max in Apple Health. Connect Apple Health to see yours."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire ta VO2 max dans Apple Santé. Tire l'écran vers le bas pour réessayer." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your VO2 max from Apple Health. Pull down to try again."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu lire tes bilans." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't read your reviews."
           }
         }
       }
@@ -2671,6 +4507,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Période"
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu préparer ton bilan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't prepare your review."
+          }
+        }
+      }
+    },
+    "que ton âge" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "than your age"
+          }
+        }
+      }
+    },
+    "Renseigne ta date de naissance dans les paramètres de ton profil pour comparer avec ton âge." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add your date of birth in your profile settings to compare with your age."
+          }
+        }
+      }
+    },
+    "Repère d'entraînement, pas un avis médical." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A training benchmark, not medical advice."
+          }
+        }
+      }
+    },
+    "Repos, vacances ou imprévu : ça fait partie du chemin. Ta prochaine séance t'attend quand tu veux." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest, holidays or the unexpected: it's all part of the journey. Your next workout is there whenever you want."
           }
         }
       }
@@ -2979,6 +4865,48 @@
         }
       }
     },
+    "Score moyen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average score"
+          }
+        }
+      }
+    },
+    "Séances de musculation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Strength workouts"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances de musculation"
+          }
+        }
+      }
+    },
+    "Séances, tous sports" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workouts, all sports"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séances, tous sports"
+          }
+        }
+      }
+    },
     "Semaine" : {
       "localizations" : {
         "en" : {
@@ -2991,6 +4919,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semaine"
+          }
+        }
+      }
+    },
+    "Semaine calme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calm week"
+          }
+        }
+      }
+    },
+    "Semaine complète" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full week"
+          }
+        }
+      }
+    },
+    "Semaine de décharge : séances allégées jusqu'au %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deload week: lighter workouts until %@."
           }
         }
       }
@@ -3027,6 +4985,16 @@
         }
       }
     },
+    "Semaine suivante" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next week"
+          }
+        }
+      }
+    },
     "Semi-marathon" : {
       "localizations" : {
         "en" : {
@@ -3039,6 +5007,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Semi-marathon"
+          }
+        }
+      }
+    },
+    "Si la tienne est celle d'une personne moyenne de 32 ans, ton âge de forme est 32 ans. Il va de 20 à 80 ans : au-delà, Pulse écrit « 20 ans ou moins » ou « 80 ans ou plus »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If yours matches the average 32-year-old, your fitness age is 32 years. It runs from 20 to 80 years: beyond that, Pulse writes “20 years or younger” or “80 years or older”."
+          }
+        }
+      }
+    },
+    "Si tu en as fait récemment, vérifie que Pulse peut lire la VO2 max dans Réglages › Santé › Accès aux données." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you did one recently, check that Pulse can read VO2 max in Settings › Health › Data Access."
           }
         }
       }
@@ -3363,6 +5351,64 @@
         }
       }
     },
+    "Ta charge est élevée : une semaine de décharge t'est proposée sur l'accueil." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your load is high: a deload week is suggested on the Today screen."
+          }
+        }
+      }
+    },
+    "Ta VO2 max" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your VO2 max"
+          }
+        }
+      }
+    },
+    "Ton âge, %lld ans" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your age, %lld"
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton âge, %lld an"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Ton âge, %lld ans"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Ton premier bilan arrive dimanche soir." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your first review arrives on Sunday evening."
+          }
+        }
+      }
+    },
     "Tonnage" : {
       "localizations" : {
         "en" : {
@@ -3411,18 +5457,62 @@
         }
       }
     },
-    "Tronc peu sollicité" : {
+    "Toutes tes séances prévues sont faites. Bien joué." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Core underworked"
+            "value" : "Every planned workout is done. Well done."
           }
-        },
-        "fr" : {
+        }
+      }
+    },
+    "Une séance cette semaine, c'est toujours ça de gagné. Tu reprends le rythme à ton allure." : {
+      "localizations" : {
+        "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tronc peu sollicité"
+            "value" : "One workout this week still counts. Get back into your rhythm at your own pace."
+          }
+        }
+      }
+    },
+    "Une semaine active" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An active week"
+          }
+        }
+      }
+    },
+    "Une semaine au calme" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A calm week"
+          }
+        }
+      }
+    },
+    "Une semaine plus légère" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A lighter week"
+          }
+        }
+      }
+    },
+    "Une seule mesure, le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only one measurement, on %@"
           }
         }
       }
@@ -3503,6 +5593,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vélo"
+          }
+        }
+      }
+    },
+    "Volume" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volume"
           }
         }
       }
@@ -3819,22 +5919,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "aucune séance validée pour l'instant"
-          }
-        }
-      }
-    },
-    "aucune séance validée sur la période" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no workouts completed in this period"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "aucune séance validée sur la période"
           }
         }
       }
@@ -4171,22 +6255,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "du %@ au %@"
-          }
-        }
-      }
-    },
-    "début de séance le plus fréquent" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "most common workout start"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "début de séance le plus fréquent"
           }
         }
       }
@@ -4747,22 +6815,6 @@
         }
       }
     },
-    "sur %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "over %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sur %@"
-          }
-        }
-      }
-    },
     "séance" : {
       "localizations" : {
         "en" : {
@@ -4875,22 +6927,6 @@
         }
       }
     },
-    "Épaules peu sollicitées" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Shoulders underworked"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Épaules peu sollicitées"
-          }
-        }
-      }
-    },
     "Équilibre" : {
       "localizations" : {
         "en" : {
@@ -4967,6 +7003,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "à %@ reps %@"
+          }
+        }
+      }
+    },
+    "à vélo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "cycling"
           }
         }
       }

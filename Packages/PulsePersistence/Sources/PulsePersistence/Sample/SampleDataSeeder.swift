@@ -15,7 +15,9 @@ public struct SampleDataSeeder: Sendable {
     public func seed(now: Date) async throws {
         let yesterday = now.addingTimeInterval(-86_400)
         try await SwiftDataProfileRepository(modelContainer: container).save(profile(now: now))
-        let program = Program(template: Self.template, now: now)
+        var program = Program(template: Self.template, now: now)
+        // Un bloc de 6 semaines commencé la semaine d'avant (#247).
+        program.block = TrainingBlock(weeks: 6, startingWeekOf: now.addingTimeInterval(-7 * 86_400), calendar: calendar)
         try await SwiftDataProgramRepository(modelContainer: container).save(program)
         try await SwiftDataUserExerciseRepository(modelContainer: container).save(userExercise(now: now))
         let benchSettings = ExerciseSettings(exercise: .content(id: "bench-press-barbell"), incrementKg: 1.25, warmupSetCount: 2,
@@ -23,8 +25,8 @@ public struct SampleDataSeeder: Sendable {
         try await SwiftDataExerciseSettingsRepository(modelContainer: container).save(benchSettings)
         let session = session(startedAt: yesterday, program: program, now: now)
         try await SwiftDataWorkoutRepository(modelContainer: container).save(session)
-        try await SwiftDataScheduledDayRepository(modelContainer: container).save(scheduledDay(date: yesterday, program: program,
-                                                                                                session: session, now: now))
+        try await SwiftDataScheduledDayRepository(modelContainer: container, calendar: calendar)
+            .save(scheduledDay(date: yesterday, program: program, session: session, now: now))
         let recovery = SwiftDataRecoveryRepository(modelContainer: container, calendar: calendar)
         try await recovery.save(measuredRecovery(day: yesterday, now: now))
         try await recovery.save(estimatedRecovery(day: now))
@@ -32,6 +34,11 @@ public struct SampleDataSeeder: Sendable {
         try await SwiftDataJournalRepository(modelContainer: container, calendar: calendar)
             .save(JournalEntry(day: yesterday, tags: [.lateMeal, .stress], note: "Dîner tard après le travail", createdAt: now,
                                updatedAt: now))
+        // Une douleur au genou déjà guérie : présente dans l'export et l'historique du Profil, sans effet sur la séance du jour.
+        try await SwiftDataPainEpisodeRepository(modelContainer: container)
+            .save(PainEpisode(area: .knees, intensity: .discomfort, startedAt: now.addingTimeInterval(-10 * 86_400),
+                              lastAskedAt: now.addingTimeInterval(-4 * 86_400), healedAt: now.addingTimeInterval(-4 * 86_400),
+                              createdAt: now, updatedAt: now))
         try await seedSupplements(now: now)
         try await SwiftDataBodyMeasurementRepository(modelContainer: container)
             .save(BodyMeasurement(date: yesterday, weightKg: 78, bodyFatPercent: nil, source: .manual, createdAt: now, updatedAt: now))

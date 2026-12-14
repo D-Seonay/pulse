@@ -1,14 +1,16 @@
 import LiveSessionFeature
 import PulseDesignSystem
+import PulseServices
 import SwiftUI
 
 /// « Reprendre la séance » dans l'accessoire de la barre d'onglets (iOS 26.1), quand une séance est en cours sans être à l'écran.
-/// Déplié au-dessus de la barre : l'haltère, le titre, la durée écoulée, « Reprendre » et la croix « Abandonner ». Replié dans la
-/// barre réduite par le défilement : l'haltère, le titre et la durée, qui reprennent la séance au toucher ; « Abandonner » reste
-/// dans le menu contextuel et dans les actions de VoiceOver. L'abandon se confirme dans les onglets, comme depuis le bandeau.
+/// Déplié au-dessus de la barre : le titre, la durée et l'avancement, « Reprendre » et la croix « Abandonner » ; pendant un repos,
+/// l'anneau, « Repos », la série suivante et le temps restant. Replié dans la barre réduite par le défilement : « Repos · 0:48 »
+/// ou le titre seul ; « Abandonner » reste dans le menu contextuel et dans les actions de VoiceOver. Le contenu est
+/// `ResumeSessionLabel` (LiveSessionFeature) ; l'abandon se confirme dans les onglets, comme depuis le bandeau.
 struct ResumeSessionAccessory: View {
-    let title: String
-    let startedAt: Date
+    /// La séance en cours, lue du coordinateur : une série validée ailleurs (Live Activity) la change.
+    let session: LiveSession
     let onResume: () -> Void
     /// Demande l'abandon : les onglets le confirment avant d'abandonner.
     let onAbandon: () -> Void
@@ -19,13 +21,12 @@ struct ResumeSessionAccessory: View {
     var body: some View {
         HStack(spacing: 8) {
             Button(action: onResume) {
-                resumeLabel
+                ResumeSessionLabel(session: session, style: isInline ? .inline : .expanded)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(String(localized: "Reprendre la séance"))
-            .accessibilityValue(title)
-            .accessibilityAddTraits(.updatesFrequently)
-            .accessibilityIdentifier(ResumeSessionBar.resumeIdentifier)
+            .resumeSessionSpoken(session)
             .accessibilityAction(named: Text(String(localized: "Abandonner la séance")), onAbandon)
             if !isInline {
                 Button(action: onAbandon) {
@@ -52,49 +53,18 @@ struct ResumeSessionAccessory: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier(LiveSessionIdentifiers.resumeBanner)
     }
+}
 
-    private var resumeLabel: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "dumbbell.fill")
-                .font(.subheadline)
-                .foregroundStyle(PulsePalette.signal)
-            if isInline {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .lineLimit(1)
-                timer
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    HStack(spacing: 4) {
-                        Text(String(localized: "Séance en cours"))
-                        Text(verbatim: "·")
-                        timer
-                    }
-                    .font(.caption)
-                    .foregroundStyle(PulsePalette.text2)
-                    .lineLimit(1)
-                }
-                Spacer(minLength: 8)
-                Text(String(localized: "Reprendre"))
-                    .font(.subheadline.weight(.bold))
-                    .foregroundStyle(PulsePalette.signal)
-                    .lineLimit(1)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-
-    /// `Text(_:style: .timer)` compte le temps écoulé sans que la vue ne relise l'horloge ; `fixedSize` le garde entier quand le
-    /// titre se coupe.
-    private var timer: some View {
-        Text(startedAt, style: .timer)
-            .font(.caption.monospacedDigit())
-            .foregroundStyle(PulsePalette.text2)
-            .fixedSize()
+extension View {
+    /// Un seul élément pour VoiceOver : « Reprendre la séance », puis « Push, 12 minutes, 4 séries sur 19 » ou « Push, repos,
+    /// 48 secondes, ensuite… », lu à la demande. Le temps avance seul : `updatesFrequently` évite qu'il soit annoncé à
+    /// chaque seconde.
+    func resumeSessionSpoken(_ session: LiveSession) -> some View {
+        accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Reprendre la séance"))
+            .accessibilityValue(ResumeSessionLabel.spokenValue(for: session))
+            .accessibilityAddTraits([.isButton, .updatesFrequently])
+            .accessibilityIdentifier(ResumeSessionBar.resumeIdentifier)
     }
 }
 
@@ -109,7 +79,7 @@ struct ResumeSessionAccessory: View {
         }
     }
     .tabViewBottomAccessory {
-        ResumeSessionAccessory(title: "Push", startedAt: Date(timeIntervalSinceNow: -1_800), onResume: {}, onAbandon: {})
+        ResumeSessionAccessory(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
     }
 }
 #endif

@@ -55,7 +55,7 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
             modelContext.insert(row)
         }
         try writeReading(of: stamped, key: key)
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     /// Crée, met à jour ou supprime la lecture locale du jour, selon qu'il reste des valeurs brutes ; supprime les lectures en
@@ -104,7 +104,7 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
             reading.awakeMinutes = sleep.awakeMinutes
             changed = true
         }
-        if changed { try modelContext.save() }
+        if changed { try modelContext.saveOrRollback() }
     }
 
     public func checkIns(from: Date, to: Date) throws -> [CheckIn] {
@@ -138,7 +138,7 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
             row.dayKey = key
             modelContext.insert(row)
         }
-        try modelContext.save()
+        try modelContext.saveOrRollback()
     }
 
     // MARK: Jours civils

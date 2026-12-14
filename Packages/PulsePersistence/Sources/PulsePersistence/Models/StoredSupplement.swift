@@ -9,6 +9,8 @@ public final class StoredSupplement {
     public var form: String = SupplementForm.powder.rawValue
     public var dose: Double = 0
     public var unit: String = DoseUnit.gram.rawValue
+    /// Ajouté en V14 (#182) : le ratio par kilo d'une dose selon le poids ; un complément d'avant se relit en dose fixe.
+    public var dosePerKg: Double?
     public var timing: String = SupplementTiming.fixedTime.rawValue
     public var timeOfDayMinutes: Int?
     public var days: String = SupplementDays.everyDay.rawValue
@@ -34,6 +36,7 @@ public final class StoredSupplement {
         form = supplement.form.rawValue
         dose = supplement.dose
         unit = supplement.unit.rawValue
+        dosePerKg = supplement.dosePerKg
         timing = supplement.timing.rawValue
         timeOfDayMinutes = supplement.timeOfDayMinutes
         days = supplement.days.rawValue
@@ -49,7 +52,7 @@ public final class StoredSupplement {
 
     public func toDomain() -> Supplement {
         Supplement(id: id, name: name, form: .stored(form, default: .powder), dose: dose, unit: .stored(unit, default: .gram),
-                   timing: .stored(timing, default: .fixedTime), timeOfDayMinutes: timeOfDayMinutes,
+                   dosePerKg: dosePerKg, timing: .stored(timing, default: .fixedTime), timeOfDayMinutes: timeOfDayMinutes,
                    days: .stored(days, default: .everyDay),
                    customWeekdays: CodableColumn.decode([Weekday].self, from: customWeekdays, default: []), stockDoses: stockDoses,
                    lowStockThreshold: lowStockThreshold, reminderEnabled: reminderEnabled, healthKitType: healthKitType,

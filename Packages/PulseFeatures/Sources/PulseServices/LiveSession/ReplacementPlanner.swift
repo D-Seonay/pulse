@@ -8,13 +8,13 @@ public enum ReplacementPlanner {
     public static let alternativeCount = 3
 
     /// Jusqu'à trois alternatives : celles que le contenu donne pour l'exercice, puis d'autres exercices du même plan de
-    /// mouvement, toutes faisables avec le matériel du profil et sans zone à risque qu'il déclare douloureuse. Les exercices
-    /// déjà dans la séance sont écartés.
+    /// mouvement, toutes faisables avec le matériel du profil et sans zone à risque qu'il déclare douloureuse, ni zone d'une
+    /// douleur en cours (`avoiding`, #245). Les exercices de `excluding` (ceux déjà faits ou remplacés dans la séance) sont écartés.
     public static func alternatives(for reference: ExerciseReference, directory: ExerciseDirectory, profile: UserProfile?,
-                                    excluding: Set<ExerciseReference>) -> [ExerciseInfo] {
+                                    excluding: Set<ExerciseReference>, avoiding: Set<PainArea> = []) -> [ExerciseInfo] {
         guard let original = directory.info(reference) else { return [] }
         let allowed = (profile?.equipmentAccess ?? .fullGym).allowedEquipment
-        let pains = Set(profile?.painAreas ?? [])
+        let pains = Set(profile?.painAreas ?? []).union(avoiding)
         func isSuitable(_ info: ExerciseInfo) -> Bool {
             info.reference != reference && !excluding.contains(info.reference) && info.isActive
                 && allowed.contains(info.equipment) && (info.content?.riskAreas ?? []).allSatisfy { !pains.contains($0) }

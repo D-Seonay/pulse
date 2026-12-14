@@ -23,9 +23,63 @@ private func service(_ journal: InMemoryJournalRepository = InMemoryJournalRepos
                    now: { now })
 }
 
+/// Un journal dont le premier enregistrement attend `release()`, et qui compte les enregistrements.
+private actor GatedJournalRepository: JournalRepository {
+    private let base = InMemoryJournalRepository(calendar: calendar)
+    private(set) var saves = 0
+    private var held: CheckedContinuation<Void, Never>?
+
+    var isHolding: Bool { held != nil }
+
+    func release() {
+        held?.resume()
+        held = nil
+    }
+
+    func entries(from: Date, to: Date) async throws -> [JournalEntry] {
+        try await base.entries(from: from, to: to)
+    }
+
+    func save(_ entry: JournalEntry) async throws {
+        saves += 1
+        if saves == 1 { await withCheckedContinuation { held = $0 } }
+        try await base.save(entry)
+    }
+}
+
+/// L'app quitte le premier plan (inactive, puis arrière-plan) pendant que l'écran disparaît : plusieurs fins de saisie pour une
+/// même note n'en font qu'un enregistrement (#208).
+@MainActor
+@Test func committingTheSameNoteTwiceSavesItOnce() async {
+    let journal = GatedJournalRepository()
+    let model = JournalEditorModel(service: JournalService(journal: journal, recovery: InMemoryRecoveryRepository(calendar: calendar),
+                                                           workouts: InMemoryWorkoutRepository(), calendar: calendar, now: { now }),
+                                   day: yesterday)
+    var calls = 0
+    model.onSaved = { calls += 1 }
+    await model.load()
+    model.note = "Dîner tard"
+    let first = Task { await model.commitNote() }
+    var polls = 0
+    while !(await journal.isHolding), polls < 5_000 {
+        polls += 1
+        try? await Task.sleep(for: .milliseconds(1))
+    }
+    await model.commitNote()
+    await model.commitNote()
+    await journal.release()
+    await first.value
+
+    #expect(await journal.saves == 1 && calls == 1)
+
+    model.note = "Dîner tard, couché tôt"
+    await model.commitNote()
+    #expect(await journal.saves == 2, "Une note changée s'enregistre de nouveau")
+}
+
 private func effect(_ metric: TagImpactMetric, tagged: Double, other: Double, size: Double) -> TagImpactEffect {
     TagImpactEffect(metric: metric, taggedMean: tagged, otherMean: other, relativeChange: (tagged - other) / other,
-                    effectSize: size, taggedCount: 6, otherCount: 20)
+                    effectSize: size, standardError: 0, taggedCount: 6, otherCount: 20)
 }
 
 @MainActor
@@ -117,13 +171,13 @@ struct JournalTextTests {
 
     @Test func summarySaysWhatIsMissingOrWhatChanges() {
         let few = TagImpact(factor: .journal(.alcohol), taggedCount: 3, otherCount: 20, effects: [])
-        #expect(JournalText.summary(few) == "Pas encore assez de soirées pour comparer (3/5).")
+        #expect(JournalText.summary(few) == "Pas encore assez de soirées pour comparer (3/10).")
         let always = TagImpact(factor: .journal(.stress), taggedCount: 30, otherCount: 2, effects: [])
         #expect(JournalText.summary(always) == "Pas encore assez d'autres matins pour comparer.")
-        let flat = TagImpact(factor: .journal(.nap), taggedCount: 6, otherCount: 20,
+        let flat = TagImpact(factor: .journal(.nap), taggedCount: 12, otherCount: 20,
                              effects: [effect(.hrv, tagged: 50, other: 50.5, size: 0.1)])
         #expect(JournalText.summary(flat) == "Peu d'effet visible sur tes lendemains.")
-        let marked = TagImpact(factor: .journal(.alcohol), taggedCount: 6, otherCount: 20, comparison: .loggedEvenings,
+        let marked = TagImpact(factor: .journal(.alcohol), taggedCount: 12, otherCount: 20, comparison: .loggedEvenings,
                                effects: [
             effect(.hrv, tagged: 43, other: 50, size: -1.2), effect(.restingHeartRate, tagged: 60, other: 55, size: 0.8),
             effect(.sleep, tagged: 440, other: 450, size: -0.6), effect(.score, tagged: 69, other: 70, size: -0.1)
@@ -183,17 +237,17 @@ struct JournalTextTests {
 
 @Test func detectedTagsAndComparisonAreSpelledOut() {
     let effects = [effect(.hrv, tagged: 43, other: 50, size: -1.2)]
-    let detected = TagImpact(factor: .detected(.lateWorkout), taggedCount: 8, otherCount: 20, comparison: .allMornings,
+    let detected = TagImpact(factor: .detected(.lateWorkout), taggedCount: 12, otherCount: 20, comparison: .allMornings,
                              effects: effects)
     #expect(JournalText.title(detected.factor) == "Séance tardive")
-    #expect(JournalText.count(detected) == "8 soirées, détecté")
+    #expect(JournalText.count(detected) == "12 soirées, détecté")
     #expect(JournalText.summary(detected) == "En moyenne le lendemain, face à tous les autres matins : VFC 14\u{202F}% plus basse.")
-    let alcohol = TagImpact(factor: .journal(.alcohol), taggedCount: 8, otherCount: 20, comparison: .loggedEvenings,
+    let alcohol = TagImpact(factor: .journal(.alcohol), taggedCount: 12, otherCount: 20, comparison: .loggedEvenings,
                             effects: effects)
-    #expect(JournalText.count(alcohol) == "8 soirées")
-    #expect(JournalText.lastEvening(alcohol) == "Hier soir : alcool. En moyenne le lendemain : VFC 14\u{202F}% plus basse (8 soirées).")
+    #expect(JournalText.count(alcohol) == "12 soirées")
+    #expect(JournalText.lastEvening(alcohol) == "Hier soir : alcool. En moyenne le lendemain : VFC 14\u{202F}% plus basse (12 soirées).")
     #expect(JournalText.lastEvening(detected)
-        == "Hier soir : séance tardive. En moyenne le lendemain : VFC 14\u{202F}% plus basse (8 soirées).")
+        == "Hier soir : séance tardive. En moyenne le lendemain : VFC 14\u{202F}% plus basse (12 soirées).")
 }
 
 @MainActor
@@ -201,7 +255,8 @@ struct JournalTextTests {
     // Le modèle de l'accueil relit la section après un enregistrement de la carte : vérifié par le service, qui la calcule.
     let journal = InMemoryJournalRepository(calendar: calendar)
     let recovery = InMemoryRecoveryRepository(calendar: calendar)
-    for offset in -29...0 {
+    // 45 jours : 11 lendemains d'alcool, un de plus avec hier soir ; il en faut 10 pour comparer (#200).
+    for offset in -45...0 {
         let tagged = abs(offset) % 4 == 2
         let day = calendar.date(byAdding: .day, value: offset, to: today)!
         try await recovery.save(DailyRecovery(day: day, score: 70, category: .normal, isEstimated: false,

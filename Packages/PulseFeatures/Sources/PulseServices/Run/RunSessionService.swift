@@ -16,6 +16,20 @@ public actor RunSessionService {
     /// La cadence des tops pendant un fractionné guidé : un bloc en temps se termine à la seconde près, même sans point GPS. Une
     /// fois le fractionné terminé, les tops reviennent à `draftInterval`.
     public static let intervalTick: TimeInterval = 1
+    /// Sans point GPS pendant ce temps, le signal est tenu pour perdu : l'état repasse en recherche (issue #206).
+    public static let signalLostAfter: TimeInterval = 10
+    /// La Live Activity est périmée si rien ne l'a mise à jour depuis ce temps : huit cadences de mise à jour, pour qu'un
+    /// ralentissement du système ne la dise pas interrompue à tort.
+    public static let activityStaleAfter: TimeInterval = 120
+    /// Immobile, le système suspend les points et peut suspendre l'app (#291) : l'activité attend alors le rappel de course
+    /// oubliée avant de se dire interrompue.
+    public static let stationaryActivityStaleAfter: TimeInterval = forgottenAfter
+    /// Sans localisation, rien ne garde l'app éveillée en arrière-plan et le chrono doit tourner seul (#291) : l'activité ne se
+    /// dit interrompue qu'après quatre heures sans mise à jour, au lieu de laisser une app tuée tourner jusqu'aux 8 h du système.
+    public static let unlocatedActivityStaleAfter: TimeInterval = 4 * 3_600
+    /// Les attentes avant chaque relance du flux de localisation fermé par le système : trois essais, puis la course continue
+    /// au temps.
+    static let locationRestartDelays: [TimeInterval] = [5, 15, 30]
     /// Le rappel d'oubli n'est reprogrammé que si le dernier déplacement a avancé de plus que cela.
     static let reminderStep: TimeInterval = 60
 
@@ -35,6 +49,8 @@ public actor RunSessionService {
     let now: @Sendable () -> Date
     let calendar: Calendar
     let keepAliveTicks: @Sendable (TimeInterval) -> AsyncStream<Void>
+    /// L'attente avant une relance de la localisation ; les tests ne dorment pas.
+    let restartDelay: @Sendable (TimeInterval) async -> Void
 
     /// La course en cours dans ce processus.
     var run: ActiveRun?
@@ -43,6 +59,8 @@ public actor RunSessionService {
     var pointTask: Task<Void, Never>?
     var heartRateTask: Task<Void, Never>?
     var keepAliveTask: Task<Void, Never>?
+    /// La relance de la localisation en attente, après la fermeture du flux par le système.
+    var locationRestartTask: Task<Void, Never>?
     /// La cadence de la tâche de maintien en cours ; `nil` sans course.
     var keepAliveInterval: TimeInterval?
     var previewTask: Task<Void, Never>?
@@ -63,6 +81,7 @@ public actor RunSessionService {
                 preferences: any RunPreferencesStore, spokenText: @escaping @Sendable (RunAnnouncementEvent) -> String,
                 now: @escaping @Sendable () -> Date, calendar: Calendar,
                 keepAliveTicks: @escaping @Sendable (TimeInterval) -> AsyncStream<Void> = RunSessionService.periodicTicks(every:),
+                restartDelay: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) },
                 bestEfforts: (any RunBestEffortStore)? = nil) {
         self.bestEfforts = bestEfforts
         self.recorder = recorder
@@ -79,6 +98,7 @@ public actor RunSessionService {
         self.now = now
         self.calendar = calendar
         self.keepAliveTicks = keepAliveTicks
+        self.restartDelay = restartDelay
     }
 
     /// Un top toutes les `interval` secondes, jusqu'à l'abandon du flux.
@@ -141,7 +161,8 @@ public actor RunSessionService {
         }
         previewTask = Task {
             var last = RunGPSQuality.searching
-            for await point in points {
+            for await event in points {
+                guard case .point(let point) = event else { continue }
                 let quality = RunGPSQuality(accuracy: point.horizontalAccuracy)
                 guard quality != last else { continue }
                 continuation.yield(quality)
@@ -178,7 +199,7 @@ public actor RunSessionService {
         // Un refus de Santé ou un échec de la séance HealthKit laisse courir sans elle : la course reste enregistrée dans Pulse.
         var heartRates: AsyncStream<Double>?
         if canWriteHealth { heartRates = try? await recorder.start(sessionID: sessionID, at: startedAt) }
-        var points: AsyncStream<RunTrackPoint>?
+        var points: AsyncStream<RunLocationEvent>?
         if !locationDenied { points = await location.start(keepsRunningInBackground: true) }
         let draft = RunDraft(sessionID: sessionID, launch: launch, startedAt: startedAt, locationDenied: locationDenied,
                              updatedAt: startedAt)
@@ -187,7 +208,12 @@ public actor RunSessionService {
         consume(points: points, heartRates: heartRates)
 
         await activity.start(activityState(of: active, at: startedAt))
-        try? await drafts.save(draft)
+        // Un premier brouillon non écrit ne retient pas le départ : la sauvegarde suivante, 10 s plus tard, le réécrit en entier.
+        do {
+            try await drafts.save(draft)
+        } catch {
+            logger.failure("Premier brouillon de course non enregistré", error)
+        }
         // Pas de rappel d'oubli au départ : il attend le premier point retenu (voir `ActiveRun.watchesForgetting`).
         publish()
         // Le premier bloc d'un fractionné guidé est dit dès le départ.
@@ -203,6 +229,7 @@ public actor RunSessionService {
         guard var active = run, !active.isPaused else { return }
         let date = now()
         active.draft.pauses.append(RunPause(start: date))
+        active.paceCoach.pause()
         active.builder.breakSegment()
         active.refreshSamples()
         active.generation += 1
@@ -224,6 +251,8 @@ public actor RunSessionService {
         active.generation += 1
         // Le déplacement repart de la reprise : l'oubli ne se déclenche jamais juste après.
         active.lastResumeAt = date
+        // Le silence du GPS se compte depuis la reprise : en pause, rien n'en est déduit.
+        if active.lastSignalAt != nil { active.lastSignalAt = date }
         active.reminderReference = date
         active.markDraftWritten(at: date)
         active.lastActivityUpdate = date

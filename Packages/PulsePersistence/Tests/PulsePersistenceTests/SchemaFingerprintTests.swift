@@ -184,6 +184,123 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v13SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV13.self), against: "schema-v13")
+}
+
+/// La V13 n'ajoute que l'apparence du profil, synchronisée : du texte avec une valeur par défaut, sans contrainte d'unicité
+/// (CloudKit les refuse).
+@Test func v13OnlyAddsTheAppearance() {
+    let v12 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV12.self)))
+    let v13 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV13.self)))
+    #expect(v12.subtracting(v13).isEmpty)
+    let added = v13.subtracting(v12)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredProfile.appearance"])
+    #expect(added.allSatisfy { $0.contains("String") && !$0.contains("Optional") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v14SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV14.self), against: "schema-v14")
+}
+
+/// La V14 n'ajoute que le ratio par kilo des compléments (#182), synchronisé : optionnel, sans contrainte d'unicité (CloudKit les
+/// refuse). Un complément d'avant se relit en dose fixe.
+@Test func v14OnlyAddsTheDosePerKg() {
+    let v13 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV13.self)))
+    let v14 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV14.self)))
+    #expect(v13.subtracting(v14).isEmpty)
+    let added = v14.subtracting(v13)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredSupplement.dosePerKg"])
+    #expect(added.allSatisfy { $0.contains("Optional<Double>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v15SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV15.self), against: "schema-v15")
+}
+
+/// La V15 n'ajoute que les deux clés de jour civil de la semaine datée (#210), synchronisées : du texte optionnel, sans
+/// contrainte d'unicité (CloudKit les refuse). Une ligne d'avant garde ses dates et prend ses clés à la réparation.
+@Test func v15OnlyAddsTheScheduledDayKeys() {
+    let v14 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV14.self)))
+    let v15 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV15.self)))
+    #expect(v14.subtracting(v15).isEmpty)
+    let added = v15.subtracting(v14)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredScheduledDay.dayKey", "StoredScheduledDay.movedFromDayKey"])
+    #expect(added.allSatisfy { $0.contains("Optional<String>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v16SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV16.self), against: "schema-v16")
+}
+
+/// La V16 n'ajoute que l'objectif de poids du profil, synchronisé : un nombre optionnel, sans contrainte d'unicité (CloudKit
+/// les refuse).
+@Test func v16OnlyAddsTheTargetWeight() {
+    let v15 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV15.self)))
+    let v16 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV16.self)))
+    #expect(v15.subtracting(v16).isEmpty)
+    let added = v16.subtracting(v15)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredProfile.targetWeightKg"])
+    #expect(added.allSatisfy { $0.contains("Optional<Double>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v17SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV17.self), against: "schema-v17")
+}
+
+/// La V17 n'ajoute que le modèle synchronisé des douleurs en cours d'année : aucun champ existant ne bouge, chaque champ
+/// ajouté est optionnel ou pourvu d'une valeur par défaut (CloudKit), sans contrainte d'unicité.
+@Test func v17OnlyAddsThePainEpisodes() {
+    let v16 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV16.self)))
+    let v17 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV17.self)))
+    #expect(v16.subtracting(v17).isEmpty)
+    let added = v17.subtracting(v16)
+    #expect(Set(added.compactMap { $0.split(separator: ".").first.map(String.init) }) == ["StoredPainEpisode"])
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredPainEpisode.area", "StoredPainEpisode.createdAt", "StoredPainEpisode.deletedAt", "StoredPainEpisode.healedAt",
+            "StoredPainEpisode.id", "StoredPainEpisode.intensity", "StoredPainEpisode.lastAskedAt", "StoredPainEpisode.startedAt",
+            "StoredPainEpisode.updatedAt"])
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v18SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV18.self), against: "schema-v18")
+}
+
+/// La V18 n'ajoute que le bloc du programme (#247), synchronisé : sa durée et son premier lundi, optionnels, sans contrainte
+/// d'unicité (CloudKit les refuse). Un programme d'avant se relit sans bloc.
+@Test func v18OnlyAddsTheProgramBlock() {
+    let v17 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV17.self)))
+    let v18 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV18.self)))
+    #expect(v17.subtracting(v18).isEmpty)
+    let added = v18.subtracting(v17)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) })
+        == ["StoredProgram.blockStartDayKey", "StoredProgram.blockWeeks"])
+    #expect(added.allSatisfy { $0.contains("Optional<") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
+@Test func v19SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV19.self), against: "schema-v19")
+}
+
+/// La V19 n'ajoute que le favori des réglages d'exercice, synchronisé : un booléen faux par défaut, sans contrainte d'unicité
+/// (CloudKit les refuse). Un réglage d'avant se relit sans favori.
+@Test func v19OnlyAddsTheFavorite() {
+    let v18 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV18.self)))
+    let v19 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV19.self)))
+    #expect(v18.subtracting(v19).isEmpty)
+    let added = v19.subtracting(v18)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredExerciseSettings.isFavorite"])
+    #expect(added.allSatisfy { $0.contains("Bool") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

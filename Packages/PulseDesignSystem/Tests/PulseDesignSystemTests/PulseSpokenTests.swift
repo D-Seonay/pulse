@@ -121,3 +121,10 @@ private let parisCalendar: Calendar = {
     #expect(PulseSpoken.pace(secondsPerKilometer: 329) == "5 minutes 29 par kilomètre")
     #expect(PulseSpoken.distanceUnitName(units: miles) == "mile")
 }
+
+@Test func paceRangesAreSpokenFromFastestToSlowest() {
+    let miles = PulseUnits(weightUnit: .kg, measurementSystem: .us)
+    #expect(PulseSpoken.paceRange(fastest: 370, slowest: 400) == "6 minutes 10 à 6 minutes 40 par kilomètre")
+    #expect(PulseSpoken.paceRange(fastest: 300, slowest: 330) == "5 minutes à 5 minutes 30 par kilomètre")
+    #expect(PulseSpoken.paceRange(fastest: 370, slowest: 400, units: miles) == "9 minutes 55 à 10 minutes 44 par mile")
+}

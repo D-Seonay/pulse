@@ -52,3 +52,47 @@ struct TemplateWeekPlan: Equatable {
     /// ou celles que les repos obligatoires n'ont pas laissé placer.
     let unplacedRoutines: Int
 }
+
+extension TemplateWeekPlan {
+    /// Les séances de musculation réellement placées dans la semaine.
+    var strength: Int { week.filter { $0.kind == .strength }.count }
+    /// Les sorties réellement placées dans la semaine.
+    var runs: Int { week.filter { $0.kind == .run }.count }
+    var sessions: Int { strength + runs }
+}
+
+/// Un modèle de l'écran du programme, avec la semaine que son adoption donnera.
+struct ProgramChoice: Identifiable, Equatable {
+    let template: ProgramTemplate
+    let plan: TemplateWeekPlan
+
+    var id: String { template.id }
+}
+
+/// L'écran du programme : le recommandé seul en tête, puis les modèles qui tiennent dans les séances par semaine demandées,
+/// puis ceux qui en demandent plus.
+struct ProgramChoices: Equatable {
+    var recommended: ProgramChoice?
+    var fitting: [ProgramChoice] = []
+    var larger: [ProgramChoice] = []
+}
+
+extension OnboardingModel {
+    /// Les modèles dans l'ordre de `templates`, rangés d'après les séances que leur semaine place vraiment : un modèle qui en
+    /// garde plus que les séances par semaine demandées (il les compte seul) passe dans le dernier groupe.
+    var programChoices: ProgramChoices {
+        let requested = profile.trainingDaysPerWeek
+        var choices = ProgramChoices()
+        for template in templates {
+            let choice = ProgramChoice(template: template, plan: weekPlan(for: template))
+            if template.id == recommendedTemplateID {
+                choices.recommended = choice
+            } else if choice.plan.sessions <= requested {
+                choices.fitting.append(choice)
+            } else {
+                choices.larger.append(choice)
+            }
+        }
+        return choices
+    }
+}

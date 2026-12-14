@@ -23,6 +23,9 @@ public struct TodayView: View {
     private let onCreateRoutine: () -> Void
     /// Une séance rattrapée depuis la carte change le plan : l'app replanifie les rappels qui en dépendent.
     private let onPlanChanged: () -> Void
+    /// « Voir le bilan » de l'entrée du dimanche soir et du lundi : l'app ouvre le bilan de cette semaine (son lundi). Sans lui,
+    /// l'entrée n'apparaît pas.
+    private let onOpenWeekReview: ((Date) -> Void)?
     /// L'écran Compléments poussé ; l'app le tient pour qu'un rappel touché l'ouvre. Sans lui, l'accueil garde le sien.
     private let showsSupplements: Binding<Bool>?
     @State private var localShowsSupplements = false
@@ -34,7 +37,8 @@ public struct TodayView: View {
     public init(model: TodayModel, supplements: SupplementsModel? = nil, showsSupplements: Binding<Bool>? = nil,
                 onOpenProfile: @escaping () -> Void, onStartSession: @escaping (SessionLaunch) -> Void,
                 onResumeSession: @escaping () -> Void, onStartRun: @escaping (RunLaunch) -> Void = { _ in },
-                onCreateRoutine: @escaping () -> Void = {}, onPlanChanged: @escaping () -> Void = {}) {
+                onCreateRoutine: @escaping () -> Void = {}, onPlanChanged: @escaping () -> Void = {},
+                onOpenWeekReview: ((Date) -> Void)? = nil) {
         self.model = model
         self.supplements = supplements
         self.showsSupplements = showsSupplements
@@ -44,6 +48,7 @@ public struct TodayView: View {
         self.onStartRun = onStartRun
         self.onCreateRoutine = onCreateRoutine
         self.onPlanChanged = onPlanChanged
+        self.onOpenWeekReview = onOpenWeekReview
     }
 
     public var body: some View {
@@ -67,7 +72,11 @@ public struct TodayView: View {
                     if let supplements { SupplementsView(model: supplements) }
                 }
                 .navigationDestination(isPresented: $model.isShowingNight) {
-                    if let nightModel { NightScreen(model: nightModel) }
+                    if let nightModel {
+                        NightScreen(model: nightModel)
+                            // Le passage du jour vient de relire Apple Santé : la nuit arrivée entre-temps s'affiche (#208).
+                            .onChange(of: model.lastSync) { Task { await nightModel.load() } }
+                    }
                 }
                 .navigationDestination(isPresented: $model.isShowingCarnet) {
                     if let carnetModel { CarnetView(model: carnetModel) }
@@ -76,6 +85,14 @@ public struct TodayView: View {
         .sheet(item: $model.sheet) { sheet in
             switch sheet {
             case .mobility: MobilitySheet()
+            case .painReport:
+                if let form = model.pain.form {
+                    NavigationStack {
+                        PainEpisodeSheet(form: form, calendar: model.environment.calendar, now: model.environment.now(),
+                                         onCancel: model.closePainReport,
+                                         onSave: { Task { await model.savePainReport() } })
+                    }
+                }
             }
         }
         // Le score qui arrive ou change sous le focus (lecture Santé, check-in validé) est dit à voix haute.
@@ -100,13 +117,28 @@ public struct TodayView: View {
             VStack(spacing: PulseMetrics.spacing) {
                 TodayHeader(model: model, onOpenProfile: onOpenProfile)
                 recoveryOrCheckIn
+                if let episode = model.painFollowUp {
+                    PainFollowUpCard(episode: episode, advisesConsulting: model.advisesConsulting(episode),
+                                     errorMessage: model.pain.followUpError, isAnswering: model.pain.isAnswering,
+                                     onAnswer: { answer in Task { await model.answerPainFollowUp(answer) } })
+                }
                 SessionCard(model: model, onWhy: model.openWhy, onResume: onResumeSession, onStartRun: onStartRun,
                             onCreateRoutine: onCreateRoutine, onStartWithoutCheckIn: startSession,
                             onPlanChanged: onPlanChanged)
+                if model.offersPainReport {
+                    PainCard(model: model)
+                }
+                if let review = model.blockReview {
+                    BlockEndCard(review: review, errorMessage: model.blockEnd.error, isRelaunching: model.blockEnd.isRelaunching,
+                                 onRelaunch: { Task { await model.relaunchBlock() } }, onLater: model.postponeBlockReview)
+                }
                 if let offer = model.deloadOffer {
                     DeloadOfferCard(offer: offer, errorMessage: model.deloadErrorMessage) { accepted in
                         Task { await model.decideDeload(accepted) }
                     }
+                }
+                if let onOpenWeekReview {
+                    WeekReviewEntry(now: model.environment.now(), calendar: model.environment.calendar, onOpen: onOpenWeekReview)
                 }
                 if let supplements {
                     SupplementsCard(model: supplements) { isShowingSupplements.wrappedValue = true }

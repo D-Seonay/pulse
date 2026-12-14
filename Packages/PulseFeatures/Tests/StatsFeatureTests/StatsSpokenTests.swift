@@ -254,12 +254,18 @@ struct StatsChartSummaryTests {
             == "+6 % par rapport à l'année précédente")
     }
 
-    @Test func tileComparisonIsWrittenAsItIsSpoken() {
+    /// Dans une tuile, la comparaison s'écrit en court, sur une ligne ; VoiceOver garde la forme longue.
+    @Test func tileComparisonIsWrittenShort() {
         let comparison = StatsComparison(value: 106, previous: 100)
         #expect(StatsWindow(period: .month, now: Spoken.today, calendar: Spoken.calendar).comparisonText(comparison)
-            == "+6 % par rapport aux 30 jours précédents")
+            == "+6 % vs 30 j préc.")
+        #expect(StatsWindow(period: .week, now: Spoken.today, calendar: Spoken.calendar).comparisonText(comparison)
+            == "+6 % vs 7 j préc.")
+        #expect(StatsWindow(period: .quarter, now: Spoken.today, calendar: Spoken.calendar).comparisonText(comparison)
+            == "+6 % vs 90 j préc.")
         #expect(StatsWindow(period: .year, now: Spoken.today, calendar: Spoken.calendar).comparisonText(comparison)
-            == "+6 % par rapport à l'année précédente")
+            == "+6 % vs an préc.")
+        #expect(StatsText.comparisonShort(nil, days: 30) == nil)
     }
 
     @Test func ratioWaitingTextSaysHistory() {

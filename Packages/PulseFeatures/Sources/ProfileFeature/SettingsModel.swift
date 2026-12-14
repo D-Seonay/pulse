@@ -24,10 +24,27 @@ public final class SettingsModel {
     public private(set) var hasLoaded = false
     /// Les annonces vocales à chaque kilomètre de la course ; un réglage par appareil, hors du profil.
     public private(set) var announcesKilometres = true
+    /// « Son de fin de repos » et « Bips 3-2-1 » ; des réglages par appareil, hors du profil.
+    public private(set) var restEndSound = true
+    public private(set) var countdownBeeps = false
+    public private(set) var recordSound = true
     /// Le plan du sommeil (réveils habituels, coucher conseillé) : relu au chargement et après chaque réglage enregistré.
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
     public internal(set) var checkInReminder: CheckInReminderSettings?
+    /// Le rappel du bilan de la semaine, réglé par appareil ; `nil` : l'app n'en offre pas.
+    public internal(set) var weekReviewReminder: WeekReviewReminderSettings?
+    /// « Tenir compte de mon cycle », réglé par appareil (#243) ; `nil` : l'app ne l'offre pas.
+    public internal(set) var considersCycle: Bool?
+    /// Ce que disent les règles lues dans Apple Santé, réglage allumé.
+    public internal(set) var cycleReading: CycleReading?
+    /// Vrai pendant la demande d'accès au flux menstruel : l'interrupteur reste inactif.
+    public internal(set) var isChangingCycle = false
+
+    /// Le dernier profil lu ou enregistré, sans les réglages montrés d'avance : il dit si une écriture a changé quelque chose.
+    @ObservationIgnored private var stored: UserProfile?
+    /// La dernière écriture lancée : la suivante attend sa fin (issue #234).
+    @ObservationIgnored private var lastWrite: Task<Void, Never>?
 
     @ObservationIgnored let environment: ProfileEnvironment
     @ObservationIgnored private let onProfileSaved: @MainActor (UserProfile) -> Void
@@ -40,9 +57,16 @@ public final class SettingsModel {
     /// Relit le profil, l'état d'Apple Santé et celui des notifications.
     public func load() async {
         announcesKilometres = environment.runPreferences.announcesKilometres
+        restEndSound = environment.restSounds.restEndSound
+        countdownBeeps = environment.restSounds.countdownBeeps
+        recordSound = environment.restSounds.recordSound
         checkInReminder = environment.checkInReminders?.settings
+        weekReviewReminder = environment.weekReviewReminders?.settings
+        considersCycle = environment.cycle?.isEnabled
         do {
-            profile = try await environment.settings.load()
+            let loaded = try await environment.settings.load()
+            profile = loaded
+            stored = loaded
             errorMessage = nil
         } catch {
             fail(error as? SettingsError == .noProfile
@@ -52,6 +76,7 @@ public final class SettingsModel {
         sleepPlan = await environment.sleepPlan()
         await readHealth()
         healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
+        cycleReading = await environment.cycle?.reading(at: environment.now())
         await refreshNotificationStatus()
         hasLoaded = true
     }
@@ -62,25 +87,72 @@ public final class SettingsModel {
         announcesKilometres = on
     }
 
+    /// Écrit « Son de fin de repos » ; il vaut dès le prochain repos, y compris dans la séance en cours.
+    public func setRestEndSound(_ on: Bool) {
+        environment.restSounds.setRestEndSound(on)
+        restEndSound = on
+    }
+
+    /// Écrit « Bips 3-2-1 » ; il vaut dès le prochain compte à rebours.
+    public func setCountdownBeeps(_ on: Bool) {
+        environment.restSounds.setCountdownBeeps(on)
+        countdownBeeps = on
+    }
+
+    /// Écrit « Son des records » ; il vaut dès la prochaine série validée.
+    public func setRecordSound(_ on: Bool) {
+        environment.restSounds.setRecordSound(on)
+        recordSound = on
+    }
+
     /// Applique un réglage : l'écran le montre tout de suite, puis prend le profil enregistré. Une erreur affiche son message et
     /// relit le profil stocké : l'écran ne garde pas une valeur refusée. `onProfileSaved` ne part que si le profil a changé.
+    /// Les écritures passent une à une, dans l'ordre des appels : le profil affiché est toujours celui de la dernière écriture
+    /// terminée, jamais celui d'une écriture plus ancienne revenue après elle (issue #234).
     public func update(_ change: @escaping @Sendable (inout UserProfile) -> Void) async {
-        let before = profile
         if var shown = profile {
             change(&shown)
             profile = shown
         }
+        let previous = lastWrite
+        let write = Task { @MainActor [weak self] in
+            await previous?.value
+            await self?.write(change)
+        }
+        lastWrite = write
+        await write.value
+    }
+
+    private func write(_ change: @escaping @Sendable (inout UserProfile) -> Void) async {
         do {
             let saved = try await environment.settings.update(change)
-            let changed = saved != before
+            let changed = saved != stored
             profile = saved
+            stored = saved
             errorMessage = nil
             if changed { onProfileSaved(saved) }
             sleepPlan = await environment.sleepPlan()
         } catch {
             fail(Self.message(for: error))
-            if let stored = try? await environment.settings.load() { profile = stored }
+            if let reread = try? await environment.settings.load() {
+                profile = reread
+                stored = reread
+            }
         }
+    }
+
+    /// Le message d'un réglage refusé ne suit pas d'une page à l'autre : chaque page des Paramètres l'efface en s'ouvrant et en
+    /// se fermant.
+    public func dismissError() {
+        errorMessage = nil
+    }
+
+    /// Relit ce qui peut avoir changé hors des Paramètres (l'accès demandé depuis le Diagnostic, une lecture du jour) sans
+    /// relire le profil : l'état d'Apple Santé, la demande d'accès et les règles lues.
+    public func refreshHealthState() async {
+        await readHealth()
+        healthAccessRequested = await environment.healthAccess?.wasRequested() ?? true
+        await refreshCycleReading()
     }
 
     /// L'unité de poids (kilos ou livres). Elle s'applique tout de suite à l'écran ; les barres, les disques et les incréments
@@ -106,6 +178,16 @@ public final class SettingsModel {
             return
         }
         await update { $0.heightCm = height }
+    }
+
+    /// La taille choisie en pieds et pouces, déjà convertie en centimètres ; `nil` l'efface. Hors limites, le refus se dit en
+    /// pieds et pouces, pas en centimètres.
+    public func commitImperialHeight(_ centimeters: Double?) async {
+        if let centimeters, !SettingsService.heightRange.contains(centimeters) {
+            fail(String(localized: "Entre une taille entre 3 pieds 4 pouces et 8 pieds 2 pouces.", bundle: .module))
+            return
+        }
+        await update { $0.heightCm = centimeters }
     }
 
     /// « Relire maintenant » : lance le passage du jour, puis relit l'état depuis le cache. Un appel pendant une relecture est ignoré.
@@ -156,7 +238,7 @@ public final class SettingsModel {
         if !granted { await update { apply(&$0, false) } }
     }
 
-    private func fail(_ message: String) {
+    func fail(_ message: String) {
         errorMessage = message
         failureCount += 1
     }

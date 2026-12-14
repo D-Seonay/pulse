@@ -1,7 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Doublures en mémoire des dépôts SwiftData, avec la même sémantique observable.
+/// Doublures en mémoire des dépôts SwiftData, avec la même sémantique observable : `RepositoryContract` fait tourner les mêmes
+/// vérifications sur elles et sur les vrais dépôts (#216). Deux écarts restent, voulus ou hors de portée d'une doublure :
+/// `updatedAt` reste celui qu'on leur donne (le vrai dépôt y pose l'heure de l'écriture, les tests des services le comparent à
+/// leur horloge), et supprimer une séance n'emporte ni son tracé ni ses photos, qui vivent dans d'autres doublures.
 
 public actor InMemoryProfileRepository: ProfileRepository {
     private var profiles: [UserProfile] = []
@@ -216,29 +219,6 @@ public actor InMemorySupplementRepository: SupplementRepository {
     }
 }
 
-/// La semaine datée en mémoire : `days(from:to:)` renvoie les lignes dont la date est dans `[from, to)`, par date puis création.
-public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
-    private var stored: [UUID: ScheduledDay] = [:]
-
-    public init(_ days: [ScheduledDay] = []) {
-        for day in days { stored[day.id] = day }
-    }
-
-    public func days(from: Date, to: Date) async throws -> [ScheduledDay] {
-        stored.values
-            .filter { $0.date >= from && $0.date < to }
-            .sorted { lhs, rhs in lhs.date != rhs.date ? lhs.date < rhs.date : lhs.createdAt < rhs.createdAt }
-    }
-
-    public func save(_ day: ScheduledDay) async throws {
-        stored[day.id] = day
-    }
-
-    public func delete(id: UUID) async throws {
-        stored[id] = nil
-    }
-}
-
 /// Les tracés de course en mémoire, un par séance ; `delete` les retire des lectures.
 public actor InMemoryRunTrackRepository: RunTrackRepository {
     private var stored: [UUID: RunTrack] = [:]
@@ -289,6 +269,8 @@ public actor InMemorySessionPhotoRepository: SessionPhotoRepository {
 /// Les photos de corps en mémoire : `save` remplace la photo de même identifiant, `deleteAll` vide tout.
 public actor InMemoryBodyPhotoStore: BodyPhotoStore {
     private var stored: [UUID: (photo: BodyPhoto, image: PhotoImage)] = [:]
+    /// Les lectures d'images entières, pour vérifier qu'une liste de vignettes n'en fait aucune.
+    public private(set) var imageReads = 0
 
     public init() {}
 
@@ -297,7 +279,12 @@ public actor InMemoryBodyPhotoStore: BodyPhotoStore {
     }
 
     public func image(of photoID: UUID) async throws -> PhotoImage? {
-        stored[photoID]?.image
+        imageReads += 1
+        return stored[photoID]?.image
+    }
+
+    public func thumbnail(of photoID: UUID) async throws -> Data? {
+        stored[photoID]?.image.thumbnail
     }
 
     public func save(_ photo: BodyPhoto, image: PhotoImage) async throws {
@@ -369,5 +356,29 @@ public actor InMemoryJournalRepository: JournalRepository {
             stamped.createdAt = existing.createdAt
         }
         entriesByDay[day] = stamped
+    }
+}
+
+public actor InMemoryPainEpisodeRepository: PainEpisodeRepository {
+    private var stored: [PainEpisode]
+
+    public init(episodes: [PainEpisode] = []) {
+        stored = episodes
+    }
+
+    public func episodes() async throws -> [PainEpisode] {
+        stored.sorted { ($0.startedAt, $0.createdAt) > ($1.startedAt, $1.createdAt) }
+    }
+
+    public func save(_ episode: PainEpisode) async throws {
+        if let index = stored.firstIndex(where: { $0.id == episode.id }) {
+            stored[index] = episode
+        } else {
+            stored.append(episode)
+        }
+    }
+
+    public func delete(id: UUID) async throws {
+        stored.removeAll { $0.id == id }
     }
 }

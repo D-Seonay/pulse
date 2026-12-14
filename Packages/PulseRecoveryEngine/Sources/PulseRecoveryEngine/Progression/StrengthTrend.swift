@@ -93,11 +93,14 @@ public enum StrengthTrend {
         }
     }
 
-    /// Le meilleur 1RM estimé de chaque semaine de `calendar`, de la plus ancienne à la plus récente, sur les séries de travail
-    /// (normales ou à l'échec) de 12 répétitions au plus des séances terminées ou abandonnées. Échauffements et dégressives
-    /// n'y entrent pas.
+    /// Le meilleur 1RM estimé de chaque semaine, du lundi au dimanche quel que soit le premier jour de semaine de `calendar`
+    /// (le dimanche aux États-Unis), comme la série et le planning, de la plus ancienne à la plus récente, sur les séries de
+    /// travail (normales ou à l'échec) de 12 répétitions au plus des séances terminées ou abandonnées. Échauffements et
+    /// dégressives n'y entrent pas.
     public static func weeklyPoints(sessions: [WorkoutSession], exercise: ExerciseReference, calendar: Calendar) -> [Point] {
         var best: [Date: Double] = [:]
+        var calendar = calendar
+        calendar.firstWeekday = 2
         for session in sessions where session.status == .completed || session.status == .abandoned {
             for set in session.sets where set.exercise == exercise && (set.setType == .working || set.setType == .failure) {
                 guard let reps = set.actualReps, let estimate = OneRepMax.brzycki(weightKg: set.actualWeightKg ?? 0, reps: reps),

@@ -17,6 +17,7 @@ actor StoreWiper {
         try modelContext.delete(model: StoredDailyRecovery.self)
         try modelContext.delete(model: StoredCheckIn.self)
         try modelContext.delete(model: StoredJournalEntry.self)
+        try modelContext.delete(model: StoredPainEpisode.self)
         try modelContext.delete(model: StoredSupplement.self)
         try modelContext.delete(model: StoredSupplementIntake.self)
         try modelContext.delete(model: StoredBodyMeasurement.self)

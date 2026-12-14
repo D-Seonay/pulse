@@ -58,7 +58,7 @@ public struct SessionPhotosSection: View {
         LazyVGrid(columns: columns, spacing: 8) {
             ForEach(model.photos) { photo in
                 Button { viewed = ViewedPhoto(id: photo.id) } label: {
-                    PhotoSquare(data: model.thumbnails[photo.id])
+                    PhotoSquare(data: model.thumbnails[photo.id], photoID: photo.id, cache: model.decoded)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(model.spokenLabel(of: photo))

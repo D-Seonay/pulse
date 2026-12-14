@@ -28,9 +28,10 @@ struct StatsWindow {
         StatsChartReadings.unit(of: bucket)
     }
 
-    /// « +6 % par rapport aux 30 jours précédents », « … à l'année précédente » sur un an ; `nil` sans période précédente.
+    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » sur un an : la comparaison écrite, sur une ligne ; `nil` sans période
+    /// précédente. VoiceOver dit la forme longue (`StatsText.comparisonSpoken`).
     func comparisonText(_ comparison: StatsComparison?) -> String? {
-        StatsText.comparisonSpoken(comparison, days: period.days)
+        StatsText.comparisonShort(comparison, days: period.days)
     }
 }
 
@@ -53,17 +54,22 @@ struct StatsTileContent: Identifiable {
     var id: String { title }
 }
 
-/// Les tuiles sur deux colonnes, une seule aux tailles d'accessibilité (comme les tendances de l'accueil). Les tuiles d'une même
-/// ligne prennent la hauteur de la plus haute.
+/// Les tuiles sur deux colonnes (ou trois, plus serrées : `columns`), une seule aux tailles d'accessibilité (comme les
+/// tendances de l'accueil). Les tuiles d'une même ligne prennent la hauteur de la plus haute.
 struct StatsTileGrid: View {
     let tiles: [StatsTileContent]
+    var columns = 2
+    /// Les lignes d'un titre dans une ligne de trois (voir `StatsTile.compactTitleLines`).
+    var compactTitleLines = 1
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         VStack(spacing: 10) {
             ForEach(rows.indices, id: \.self) { index in
-                HStack(alignment: .top, spacing: 10) {
-                    ForEach(rows[index]) { StatsTile(content: $0) }
+                HStack(alignment: .top, spacing: columnCount > 2 ? 8 : 10) {
+                    ForEach(rows[index]) {
+                        StatsTile(content: $0, isCompact: columnCount > 2, compactTitleLines: compactTitleLines)
+                    }
                     // Une ligne incomplète garde la largeur d'une colonne à sa tuile.
                     ForEach(rows[index].count..<columnCount, id: \.self) { _ in
                         Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
@@ -75,17 +81,66 @@ struct StatsTileGrid: View {
         }
     }
 
-    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 1 : 2 }
+    private var columnCount: Int { dynamicTypeSize.isAccessibilitySize ? 1 : columns }
 
     private var rows: [[StatsTileContent]] {
         stride(from: 0, to: tiles.count, by: columnCount).map { Array(tiles[$0..<min($0 + columnCount, tiles.count)]) }
     }
 }
 
-/// Une tuile : VoiceOver la lit d'une phrase.
+/// Les tuiles qui ont une valeur, sur une ligne régulière : une, deux ou trois de front, quatre en deux lignes de deux. Celles
+/// qui n'en ont pas ne prennent pas de place ici : la section les nomme en bas de vue (`StatsMissingCard`). Sans aucune valeur,
+/// pas de ligne.
+struct StatsTileRow: View {
+    let tiles: [StatsTileContent]
+    /// Les lignes d'un titre dans une ligne de trois : deux quand les titres sont longs (« Meilleure série »).
+    var compactTitleLines = 1
+
+    var body: some View {
+        let filled = tiles.filter { $0.value != nil }
+        if !filled.isEmpty {
+            StatsTileGrid(tiles: filled, columns: Self.columns(for: filled.count), compactTitleLines: compactTitleLines)
+        }
+    }
+
+    /// Jamais de tuile orpheline : trois au plus sur une ligne, quatre en carré.
+    nonisolated static func columns(for count: Int) -> Int {
+        count == 4 ? 2 : min(max(count, 1), 3)
+    }
+}
+
+/// Ce qui manque à la vue, en bas et à voix basse : une ligne par raison (« RPE moyen : aucune série notée sur la période »),
+/// à la place des tuiles vides. Rien quand tout est renseigné.
+struct StatsMissingCard: View {
+    let tiles: [StatsTileContent]
+
+    var body: some View {
+        let lines = StatsText.missingLines(tiles)
+        if !lines.isEmpty {
+            StatsChartCard(title: StatsEmptyNote.title) {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(lines, id: \.self) { line in
+                        Text(line)
+                            .font(.footnote)
+                            .foregroundStyle(PulsePalette.text2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Une tuile : le nombre en grand et son unité en petit sur la même ligne de base (`ValueUnitText`). VoiceOver la lit d'une
+/// phrase. `isCompact` : une tuile d'une ligne de trois, au chiffre plus petit et aux marges resserrées.
 struct StatsTile: View {
     let content: StatsTileContent
+    var isCompact = false
+    /// Les lignes du titre d'une tuile compacte. À deux, chaque tuile de la ligne réserve deux lignes : un titre court
+    /// (« Régularité ») laisse la seconde vide et les chiffres restent alignés.
+    var compactTitleLines = 1
     @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 34
+    @ScaledMetric(relativeTo: .largeTitle) private var compactValueSize: CGFloat = 26
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -93,15 +148,20 @@ struct StatsTile: View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         ObsidianCard {
             VStack(alignment: .leading, spacing: 4) {
-                Text(content.title)
-                    .pulseEyebrow()
-                    .lineLimit(isLarge ? nil : 2)
-                    .minimumScaleFactor(isLarge ? 1 : 0.8)
-                    .fixedSize(horizontal: false, vertical: true)
+                // Dans une ligne de trois, le titre tient sur une ligne (ou deux, `compactTitleLines`) : les trois chiffres
+                // restent alignés. Un titre rétréci ou plus court garde la hauteur réservée : les chiffres voisins restent à la
+                // même hauteur.
+                let reservesTwoLines = isCompact && !isLarge && compactTitleLines > 1
+                ZStack(alignment: .topLeading) {
+                    Text(verbatim: reservesTwoLines ? "0\n0" : "0").pulseEyebrow().hidden()
+                    Text(content.title)
+                        .pulseEyebrow()
+                        .lineLimit(isLarge ? nil : (isCompact ? compactTitleLines : 2))
+                        .minimumScaleFactor(isLarge ? 1 : (isCompact && compactTitleLines == 1 ? 0.7 : 0.8))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if let value = content.value {
-                    Text(value)
-                        .font(PulseFont.score(size: valueSize))
-                        .foregroundStyle(PulsePalette.text)
+                    ValueUnitText.text(value, size: isCompact && !isLarge ? compactValueSize : valueSize, unitFont: .subheadline)
                         .lineLimit(isLarge ? nil : 1)
                         .minimumScaleFactor(isLarge ? 1 : 0.5)
                         .fixedSize(horizontal: false, vertical: true)
@@ -145,12 +205,14 @@ struct StatsEmptyNote: View {
     }
 }
 
-/// La carte d'un graphique : son étiquette d'instrument, une valeur à droite, puis le graphique. Aux tailles d'accessibilité,
+/// La carte d'un graphique : son étiquette d'instrument, une valeur ou un chevron à droite, puis le graphique. Aux tailles d'accessibilité,
 /// la valeur passe sous le titre. `spokenTitle` dit le titre quand il porte une abréviation (« FC au repos »).
 struct StatsChartCard<Content: View>: View {
     let title: String
     var spokenTitle: String?
     var trailing: String?
+    /// Un chevron à droite du titre : toute la carte ouvre un détail.
+    var showsChevron = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -179,32 +241,11 @@ struct StatsChartCard<Content: View>: View {
                     .font(PulseFont.value(.headline))
                     .foregroundStyle(PulsePalette.text)
             }
-        }
-    }
-}
-
-/// La légende d'un graphique en encre : un carré par série.
-struct StatsLegend: View {
-    let items: [(label: String, style: Color)]
-
-    @ScaledMetric(relativeTo: .caption) private var swatch: CGFloat = 10
-
-    var body: some View {
-        // Les entrées tiennent sur une ligne, sinon l'une sous l'autre : aucune ne déborde.
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 14) { entries }
-            VStack(alignment: .leading, spacing: 6) { entries }
-        }
-        .accessibilityHidden(true)
-    }
-
-    private var entries: some View {
-        ForEach(items.indices, id: \.self) { index in
-            HStack(spacing: 6) {
-                RoundedRectangle(cornerRadius: 2).fill(items[index].style).frame(width: swatch, height: swatch)
-                Text(items[index].label)
-                    .font(.caption)
-                    .foregroundStyle(PulsePalette.text2)
+            if showsChevron {
+                Image(systemName: "chevron.right")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(PulsePalette.muted)
+                    .accessibilityHidden(true)
             }
         }
     }

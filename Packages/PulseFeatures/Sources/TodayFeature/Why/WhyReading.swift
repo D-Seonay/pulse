@@ -48,7 +48,7 @@ enum WhyReading {
         if !clauses.isEmpty {
             sentences.append(sentence(from: clauses))
         }
-        if let missing = missing(present) {
+        if let missing = missing(recovery, present, style) {
             sentences.append(missing)
         }
         // Avec la VFC présente, la ligne de base compte déjà au moins 5 nuits : le pluriel est sûr.
@@ -109,10 +109,22 @@ enum WhyReading {
         return String(localized: "tu as dormi \(duration)", bundle: .module)
     }
 
-    /// Quand un seul facteur manque, ce sur quoi le score repose à la place.
-    private static func missing(_ present: [Factor]) -> String? {
+    /// Quand un seul facteur manque, ce sur quoi le score repose à la place. Du sommeil enregistré sans facteur sommeil, c'est une
+    /// nuit incomplète (moins de 3 h, `SleepGoal.isIncompleteNight`) : la phrase dit la durée enregistrée, sans dire pourquoi
+    /// (montre posée ou vraie nuit très courte, on ne sait pas).
+    private static func missing(_ recovery: DailyRecovery, _ present: [Factor], _ style: Style) -> String? {
         let absent = Factor.allCases.filter { !present.contains($0) }
         guard absent.count == 1, let factor = absent.first else { return nil }
+        if factor == .sleep, let minutes = recovery.asleepMinutes, SleepGoal.isIncompleteNight(asleepMinutes: minutes) {
+            let duration = switch style {
+            case .written: PulseFormat.duration(minutes: minutes)
+            case .spoken: PulseSpoken.duration(seconds: minutes * 60)
+            }
+            return String(localized: """
+                Seulement \(duration) de sommeil enregistrées, trop peu pour compter. \
+                Le score repose sur la variabilité et la fréquence au repos.
+                """, bundle: .module)
+        }
         switch factor {
         case .hrv:
             return String(localized: "Pas de variabilité cette nuit : le score repose sur le sommeil et la fréquence au repos.",
