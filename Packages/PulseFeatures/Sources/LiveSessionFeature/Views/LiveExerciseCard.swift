@@ -315,7 +315,7 @@ private struct LiveColumnsHeader: View {
     let tracksDuration: Bool
     /// Faux quand l'exercice ne demande pas le RPE : la colonne disparaît, comme sa case.
     var asksRPE = true
-    /// Faux pour une machine de cardio : pas de colonne de charge.
+    /// Faux pour une machine de cardio : pas de colonne de charge, une colonne de distance après la durée.
     var showsLoad = true
     @ScaledMetric(relativeTo: .title2) private var weightWidth = LiveSetRow.weightWidth
     @ScaledMetric(relativeTo: .title2) private var valueWidth = LiveSetRow.valueWidth
@@ -330,6 +330,9 @@ private struct LiveColumnsHeader: View {
             }
             Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Reps", bundle: .module))
                 .frame(width: valueWidth)
+            if !showsLoad {
+                Text(PulseUnits.current.distanceSymbol).frame(width: weightWidth)
+            }
             if asksRPE {
                 Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
             }

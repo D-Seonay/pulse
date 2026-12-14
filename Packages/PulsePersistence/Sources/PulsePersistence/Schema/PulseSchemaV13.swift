@@ -15,7 +15,8 @@ public enum PulseSchemaV13: VersionedSchema {
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV15.StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
         PulseSchemaV17.StoredRoutineExercise.self,
-        StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, PulseSchemaV14.StoredScheduledDay.self,
+        StoredUserExercise.self, PulseSchemaV19.StoredWorkoutSession.self, PulseSchemaV19.StoredWorkoutSet.self,
+        PulseSchemaV14.StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, PulseSchemaV13.StoredSupplement.self, StoredSupplementIntake.self,
         StoredBodyMeasurement.self, StoredPersonalRecord.self, PulseSchemaV18.StoredExerciseSettings.self, StoredRunTrack.self,
         StoredSessionPhoto.self, StoredJournalEntry.self

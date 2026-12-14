@@ -43,11 +43,14 @@ extension LiveSetRow {
     /// Vrai tant que la valeur est celle que Pulse a proposée (couleur d'accent) : une série modifiée ne perd l'accent que sur
     /// la valeur qu'elle a changée.
     nonisolated static func isProposed(_ kind: KeypadField.Kind, in set: LiveSet) -> Bool {
+        // La distance n'est jamais proposée : tapée, elle est à soi.
+        if kind == .distance { return false }
         guard set.isEdited else { return true }
         return switch kind {
         case .weight: set.weightKg == set.proposed.weightKg
         case .reps: set.reps == set.proposed.reps
         case .duration: set.durationSeconds == set.proposed.durationSeconds
+        case .distance: false
         }
     }
 
@@ -75,10 +78,17 @@ extension LiveSetRow {
             }
         case .reps: String(localized: "Reps", bundle: .module)
         case .duration: String(localized: "Durée", bundle: .module)
+        case .distance: String(localized: "Distance (\(units.distanceSymbol))", bundle: .module)
         }
     }
 
     // MARK: VoiceOver
+
+    /// Le nom parlé de la cellule de distance : « Distance en kilomètres », « Distance en miles ».
+    nonisolated static func distanceSpokenTitle(units: PulseUnits = .current) -> String {
+        units.distanceUnit == .km ? String(localized: "Distance en kilomètres", bundle: .module)
+            : String(localized: "Distance en miles", bundle: .module)
+    }
 
     /// Le nom parlé de la cellule de charge : « Charge en kilos », « Lest en kilos », « Assistance en kilos » ; « Charge en
     /// livres » en livres.
@@ -182,6 +192,7 @@ extension LiveSetRow {
         if tracksDuration {
             values.append(set.durationSeconds.map { SpokenValue(text: seconds($0)) }
                 ?? SpokenValue(text: String(localized: "durée à saisir", bundle: .module), isMissing: true))
+            if let meters = set.distanceMeters { values.append(SpokenValue(text: PulseSpoken.kilometres(meters / 1_000))) }
         } else {
             values.append(set.reps.map { SpokenValue(text: PulseSpoken.repetitions($0)) }
                 ?? SpokenValue(text: String(localized: "répétitions à saisir", bundle: .module), isMissing: true))

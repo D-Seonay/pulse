@@ -128,6 +128,7 @@ extension NumericKeypad {
         case .weight: LiveSetRow.weightColumnTitle(for: loadKind)
         case .reps: String(localized: "Répétitions", bundle: .module)
         case .duration: String(localized: "Durée", bundle: .module)
+        case .distance: PulseUnits.current.distanceSymbol
         }
         return String(localized: "\(exercise) · Série \(setIndex + 1) · \(fieldName)", bundle: .module)
     }
@@ -148,6 +149,7 @@ extension NumericKeypad {
         case .weight: PulseSpoken.displayedWeight(size, units: units)
         case .reps: PulseSpoken.repetitions(Int(size))
         case .duration: LiveSetRow.seconds(Int(size))
+        case .distance: PulseSpoken.kilometres(units.kilometres(displayed: size), units: units)
         }
         return sign < 0 ? String(localized: "Retirer \(amount)", bundle: .module)
             : String(localized: "Ajouter \(amount)", bundle: .module)
@@ -164,6 +166,7 @@ extension NumericKeypad {
             }
         case .reps: String(localized: "répétitions", bundle: .module)
         case .duration: String(localized: "durée", bundle: .module)
+        case .distance: LiveSetRow.distanceSpokenTitle().lowercased(with: PulseLocale.current)
         }
         return String(localized: "\(exercise), série \(setIndex + 1), \(fieldName)", bundle: .module)
     }
@@ -179,7 +182,11 @@ extension NumericKeypad {
             return KeypadInput.durationSeconds(text).map(PulseSpoken.duration(seconds:)) ?? text
         }
         guard let value = Double(text.replacingOccurrences(of: ",", with: ".")) else { return text }
-        return field == .weight ? PulseSpoken.displayedWeight(value) : PulseSpoken.repetitions(Int(value))
+        switch field {
+        case .weight: return PulseSpoken.displayedWeight(value)
+        case .distance: return PulseSpoken.kilometres(PulseUnits.current.kilometres(displayed: value))
+        case .reps, .duration: return PulseSpoken.repetitions(Int(value))
+        }
     }
 
     /// Ce qu'une touche fait dire : la nouvelle valeur du champ ; `nil` pour « Suivant » (le titre change et s'annonce) ou une
@@ -195,6 +202,7 @@ extension NumericKeypad {
         case .weight: units.displayedIncrement(kilograms: increment)
         case .reps: KeypadInput.repsStep
         case .duration: KeypadInput.secondsStep
+        case .distance: KeypadInput.distanceStep
         }
     }
 

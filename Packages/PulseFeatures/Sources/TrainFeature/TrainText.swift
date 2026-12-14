@@ -62,11 +62,13 @@ enum TrainText {
     /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « assistance de 15 kilos, 8 répétitions »,
     /// « 45 secondes », « non renseignée » sans rien de saisi. Les répétitions l'emportent sur la durée, comme à l'écran.
     static func spokenSet(of set: WorkoutSet, loadKind: LoadKind) -> String {
-        spokenSet(weightKg: set.actualWeightKg ?? 0, reps: set.actualReps, durationSeconds: set.durationSeconds, loadKind: loadKind)
+        spokenSet(weightKg: set.actualWeightKg ?? 0, reps: set.actualReps, durationSeconds: set.durationSeconds, loadKind: loadKind,
+                  distanceMeters: set.distanceMeters)
     }
 
-    static func spokenSet(weightKg: Double, reps: Int?, durationSeconds: Int?, loadKind: LoadKind) -> String {
-        guard let value = value(reps: reps, durationSeconds: durationSeconds) else {
+    static func spokenSet(weightKg: Double, reps: Int?, durationSeconds: Int?, loadKind: LoadKind,
+                          distanceMeters: Double? = nil) -> String {
+        guard let value = value(reps: reps, durationSeconds: durationSeconds, distanceMeters: distanceMeters) else {
             return String(localized: "non renseignée", bundle: .module)
         }
         guard let load = load(weightKg, loadKind: loadKind) else { return value.text }
@@ -84,7 +86,8 @@ enum TrainText {
     static func spokenSets(_ sets: [WorkoutSet], loadKind: LoadKind) -> String {
         var groups: [(weight: Double, values: [Value])] = []
         for set in sets {
-            guard let value = value(reps: set.actualReps, durationSeconds: set.durationSeconds) else { continue }
+            guard let value = value(reps: set.actualReps, durationSeconds: set.durationSeconds,
+                                    distanceMeters: set.distanceMeters) else { continue }
             let weight = set.actualWeightKg ?? 0
             if let last = groups.last, last.weight == weight {
                 groups[groups.count - 1].values.append(value)
@@ -240,9 +243,14 @@ enum TrainText {
         var text: String
     }
 
-    private static func value(reps: Int?, durationSeconds: Int?) -> Value? {
+    /// Une série de cardio dit aussi sa distance : « 20 minutes, 3,2 kilomètres ».
+    private static func value(reps: Int?, durationSeconds: Int?, distanceMeters: Double? = nil) -> Value? {
         if let reps, reps > 0 { return Value(text: PulseSpoken.repetitions(reps)) }
-        if let durationSeconds, durationSeconds > 0 { return Value(text: PulseSpoken.duration(seconds: durationSeconds)) }
+        if let durationSeconds, durationSeconds > 0 {
+            let duration = PulseSpoken.duration(seconds: durationSeconds)
+            guard let distanceMeters else { return Value(text: duration) }
+            return Value(text: String(localized: "\(duration), \(PulseSpoken.kilometres(distanceMeters / 1_000))", bundle: .module))
+        }
         return nil
     }
 

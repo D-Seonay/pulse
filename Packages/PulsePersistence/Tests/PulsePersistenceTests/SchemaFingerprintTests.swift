@@ -301,6 +301,22 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v20SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV20.self), against: "schema-v20")
+}
+
+/// La V20 n'ajoute que la distance des séries (cardio), synchronisée : un réel optionnel, sans contrainte d'unicité (CloudKit
+/// les refuse). Une série d'avant se relit sans distance.
+@Test func v20OnlyAddsTheSetDistance() {
+    let v19 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV19.self)))
+    let v20 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV20.self)))
+    #expect(v19.subtracting(v20).isEmpty)
+    let added = v20.subtracting(v19)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredWorkoutSet.distanceMeters"])
+    #expect(added.allSatisfy { $0.contains("Optional<Double>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

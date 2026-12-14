@@ -140,15 +140,24 @@ private struct SetCorrectionRow: View {
                 .accessibilityAddTraits(.isHeader)
             layout {
                 let units = PulseUnits.current
-                // La charge se corrige dans l'unité affichée ; elle reste stockée en kilos.
-                field(units.weightSymbol, spoken: TrainText.correctionFieldLabel(.weight, setNumber: number),
-                      value: TrainUnits.weightBinding($correction.weightKg, units: units), format: TrainUnits.weightFormat(units: units))
-                    .pulseNumericKeyboard()
+                // La charge se corrige dans l'unité affichée ; elle reste stockée en kilos. Une série de cardio n'a pas de charge.
+                if !correction.tracksDistance {
+                    field(units.weightSymbol, spoken: TrainText.correctionFieldLabel(.weight, setNumber: number),
+                          value: TrainUnits.weightBinding($correction.weightKg, units: units),
+                          format: TrainUnits.weightFormat(units: units))
+                        .pulseNumericKeyboard()
+                }
                 if correction.durationSeconds != nil && correction.reps == nil {
                     field(String(localized: "s", bundle: .module),
                           spoken: TrainText.correctionFieldLabel(.duration, setNumber: number),
                           value: $correction.durationSeconds, format: .number)
                         .pulseNumericKeyboard()
+                    if correction.tracksDistance {
+                        // La distance se corrige en kilomètres ou en miles ; elle reste stockée en mètres.
+                        field(units.distanceSymbol, spoken: TrainText.correctionFieldLabel(.distance, setNumber: number),
+                              value: distanceBinding(units: units), format: .number.precision(.fractionLength(0...2)))
+                            .pulseNumericKeyboard()
+                    }
                 } else {
                     field(String(localized: "reps", bundle: .module),
                           spoken: TrainText.correctionFieldLabel(.reps, setNumber: number),
@@ -161,6 +170,11 @@ private struct SetCorrectionRow: View {
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .contain)
+    }
+
+    private func distanceBinding(units: PulseUnits) -> Binding<Double?> {
+        Binding(get: { correction.distanceMeters.map { (units.displayedDistance(meters: $0) * 100).rounded() / 100 } },
+                set: { correction.distanceMeters = $0.map { units.meters(displayed: $0) } })
     }
 
     /// Un champ numérique : l'unité visible reste à l'écran, VoiceOver lit le nom parlé du champ (« Charge de la série 2, en

@@ -36,6 +36,7 @@ public enum LiveSessionIdentifiers {
     public static func weight(exercise: Int, set: Int) -> String { setField(exercise, set, "weight") }
     public static func reps(exercise: Int, set: Int) -> String { setField(exercise, set, "reps") }
     public static func rpe(exercise: Int, set: Int) -> String { setField(exercise, set, "rpe") }
+    public static func distance(exercise: Int, set: Int) -> String { setField(exercise, set, "distance") }
 
     private static func setField(_ exercise: Int, _ set: Int, _ field: String) -> String {
         "live.exercise.\(exercise).set.\(set).\(field)"

@@ -6,6 +6,8 @@ public struct KeypadField: Sendable, Equatable {
         case weight
         case reps
         case duration
+        /// La distance d'une série de cardio, tapée en kilomètres ou en miles.
+        case distance
     }
 
     public var exercise: UUID

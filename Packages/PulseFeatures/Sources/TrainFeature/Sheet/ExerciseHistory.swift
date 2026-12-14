@@ -2,6 +2,7 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
+import PulseServices
 
 /// Un point de la courbe de progression : le meilleur 1RM estimé d'une séance.
 public struct ChartPoint: Identifiable, Equatable, Sendable {
@@ -171,7 +172,9 @@ struct ExerciseHistory {
         var groups: [(weight: Double, tokens: [String])] = []
         for set in sets {
             let weight = set.actualWeightKg ?? 0
-            let token = set.actualReps.map(String.init) ?? PulseFormat.restDuration(seconds: set.durationSeconds ?? 0)
+            // Une série de cardio garde sa distance entre parenthèses : « 20 min (3,2 km) ».
+            let distance = set.distanceMeters.map { " (" + SetDistanceText.written(meters: $0) + ")" } ?? ""
+            let token = set.actualReps.map(String.init) ?? PulseFormat.restDuration(seconds: set.durationSeconds ?? 0) + distance
             if let last = groups.last, last.weight == weight {
                 groups[groups.count - 1].tokens.append(token)
             } else {

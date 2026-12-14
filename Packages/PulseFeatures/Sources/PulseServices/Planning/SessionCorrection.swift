@@ -1,4 +1,5 @@
 import Foundation
+import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
@@ -8,18 +9,28 @@ public struct SetCorrection: Sendable, Equatable, Identifiable {
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
+    /// La distance d'une série de cardio, en mètres.
+    public var distanceMeters: Double?
     public var rpe: Double?
+    /// Vrai pour une série de cardio : elle se corrige en durée et distance, sans charge.
+    public var tracksDistance: Bool
 
-    public init(id: UUID, weightKg: Double?, reps: Int?, durationSeconds: Int?, rpe: Double?) {
+    public init(id: UUID, weightKg: Double?, reps: Int?, durationSeconds: Int?, rpe: Double?, distanceMeters: Double? = nil,
+                tracksDistance: Bool = false) {
         self.id = id
         self.weightKg = weightKg
         self.reps = reps
         self.durationSeconds = durationSeconds
+        self.distanceMeters = distanceMeters
         self.rpe = rpe
+        self.tracksDistance = tracksDistance
     }
 
-    public init(_ set: WorkoutSet) {
-        self.init(id: set.id, weightKg: set.actualWeightKg, reps: set.actualReps, durationSeconds: set.durationSeconds, rpe: set.rpe)
+    /// Une série d'une machine de cardio du contenu, ou qui porte déjà une distance, se corrige avec sa distance.
+    public init(_ set: WorkoutSet, library: ContentLibrary = .bundled) {
+        let isCardio = set.exercise.contentID.flatMap(library.exercise(id:))?.pattern.isCardio ?? false
+        self.init(id: set.id, weightKg: set.actualWeightKg, reps: set.actualReps, durationSeconds: set.durationSeconds, rpe: set.rpe,
+                  distanceMeters: set.distanceMeters, tracksDistance: isCardio || set.distanceMeters != nil)
     }
 }
 
@@ -43,7 +54,7 @@ public struct SessionCorrection: Sendable, Equatable {
     /// La séance telle qu'enregistrée.
     public init(session: WorkoutSession) {
         self.init(note: session.note ?? "", overallRPE: session.overallRPE,
-                  sets: session.sets.sorted { $0.order < $1.order }.filter { $0.setType != .warmup }.map(SetCorrection.init))
+                  sets: session.sets.sorted { $0.order < $1.order }.filter { $0.setType != .warmup }.map { SetCorrection($0) })
     }
 
     /// La séance corrigée, son tonnage recalculé. Les marques de record sont recalculées ensuite par `RecordsService`.
@@ -57,6 +68,7 @@ public struct SessionCorrection: Sendable, Equatable {
             updated.actualWeightKg = correction.weightKg.flatMap { $0 > 0 ? $0 : nil }
             updated.actualReps = correction.reps.flatMap { $0 > 0 ? $0 : nil }
             updated.durationSeconds = correction.durationSeconds.flatMap { $0 > 0 ? $0 : nil }
+            updated.distanceMeters = correction.distanceMeters.flatMap { $0 > 0 ? $0 : nil }
             updated.rpe = correction.rpe
             return updated
         }

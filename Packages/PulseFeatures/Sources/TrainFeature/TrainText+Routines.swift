@@ -186,6 +186,7 @@ extension TrainText {
         case weight
         case reps
         case duration
+        case distance
     }
 
     /// « Charge de la série 2, en kilos » (« en livres » en livres), « Répétitions de la série 2 », « Durée de la série 2, en
@@ -196,6 +197,12 @@ extension TrainText {
             String(localized: "Charge de la série \(setNumber), en \(PulseSpoken.weightUnitName(units: units))", bundle: .module)
         case .reps: String(localized: "Répétitions de la série \(setNumber)", bundle: .module)
         case .duration: String(localized: "Durée de la série \(setNumber), en secondes", bundle: .module)
+        case .distance:
+            if units.distanceUnit == .km {
+                String(localized: "Distance de la série \(setNumber), en kilomètres", bundle: .module)
+            } else {
+                String(localized: "Distance de la série \(setNumber), en miles", bundle: .module)
+            }
         }
     }
 

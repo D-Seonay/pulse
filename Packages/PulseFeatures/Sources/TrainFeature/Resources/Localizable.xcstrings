@@ -191,6 +191,38 @@
         }
       }
     },
+    "Distance de la série %lld, en kilomètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance of set %lld, in kilometers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance de la série %lld, en kilomètres"
+          }
+        }
+      }
+    },
+    "Distance de la série %lld, en miles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance of set %lld, in miles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance de la série %lld, en miles"
+          }
+        }
+      }
+    },
     "Effort" : {
       "localizations" : {
         "fr" : {

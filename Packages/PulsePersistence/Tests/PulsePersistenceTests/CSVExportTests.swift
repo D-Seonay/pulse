@@ -68,6 +68,7 @@ import Testing
     #expect(settings.rows.count == 1)
     #expect(try #require(tables[.workoutSessions]).header.contains("exercise_notes"))
     #expect(try #require(tables[.workoutSets]).header.contains("duration_seconds"))
+    #expect(try #require(tables[.workoutSets]).header.contains("distance_meters"))
     #expect(try #require(tables[.routineExercises]).header.contains("set_targets"))
     let recoveryHeader = try #require(tables[.dailyRecoveries]).header
     let deep = try #require(recoveryHeader.firstIndex(of: "deep_minutes"))

@@ -355,7 +355,8 @@ public final class SessionDetailModel {
                               goal: Self.goal(of: set, loadKind: loadKind))
     }
 
-    /// « 70 × 5 » (la charge dans l'unité affichée) ; sans charge « 8 » ; une série tenue « 45 s » ; « — » sans rien de saisi.
+    /// « 70 × 5 » (la charge dans l'unité affichée) ; sans charge « 8 » ; une série tenue « 45 s », une série de cardio
+    /// « 20 min · 3,2 km » ; « — » sans rien de saisi.
     static func text(of set: WorkoutSet, units: PulseUnits = .current) -> String {
         let weight = set.actualWeightKg ?? 0
         let load = units.weightNumber(weight, maxFractionDigits: 2)
@@ -363,9 +364,10 @@ public final class SessionDetailModel {
             return weight > 0 ? "\(load) × \(reps)" : "\(reps)"
         }
         if let seconds = set.durationSeconds, seconds > 0 {
-            return weight > 0
+            let distance = set.distanceMeters.map { " \u{00B7} " + SetDistanceText.written(meters: $0, units: units) } ?? ""
+            return (weight > 0
                 ? "\(load) × \(PulseFormat.restDuration(seconds: seconds))"
-                : PulseFormat.restDuration(seconds: seconds)
+                : PulseFormat.restDuration(seconds: seconds)) + distance
         }
         return "—"
     }
