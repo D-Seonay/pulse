@@ -25,6 +25,43 @@ public enum SetDurationText {
             : String(localized: "\(minutes) minutes", bundle: .module)
         return rest == 0 ? minutesText : String(localized: "\(minutesText) \(rest)", bundle: .module)
     }
+
+    /// La fourchette écrite d'un exercice tenu : « 30–60 s », « 45 s », ou « 10–20 min » quand les deux bornes tombent sur des
+    /// minutes entières (une machine de cardio).
+    public static func range(min low: Int, max high: Int) -> String {
+        let inMinutes = isInMinutes(low) && isInMinutes(high)
+        let scale = inMinutes ? 60 : 1
+        let values = low == high ? "\(low / scale)" : "\(low / scale)\u{2013}\(high / scale)"
+        return values + (inMinutes ? " min" : " s")
+    }
+
+    /// Vrai pour une durée qui se dit en minutes entières : une minute ou plus, sans secondes.
+    public static func isInMinutes(_ seconds: Int) -> Bool {
+        seconds >= 60 && seconds.isMultiple(of: 60)
+    }
+}
+
+/// La distance d'une série de cardio, tapée en kilomètres ou en miles et stockée en mètres.
+public enum SetDistanceText {
+    /// « 3,2 km », « 2 mi » : deux décimales au plus, dans l'unité de l'app.
+    public static func written(meters: Double, units: PulseUnits = .current) -> String {
+        units.distance(meters: meters, maxFractionDigits: 2)
+    }
+
+    /// « 3,2 kilomètres », « 1 kilomètre », « 2 miles » : la même distance dite à VoiceOver.
+    public static func spoken(meters: Double, units: PulseUnits = .current) -> String {
+        let value = (units.displayedDistance(meters: meters) * 100).rounded() / 100
+        let number = value.formatted(.number.locale(PulseLocale.current).grouping(.never).precision(.fractionLength(0...2)))
+        let singular = PulseLocale.takesSingular(value)
+        switch units.distanceUnit {
+        case .km:
+            return singular ? String(localized: "\(number) kilomètre", bundle: .module)
+                : String(localized: "\(number) kilomètres", bundle: .module)
+        case .mi:
+            return singular ? String(localized: "\(number) mile", bundle: .module)
+                : String(localized: "\(number) miles", bundle: .module)
+        }
+    }
 }
 
 /// Les textes d'un exercice en séance : « précédent » par série, « Dernière fois… » et la ligne qui dit ce que le jour a changé.
@@ -62,7 +99,9 @@ enum LiveSessionText {
         }
         if tracksDuration {
             guard let seconds = set.durationSeconds else { return nil }
-            return Parts(weight: weight, value: clock(seconds: seconds))
+            // Une série de cardio avec sa distance : « 20:00 · 3,2 km ».
+            let distance = set.distanceMeters.map { " \u{00B7} " + SetDistanceText.written(meters: $0) } ?? ""
+            return Parts(weight: weight, value: clock(seconds: seconds) + distance)
         }
         guard let reps = set.actualReps else { return nil }
         return Parts(weight: weight, value: "\(reps)")
@@ -136,7 +175,8 @@ enum LiveSessionText {
         }
         if tracksDuration {
             guard let seconds = set.durationSeconds else { return nil }
-            return Parts(weight: weight, value: SetDurationText.spoken(seconds: seconds))
+            let distance = set.distanceMeters.map { ", " + SetDistanceText.spoken(meters: $0) } ?? ""
+            return Parts(weight: weight, value: SetDurationText.spoken(seconds: seconds) + distance)
         }
         guard let reps = set.actualReps else { return nil }
         return Parts(weight: weight, value: repetitions(reps))

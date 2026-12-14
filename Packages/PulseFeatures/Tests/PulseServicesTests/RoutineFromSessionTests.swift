@@ -97,9 +97,16 @@ struct RoutineFromSessionTests {
         #expect(spread.setTargets == [SetTarget(repsMin: 28, repsMax: 30), SetTarget(repsMin: 4, repsMax: 6)])
         #expect(RoutineRules.issues(in: spread, tracksDuration: false).isEmpty)
 
-        let held = day([set(plank, seconds: 2), set(plank, seconds: 900)]).exercises[0]
-        #expect(held.repsMin == 5 && held.repsMax == 600 && held.setTargets == nil)
+        let held = day([set(plank, seconds: 2), set(plank, seconds: 6_000)]).exercises[0]
+        #expect(held.repsMin == 5 && held.repsMax == 5_400 && held.setTargets == nil)
         #expect(RoutineRules.issues(in: held, tracksDuration: true).isEmpty)
+    }
+
+    @Test func aCardioMachineKeepsFiveMinutesUnderItsLongestSet() {
+        let treadmill = ExerciseReference.content(id: "treadmill")
+        let cardio = day([set(treadmill, seconds: 1_500)]).exercises[0]
+        #expect(cardio.sets == 1 && cardio.repsMin == 1_200 && cardio.repsMax == 1_500 && cardio.setTargets == nil)
+        #expect(RoutineRules.issues(in: cardio, tracksDuration: true).isEmpty)
     }
 
     @Test func exercisesKeepTheirFirstAppearanceOrderAndWarmupOnlyOnesAreDropped() {

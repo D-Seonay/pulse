@@ -144,6 +144,8 @@ public final class LiveSessionModel {
             await perform(.edit(exercise: focus.exercise, set: focus.set, reps: .some(value.map { Int($0) })))
         case .duration:
             await perform(.edit(exercise: focus.exercise, set: focus.set, durationSeconds: .some(value.map { Int($0) })))
+        case .distance:
+            await perform(.setDistance(exercise: focus.exercise, set: focus.set, meters: value))
         }
     }
 
@@ -271,8 +273,12 @@ public final class LiveSessionModel {
         let valueKind: KeypadField.Kind = exercise.tracksDuration ? .duration : .reps
         if field.kind == .weight {
             self.focus(KeypadField(exercise: exercise.id, set: field.set, kind: valueKind))
+        } else if field.kind == .duration, !exercise.showsLoad {
+            // Machine de cardio : la durée, puis la distance de la même série.
+            self.focus(KeypadField(exercise: exercise.id, set: field.set, kind: .distance))
         } else if index + 1 < exercise.sets.count {
-            self.focus(KeypadField(exercise: exercise.id, set: exercise.sets[index + 1].id, kind: .weight))
+            self.focus(KeypadField(exercise: exercise.id, set: exercise.sets[index + 1].id,
+                                   kind: exercise.showsLoad ? .weight : valueKind))
         } else {
             focus = nil
         }
@@ -325,6 +331,7 @@ extension LiveSessionModel {
         case .weight: set.weightKg
         case .reps: set.reps.map(Double.init)
         case .duration: set.durationSeconds.map(Double.init)
+        case .distance: set.distanceMeters
         }
     }
 }

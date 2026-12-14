@@ -35,7 +35,8 @@ struct LiveExerciseCard: View {
             header
                 .listRowBackground(Self.background(top: true, superset: superset, stripe: stripe))
             if !LiveSetRow.usesStackedLayout(typeSize) {
-                LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration, asksRPE: exercise.asksRPE)
+                LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration, asksRPE: exercise.asksRPE,
+                                  showsLoad: exercise.showsLoad)
                     .listRowBackground(Self.background(superset: superset, stripe: stripe))
             }
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { position, set in
@@ -151,15 +152,18 @@ struct LiveExerciseCard: View {
             Button(action: editNote) {
                 Label(String(localized: "Note", bundle: .module), systemImage: "note.text")
             }
-            // Sous-menu titré : en liste à plat, les poids s'affichaient sans dire à quoi ils servent.
-            Picker(selection: incrementBinding) {
-                Section(String(localized: "Pas des boutons − et + et des hausses de charge proposées", bundle: .module)) {
-                    ForEach(Self.incrementChoices(), id: \.self) { Text(Self.incrementText($0)).tag($0) }
+            // Sous-menu titré : en liste à plat, les poids s'affichaient sans dire à quoi ils servent. Une machine de cardio n'a
+            // pas de charge, donc pas d'incrément.
+            if exercise.showsLoad {
+                Picker(selection: incrementBinding) {
+                    Section(String(localized: "Pas des boutons − et + et des hausses de charge proposées", bundle: .module)) {
+                        ForEach(Self.incrementChoices(), id: \.self) { Text(Self.incrementText($0)).tag($0) }
+                    }
+                } label: {
+                    Label(String(localized: "Incrément de charge", bundle: .module), systemImage: "plusminus")
                 }
-            } label: {
-                Label(String(localized: "Incrément de charge", bundle: .module), systemImage: "plusminus")
+                .pickerStyle(.menu)
             }
-            .pickerStyle(.menu)
             if exercise.warmupPlan != nil {
                 Picker(String(localized: "Échauffement", bundle: .module), selection: warmupBinding) {
                     Text(String(localized: "Automatique", bundle: .module)).tag(Int?.none)
@@ -306,6 +310,8 @@ private struct LiveColumnsHeader: View {
     let tracksDuration: Bool
     /// Faux quand l'exercice ne demande pas le RPE : la colonne disparaît, comme sa case.
     var asksRPE = true
+    /// Faux pour une machine de cardio : pas de colonne de charge, une colonne de distance après la durée.
+    var showsLoad = true
     @ScaledMetric(relativeTo: .title2) private var weightWidth = LiveSetRow.weightWidth
     @ScaledMetric(relativeTo: .title2) private var valueWidth = LiveSetRow.valueWidth
     @ScaledMetric(relativeTo: .title2) private var rpeWidth = LiveSetRow.rpeWidth
@@ -314,9 +320,14 @@ private struct LiveColumnsHeader: View {
         HStack(spacing: 6) {
             Text(String(localized: "Série", bundle: .module)).frame(width: LiveSetRow.badgeWidth)
             Text(String(localized: "Précédent", bundle: .module)).frame(maxWidth: .infinity)
-            Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
+            if showsLoad {
+                Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
+            }
             Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Reps", bundle: .module))
                 .frame(width: valueWidth)
+            if !showsLoad {
+                Text(PulseUnits.current.distanceSymbol).frame(width: weightWidth)
+            }
             if asksRPE {
                 Text(String(localized: "RPE", bundle: .module)).frame(width: rpeWidth)
             }

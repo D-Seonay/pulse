@@ -32,17 +32,23 @@ public enum ReplacementPlanner {
 
     // swiftlint:disable function_parameter_count
     /// Les séries restantes de `exercise` passées à `reference` : autant de séries de travail que celles qui n'étaient pas
-    /// validées, la même fourchette (`targetRange`), le même repos et le même plafond de RPE. Avec un historique, les valeurs
-    /// proposées viennent de lui (§8.1) ; sans, de la charge équivalente au 1RM estimé de l'exercice remplacé, affichée comme
-    /// une proposition à ajuster. `nil` quand il ne reste aucune série à remplacer. `loadFactor` baisse les charges venues de
-    /// l'historique comme au lancement (0,9 en décharge) ; la charge équivalente part de l'exercice remplacé, déjà baissé.
+    /// validées, la même fourchette (`targetRange`), le même repos et le même plafond de RPE. Une machine de cardio qui
+    /// remplace un exercice chargé, ou l'inverse, prend sa cible par défaut (`RoutineRules.defaultTarget(for:)`). Avec un
+    /// historique, les valeurs proposées viennent de lui (§8.1) ; sans, de la charge équivalente au 1RM estimé de l'exercice
+    /// remplacé, affichée comme une proposition à ajuster. `nil` quand il ne reste aucune série à remplacer. `loadFactor`
+    /// baisse les charges venues de l'historique comme au lancement (0,9 en décharge) ; la charge équivalente part de
+    /// l'exercice remplacé, déjà baissé.
     public static func replacement(of exercise: LiveExercise, with reference: ExerciseReference, reason: ReplacementReason,
                                    directory: ExerciseDirectory, history: [WorkoutSet], settings: ExerciseSettings?,
                                    profile: UserProfile?, policy: ProgressionPolicy, loadFactor: Double = 1) -> LiveExercise? {
         let remaining = exercise.sets.filter { $0.setType != .warmup && $0.completedAt == nil }
         guard !remaining.isEmpty else { return nil }
-        let range = targetRange(of: remaining, from: exercise, to: directory.info(reference)?.tracksDuration ?? false)
-        let routineExercise = RoutineExercise(order: 0, exercise: reference, sets: remaining.count, repsMin: range.lowerBound,
+        let info = directory.info(reference)
+        let target = RoutineRules.defaultTarget(for: info)
+        let sameKind = exercise.showsLoad == !(info?.pattern.isCardio ?? false)
+        let range = sameKind ? targetRange(of: remaining, from: exercise, to: info?.tracksDuration ?? false) : target.range
+        let routineExercise = RoutineExercise(order: 0, exercise: reference, sets: sameKind ? remaining.count : target.sets,
+                                              repsMin: range.lowerBound,
                                               repsMax: range.upperBound, targetRPE: exercise.rpeCap ?? 8,
                                               restSeconds: exercise.restSeconds)
         var replacement = LiveSessionPlanner.exercise(

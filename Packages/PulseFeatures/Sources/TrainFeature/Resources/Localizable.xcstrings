@@ -191,6 +191,38 @@
         }
       }
     },
+    "Distance de la série %lld, en kilomètres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance of set %lld, in kilometers"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance de la série %lld, en kilomètres"
+          }
+        }
+      }
+    },
+    "Distance de la série %lld, en miles" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance of set %lld, in miles"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance de la série %lld, en miles"
+          }
+        }
+      }
+    },
     "Effort" : {
       "localizations" : {
         "fr" : {
@@ -337,6 +369,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort length"
+          }
+        }
+      }
+    },
+    "minute" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minute"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minute"
+          }
+        }
+      }
+    },
+    "minutes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "minutes"
           }
         }
       }
@@ -2873,18 +2937,18 @@
         }
       }
     },
-    "Entre 5 et 600 secondes, le minimum sous le maximum." : {
+    "Entre 5 secondes et 90 minutes, le minimum sous le maximum." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Between 5 and 600 seconds, minimum below maximum."
+            "value" : "Between 5 seconds and 90 minutes, minimum below maximum."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Entre 5 et 600 secondes, le minimum sous le maximum."
+            "value" : "Entre 5 secondes et 90 minutes, le minimum sous le maximum."
           }
         }
       }

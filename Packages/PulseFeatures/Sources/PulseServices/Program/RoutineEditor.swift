@@ -10,24 +10,25 @@ public enum RoutineEditor {
     /// Un super set va de la paire au circuit de cinq exercices consécutifs, comme dans les programmes fournis.
     public static let maxSupersetSize = 5
 
-    /// Ajoute `references` en fin de jour : 3 séries de 8 à 12 répétitions (30 à 60 s pour un exercice tenu), RPE 8, et le repos
-    /// par défaut de l'exercice ramené dans les bornes de `RoutineRules`.
+    /// Ajoute `references` en fin de jour, avec la cible par défaut de `RoutineRules.defaultTarget(for:)`, RPE 8, et le repos par
+    /// défaut de l'exercice ramené dans les bornes de `RoutineRules`.
     public static func add(_ references: [ExerciseReference], to day: RoutineDay, directory: ExerciseDirectory) -> RoutineDay {
         var result = day
         for reference in references {
             let info = directory.info(reference)
-            let range = defaultRange(tracksDuration: info?.tracksDuration ?? false)
+            let target = RoutineRules.defaultTarget(for: info)
             result.exercises.append(RoutineExercise(
-                order: result.exercises.count, exercise: reference, sets: 3, repsMin: range.lowerBound, repsMax: range.upperBound,
-                targetRPE: 8, restSeconds: RoutineRules.routineRest(info?.defaultRestSeconds ?? fallbackRestSeconds)))
+                order: result.exercises.count, exercise: reference, sets: target.sets, repsMin: target.range.lowerBound,
+                repsMax: target.range.upperBound, targetRPE: 8,
+                restSeconds: RoutineRules.routineRest(info?.defaultRestSeconds ?? fallbackRestSeconds)))
         }
         return normalized(result)
     }
 
-    /// La fourchette d'un exercice ajouté : 8 à 12 répétitions, 30 à 60 s pour un exercice tenu. Elle sert aussi quand un
+    /// La fourchette d'un exercice ajouté hors cardio : 8 à 12 répétitions, 30 à 60 s pour un exercice tenu. Elle sert aussi quand un
     /// remplaçant ne se compte pas comme l'exercice remplacé (secondes contre répétitions).
     static func defaultRange(tracksDuration: Bool) -> ClosedRange<Int> {
-        tracksDuration ? LiveSessionPlanner.addedHoldRange : LiveSessionPlanner.addedRepRange
+        tracksDuration ? 30...60 : 8...12
     }
 
     public static func move(fromOffsets offsets: IndexSet, toOffset destination: Int, in day: RoutineDay) -> RoutineDay {

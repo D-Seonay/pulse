@@ -639,6 +639,61 @@
       "description": {"fr": "Debout de profil à la poulie, poignée contre la poitrine, tendre les bras devant soi sans laisser le buste tourner.", "en": "Standing side-on to the pulley with the handle at your chest, press your arms straight out without letting your torso rotate."}
     },
     {
+      "id": "treadmill-run",
+      "props": [{"kind": "pad", "from": [16, 74.6], "to": [80, 74.6], "size": 3}, {"kind": "line", "from": [20, 76], "to": [20, 78]}, {"kind": "line", "from": [76, 76], "to": [76, 78]}, {"kind": "line", "from": [77, 73.2], "to": [70, 38]}, {"kind": "line", "from": [70.6, 41], "to": [60, 43]}, {"kind": "pad", "from": [66, 36], "to": [74, 34], "size": 2.4}],
+      "start": {"at": [42, 44.5], "torso": -82, "arms": [{"upper": 149.9, "fore": 80.9}, {"upper": 75.4, "fore": -16.0}], "legs": [{"thigh": 57.7, "shin": 97.0, "foot": 2}, {"thigh": 88.3, "shin": 176.0, "foot": 62}]},
+      "end": {"at": [42, 44.5], "torso": -82, "arms": [{"upper": 75.4, "fore": -16.0}, {"upper": 149.9, "fore": 80.9}], "legs": [{"thigh": 88.3, "shin": 176.0, "foot": 62}, {"thigh": 57.7, "shin": 97.0, "foot": 2}]},
+      "description": {"fr": "Courir sur le tapis, buste droit, pied posé sous le bassin, bras qui balancent librement.", "en": "Run on the belt with your chest up, feet landing under your hips and arms swinging freely."}
+    },
+    {
+      "id": "stair-climber",
+      "props": [{"kind": "line", "from": [34, 72.6], "to": [48, 72.6]}, {"kind": "line", "from": [48, 72.6], "to": [48, 64.6]}, {"kind": "line", "from": [48, 64.6], "to": [60, 64.6]}, {"kind": "line", "from": [60, 64.6], "to": [60, 56.6]}, {"kind": "line", "from": [60, 56.6], "to": [68, 56.6]}, {"kind": "line", "from": [30, 78], "to": [72, 52]}, {"kind": "line", "from": [72, 52], "to": [72, 30]}, {"kind": "line", "from": [72, 41], "to": [50, 44.5]}, {"kind": "pad", "from": [68, 30], "to": [76, 28], "size": 2.4}],
+      "start": {"at": [41, 42.8], "torso": -80, "arms": [{"upper": 78.0, "fore": 53.2, "hand": 0}], "legs": [{"thigh": 22.1, "shin": 97.4, "foot": 0}, {"thigh": 67.9, "shin": 107.4, "foot": 0}]},
+      "end": {"at": [41, 42.8], "torso": -80, "arms": [{"upper": 78.0, "fore": 53.2, "hand": 0}], "legs": [{"thigh": 67.9, "shin": 107.4, "foot": 0}, {"thigh": 22.1, "shin": 97.4, "foot": 0}]},
+      "description": {"fr": "Monter les marches qui défilent, tout le pied posé, buste légèrement penché, mains posées sur les rampes.", "en": "Climb the moving steps with your whole foot down, torso slightly forward and hands resting on the rails."}
+    },
+    {
+      "id": "rowing-machine",
+      "anchor": "toeNear",
+      "load": ["handNear"],
+      "props": [{"kind": "line", "from": [10, 71.6], "to": [80, 71.6]}, {"kind": "line", "from": [12, 71.6], "to": [12, 78]}, {"kind": "line", "from": [80, 71.6], "to": [86, 78]}, {"kind": "pad", "from": {"joint": "hip", "dx": -3.5, "dy": 3.4}, "to": {"joint": "hip", "dx": 3.5, "dy": 3.4}, "size": 2.4}, {"kind": "pad", "from": [62.5, 68], "to": [69.5, 57], "size": 2.4}, {"kind": "circle", "from": [83, 63], "size": 6}, {"kind": "line", "from": {"joint": "handNear"}, "to": [80, 61], "front": false}, {"kind": "line", "from": [84, 57], "to": [78, 44]}, {"kind": "pad", "from": [75.5, 43], "to": [80.5, 41], "size": 2.4}],
+      "start": {"at": [68.5, 60.5], "torso": -62, "arms": [{"upper": 25.0, "fore": -6.9, "hand": 0}], "legs": [{"thigh": -59.0, "shin": 60.2, "foot": -62}]},
+      "end": {"at": [68.5, 60.5], "torso": -106, "arms": [{"upper": 106.0, "fore": -6.4, "hand": 10}], "legs": [{"thigh": -1.3, "shin": -1.3, "foot": -62}]},
+      "description": {"fr": "Pousser d'abord avec les jambes, basculer le buste puis tirer la poignée vers les côtes, et revenir dans l'ordre inverse.", "en": "Drive with the legs first, swing the torso back, then pull the handle to your ribs, and return in reverse order."}
+    },
+    {
+      "id": "stationary-bike",
+      "props": [{"kind": "pad", "from": [36, 48.6], "to": [43, 48.6], "size": 2.4}, {"kind": "line", "from": [40, 50], "to": [49.5, 66.5]}, {"kind": "circle", "from": [49.5, 66.5], "size": 6.2}, {"kind": "disc", "from": [49.5, 66.5], "size": 1.2}, {"kind": "line", "from": [49.5, 66.5], "to": [64, 66]}, {"kind": "circle", "from": [66, 66], "size": 5}, {"kind": "line", "from": [64, 66], "to": [61.5, 41]}, {"kind": "line", "from": [60.5, 40.5], "to": [65, 39]}, {"kind": "line", "from": [30, 77], "to": [72, 77]}, {"kind": "line", "from": [49.5, 72.7], "to": [49.5, 77]}],
+      "start": {"at": [40, 46], "torso": -66, "arms": [{"upper": 60.0, "fore": -3.0, "hand": 0}], "legs": [{"thigh": 6.8, "shin": 120.7}, {"thigh": 52.4, "shin": 83.9}]},
+      "end": {"at": [40, 46], "torso": -66, "arms": [{"upper": 60.0, "fore": -3.0, "hand": 0}], "legs": [{"thigh": 52.4, "shin": 83.9}, {"thigh": 6.8, "shin": 120.7}]},
+      "description": {"fr": "Assis sur la selle, pousser les pédales en rond, genoux dans l'axe des pieds, mains posées sur le guidon.", "en": "Seated on the saddle, push the pedals round with your knees over your feet and hands resting on the bars."}
+    },
+    {
+      "id": "recumbent-bike",
+      "props": [{"kind": "pad", "from": [26, 63], "to": [36, 63], "size": 2.6}, {"kind": "pad", "from": {"joint": "hip", "along": -1, "across": -4}, "to": {"joint": "neck", "along": 2, "across": -4}, "size": 3.2}, {"kind": "line", "from": [31, 64.3], "to": [31, 77]}, {"kind": "line", "from": [31, 70], "to": [59, 62]}, {"kind": "circle", "from": [59, 62], "size": 6}, {"kind": "disc", "from": [59, 62], "size": 1.2}, {"kind": "line", "from": [59, 62], "to": [64, 77]}, {"kind": "line", "from": [22, 77], "to": [70, 77]}, {"kind": "line", "from": [36.5, 61.5], "to": [39, 61.5]}],
+      "start": {"at": [32, 60], "torso": -118, "arms": [{"upper": 52.9, "fore": 52.9, "hand": 10}], "legs": [{"thigh": -38.4, "shin": 22.9}, {"thigh": 6.6, "shin": 25.3}]},
+      "end": {"at": [32, 60], "torso": -118, "arms": [{"upper": 52.9, "fore": 52.9, "hand": 10}], "legs": [{"thigh": 6.6, "shin": 25.3}, {"thigh": -38.4, "shin": 22.9}]},
+      "description": {"fr": "Dos calé contre le dossier, pousser les pédales devant soi avec tout le pied, mains sur les poignées du siège.", "en": "Back against the backrest, push the pedals in front of you with your whole foot, hands on the seat grips."}
+    },
+    {
+      "id": "elliptical-trainer",
+      "load": ["handNear", "handFar"],
+      "pivot": [61.5, 61],
+      "props": [{"kind": "pad", "from": {"joint": "ankleNear", "dx": -2.5, "dy": 1.8}, "to": {"joint": "ankleNear", "dx": 6.5, "dy": 1.8}, "size": 1.8, "front": true}, {"kind": "pad", "from": {"joint": "ankleFar", "dx": -2.5, "dy": 1.8}, "to": {"joint": "ankleFar", "dx": 6.5, "dy": 1.8}, "size": 1.8}, {"kind": "line", "from": [64.5, 77], "to": [61, 38]}, {"kind": "circle", "from": [67, 70.5], "size": 5.5}, {"kind": "line", "from": [22, 77], "to": [74, 77]}, {"kind": "line", "from": [61.5, 61], "to": [48, 73.5]}, {"kind": "pad", "from": [59, 37], "to": [66, 35], "size": 2.4}],
+      "start": {"at": [40, 45.5], "torso": -86, "arms": [{"upper": 93.7, "fore": 24.8, "hand": 0}, {"upper": 60.5, "fore": -3.4, "hand": -10}], "legs": [{"thigh": 44.8, "shin": 103.9, "foot": 0}, {"thigh": 88.8, "shin": 127.5, "foot": 14}]},
+      "end": {"at": [40, 45.5], "torso": -86, "arms": [{"upper": 60.5, "fore": -3.4, "hand": -10}, {"upper": 93.7, "fore": 24.8, "hand": 0}], "legs": [{"thigh": 88.8, "shin": 127.5, "foot": 14}, {"thigh": 44.8, "shin": 103.9, "foot": 0}]},
+      "description": {"fr": "Debout sur les pédales, faire de grandes foulées sans impact en poussant et tirant les poignées.", "en": "Standing on the pedals, take long impact-free strides while pushing and pulling the handles."}
+    },
+    {
+      "id": "air-bike",
+      "load": ["handNear", "handFar"],
+      "pivot": [55, 62],
+      "props": [{"kind": "pad", "from": [33, 49.6], "to": [40, 49.6], "size": 2.4}, {"kind": "line", "from": [37, 51], "to": [47, 67.5]}, {"kind": "circle", "from": [47, 67.5], "size": 6}, {"kind": "disc", "from": [47, 67.5], "size": 1.2}, {"kind": "circle", "from": [70, 62], "size": 11}, {"kind": "circle", "from": [70, 62], "size": 7.5}, {"kind": "line", "from": [47, 67.5], "to": [70, 62]}, {"kind": "line", "from": [26, 77], "to": [80, 77]}, {"kind": "line", "from": [70, 62], "to": [70, 77]}, {"kind": "line", "from": [33, 77], "to": [37, 51]}],
+      "start": {"at": [37, 47], "torso": -70, "arms": [{"upper": 90.6, "fore": 18.2, "hand": 0}, {"upper": 47.3, "fore": -6.5, "hand": -8}], "legs": [{"thigh": 6.5, "shin": 118.4}, {"thigh": 51.4, "shin": 82.7}]},
+      "end": {"at": [37, 47], "torso": -70, "arms": [{"upper": 47.3, "fore": -6.5, "hand": -8}, {"upper": 90.6, "fore": 18.2, "hand": 0}], "legs": [{"thigh": 51.4, "shin": 82.7}, {"thigh": 6.5, "shin": 118.4}]},
+      "description": {"fr": "Pédaler en poussant et tirant les poignées en même temps : bras et jambes font tourner le ventilateur.", "en": "Pedal while pushing and pulling the handles at the same time: arms and legs drive the fan together."}
+    },
+    {
       "id": "ski-erg",
       "anchor": "ankleNear",
       "load": ["handNear"],
@@ -646,15 +701,6 @@
       "start": {"at": [34, 76.4], "torso": -93, "arms": [{"upper": -60, "fore": -66}], "legs": [{"thigh": 90, "shin": 90}]},
       "end": {"at": [34, 76.4], "torso": -38, "arms": [{"upper": 96, "fore": 86}], "legs": [{"thigh": 64, "shin": 106, "foot": 0}]},
       "description": {"fr": "Face à la machine, bras tendus au-dessus de la tête, tirer les poignées jusqu'aux cuisses en pliant les hanches, puis se redresser.", "en": "Facing the machine with arms extended overhead, pull the handles down to your thighs as you hinge at the hips, then stand tall."}
-    },
-    {
-      "id": "rowing-machine",
-      "anchor": "ankleNear",
-      "load": ["handNear"],
-      "props": [{"kind": "line", "from": [12, 73.6], "to": [80, 73.6]}, {"kind": "line", "from": [16, 73.6], "to": [16, 78]}, {"kind": "line", "from": [78, 73.6], "to": [78, 78]}, {"kind": "circle", "from": [86, 66], "size": 5.4}, {"kind": "line", "from": [80, 73.6], "to": [86, 71.4]}, {"kind": "line", "from": [70.2, 70.4], "to": [74.4, 63.8]}, {"kind": "line", "from": [86, 66], "to": "handNear"}, {"kind": "pad", "from": {"joint": "hip", "dx": -4.2, "dy": 5.2}, "to": {"joint": "hip", "dx": 3.6, "dy": 5.2}, "size": 2.4}],
-      "start": {"at": [69, 68], "torso": -56, "arms": [{"upper": 9, "fore": 7}], "legs": [{"thigh": -45, "shin": 63, "foot": -56}]},
-      "end": {"at": [69, 68], "torso": -106, "arms": [{"upper": 118, "fore": -6}], "legs": [{"thigh": 0, "shin": 8, "foot": -56}]},
-      "description": {"fr": "Assis sur le rameur, pousser d'abord avec les jambes, puis basculer le buste et tirer la poignée sous la poitrine, et revenir dans l'ordre inverse.", "en": "Seated on the rower, drive with your legs first, then swing your torso back and pull the handle to your lower chest, then return in reverse."}
     },
     {
       "id": "sled-push",

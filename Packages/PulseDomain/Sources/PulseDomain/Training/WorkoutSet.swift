@@ -26,6 +26,8 @@ public struct WorkoutSet: Sendable, Equatable, Codable, Identifiable {
     public var actualWeightKg: Double?
     public var actualReps: Int?
     public var durationSeconds: Int?
+    /// La distance d'une série de cardio, en mètres ; `nil` pour les autres séries.
+    public var distanceMeters: Double?
     public var rpe: Double?
     public var restSeconds: Int?
     public var completedAt: Date?
@@ -35,7 +37,8 @@ public struct WorkoutSet: Sendable, Equatable, Codable, Identifiable {
 
     public init(id: UUID = UUID(), order: Int, exercise: ExerciseReference, exerciseName: String, setType: SetType,
                 supersetGroup: Int? = nil, plannedWeightKg: Double? = nil, plannedReps: Int? = nil,
-                actualWeightKg: Double? = nil, actualReps: Int? = nil, durationSeconds: Int? = nil, rpe: Double? = nil,
+                actualWeightKg: Double? = nil, actualReps: Int? = nil, durationSeconds: Int? = nil,
+                distanceMeters: Double? = nil, rpe: Double? = nil,
                 restSeconds: Int? = nil, completedAt: Date? = nil, isPersonalRecord: Bool = false,
                 replacedExercise: ExerciseReference? = nil, replacementReason: ReplacementReason? = nil) {
         self.id = id
@@ -49,6 +52,7 @@ public struct WorkoutSet: Sendable, Equatable, Codable, Identifiable {
         self.actualWeightKg = actualWeightKg
         self.actualReps = actualReps
         self.durationSeconds = durationSeconds
+        self.distanceMeters = distanceMeters
         self.rpe = rpe
         self.restSeconds = restSeconds
         self.completedAt = completedAt

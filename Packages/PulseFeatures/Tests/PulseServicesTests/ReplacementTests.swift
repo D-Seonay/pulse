@@ -202,6 +202,7 @@ extension ReplacementTests {
     private var skiErg: ExerciseReference { .content(id: "ski-erg") }
     private var rowing: ExerciseReference { .content(id: "rowing-machine") }
     private var wallBall: ExerciseReference { .content(id: "wall-ball") }
+    private var sledPush: ExerciseReference { .content(id: "sled-push") }
 
     private func liveSession(_ reference: ExerciseReference, reps: ClosedRange<Int>) -> LiveSession {
         Fix.session(Fix.launch(Fix.day([Fix.exercise(reference, sets: 4, reps: reps)]), nil))
@@ -226,16 +227,18 @@ extension ReplacementTests {
     }
 
     @Test func repsReplacedByATimedExerciseStartFromTheAddedSeconds() throws {
-        // 4 × 15–20 wall balls ne font pas 4 × 15–20 s de SkiErg : 30 à 60 s, comme un exercice ajouté.
-        let sets = try workingSets(replacing: wallBall, reps: 15...20, with: skiErg)
+        // 4 × 15–20 wall balls ne font pas 4 × 15–20 s de traîneau : 30 à 60 s, comme un exercice ajouté.
+        let sets = try workingSets(replacing: wallBall, reps: 15...20, with: sledPush)
         #expect(sets.map(\.proposed.durationSeconds) == [30, 30, 30, 30])
         #expect(sets.allSatisfy { $0.proposed.reps == nil && $0.proposed.weightKg == nil })
         let wallBalls = liveSession(wallBall, reps: 15...20)
         #expect(ReplacementPlanner.targetRange(of: wallBalls.exercises[0].sets, from: wallBalls.exercises[0], to: true) == 30...60)
+        // Le SkiErg est une machine de cardio : il prend sa cible par défaut, une série de 10 min.
+        #expect(try workingSets(replacing: wallBall, reps: 15...20, with: skiErg).map(\.proposed.durationSeconds) == [600])
     }
 
     @Test func secondsReplacedByARepsExerciseStartFromTheAddedReps() throws {
-        let sets = try workingSets(replacing: skiErg, reps: 60...60, with: wallBall)
+        let sets = try workingSets(replacing: sledPush, reps: 60...60, with: wallBall)
         #expect(sets.map(\.proposed.reps) == [8, 8, 8, 8])
         #expect(sets.allSatisfy { $0.proposed.durationSeconds == nil })
         let skiErgs = liveSession(skiErg, reps: 60...60)

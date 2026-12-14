@@ -30,7 +30,7 @@ export const NUMBERS: NumberFigure[] = [
     source: "docs/app-store/fiche.md",
   },
   {
-    value: "101",
+    value: "107",
     label: "exercices au catalogue",
     labelEn: "exercises in the library",
     source: "Packages/PulseContent/Sources/PulseContent/Resources/exercises.json",

@@ -250,10 +250,18 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     /// Pour un remplaçant entré dans un super set en cours : les tours que l'exercice remplacé avait déjà faits. Sa première
     /// série de travail est celle du tour suivant, pas du premier. `nil` vaut 0 ; optionnel, comme `loadDrop`.
     public var roundOffset: Int?
+    /// Faux pour une machine de cardio : la série n'a pas de colonne de charge. `nil` la montre, comme une séance enregistrée
+    /// avant.
+    public var tracksLoad: Bool?
 
     /// Vrai quand la ligne de série montre la case du RPE.
     public var asksRPE: Bool {
         rpeEnabled ?? true
+    }
+
+    /// Vrai quand la ligne de série montre la case de la charge.
+    public var showsLoad: Bool {
+        tracksLoad ?? true
     }
 
     public init(id: UUID = UUID(), exercise: ExerciseReference, name: String, loadKind: LoadKind, tracksDuration: Bool,
@@ -262,7 +270,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
                 sets: [LiveSet],
                 warmupPlan: LiveWarmupPlan? = nil, replacedExercise: ExerciseReference? = nil,
                 replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil, barType: BarType? = nil,
-                rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil) {
+                rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil, tracksLoad: Bool? = nil) {
         self.id = id
         self.exercise = exercise
         self.name = name
@@ -285,6 +293,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         self.barType = barType
         self.rpeEnabled = rpeEnabled
         self.longTermGoal = longTermGoal
+        self.tracksLoad = tracksLoad
     }
 }
 
@@ -318,6 +327,9 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
     public var weightKg: Double?
     public var reps: Int?
     public var durationSeconds: Int?
+    /// La distance d'une série de cardio, en mètres, toujours tapée à la main : Pulse ne la propose pas. Optionnelle : une
+    /// séance enregistrée avant se relit sans.
+    public var distanceMeters: Double?
     public var rpe: Double?
     /// Vrai quand une valeur a été changée à la main.
     public var isEdited: Bool
@@ -325,7 +337,8 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
 
     public init(id: UUID = UUID(), setType: SetType = .working, previous: String? = nil, previousSpoken: String? = nil,
                 proposed: ProposedSet, weightKg: Double? = nil, reps: Int? = nil, durationSeconds: Int? = nil,
-                rpe: Double? = nil, isEdited: Bool = false, completedAt: Date? = nil, goal: ProposedSet? = nil) {
+                rpe: Double? = nil, isEdited: Bool = false, completedAt: Date? = nil, goal: ProposedSet? = nil,
+                distanceMeters: Double? = nil) {
         self.id = id
         self.setType = setType
         self.previous = previous
@@ -334,6 +347,7 @@ public struct LiveSet: Sendable, Equatable, Codable, Identifiable {
         self.weightKg = weightKg
         self.reps = reps
         self.durationSeconds = durationSeconds
+        self.distanceMeters = distanceMeters
         self.rpe = rpe
         self.isEdited = isEdited
         self.completedAt = completedAt

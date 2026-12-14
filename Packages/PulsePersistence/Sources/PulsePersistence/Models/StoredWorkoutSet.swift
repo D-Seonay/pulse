@@ -16,6 +16,8 @@ public final class StoredWorkoutSet {
     public var actualWeightKg: Double?
     public var actualReps: Int?
     public var durationSeconds: Int?
+    /// La distance d'une série de cardio, en mètres (V20) ; `nil` pour les autres séries et celles d'avant.
+    public var distanceMeters: Double?
     public var rpe: Double?
     public var restSeconds: Int?
     public var completedAt: Date?
@@ -47,6 +49,7 @@ public final class StoredWorkoutSet {
         actualWeightKg = set.actualWeightKg
         actualReps = set.actualReps
         durationSeconds = set.durationSeconds
+        distanceMeters = set.distanceMeters
         rpe = set.rpe
         restSeconds = set.restSeconds
         completedAt = set.completedAt
@@ -62,8 +65,8 @@ public final class StoredWorkoutSet {
                    exercise: ExerciseReference(contentID: contentExerciseID, userID: userExerciseID) ?? .content(id: ""),
                    exerciseName: exerciseName, setType: .stored(setType, default: .working), supersetGroup: supersetGroup,
                    plannedWeightKg: plannedWeightKg, plannedReps: plannedReps, actualWeightKg: actualWeightKg, actualReps: actualReps,
-                   durationSeconds: durationSeconds, rpe: rpe, restSeconds: restSeconds, completedAt: completedAt,
-                   isPersonalRecord: isPersonalRecord,
+                   durationSeconds: durationSeconds, distanceMeters: distanceMeters, rpe: rpe, restSeconds: restSeconds,
+                   completedAt: completedAt, isPersonalRecord: isPersonalRecord,
                    replacedExercise: ExerciseReference(contentID: replacedContentExerciseID, userID: replacedUserExerciseID),
                    replacementReason: replacementReason.flatMap { ReplacementReason(rawValue: $0) })
     }

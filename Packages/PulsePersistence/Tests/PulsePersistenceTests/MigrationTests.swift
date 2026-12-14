@@ -243,8 +243,8 @@ private func writeV3Store(in directory: URL) throws {
     recovery.updatedAt = Fixed.t0
     recovery.sdnnMs = 50   // l'ancienne ligne V3 porte encore la valeur brute
     context.insert(recovery)
-    let session = StoredWorkoutSession(WorkoutSession(startedAt: Fixed.t0, kind: .run, source: .appleHealth, status: .completed,
-                                                      title: "Course", createdAt: Fixed.t0, updatedAt: Fixed.t0))
+    let session = frozenSession(WorkoutSession(startedAt: Fixed.t0, kind: .run, source: .appleHealth, status: .completed,
+                                               title: "Course", createdAt: Fixed.t0, updatedAt: Fixed.t0), in: context)
     context.insert(session)
     try context.save()
 }
@@ -256,7 +256,7 @@ private func writeV4Store(in directory: URL) throws -> UUID {
                                             local: PulseSchemaV4.localModels, in: directory)
     let context = ModelContext(container)
     let session = Sample.session(sets: 2)
-    context.insert(StoredWorkoutSession(session))
+    context.insert(frozenSession(session, in: context))
     context.insert(StoredImportedWorkout(Sample.importedRun(startedAt: Fixed.t0.addingTimeInterval(86_400))))
     try context.save()
     return session.id
@@ -268,7 +268,7 @@ private func writeV5Store(in directory: URL) throws -> UUID {
                                             local: PulseSchemaV5.localModels, in: directory)
     let context = ModelContext(container)
     let run = Sample.pulseRun()
-    context.insert(StoredWorkoutSession(run))
+    context.insert(frozenSession(run, in: context))
     context.insert(StoredRunTrack(Sample.runTrack(sessionID: run.id)))
     try context.save()
     return run.id

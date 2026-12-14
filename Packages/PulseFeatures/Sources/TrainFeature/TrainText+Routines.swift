@@ -114,8 +114,8 @@ extension TrainText {
     /// « 3 × 8–12 · RPE 8 · repos 2 min » ; « Par série · 4–12 · … » avec une fourchette par série ; « 30–60 s » pour un
     /// exercice tenu.
     static func routineExerciseSummary(_ exercise: RoutineExercise, tracksDuration: Bool) -> String {
-        let unit = tracksDuration ? " s" : ""
-        let range = "\(exercise.repsMin)\u{2013}\(exercise.repsMax)\(unit)"
+        let range = tracksDuration ? SetDurationText.range(min: exercise.repsMin, max: exercise.repsMax)
+            : "\(exercise.repsMin)\u{2013}\(exercise.repsMax)"
         let volume = exercise.setTargets == nil
             ? String(localized: "\(exercise.sets) × \(range)", bundle: .module)
             : String(localized: "Par série · \(range)", bundle: .module)
@@ -148,8 +148,14 @@ extension TrainText {
 
     /// « 8 à 12 répétitions », « 8 répétitions » quand le minimum égale le maximum ; en secondes pour un exercice tenu.
     static func spokenRange(min: Int, max: Int, tracksDuration: Bool) -> String {
-        let unit = tracksDuration ? secondsUnit(max) : repetitionsUnit(max)
-        return min == max
+        if tracksDuration, SetDurationText.isInMinutes(min), SetDurationText.isInMinutes(max) {
+            return spokenValues(min: min / 60, max: max / 60, unit: minutesUnit(max / 60))
+        }
+        return spokenValues(min: min, max: max, unit: tracksDuration ? secondsUnit(max) : repetitionsUnit(max))
+    }
+
+    private static func spokenValues(min: Int, max: Int, unit: String) -> String {
+        min == max
             ? String(localized: "\(max) \(unit)", bundle: .module)
             : String(localized: "\(min) à \(max) \(unit)", bundle: .module)
     }
@@ -180,6 +186,7 @@ extension TrainText {
         case weight
         case reps
         case duration
+        case distance
     }
 
     /// « Charge de la série 2, en kilos » (« en livres » en livres), « Répétitions de la série 2 », « Durée de la série 2, en
@@ -190,6 +197,12 @@ extension TrainText {
             String(localized: "Charge de la série \(setNumber), en \(PulseSpoken.weightUnitName(units: units))", bundle: .module)
         case .reps: String(localized: "Répétitions de la série \(setNumber)", bundle: .module)
         case .duration: String(localized: "Durée de la série \(setNumber), en secondes", bundle: .module)
+        case .distance:
+            if units.distanceUnit == .km {
+                String(localized: "Distance de la série \(setNumber), en kilomètres", bundle: .module)
+            } else {
+                String(localized: "Distance de la série \(setNumber), en miles", bundle: .module)
+            }
         }
     }
 
@@ -208,6 +221,11 @@ extension TrainText {
     private static func repetitionsUnit(_ count: Int) -> String {
         PulseLocale.takesSingular(Double(count))
             ? String(localized: "répétition", bundle: .module) : String(localized: "répétitions", bundle: .module)
+    }
+
+    private static func minutesUnit(_ count: Int) -> String {
+        PulseLocale.takesSingular(Double(count))
+            ? String(localized: "minute", bundle: .module) : String(localized: "minutes", bundle: .module)
     }
 
     private static func secondsUnit(_ count: Int) -> String {

@@ -16,6 +16,9 @@ public enum LiveSessionChange: Sendable, Equatable {
     /// les répétitions et la durée ne se reportent jamais.
     case edit(exercise: UUID, set: UUID, weightKg: Double?? = nil, reps: Int?? = nil, durationSeconds: Int?? = nil,
               rpe: Double?? = nil)
+    /// La distance d'une série de cardio, en mètres ; `nil` l'efface, une distance négative est ignorée. Jamais proposée, elle
+    /// ne marque pas la série modifiée.
+    case setDistance(exercise: UUID, set: UUID, meters: Double?)
     case setType(exercise: UUID, set: UUID, SetType)
     /// Ajoute une série qui reprend les valeurs de la dernière, sans objectif du jour.
     case addSet(exercise: UUID)
@@ -49,7 +52,7 @@ extension LiveSession {
     /// Applique les changements de séries et d'exercices. Le repos est réglé à part (`ActiveSessionService+Rest`).
     mutating func applyStructure(_ change: LiveSessionChange, now: Date) {
         switch change {
-        case .validate, .unvalidate, .edit, .setType, .addSet, .deleteSet:
+        case .validate, .unvalidate, .edit, .setDistance, .setType, .addSet, .deleteSet:
             applySetChange(change, now: now)
         case .addExercises, .removeExercise, .moveExercise, .replaceExercise:
             applyExerciseChange(change)
@@ -74,6 +77,9 @@ extension LiveSession {
                 $0.carryLoad(weightKg, from: set, replacing: previousWeight)
                 $0.refreshWarmups(afterEditing: set)
             }
+        case let .setDistance(exercise, set, meters):
+            guard (meters ?? 0) >= 0 else { return }
+            updateSet(set, of: exercise) { $0.distanceMeters = meters }
         case let .setType(exercise, set, type):
             updateSet(set, of: exercise) { $0.setType = type }
         case let .addSet(exercise):

@@ -25,6 +25,8 @@ public struct KeypadInput: Sendable, Equatable {
     static let weightGranularity = 0.25
     static let repsStep = 1.0
     static let secondsStep = 5.0
+    /// Le pas −/+ d'une distance : un dixième de kilomètre (ou de mile).
+    static let distanceStep = 0.1
     /// Une durée tient en quatre chiffres : 99:59 au plus.
     static let durationDigits = 4
 
@@ -46,7 +48,11 @@ public struct KeypadInput: Sendable, Equatable {
     /// Ouvre le champ sur sa valeur actuelle (en kilos pour une charge), qui s'efface au premier chiffre. Une charge s'affiche
     /// dans l'unité de la saisie, arrondie comme à l'écran : 61,23 kg s'ouvrent sur « 135 » en livres.
     public mutating func start(with value: Double?) {
-        let shown = field == .weight ? value.map { units.editableWeight(kilograms: $0) } : value
+        let shown: Double? = switch field {
+        case .weight: value.map { units.editableWeight(kilograms: $0) }
+        case .distance: value.map { (units.displayedDistance(meters: $0) * 100).rounded() / 100 }
+        case .reps, .duration: value
+        }
         text = shown.map(display) ?? ""
         replacesOnNextKey = value != nil
     }
@@ -78,10 +84,15 @@ public struct KeypadInput: Sendable, Equatable {
         return value
     }
 
-    /// La valeur du tampon ; `nil` s'il est vide. Pour une durée, en secondes ; pour une charge, en kilos.
+    /// La valeur du tampon ; `nil` s'il est vide. Pour une durée, en secondes ; pour une charge, en kilos ; pour une distance, en
+    /// mètres.
     public var value: Double? {
         guard let displayed = displayedValue else { return nil }
-        return field == .weight ? units.kilograms(displayed: displayed) : displayed
+        switch field {
+        case .weight: return units.kilograms(displayed: displayed)
+        case .distance: return units.meters(displayed: displayed)
+        case .reps, .duration: return displayed
+        }
     }
 
     /// La valeur du tampon telle qu'elle est tapée : une charge dans l'unité affichée.
@@ -124,18 +135,19 @@ public struct KeypadInput: Sendable, Equatable {
         case .weight: units.displayedIncrement(kilograms: increment)
         case .reps: Self.repsStep
         case .duration: Self.secondsStep
+        case .distance: Self.distanceStep
         }
     }
 
     private var maxIntegerDigits: Int {
         switch field {
         case .weight: 4
-        case .reps: 3
+        case .reps, .distance: 3
         case .duration: Self.durationDigits
         }
     }
 
-    private var maxDecimals: Int { field == .weight ? 2 : 0 }
+    private var maxDecimals: Int { field == .weight || field == .distance ? 2 : 0 }
 
     private mutating func append(_ character: String) {
         // Une virgule refusée ne touche pas au tampon : elle n'efface pas la valeur qui attend d'être remplacée.
@@ -168,6 +180,7 @@ public struct KeypadInput: Sendable, Equatable {
     private mutating func step(by delta: Double) {
         var next = max(0, (displayedValue ?? 0) + delta)
         if field == .weight { next = (next / Self.weightGranularity).rounded() * Self.weightGranularity }
+        if field == .distance { next = (next * 100).rounded() / 100 }
         text = display(next)
         replacesOnNextKey = true
     }

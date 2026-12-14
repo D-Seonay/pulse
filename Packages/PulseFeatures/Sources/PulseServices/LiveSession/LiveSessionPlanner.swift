@@ -8,9 +8,6 @@ public enum LiveSessionPlanner {
     /// L'incrément d'un exercice que l'annuaire ne connaît pas, sans réglage.
     static let fallbackIncrementKg = 2.5
     static let fallbackRestSeconds = 90
-    static let addedSetCount = 3
-    static let addedRepRange = 8...12
-    static let addedHoldRange = 30...60
     static let addedTargetRPE = 8.0
 
     private struct Context {
@@ -79,10 +76,10 @@ public enum LiveSessionPlanner {
                                 now: Date = Date(), calendar: Calendar = .current, plateau: Bool = false,
                                 painReturn: Bool = false) -> LiveExercise {
         let info = directory.info(reference)
-        let range = info?.tracksDuration == true ? addedHoldRange : addedRepRange
+        let target = RoutineRules.defaultTarget(for: info)
         let restSeconds = info?.defaultRestSeconds ?? profile?.defaultRestSeconds ?? fallbackRestSeconds
         let routineExercise = routineExercise ?? RoutineExercise(
-            order: 0, exercise: reference, sets: addedSetCount, repsMin: range.lowerBound, repsMax: range.upperBound,
+            order: 0, exercise: reference, sets: target.sets, repsMin: target.range.lowerBound, repsMax: target.range.upperBound,
             targetRPE: addedTargetRPE, restSeconds: restSeconds)
         let context = Context(directory: directory, profile: profile, policy: policy, loadFactor: loadFactor, start: now,
                               calendar: calendar, plateaus: plateau ? [reference] : [], painReturns: painReturn ? [reference] : [])
@@ -106,11 +103,13 @@ public enum LiveSessionPlanner {
         let barType = info?.barType(chosen: settings?.barType)
         let rounding = rounding(for: info, profile: context.profile, settings: settings)
         let rpeEnabled = settings?.rpeEnabled ?? true
-        let progressionEnabled = settings?.progressionEnabled ?? true
+        // Une machine de cardio ne progresse pas d'elle-même : Pulse reprend la durée de la dernière fois, sans lest ni baisse.
+        let isCardio = info?.pattern.isCardio ?? false
+        let progressionEnabled = (settings?.progressionEnabled ?? true) && !isCardio
         let recall = Recall(recent: recent, start: context.start, calendar: context.calendar)
         let proposal = proposal(for: routineExercise, name: name, loadKind: loadKind, tracksDuration: tracksDuration,
-                                lastSets: lastSets, previousSets: recall.sets(before: lastSets), settings: settings,
-                                incrementKg: incrementKg, rounding: rounding, policy: context.policy)
+                                progresses: progressionEnabled, lastSets: lastSets, previousSets: recall.sets(before: lastSets),
+                                settings: settings, incrementKg: incrementKg, rounding: rounding, policy: context.policy)
         let scaledSets = loadKind == .external ? scaled(proposal.sets, by: context.loadFactor, increment: incrementKg,
                                                          rounding: rounding) : proposal.sets
         let drop = progressionEnabled
@@ -144,7 +143,7 @@ public enum LiveSessionPlanner {
             lastTimeText: LiveSessionText.lastTime(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
             lastTimeSpoken: LiveSessionText.lastTimeSpoken(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
             note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop, barType: barType,
-            rpeEnabled: rpeEnabled ? nil : false)
+            rpeEnabled: rpeEnabled ? nil : false, tracksLoad: isCardio ? false : nil)
         return (exercise, loadAdjustment)
     }
 
@@ -205,12 +204,12 @@ public enum LiveSessionPlanner {
     }
 
     // swiftlint:disable function_parameter_count
-    /// La proposition du jour. RPE coupé (issue #153) : la progression l'ignore. Progression coupée : la dernière fois, sans
-    /// hausse.
+    /// La proposition du jour. RPE coupé (issue #153) : la progression l'ignore. Progression coupée (par le réglage, ou pour une
+    /// machine de cardio) : la dernière fois, sans hausse.
     private static func proposal(for routineExercise: RoutineExercise, name: String, loadKind: LoadKind, tracksDuration: Bool,
-                                 lastSets: [WorkoutSet], previousSets: [WorkoutSet], settings: ExerciseSettings?,
+                                 progresses: Bool, lastSets: [WorkoutSet], previousSets: [WorkoutSet], settings: ExerciseSettings?,
                                  incrementKg: Double, rounding: WeightRounding, policy: ProgressionPolicy) -> ExerciseProposal {
-        guard settings?.progressionEnabled ?? true else {
+        guard progresses else {
             return ExerciseProposal(sets: heldSets(routineExercise, lastSets: lastSets, tracksDuration: tracksDuration))
         }
         let keepsRPE = settings?.rpeEnabled ?? true

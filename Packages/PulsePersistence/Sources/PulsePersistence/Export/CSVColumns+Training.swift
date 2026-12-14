@@ -115,7 +115,8 @@ enum CSVColumns {
         .init(name: "replaced_content_exercise_id") { item, _ in item.1.replacedExercise?.contentID },
         .init(name: "replaced_user_exercise_id") { $1.uuid($0.1.replacedExercise?.userID) },
         .init(name: "replacement_reason") { $1.raw($0.1.replacementReason) },
-        .init(name: "duration_seconds") { $1.int($0.1.durationSeconds) }
+        .init(name: "duration_seconds") { $1.int($0.1.durationSeconds) },
+        .init(name: "distance_meters") { $1.num($0.1.distanceMeters) }
     ]
 
     /// Le tracé lui-même n'est pas mis à plat : seuls son nombre de points, les temps par km, le dénivelé et, pour un fractionné

@@ -7,6 +7,8 @@ public enum RoutineFromSession {
     private static let perSetSpread = 3
     /// L'écart visé entre les deux bornes d'une fourchette unique.
     private static let singleRangeWidth = 4
+    /// La largeur de la fourchette d'une machine de cardio, en secondes.
+    private static let cardioRangeWidth = 300
     private static let rampThreshold = 10
 
     public static func day(from session: WorkoutSession, directory: ExerciseDirectory, order: Int) -> RoutineDay {
@@ -35,8 +37,9 @@ public enum RoutineFromSession {
         let count = min(sets.count, RoutineRules.sets.upperBound)
         let performed = sets.compactMap { held ? $0.durationSeconds : $0.actualReps }.filter { $0 > 0 }
         let values = performed.prefix(count).map { min(max($0, bounds.lowerBound), bounds.upperBound) }
+        let fallback = RoutineRules.defaultTarget(for: info).range
         var exercise = RoutineExercise(
-            order: position, exercise: reference, sets: count, repsMin: held ? 30 : 8, repsMax: held ? 60 : 12,
+            order: position, exercise: reference, sets: count, repsMin: fallback.lowerBound, repsMax: fallback.upperBound,
             targetRPE: 8, restSeconds: RoutineRules.routineRest(info?.defaultRestSeconds ?? RoutineEditor.fallbackRestSeconds))
         guard let low = values.min(), let high = values.max() else { return exercise }
         if !held, high - low > perSetSpread, performed.count == sets.count {
@@ -44,7 +47,9 @@ public enum RoutineFromSession {
             exercise.repsMin = exercise.setTargets?.map(\.repsMin).min() ?? low
             exercise.repsMax = exercise.setTargets?.map(\.repsMax).max() ?? high
         } else {
-            exercise.repsMin = max(bounds.lowerBound, min(low, high - singleRangeWidth))
+            // Une machine de cardio garde cinq minutes de marge sous sa plus longue série, pas quatre secondes.
+            let width = info?.pattern.isCardio == true ? cardioRangeWidth : singleRangeWidth
+            exercise.repsMin = max(bounds.lowerBound, min(low, high - width))
             exercise.repsMax = high
         }
         return exercise

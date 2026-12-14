@@ -180,7 +180,8 @@ extension LiveSession {
                 sets.append(WorkoutSet(
                     id: set.id, order: sets.count, exercise: exercise.exercise, exerciseName: exercise.name, setType: set.setType,
                     supersetGroup: exercise.supersetGroup, plannedWeightKg: set.goal?.weightKg, plannedReps: set.goal?.reps,
-                    actualWeightKg: set.weightKg, actualReps: set.reps, durationSeconds: set.durationSeconds, rpe: set.rpe,
+                    actualWeightKg: set.weightKg, actualReps: set.reps, durationSeconds: set.durationSeconds,
+                    distanceMeters: set.distanceMeters, rpe: set.rpe,
                     restSeconds: exercise.restSeconds, completedAt: completedAt[set.id] ?? set.completedAt,
                     replacedExercise: exercise.replacedExercise,
                     replacementReason: exercise.replacementReason))

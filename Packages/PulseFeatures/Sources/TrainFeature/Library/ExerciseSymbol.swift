@@ -23,6 +23,7 @@ public extension MovementPattern {
         case .calfRaise: "figure.stairs"
         case .coreFlexion: "figure.core.training"
         case .coreStability: "figure.yoga"
+        case .cardio: "figure.mixed.cardio"
         case .conditioning: "figure.highintensity.intervaltraining"
         }
     }

@@ -4,6 +4,7 @@ import PulseServices
 import SwiftUI
 
 /// Une série : le numéro (son menu change le type), le précédent, la charge, les répétitions (ou secondes), le RPE et la coche.
+/// Une machine de cardio n'a pas de charge : la durée, puis la distance.
 /// Les cibles font 56 pt de haut et au moins 44 de large. Dès `xLarge`, la ligne passe sur deux lignes et chaque cellule
 /// porte son titre.
 struct LiveSetRow: View {
@@ -42,8 +43,13 @@ struct LiveSetRow: View {
                         checkButton
                     }
                     HStack(alignment: .bottom, spacing: 8) {
-                        titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
+                        if exercise.showsLoad {
+                            titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
+                        }
                         titled(Self.cellTitle(for: valueKind, loadKind: exercise.loadKind)) { valueCell }
+                        if !exercise.showsLoad {
+                            titled(Self.cellTitle(for: .distance, loadKind: exercise.loadKind)) { distanceCell }
+                        }
                         if exercise.asksRPE {
                             titled(String(localized: "RPE", bundle: .module)) { rpeCell }
                         }
@@ -53,8 +59,9 @@ struct LiveSetRow: View {
                 HStack(spacing: 6) {
                     typeMenu
                     previous
-                    weightCell
+                    if exercise.showsLoad { weightCell }
                     valueCell
+                    if !exercise.showsLoad { distanceCell }
                     if exercise.asksRPE { rpeCell }
                     checkButton
                 }
@@ -247,10 +254,6 @@ struct LiveSetRow: View {
         }
     }
 
-    private var keypadHint: String {
-        String(localized: "Ouvre le clavier", bundle: .module)
-    }
-
     /// Vrai tant que le repos court : sa fin atteinte (`reachedRestEnd`, observé) retire l'action « Passer le repos ».
     private var isRestRunning: Bool {
         guard let rest = model.session.rest, model.reachedRestEnd != rest.startedAt else { return false }
@@ -353,5 +356,27 @@ private struct ValueCell: View {
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous)
+    }
+}
+
+// MARK: - Distance
+
+// Hors du corps de la structure, qui touche la limite de longueur de SwiftLint.
+extension LiveSetRow {
+    var keypadHint: String {
+        String(localized: "Ouvre le clavier", bundle: .module)
+    }
+
+    /// La distance d'une série de cardio, à la place de la charge : jamais proposée, elle reste facultative.
+    var distanceCell: some View {
+        let kind = KeypadField.Kind.distance
+        let saved = set.distanceMeters.map { PulseUnits.current.distanceNumber(meters: $0, maxFractionDigits: 2) }
+        return ValueCell(
+            text: text(for: kind, saved: saved ?? "\u{2013}"), isEmpty: saved == nil,
+            spokenText: set.distanceMeters.map { PulseSpoken.kilometres($0 / 1_000) },
+            isProposed: false, isFocused: model.focus == field(kind), width: width(weightWidth),
+            label: Self.distanceSpokenTitle(), hint: keypadHint,
+            identifier: LiveSessionIdentifiers.distance(exercise: exerciseIndex, set: index)
+        ) { model.focus(field(kind)); rpeSet = nil }
     }
 }

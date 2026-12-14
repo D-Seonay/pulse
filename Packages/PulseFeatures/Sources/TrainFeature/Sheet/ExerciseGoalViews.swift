@@ -149,14 +149,16 @@ struct ExerciseOptionsCard: View {
                        detail: String(localized: "Coupé : la séance ne demande pas le RPE de cet exercice et la progression l'ignore.",
                                       bundle: .module),
                        isOn: Binding(get: { model.rpeEnabled }, set: { value in Task { await model.setRPEEnabled(value) } }))
-                Divider().overlay(PulsePalette.line)
-                toggle(String(localized: "Progression proposée", bundle: .module),
-                       detail: String(localized: """
-                           Coupée : aucune hausse n'est proposée, les séries reprennent la dernière fois. Records et historique \
-                           ne changent pas.
-                           """, bundle: .module),
-                       isOn: Binding(get: { model.progressionEnabled },
-                                     set: { value in Task { await model.setProgressionEnabled(value) } }))
+                if model.info?.pattern.isCardio != true {
+                    Divider().overlay(PulsePalette.line)
+                    toggle(String(localized: "Progression proposée", bundle: .module),
+                           detail: String(localized: """
+                               Coupée : aucune hausse n'est proposée, les séries reprennent la dernière fois. Records et historique \
+                               ne changent pas.
+                               """, bundle: .module),
+                           isOn: Binding(get: { model.progressionEnabled },
+                                         set: { value in Task { await model.setProgressionEnabled(value) } }))
+                }
             }
         }
     }
