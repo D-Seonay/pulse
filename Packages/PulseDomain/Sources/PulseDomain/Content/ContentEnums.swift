@@ -28,6 +28,7 @@ public enum Equipment: String, Sendable, Codable, CaseIterable {
     case ezBar
     case dumbbell
     case kettlebell
+    case medicineBall
     case machine
     case cable
     case smithMachine
@@ -58,6 +59,8 @@ public enum MovementPattern: String, Sendable, Codable, CaseIterable {
     case coreStability
     /// Cardio machines (treadmill, rower, bike…): a set is timed, carries no load and does not progress automatically.
     case cardio
+    /// Hyrox stations other than the cardio machines (sled, farmer's carry, burpees, wall balls).
+    case conditioning
 }
 
 public extension MovementPattern {

@@ -151,6 +151,16 @@
         }
       }
     },
+    "Conditionnement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditioning"
+          }
+        }
+      }
+    },
     "Deltoïdes antérieurs" : {
       "localizations" : {
         "en" : {
@@ -447,6 +457,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Machine"
+          }
+        }
+      }
+    },
+    "Medicine ball" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medicine ball"
           }
         }
       }

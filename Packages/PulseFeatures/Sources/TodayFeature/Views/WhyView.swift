@@ -39,7 +39,8 @@ struct WhyView: View {
     }
 }
 
-/// « Lecture de ce matin » sur la carte opale.
+/// « Lecture de ce matin » sur la carte opale. La trame s'efface derrière l'en-tête et le paragraphe : la lumière du coin haut
+/// droit tombait en plein sur la première ligne et la rendait illisible.
 private struct ReadingCard: View {
     let text: String
     let spokenText: String
@@ -57,6 +58,7 @@ private struct ReadingCard: View {
                     .foregroundStyle(PulsePalette.opalInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityLabel(spokenText)
+                    .opalClearing()
             }
         }
     }

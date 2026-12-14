@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "1.6.0",
+  "contentVersion": "1.7.0",
   "exercises": [
     {
       "id": "bench-press-barbell",
@@ -7819,6 +7819,429 @@
       ]
     },
     {
+      "id": "ski-erg",
+      "name": {
+        "fr": "SkiErg",
+        "en": "SkiErg"
+      },
+      "primaryMuscles": [
+        "lats",
+        "triceps"
+      ],
+      "secondaryMuscles": [
+        "abs",
+        "glutes",
+        "upperBack"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "upper",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 90,
+      "cues": {
+        "fr": [
+          "Bras tendus au-dessus de la tête, prise ferme sur les poignées.",
+          "Tirer en pliant les hanches et les genoux, gainage actif.",
+          "Finir bras le long des cuisses, puis remonter en souplesse."
+        ],
+        "en": [
+          "Arms extended overhead, firm grip on the handles.",
+          "Pull down by hinging at the hips and knees, core braced.",
+          "Finish with arms by your thighs, then recover smoothly."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Tirer uniquement avec les bras, sans les hanches.",
+          "Se pencher en arrondissant le dos.",
+          "Partir trop vite et s'effondrer en fin d'effort."
+        ],
+        "en": [
+          "Pulling with the arms only, without the hips.",
+          "Folding forward with a rounded back.",
+          "Starting too fast and fading before the end."
+        ]
+      },
+      "alternatives": [
+        "rowing-machine",
+        "sled-pull",
+        "burpee-broad-jump"
+      ],
+      "tracksDuration": true,
+      "illustration": "ski-erg"
+    },
+    {
+      "id": "rowing-machine",
+      "name": {
+        "fr": "Rameur",
+        "en": "Rowing Machine"
+      },
+      "primaryMuscles": [
+        "quads",
+        "upperBack",
+        "lats"
+      ],
+      "secondaryMuscles": [
+        "hamstrings",
+        "glutes",
+        "biceps",
+        "lowerBack"
+      ],
+      "equipment": "machine",
+      "pattern": "cardio",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 60,
+      "cues": {
+        "fr": [
+          "Pousser d'abord avec les jambes, puis basculer le buste.",
+          "Tirer la poignée vers le bas des côtes, coudes près du corps.",
+          "Revenir dans l'ordre inverse : bras, buste, puis jambes."
+        ],
+        "en": [
+          "Drive with the legs first, then swing the torso back.",
+          "Pull the handle to the lower ribs, elbows close to the body.",
+          "Return in reverse order: arms, torso, then legs."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Tirer avec les bras avant que les jambes aient poussé.",
+          "Arrondir le bas du dos en fin de tirage.",
+          "Résistance au maximum : le tirage devient du renforcement."
+        ],
+        "en": [
+          "Pulling with the arms before the legs have pushed.",
+          "Rounding the lower back at the end of the pull.",
+          "Damper at maximum: the stroke turns into strength work."
+        ]
+      },
+      "alternatives": [
+        "ski-erg",
+        "sled-pull",
+        "farmers-carry"
+      ],
+      "riskAreas": [
+        "lowerBack"
+      ],
+      "tracksDuration": true,
+      "illustration": "rowing-machine",
+      "variants": [
+        {
+          "name": {
+            "fr": "Cadence basse, tirage puissant",
+            "en": "Low stroke rate, powerful drive"
+          },
+          "effect": {
+            "fr": "Moins de coups par minute, plus de force : plus de jambes et de dos.",
+            "en": "Fewer strokes per minute, more power: more legs and back."
+          },
+          "emphasis": [
+            "quads",
+            "upperBack"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Bras seuls",
+            "en": "Arms only"
+          },
+          "effect": {
+            "fr": "Jambes tendues : le haut du dos et les biceps font tout le travail.",
+            "en": "Legs straight: the upper back and biceps do all the work."
+          },
+          "emphasis": [
+            "upperBack",
+            "biceps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sled-push",
+      "name": {
+        "fr": "Poussée de traîneau",
+        "en": "Sled Push"
+      },
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "calves",
+        "hamstrings",
+        "triceps",
+        "abs"
+      ],
+      "equipment": "machine",
+      "pattern": "conditioning",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "external",
+      "defaultIncrementKg": 5,
+      "defaultRestSeconds": 120,
+      "cues": {
+        "fr": [
+          "Bras tendus sur les montants, buste incliné à 45°.",
+          "Petits pas puissants, pousser le sol vers l'arrière.",
+          "Garder le dos plat et un rythme régulier sur toute la distance."
+        ],
+        "en": [
+          "Arms extended on the posts, torso leaning at about 45°.",
+          "Short powerful steps, drive the floor backward.",
+          "Keep your back flat and a steady pace over the whole distance."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Se redresser et perdre l'appui sur le traîneau.",
+          "Arrondir le dos pour pousser avec les épaules.",
+          "Faire de grands pas qui cassent le rythme."
+        ],
+        "en": [
+          "Standing up and losing drive into the sled.",
+          "Rounding the back and pushing with the shoulders.",
+          "Taking long steps that break your rhythm."
+        ]
+      },
+      "alternatives": [
+        "sled-pull",
+        "wall-ball",
+        "burpee-broad-jump"
+      ],
+      "tracksDuration": true,
+      "illustration": "sled-push"
+    },
+    {
+      "id": "sled-pull",
+      "name": {
+        "fr": "Tirage de traîneau",
+        "en": "Sled Pull"
+      },
+      "primaryMuscles": [
+        "hamstrings",
+        "glutes",
+        "upperBack"
+      ],
+      "secondaryMuscles": [
+        "lats",
+        "biceps",
+        "forearms",
+        "calves"
+      ],
+      "equipment": "machine",
+      "pattern": "conditioning",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "external",
+      "defaultIncrementKg": 5,
+      "defaultRestSeconds": 120,
+      "cues": {
+        "fr": [
+          "Face au traîneau, pieds écartés, buste légèrement en arrière.",
+          "Tirer la corde main sur main, coudes près du corps.",
+          "Reculer par petits pas, ou rester planté et tirer sans à-coups."
+        ],
+        "en": [
+          "Face the sled, feet wide, torso leaning slightly back.",
+          "Pull the rope hand over hand, elbows close to the body.",
+          "Step back in small steps, or stay planted and pull smoothly."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Tirer avec le dos arrondi.",
+          "Laisser la corde mollir entre deux prises.",
+          "Se coucher en arrière au lieu de tenir le buste."
+        ],
+        "en": [
+          "Pulling with a rounded back.",
+          "Letting the rope go slack between grips.",
+          "Leaning way back instead of holding the torso."
+        ]
+      },
+      "alternatives": [
+        "sled-push",
+        "rowing-machine",
+        "farmers-carry"
+      ],
+      "tracksDuration": true,
+      "illustration": "sled-pull"
+    },
+    {
+      "id": "farmers-carry",
+      "name": {
+        "fr": "Farmer's carry",
+        "en": "Farmer's Carry"
+      },
+      "primaryMuscles": [
+        "forearms",
+        "traps"
+      ],
+      "secondaryMuscles": [
+        "abs",
+        "obliques",
+        "glutes"
+      ],
+      "equipment": "kettlebell",
+      "pattern": "conditioning",
+      "region": "upper",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "external",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 90,
+      "cues": {
+        "fr": [
+          "Une kettlebell par main, bras le long du corps, épaules basses.",
+          "Se tenir grand, abdominaux serrés, regard devant.",
+          "Marcher à pas courts et réguliers, sans balancer les charges."
+        ],
+        "en": [
+          "One kettlebell in each hand, arms by your sides, shoulders down.",
+          "Stand tall, abs tight, eyes forward.",
+          "Walk with short, steady steps without swinging the weights."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Hausser les épaules vers les oreilles.",
+          "Pencher le buste d'un côté.",
+          "Lâcher la prise avant la fin de la distance."
+        ],
+        "en": [
+          "Shrugging the shoulders up to the ears.",
+          "Leaning the torso to one side.",
+          "Dropping the weights before the end of the distance."
+        ]
+      },
+      "alternatives": [
+        "sled-pull",
+        "sled-push",
+        "rowing-machine"
+      ],
+      "tracksDuration": true,
+      "illustration": "farmers-carry"
+    },
+    {
+      "id": "burpee-broad-jump",
+      "name": {
+        "fr": "Burpee saut en longueur",
+        "en": "Burpee Broad Jump"
+      },
+      "primaryMuscles": [
+        "quads",
+        "glutes"
+      ],
+      "secondaryMuscles": [
+        "chest",
+        "triceps",
+        "abs",
+        "calves"
+      ],
+      "equipment": "bodyweight",
+      "pattern": "conditioning",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "bodyweight",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 90,
+      "cues": {
+        "fr": [
+          "Poitrine au sol, mains sous les épaules, puis pousser fort.",
+          "Ramener les pieds, se redresser et sauter en avant à deux pieds.",
+          "Se réceptionner souple, genoux fléchis, et enchaîner sans pause."
+        ],
+        "en": [
+          "Chest to the floor, hands under the shoulders, then push hard.",
+          "Bring the feet in, stand up and jump forward off both feet.",
+          "Land softly with bent knees and flow straight into the next rep."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Laisser le bassin s'affaisser en bas du burpee.",
+          "Sauter court pour gagner du temps.",
+          "Se réceptionner jambes tendues et genoux verrouillés."
+        ],
+        "en": [
+          "Letting the hips sag at the bottom of the burpee.",
+          "Jumping short to save time.",
+          "Landing with straight, locked knees."
+        ]
+      },
+      "alternatives": [
+        "wall-ball",
+        "sled-push",
+        "ski-erg"
+      ],
+      "illustration": "burpee-broad-jump"
+    },
+    {
+      "id": "wall-ball",
+      "name": {
+        "fr": "Wall ball",
+        "en": "Wall Ball"
+      },
+      "primaryMuscles": [
+        "quads",
+        "glutes",
+        "frontDelts"
+      ],
+      "secondaryMuscles": [
+        "triceps",
+        "abs",
+        "calves"
+      ],
+      "equipment": "medicineBall",
+      "pattern": "conditioning",
+      "region": "lower",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "external",
+      "defaultIncrementKg": 1.25,
+      "defaultRestSeconds": 90,
+      "cues": {
+        "fr": [
+          "Balle à hauteur de poitrine, pieds largeur d'épaules.",
+          "Descendre en squat profond, puis exploser vers le haut.",
+          "Lancer la balle sur la cible et la recevoir déjà en flexion."
+        ],
+        "en": [
+          "Hold the ball at chest height, feet shoulder-width apart.",
+          "Drop into a deep squat, then drive up explosively.",
+          "Throw the ball at the target and catch it already in the squat."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Squat trop haut, sans passer la parallèle.",
+          "Lancer avec les bras seulement, sans les jambes.",
+          "Laisser la balle s'écarter du buste en descendant."
+        ],
+        "en": [
+          "Squatting too shallow, not reaching parallel.",
+          "Throwing with the arms only, without the legs.",
+          "Letting the ball drift away from the chest on the way down."
+        ]
+      },
+      "alternatives": [
+        "burpee-broad-jump",
+        "sled-push",
+        "ski-erg"
+      ],
+      "illustration": "wall-ball"
+    },
+    {
       "id": "treadmill",
       "name": {
         "fr": "Tapis de course",
@@ -7978,96 +8401,6 @@
             "fr": "Plus de gainage et d'équilibre, à vitesse un peu plus basse.",
             "en": "More core and balance work, at a slightly lower speed."
           }
-        }
-      ]
-    },
-    {
-      "id": "rowing-machine",
-      "name": {
-        "fr": "Rameur",
-        "en": "Rowing Machine"
-      },
-      "primaryMuscles": [
-        "quads",
-        "upperBack",
-        "lats"
-      ],
-      "secondaryMuscles": [
-        "hamstrings",
-        "glutes",
-        "biceps",
-        "lowerBack"
-      ],
-      "equipment": "machine",
-      "pattern": "cardio",
-      "region": "lower",
-      "isCompound": true,
-      "isUnilateral": false,
-      "loadKind": "bodyweight",
-      "defaultIncrementKg": 2.5,
-      "defaultRestSeconds": 60,
-      "cues": {
-        "fr": [
-          "Pousser d'abord avec les jambes, puis basculer le buste.",
-          "Tirer la poignée vers le bas des côtes, coudes près du corps.",
-          "Revenir dans l'ordre inverse : bras, buste, puis jambes."
-        ],
-        "en": [
-          "Drive with the legs first, then swing the torso back.",
-          "Pull the handle to the lower ribs, elbows close to the body.",
-          "Return in reverse order: arms, torso, then legs."
-        ]
-      },
-      "mistakes": {
-        "fr": [
-          "Tirer avec les bras avant que les jambes aient poussé.",
-          "Arrondir le bas du dos en fin de tirage.",
-          "Résistance au maximum : le tirage devient du renforcement."
-        ],
-        "en": [
-          "Pulling with the arms before the legs have pushed.",
-          "Rounding the lower back at the end of the pull.",
-          "Damper at maximum: the stroke turns into strength work."
-        ]
-      },
-      "alternatives": [
-        "air-bike",
-        "elliptical-trainer",
-        "stationary-bike"
-      ],
-      "riskAreas": [
-        "lowerBack"
-      ],
-      "tracksDuration": true,
-      "illustration": "rowing-machine",
-      "variants": [
-        {
-          "name": {
-            "fr": "Cadence basse, tirage puissant",
-            "en": "Low stroke rate, powerful drive"
-          },
-          "effect": {
-            "fr": "Moins de coups par minute, plus de force : plus de jambes et de dos.",
-            "en": "Fewer strokes per minute, more power: more legs and back."
-          },
-          "emphasis": [
-            "quads",
-            "upperBack"
-          ]
-        },
-        {
-          "name": {
-            "fr": "Bras seuls",
-            "en": "Arms only"
-          },
-          "effect": {
-            "fr": "Jambes tendues : le haut du dos et les biceps font tout le travail.",
-            "en": "Legs straight: the upper back and biceps do all the work."
-          },
-          "emphasis": [
-            "upperBack",
-            "biceps"
-          ]
         }
       ]
     },

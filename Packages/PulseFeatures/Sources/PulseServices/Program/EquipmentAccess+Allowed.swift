@@ -5,7 +5,7 @@ extension EquipmentAccess {
     public var allowedEquipment: Set<Equipment> {
         switch self {
         case .fullGym: Set(Equipment.allCases)
-        case .homeGym: [.dumbbell, .kettlebell, .band, .bodyweight]
+        case .homeGym: [.dumbbell, .kettlebell, .medicineBall, .band, .bodyweight]
         case .bodyweight: [.bodyweight]
         }
     }

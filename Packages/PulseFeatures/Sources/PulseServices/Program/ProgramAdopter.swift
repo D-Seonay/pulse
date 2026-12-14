@@ -33,7 +33,7 @@ public struct ProgramAdopter: Sendable {
                 guard replacement != original else { return routineExercise }
                 used.remove(original)
                 used.insert(replacement)
-                var replaced = routineExercise
+                var replaced = sameUnit(routineExercise, from: original, to: replacement)
                 replaced.exercise = .content(id: replacement)
                 return replaced
             }
@@ -64,6 +64,19 @@ public struct ProgramAdopter: Sendable {
             }
         }
         return exerciseID
+    }
+
+    /// `exercise` tel quel quand le remplaçant se compte comme l'exercice d'origine ; sinon (secondes contre répétitions), la
+    /// fourchette d'un exercice ajouté, sans fourchettes par série : 40–60 s de farmer's carry ne font pas 40–60 burpees.
+    private func sameUnit(_ exercise: RoutineExercise, from original: String, to replacement: String) -> RoutineExercise {
+        let timed = library.exercise(id: replacement)?.tracksDuration ?? false
+        guard (library.exercise(id: original)?.tracksDuration ?? false) != timed else { return exercise }
+        let range = RoutineEditor.defaultRange(tracksDuration: timed)
+        var reset = exercise
+        reset.repsMin = range.lowerBound
+        reset.repsMax = range.upperBound
+        reset.setTargets = nil
+        return reset
     }
 
     private func isSuitable(_ exercise: Exercise, equipment: EquipmentAccess, painAreas: [PainArea]) -> Bool {

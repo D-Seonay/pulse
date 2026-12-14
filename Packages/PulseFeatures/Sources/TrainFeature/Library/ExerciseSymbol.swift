@@ -24,6 +24,7 @@ public extension MovementPattern {
         case .coreFlexion: "figure.core.training"
         case .coreStability: "figure.yoga"
         case .cardio: "figure.mixed.cardio"
+        case .conditioning: "figure.highintensity.intervaltraining"
         }
     }
 }

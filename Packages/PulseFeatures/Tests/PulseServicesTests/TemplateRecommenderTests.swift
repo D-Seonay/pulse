@@ -20,7 +20,16 @@ struct TemplateRecommenderTests {
 
     @Test func templatesCountTheirStrengthDays() {
         let counts = Dictionary(uniqueKeysWithValues: templates.map { ($0.id, $0.strengthDaysPerWeek) })
-        #expect(counts == ["ppl-3": 3, "ppl-6": 6, "upper-lower": 4, "full-body": 3, "runner-strength": 2])
+        #expect(counts == ["ppl-3": 3, "ppl-6": 6, "upper-lower": 4, "full-body": 3, "runner-strength": 2, "hyrox": 2])
+    }
+
+    @Test func hyroxIsNeverRecommendedOutright() {
+        for focus in stride(from: 0.0, through: 1.0, by: 0.05) {
+            for days in 2...7 {
+                #expect(TemplateRecommender.recommendedID(focus: focus, daysPerWeek: days, templates: templates) != "hyrox",
+                        "focus \(focus), \(days) séances")
+            }
+        }
     }
 
     @Test func onlyBalancedTemplatesCanBeShortened() {
@@ -69,7 +78,9 @@ struct TemplateRecommenderTests {
 
     @Test func allowedEquipmentByAccess() {
         #expect(EquipmentAccess.fullGym.allowedEquipment == Set(Equipment.allCases))
-        #expect(EquipmentAccess.homeGym.allowedEquipment == [.dumbbell, .kettlebell, .band, .bodyweight])
+        #expect(EquipmentAccess.homeGym.allowedEquipment == [.dumbbell, .kettlebell, .medicineBall, .band, .bodyweight])
         #expect(EquipmentAccess.bodyweight.allowedEquipment == [.bodyweight])
+        #expect(EquipmentAccess.homeGym.allowedEquipment.contains(.medicineBall))
+        #expect(!EquipmentAccess.bodyweight.allowedEquipment.contains(.medicineBall))
     }
 }

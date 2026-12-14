@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "id": "hyrox",
+  "name": {
+    "fr": "Préparation Hyrox",
+    "en": "Hyrox Prep"
+  },
+  "summary": {
+    "fr": "Course, force fonctionnelle et circuit des stations Hyrox, sur cinq séances par semaine.",
+    "en": "Running, functional strength and a Hyrox station circuit, over five sessions a week."
+  },
+  "recommendedFor": {
+    "focus": "endurance",
+    "daysPerWeek": [
+      5
+    ]
+  },
+  "sessionsPerWeek": 5,
+  "days": [
+    {
+      "id": "functional-strength",
+      "name": {
+        "fr": "Force fonctionnelle",
+        "en": "Functional strength"
+      },
+      "kind": "strength",
+      "exercises": [
+        {
+          "exercise": "back-squat-barbell",
+          "sets": 4,
+          "repsMin": 5,
+          "repsMax": 8,
+          "targetRPE": 8,
+          "restSeconds": 180
+        },
+        {
+          "exercise": "romanian-deadlift-barbell",
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 10,
+          "targetRPE": 8,
+          "restSeconds": 120
+        },
+        {
+          "exercise": "walking-lunge-dumbbell",
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12,
+          "targetRPE": 8,
+          "restSeconds": 90
+        },
+        {
+          "exercise": "barbell-row",
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10,
+          "targetRPE": 8,
+          "restSeconds": 90
+        },
+        {
+          "exercise": "overhead-press-barbell",
+          "sets": 3,
+          "repsMin": 6,
+          "repsMax": 10,
+          "targetRPE": 8,
+          "restSeconds": 90
+        },
+        {
+          "exercise": "farmers-carry",
+          "sets": 3,
+          "repsMin": 40,
+          "repsMax": 60,
+          "targetRPE": 8,
+          "restSeconds": 90
+        }
+      ]
+    },
+    {
+      "id": "easy-run",
+      "name": {
+        "fr": "Course facile",
+        "en": "Easy run"
+      },
+      "kind": "run",
+      "run": {
+        "type": "easy",
+        "targetMinutes": 40
+      }
+    },
+    {
+      "id": "stations",
+      "name": {
+        "fr": "Stations",
+        "en": "Stations"
+      },
+      "kind": "strength",
+      "exercises": [
+        {
+          "exercise": "ski-erg",
+          "sets": 4,
+          "repsMin": 60,
+          "repsMax": 60,
+          "targetRPE": 8,
+          "restSeconds": 60,
+          "supersetGroup": 1
+        },
+        {
+          "exercise": "wall-ball",
+          "sets": 4,
+          "repsMin": 15,
+          "repsMax": 20,
+          "targetRPE": 8,
+          "restSeconds": 60,
+          "supersetGroup": 1
+        },
+        {
+          "exercise": "sled-push",
+          "sets": 4,
+          "repsMin": 20,
+          "repsMax": 30,
+          "targetRPE": 8,
+          "restSeconds": 120,
+          "supersetGroup": 1
+        },
+        {
+          "exercise": "rowing-machine",
+          "sets": 3,
+          "repsMin": 60,
+          "repsMax": 60,
+          "targetRPE": 8,
+          "restSeconds": 60,
+          "supersetGroup": 2
+        },
+        {
+          "exercise": "burpee-broad-jump",
+          "sets": 3,
+          "repsMin": 8,
+          "repsMax": 10,
+          "targetRPE": 8,
+          "restSeconds": 60,
+          "supersetGroup": 2
+        },
+        {
+          "exercise": "walking-lunge-dumbbell",
+          "sets": 3,
+          "repsMin": 10,
+          "repsMax": 12,
+          "targetRPE": 8,
+          "restSeconds": 60,
+          "supersetGroup": 2
+        },
+        {
+          "exercise": "farmers-carry",
+          "sets": 3,
+          "repsMin": 30,
+          "repsMax": 45,
+          "targetRPE": 8,
+          "restSeconds": 120,
+          "supersetGroup": 2
+        }
+      ]
+    },
+    {
+      "id": "intervals",
+      "name": {
+        "fr": "Fractionné",
+        "en": "Intervals"
+      },
+      "kind": "run",
+      "run": {
+        "type": "intervals",
+        "targetMinutes": 35
+      }
+    },
+    {
+      "id": "long-run",
+      "name": {
+        "fr": "Sortie longue",
+        "en": "Long run"
+      },
+      "kind": "run",
+      "run": {
+        "type": "long",
+        "targetMinutes": 60
+      }
+    }
+  ],
+  "suggestedWeek": [
+    "functional-strength",
+    "easy-run",
+    "stations",
+    null,
+    "intervals",
+    "long-run",
+    null
+  ]
+}

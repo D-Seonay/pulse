@@ -52,19 +52,27 @@ enum TemplateRules {
     private static func exerciseIssues(for exercise: TemplateExercise, subject: String, in library: ContentLibrary) -> [ContentIssue] {
         var issues: [ContentIssue] = []
         func add(_ rule: ContentRule, _ message: String) { issues.append(ContentIssue(rule: rule, subject: subject, message: message)) }
-        if let found = library.exercise(id: exercise.exercise) {
+        let found = library.exercise(id: exercise.exercise)
+        if let found {
             if found.retired { add(.templateExercise, "exercice retiré") }
         } else {
             add(.templateExercise, "exercice inconnu")
         }
         if !(1...6).contains(exercise.sets) { add(.templateSets, "1 à 6 séries") }
-        if exercise.repsMin < 1 || exercise.repsMin > exercise.repsMax || exercise.repsMax > 30 { add(.templateReps, "1 ≤ min ≤ max ≤ 30") }
+        let isTimed = found?.tracksDuration == true
+        let bounds = isTimed ? durationSeconds : 1...30
+        if !bounds.contains(exercise.repsMin) || exercise.repsMin > exercise.repsMax || !bounds.contains(exercise.repsMax) {
+            add(.templateReps, isTimed ? "durée : 10 ≤ min ≤ max ≤ 300 s" : "1 ≤ min ≤ max ≤ 30")
+        }
         if exercise.targetRPE < 6 || exercise.targetRPE > 10 || (exercise.targetRPE * 2).rounded() != exercise.targetRPE * 2 {
             add(.templateRPE, "RPE de 6 à 10 par pas de 0,5")
         }
         if !ContentValidator.allowedRests.contains(exercise.restSeconds) { add(.templateRest, "repos : 60, 90, 120 ou 180 s") }
         return issues
     }
+
+    /// Pour un exercice tenu dans le temps (gainage…), `repsMin` et `repsMax` sont des secondes.
+    static let durationSeconds = 10...300
 
     /// Les tailles permises d'un super set : une paire, un tri-set, jusqu'à un circuit de cinq exercices.
     static let supersetSizes = 2...5

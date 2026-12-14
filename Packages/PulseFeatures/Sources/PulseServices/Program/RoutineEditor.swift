@@ -25,6 +25,12 @@ public enum RoutineEditor {
         return normalized(result)
     }
 
+    /// La fourchette d'un exercice ajouté hors cardio : 8 à 12 répétitions, 30 à 60 s pour un exercice tenu. Elle sert aussi quand un
+    /// remplaçant ne se compte pas comme l'exercice remplacé (secondes contre répétitions).
+    static func defaultRange(tracksDuration: Bool) -> ClosedRange<Int> {
+        tracksDuration ? 30...60 : 8...12
+    }
+
     public static func move(fromOffsets offsets: IndexSet, toOffset destination: Int, in day: RoutineDay) -> RoutineDay {
         guard !offsets.isEmpty, offsets.allSatisfy({ day.exercises.indices.contains($0) }) else { return day }
         let moved = offsets.map { day.exercises[$0] }

@@ -35,6 +35,7 @@ extension Equipment {
         case .ezBar: String(localized: "Barre EZ", bundle: .module)
         case .dumbbell: String(localized: "Haltères", bundle: .module)
         case .kettlebell: String(localized: "Kettlebell", bundle: .module)
+        case .medicineBall: String(localized: "Medicine ball", bundle: .module)
         case .machine: String(localized: "Machine", bundle: .module)
         case .cable: String(localized: "Poulie", bundle: .module)
         case .smithMachine: String(localized: "Smith machine", bundle: .module)
@@ -67,6 +68,7 @@ extension MovementPattern {
         case .coreFlexion: String(localized: "Flexion du tronc", bundle: .module)
         case .coreStability: String(localized: "Gainage", bundle: .module)
         case .cardio: String(localized: "Cardio", bundle: .module)
+        case .conditioning: String(localized: "Conditionnement", bundle: .module)
         }
     }
 }

@@ -9,8 +9,8 @@ import SwiftUI
 /// la silhouette de l'exercice (#183).
 struct LiveExerciseDetails: View {
     let exercise: LiveExercise
-    /// « A2 » : le repère de l'exercice dans son super set, `nil` hors groupe.
-    var supersetLabel: String?
+    /// La place de l'exercice dans son super set, `nil` hors groupe.
+    var superset: SupersetPlace?
     /// L'illustration de l'exercice et ce qu'elle souligne ; `nil` pour un exercice sans illustration.
     var movement: LiveMovement?
     let onEditNote: () -> Void
@@ -18,6 +18,7 @@ struct LiveExerciseDetails: View {
     @State private var isShowingMovement = false
     @Environment(\.pulseTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let accent = Color(PulsePalette.accent(for: theme).accent)
@@ -37,10 +38,8 @@ struct LiveExerciseDetails: View {
             .accessibilityLabel(String(localized: "Note : \(note)", bundle: .module))
             .accessibilityHint(String(localized: "Modifie la note", bundle: .module))
         }
-        if let supersetLabel {
-            Text(LiveExerciseCard.supersetText(label: supersetLabel))
-                .font(.caption.weight(.bold))
-                .foregroundStyle(accent)
+        if let superset {
+            supersetBadge(superset, accent: accent)
         }
         if let lastTime = exercise.lastTimeText {
             Text(lastTime)
@@ -74,6 +73,36 @@ struct LiveExerciseDetails: View {
                     .pulseTransition(.opacity)
             }
         }
+    }
+
+    /// La pastille « Super set A1 », pleine, puis « avec Flexion des poignets » : le groupe se voit d'un coup d'œil. Aux
+    /// tailles d'accessibilité, les voisins passent sous la pastille.
+    private func supersetBadge(_ superset: SupersetPlace, accent: Color) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return layout {
+            Label {
+                Text(LiveExerciseCard.supersetText(label: superset.label))
+            } icon: {
+                Image(systemName: "link")
+            }
+            .font(.caption.weight(.bold))
+            .foregroundStyle(Color(PulsePalette.accent(for: theme).accentInk))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(Capsule().fill(accent))
+            .fixedSize()
+            if let partners = LiveExerciseCard.supersetPartnersText(superset.partners) {
+                Text(partners)
+                    .font(.footnote)
+                    .foregroundStyle(PulsePalette.text2)
+                    .multilineTextAlignment(.leading)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(LiveExerciseCard.supersetSpokenText(superset))
     }
 
     /// « Voir le mouvement » / « Masquer le mouvement » : la silhouette reste repliée pour ne pas allonger la liste.

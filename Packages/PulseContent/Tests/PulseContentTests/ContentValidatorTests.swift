@@ -168,6 +168,20 @@ func rejectsMalformedIDs(id: String) {
     #expect(rules(Fixtures.library(exercises: exercises)) == [.riskAreas])
 }
 
+@Test func durationTargetsAreSecondsFromTenToThreeHundred() {
+    var exercises = Fixtures.fourExercises(pattern: .squat)
+    exercises[0] = Fixtures.exercise(id: "p-1", alternatives: ["p-2", "p-3", "p-4"], tracksDuration: true)
+    let accepted = Fixtures.strengthDay(id: "a", exercises: [Fixtures.templateExercise("p-1", repsMin: 45, repsMax: 60)])
+    let tooShort = Fixtures.strengthDay(id: "b", exercises: [Fixtures.templateExercise("p-1", repsMin: 5, repsMax: 10)])
+    let tooLong = Fixtures.strengthDay(id: "c", exercises: [Fixtures.templateExercise("p-1", repsMin: 60, repsMax: 301)])
+    let repsStillCapped = Fixtures.strengthDay(id: "d", exercises: [Fixtures.templateExercise("p-2", repsMin: 45, repsMax: 60)])
+    let template = Fixtures.template(days: [accepted, tooShort, tooLong, repsStillCapped],
+                                     suggestedWeek: ["a", "b", "c", "d", nil, nil, nil], sessionsPerWeek: 4)
+    let issues = ContentValidator.issues(in: Fixtures.library(exercises: exercises, templates: [template]), ignoring: [.exerciseCount])
+    #expect(issues.map(\.subject) == ["t/b/p-1", "t/c/p-1", "t/d/p-2"])
+    #expect(issues.allSatisfy { $0.rule == .templateReps })
+}
+
 @Test func acceptsWellFormedVariants() {
     var exercises = Fixtures.fourExercises(pattern: .squat)
     exercises[0].variants = [

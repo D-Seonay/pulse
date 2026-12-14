@@ -692,6 +692,57 @@
       "start": {"at": [37, 47], "torso": -70, "arms": [{"upper": 90.6, "fore": 18.2, "hand": 0}, {"upper": 47.3, "fore": -6.5, "hand": -8}], "legs": [{"thigh": 6.5, "shin": 118.4}, {"thigh": 51.4, "shin": 82.7}]},
       "end": {"at": [37, 47], "torso": -70, "arms": [{"upper": 47.3, "fore": -6.5, "hand": -8}, {"upper": 90.6, "fore": 18.2, "hand": 0}], "legs": [{"thigh": 51.4, "shin": 82.7}, {"thigh": 6.5, "shin": 118.4}]},
       "description": {"fr": "Pédaler en poussant et tirant les poignées en même temps : bras et jambes font tourner le ventilateur.", "en": "Pedal while pushing and pulling the handles at the same time: arms and legs drive the fan together."}
+    },
+    {
+      "id": "ski-erg",
+      "anchor": "ankleNear",
+      "load": ["handNear"],
+      "props": [{"kind": "pad", "from": [66.4, 77], "to": [66.4, 4], "size": 3.2}, {"kind": "line", "from": [66.4, 4], "to": [51, 4]}, {"kind": "circle", "from": [51, 4], "size": 1.3}, {"kind": "line", "from": [51, 4], "to": "handNear"}],
+      "start": {"at": [34, 76.4], "torso": -93, "arms": [{"upper": -60, "fore": -66}], "legs": [{"thigh": 90, "shin": 90}]},
+      "end": {"at": [34, 76.4], "torso": -38, "arms": [{"upper": 96, "fore": 86}], "legs": [{"thigh": 64, "shin": 106, "foot": 0}]},
+      "description": {"fr": "Face à la machine, bras tendus au-dessus de la tête, tirer les poignées jusqu'aux cuisses en pliant les hanches, puis se redresser.", "en": "Facing the machine with arms extended overhead, pull the handles down to your thighs as you hinge at the hips, then stand tall."}
+    },
+    {
+      "id": "sled-push",
+      "anchor": "handNear",
+      "load": ["handNear"],
+      "props": [{"kind": "line", "from": [68.8, 27.4], "to": [68.8, 74]}, {"kind": "pad", "from": [66, 75.6], "to": [90, 75.6], "size": 3}, {"kind": "circle", "from": [80, 67], "size": 6.4}, {"kind": "disc", "from": [80, 67], "size": 1.3}],
+      "start": {"at": [68, 30.2], "torso": -44, "arms": [{"upper": -12, "fore": -16}], "legs": [{"thigh": 78, "shin": 122, "foot": 20}, {"thigh": 120, "shin": 124, "foot": 46}]},
+      "end": {"at": [68, 30.2], "torso": -44, "arms": [{"upper": -12, "fore": -16}], "legs": [{"thigh": 120, "shin": 124, "foot": 46}, {"thigh": 68, "shin": 118, "foot": 20}]},
+      "description": {"fr": "Penché à 45°, bras tendus sur les montants du traîneau, pousser le sol vers l'arrière à petits pas puissants, dos plat.", "en": "Leaning forward about 45° with arms extended on the sled posts, drive the floor back with short, powerful steps and a flat back."}
+    },
+    {
+      "id": "sled-pull",
+      "anchor": "ankleNear",
+      "load": ["handNear", "handFar"],
+      "props": [{"kind": "pad", "from": [84, 75.6], "to": [97, 75.6], "size": 3}, {"kind": "circle", "from": [90.5, 68.4], "size": 5}, {"kind": "disc", "from": [90.5, 68.4], "size": 1.1}, {"kind": "line", "from": [83.6, 74.6], "to": "handNear"}, {"kind": "line", "from": "handNear", "to": "handFar"}],
+      "start": {"at": [34, 76.4], "torso": -99, "arms": [{"upper": 46, "fore": 50}, {"upper": 112, "fore": 8}], "legs": [{"thigh": 62, "shin": 112, "foot": 0}, {"thigh": 72, "shin": 116, "foot": 0}]},
+      "end": {"at": [34, 76.4], "torso": -103, "arms": [{"upper": 112, "fore": 8}, {"upper": 46, "fore": 50}], "legs": [{"thigh": 60, "shin": 114, "foot": 0}, {"thigh": 70, "shin": 118, "foot": 0}]},
+      "description": {"fr": "Face au traîneau, pieds ancrés et buste légèrement en arrière, ramener la corde main sur main jusqu'aux hanches.", "en": "Facing the sled with your feet planted and torso leaning slightly back, pull the rope in hand over hand to your hips."}
+    },
+    {
+      "id": "farmers-carry",
+      "anchor": "ankleNear",
+      "load": ["handNear"],
+      "start": {"at": [46, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 76, "shin": 80, "foot": -10}, {"thigh": 108, "shin": 130, "foot": 40}]},
+      "end": {"at": [46, 76.4], "torso": -90, "arms": [{"upper": 90, "fore": 90}], "legs": [{"thigh": 104, "shin": 106, "foot": 15}, {"thigh": 74, "shin": 80, "foot": -10}]},
+      "description": {"fr": "Une kettlebell dans chaque main, bras le long du corps, marcher grand et gainé à pas courts et réguliers.", "en": "A kettlebell in each hand with arms by your sides, walk tall and braced with short, steady steps."}
+    },
+    {
+      "id": "burpee-broad-jump",
+      "anchor": "toeNear",
+      "start": {"at": [16, 77.4], "torso": -2, "arms": [{"upper": 240, "fore": 90, "upperScale": 0.9}], "legs": [{"thigh": 185, "shin": 185}]},
+      "end": {"at": [16, 77.4], "torso": -52, "arms": [{"upper": -56, "fore": -58}], "legs": [{"thigh": 124, "shin": 124, "foot": 52}]},
+      "description": {"fr": "Poitrine au sol, pousser sur les mains et se projeter en avant à deux pieds, bras lancés devant, corps tendu.", "en": "From chest to the floor, push up and launch forward off both feet, arms swinging ahead and body extended."}
+    },
+    {
+      "id": "wall-ball",
+      "anchor": "toeNear",
+      "load": [{"joint": "handNear", "along": 2.4, "across": 1.2}],
+      "props": [{"kind": "line", "from": [82, 2], "to": [82, 78]}, {"kind": "line", "from": [78.4, 7], "to": [82, 7]}],
+      "start": {"at": [56, 76.4], "torso": -64, "arms": [{"upper": 110, "fore": -46}], "legs": [{"thigh": 8.5, "shin": 103.3, "foot": 0}]},
+      "end": {"at": [56, 76.4], "torso": -86, "arms": [{"upper": -66, "fore": -68}], "legs": [{"thigh": 92, "shin": 90, "foot": 26}]},
+      "description": {"fr": "Balle contre la poitrine, descendre en squat profond puis remonter d'un coup et lancer la balle vers la cible, bras tendus.", "en": "Ball held at your chest, drop into a deep squat, then drive up explosively and throw the ball at the target with straight arms."}
     }
   ]
 }

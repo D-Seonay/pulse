@@ -46,7 +46,7 @@ public enum RoutineRules {
     /// tenu, une série de 10 à 20 min pour une machine de cardio.
     public static func defaultTarget(for info: ExerciseInfo?) -> (sets: Int, range: ClosedRange<Int>) {
         if info?.pattern.isCardio == true { return (1, 600...1_200) }
-        return info?.tracksDuration == true ? (3, 30...60) : (3, 8...12)
+        return (3, RoutineEditor.defaultRange(tracksDuration: info?.tracksDuration ?? false))
     }
 
     /// `seconds` arrondi au pas de `restStep` et ramené dans `rest` : le repos par défaut d'un exercice (jusqu'à 600 s pour un

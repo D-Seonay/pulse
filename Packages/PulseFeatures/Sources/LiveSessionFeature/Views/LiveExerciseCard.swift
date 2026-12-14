@@ -6,6 +6,7 @@ import TrainFeature
 
 /// Un exercice : son en-tête (nom qui ouvre la fiche, « Dernière fois », ce que le jour a changé, RPE plafond, disques sur une
 /// barre, menu), ses séries et « + Ajouter une série ». Une section de la liste, pour que le balayage supprime une série.
+/// Les cartes d'un même super set se suivent de près, soudées par leurs coins intérieurs, avec une bande sur leur bord gauche.
 struct LiveExerciseCard: View {
     /// Les incréments proposés, dans l'unité affichée : en kilos, puis en livres.
     nonisolated static let kilogramIncrementChoices: [Double] = [1, 1.25, 2, 2.5, 5, 10]
@@ -28,25 +29,28 @@ struct LiveExerciseCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let superset = model.session.supersetPlace(of: exercise.id)
+        let stripe = superset.map { _ in Color(PulsePalette.accent(for: theme).accent) }
         Section {
             header
-                .listRowBackground(Self.background(top: true))
+                .listRowBackground(Self.background(top: true, superset: superset, stripe: stripe))
             if !LiveSetRow.usesStackedLayout(typeSize) {
                 LiveColumnsHeader(loadKind: exercise.loadKind, tracksDuration: exercise.tracksDuration, asksRPE: exercise.asksRPE,
                                   showsLoad: exercise.showsLoad)
-                    .listRowBackground(Self.background())
+                    .listRowBackground(Self.background(superset: superset, stripe: stripe))
             }
             ForEach(Array(exercise.sets.enumerated()), id: \.element.id) { position, set in
                 LiveSetRow(model: model, exercise: exercise, exerciseIndex: index, set: set, index: position,
                            isUpcoming: set.id == upcomingSetID, rpeSet: $rpeSet)
-                    .listRowBackground(Self.background())
+                    .listRowBackground(Self.background(superset: superset, stripe: stripe))
                     .setSwipeActions(model: model, set: set)
             }
             addSetButton
-                .listRowBackground(Self.background(bottom: true))
+                .listRowBackground(Self.background(bottom: true, superset: superset, stripe: stripe))
         }
         .listRowSeparator(.hidden)
         .listRowInsets(EdgeInsets())
+        .liveCardSpacing(Self.spacingAfter(superset))
     }
 
     // MARK: En-tête
@@ -116,7 +120,7 @@ struct LiveExerciseCard: View {
     }
 
     private var details: some View {
-        LiveExerciseDetails(exercise: exercise, supersetLabel: model.session.supersetLabel(of: exercise.id),
+        LiveExerciseDetails(exercise: exercise, superset: model.session.supersetPlace(of: exercise.id),
                             movement: LiveMovement(reference: exercise.exercise, library: model.train.library),
                             onEditNote: editNote) {
             Task { await model.restoreLoads(exercise: exercise.id) }
@@ -251,15 +255,6 @@ struct LiveExerciseCard: View {
         .buttonStyle(LivePressStyle(pressedScale: 0.97))
         .accessibilityLabel(Self.addSetSpokenText(exercise: exercise.name))
         .accessibilityIdentifier(LiveSessionIdentifiers.addSet)
-    }
-
-    /// Le fond d'une ligne de la carte : arrondi en haut sur la première, en bas sur la dernière.
-    private static func background(top: Bool = false, bottom: Bool = false) -> some View {
-        let radius = PulseMetrics.radiusSmall
-        return UnevenRoundedRectangle(
-            topLeadingRadius: top ? radius : 0, bottomLeadingRadius: bottom ? radius : 0,
-            bottomTrailingRadius: bottom ? radius : 0, topTrailingRadius: top ? radius : 0, style: .continuous)
-            .fill(PulsePalette.surface)
     }
 }
 
