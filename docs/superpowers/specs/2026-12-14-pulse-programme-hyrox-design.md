@@ -45,8 +45,8 @@ Point de départ : Pulse sait déjà chronométrer une série (`tracksDuration`,
 5. **Le programme `hyrox.json`**, ajouté à `programs.json` **après** `runner-strength`, `recommendedFor` **endurance**, 5 jours. *Correction du constructeur, faite en écrivant le plan* : le recommandeur de l'onboarding choisit d'abord le modèle qui correspond au focus, puis celui dont le nombre de jours de muscu est le plus proche. En « équilibré », le modèle Hyrox (2 jours de muscu) aurait remplacé Full Body chez tout utilisateur qui demande 2 séances de muscu. En « endurance » et rangé après `runner-strength`, il est à égalité avec lui, et c'est donc toujours `runner-strength` qui gagne. Le modèle Hyrox reste visible dans la liste des programmes sans jamais être recommandé d'office, et il ne se raccourcit pas (`canBeShortened` est faux), si bien que le jour des stations n'est jamais retiré.
    - **Course facile** : 40 min.
    - **Force fonctionnelle** : back squat, soulevé de terre roumain, fentes marchées, rowing barre, développé militaire, farmer's carry.
-   - **Fractionné** : 35 min (répétitions de 1 km au rythme course).
-   - **Circuit stations** : deux super sets d'environ 4 tours. Le premier : SkiErg 60 s, wall balls 15–20, poussée de traîneau 30 s. Le second : rameur 60 s, burpees broad jumps 8–10, fentes marchées 10–12, farmer's carry 45 s.
+   - **Fractionné** : 35 min de course `intervals`. Un jour de modèle ne porte pas de séance de fractionné guidée : il se lance comme un fractionné libre.
+   - **Circuit stations** : deux super sets d'environ 4 tours. Le premier : SkiErg 60 s, wall balls 15–20, poussée de traîneau 20–30 s. Le second : rameur 60 s, burpees broad jumps 8–10, fentes marchées 10–12, farmer's carry 30–45 s.
    - **Sortie longue** : 60 min.
    - Semaine type : force · facile · stations · repos · fractionné · longue · repos.
 

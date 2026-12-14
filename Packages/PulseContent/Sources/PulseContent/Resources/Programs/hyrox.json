@@ -116,7 +116,7 @@
         {
           "exercise": "sled-push",
           "sets": 4,
-          "repsMin": 30,
+          "repsMin": 20,
           "repsMax": 30,
           "targetRPE": 8,
           "restSeconds": 120,
@@ -152,7 +152,7 @@
         {
           "exercise": "farmers-carry",
           "sets": 3,
-          "repsMin": 45,
+          "repsMin": 30,
           "repsMax": 45,
           "targetRPE": 8,
           "restSeconds": 120,
@@ -163,8 +163,8 @@
     {
       "id": "intervals",
       "name": {
-        "fr": "Fractionné 1 km",
-        "en": "1 km repeats"
+        "fr": "Fractionné",
+        "en": "Intervals"
       },
       "kind": "run",
       "run": {

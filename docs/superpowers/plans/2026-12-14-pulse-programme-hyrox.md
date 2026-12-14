@@ -153,7 +153,7 @@ Le modèle :
 
 Les jours :
 - `easy-run` : « Course facile » / « Easy run », course `easy`, 40 min.
-- `intervals` : « Fractionné 1 km » / « 1 km repeats », course `intervals`, 35 min.
+- `intervals` : « Fractionné » / « Intervals », course `intervals`, 35 min. Un jour de modèle ne porte pas de séance de fractionné guidée : il se lance comme un fractionné libre de 35 min.
 - `long-run` : « Sortie longue » / « Long run », course `long`, 60 min.
 - `functional-strength` et `stations` : les tableaux de l'étape 1, RPE 8 partout.
 
@@ -178,9 +178,9 @@ Les jours :
         Row("functional-strength", "overhead-press-barbell", 3, 6, 10, 8, 90),
         Row("functional-strength", "farmers-carry", 3, 40, 60, 8, 90),
         Row("stations", "ski-erg", 4, 60, 60, 8, 60, 1), Row("stations", "wall-ball", 4, 15, 20, 8, 60, 1),
-        Row("stations", "sled-push", 4, 30, 30, 8, 120, 1),
+        Row("stations", "sled-push", 4, 20, 30, 8, 120, 1),
         Row("stations", "rowing-machine", 3, 60, 60, 8, 60, 2), Row("stations", "burpee-broad-jump", 3, 8, 10, 8, 60, 2),
-        Row("stations", "walking-lunge-dumbbell", 3, 10, 12, 8, 60, 2), Row("stations", "farmers-carry", 3, 45, 45, 8, 120, 2)
+        Row("stations", "walking-lunge-dumbbell", 3, 10, 12, 8, 60, 2), Row("stations", "farmers-carry", 3, 30, 45, 8, 120, 2)
     ]
     let flat = hyrox.days.flatMap { day in
         day.exercises.map { Row(day.id, $0.exercise, $0.sets, $0.repsMin, $0.repsMax, $0.targetRPE, $0.restSeconds, $0.supersetGroup) }
