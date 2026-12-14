@@ -131,7 +131,7 @@ Tous les exercices ont `isUnilateral: false`.
 
   - Dans `LocalizedNamesTests.swift` : `#expect(MovementPattern.conditioning.localizedName == "Conditionnement")` et `#expect(Equipment.medicineBall.localizedName == "Medicine ball")`.
   - Côté PulseServices : `#expect(EquipmentAccess.homeGym.allowedEquipment.contains(.medicineBall))` et `#expect(!EquipmentAccess.bodyweight.allowedEquipment.contains(.medicineBall))`.
-- [ ] **Étape 2 : implémenter** les enums, les `switch` et les 7 entrées JSON listés plus haut. Vérifier par `grep -rn "case .coreStability\|case .kettlebell" --include=*.swift Packages Pulse PulseWidgets` (seuls les 4 fichiers de cette tâche doivent sortir) qu'aucun autre `switch` exhaustif n'a été oublié : le compilateur ne tournera qu'en CI.
+- [ ] **Étape 2 : implémenter** les enums, les `switch` et les 7 entrées JSON listés plus haut. Vérifier par `grep -rn "case .coreStability\|case .kettlebell" --include=*.swift Packages Pulse PulseWidgets` (seuls `ContentEnums+Localized.swift`, `ExerciseSymbol.swift` et `EquivalentLoad.swift` doivent sortir) qu'aucun autre `switch` exhaustif n'a été oublié : le compilateur ne tournera qu'en CI.
 - [ ] **Étape 3 : vérifier en local** que `exercises.json` se lit (avec `node -e … JSON.parse`), puis compter les exercices : `node -e "console.log(require('./Packages/PulseContent/Sources/PulseContent/Resources/exercises.json').exercises.length)"`. Attendu : `100`.
 - [ ] **Étape 4 : commit** « Bibliothèque : 7 stations Hyrox, plan Conditionnement et medicine ball ».
 
