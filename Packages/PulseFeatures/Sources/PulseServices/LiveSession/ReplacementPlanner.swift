@@ -6,7 +6,6 @@ import PulseRecoveryEngine
 /// prêt à saisir. Pur : l'historique, les réglages et le profil sont lus avant l'appel.
 public enum ReplacementPlanner {
     public static let alternativeCount = 3
-    static let defaultReps = 8...12
 
     /// Jusqu'à trois alternatives : celles que le contenu donne pour l'exercice, puis d'autres exercices du même plan de
     /// mouvement, toutes faisables avec le matériel du profil et sans zone à risque qu'il déclare douloureuse. Les exercices
@@ -33,7 +32,7 @@ public enum ReplacementPlanner {
 
     // swiftlint:disable function_parameter_count
     /// Les séries restantes de `exercise` passées à `reference` : autant de séries de travail que celles qui n'étaient pas
-    /// validées, la même fourchette de répétitions, le même repos et le même plafond de RPE. Avec un historique, les valeurs
+    /// validées, la même fourchette (`targetRange`), le même repos et le même plafond de RPE. Avec un historique, les valeurs
     /// proposées viennent de lui (§8.1) ; sans, de la charge équivalente au 1RM estimé de l'exercice remplacé, affichée comme
     /// une proposition à ajuster. `nil` quand il ne reste aucune série à remplacer. `loadFactor` baisse les charges venues de
     /// l'historique comme au lancement (0,9 en décharge) ; la charge équivalente part de l'exercice remplacé, déjà baissé.
@@ -42,8 +41,7 @@ public enum ReplacementPlanner {
                                    profile: UserProfile?, policy: ProgressionPolicy, loadFactor: Double = 1) -> LiveExercise? {
         let remaining = exercise.sets.filter { $0.setType != .warmup && $0.completedAt == nil }
         guard !remaining.isEmpty else { return nil }
-        let reps = remaining.compactMap { $0.proposed.reps ?? $0.reps }
-        let range = (reps.min() ?? defaultReps.lowerBound)...(reps.max() ?? defaultReps.upperBound)
+        let range = targetRange(of: remaining, from: exercise, to: directory.info(reference)?.tracksDuration ?? false)
         let routineExercise = RoutineExercise(order: 0, exercise: reference, sets: remaining.count, repsMin: range.lowerBound,
                                               repsMax: range.upperBound, targetRPE: exercise.rpeCap ?? 8,
                                               restSeconds: exercise.restSeconds)
@@ -74,12 +72,26 @@ public enum ReplacementPlanner {
     }
     // swiftlint:enable function_parameter_count
 
+    /// La fourchette des séries restantes, en secondes pour un exercice tenu, en répétitions sinon. Un remplaçant qui ne se
+    /// compte pas de la même façon (secondes contre répétitions), ou des séries sans valeur, reprennent la fourchette d'un
+    /// exercice ajouté (`RoutineEditor.defaultRange`).
+    static func targetRange(of remaining: [LiveSet], from exercise: LiveExercise, to tracksDuration: Bool) -> ClosedRange<Int> {
+        let fallback = RoutineEditor.defaultRange(tracksDuration: tracksDuration)
+        guard exercise.tracksDuration == tracksDuration else { return fallback }
+        let values = remaining.compactMap { set in
+            tracksDuration ? (set.proposed.durationSeconds ?? set.durationSeconds) : (set.proposed.reps ?? set.reps)
+        }
+        guard let low = values.min(), let high = values.max() else { return fallback }
+        return low...high
+    }
+
     /// La charge équivalente (§8.3) : le 1RM estimé sur ce que l'exercice remplacé allait faire (première série restante),
     /// à défaut sur sa meilleure série validée, passé d'un matériel à l'autre, et arrondi sur la barre de l'exercice remplaçant
-    /// (retenue dans `settings`, sinon devinée).
+    /// (retenue dans `settings`, sinon devinée). Rien pour un exercice tenu : une durée ne s'échange pas contre une charge.
     static func equivalentLoad(from original: LiveExercise, to replacement: LiveExercise, targetReps: Int,
                                directory: ExerciseDirectory, profile: UserProfile?, settings: ExerciseSettings? = nil) -> Double? {
         guard original.loadKind == .external, replacement.loadKind == .external,
+              !original.tracksDuration, !replacement.tracksDuration,
               let from = directory.info(original.exercise)?.equipment,
               let toInfo = directory.info(replacement.exercise) else { return nil }
         let working = original.sets.filter { $0.setType != .warmup }

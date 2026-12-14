@@ -16,12 +16,18 @@ public enum RoutineEditor {
         var result = day
         for reference in references {
             let info = directory.info(reference)
-            let held = info?.tracksDuration ?? false
+            let range = defaultRange(tracksDuration: info?.tracksDuration ?? false)
             result.exercises.append(RoutineExercise(
-                order: result.exercises.count, exercise: reference, sets: 3, repsMin: held ? 30 : 8, repsMax: held ? 60 : 12,
+                order: result.exercises.count, exercise: reference, sets: 3, repsMin: range.lowerBound, repsMax: range.upperBound,
                 targetRPE: 8, restSeconds: RoutineRules.routineRest(info?.defaultRestSeconds ?? fallbackRestSeconds)))
         }
         return normalized(result)
+    }
+
+    /// La fourchette d'un exercice ajouté : 8 à 12 répétitions, 30 à 60 s pour un exercice tenu. Elle sert aussi quand un
+    /// remplaçant ne se compte pas comme l'exercice remplacé (secondes contre répétitions).
+    static func defaultRange(tracksDuration: Bool) -> ClosedRange<Int> {
+        tracksDuration ? LiveSessionPlanner.addedHoldRange : LiveSessionPlanner.addedRepRange
     }
 
     public static func move(fromOffsets offsets: IndexSet, toOffset destination: Int, in day: RoutineDay) -> RoutineDay {
