@@ -17,7 +17,7 @@ struct ExerciseDirectoryTests {
         let directory = ExerciseDirectory(library: .bundled, userExercises: [Self.shrug])
         #expect(directory.info(.content(id: "pec-deck-machine"))?.name == "Écarté à la machine")
         #expect(directory.info(.user(id: Self.shrug.id))?.group == .back)
-        #expect(directory.active.count == 94)
+        #expect(directory.active.count == 95)
         #expect(directory.loadKind(of: .content(id: "assisted-dips-machine")) == .assisted)
     }
 

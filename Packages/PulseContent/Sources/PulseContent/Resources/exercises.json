@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": "1.4.0",
+  "contentVersion": "1.5.0",
   "exercises": [
     {
       "id": "bench-press-barbell",
@@ -7477,6 +7477,87 @@
             "en": "Elbows tucked: more triceps."
           },
           "emphasis": [
+            "triceps"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "decline-press-machine-iso-lateral",
+      "name": {
+        "fr": "Développé décliné iso-latéral",
+        "en": "Iso-Lateral Decline Press Machine"
+      },
+      "primaryMuscles": [
+        "chest"
+      ],
+      "secondaryMuscles": [
+        "triceps",
+        "frontDelts"
+      ],
+      "equipment": "machine",
+      "pattern": "horizontalPush",
+      "region": "upper",
+      "isCompound": true,
+      "isUnilateral": false,
+      "loadKind": "external",
+      "defaultIncrementKg": 2.5,
+      "defaultRestSeconds": 90,
+      "cues": {
+        "fr": [
+          "Siège réglé pour avoir les poignées au bas des pectoraux, dos plaqué.",
+          "Pousser vers le bas et l'avant, épaules basses, poignets droits.",
+          "Revenir lentement jusqu'à l'étirement, les deux bras au même rythme."
+        ],
+        "en": [
+          "Seat set so the handles sit at the lower chest, back flat.",
+          "Press down and forward, shoulders down, wrists straight.",
+          "Return slowly to a stretch, both arms at the same pace."
+        ]
+      },
+      "mistakes": {
+        "fr": [
+          "Laisser le bras fort pousser plus loin que l'autre.",
+          "Décoller le dos du dossier pour finir la poussée.",
+          "Rebondir en bas du mouvement."
+        ],
+        "en": [
+          "Letting the stronger arm press further than the other.",
+          "Lifting your back off the pad to finish the press.",
+          "Bouncing at the bottom."
+        ]
+      },
+      "alternatives": [
+        "decline-chest-press-machine",
+        "chest-press-machine",
+        "bench-press-dumbbell"
+      ],
+      "illustration": "seated-decline-press",
+      "variants": [
+        {
+          "name": {
+            "fr": "Un bras à la fois",
+            "en": "One arm at a time"
+          },
+          "effect": {
+            "fr": "Plus d'amplitude ; corrige un côté plus faible.",
+            "en": "More range; evens out a weaker side."
+          },
+          "emphasis": [
+            "chest"
+          ]
+        },
+        {
+          "name": {
+            "fr": "Bras alternés",
+            "en": "Alternating arms"
+          },
+          "effect": {
+            "fr": "Un bras tient en haut pendant que l'autre travaille : plus de gainage.",
+            "en": "One arm holds at the top while the other works: more bracing."
+          },
+          "emphasis": [
+            "chest",
             "triceps"
           ]
         }
