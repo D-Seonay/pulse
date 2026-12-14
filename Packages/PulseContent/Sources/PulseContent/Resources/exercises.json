@@ -7870,7 +7870,8 @@
         "sled-pull",
         "burpee-broad-jump"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "ski-erg"
     },
     {
       "id": "rowing-machine",
@@ -7925,7 +7926,8 @@
         "sled-pull",
         "farmers-carry"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "rowing-machine"
     },
     {
       "id": "sled-push",
@@ -7980,7 +7982,8 @@
         "wall-ball",
         "burpee-broad-jump"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "sled-push"
     },
     {
       "id": "sled-pull",
@@ -8036,7 +8039,8 @@
         "rowing-machine",
         "farmers-carry"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "sled-pull"
     },
     {
       "id": "farmers-carry",
@@ -8090,7 +8094,8 @@
         "sled-push",
         "rowing-machine"
       ],
-      "tracksDuration": true
+      "tracksDuration": true,
+      "illustration": "farmers-carry"
     },
     {
       "id": "burpee-broad-jump",
@@ -8144,7 +8149,8 @@
         "wall-ball",
         "sled-push",
         "ski-erg"
-      ]
+      ],
+      "illustration": "burpee-broad-jump"
     },
     {
       "id": "wall-ball",
@@ -8198,7 +8204,8 @@
         "burpee-broad-jump",
         "sled-push",
         "ski-erg"
-      ]
+      ],
+      "illustration": "wall-ball"
     }
   ]
 }

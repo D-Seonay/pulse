@@ -173,6 +173,7 @@ enum ExerciseSearch {
         case .ezBar: "barre ez bar"
         case .dumbbell: "halteres dumbbells db"
         case .kettlebell: "kettlebell kb"
+        case .medicineBall: "medecine ball medicine balle lestee"
         case .machine: "machine"
         case .cable: "poulie cable"
         case .smithMachine: "smith guidee"

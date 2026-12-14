@@ -24,6 +24,7 @@ enum IllustrationEquipment {
     static let barbellPlateRadius = 8.0
     static let ezBarPlateRadius = 5.8
     static let dumbbellRadius = 3.2
+    static let medicineBallRadius = 3.6
 
     static func strokes(for illustration: ExerciseIllustration, joints: PoseJoints, equipment: Equipment) -> [IllustrationStroke] {
         var strokes = [floor(illustration.floor)]
@@ -102,6 +103,8 @@ enum IllustrationEquipment {
             plate(at: point, radius: dumbbellRadius)
         case .kettlebell:
             kettlebell(at: point)
+        case .medicineBall:
+            [IllustrationStroke(path: IllustrationBody.circle(point, medicineBallRadius), style: .line, front: true)]
         case .machine, .cable, .band:
             [IllustrationStroke(path: IllustrationBody.circle(point, 1.0), style: .fill, front: true)]
         case .bodyweight:

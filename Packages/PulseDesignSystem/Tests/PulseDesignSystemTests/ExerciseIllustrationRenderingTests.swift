@@ -83,6 +83,9 @@ struct ExerciseIllustrationRenderingTests {
         #expect(bodyweight.count == 1)
         #expect(barbell.count == 4)
         #expect(cable.contains { !$0.framed && $0.style == .line })
+        // Le wall ball : un ballon devant la silhouette, sans câble.
+        let ball = IllustrationEquipment.strokes(for: curl(), joints: joints, equipment: .medicineBall)
+        #expect(ball.count == 2 && ball.last?.front == true && ball.last?.style == .line)
     }
 
     @Test("les morceaux sont tracés dans un seul sens : leur union se remplit sans trou")
