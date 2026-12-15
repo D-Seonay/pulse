@@ -65,6 +65,22 @@
         }
       }
     },
+    "Données de nuit incomplètes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete night data"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Données de nuit incomplètes"
+          }
+        }
+      }
+    },
     "Début" : {
       "localizations" : {
         "en" : {
@@ -209,6 +225,38 @@
         }
       }
     },
+    "Pulse a reçu %@, mais pas de nuit complète (3 h de sommeil au moins). Trois questions suffisent pour estimer ta récupération." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse received %@, but not a full night (at least 3 h of sleep). Three questions are enough to estimate your recovery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse a reçu %@, mais pas de nuit complète (3 h de sommeil au moins). Trois questions suffisent pour estimer ta récupération."
+          }
+        }
+      }
+    },
+    "Pulse a reçu %@, pas assez pour un score. Trois questions suffisent pour estimer ta récupération." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse received %@, not enough for a score. Three questions are enough to estimate your recovery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse a reçu %@, pas assez pour un score. Trois questions suffisent pour estimer ta récupération."
+          }
+        }
+      }
+    },
     "Supprimer cette douleur" : {
       "localizations" : {
         "en" : {
@@ -241,6 +289,38 @@
         }
       }
     },
+    "ta fréquence cardiaque au repos" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your resting heart rate"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ta fréquence cardiaque au repos"
+          }
+        }
+      }
+    },
+    "ta variabilité cardiaque" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your heart rate variability"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ta variabilité cardiaque"
+          }
+        }
+      }
+    },
     "Tant qu'elle dure, Pulse remplace ou retire de tes séances les exercices qui sollicitent cette zone, sans toucher à ton programme, et te demande tous les 3 jours si ça va mieux." : {
       "localizations" : {
         "en" : {
@@ -253,6 +333,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tant qu'elle dure, Pulse remplace ou retire de tes séances les exercices qui sollicitent cette zone, sans toucher à ton programme, et te demande tous les 3 jours si ça va mieux."
+          }
+        }
+      }
+    },
+    "ton sommeil" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "your sleep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ton sommeil"
           }
         }
       }

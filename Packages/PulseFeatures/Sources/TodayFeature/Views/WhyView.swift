@@ -169,9 +169,11 @@ private struct SignalsSection: View {
     }
 
     private var sectionTitle: String {
-        signals.count == 2
-            ? String(localized: "Les deux signaux", bundle: .module)
-            : String(localized: "Les trois signaux", bundle: .module)
+        switch signals.count {
+        case 1: String(localized: "Le signal", bundle: .module)
+        case 2: String(localized: "Les deux signaux", bundle: .module)
+        default: String(localized: "Les trois signaux", bundle: .module)
+        }
     }
 }
 

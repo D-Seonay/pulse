@@ -6,8 +6,11 @@ public enum HealthScenario: String, CaseIterable, Sendable {
     case badNight
     /// Comme `goodNight`, sans mesure de VFC.
     case missingHRV
-    /// Seulement les trois dernières nuits : ligne de base impossible, check-in demandé.
+    /// Seulement les trois dernières nuits, montre portée mais suivi du sommeil éteint : ni ligne de base ni sommeil, check-in
+    /// demandé.
     case threeNights
+    /// Le sommeil de l'iPhone, sans montre : 60 nuits de sommeil, ni VFC ni FC de repos. Score mesuré sur le sommeil seul.
+    case sleepOnly
     /// Aucune donnée.
     case noData
 }
