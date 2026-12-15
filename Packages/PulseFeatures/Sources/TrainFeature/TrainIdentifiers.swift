@@ -8,6 +8,8 @@ public enum TrainIdentifiers {
     public static let blockRemove = "train.block.remove"
     public static let sessionEdit = "train.session.edit"
     public static let sessionCorrectionSave = "train.session.correction.save"
+    public static let sessionCorrectionStart = "train.session.correction.start"
+    public static let sessionCorrectionEnd = "train.session.correction.end"
     public static let runTile = "train.tile.run"
     public static let routinePrefix = "train.routine."
     public static let routineLaunchPrefix = "train.routine.launch."

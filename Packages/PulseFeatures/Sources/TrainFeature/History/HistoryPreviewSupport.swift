@@ -73,7 +73,8 @@ struct SessionCorrectionPreviewHost: View {
     var body: some View {
         NavigationStack {
             if let model, let correction = model.correction() {
-                SessionCorrectionView(correction: correction, blocks: model.correctableBlocks, onSave: { _ in true })
+                SessionCorrectionView(correction: correction, blocks: model.correctableBlocks, validate: { _ in nil },
+                                      onSave: { _ in true })
             } else {
                 ProgressView()
             }

@@ -89,8 +89,8 @@ public final class SessionDetailModel {
     /// séance lue, et gardée : relire la séance (après une correction) ne vide pas la section.
     public private(set) var photos: SessionPhotosModel?
 
-    @ObservationIgnored private let environment: TrainEnvironment
-    @ObservationIgnored private let sessionID: UUID
+    @ObservationIgnored let environment: TrainEnvironment
+    @ObservationIgnored let sessionID: UUID
     @ObservationIgnored private(set) var directory: ExerciseDirectory
     /// Les exercices dont la fiche coupe le RPE (Overload, `SPEC.md` §7.8) : leurs RPE sont masqués des lignes, pas effacés.
     @ObservationIgnored private var rpeHidden: Set<ExerciseReference> = []
@@ -151,35 +151,6 @@ public final class SessionDetailModel {
             profile.updatedAt = now
         }
         return (program.id, dayID)
-    }
-
-    /// La correction à ouvrir, depuis la séance telle qu'enregistrée.
-    public func correction() -> SessionCorrection? {
-        session.map(SessionCorrection.init(session:))
-    }
-
-    /// Why the correction's start and end cannot be saved now, or `nil`.
-    public func timesProblem(of correction: SessionCorrection) -> String? {
-        correction.timesProblem(now: environment.now())
-    }
-
-    /// Enregistre la séance corrigée, relue à l'instant, puis recalcule les records et relit le détail (spec M6 §8).
-    /// New times also rewrite the Apple Health workout, after the records, so a Health failure never blocks the correction.
-    public func save(_ correction: SessionCorrection) async throws {
-        if timesProblem(of: correction) != nil { throw SessionDetailError.invalidTimes }
-        guard let fresh = try await environment.workouts.session(id: sessionID) else { throw SessionDetailError.missing }
-        let corrected = correction.applied(to: fresh, loadKind: directory.loadKind(of:), now: environment.now())
-        guard corrected != fresh else { return }
-        try await environment.workouts.save(corrected)
-        // La séance est corrigée : les autres onglets se relisent, même si le recalcul des records échoue ensuite.
-        defer { environment.onDataChanged() }
-        _ = try await environment.records.recomputeAll()
-        // Re-read after the records pass: the rewrite stores the session, and must keep its record marks.
-        if correction.timesChanged(from: fresh), let health = environment.activeSession.health,
-           let recorded = try? await environment.workouts.session(id: sessionID) {
-            _ = await health.rewriteWorkout(of: recorded)
-        }
-        await load()
     }
 
     /// Supprime la séance puis recalcule les records, qu'elle a pu établir, et supprime son entraînement Apple Santé

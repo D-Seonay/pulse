@@ -62,7 +62,8 @@ public struct SessionDetailView: View {
         }
         .sheet(item: $correction) { draft in
             NavigationStack {
-                SessionCorrectionView(correction: draft.correction, blocks: model.correctableBlocks, onSave: save)
+                SessionCorrectionView(correction: draft.correction, blocks: model.correctableBlocks,
+                                      validate: model.timesProblem(of:), onSave: save)
             }
         }
         .pulseAnnounceError(errorMessage ?? model.errorMessage)
