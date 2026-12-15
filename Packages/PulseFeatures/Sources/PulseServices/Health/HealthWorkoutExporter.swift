@@ -73,6 +73,8 @@ public final class HealthWorkoutExporter: Sendable {
     /// duplicate in Apple Health, and the old workout can still be deleted with it. Returns the session as re-read.
     public func rewriteWorkout(of session: WorkoutSession) async -> WorkoutSession {
         guard let id = session.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return session }
+        // Without write access the writer skips the delete silently: keep the ID so the old workout stays deletable.
+        guard await writer.writeAccess() == .authorized else { return session }
         do {
             try await writer.deleteWorkout(id: id)
         } catch {

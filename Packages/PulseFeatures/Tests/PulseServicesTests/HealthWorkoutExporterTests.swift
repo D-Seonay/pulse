@@ -130,6 +130,18 @@ struct HealthWorkoutExporterTests {
         #expect(try await workouts.session(id: moved.id)?.healthKitUUID == old.uuidString)
     }
 
+    @Test func rewritingWithoutWriteAccessKeepsTheOldWorkoutID() async throws {
+        let writer = StubWorkoutHealthWriter(access: .denied)
+        let old = UUID()
+        var moved = session()
+        moved.healthKitUUID = old.uuidString
+        try await workouts.save(moved)
+        let rewritten = await exporter(writer).rewriteWorkout(of: moved)
+        #expect(await writer.deleted.isEmpty)
+        #expect(rewritten.healthKitUUID == old.uuidString)
+        #expect(try await workouts.session(id: moved.id)?.healthKitUUID == old.uuidString)
+    }
+
     @Test func rewritingASessionNeverWrittenWritesNothing() async throws {
         let writer = StubWorkoutHealthWriter()
         let unwritten = session()
