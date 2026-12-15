@@ -132,6 +132,14 @@ struct FactorFormatterTests {
         #expect(FactorFormatter.marker(for: recovery(sdnn: nil, missing: [.hrv], calibration: .calibrating(nights: 3))) == nil)
     }
 
+    @Test func sleepOnlyScoreIsMarked() {
+        let sleepOnly = recovery(sdnn: nil, rhr: nil, missing: [.hrv, .restingHeartRate], calibration: .calibrating(nights: 0))
+        #expect(FactorFormatter.marker(for: sleepOnly) == "Sommeil seul")
+        #expect(FactorFormatter.spokenMarker(for: sleepOnly) == "d'après ton sommeil seul")
+        let estimated = recovery(asleep: nil, deep: nil, sdnn: nil, rhr: nil, missing: Factor.allCases, isEstimated: true)
+        #expect(FactorFormatter.marker(for: estimated) == "Estimé")
+    }
+
     // MARK: - Dalle d'un score estimé (#164)
 
     @Test func estimatedCardSaysWhereTheScoreComesFrom() {

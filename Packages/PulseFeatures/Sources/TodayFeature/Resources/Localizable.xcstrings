@@ -421,6 +421,22 @@
         }
       }
     },
+    "d'après ton sommeil seul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "based on your sleep only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "d'après ton sommeil seul"
+          }
+        }
+      }
+    },
     "Douleurs en cours" : {
       "localizations" : {
         "en" : {
@@ -631,6 +647,22 @@
         }
       }
     },
+    "Le signal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The signal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le signal"
+          }
+        }
+      }
+    },
     "Même allure facile, seulement moins longtemps : la fatigue ne s'accumule pas." : {
       "localizations" : {
         "en" : {
@@ -695,6 +727,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noté. Pulse te redemande dans 3 jours."
+          }
+        }
+      }
+    },
+    "Pas de variabilité ni de fréquence au repos cette nuit : le score repose sur ton sommeil seul. Une montre portée la nuit l'affine." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No variability or resting heart rate last night: the score rests on your sleep alone. A watch worn at night refines it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de variabilité ni de fréquence au repos cette nuit : le score repose sur ton sommeil seul. Une montre portée la nuit l'affine."
           }
         }
       }
@@ -803,6 +851,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Signaler une autre douleur"
+          }
+        }
+      }
+    },
+    "Sommeil seul" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sleep only"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil seul"
           }
         }
       }

@@ -24,24 +24,34 @@ public enum FactorFormatter {
         [sleep(recovery), hrv(recovery), restingHeartRate(recovery)]
     }
 
-    /// « Estimé » pour un score issu du check-in, « En calibration (9 nuits) » tant que la ligne de base VFC se construit.
+    /// « Estimé » pour un score issu du check-in, « Sommeil seul » pour un score mesuré sur la nuit sans VFC ni FC de repos,
+    /// « En calibration (9 nuits) » tant que la ligne de base VFC se construit.
     public static func marker(for recovery: DailyRecovery) -> String? {
         if recovery.isEstimated { return String(localized: "Estimé", bundle: .module) }
+        if isSleepOnly(recovery) { return String(localized: "Sommeil seul", bundle: .module) }
         if !recovery.missingFactors.contains(.hrv), case .calibrating(let nights) = recovery.calibration {
             return String(localized: "En calibration (\(nights) nuits)", bundle: .module)
         }
         return nil
     }
 
-    /// « estimé », « en calibration, 9 nuits » : le marqueur tel que VoiceOver le dit, sans parenthèses.
+    /// « estimé », « d'après ton sommeil seul », « en calibration, 9 nuits » : le marqueur tel que VoiceOver le dit, sans
+    /// parenthèses.
     public static func spokenMarker(for recovery: DailyRecovery) -> String? {
         if recovery.isEstimated { return String(localized: "estimé", bundle: .module) }
+        if isSleepOnly(recovery) { return String(localized: "d'après ton sommeil seul", bundle: .module) }
         if !recovery.missingFactors.contains(.hrv), case .calibrating(let nights) = recovery.calibration {
             let count = PulseSpoken.count(nights, singular: String(localized: "nuit", bundle: .module),
                                           plural: String(localized: "nuits", bundle: .module))
             return String(localized: "en calibration, \(count)", bundle: .module)
         }
         return nil
+    }
+
+    /// Un score mesuré sur le sommeil seul (`RecoveryCalculator.isEnoughForScore`) : ni VFC ni FC de repos cette nuit.
+    static func isSleepOnly(_ recovery: DailyRecovery) -> Bool {
+        !recovery.isEstimated && !recovery.missingFactors.contains(.sleep)
+            && recovery.missingFactors.contains(.hrv) && recovery.missingFactors.contains(.restingHeartRate)
     }
 
     // MARK: - Facteurs

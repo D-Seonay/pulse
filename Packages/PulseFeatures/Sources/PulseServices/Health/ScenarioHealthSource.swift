@@ -29,7 +29,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         for index in 0..<Self.nightCount where Self.includesNight(index, in: scenario) {
             let day = calendar.date(byAdding: .day, value: index - (Self.nightCount - 1), to: today) ?? today
             let night = index == Self.nightCount - 1 ? Self.todayNight(for: scenario) : Self.historyNight(index)
-            builder.add(night, on: day)
+            builder.add(Self.adapted(night, to: scenario), on: day)
             if Self.includesRun(index, in: scenario) {
                 builder.addRun(on: day)
             }
@@ -58,7 +58,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
     /// 45,6 sur les 90 d'avant.
     private static func vo2MaxHistory(for scenario: HealthScenario, today: Date, calendar: Calendar) -> [TimedSample] {
         switch scenario {
-        case .noData, .threeNights:
+        case .noData, .threeNights, .sleepOnly:
             return []
         case .goodNight, .badNight, .missingHRV:
             return stride(from: 178, through: 3, by: -7).enumerated().compactMap { index, daysAgo in
@@ -110,7 +110,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
     /// Les mesures d'une nuit. Les minutes sont comptées depuis minuit du jour de réveil (négatif : la veille).
     struct Night {
         var sdnnMs: Double?
-        var restingHeartRate: Double
+        var restingHeartRate: Double?
         var sleepStartMinute: Int
         var stages: [(stage: SleepStage, minutes: Int)]
     }
@@ -123,7 +123,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
         switch scenario {
         case .noData: false
         case .threeNights: index >= nightCount - 3
-        case .goodNight, .badNight, .missingHRV: true
+        case .goodNight, .badNight, .missingHRV, .sleepOnly: true
         }
     }
 
@@ -131,7 +131,7 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
     private static func includesRun(_ index: Int, in scenario: HealthScenario) -> Bool {
         switch scenario {
         case .goodNight, .badNight, .missingHRV: index % 7 == 0
-        case .noData, .threeNights: false
+        case .noData, .threeNights, .sleepOnly: false
         }
     }
 
@@ -152,9 +152,25 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
                   stages: [(.core, 100), (.deep, 22), (.core, 120), (.rem, 68)])
         case .missingHRV:
             Night(sdnnMs: nil, restingHeartRate: 48, sleepStartMinute: wakeMinute - 480, stages: fullNightStages)
-        case .goodNight, .threeNights, .noData:
+        case .goodNight, .threeNights, .sleepOnly, .noData:
             Night(sdnnMs: 56, restingHeartRate: 48, sleepStartMinute: wakeMinute - 480, stages: fullNightStages)
         }
+    }
+
+    /// `threeNights` : la montre mesure le cœur, le suivi du sommeil est éteint. `sleepOnly` : l'iPhone enregistre la nuit, sans
+    /// montre pour le cœur.
+    private static func adapted(_ night: Night, to scenario: HealthScenario) -> Night {
+        var adapted = night
+        switch scenario {
+        case .threeNights:
+            adapted.stages = []
+        case .sleepOnly:
+            adapted.sdnnMs = nil
+            adapted.restingHeartRate = nil
+        case .goodNight, .badNight, .missingHRV, .noData:
+            break
+        }
+        return adapted
     }
 
     private static func hints(calendar: Calendar) -> HealthProfileHints {
@@ -172,8 +188,10 @@ public struct ScenarioHealthSource: HealthSampleSource, HealthWorkoutSource, Hea
                     append(.sdnn, start: moment(day, minute), end: moment(day, minute), value: value)
                 }
             }
-            let measuredAt = moment(day, ScenarioHealthSource.restingHeartRateMinute)
-            append(.restingHeartRate, start: measuredAt, end: measuredAt, value: night.restingHeartRate)
+            if let restingHeartRate = night.restingHeartRate {
+                let measuredAt = moment(day, ScenarioHealthSource.restingHeartRateMinute)
+                append(.restingHeartRate, start: measuredAt, end: measuredAt, value: restingHeartRate)
+            }
             var minute = night.sleepStartMinute
             for (stage, minutes) in night.stages {
                 append(.sleep, start: moment(day, minute), end: moment(day, minute + minutes), stage: stage)

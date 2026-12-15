@@ -19,6 +19,9 @@ struct ScenarioTests {
         case .badNight: #expect(outcome.measured?.category == .moderateFatigue)
         case .missingHRV: #expect(outcome.measured?.missing == [.hrv])
         case .threeNights, .noData: #expect(outcome.isCheckIn)
+        case .sleepOnly:
+            #expect(outcome.measured?.factors.map(\.factor) == [.sleep])
+            #expect(outcome.measured?.missing == [.hrv, .restingHeartRate])
         }
     }
 

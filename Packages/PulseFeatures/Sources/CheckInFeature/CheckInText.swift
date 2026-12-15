@@ -16,18 +16,51 @@ public enum CheckInText {
         return String(localized: "\(title) : \(value), \(name)", bundle: .module)
     }
 
-    /// Le titre et la phrase de la bannière. Accès à Apple Santé déjà demandé : les données de nuit manquent, la montre est
-    /// sans doute en cause. Jamais demandé (étape passée à l'onboarding) : la bannière dit qu'Apple Santé n'est pas connecté,
-    /// sans parler d'une montre que la personne n'a peut-être pas.
-    public static func banner(healthRequested: Bool) -> (title: String, message: String) {
-        if healthRequested {
+    /// Le titre et la phrase de la bannière. Accès à Apple Santé déjà demandé : sans aucun signal de la nuit, la montre est sans
+    /// doute en cause ; avec un signal reçu mais pas assez pour un score, la bannière dit lequel et ce qui manque, au lieu
+    /// d'affirmer qu'il n'y a pas de données. Jamais demandé (étape passée à l'onboarding) : la bannière dit qu'Apple Santé n'est
+    /// pas connecté, sans parler d'une montre que la personne n'a peut-être pas. `missing` : les facteurs absents du calcul.
+    public static func banner(healthRequested: Bool,
+                              missing: [Factor] = Factor.allCases) -> (title: String, message: String) {
+        guard healthRequested else {
+            let message = String(localized: """
+                Trois questions suffisent pour estimer ta récupération. Avec Apple Santé, Pulse la mesure chaque matin.
+                """, bundle: .module)
+            return (String(localized: "Apple Santé n'est pas connecté", bundle: .module), message)
+        }
+        let received = Factor.allCases.filter { !missing.contains($0) }
+        guard !received.isEmpty else {
             return (String(localized: "Pas de données de nuit", bundle: .module),
                     String(localized: "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération.",
                            bundle: .module))
         }
-        return (String(localized: "Apple Santé n'est pas connecté", bundle: .module),
-                String(localized: "Trois questions suffisent pour estimer ta récupération. Avec Apple Santé, Pulse la mesure chaque matin.",
-                       bundle: .module))
+        let names = received.map(receivedName).formatted(.list(type: .and).locale(PulseLocale.current))
+        // Le sommeil seul suffit à un score (`RecoveryCalculator.isEnoughForScore`) : ce qui manque, c'est presque toujours la
+        // nuit, absente ou trop courte pour compter.
+        let message = missing.contains(.sleep)
+            ? String(localized: """
+                Pulse a reçu \(names), mais pas de nuit complète (3 h de sommeil au moins). \
+                Trois questions suffisent pour estimer ta récupération.
+                """, bundle: .module)
+            : String(localized: "Pulse a reçu \(names), pas assez pour un score. Trois questions suffisent pour estimer ta récupération.",
+                     bundle: .module)
+        return (String(localized: "Données de nuit incomplètes", bundle: .module), message)
+    }
+
+    /// L'icône de la bannière : une montre barrée sans aucun signal, un lit quand la montre a mesuré le cœur mais pas la nuit, un
+    /// cœur quand Apple Santé n'est pas connecté.
+    public static func bannerSymbol(healthRequested: Bool, missing: [Factor] = Factor.allCases) -> String {
+        guard healthRequested else { return "heart.text.square" }
+        return missing.count < Factor.allCases.count ? "bed.double" : "applewatch.slash"
+    }
+
+    /// « ta variabilité cardiaque », « ta fréquence cardiaque au repos », « ton sommeil » : un signal reçu de la nuit.
+    private static func receivedName(_ factor: Factor) -> String {
+        switch factor {
+        case .hrv: String(localized: "ta variabilité cardiaque", bundle: .module)
+        case .restingHeartRate: String(localized: "ta fréquence cardiaque au repos", bundle: .module)
+        case .sleep: String(localized: "ton sommeil", bundle: .module)
+        }
     }
 
     /// Vrai quand la bannière s'affiche : toujours, sauf si la personne a dit ne pas avoir de montre.

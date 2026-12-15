@@ -221,10 +221,10 @@ public struct TodayView: View {
     /// d'enregistrement s'affiche juste au-dessus du bouton du check-in.
     @ViewBuilder
     private var recoveryOrCheckIn: some View {
-        if case .needsCheckIn = model.score {
+        if case .needsCheckIn(let missing) = model.score {
             VStack(spacing: 12) {
                 CheckInView(form: model.checkIn, scrollable: false, errorMessage: model.errorMessage,
-                            isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer) { _ in
+                            isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer, missing: missing) { _ in
                     Task { await model.submitCheckIn() }
                 }
             }

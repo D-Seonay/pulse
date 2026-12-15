@@ -20,8 +20,16 @@ public struct RecoveryCalculator: Sendable {
         case .sleep: 0.25
         }
     }
-    /// En dessous de ce nombre de facteurs présents, le score laisse place au check-in.
+    /// En dessous de ce nombre de facteurs présents, le score laisse place au check-in, sauf le sommeil seul
+    /// (`isEnoughForScore`).
     public static let minimumFactors = 2
+
+    /// Vrai quand les facteurs présents suffisent à un score mesuré : deux au moins, ou le sommeil seul. Une nuit enregistrée
+    /// sans VFC ni FC de repos (iPhone sans montre, app de sommeil, montre neuve) donne un score sur le sommeil plutôt qu'un
+    /// check-in : la nuit est là, l'écran Sommeil la montre. La VFC ou la FC de repos seules ne suffisent pas.
+    public static func isEnoughForScore(_ present: [Factor]) -> Bool {
+        present.count >= minimumFactors || present == [.sleep]
+    }
 
     let calendar: Calendar
 
@@ -41,7 +49,7 @@ public struct RecoveryCalculator: Sendable {
         let present = [hrv.score, restingHeartRate?.score, sleep.score].compactMap { $0 }
 
         let missing = Factor.allCases.filter { factor in !present.contains { $0.factor == factor } }
-        guard present.count >= Self.minimumFactors else {
+        guard Self.isEnoughForScore(present.map(\.factor)) else {
             return .needsCheckIn(missing: missing)
         }
 

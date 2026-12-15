@@ -102,7 +102,7 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T14:00")
         let result = try await fixture.service.update(nights: await nights(.threeNights, at: now), now: now)
-        #expect(result == .needsCheckIn(missing: [.hrv, .restingHeartRate]))
+        #expect(result == .needsCheckIn(missing: [.hrv, .restingHeartRate, .sleep]))
         let estimated = try await fixture.service.saveCheckIn(CheckInAnswers(sleep: 2, pain: 2, motivation: 2), now: now)
         #expect(estimated.frozenAt == now)
         #expect(estimated.isEstimated)

@@ -27,6 +27,7 @@ public struct CheckInView: View {
     private let errorMessage: String?
     private let isSubmitting: Bool
     private let healthOffer: CheckInHealthOffer?
+    private let missing: [Factor]
     private let onSubmit: (CheckInAnswers) -> Void
     /// « Je n'ai pas de montre » touché sur la bannière, ou l'interrupteur de Réglages → Apple Santé.
     @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
@@ -35,14 +36,17 @@ public struct CheckInView: View {
     /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
     /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
     /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ». La bannière offre « Je n'ai
-    /// pas de montre », qui la masque pour de bon.
+    /// pas de montre », qui la masque pour de bon. `missing` : les facteurs que la nuit n'a pas fournis, pour que la bannière dise
+    /// ce qui a été reçu et ce qui manque.
     public init(form: CheckInForm, scrollable: Bool = true, errorMessage: String? = nil, isSubmitting: Bool = false,
-                healthOffer: CheckInHealthOffer? = nil, onSubmit: @escaping (CheckInAnswers) -> Void) {
+                healthOffer: CheckInHealthOffer? = nil, missing: [Factor] = Factor.allCases,
+                onSubmit: @escaping (CheckInAnswers) -> Void) {
         self.form = form
         self.scrollable = scrollable
         self.errorMessage = errorMessage
         self.isSubmitting = isSubmitting
         self.healthOffer = healthOffer
+        self.missing = missing
         self.onSubmit = onSubmit
     }
 
@@ -84,11 +88,11 @@ public struct CheckInView: View {
     }
 
     private var banner: some View {
-        let text = CheckInText.banner(healthRequested: healthOffer == nil)
+        let text = CheckInText.banner(healthRequested: healthOffer == nil, missing: missing)
         return ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    Image(systemName: healthOffer == nil ? "applewatch.slash" : "heart.text.square")
+                    Image(systemName: CheckInText.bannerSymbol(healthRequested: healthOffer == nil, missing: missing))
                         .font(.title2)
                         .foregroundStyle(PulsePalette.warn)
                         .accessibilityHidden(true)
@@ -287,4 +291,8 @@ public struct CheckInQuestions: View {
     let form = CheckInForm()
     form.selection = [.sleep: 3, .pain: 3, .motivation: 3]
     return CheckInView(form: form, errorMessage: "Pulse n'a pas pu enregistrer ton check-in.", onSubmit: { _ in })
+}
+
+#Preview("Variabilité seule, pas de nuit") {
+    CheckInView(form: CheckInForm(), missing: [.restingHeartRate, .sleep], onSubmit: { _ in })
 }

@@ -109,11 +109,17 @@ enum WhyReading {
         return String(localized: "tu as dormi \(duration)", bundle: .module)
     }
 
-    /// Quand un seul facteur manque, ce sur quoi le score repose à la place. Du sommeil enregistré sans facteur sommeil, c'est une
-    /// nuit incomplète (moins de 3 h, `SleepGoal.isIncompleteNight`) : la phrase dit la durée enregistrée, sans dire pourquoi
-    /// (montre posée ou vraie nuit très courte, on ne sait pas).
+    /// Quand un seul facteur manque, ou les deux signaux du cœur (score sur le sommeil seul), ce sur quoi le score repose à la
+    /// place. Du sommeil enregistré sans facteur sommeil, c'est une nuit incomplète (moins de 3 h, `SleepGoal.isIncompleteNight`) :
+    /// la phrase dit la durée enregistrée, sans dire pourquoi (montre posée ou vraie nuit très courte, on ne sait pas).
     private static func missing(_ recovery: DailyRecovery, _ present: [Factor], _ style: Style) -> String? {
         let absent = Factor.allCases.filter { !present.contains($0) }
+        if present == [.sleep] {
+            return String(localized: """
+                Pas de variabilité ni de fréquence au repos cette nuit : le score repose sur ton sommeil seul. \
+                Une montre portée la nuit l'affine.
+                """, bundle: .module)
+        }
         guard absent.count == 1, let factor = absent.first else { return nil }
         if factor == .sleep, let minutes = recovery.asleepMinutes, SleepGoal.isIncompleteNight(asleepMinutes: minutes) {
             let duration = switch style {

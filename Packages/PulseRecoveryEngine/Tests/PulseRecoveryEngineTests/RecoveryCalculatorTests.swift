@@ -95,6 +95,40 @@ import Testing
         #expect(outcome == .needsCheckIn(missing: [.hrv, .restingHeartRate, .sleep]))
     }
 
+    @Test func sleepAloneGivesMeasuredScore() throws {
+        let history = (1...6).map {
+            NightSample(day: TestCalendar.shift(day, by: -$0), sdnnMs: nil, restingHeartRate: nil,
+                        sleep: .init(asleepMinutes: 480, deepMinutes: 90))
+        }
+        let today = NightSample(day: day, sdnnMs: nil, restingHeartRate: nil, sleep: .init(asleepMinutes: 480, deepMinutes: 90))
+        let r = try measured(calculator.compute(day: day, today: today, history: history))
+        #expect(r.factors.map(\.factor) == [.sleep])
+        #expect(r.factors.first?.weight == 1)
+        #expect(r.missing == [.hrv, .restingHeartRate])
+        #expect(r.score == RecoveryScore.rounded(r.factors[0].score))
+    }
+
+    @Test func incompleteNightAloneNeedsCheckIn() {
+        let today = NightSample(day: day, sdnnMs: nil, restingHeartRate: nil, sleep: .init(asleepMinutes: 120, deepMinutes: nil))
+        let outcome = calculator.compute(day: day, today: today, history: [])
+        #expect(outcome == .needsCheckIn(missing: [.hrv, .restingHeartRate, .sleep]))
+    }
+
+    @Test func heartSignalAloneNeedsCheckIn() {
+        let history = (1...3).map {
+            NightSample(day: TestCalendar.shift(day, by: -$0), sdnnMs: nil, restingHeartRate: 50, sleep: nil)
+        }
+        let today = NightSample(day: day, sdnnMs: nil, restingHeartRate: 52, sleep: nil)
+        let outcome = calculator.compute(day: day, today: today, history: history)
+        #expect(outcome == .needsCheckIn(missing: [.hrv, .sleep]))
+    }
+
+    @Test(arguments: [([Factor](), false), ([.sleep], true), ([.hrv], false), ([.restingHeartRate], false),
+                      ([.hrv, .restingHeartRate], true), ([.restingHeartRate, .sleep], true)])
+    func enoughForScore(present: [Factor], expected: Bool) {
+        #expect(RecoveryCalculator.isEnoughForScore(present) == expected)
+    }
+
     /// 42 nuits dont une sur `stride` a une SDNN. La calibration compte les nuits valides des 28 jours d'avant (14 puis 9),
     /// la ligne de base celles des 14 jours d'avant (7, puis 4 : pas de ligne de base).
     @Test(arguments: [(2, CalibrationState.ready, [Factor]()), (3, CalibrationState.calibrating(nights: 9), [Factor.hrv])])
