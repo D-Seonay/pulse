@@ -34,9 +34,9 @@ public struct SetCorrection: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Ce qu'on peut corriger d'une séance passée : le début et la fin, la note, le RPE global, et pour chaque série hors
-/// échauffement la charge, les répétitions ou la durée tenue, le RPE ; une série peut aussi être retirée. Quand les horaires
-/// changent, l'entraînement écrit dans Apple Santé est réécrit par l'appelant (`HealthWorkoutExporter.rewriteWorkout(of:)`).
+/// What can be corrected in a past session: start and end, note, overall RPE, and for each non-warm-up set the load, reps or
+/// held duration and RPE; a set can also be removed. When the times change, the caller rewrites the Apple Health workout
+/// (`HealthWorkoutExporter.rewriteWorkout(of:)`).
 public struct SessionCorrection: Sendable, Equatable {
     public var note: String
     public var overallRPE: Double?
@@ -64,19 +64,19 @@ public struct SessionCorrection: Sendable, Equatable {
                   startedAt: times.start, endedAt: times.end)
     }
 
-    /// Le début et la fin proposés : la fin enregistrée, sinon le début plus la durée, sinon le début.
+    /// The proposed start and end: the recorded end, else start plus duration, else the start itself.
     static func times(of session: WorkoutSession) -> (start: Date, end: Date) {
         let end = session.endedAt ?? session.startedAt.addingTimeInterval((session.durationMinutes ?? 0) * 60)
         return (session.startedAt, end)
     }
 
-    /// Vrai quand le début ou la fin ne sont plus ceux que propose la séance.
+    /// True when the start or end differs from what the session proposes.
     public func timesChanged(from session: WorkoutSession) -> Bool {
         let times = Self.times(of: session)
         return startedAt != times.start || endedAt != times.end
     }
 
-    /// Ce qui empêche d'enregistrer ces horaires, ou `nil`.
+    /// Why these times cannot be saved, or `nil`.
     public func timesProblem(now: Date) -> String? {
         if endedAt <= startedAt {
             return String(localized: "La fin doit venir après le début.", bundle: .module)
@@ -87,7 +87,7 @@ public struct SessionCorrection: Sendable, Equatable {
         return nil
     }
 
-    /// `date` placée au même endroit de `new` qu'elle l'était dans `old`, sans en sortir. Un ancien créneau vide la met à la fin.
+    /// `date` moved to the same relative place in `new` as it had in `old`, clamped inside `new`. An empty `old` maps to its end.
     static func rescaled(_ date: Date, from old: DateInterval, to new: DateInterval) -> Date {
         guard old.duration > 0 else { return new.end }
         let fraction = date.timeIntervalSince(old.start) / old.duration
@@ -125,7 +125,7 @@ public struct SessionCorrection: Sendable, Equatable {
             }
             corrected.startedAt = startedAt
             corrected.endedAt = endedAt
-            // Arrondie à la minute, comme une séance terminée en direct.
+            // Rounded to the minute, like a session finished live.
             corrected.durationMinutes = (endedAt.timeIntervalSince(startedAt) / 60).rounded()
         }
         if corrected != session { corrected.updatedAt = now }
