@@ -90,6 +90,19 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         #expect(try await records(fixture, on: "2026-11-02T00:00") == [frozen])
     }
 
+    /// A held freeze (cycle setting on but unreadable) saves the measure after noon without freezing it (#291).
+    @Test func aHeldFreezeLeavesTheAfternoonScoreOpen() async throws {
+        let fixture = fixture()
+        let now = TestClock.date("2026-11-02T14:00")
+        let held = try scored(try await fixture.service.update(nights: await nights(.goodNight, at: now), plannedDay: .noProgram,
+                                                               sleepGoalMinutes: SleepGoal.defaultMinutes, holdsFreeze: true,
+                                                               now: now))
+        #expect(held.frozenAt == nil)
+        let later = TestClock.date("2026-11-02T15:00")
+        let frozen = try scored(try await fixture.service.update(nights: await nights(.goodNight, at: later), now: later))
+        #expect(frozen.frozenAt == later && frozen.id == held.id)
+    }
+
     @Test func afterNoonWithoutScoreSavesAFrozenMeasure() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T14:00")

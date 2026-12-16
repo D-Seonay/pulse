@@ -68,11 +68,13 @@ public actor InMemoryScheduledDayRepository: ScheduledDayRepository {
         stored[id] = nil
     }
 
-    /// Vrai quand `first` fait foi devant `second` : elle tient son jour (`holdsItsDay`) et pas l'autre ; sinon la dernière
-    /// enregistrée.
+    /// Vrai quand `first` fait foi devant `second` : elle tient son jour (`holdsItsDay`) et pas l'autre ; then the one that
+    /// records what happened (`settlesItsDay`, #291) ; sinon la dernière enregistrée.
     private static func precedes(_ first: Row, _ second: Row) -> Bool {
         let (holds, otherHolds) = (first.day.holdsItsDay, second.day.holdsItsDay)
-        return holds != otherHolds ? holds : first.sequence > second.sequence
+        if holds != otherHolds { return holds }
+        let (settles, otherSettles) = (first.day.settlesItsDay, second.day.settlesItsDay)
+        return settles != otherSettles ? settles : first.sequence > second.sequence
     }
 
     private static func row(_ day: ScheduledDay, calendar: Calendar, sequence: Int) -> Row {

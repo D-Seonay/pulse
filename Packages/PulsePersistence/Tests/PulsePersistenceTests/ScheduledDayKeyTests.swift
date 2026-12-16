@@ -220,3 +220,27 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
         #expect(validated.deletedAt == nil && rule.deletedAt != nil)
     }
 }
+
+/// Two rows that both hold their day (#291): the iPad validates the day by hand, the iPhone, offline, swaps another session
+/// onto it afterwards. The validated row wins although older, when read and when repaired: the swap does not erase it.
+@Test func aValidatedLineOutranksANewerUserSwap() async throws {
+    let container = try TestContainer.make()
+    let context = ModelContext(container)
+    let program = UUID()
+    var validatedLine = line(on: midnight(in: paris), program: program, title: "Validated", status: .completed)
+    validatedLine.validatedManually = true
+    let validated = StoredScheduledDay(validatedLine)
+    validated.dayKey = "2026-11-27"
+    validated.updatedAt = Fixed.t1
+    let swap = StoredScheduledDay(line(on: midnight(in: paris), program: program, title: "Swap", movedFrom: midnight(26, in: paris)))
+    swap.dayKey = "2026-11-27"
+    swap.updatedAt = Fixed.t2
+    context.insert(validated)
+    context.insert(swap)
+    try context.save()
+
+    let repo = SwiftDataScheduledDayRepository(modelContainer: container, calendar: paris)
+    #expect(try await repo.days(from: midnight(in: paris), to: midnight(28, in: paris)).map(\.title) == ["Validated"])
+    #expect(try DayKeyRepair.run(in: context, calendar: paris, now: Fixed.t2.addingTimeInterval(60)))
+    #expect(validated.deletedAt == nil && swap.deletedAt != nil)
+}

@@ -25,10 +25,13 @@ public final class DailyScoreService: Sendable {
     /// `sleepGoalMinutes` est l'objectif de sommeil du profil ; à `nil`, « profil illisible » : le score déjà enregistré pour le jour
     /// est gardé tel quel, et sans score enregistré le calcul prend l'objectif par défaut. `cycle` : la phase du cycle du jour et
     /// les phases lutéales précédentes quand « Tenir compte de mon cycle » est allumé (#243) ; `nil` sinon.
+    /// `holdsFreeze`: the cycle setting is on but could not be read (iPhone locked in the background). The score is computed
+    /// without it and saved, but not frozen after noon: the next pass that reads the cycle freezes it (#291).
     public func update(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, cycle: CycleContext? = nil,
-                       now: Date) async throws -> TodayScore {
+                       holdsFreeze: Bool = false, now: Date) async throws -> TodayScore {
         try await queue.run {
-            try await self.score(nights: nights, plannedDay: plannedDay, sleepGoalMinutes: sleepGoalMinutes, cycle: cycle, now: now)
+            try await self.score(nights: nights, plannedDay: plannedDay, sleepGoalMinutes: sleepGoalMinutes, cycle: cycle,
+                                 holdsFreeze: holdsFreeze, now: now)
         }
     }
 
@@ -55,11 +58,12 @@ public final class DailyScoreService: Sendable {
 
     // MARK: - Interne
 
+    // swiftlint:disable:next function_parameter_count
     private func score(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, cycle: CycleContext?,
-                       now: Date) async throws -> TodayScore {
+                       holdsFreeze: Bool, now: Date) async throws -> TodayScore {
         let day = calendar.startOfDay(for: now)
         let hour = calendar.component(.hour, from: now)
-        let isAfterFreeze = hour >= Self.freezeHour
+        let isAfterFreeze = hour >= Self.freezeHour && !holdsFreeze
         guard hour >= Self.dayStartHour else {
             return .beforeDayStart(yesterday: try await yesterday(before: day))
         }

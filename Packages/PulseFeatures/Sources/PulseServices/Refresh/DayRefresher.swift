@@ -185,7 +185,8 @@ public final class DayRefresher: Sendable {
         _ = try? await relocation?.relocate()
         // La phase du cycle, réglage allumé ; une lecture qui échoue (iPhone verrouillé en arrière-plan) garde le calcul habituel.
         // Lue avant les nuits : la ligne de base lutéale peut demander des nuits plus anciennes que les 60 habituelles (#278).
-        let cycleContext = await cycle?.context(at: now)
+        let cycleRead = await cycle?.read(at: now)
+        let cycleContext = cycleRead?.context
         let history = await nightHistory.refresh(now: now, cycle: cycleContext)
         // Les nuits enregistrées avant les phases les reçoivent si leur total n'a pas bougé ; un échec ne retient pas le passage.
         try? await recovery.backfillSleepStages(history.nights)
@@ -199,7 +200,8 @@ public final class DayRefresher: Sendable {
         let sleepGoal = profileReadFailed ? nil : SleepGoal.minutes(of: profile)
         // Les nuits lutéales plus anciennes ne servent qu'à la ligne de base lutéale : les autres bases gardent leurs fenêtres.
         let score = try? await scores.update(nights: history.cycleNights + history.nights, plannedDay: plan.forScore,
-                                             sleepGoalMinutes: sleepGoal, cycle: cycleContext, now: now)
+                                             sleepGoalMinutes: sleepGoal, cycle: cycleContext,
+                                             holdsFreeze: cycleRead == .unreadable, now: now)
         let scored: DailyRecovery? = if case .scored(let recovery)? = score { recovery } else { nil }
         let session = TodaySession(plannedDay: plannedDay, recovery: scored, deload: plan.deload, painChanges: plan.painChanges,
                                    block: plan.block)

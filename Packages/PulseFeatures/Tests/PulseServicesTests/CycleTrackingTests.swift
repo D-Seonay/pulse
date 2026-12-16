@@ -106,6 +106,39 @@ struct CycleTrackingTests {
         #expect(await cycle.context(at: now) == nil, "Couper oublie la lecture gardée")
     }
 
+    /// The day pass tells a setting that is off apart from a Health store it could not read (#291).
+    @Test func readsTellOffApartFromUnreadable() async {
+        let source = FakeCycleSource(flowDays: period(startingDaysAgo: 20))
+        #expect(await tracking(source).read(at: now) == .off)
+        let failing = FakeCycleSource(flowDays: period(startingDaysAgo: 20))
+        await failing.setFailsReading(true)
+        #expect(await tracking(failing, enabled: true).read(at: now) == .unreadable)
+        #expect(await tracking(source, enabled: true).read(at: now).context?.phase == .luteal)
+        #expect(await tracking(FakeCycleSource(), enabled: true).read(at: now) == .read(nil))
+    }
+
+    /// A locked-iPhone pass after noon cannot read the cycle: the score is saved but not frozen, so the next pass that reads
+    /// the cycle still recomputes it with the luteal baseline, then freezes it (#291).
+    @Test func anUnreadableCycleHoldsTheNoonFreeze() async throws {
+        let source = FakeCycleSource(flowDays: period(startingDaysAgo: 20))
+        await source.setFailsReading(true)
+        let fixture = RefresherFixture(scenario: .goodNight, at: "2026-12-08T13:00", cycle: tracking(source, enabled: true))
+        try await fixture.adopt()
+        guard case .scored(let held)? = await fixture.refresher.refresh(origin: .background).score else {
+            Issue.record("No score on the locked pass")
+            return
+        }
+        #expect(held.frozenAt == nil)
+        await source.setFailsReading(false)
+        let refresh = await fixture.refresher.refresh(origin: .foreground)
+        guard case .scored(let frozen)? = refresh.score else {
+            Issue.record("No score once the cycle is read")
+            return
+        }
+        #expect(refresh.cycle?.phase == .luteal)
+        #expect(frozen.frozenAt != nil)
+    }
+
     @Test func userDefaultsStoreKeepsTheSetting() throws {
         let suite = "pulse.tests.cycle.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
