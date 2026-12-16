@@ -44,20 +44,20 @@ struct SupplementFormView: View {
             health
             stock
             if let editing { archiveSection(editing) }
+            // Messages read as section notes, not as a short card of their own between the full-height rows.
             if let problem = model.problem(of: draft), draft != SupplementDraft() {
                 Section {
-                    Text(problem).font(.footnote).foregroundStyle(PulsePalette.bad)
+                } footer: {
+                    Text(problem).foregroundStyle(PulsePalette.bad)
                 }
-                .listRowBackground(PulsePalette.surface)
             }
             if let message = model.editorError {
                 Section {
+                } footer: {
                     Text(message)
-                        .font(.footnote)
                         .foregroundStyle(PulsePalette.bad)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .listRowBackground(PulsePalette.surface)
             }
             Section {
             } footer: {

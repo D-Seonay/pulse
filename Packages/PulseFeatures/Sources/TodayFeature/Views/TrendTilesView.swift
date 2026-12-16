@@ -16,9 +16,11 @@ struct TrendTilesView: View {
                 HStack(alignment: .top, spacing: 10) {
                     ForEach(Array(tiles[start..<min(start + columnCount, tiles.count)]), id: \.factor) { tile in
                         tileView(tile)
-                            .frame(maxWidth: .infinity)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
+                // Two tiles on a row share the taller one's height, even when one title wraps onto two lines.
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -65,6 +67,8 @@ private struct TrendTileView: View {
                 Sparkline(values: tile.values, color: color)
                     .frame(height: 36)
                     .padding(.top, 6)
+                    // In a tile stretched to its neighbour's height, the curve stays at the bottom, level with the other one.
+                    .frame(maxHeight: .infinity, alignment: .bottom)
             }
         }
         .accessibilityElement(children: .ignore)
