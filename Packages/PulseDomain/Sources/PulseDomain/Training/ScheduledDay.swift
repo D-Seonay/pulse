@@ -62,6 +62,13 @@ extension ScheduledDay {
     /// déplacement), validée à la main, ou liée à une séance faite. Quand deux appareils laissent deux lignes pour un même jour
     /// et un même programme, celle-là fait foi ; à égalité, la plus récente.
     public var holdsItsDay: Bool {
-        moveReason == nil || moveReason == .user || validatedManually || sessionID != nil || status == .completed
+        moveReason == nil || moveReason == .user || settlesItsDay
+    }
+
+    /// True for a row that records what happened on the day: validated by hand, or linked to a session done. Among rows that
+    /// hold their day, it wins over one only placed by the user: a swap made offline on one device must not erase a session
+    /// validated on another (#291).
+    public var settlesItsDay: Bool {
+        validatedManually || sessionID != nil || status == .completed
     }
 }

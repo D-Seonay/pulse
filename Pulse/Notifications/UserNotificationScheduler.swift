@@ -33,7 +33,7 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
     let now: @Sendable () -> Date
 
     /// Remplace la notification précédente du même identifiant, en attente comprise : une notification planifiée pour plus tard
-    /// (score sans sommeil, #199) ne sonne plus une fois remplacée. Avec `fireDate` à venir, elle part à cette heure locale ;
+    /// (score sans sommeil, #199) ne sonne plus une fois remplacée. Avec `fireDate` à venir, elle part à cet instant ;
     /// sinon tout de suite. Un refus du système laisse simplement l'app sans notification.
     func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async {
         let content = UNMutableNotificationContent()
@@ -43,8 +43,9 @@ struct UserNotificationScheduler: NotificationScheduling, NotificationCanceling,
         content.userInfo = [NotificationRouter.linkKey: AppLink.today.rawValue]
         var trigger: UNNotificationTrigger?
         if let fireDate, fireDate > now() {
-            let components = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: fireDate)
-            trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            // An interval, not calendar components: components without a time zone float with the device, so after a time
+            // zone change the notification would fire at another instant than the one `DayRefresher` keeps as pending (#291).
+            trigger = UNTimeIntervalNotificationTrigger(timeInterval: Self.restEndDelay(until: fireDate, now: now()), repeats: false)
         }
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [Self.morningScoreIdentifier])

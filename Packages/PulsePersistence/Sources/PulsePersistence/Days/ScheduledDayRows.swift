@@ -23,10 +23,12 @@ enum ScheduledDayRows {
     }
 
     /// Vrai quand `first` fait foi devant `second` : elle tient son jour et pas l'autre ; sinon la plus récente (`updatedAt`,
-    /// puis l'identifiant, le même ordre sur tous les appareils).
+    /// puis l'identifiant, le même ordre sur tous les appareils). Two rows that both hold their day: the one that records what
+    /// happened (`ScheduledDay.settlesItsDay`) wins before recency (#291).
     static func precedes(_ first: StoredScheduledDay, _ second: StoredScheduledDay) -> Bool {
-        let (holds, otherHolds) = (first.toDomain().holdsItsDay, second.toDomain().holdsItsDay)
-        if holds != otherHolds { return holds }
+        let (day, other) = (first.toDomain(), second.toDomain())
+        if day.holdsItsDay != other.holdsItsDay { return day.holdsItsDay }
+        if day.settlesItsDay != other.settlesItsDay { return day.settlesItsDay }
         return (first.updatedAt, first.tieBreaker) > (second.updatedAt, second.tieBreaker)
     }
 

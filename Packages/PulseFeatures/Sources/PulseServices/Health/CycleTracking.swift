@@ -60,6 +60,22 @@ public enum CycleReading: Sendable, Equatable {
     case lastPeriod(start: Date, estimatesPhase: Bool)
 }
 
+/// The outcome of a cycle read for the score.
+public enum CycleRead: Sendable, Equatable {
+    /// « Tenir compte de mon cycle » is off.
+    case off
+    /// The setting is on but Apple Health could not be read (iPhone locked in the background) and no earlier read is kept.
+    case unreadable
+    /// The setting is on and the flow days were read; `nil` without an estimated phase.
+    case read(CycleContext?)
+
+    /// What the engine receives.
+    public var context: CycleContext? {
+        if case .read(let context) = self { return context }
+        return nil
+    }
+}
+
 /// Lit les règles notées dans Apple Santé, à la demande, et en tire la phase du jour (`CycleEstimator`) quand le réglage est
 /// allumé. Rien n'est écrit : ni cache sur disque, ni champ du profil, rien ne quitte l'iPhone. La dernière lecture réussie est
 /// seulement gardée en mémoire, le temps que l'app vit : une passe d'arrière-plan, iPhone verrouillé, ne peut pas lire Apple
@@ -98,8 +114,17 @@ public struct CycleTracking: Sendable {
 
     /// Ce que le moteur reçoit pour le jour de `now` ; `nil` réglage coupé, Apple Santé illisible, ou sans phase estimée.
     public func context(at now: Date) async -> CycleContext? {
-        guard isEnabled, case .success(let estimate) = await estimate(at: now) else { return nil }
-        return estimate?.context
+        await read(at: now).context
+    }
+
+    /// The day's cycle read, telling a setting that is off apart from a Health store that could not be read (#291): with the
+    /// setting on and nothing read, the noon pass must not freeze a score computed without the cycle.
+    public func read(at now: Date) async -> CycleRead {
+        guard isEnabled else { return .off }
+        switch await estimate(at: now) {
+        case .failure: return .unreadable
+        case .success(let estimate): return .read(estimate?.context)
+        }
     }
 
     /// Ce que les Paramètres affichent ; `nil` réglage coupé.
