@@ -25,6 +25,9 @@ struct TrainTiles: View {
             RunTile(subtitle: model.runSubtitle, startLabel: model.runStartLabel, isMainAction: model.runLaunchIsPlanned,
                     onStart: onStartRun)
         }
+        // Side by side, both tiles take the height of the taller one: without « Démarrer » the strength tile no longer stops
+        // short of the run tile.
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -49,7 +52,7 @@ private struct StrengthTile: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .opalClearing()
                     }
-                    .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
+                    .frame(maxWidth: .infinity, minHeight: 110, maxHeight: .infinity, alignment: .topLeading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableButtonStyle())
@@ -92,7 +95,7 @@ private struct RunTile: View {
                         .foregroundStyle(PulsePalette.text2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
+                .frame(maxWidth: .infinity, minHeight: 110, maxHeight: .infinity, alignment: .topLeading)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(String(localized: "Course : \(subtitle)", bundle: .module))
                 .accessibilityIdentifier(TrainIdentifiers.runTile)

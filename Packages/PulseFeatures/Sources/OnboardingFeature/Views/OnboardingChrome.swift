@@ -135,6 +135,9 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// The sticky footer rides on top of the keyboard, where the keyboard's own « OK » button lands on « Continuer »: it steps
+    /// aside while the keyboard is up.
+    @State private var keyboardIsVisible = false
 
     var body: some View {
         Group {
@@ -143,15 +146,25 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
             } else {
                 scroll(footerInside: false)
                     .safeAreaInset(edge: .bottom, spacing: 0) {
-                        footerBlock
-                            .padding(.horizontal, PulseMetrics.spacing)
-                            .padding(.top, 14)
-                            .padding(.bottom, 8)
-                            .background(fade)
+                        if !keyboardIsVisible {
+                            footerBlock
+                                .padding(.horizontal, PulseMetrics.spacing)
+                                .padding(.top, 14)
+                                .padding(.bottom, 8)
+                                .background(fade)
+                        }
                     }
             }
         }
         .pulseAnnounceError(errorMessage)
+        #if os(iOS)
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            keyboardIsVisible = true
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            keyboardIsVisible = false
+        }
+        #endif
     }
 
     private func scroll(footerInside: Bool) -> some View {
