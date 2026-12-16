@@ -1,6 +1,6 @@
 # Site vitrine de Pulse
 
-Next.js 16 et Tailwind 4, dans `site/`. Aucun traceur, aucun cookie.
+Next.js 16 et Tailwind 4, dans `site/`. Aucun cookie. Mesure d'audience Umami Cloud, sans cookie, en production seulement (`analyticsEnabled` dans `src/lib/config.ts`) ; les mentions légales la décrivent et proposent le bouton « Ne plus me compter » (`src/components/legal/AnalyticsOptOut.tsx`, clé `umami.disabled` du stockage local). La durée de conservation qu'elles annoncent (6 mois) est celle de l'offre gratuite d'Umami Cloud : à changer si l'offre change.
 
 - `npm run dev` : serveur local. `npm run build` : build de production.
 - `npm test` (Vitest), `npm run typecheck`, `npm run lint`, `npm run e2e` (Playwright).

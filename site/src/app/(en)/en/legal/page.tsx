@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AnalyticsOptOut } from "@/components/legal/AnalyticsOptOut";
 import { Email, ExternalLink, Fact, legalLink, Rubrique } from "@/components/legal/LegalParts";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
@@ -84,6 +85,20 @@ export default function LegalNotice() {
               site, country, type of device and browser. They are only used to know how many people discover Pulse and
               where they come from.
             </p>
+            <p>
+              Your IP address is only used during the visit, to work out the country and recognise a single visit: it is
+              not stored in the statistics. They are kept for 6 months. Umami Cloud has servers in the European Union and
+              in the United States; transfers outside the Union are covered by the European Commission&apos;s standard
+              contractual clauses, set out in{" "}
+              <ExternalLink href="https://umami.is/dpa">Umami&apos;s data processing agreement</ExternalLink>. This
+              measurement relies on the publisher&apos;s legitimate interest in knowing its website&apos;s audience.
+            </p>
+            <p>
+              You can object to it at any time. The button below saves your choice in this browser (local storage, no
+              cookie); from then on, nothing is sent to Umami. It only applies to this browser: do it again if you clear
+              the site&apos;s data or switch devices.
+            </p>
+            <AnalyticsOptOut locale="en" />
             <p>
               Like any host, Vercel may keep technical connection logs, which the server needs to work. What the app does
               with health data is described in the <ExternalLink href={PRIVACY_URL_EN}>Pulse privacy policy</ExternalLink>
