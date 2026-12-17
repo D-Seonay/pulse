@@ -33,6 +33,86 @@
         }
       }
     },
+    "%@ : encore %lld répétitions en réserve" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld reps left in the tank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore %lld répétitions en réserve"
+          }
+        }
+      }
+    },
+    "%@ : encore %lld à %lld répétitions en réserve" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: %lld to %lld reps left in the tank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore %lld à %lld répétitions en réserve"
+          }
+        }
+      }
+    },
+    "%@ : encore 1 répétition en réserve" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: 1 rep left in the tank"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : encore 1 répétition en réserve"
+          }
+        }
+      }
+    },
+    "%@ : peut-être une répétition de plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: maybe one more rep"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : peut-être une répétition de plus"
+          }
+        }
+      }
+    },
+    "%@ : plus aucune répétition possible" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: no reps left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ : plus aucune répétition possible"
+          }
+        }
+      }
+    },
     "%@ et %@" : {
       "localizations" : {
         "en" : {
@@ -925,6 +1005,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Assistance en %@"
+          }
+        }
+      }
+    },
+    "Répétitions encore possibles : 10 = aucune, 9 = 1, 8 = 2, 7 = 3, 6 = 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps left in the tank: 10 = none, 9 = 1, 8 = 2, 7 = 3, 6 = 4"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répétitions encore possibles : 10 = aucune, 9 = 1, 8 = 2, 7 = 3, 6 = 4"
           }
         }
       }

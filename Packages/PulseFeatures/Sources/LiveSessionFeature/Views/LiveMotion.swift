@@ -157,8 +157,8 @@ struct SessionProgressBar: View {
 
 // MARK: - Progression d'un exercice
 
-/// L'anneau d'une carte : les séries validées de l'exercice sur toutes ses séries, le compte au centre. Plein, coché et
-/// rebondissant quand tout est fait.
+/// A card's ring: the exercise's checked sets over all its sets, « 2/3 » in the middle. Filled, checked and bouncing once
+/// everything is done.
 struct ExerciseProgressRing: View {
     let done: Int
     let total: Int
@@ -183,15 +183,23 @@ struct ExerciseProgressRing: View {
                     .foregroundStyle(PulsePalette.liveBackground)
                     .pulseTransition(.scale(scale: 0.3).combined(with: .opacity))
             } else {
-                Text("\(done)")
-                    .font(.system(size: size * 0.38, weight: .bold).monospacedDigit())
+                Text(Self.countText(done: done, total: total))
+                    .font(.system(size: size * 0.3, weight: .bold).monospacedDigit())
                     .foregroundStyle(done > 0 ? PulsePalette.text : PulsePalette.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .padding(.horizontal, 3)
                     .pulseNumericTransition(value: Double(done))
             }
         }
         .frame(width: min(size, 52), height: min(size, 52))
         .pulseAnimation(.spring(response: 0.4, dampingFraction: 0.55), value: done)
         .pulseAnimation(.spring(response: 0.4, dampingFraction: 0.55), value: isComplete)
+    }
+
+    /// « 2/3 »: the sets done over all the exercise's sets. The count alone did not say how many were left.
+    nonisolated static func countText(done: Int, total: Int) -> String {
+        "\(done)/\(total)"
     }
 }
 

@@ -17,6 +17,8 @@ struct LiveSessionPlannerTests {
         #expect(bench.dayNote == "Même charge, une série en moins, RPE 7,5 max, repos 2:45")
         #expect(bench.lastTimeText == "Dernière fois 60 × 12 · 70 × 5 · 5")
         #expect(bench.sets.map(\.previous) == ["60 × 12", "70 × 5"])
+        // Two sets today for three last time: the column shows only two, so the line stays.
+        #expect(bench.lastTimeSetCount == 3 && !bench.previousColumnShowsLastTime)
         #expect(bench.lastTimeSpoken
                 == "Dernière fois : 60 kilos, 12 répétitions, puis 70 kilos, 5 répétitions, puis 5 répétitions")
         #expect(bench.sets.map(\.previousSpoken) == ["60 kilos, 12 répétitions", "70 kilos, 5 répétitions"])
