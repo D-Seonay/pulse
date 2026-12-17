@@ -45,6 +45,10 @@ public final class SettingsModel {
     @ObservationIgnored private var stored: UserProfile?
     /// La dernière écriture lancée : la suivante attend sa fin (issue #234).
     @ObservationIgnored private var lastWrite: Task<Void, Never>?
+    /// The changes not written yet, in call order: a landed write shows its saved profile with these on top, so a queued tap
+    /// never flashes off the screen (issue #234).
+    @ObservationIgnored private var pendingChanges: [(id: Int, change: @Sendable (inout UserProfile) -> Void)] = []
+    @ObservationIgnored private var nextWriteID = 0
 
     @ObservationIgnored let environment: ProfileEnvironment
     @ObservationIgnored private let onProfileSaved: @MainActor (UserProfile) -> Void
@@ -114,31 +118,41 @@ public final class SettingsModel {
             change(&shown)
             profile = shown
         }
+        let id = nextWriteID
+        nextWriteID += 1
+        pendingChanges.append((id, change))
         let previous = lastWrite
         let write = Task { @MainActor [weak self] in
             await previous?.value
-            await self?.write(change)
+            await self?.write(change, id: id)
         }
         lastWrite = write
         await write.value
     }
 
-    private func write(_ change: @escaping @Sendable (inout UserProfile) -> Void) async {
+    private func write(_ change: @escaping @Sendable (inout UserProfile) -> Void, id: Int) async {
         do {
             let saved = try await environment.settings.update(change)
+            pendingChanges.removeAll { $0.id == id }
             let changed = saved != stored
-            profile = saved
+            profile = showingPending(on: saved)
             stored = saved
             errorMessage = nil
             if changed { onProfileSaved(saved) }
             sleepPlan = await environment.sleepPlan()
         } catch {
+            pendingChanges.removeAll { $0.id == id }
             fail(Self.message(for: error))
             if let reread = try? await environment.settings.load() {
-                profile = reread
+                profile = showingPending(on: reread)
                 stored = reread
             }
         }
+    }
+
+    /// The stored profile with the changes still waiting for their write.
+    private func showingPending(on stored: UserProfile) -> UserProfile {
+        pendingChanges.reduce(into: stored) { profile, pending in pending.change(&profile) }
     }
 
     /// Le message d'un réglage refusé ne suit pas d'une page à l'autre : chaque page des Paramètres l'efface en s'ouvrant et en
