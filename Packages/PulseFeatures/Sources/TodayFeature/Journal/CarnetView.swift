@@ -147,17 +147,19 @@ struct TagImpactSection: View {
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 12) {
                     if impacts.isEmpty {
-                        Text(hasLoaded ? String(localized: """
-                            Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après 5 soirées \
-                            avec un même tag, Pulse compare tes lendemains.
-                            """, bundle: .module) : String(localized: "Lecture…", bundle: .module))
+                        Text(hasLoaded ? JournalText.howComparisonStarts : String(localized: "Lecture…", bundle: .module))
                             .font(.footnote)
                             .foregroundStyle(PulsePalette.text2)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        ForEach(impacts.indices, id: \.self) { index in
+                        let comparable = JournalText.comparable(impacts)
+                        ForEach(comparable.indices, id: \.self) { index in
                             if index > 0 { Divider().overlay(PulsePalette.line) }
-                            ImpactRow(impact: impacts[index])
+                            ImpactRow(impact: comparable[index])
+                        }
+                        if let waiting = JournalText.shortOfEvenings(impacts) {
+                            if !comparable.isEmpty { Divider().overlay(PulsePalette.line) }
+                            ShortOfEveningsRow(line: waiting, spoken: JournalText.shortOfEveningsSpoken(impacts))
                         }
                     }
                     Text(String(localized: """
@@ -172,6 +174,30 @@ struct TagImpactSection: View {
             }
         }
         .accessibilityIdentifier(TodayIdentifiers.carnetImpacts)
+    }
+}
+
+/// The tags still short of evenings, gathered in one row: one line of « Alcool 7/10 · Stress 4/10 » instead of the same sentence
+/// under each tag.
+private struct ShortOfEveningsRow: View {
+    let line: String
+    let spoken: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(String(localized: "Pas encore assez de soirées pour comparer", bundle: .module))
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(PulsePalette.text)
+            Text(line)
+                .font(.footnote)
+                .monospacedDigit()
+                .foregroundStyle(PulsePalette.text2)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Pas encore assez de soirées pour comparer", bundle: .module))
+        .accessibilityValue(spoken)
     }
 }
 

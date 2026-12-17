@@ -48,7 +48,7 @@ describe("FEATURES", () => {
   it("says the evening journal leaves the score alone, as the app does", () => {
     const journal = FEATURES.find((feature) => feature.id === "journal")!;
     expect(journal.body).toMatch(/Ton score, lui, ne change pas\./);
-    expect(journal.body).toMatch(/cinq soirées/);
+    expect(journal.body).toMatch(/dix soirées/);
   });
 
   it("gives every entry an eyebrow, a title, a body and a description of its visual", () => {
