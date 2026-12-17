@@ -12,7 +12,7 @@ private let fly = ExerciseReference.content(id: "dumbbell-fly")
 
 /// Une séance Hevy « Push » : développé couché (échauffement, deux séries de travail), puis des écartés ; avec une note.
 @MainActor
-private func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async throws -> WorkoutSession {
+func hevyPush(_ fixture: TrainFixture, status: SessionStatus = .completed) async throws -> WorkoutSession {
     let date = TrainClock.date(month: 10, day: 12, hour: 18)
     func set(_ order: Int, _ exercise: ExerciseReference, _ weight: Double, _ reps: Int, type: SetType = .working,
              rpe: Double? = nil) -> WorkoutSet {

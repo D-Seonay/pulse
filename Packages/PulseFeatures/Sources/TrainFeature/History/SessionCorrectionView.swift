@@ -3,11 +3,13 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La feuille « Modifier » du détail d'une séance (spec M6 §8) : RPE global et note, puis pour chaque exercice ses séries hors
+/// La feuille « Modifier » du détail d'une séance (spec M6 §8) : horaires, RPE global et note, puis pour chaque exercice ses séries hors
 /// échauffement (charge, répétitions ou durée tenue, RPE). Un balayage retire une série. Un enregistrement raté s'affiche dans
 /// la feuille, qui reste ouverte ; avec des modifications, la fermer (« Annuler » ou balayage) demande confirmation.
 struct SessionCorrectionView: View {
     let blocks: [(name: String, setIDs: [UUID])]
+    /// Why the start and end cannot be saved, or `nil` (`SessionDetailModel.timesProblem(of:)`).
+    let validate: (SessionCorrection) -> String?
     let onSave: (SessionCorrection) async -> Bool
     @State private var original: SessionCorrection
     @State private var correction: SessionCorrection
@@ -16,11 +18,17 @@ struct SessionCorrectionView: View {
     @State private var confirmsDiscard = false
     @Environment(\.dismiss) private var dismiss
 
-    init(correction: SessionCorrection, blocks: [(name: String, setIDs: [UUID])], onSave: @escaping (SessionCorrection) async -> Bool) {
+    init(correction: SessionCorrection, blocks: [(name: String, setIDs: [UUID])],
+         validate: @escaping (SessionCorrection) -> String?, onSave: @escaping (SessionCorrection) async -> Bool) {
         _original = State(initialValue: correction)
         _correction = State(initialValue: correction)
         self.blocks = blocks
+        self.validate = validate
         self.onSave = onSave
+    }
+
+    private var timesProblem: String? {
+        validate(correction)
     }
 
     private var hasChanges: Bool {
@@ -41,6 +49,7 @@ struct SessionCorrectionView: View {
                 }
                 .listRowBackground(PulsePalette.surface)
             }
+            SessionTimesSection(correction: $correction, problem: timesProblem)
             Section {
                 RPEPicker(title: String(localized: "RPE de la séance", bundle: .module), values: RPEPicker.sessionValues,
                           value: $correction.overallRPE)
@@ -82,7 +91,7 @@ struct SessionCorrectionView: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button(String(localized: "Enregistrer", bundle: .module)) { Task { await save() } }
-                    .disabled(isSaving)
+                    .disabled(isSaving || timesProblem != nil)
                     .accessibilityIdentifier(TrainIdentifiers.sessionCorrectionSave)
             }
         }
@@ -119,6 +128,45 @@ struct SessionCorrectionView: View {
     private func visibleIndex(of id: UUID) -> Int? {
         guard !correction.removedSetIDs.contains(id) else { return nil }
         return correction.sets.firstIndex { $0.id == id }
+    }
+}
+
+/// Start and end of the session, with the duration they give. A forgotten stop is fixed with « Fin », a late start with
+/// « Début ». `problem` shows under the section and blocks saving.
+private struct SessionTimesSection: View {
+    @Binding var correction: SessionCorrection
+    let problem: String?
+
+    private var minutes: Int? {
+        let seconds = correction.endedAt.timeIntervalSince(correction.startedAt)
+        return seconds > 0 ? Int((seconds / 60).rounded()) : nil
+    }
+
+    var body: some View {
+        Section {
+            DatePicker(String(localized: "Début", bundle: .module), selection: $correction.startedAt, in: ...Date.now,
+                       displayedComponents: [.date, .hourAndMinute])
+                .accessibilityIdentifier(TrainIdentifiers.sessionCorrectionStart)
+            DatePicker(String(localized: "Fin", bundle: .module), selection: $correction.endedAt, in: ...Date.now,
+                       displayedComponents: [.date, .hourAndMinute])
+                .accessibilityIdentifier(TrainIdentifiers.sessionCorrectionEnd)
+            LabeledContent(String(localized: "Durée", bundle: .module)) {
+                Text(minutes.map { PulseFormat.duration(minutes: $0) } ?? String(localized: "—", bundle: .module))
+                    .font(.body.monospacedDigit())
+                    .foregroundStyle(PulsePalette.text2)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(String(localized: "Durée", bundle: .module))
+            .accessibilityValue(minutes.map { PulseSpoken.duration(seconds: $0 * 60) } ?? String(localized: "Aucune", bundle: .module))
+        } header: {
+            Text(String(localized: "Horaires", bundle: .module))
+        } footer: {
+            if let problem {
+                Text(problem)
+                    .foregroundStyle(PulsePalette.bad)
+            }
+        }
+        .listRowBackground(PulsePalette.surface)
     }
 }
 

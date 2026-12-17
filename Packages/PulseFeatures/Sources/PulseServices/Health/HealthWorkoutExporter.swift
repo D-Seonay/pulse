@@ -68,6 +68,30 @@ public final class HealthWorkoutExporter: Sendable {
         }
     }
 
+    /// Rewrites the workout of a session whose times were corrected: deletes the old one, then writes the new one and stores
+    /// its ID. A session never written stays unwritten. If the old workout cannot be deleted, the session keeps its ID: no
+    /// duplicate in Apple Health, and the old workout can still be deleted with it. Returns the session as re-read.
+    public func rewriteWorkout(of session: WorkoutSession) async -> WorkoutSession {
+        guard let id = session.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return session }
+        // Without write access the writer skips the delete silently: keep the ID so the old workout stays deletable.
+        guard await writer.writeAccess() == .authorized else { return session }
+        do {
+            try await writer.deleteWorkout(id: id)
+        } catch {
+            logger.failure("Old Apple Health workout not deleted", error)
+            return session
+        }
+        var cleared = session
+        cleared.healthKitUUID = nil
+        do {
+            try await workouts.save(cleared)
+        } catch {
+            logger.failure("Session without its Apple Health workout not saved", error)
+            return session
+        }
+        return await export(cleared)
+    }
+
     /// Supprime l'entraînement Apple Santé de la séance, s'il y en a un. Un échec est ignoré : la séance reste supprimée.
     public func removeWorkout(of session: WorkoutSession) async {
         guard let id = session.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return }

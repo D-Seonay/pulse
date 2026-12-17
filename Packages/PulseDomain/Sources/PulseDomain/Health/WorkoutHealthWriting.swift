@@ -46,12 +46,14 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     public private(set) var saved: [UUID: StrengthWorkoutEntry] = [:]
     public private(set) var deleted: [UUID] = []
     private let failsOnSave: Bool
+    private let failsOnDelete: Bool
 
     public init(access: HealthWriteAccess = .authorized, grantedOnRequest: HealthWriteAccess = .authorized,
-                failsOnSave: Bool = false) {
+                failsOnSave: Bool = false, failsOnDelete: Bool = false) {
         self.access = access
         self.grantedOnRequest = grantedOnRequest
         self.failsOnSave = failsOnSave
+        self.failsOnDelete = failsOnDelete
     }
 
     public func writeAccess() async -> HealthWriteAccess {
@@ -74,6 +76,7 @@ public actor StubWorkoutHealthWriter: WorkoutHealthWriting {
     }
 
     public func deleteWorkout(id: UUID) async throws {
+        if failsOnDelete { throw Failure() }
         saved[id] = nil
         deleted.append(id)
     }

@@ -2581,6 +2581,38 @@
         }
       }
     },
+    "La fin doit venir après le début." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end must come after the start."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fin doit venir après le début."
+          }
+        }
+      }
+    },
+    "La fin ne peut pas être dans le futur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end can't be in the future."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La fin ne peut pas être dans le futur."
+          }
+        }
+      }
+    },
     "La prise de %@ est déjà cochée aujourd'hui." : {
       "localizations" : {
         "en" : {
