@@ -45,7 +45,7 @@ describe("FEATURES_EN", () => {
 
   it("says the evening journal leaves the score alone, and after how many evenings it compares", () => {
     const journal = FEATURES_EN.find((feature) => feature.id === "journal")!;
-    expect(journal.body).toMatch(/five evenings/);
+    expect(journal.body).toMatch(/ten evenings/);
     expect(journal.body).toMatch(/Your score itself doesn't change\./);
   });
 

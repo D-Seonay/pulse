@@ -111,6 +111,22 @@
         }
       }
     },
+    "%@, %@ sur %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$@ of %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ sur %@."
+          }
+        }
+      }
+    },
     "%@, aucune donnée" : {
       "localizations" : {
         "en" : {
@@ -417,6 +433,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Based on your half marathon in %@ on %@"
+          }
+        }
+      }
+    },
+    "Pas encore assez de soirées pour comparer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not enough evenings to compare yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore assez de soirées pour comparer"
           }
         }
       }
@@ -4934,18 +4966,18 @@
         }
       }
     },
-    "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après 5 soirées avec un même tag, Pulse compare tes lendemains." : {
+    "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après %lld soirées avec un même tag, Pulse compare tes lendemains." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tag your evenings from the Today tab, even the quiet ones with “Nothing special”: after 5 evenings with the same tag, Pulse compares the following days."
+            "value" : "Tag your evenings from the Today tab, even the quiet ones with “Nothing special”: after %lld evenings with the same tag, Pulse compares the following days."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après 5 soirées avec un même tag, Pulse compare tes lendemains."
+            "value" : "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après %lld soirées avec un même tag, Pulse compare tes lendemains."
           }
         }
       }

@@ -617,19 +617,19 @@ const NNBSP = " ";
 export const CARNET_IMPACTS = [
   {
     name: "Alcool",
-    count: "8 soirées",
+    count: "14 soirées",
     summary: `En moyenne le lendemain : VFC 14${NNBSP}% plus basse, Sommeil 6${NNBSP}% plus court.`,
     unfavorable: true,
   },
   {
     name: "Écrans tard",
-    count: "6 soirées",
+    count: "11 soirées",
     summary: `En moyenne le lendemain : Sommeil 9${NNBSP}% plus court.`,
     unfavorable: true,
   },
   {
     name: "Grosse séance",
-    count: "5 soirées, détecté",
+    count: "10 soirées, détecté",
     summary: "Peu d'effet visible sur tes lendemains.",
     unfavorable: false,
   },

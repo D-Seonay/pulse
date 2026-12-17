@@ -185,6 +185,30 @@ struct JournalTextTests {
         #expect(JournalText.summary(marked) == "En moyenne le lendemain : VFC 14\u{202F}% plus basse, FC au repos 9\u{202F}% plus haute.")
     }
 
+    /// Tags still short of evenings share one line instead of one identical sentence each; a tag with enough evenings but too
+    /// few other mornings keeps its own row, since its sentence says something else.
+    @Test func tagsShortOfEveningsShareOneLine() {
+        let alcohol = TagImpact(factor: .journal(.alcohol), taggedCount: 7, otherCount: 20, effects: [])
+        let stress = TagImpact(factor: .journal(.stress), taggedCount: 4, otherCount: 20, effects: [])
+        let hard = TagImpact(factor: .detected(.hardSession), taggedCount: 1, otherCount: 20, effects: [])
+        let always = TagImpact(factor: .journal(.lateScreen), taggedCount: 30, otherCount: 2, effects: [])
+        let ready = TagImpact(factor: .journal(.nap), taggedCount: 12, otherCount: 20,
+                              effects: [effect(.hrv, tagged: 50, other: 50.5, size: 0.1)])
+        let impacts = [alcohol, always, stress, ready, hard]
+
+        #expect(JournalText.comparable(impacts).map(\.id) == [always.id, ready.id])
+        #expect(JournalText.shortOfEvenings(impacts)?.replacingOccurrences(of: "\u{00A0}", with: " ")
+                    == "Alcool 7/10 · Stress 4/10 · Grosse séance 1/10")
+        #expect(JournalText.shortOfEvenings([hard]) == "Grosse\u{00A0}séance\u{00A0}1/10", "An item never wraps inside")
+        #expect(JournalText.shortOfEveningsSpoken(impacts)
+                    == "Alcool, 7 soirées sur 10. Stress, 4 soirées sur 10. Grosse séance, 1 soirée sur 10.")
+        #expect(JournalText.shortOfEvenings([ready]) == nil)
+    }
+
+    @Test func theEmptyCarnetGivesTheRealThreshold() {
+        #expect(JournalText.howComparisonStarts.contains("après 10 soirées"))
+    }
+
     @Test func dayRowIsReadAsSentences() {
         var recovery = DailyRecovery(day: today, score: 71.6, category: .normal, isEstimated: false, calibration: .ready,
                                      createdAt: now, updatedAt: now)
