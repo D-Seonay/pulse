@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'écran de la course en cours (spec V2a §4.3, croquis) : l'objectif, le temps en gros, la distance, l'allure du km en cours et
-/// la moyenne, la progression de l'objectif, la FC si la séance en livre, puis « Pause » et « Terminer ». Pas de carte en direct.
-/// « Terminer » demande une confirmation, accessible au clavier et à VoiceOver.
+/// The run in progress (spec V2a §4.3): the goal, the big time, the distance, the current kilometre's pace and the average, what
+/// is left of the goal, the heart rate when the workout has one, then « Terminer » and « Pause ». Voice announcements switch from
+/// the top bar. No live map. « Terminer » asks for confirmation, reachable from the keyboard and VoiceOver.
 struct RunView: View {
     let model: RunModel
     @State private var confirmsFinish = false
@@ -33,6 +33,9 @@ struct RunView: View {
                 .accessibilityLabel(String(localized: "Réduire la course", bundle: .module))
                 .accessibilityHint(String(localized: "La course continue en arrière-plan", bundle: .module))
                 .accessibilityIdentifier(RunIdentifiers.minimizeButton)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                RunAnnouncesButton(model: model)
             }
         }
         .pulseScreenBackground(aura: 0.5)
@@ -74,7 +77,6 @@ struct RunView: View {
                 }
                 RunLiveMetrics(snapshot: snapshot)
                 notices(snapshot)
-                RunAnnouncesToggle(model: model)
                 RunErrorLine(message: model.errorMessage)
             }
             .padding(PulseMetrics.spacing)
@@ -132,29 +134,66 @@ struct RunView: View {
 
     // MARK: Pause et Terminer
 
-    /// Côte à côte, l'un sous l'autre aux tailles de texte d'accessibilité.
+    /// Side by side, « Pause » (the filled one, under the thumb) on the right; stacked at accessibility text sizes, « Pause » on
+    /// top. « Terminer » stays a step back: ending a run by mistake costs more than pausing it.
     private func buttons(_ snapshot: RunSnapshot) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            Button {
-                Task { snapshot.isPaused ? await model.resume() : await model.pause() }
-            } label: {
-                Text(snapshot.isPaused ? String(localized: "Reprendre", bundle: .module) : String(localized: "Pause", bundle: .module))
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 8) {
+                    pauseButton(snapshot)
+                    finishButton
+                }
+            } else {
+                HStack(spacing: 12) {
+                    finishButton
+                    pauseButton(snapshot)
+                }
             }
-            .buttonStyle(SecondaryButtonStyle())
-            .accessibilityLabel(snapshot.isPaused ? String(localized: "Reprendre la course", bundle: .module)
-                                : String(localized: "Mettre la course en pause", bundle: .module))
-            .accessibilityIdentifier(RunIdentifiers.pauseButton)
-            Button {
-                confirmsFinish = true
-            } label: {
-                Text(String(localized: "Terminer", bundle: .module))
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityLabel(String(localized: "Terminer la course", bundle: .module))
-            .accessibilityIdentifier(RunIdentifiers.finishButton)
         }
         .disabled(model.isBusy)
+    }
+
+    private func pauseButton(_ snapshot: RunSnapshot) -> some View {
+        Button {
+            Task { snapshot.isPaused ? await model.resume() : await model.pause() }
+        } label: {
+            Text(snapshot.isPaused ? String(localized: "Reprendre", bundle: .module) : String(localized: "Pause", bundle: .module))
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .accessibilityLabel(snapshot.isPaused ? String(localized: "Reprendre la course", bundle: .module)
+                            : String(localized: "Mettre la course en pause", bundle: .module))
+        .accessibilityIdentifier(RunIdentifiers.pauseButton)
+    }
+
+    private var finishButton: some View {
+        Button {
+            confirmsFinish = true
+        } label: {
+            Text(String(localized: "Terminer", bundle: .module))
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        .accessibilityLabel(String(localized: "Terminer la course", bundle: .module))
+        .accessibilityIdentifier(RunIdentifiers.finishButton)
+    }
+}
+
+/// Voice announcements during the run, as one speaker button in the top bar instead of a card in the middle of the screen.
+struct RunAnnouncesButton: View {
+    @Bindable var model: RunModel
+
+    var body: some View {
+        Button {
+            model.announcesKilometres.toggle()
+        } label: {
+            Image(systemName: model.announcesKilometres ? "speaker.wave.2.fill" : "speaker.slash")
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .accessibilityLabel(String(localized: "Annonces vocales", bundle: .module))
+        .accessibilityValue(model.announcesKilometres ? String(localized: "Activées", bundle: .module)
+                            : String(localized: "Coupées", bundle: .module))
+        .accessibilityHint(String(localized: "Distance, temps et allure à chaque kilomètre", bundle: .module))
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityIdentifier(RunIdentifiers.announcesToggle)
     }
 }
 

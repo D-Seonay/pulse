@@ -86,24 +86,47 @@ struct RunRecapView: View {
         return title.isEmpty ? day : "\(title) · \(day)"
     }
 
+    /// Two tiles per row (one at accessibility sizes); an odd last tile takes the whole row instead of sitting alone on the left.
     private var stats: some View {
-        let columns = typeSize.isAccessibilitySize ? 1 : 2
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
-            stat(RunText.elapsed(seconds: model.movingSeconds), String(localized: "En mouvement", bundle: .module),
-                 spoken: RunText.elapsedSpoken(seconds: model.movingSeconds))
-            stat(RunText.distance(model.distanceMeters), String(localized: "Distance", bundle: .module),
-                 spoken: RunText.distanceSpoken(model.distanceMeters) ?? String(localized: "non mesurée", bundle: .module))
-            if model.distanceMeters != nil {
-                stat(RunText.pace(model.averagePace), String(localized: "Allure moyenne", bundle: .module),
-                     spoken: RunText.paceSpoken(model.averagePace))
-            }
-            if let gain = model.elevationGain {
-                stat(RunText.elevation(gain), String(localized: "Dénivelé", bundle: .module), spoken: RunText.elevationSpoken(gain))
-            }
-            if let bpm = model.averageHeartRate {
-                stat(RunText.heartRate(bpm), String(localized: "FC moyenne", bundle: .module), spoken: RunText.heartRateSpoken(bpm))
+        let tiles = statTiles
+        let perRow = typeSize.isAccessibilitySize ? 1 : 2
+        let rows = stride(from: 0, to: tiles.count, by: perRow).map { Array(tiles[$0..<min($0 + perRow, tiles.count)]) }
+        return VStack(spacing: 8) {
+            ForEach(rows.indices, id: \.self) { index in
+                HStack(spacing: 8) {
+                    ForEach(rows[index]) { tile in stat(tile.value, tile.name, spoken: tile.spoken) }
+                }
             }
         }
+    }
+
+    private struct StatTile: Identifiable {
+        let value: String
+        let name: String
+        let spoken: String
+        var id: String { name }
+    }
+
+    private var statTiles: [StatTile] {
+        var tiles = [
+            StatTile(value: RunText.elapsed(seconds: model.movingSeconds), name: String(localized: "En mouvement", bundle: .module),
+                     spoken: RunText.elapsedSpoken(seconds: model.movingSeconds)),
+            StatTile(value: RunText.distance(model.distanceMeters), name: String(localized: "Distance", bundle: .module),
+                     spoken: RunText.distanceSpoken(model.distanceMeters) ?? String(localized: "non mesurée", bundle: .module))
+        ]
+        if model.distanceMeters != nil {
+            tiles.append(StatTile(value: RunText.pace(model.averagePace), name: String(localized: "Allure moyenne", bundle: .module),
+                                  spoken: RunText.paceSpoken(model.averagePace)))
+        }
+        if let gain = model.elevationGain {
+            tiles.append(StatTile(value: RunText.elevation(gain), name: String(localized: "Dénivelé", bundle: .module),
+                                  spoken: RunText.elevationSpoken(gain)))
+        }
+        if let bpm = model.averageHeartRate {
+            tiles.append(StatTile(value: RunText.heartRate(bpm), name: String(localized: "FC moyenne", bundle: .module),
+                                  spoken: RunText.heartRateSpoken(bpm)))
+        }
+        return tiles
     }
 
     private func stat(_ value: String, _ name: String, spoken: String) -> some View {
