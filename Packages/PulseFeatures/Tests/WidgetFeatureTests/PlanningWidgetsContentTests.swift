@@ -30,7 +30,7 @@ struct PlanningWidgetsContentTests {
         #expect(content.streakWeeks == 6 && content.completedThisWeek == 1 && content.targetThisWeek == 4)
         #expect(content.weekDays == [.completed, .rest, .today, .upcoming, .upcoming, .rest, .rest])
         #expect(content.subtitle == "1 sur 4 cette semaine")
-        #expect(content.accessibilityLabel == "Série de 6 semaines, 1 séance sur 4 cette semaine. "
+        #expect(content.accessibilityLabel == "6 semaines d'affilée, 1 séance sur 4 cette semaine. "
             + "Lundi fait, mardi repos, aujourd'hui mercredi, à venir, jeudi à venir, vendredi à venir, samedi repos, dimanche repos")
     }
 
@@ -40,7 +40,8 @@ struct PlanningWidgetsContentTests {
         let streak = StreakWidgetContent.make(snapshot: stale, at: now, calendar: calendar)
         #expect(streak == .notReady && streak != .sample(at: now, calendar: calendar))
         #expect(!streak.isReady && streak.weeksText == "—" && streak.weekDays.isEmpty)
-        #expect(streak.accessibilityLabel == "Série pas encore prête. Ouvre Pulse pour la mettre à jour")
+        #expect(streak.accessibilityLabel == "Régularité pas encore prête. Ouvre Pulse pour la mettre à jour")
+        #expect(streak.weekLetters.isEmpty)
 
         let week = WeekWidgetContent.make(snapshot: nil, at: now, calendar: calendar)
         #expect(week != .sample(at: now, calendar: calendar))
@@ -53,7 +54,9 @@ struct PlanningWidgetsContentTests {
         #expect(next == .notReady && next.title == "Pas encore prête" && next.activeZone == 0)
 
         let load = LoadWidgetContent.make(snapshot: nil, at: now, calendar: calendar)
-        #expect(load == .notReady && load.ratioText == "—" && load.zoneText == "Ouvre Pulse" && !load.isOptimal)
+        #expect(load == .notReady && load.ratioText == "—" && load.zoneText == "Ouvre Pulse pour la mettre à jour" && !load.isOptimal)
+        // No ratio: the bar draws no marker and the lock-screen ring no arc.
+        #expect(!load.hasRatio)
     }
 
     @Test func weekShowsTodayTheLoadAndTomorrow() {
@@ -64,6 +67,7 @@ struct PlanningWidgetsContentTests {
         #expect(content.badgeText == "1 sur 4" && content.todayTitle == "Legs" && content.todayMeta == "Comme prévu")
         #expect(content.acwrRatio == 1.62 && content.acwrZoneText == "1,62 · risque de blessure" && content.acwrZone == .risk)
         #expect(content.tomorrowText == "Demain : Fractionné")
+        #expect(content.hasRatio && content.showsTomorrow)
     }
 
     @Test func weekFollowsTheSnapshotFigure() {
@@ -91,6 +95,18 @@ struct PlanningWidgetsContentTests {
                                   week: snapshot().week, nextSession: nil, loadRatio: nil)
         let content = WeekWidgetContent.make(snapshot: bare, at: now, calendar: calendar)
         #expect(content.accessibilityLabel.hasSuffix("Aujourd'hui : Jour de repos. Charge après 28 jours. Rien de prévu cette semaine"))
+        // No ratio yet: no marker on the bar. The next-session row still says there is nothing planned.
+        #expect(!content.hasRatio && content.showsTomorrow)
+    }
+
+    /// Before the first snapshot, the large widget hides the marker and the lone « — » next-session row, and gives the one hint
+    /// every widget gives.
+    @Test func weekNotReadyHidesWhatItDoesNotKnow() {
+        let content = WeekWidgetContent.make(snapshot: nil, at: now, calendar: calendar)
+        #expect(!content.hasRatio && !content.showsTomorrow)
+        #expect(content.todayMeta == "Ouvre Pulse pour la mettre à jour")
+        let next = NextWorkoutWidgetContent.make(snapshot: nil, at: now, calendar: calendar)
+        #expect(next.zoneText == "Ouvre Pulse pour la mettre à jour")
     }
 
     @Test func spokenPaceReadsTheRangeInWords() {
@@ -142,9 +158,9 @@ struct PlanningWidgetsContentTests {
 
     @Test func loadSaysWhenTheRatioIsNotReady() {
         let ready = LoadWidgetContent.make(snapshot: snapshot(loadRatio: 1.1), at: now, calendar: calendar)
-        #expect(ready.ratioText == "1,1" && ready.zoneText == "Zone optimale" && ready.isOptimal)
+        #expect(ready.ratioText == "1,1" && ready.zoneText == "Zone optimale" && ready.isOptimal && ready.hasRatio)
         let early = LoadWidgetContent.make(snapshot: snapshot(loadRatio: nil), at: now, calendar: calendar)
-        #expect(early.ratioText == "—" && early.zoneText == "Après 28 jours" && !early.isOptimal)
+        #expect(early.ratioText == "—" && early.zoneText == "Après 28 jours" && !early.isOptimal && !early.hasRatio)
         #expect(ready.zone == .optimal && early.zone == nil)
     }
 

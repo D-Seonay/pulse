@@ -12,9 +12,10 @@ struct StreakWidgetContentTests {
         #expect(content.weekDays.count == 7)
         #expect(content.weekDays[0] == .completed)
         #expect(content.weekDays[4] == .today)
+        #expect(content.weekLetters == ["L", "M", "M", "J", "V", "S", "D"])
         #expect(content.subtitle == "3 sur 5 cette semaine")
         #expect(content.inlineText == "14 sem. · 3/5")
-        #expect(content.accessibilityLabel == "Série de 14 semaines, 3 séances sur 5 cette semaine. "
+        #expect(content.accessibilityLabel == "14 semaines d'affilée, 3 séances sur 5 cette semaine. "
             + "Lundi fait, mardi fait, mercredi fait, jeudi repos, aujourd'hui vendredi, à venir, samedi à venir, dimanche repos")
     }
 
@@ -36,14 +37,14 @@ struct StreakWidgetContentTests {
 
     @Test func spokenLabelCountsInWords() {
         let one = StreakWidgetContent.spokenLabel(weeks: 1, completed: 1, target: 4, week: "Lundi fait")
-        #expect(one == "Série de 1 semaine, 1 séance sur 4 cette semaine. Lundi fait")
+        #expect(one == "1 semaine d'affilée, 1 séance sur 4 cette semaine. Lundi fait")
         let none = StreakWidgetContent.spokenLabel(weeks: 0, completed: 0, target: 3, week: "")
-        #expect(none == "Série de 0 semaine, 0 séance sur 3 cette semaine")
+        #expect(none == "0 semaine d'affilée, 0 séance sur 3 cette semaine")
     }
 
     @Test func labelsOfTheGallery() {
         #expect(StreakWidgetContent.kind == "StreakWidget")
-        #expect(StreakWidgetContent.displayName == "Série")
+        #expect(StreakWidgetContent.displayName == "Régularité")
         #expect(StreakWidgetContent.summary == "Ton rythme d'entraînement et ta régularité.")
     }
 }

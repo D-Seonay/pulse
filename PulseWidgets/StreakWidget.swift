@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetFeature
 import WidgetKit
 
-/// Le widget « Série » : petit sur l'écran d'accueil, circulaire et en ligne sur l'écran verrouillé.
+/// The « Régularité » (streak) widget: small on the home screen, circular and inline on the lock screen.
 struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: StreakWidgetContent.kind, provider: StreakTimelineProvider()) { entry in

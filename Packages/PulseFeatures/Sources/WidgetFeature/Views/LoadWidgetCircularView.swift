@@ -22,7 +22,8 @@ struct LoadWidgetCircularViewBody: View {
     @ScaledMetric(relativeTo: .footnote) private var ratioSize = 14
 
     var body: some View {
-        Gauge(value: min(max(content.ratio, 0.5), 2.0), in: 0.5...2.0) {
+        // Without a ratio the ring stays empty instead of showing an arc for a value that does not exist.
+        Gauge(value: content.hasRatio ? min(max(content.ratio, 0.5), 2.0) : 0.5, in: 0.5...2.0) {
             Text("ACWR")
         } currentValueLabel: {
             Text(content.ratioText)

@@ -108,7 +108,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
             muscleLevels: levels,
             accessoryTitle: sessionTitle,
             accessorySubtitle: meta,
-            accessoryDetail: isAdjusted ? String(localized: "Ajustée à ta forme", bundle: .module) : "",
+            accessoryDetail: isAdjusted ? String(localized: "Allégée selon ta forme", bundle: .module) : "",
             inlineText: inline,
             accessibilityLabel: spoken,
             muscleMapFigure: figure
@@ -145,12 +145,12 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
     /// Pas encore d'instantané du jour : l'app ne s'est pas ouverte aujourd'hui, ou n'a pas encore écrit la séance.
     static var notReady: TodaySessionWidgetContent {
         let title = String(localized: "Séance pas encore prête", bundle: .module)
-        let hint = String(localized: "Ouvre Pulse pour la charger", bundle: .module)
+        let hint = WidgetPlanningText.openToUpdate
         return TodaySessionWidgetContent(
             title: title, isAdjusted: false, isLightened: false, isRest: false, metaText: hint,
             buttonText: String(localized: "Ouvrir Pulse", bundle: .module), muscleLevels: [:],
             accessoryTitle: displayName, accessorySubtitle: title, accessoryDetail: hint, inlineText: title,
-            accessibilityLabel: String(localized: "Séance du jour pas encore prête. Ouvre Pulse pour la charger", bundle: .module),
+            accessibilityLabel: String(localized: "Séance du jour pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module),
             isReady: false)
     }
 

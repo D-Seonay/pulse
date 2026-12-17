@@ -97,7 +97,8 @@ struct TodaySessionWidgetMediumViewBody: View {
         HStack(spacing: 3) {
             Image(systemName: "sparkles")
                 .font(.system(size: tagSize, weight: .bold))
-            Text(String(localized: "Ajustée", bundle: .module))
+            // The same flag reads « allégée » on the lock screen, the week and recovery widgets: one word everywhere.
+            Text(String(localized: "Allégée", bundle: .module))
                 .font(.system(size: tagSize, weight: .bold))
         }
         .padding(.horizontal, 6)

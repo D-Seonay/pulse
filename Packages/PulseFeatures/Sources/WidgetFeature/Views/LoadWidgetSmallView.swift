@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le petit widget de l'écran d'accueil pour la charge (maquette `ios-page2`) :
-/// ratio ACWR en grand, zone optimale, barre de repère et bornes 0,8 / 1,3.
+/// The small home-screen widget for load (mock-up `ios-page2`): the ACWR ratio large, its zone, the gauge bar and the 0,8 / 1,3
+/// bounds under their place on the bar.
 public struct LoadWidgetSmallView: View {
     private let content: LoadWidgetContent
 
@@ -91,24 +91,39 @@ struct LoadWidgetSmallViewBody: View {
                         )
                     )
                     .frame(height: 7)
-                Circle()
-                    .fill(PulsePalette.text)
-                    .frame(width: 11, height: 11)
-                    .offset(x: xPos - 5.5)
+                if content.hasRatio {
+                    Circle()
+                        .fill(PulsePalette.text)
+                        .frame(width: 11, height: 11)
+                        .offset(x: xPos - 5.5)
+                }
             }
         }
         .frame(height: 11)
     }
 
+    /// 0,8 and 1,3 under the points where they fall on the bar (20 % and 60 % of its width), each with a small tick: written at
+    /// the two ends, they made 1,12 look outside the optimal zone.
     private var boundsRow: some View {
-        HStack {
-            Text(verbatim: PulseFormat.decimal(0.8, maxFractionDigits: 1))
-            Spacer()
-            Text(verbatim: PulseFormat.decimal(1.3, maxFractionDigits: 1))
+        GeometryReader { proxy in
+            ForEach(Self.bounds, id: \.self) { bound in
+                VStack(spacing: 1) {
+                    Rectangle()
+                        .fill(PulsePalette.muted)
+                        .frame(width: 1, height: 3)
+                    Text(verbatim: PulseFormat.decimal(bound, maxFractionDigits: 1))
+                        .fixedSize()
+                }
+                .position(x: proxy.size.width * LoadGaugeGeometry.fraction(ratio: bound), y: proxy.size.height / 2)
+            }
         }
+        .frame(height: boundsSize + 6)
         .font(.system(size: boundsSize, weight: .semibold))
         .foregroundStyle(PulsePalette.muted)
     }
+
+    /// The bounds of the optimal zone.
+    static let bounds: [Double] = [0.8, 1.3]
 }
 
 #Preview("Petit Charge Widget") {

@@ -30,14 +30,23 @@ struct WeekWidgetLargeViewBody: View {
     @ScaledMetric(relativeTo: .caption2) private var bubbleSize = 28
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        // The blocks share the whole height: with fixed spacing they left about 90 pt empty at the bottom.
+        VStack(alignment: .leading, spacing: 0) {
             headerRow
+            Spacer(minLength: 8)
             daysRow
+            Spacer(minLength: 8)
             divider
+            Spacer(minLength: 8)
             todayBlock
+            Spacer(minLength: 8)
             divider
+            Spacer(minLength: 8)
             acwrBlock
-            tomorrowRow
+            if content.showsTomorrow {
+                Spacer(minLength: 8)
+                tomorrowRow
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
@@ -169,10 +178,12 @@ struct WeekWidgetLargeViewBody: View {
                         )
                     )
                     .frame(height: 6)
-                Circle()
-                    .fill(PulsePalette.text)
-                    .frame(width: 10, height: 10)
-                    .offset(x: xPos - 5)
+                if content.hasRatio {
+                    Circle()
+                        .fill(PulsePalette.text)
+                        .frame(width: 10, height: 10)
+                        .offset(x: xPos - 5)
+                }
             }
         }
         .frame(height: 10)

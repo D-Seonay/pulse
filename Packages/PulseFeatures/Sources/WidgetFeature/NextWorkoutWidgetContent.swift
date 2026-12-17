@@ -66,9 +66,9 @@ public struct NextWorkoutWidgetContent: Sendable, Equatable {
     static var notReady: NextWorkoutWidgetContent {
         let title = String(localized: "Pas encore prête", bundle: .module)
         return NextWorkoutWidgetContent(
-            timingText: displayName, title: title, zoneText: String(localized: "Ouvre Pulse pour la charger", bundle: .module),
+            timingText: displayName, title: title, zoneText: WidgetPlanningText.openToUpdate,
             activeZone: 0, inlineText: String(localized: "Prochaine séance pas encore prête", bundle: .module),
-            accessibilityLabel: String(localized: "Prochaine séance pas encore prête. Ouvre Pulse pour la charger", bundle: .module))
+            accessibilityLabel: String(localized: "Prochaine séance pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module))
     }
 
     /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.

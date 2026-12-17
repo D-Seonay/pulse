@@ -33,6 +33,22 @@
         }
       }
     },
+    "%@ d'affilée, %@ sur %lld cette semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in a row, %@ of %lld this week"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d'affilée, %@ sur %lld cette semaine"
+          }
+        }
+      }
+    },
     "%@ · estimé" : {
       "localizations" : {
         "en" : {
@@ -141,6 +157,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1,12, zone optimale"
+          }
+        }
+      }
+    },
+    "Allégée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lighter"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allégée"
+          }
+        }
+      }
+    },
+    "Prochaine séance pas encore prête. Ouvre Pulse pour la mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next workout not ready yet. Open Pulse to update it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prochaine séance pas encore prête. Ouvre Pulse pour la mettre à jour"
+          }
+        }
+      }
+    },
+    "Régularité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régularité"
+          }
+        }
+      }
+    },
+    "Régularité pas encore prête" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak not ready yet"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régularité pas encore prête"
+          }
+        }
+      }
+    },
+    "Régularité pas encore prête. Ouvre Pulse pour la mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Streak not ready yet. Open Pulse to update it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Régularité pas encore prête. Ouvre Pulse pour la mettre à jour"
+          }
+        }
+      }
+    },
+    "Séance du jour pas encore prête. Ouvre Pulse pour la mettre à jour" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today's workout not ready yet. Open Pulse to update it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance du jour pas encore prête. Ouvre Pulse pour la mettre à jour"
           }
         }
       }
@@ -385,38 +497,6 @@
         }
       }
     },
-    "Ouvre Pulse" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Pulse"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre Pulse"
-          }
-        }
-      }
-    },
-    "Ouvre Pulse pour la charger" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Open Pulse to load it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre Pulse pour la charger"
-          }
-        }
-      }
-    },
     "Ouvre Pulse pour la mettre à jour" : {
       "localizations" : {
         "en" : {
@@ -545,22 +625,6 @@
         }
       }
     },
-    "Prochaine séance pas encore prête. Ouvre Pulse pour la charger" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Next workout not ready yet. Open Pulse to load it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prochaine séance pas encore prête. Ouvre Pulse pour la charger"
-          }
-        }
-      }
-    },
     "repos" : {
       "localizations" : {
         "en" : {
@@ -641,22 +705,6 @@
         }
       }
     },
-    "Séance du jour pas encore prête. Ouvre Pulse pour la charger" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Today's workout not ready yet. Open Pulse to load it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séance du jour pas encore prête. Ouvre Pulse pour la charger"
-          }
-        }
-      }
-    },
     "séance faite" : {
       "localizations" : {
         "en" : {
@@ -717,54 +765,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "séances faites"
-          }
-        }
-      }
-    },
-    "Série de %@, %@ sur %lld cette semaine" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak of %@, %@ of %lld this week"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série de %@, %@ sur %lld cette semaine"
-          }
-        }
-      }
-    },
-    "Série pas encore prête" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak not ready yet"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série pas encore prête"
-          }
-        }
-      }
-    },
-    "Série pas encore prête. Ouvre Pulse pour la mettre à jour" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak not ready yet. Open Pulse to update it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série pas encore prête. Ouvre Pulse pour la mettre à jour"
           }
         }
       }
@@ -901,22 +901,6 @@
         }
       }
     },
-    "14 séries · ajustée, RPE 7,5" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "14 sets · adjusted, RPE 7.5"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "14 séries · ajustée, RPE 7,5"
-          }
-        }
-      }
-    },
     "14 séries · allégée" : {
       "localizations" : {
         "en" : {
@@ -961,22 +945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajouter 30 secondes de repos"
-          }
-        }
-      }
-    },
-    "Ajustée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjusted"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustée"
           }
         }
       }
@@ -1493,22 +1461,6 @@
         }
       }
     },
-    "Série" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série"
-          }
-        }
-      }
-    },
     "Série suivante" : {
       "localizations" : {
         "en" : {
@@ -2017,22 +1969,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séance du jour : %@, %@"
-          }
-        }
-      }
-    },
-    "Ajustée à ta forme" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adjusted to your recovery"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajustée à ta forme"
           }
         }
       }
