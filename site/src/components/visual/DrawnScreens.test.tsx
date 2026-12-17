@@ -144,9 +144,9 @@ describe("JournalScreen", () => {
       "Ce qui pèse sur ta récup",
       "Jour par jour",
       "Alcool",
-      "8 soirées",
+      "14 soirées",
       "En moyenne le lendemain : VFC 14\u202F% plus basse, Sommeil 6\u202F% plus court.",
-      "5 soirées, détecté",
+      "10 soirées, détecté",
       "Peu d'effet visible sur tes lendemains.",
       "Un lien n'est pas une cause, et ces écarts ne changent ni ton score ni tes séances.",
       "Lundi 30 novembre",
@@ -159,9 +159,9 @@ describe("JournalScreen", () => {
     }
   });
 
-  it("only compares tags with at least five evenings, as TagImpactAnalyzer does", () => {
+  it("only compares tags with at least ten evenings, as TagImpactAnalyzer does", () => {
     for (const impact of CARNET_IMPACTS) {
-      expect(Number.parseInt(impact.count, 10), impact.name).toBeGreaterThanOrEqual(5);
+      expect(Number.parseInt(impact.count, 10), impact.name).toBeGreaterThanOrEqual(10);
     }
   });
 

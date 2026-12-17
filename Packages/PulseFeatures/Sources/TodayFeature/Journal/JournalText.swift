@@ -104,6 +104,41 @@ enum JournalText {
         }
     }
 
+    /// The tags that get their own row: enough evenings to compare, or enough evenings but too few other mornings.
+    static func comparable(_ impacts: [TagImpact]) -> [TagImpact] {
+        impacts.filter { $0.taggedCount >= TagImpactAnalyzer.minimumCount }
+    }
+
+    /// « Alcool 7/10 · Stress 4/10 »: the tags still short of evenings, on one line; `nil` when there are none.
+    static func shortOfEvenings(_ impacts: [TagImpact]) -> String? {
+        let waiting = impacts.filter { $0.taggedCount < TagImpactAnalyzer.minimumCount }
+        guard !waiting.isEmpty else { return nil }
+        // No-break spaces inside an item: a line wraps between two tags, never inside one.
+        return waiting.map {
+            "\(title($0.factor)) \($0.taggedCount)/\(TagImpactAnalyzer.minimumCount)".replacingOccurrences(of: " ", with: "\u{00A0}")
+        }
+        .joined(separator: " · ")
+    }
+
+    /// « Alcool, 7 soirées sur 10. Stress, 4 soirées sur 10. »: the same line for VoiceOver.
+    static func shortOfEveningsSpoken(_ impacts: [TagImpact]) -> String {
+        impacts.filter { $0.taggedCount < TagImpactAnalyzer.minimumCount }
+            .map {
+                String(localized: "\(title($0.factor)), \(evenings($0.taggedCount)) sur \(String(TagImpactAnalyzer.minimumCount)).",
+                       bundle: .module)
+            }
+            .joined(separator: " ")
+    }
+
+    /// The empty carnet's invitation, with the real threshold (`TagImpactAnalyzer.minimumCount`).
+    static var howComparisonStarts: String {
+        let count = TagImpactAnalyzer.minimumCount
+        return String(localized: """
+            Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après \(count) soirées avec un \
+            même tag, Pulse compare tes lendemains.
+            """, bundle: .module)
+    }
+
     /// La phrase d'un tag : ses écarts nets (deux au plus), « peu d'effet », ou ce qu'il manque.
     static func summary(_ impact: TagImpact) -> String {
         guard impact.hasEnoughData else {
