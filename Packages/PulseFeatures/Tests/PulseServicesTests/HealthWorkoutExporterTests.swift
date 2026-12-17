@@ -103,6 +103,55 @@ struct HealthWorkoutExporterTests {
         #expect(await writer.deleted.count == 1)
     }
 
+    @Test func rewritingDeletesTheOldWorkoutAndWritesTheNewTimes() async throws {
+        let writer = StubWorkoutHealthWriter()
+        let old = UUID()
+        var moved = session()
+        moved.healthKitUUID = old.uuidString
+        moved.endedAt = TestClock.date("2026-11-02T09:30")
+        try await workouts.save(moved)
+        let rewritten = await exporter(writer).rewriteWorkout(of: moved)
+        #expect(await writer.deleted == [old])
+        let (id, entry) = try #require(await writer.saved.first)
+        #expect(entry.end == TestClock.date("2026-11-02T09:30"))
+        #expect(rewritten.healthKitUUID == id.uuidString && id != old)
+        #expect(try await workouts.session(id: moved.id)?.healthKitUUID == id.uuidString)
+    }
+
+    @Test func rewritingKeepsTheOldWorkoutWhenDeletionFails() async throws {
+        let writer = StubWorkoutHealthWriter(failsOnDelete: true)
+        let old = UUID()
+        var moved = session()
+        moved.healthKitUUID = old.uuidString
+        try await workouts.save(moved)
+        let rewritten = await exporter(writer).rewriteWorkout(of: moved)
+        #expect(await writer.saved.isEmpty)
+        #expect(rewritten.healthKitUUID == old.uuidString)
+        #expect(try await workouts.session(id: moved.id)?.healthKitUUID == old.uuidString)
+    }
+
+    @Test func rewritingWithoutWriteAccessKeepsTheOldWorkoutID() async throws {
+        let writer = StubWorkoutHealthWriter(access: .denied)
+        let old = UUID()
+        var moved = session()
+        moved.healthKitUUID = old.uuidString
+        try await workouts.save(moved)
+        let rewritten = await exporter(writer).rewriteWorkout(of: moved)
+        #expect(await writer.deleted.isEmpty)
+        #expect(rewritten.healthKitUUID == old.uuidString)
+        #expect(try await workouts.session(id: moved.id)?.healthKitUUID == old.uuidString)
+    }
+
+    @Test func rewritingASessionNeverWrittenWritesNothing() async throws {
+        let writer = StubWorkoutHealthWriter()
+        let unwritten = session()
+        try await workouts.save(unwritten)
+        let rewritten = await exporter(writer).rewriteWorkout(of: unwritten)
+        #expect(await writer.saved.isEmpty)
+        #expect(await writer.deleted.isEmpty)
+        #expect(rewritten == unwritten)
+    }
+
     @Test func finishingALiveSessionWritesItToAppleHealth() async throws {
         let fixture = ActiveSessionFixture()
         let writer = StubWorkoutHealthWriter()
