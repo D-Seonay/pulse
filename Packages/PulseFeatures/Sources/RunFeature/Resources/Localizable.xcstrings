@@ -145,6 +145,22 @@
         }
       }
     },
+    "Activées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activées"
+          }
+        }
+      }
+    },
     "Allure cible, %@" : {
       "localizations" : {
         "en" : {
@@ -321,6 +337,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment s'est passée la course ?"
+          }
+        }
+      }
+    },
+    "Coupées" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coupées"
           }
         }
       }
@@ -917,6 +949,22 @@
         }
       }
     },
+    "Objectif atteint" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goal reached"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Objectif atteint"
+          }
+        }
+      }
+    },
     "Objectif atteint." : {
       "localizations" : {
         "en" : {
@@ -1195,6 +1243,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Reprise de la course"
+          }
+        }
+      }
+    },
+    "Reste %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ left"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste %@"
           }
         }
       }
