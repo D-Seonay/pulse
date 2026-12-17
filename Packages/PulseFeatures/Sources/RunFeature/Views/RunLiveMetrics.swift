@@ -22,7 +22,7 @@ struct RunLiveMetrics: View {
                 paces
                 if let target = snapshot.launch.paceTarget { paceTarget(target) }
             }
-            if let progress = snapshot.targetProgress { RunProgressBar(progress: progress) }
+            if snapshot.targetProgress != nil { RunProgressBar(snapshot: snapshot) }
             if let bpm = snapshot.heartRate { heartRate(bpm) }
         }
     }
@@ -111,12 +111,26 @@ struct RunLiveMetrics: View {
     }
 }
 
-/// La progression vers l'objectif : une barre à l'encre de la course et le pourcentage. Pleine à l'objectif atteint.
+/// Progress toward the goal: a bar in the run's ink and what is left (« reste 5:45 », « reste 0,62 km », « Objectif atteint »),
+/// refreshed every second for a time goal. Full once the goal is reached.
 struct RunProgressBar: View {
-    let progress: Double
+    let snapshot: RunSnapshot
 
     var body: some View {
-        let fraction = min(max(progress, 0), 1)
+        TimelineView(.periodic(from: snapshot.startedAt, by: 1)) { context in
+            let seconds = RunClock.movingSeconds(from: snapshot.startedAt, pauses: snapshot.pauses, at: context.date)
+            let launch = snapshot.launch
+            let progress = launch.targetProgress(movingSeconds: seconds, distanceMeters: snapshot.distanceMeters)
+                ?? snapshot.targetProgress ?? 0
+            bar(fraction: min(max(progress, 0), 1),
+                left: RunText.goalLeft(launch, movingSeconds: seconds, distanceMeters: snapshot.distanceMeters)
+                    ?? RunText.percent(progress),
+                spoken: RunText.goalLeftSpoken(launch, movingSeconds: seconds, distanceMeters: snapshot.distanceMeters)
+                    ?? RunText.percent(progress))
+        }
+    }
+
+    private func bar(fraction: Double, left: String, spoken: String) -> some View {
         HStack(spacing: 12) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
@@ -127,12 +141,13 @@ struct RunProgressBar: View {
             }
             .frame(height: 8)
             .pulseAnimation(.easeOut(duration: 0.4), value: fraction)
-            Text(RunText.percent(progress))
+            Text(left)
                 .font(PulseFont.value(.headline))
+                .monospacedDigit()
                 .fixedSize()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Progression de l'objectif", bundle: .module))
-        .accessibilityValue(RunText.percent(progress))
+        .accessibilityValue(spoken)
     }
 }
