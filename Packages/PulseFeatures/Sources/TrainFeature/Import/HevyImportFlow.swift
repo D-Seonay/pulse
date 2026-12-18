@@ -100,7 +100,7 @@ private struct HevyFailureView: View {
         VStack(spacing: 16) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.largeTitle)
-                .foregroundStyle(PulsePalette.warn)
+                .foregroundStyle(PulsePalette.signal)
                 .accessibilityHidden(true)
             Text(message)
                 .font(.headline)

@@ -218,7 +218,7 @@ private struct TechniquePane: View {
                             } icon: {
                                 Image(systemName: "xmark")
                                     .font(.caption.weight(.bold))
-                                    .foregroundStyle(PulsePalette.bad)
+                                    .foregroundStyle(PulsePalette.muted)
                                     .accessibilityHidden(true)
                             }
                             .accessibilityElement(children: .combine)
@@ -237,8 +237,9 @@ private struct TechniquePane: View {
                     .foregroundStyle(PulsePalette.text)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
+                // La douleur déclarée est le vrai risque de la fiche : elle prend le signal, les erreurs de technique l'encre.
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(PulsePalette.warn)
+                    .foregroundStyle(PulsePalette.signal)
                     .accessibilityHidden(true)
             }
             .accessibilityElement(children: .combine)

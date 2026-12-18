@@ -192,7 +192,8 @@ struct WeekReviewNextWeekCard: View {
                         Image(systemName: "arrow.down.right").accessibilityHidden(true)
                     }
                     .font(.subheadline)
-                    .foregroundStyle(PulsePalette.signal)
+                    // Une décharge prévue n'est pas une alerte : gris, comme dans la section Charge (issue #331).
+                    .foregroundStyle(PulsePalette.text2)
                     .pulseListRow()
                 }
             }

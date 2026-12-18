@@ -239,7 +239,7 @@ struct StreakCard: View {
         return layout {
             Image(systemName: "flame.fill")
                 .font(.title2)
-                .foregroundStyle(streak.streak > 0 ? PulsePalette.signal : PulsePalette.opalMuted)
+                .foregroundStyle(streak.streak > 0 ? PulsePalette.opalInk : PulsePalette.opalMuted)
                 .accessibilityHidden(true)
             Text("\(streak.streak)")
                 .font(PulseFont.score(size: scoreSize))
