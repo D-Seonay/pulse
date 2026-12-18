@@ -8,7 +8,7 @@ struct OnboardingTitle: View {
     var subtitle: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: PulseSpacing.s) {
             Text(title)
                 .font(PulseFont.title(.title))
                 .foregroundStyle(PulsePalette.text)
@@ -45,18 +45,11 @@ struct OnboardingInfoRow: View {
     let systemImage: String
     let title: String
     let detail: String
-    @Environment(\.pulseTheme) private var theme
 
     var body: some View {
-        let palette = PulsePalette.accent(for: theme)
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: systemImage)
-                .font(.body)
-                .foregroundStyle(Color(palette.accent))
-                .frame(width: 36, height: 36)
-                .background(palette.soft, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+        HStack(alignment: .top, spacing: PulseSpacing.m) {
+            IconChip(systemName: systemImage, tone: .accent)
+            VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                 Text(title)
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(PulsePalette.text)
@@ -150,7 +143,7 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
                             footerBlock
                                 .padding(.horizontal, PulseMetrics.spacing)
                                 .padding(.top, 14)
-                                .padding(.bottom, 8)
+                                .padding(.bottom, PulseSpacing.s)
                                 .background(fade)
                         }
                     }
@@ -175,7 +168,7 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
             }
             .padding(.horizontal, PulseMetrics.spacing)
             .padding(.top, 18)
-            .padding(.bottom, 24)
+            .padding(.bottom, PulseSpacing.xl)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
@@ -222,7 +215,7 @@ struct OnboardingButton<Style: ButtonStyle>: View {
                 isRunning = false
             }
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: PulseSpacing.s) {
                 if isRunning {
                     ProgressView()
                         .tint(spinnerColor)
@@ -242,7 +235,8 @@ struct OnboardingButton<Style: ButtonStyle>: View {
     }
 }
 
-/// Une carte de choix unique : titre, détail, coche (`.opt`). La sélectionnée a le bord et le fond accent.
+/// Une carte de choix unique : titre, détail, coche (`.opt`). La sélectionnée se reconnaît à sa coche
+/// (`OnboardingSelectionMark`), comme les modèles de l'écran « Ton programme ».
 struct OnboardingOptionCard: View {
     let systemImage: String
     let title: String
@@ -259,7 +253,7 @@ struct OnboardingOptionCard: View {
             action()
             PulseHaptics.selection()
         } label: {
-            HStack(spacing: 12) {
+            HStack(spacing: PulseSpacing.m) {
                 Image(systemName: systemImage)
                     .font(.title3)
                     .foregroundStyle(isSelected ? Color(palette.accent) : PulsePalette.text2)
@@ -274,20 +268,30 @@ struct OnboardingOptionCard: View {
                         .foregroundStyle(PulsePalette.text2)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? Color(palette.accent) : PulsePalette.muted)
-                    .accessibilityHidden(true)
+                OnboardingSelectionMark(isSelected: isSelected)
             }
             .padding(.horizontal, PulseMetrics.spacing)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(isSelected ? palette.soft : PulsePalette.surface, in: shape)
-            .overlay(shape.strokeBorder(isSelected ? Color(palette.accent) : .clear, lineWidth: 1.5))
+            .background(PulsePalette.surface, in: shape)
             .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}
+
+/// La marque d'un choix unique, la même sur tout l'onboarding : une coche pleine d'accent quand le choix est pris, un rond vide
+/// sinon. La forme dit la sélection sans compter sur la couleur ; VoiceOver l'entend par le trait `isSelected` du bouton.
+struct OnboardingSelectionMark: View {
+    let isSelected: Bool
+    @Environment(\.pulseTheme) private var theme
+
+    var body: some View {
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(isSelected ? Color(PulsePalette.accent(for: theme).accent) : PulsePalette.muted)
+            .accessibilityHidden(true)
     }
 }

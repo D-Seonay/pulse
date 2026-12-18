@@ -20,7 +20,7 @@ struct AlternativesPane: View {
             }
             ForEach(alternatives) { alternative in
                 Button { onOpen(alternative.reference) } label: { row(alternative) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableButtonStyle())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(spoken(alternative))
                     .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
@@ -31,8 +31,8 @@ struct AlternativesPane: View {
 
     private func row(_ alternative: ExerciseInfo) -> some View {
         ObsidianCard {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: PulseSpacing.m) {
+                VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                     Text(alternative.name)
                         .font(.headline)
                         .foregroundStyle(PulsePalette.text)
@@ -53,7 +53,7 @@ struct AlternativesPane: View {
                                 .font(.caption2.weight(.semibold))
                                 .foregroundStyle(PulsePalette.muted)
                         }
-                        .padding(.top, 4)
+                        .padding(.top, PulseSpacing.xs)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -62,7 +62,7 @@ struct AlternativesPane: View {
                     .foregroundStyle(PulsePalette.muted)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: PulseMetrics.minTapTarget)
         }
     }
 

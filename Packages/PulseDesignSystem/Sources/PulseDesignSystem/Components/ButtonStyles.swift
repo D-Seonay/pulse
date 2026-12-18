@@ -50,7 +50,7 @@ private struct PulseButtonBody: View {
             .background { background(palette) }
             .contentShape(Capsule())
             .scaleEffect(pressed && kind != .link ? 0.97 : 1)
-            .opacity(isEnabled ? (pressed && kind == .link ? 0.6 : 1) : 0.35)
+            .opacity(isEnabled ? (pressed && kind == .link ? 0.6 : 1) : PulseMetrics.disabledOpacity)
             .pulseAnimation(.spring(response: 0.25, dampingFraction: 0.6), value: pressed)
             // Un tic sous le doigt dès l'appui : le bouton répond avant même que l'action ne s'affiche.
             .sensoryFeedback(.impact(weight: kind == .primary ? .medium : .light), trigger: pressed) { _, isDown in
@@ -81,7 +81,7 @@ private struct PulseButtonBody: View {
         case .secondary:
             Capsule()
                 .fill(PulsePalette.surface.opacity(0.6))
-                .overlay(Capsule().strokeBorder(PulsePalette.ink.opacity(0.2), lineWidth: 1))
+                .overlay(Capsule().strokeBorder(PulsePalette.strokeStrong, lineWidth: 1))
         case .link:
             Color.clear
         }

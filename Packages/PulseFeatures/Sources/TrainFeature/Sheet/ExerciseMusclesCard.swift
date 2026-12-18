@@ -16,7 +16,7 @@ struct ExerciseMusclesCard: View {
         let accent = PulsePalette.accent(for: theme).accent
         let muscles = info.primaryMuscles.map { ($0, true) } + info.secondaryMuscles.map { ($0, false) }
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.m) {
                 MuscleMapView(levels: levels, label: mapLabel, height: 170)
                     .frame(maxWidth: .infinity)
                 ForEach(muscles.indices, id: \.self) { index in
@@ -35,13 +35,13 @@ struct ExerciseMusclesCard: View {
         let role = isPrimary ? String(localized: "Principal", bundle: .module) : String(localized: "Secondaire", bundle: .module)
         let function = muscle.guide.function.localized
         return Button { onOpen(muscle) } label: {
-            HStack(alignment: .center, spacing: 12) {
+            HStack(alignment: .center, spacing: PulseSpacing.m) {
                 Circle()
                     .fill(color)
                     .frame(width: 12, height: 12)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
+                    HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.s) {
                         Text(muscle.localizedName)
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(PulsePalette.text)
@@ -61,10 +61,10 @@ struct ExerciseMusclesCard: View {
                     .foregroundStyle(PulsePalette.muted)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: 44)
+            .frame(minHeight: PulseMetrics.minTapTarget)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "\(muscle.localizedName), \(role). \(function)", bundle: .module))
         .accessibilityHint(String(localized: "Ouvre la fiche du muscle", bundle: .module))

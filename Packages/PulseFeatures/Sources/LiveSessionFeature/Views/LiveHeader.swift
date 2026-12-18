@@ -23,11 +23,12 @@ struct LiveHeader: View {
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
-        let titleRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        let titleRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xs))
+            : AnyLayout(HStackLayout(spacing: PulseSpacing.s))
         let statsRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout())
-        VStack(spacing: 4) {
+        VStack(spacing: PulseSpacing.xs) {
             titleRow {
-                HStack(spacing: 4) {
+                HStack(spacing: PulseSpacing.xs) {
                     if let onMinimize { minimizeButton(onMinimize) }
                     Text(Self.titleText(session.title))
                         .font(PulseFont.title(.title3))
@@ -39,7 +40,7 @@ struct LiveHeader: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 // Les boutons gardent leur largeur : c'est le titre qui passe à la ligne, jamais « Terminer ».
-                HStack(spacing: 8) {
+                HStack(spacing: PulseSpacing.s) {
                     if let photos { LiveCameraButton(model: photos) }
                     menu
                     finishButton
@@ -83,9 +84,9 @@ struct LiveHeader: View {
             SessionProgressBar(done: session.doneWorkingSets, planned: session.plannedWorkingSets)
                 .padding(.top, 6)
         }
-        .padding(.horizontal, 16)
-        .padding(.top, 4)
-        .padding(.bottom, 8)
+        .padding(.horizontal, PulseSpacing.l)
+        .padding(.top, PulseSpacing.xs)
+        .padding(.bottom, PulseSpacing.s)
         // Une série validée fait rouler le tonnage et le compte des séries.
         .pulseAnimation(.snappy, value: session.tonnageKg)
         .pulseAnimation(.snappy, value: session.doneWorkingSets)
@@ -111,7 +112,7 @@ struct LiveHeader: View {
             }
             .foregroundStyle(isDone ? Color(palette.accentInk) : PulsePalette.text)
             .padding(.horizontal, 18)
-            .frame(minHeight: 44)
+            .frame(minHeight: PulseMetrics.minTapTarget)
             .background(isDone ? AnyShapeStyle(Color(palette.accent)) : AnyShapeStyle(PulsePalette.surface2), in: Capsule())
             .breathing(isDone, glow: Color(palette.accent))
             .contentShape(Capsule())
@@ -127,7 +128,7 @@ struct LiveHeader: View {
             Image(systemName: "chevron.down")
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(PulsePalette.text2)
-                .frame(width: 44, height: 44)
+                .frame(width: PulseMetrics.minTapTarget, height: PulseMetrics.minTapTarget)
                 .contentShape(Rectangle())
         }
         .buttonStyle(LivePressStyle())
@@ -145,7 +146,7 @@ struct LiveHeader: View {
             .accessibilityIdentifier(LiveSessionIdentifiers.abandonButton)
         } label: {
             // Le même rond que l'appareil photo à côté.
-            IconChip(systemName: "ellipsis", size: 44)
+            IconChip(systemName: "ellipsis", size: PulseMetrics.minTapTarget)
                 .contentShape(Circle())
         }
         .accessibilityLabel(String(localized: "Menu de la séance", bundle: .module))

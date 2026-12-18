@@ -34,10 +34,10 @@ struct ProgramStepView: View {
     @ViewBuilder
     private func group(_ title: String, _ list: [ProgramChoice]) -> some View {
         if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PulseSpacing.s) {
                 Text(title)
                     .pulseEyebrow()
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, PulseSpacing.xs)
                     .accessibilityAddTraits(.isHeader)
                 PulseListCard {
                     ForEach(list) { choice in
@@ -116,7 +116,6 @@ struct RecommendedProgramCard: View {
                     }
                 }
             }
-            .overlay(shape.strokeBorder(isSelected ? Color(palette.accent) : .clear, lineWidth: 2))
             .contentShape(shape)
         }
         .buttonStyle(.plain)
@@ -124,7 +123,8 @@ struct RecommendedProgramCard: View {
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
-    /// Le nom et le badge « Recommandé » sur une ligne ; le badge passe sous le nom aux tailles d'accessibilité.
+    /// Le nom, le badge « Recommandé » et la coche du choix sur une ligne ; le badge passe sous le nom aux tailles
+    /// d'accessibilité.
     @ViewBuilder
     private func header(_ palette: AccentPalette) -> some View {
         let name = Text(choice.template.name.localized)
@@ -132,14 +132,19 @@ struct RecommendedProgramCard: View {
             .foregroundStyle(PulsePalette.text)
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
-                name
+                HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.s) {
+                    name
+                    Spacer(minLength: 0)
+                    OnboardingSelectionMark(isSelected: isSelected)
+                }
                 recommendedBadge(palette)
             }
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.s) {
                 name
                 Spacer(minLength: 0)
                 recommendedBadge(palette)
+                OnboardingSelectionMark(isSelected: isSelected)
             }
         }
     }
@@ -160,15 +165,13 @@ struct ProgramChoiceRow: View {
     let choice: ProgramChoice
     let isSelected: Bool
     let onSelect: () -> Void
-    @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let palette = PulsePalette.accent(for: theme)
         Button(action: onSelect) {
-            HStack(spacing: 12) {
+            HStack(spacing: PulseSpacing.m) {
                 if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.s) {
                         texts
                         MiniWeekRow(days: choice.plan.week)
                     }
@@ -178,11 +181,9 @@ struct ProgramChoiceRow: View {
                     Spacer(minLength: 8)
                     MiniWeekRow(days: choice.plan.week)
                 }
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isSelected ? Color(palette.accent) : PulsePalette.muted)
+                OnboardingSelectionMark(isSelected: isSelected)
             }
-            .pulseListRow(tinted: isSelected)
+            .pulseListRow()
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
@@ -191,7 +192,7 @@ struct ProgramChoiceRow: View {
     }
 
     private var texts: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(choice.template.name.localized)
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(PulsePalette.text)
@@ -216,6 +217,9 @@ struct MiniWeekRow: View {
         .accessibilityHidden(true)
     }
 
+    /// Une case de 15 pt, à taille fixe : sept cases qui suivraient Dynamic Type déborderaient de la ligne, et la ligne lit
+    /// déjà la semaine en mots. D'où un pictogramme de 8 pt et un rayon de 4, sous l'échelle des rayons (`radiusMicro` ferait
+    /// de la case un rond).
     @ViewBuilder
     private func cell(_ kind: WeekPreviewDay.Kind) -> some View {
         let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
@@ -250,8 +254,8 @@ struct WeekPreviewRow: View {
     }
 
     private func cell(_ day: WeekPreviewDay) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 9, style: .continuous)
-        return VStack(spacing: 2) {
+        let shape = RoundedRectangle(cornerRadius: PulseMetrics.radiusMicro, style: .continuous)
+        return VStack(spacing: PulseSpacing.xxs) {
             Text(day.weekday.onboardingInitial)
                 .font(.system(.footnote, weight: .bold))
             if let systemImage = day.kind.systemImage {
@@ -289,9 +293,12 @@ struct WeekPreviewRow: View {
 /// La légende des aperçus de semaine : un pictogramme par type de jour, avec son nom. Les cartes la lisent déjà jour par jour à
 /// VoiceOver, la légende est donc masquée.
 struct WeekPreviewLegend: View {
+    /// La case du repos grandit avec le texte de la légende, comme les pictogrammes voisins.
+    @ScaledMetric(relativeTo: .footnote) private var restMarkSize: CGFloat = 14
+
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { items }
+            HStack(spacing: PulseSpacing.l) { items }
             VStack(alignment: .leading, spacing: 6) { items }
         }
         .font(.footnote)
@@ -309,9 +316,10 @@ struct WeekPreviewLegend: View {
             if let image = WeekPreviewDay.Kind.run.systemImage { Image(systemName: image) }
         }
         item(WeekPreviewDay.Kind.rest.localizedName.capitalized) {
+            // Un rayon de 3, sous l'échelle des rayons : la case de 14 pt reste un carré, comme les cases des semaines.
             RoundedRectangle(cornerRadius: 3, style: .continuous)
                 .strokeBorder(PulsePalette.muted.opacity(0.6), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-                .frame(width: 14, height: 14)
+                .frame(width: restMarkSize, height: restMarkSize)
         }
     }
 

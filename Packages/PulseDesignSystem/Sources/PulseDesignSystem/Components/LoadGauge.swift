@@ -43,7 +43,7 @@ public struct LoadGauge: View {
                 let zone = Self.zone(for: fraction)
                 let lit = fraction <= position
                 if zone == 0 {
-                    context.stroke(dot, with: .color(PulsePalette.text2.opacity(lit ? 0.9 : 0.45)), lineWidth: 1)
+                    context.stroke(dot, with: .color(lit ? PulsePalette.text2.opacity(0.9) : PulsePalette.faint), lineWidth: 1)
                 } else {
                     context.fill(dot, with: .color(Self.zoneColors[zone].opacity(lit ? 1 : 0.4)))
                 }
