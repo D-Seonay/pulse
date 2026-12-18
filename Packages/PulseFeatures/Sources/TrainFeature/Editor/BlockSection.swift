@@ -37,7 +37,7 @@ struct BlockSection: View {
 }
 
 /// La feuille du bloc : la durée (4 à 8 semaines), le lundi de départ (le lundi prochain par défaut), ce que fait chaque semaine,
-/// et « Retirer le bloc » quand il existe.
+/// et « Retirer le bloc » quand il existe, qui demande confirmation.
 struct BlockEditorSheet: View {
     let model: ProgramEditorModel
     let onSave: (Int, Date) -> Void
@@ -76,18 +76,7 @@ struct BlockEditorSheet: View {
                 }
                 .listRowBackground(PulsePalette.surface)
                 if model.program?.block != nil {
-                    Section {
-                        Button(String(localized: "Retirer le bloc", bundle: .module), role: .destructive) {
-                            onRemove()
-                            dismiss()
-                        }
-                        .frame(minHeight: 44)
-                        .accessibilityIdentifier(TrainIdentifiers.blockRemove)
-                    } footer: {
-                        Text(String(localized: "Tes séances avancent de nouveau séance par séance, sans semaines de bloc.",
-                                    bundle: .module))
-                    }
-                    .listRowBackground(PulsePalette.surface)
+                    removeSection
                 }
             }
             .scrollContentBackground(.hidden)
@@ -107,6 +96,23 @@ struct BlockEditorSheet: View {
                 }
             }
         }
+    }
+
+    /// « Retirer le bloc », après confirmation (issue #330) : un bloc commencé ne se relance pas au même lundi.
+    private var removeSection: some View {
+        Section {
+            ConfirmedRemoveButton(String(localized: "Retirer le bloc", bundle: .module),
+                                  question: String(localized: "Retirer le bloc ?", bundle: .module),
+                                  message: TrainText.blockRemovalMessage(model.blockSummary)) {
+                onRemove()
+                dismiss()
+            }
+            .frame(minHeight: 44)
+            .accessibilityIdentifier(TrainIdentifiers.blockRemove)
+        } footer: {
+            Text(String(localized: "Tes séances avancent de nouveau séance par séance, sans semaines de bloc.", bundle: .module))
+        }
+        .listRowBackground(PulsePalette.surface)
     }
 
     /// Les lundis proposés, avec le début d'un bloc déjà commencé s'il est plus ancien.
