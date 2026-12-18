@@ -93,7 +93,7 @@ struct StatsTileGrid: View {
 /// pas de ligne.
 struct StatsTileRow: View {
     let tiles: [StatsTileContent]
-    /// Les lignes d'un titre dans une ligne de trois : deux quand les titres sont longs (« Meilleure série »).
+    /// Les lignes d'un titre dans une ligne de trois : deux quand les titres sont longs (« Record d'affilée »).
     var compactTitleLines = 1
 
     var body: some View {

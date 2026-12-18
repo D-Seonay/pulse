@@ -40,7 +40,7 @@ struct ProfileTiles: View {
     private var streakTile: ProfileTileContent {
         let weeks = summary.streakWeeks
         return ProfileTileContent(
-            title: String(localized: "Série en cours", bundle: .module),
+            title: String(localized: "D'affilée", bundle: .module),
             value: summary.sessionsTotal > 0 ? "\(weeks)" : nil,
             unit: ProfileText.weeksUnit(weeks),
             spoken: ProfileText.weeks(weeks),
