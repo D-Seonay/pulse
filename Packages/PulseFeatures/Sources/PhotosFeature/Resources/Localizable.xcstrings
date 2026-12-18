@@ -653,6 +653,22 @@
         }
       }
     },
+    "Export en cours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporting"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export en cours"
+          }
+        }
+      }
+    },
     "Exporter les photos de corps" : {
       "localizations" : {
         "en" : {

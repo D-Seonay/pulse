@@ -20,7 +20,7 @@ struct CatchUpPrompt: View {
             if let error {
                 Text(error)
                     .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
+                    .foregroundStyle(PulsePalette.bad)
             }
             Divider()
         }

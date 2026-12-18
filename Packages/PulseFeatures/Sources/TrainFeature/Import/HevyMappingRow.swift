@@ -27,7 +27,7 @@ struct HevyMappingRow: View {
                             .foregroundStyle(isIgnored ? PulsePalette.text2 : PulsePalette.text)
                             .multilineTextAlignment(.leading)
                         if needsReview {
-                            Badge(text: String(localized: "À vérifier", bundle: .module), color: PulsePalette.warn)
+                            Badge(text: String(localized: "À vérifier", bundle: .module), color: PulsePalette.text2)
                         }
                     }
                 }

@@ -130,7 +130,7 @@ public struct SessionDetailView: View {
                         Badge(text: String(localized: "Hevy", bundle: .module), color: PulsePalette.text2)
                     }
                     if session.status == .abandoned {
-                        Badge(text: String(localized: "Abandonnée", bundle: .module), color: PulsePalette.warn)
+                        Badge(text: String(localized: "Abandonnée", bundle: .module), color: PulsePalette.text2)
                     }
                 }
                 Text(model.summaryText)

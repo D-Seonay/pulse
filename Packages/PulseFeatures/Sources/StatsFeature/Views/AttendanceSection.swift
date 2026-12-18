@@ -172,7 +172,7 @@ private struct AttendanceMatrixCard: View {
         .accessibilityHidden(true)
     }
 
-    /// « Lundi en haut · Moins ○ ● ● ● ● Plus » : le sens de lecture et l'échelle d'encre ; sur deux lignes quand elle ne tient
+    /// « Lundi en haut · Charge : moins ○ ● ● ● ● plus » : le sens de lecture et l'échelle d'encre ; sur deux lignes quand elle ne tient
     /// pas. Puis la marque neutre des autres entraînements d'Apple Santé, quand la grille en montre.
     private var legend: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -205,11 +205,11 @@ private struct AttendanceMatrixCard: View {
 
     @ViewBuilder
     private var scale: some View {
-        Text(String(localized: "Moins", bundle: .module))
+        Text(String(localized: "Charge : moins", bundle: .module))
         ForEach(0..<StatsInk.attendanceOpacities.count, id: \.self) { level in
             AttendanceDot(level: level).frame(width: swatch)
         }
-        Text(String(localized: "Plus", bundle: .module))
+        Text(String(localized: "plus", bundle: .module))
     }
 }
 

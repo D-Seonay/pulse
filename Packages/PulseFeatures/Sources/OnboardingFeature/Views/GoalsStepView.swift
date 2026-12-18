@@ -28,11 +28,12 @@ struct GoalsStepView: View {
     }
 
     private var sessionsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            OnboardingSectionTitle(String(localized: "Séances par semaine", bundle: .module))
+        let title = String(localized: "Séances par semaine", bundle: .module)
+        return VStack(alignment: .leading, spacing: 10) {
+            OnboardingSectionTitle(title)
             ChoicePills(
                 options: (2...6).map { (value: $0, label: String($0)) },
-                selection: model.optionalBinding(\.trainingDaysPerWeek),
+                selection: model.optionalBinding(\.trainingDaysPerWeek), groupLabel: title,
                 spokenLabel: { OnboardingCopy.sessionsPerWeekLabel($0) })
         }
     }

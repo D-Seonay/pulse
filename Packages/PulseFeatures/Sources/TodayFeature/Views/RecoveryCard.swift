@@ -114,6 +114,7 @@ struct RecoveryCard: View {
                 Text(String(localized: "Lecture d'Apple Santé…", bundle: .module))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.opalMuted)
+                    .opalClearing()
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
@@ -123,6 +124,7 @@ struct RecoveryCard: View {
                 .foregroundStyle(PulsePalette.opalMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .opalClearing()
                 .frame(maxWidth: .infinity)
         }
     }

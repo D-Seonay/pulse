@@ -1009,6 +1009,22 @@
         }
       }
     },
+    "Elle est retirée de la séance avec ce qui a été saisi. Ça ne se défait pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be removed from the workout with everything you entered. This can't be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle est retirée de la séance avec ce qui a été saisi. Ça ne se défait pas."
+          }
+        }
+      }
+    },
     "Enregistrer sans évaluer l'effort" : {
       "localizations" : {
         "en" : {
@@ -1053,6 +1069,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Répétitions encore possibles : 10 = aucune, 9 = 1, 8 = 2, 7 = 3, 6 = 4"
+          }
+        }
+      }
+    },
+    "Supprimer cette série validée ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this completed set?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette série validée ?"
           }
         }
       }

@@ -58,11 +58,13 @@ private struct PulseButtonBody: View {
             }
     }
 
+    /// Un bouton secondaire ou lien au rôle destructif s'écrit dans le signal : supprimer ou archiver se distingue d'un bouton
+    /// neutre (issue #330). Le bouton principal n'est jamais destructif.
     private func foreground(_ palette: AccentPalette) -> Color {
         switch kind {
         case .primary: Color(palette.accentInk)
-        case .secondary: PulsePalette.text
-        case .link: Color(palette.accent)
+        case .secondary: configuration.role == .destructive ? PulsePalette.signal : PulsePalette.text
+        case .link: configuration.role == .destructive ? PulsePalette.signal : Color(palette.accent)
         }
     }
 

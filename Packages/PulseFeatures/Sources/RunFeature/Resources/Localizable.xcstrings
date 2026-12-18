@@ -1013,6 +1013,22 @@
         }
       }
     },
+    "Passer au bloc suivant ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip to the next block?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au bloc suivant ?"
+          }
+        }
+      }
+    },
     "Pause" : {
       "localizations" : {
         "en" : {
@@ -1939,6 +1955,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les réglages de Pulse dans iOS, où activer la position exacte"
+          }
+        }
+      }
+    },
+    "« %@ » se termine maintenant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ends now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » se termine maintenant."
           }
         }
       }

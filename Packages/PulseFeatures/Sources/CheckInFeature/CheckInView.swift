@@ -272,6 +272,7 @@ public struct CheckInQuestions: View {
             Text(String(localized: "Réponds aux trois questions", bundle: .module))
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.opalMuted)
+                .opalClearing()
         }
     }
 

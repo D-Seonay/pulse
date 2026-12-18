@@ -41,18 +41,19 @@ struct PainFollowUpCard: View {
     /// Les trois réponses côte à côte, empilées quand elles ne tiennent pas sur une ligne.
     private var answers: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { buttons }
-            VStack(spacing: 8) { buttons }
+            HStack(spacing: 8) { buttons(lineLimit: 1) }
+            // Empilées, les réponses passent à la ligne plutôt que d'être coupées (« Pareil ou pire » aux grandes tailles).
+            VStack(spacing: 8) { buttons(lineLimit: nil) }
         }
         .disabled(isAnswering)
     }
 
     @ViewBuilder
-    private var buttons: some View {
+    private func buttons(lineLimit: Int?) -> some View {
         ForEach(PainFollowUpAnswer.allCases, id: \.self) { answer in
             Button(answer.label(for: episode.area)) { onAnswer(answer) }
                 .buttonStyle(SecondaryButtonStyle())
-                .lineLimit(1)
+                .lineLimit(lineLimit)
                 .accessibilityIdentifier(TodayIdentifiers.painAnswer(answer))
         }
     }

@@ -147,6 +147,20 @@ private struct LoadRatioCard: View {
                           yEnd: .value(String(localized: "Haut de la zone optimale", bundle: .module), 1.3))
                 .foregroundStyle(StatsInk.zone)
                 .accessibilityHidden(true)
+            // Le fond pâle ne se voit pas seul (1,15:1) : ses deux bords sont tracés à 3:1 et la zone est nommée, comme le risque.
+            ForEach([0.8, 1.3], id: \.self) { edge in
+                RuleMark(y: .value(String(localized: "Zone optimale", bundle: .module), edge))
+                    .foregroundStyle(StatsInk.light)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                    .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                        if edge == 1.3 {
+                            Text(String(localized: "0,8–1,3 optimal", bundle: .module))
+                                .pulseEyebrow(PulsePalette.text2)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .accessibilityHidden(true)
+            }
             RuleMark(y: .value(String(localized: "Risque", bundle: .module), 1.5))
                 .foregroundStyle(PulsePalette.signal)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))

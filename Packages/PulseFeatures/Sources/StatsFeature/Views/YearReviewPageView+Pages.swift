@@ -13,7 +13,7 @@ extension YearReviewPageView {
                 YearReveal(order: 1, duration: YearRevealTiming.countDuration) { progress in
                     VStack(alignment: .leading, spacing: 4) {
                         figureText(YearCountUp.partial("\(records.beaten)", progress: progress), size: 112,
-                                   numberColor: PulsePalette.signal)
+                                   numberColor: PulsePalette.gold)
                             .scaleEffect(1 + 0.12 * sin(.pi * progress), anchor: .bottomLeading)
                         Text(YearReviewText.recordsBeatenWord(records.beaten))
                             .pulseEyebrow(PulsePalette.text2)
@@ -79,7 +79,7 @@ extension YearReviewPageView {
                                 figureText(YearCountUp.partial(YearReviewText.sets(load.sets), progress: progress), size: 30)
                             }
                             DotBar(fraction: most > 0 ? progress * load.sets / most : 0,
-                                   color: index == 0 ? PulsePalette.signal : PulsePalette.ink)
+                                   color: PulsePalette.ink)
                         }
                     }
                 }

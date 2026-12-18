@@ -45,7 +45,7 @@ struct HistoryRow: View {
                 Badge(text: String(localized: "Hevy", bundle: .module), color: PulsePalette.text2)
             }
             if line.isAbandoned {
-                Badge(text: String(localized: "Abandonnée", bundle: .module), color: PulsePalette.warn)
+                Badge(text: String(localized: "Abandonnée", bundle: .module), color: PulsePalette.text2)
             }
             if !dynamicTypeSize.isAccessibilitySize {
                 Spacer(minLength: 0)

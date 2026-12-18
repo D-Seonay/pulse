@@ -192,12 +192,14 @@ public struct BodyPhotosScreen: View {
                             Label(PhotoText.export, systemImage: "folder")
                                 .foregroundStyle(PulsePalette.text)
                             Spacer(minLength: 8)
-                            if model.isExporting { ProgressView() }
+                            if model.isExporting { ProgressView().accessibilityHidden(true) }
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    // L'indicateur ne se lit pas seul : l'export en cours est dit avec le bouton.
+                    .accessibilityValue(model.isExporting ? String(localized: "Export en cours", bundle: .module) : "")
                     .disabled(model.days.isEmpty || model.isExporting || model.isAuthenticating)
                     note(PhotoText.exportNote)
                     Divider().overlay(PulsePalette.line)

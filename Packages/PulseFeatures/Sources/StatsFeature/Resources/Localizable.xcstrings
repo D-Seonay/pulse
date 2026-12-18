@@ -43,6 +43,22 @@
         }
       }
     },
+    "%@ (%@)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (%@)"
+          }
+        }
+      }
+    },
     "%@ : %@" : {
       "localizations" : {
         "en" : {
@@ -1317,6 +1333,22 @@
         }
       }
     },
+    "0,8–1,3 optimal" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0.8–1.3 optimal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0,8–1,3 optimal"
+          }
+        }
+      }
+    },
     "1 jour d'entraînement" : {
       "localizations" : {
         "en" : {
@@ -1689,6 +1721,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "What you moved this year."
+          }
+        }
+      }
+    },
+    "Charge : moins" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load: less"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge : moins"
           }
         }
       }
@@ -2301,6 +2349,70 @@
         }
       }
     },
+    "charge forte" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "very high load"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "charge forte"
+          }
+        }
+      }
+    },
+    "charge légère" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "light load"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "charge légère"
+          }
+        }
+      }
+    },
+    "charge moyenne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moderate load"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "charge moyenne"
+          }
+        }
+      }
+    },
+    "charge soutenue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "high load"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "charge soutenue"
+          }
+        }
+      }
+    },
     "d'après ta VO2 max" : {
       "localizations" : {
         "en" : {
@@ -2395,6 +2507,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "training days"
+          }
+        }
+      }
+    },
+    "plus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "more"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus"
           }
         }
       }
@@ -4159,22 +4287,6 @@
         }
       }
     },
-    "Moins" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Less"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Moins"
-          }
-        }
-      }
-    },
     "Moyenne à ton âge" : {
       "localizations" : {
         "en" : {
@@ -4459,22 +4571,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Right on your goal"
-          }
-        }
-      }
-    },
-    "Plus" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "More"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus"
           }
         }
       }
