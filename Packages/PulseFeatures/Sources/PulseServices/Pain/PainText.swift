@@ -83,7 +83,8 @@ extension PainFollowUpAnswer {
     /// zone de la question : « Guérie » pour l'épaule.
     public func label(for area: PainArea) -> String {
         switch self {
-        case .healed: area == .shoulders ? String(localized: "Guérie", bundle: .module) : String(localized: "Guéri", bundle: .module)
+        case .healed where area == .shoulders: String(localized: "Guérie", bundle: .module)
+        case .healed: String(localized: "Guéri", bundle: .module)
         case .better: String(localized: "Un peu mieux", bundle: .module)
         case .same: String(localized: "Pareil ou pire", bundle: .module)
         }
