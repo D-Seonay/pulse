@@ -1,9 +1,12 @@
 import PulseDesignSystem
 import PulseDomain
 import SwiftUI
+import WidgetKit
 
 /// The small home-screen widget for consistency (mock-up `ios-accueil`): flame, number of weeks, the week's dots with their
 /// weekday initials, and progress as « 3 sur 5 cette semaine ».
+/// Tout suit le `foregroundStyle` de l'environnement, points compris : l'extension pose l'encre du thème sur le dégradé, et le
+/// premier plan du système en mode teinté, transparent ou en veille. Le nombre et les points vont dans le groupe d'accent.
 public struct StreakWidgetSmallView: View {
     private let content: StreakWidgetContent
 
@@ -21,10 +24,12 @@ public struct StreakWidgetSmallView: View {
 struct StreakWidgetSmallViewBody: View {
     let content: StreakWidgetContent
 
-    /// The upcoming ring and the rest dash must reach at least 3:1 on the gradient, in both appearances (measured with the
-    /// widget ink on the middle of the gradient: 3.5:1 and more).
+    /// L'anneau d'un jour à venir et le tiret du repos, à l'encre du premier plan (`.foreground`, jamais `Color.primary`, qui
+    /// ignorerait l'encre posée par l'extension) : 3,5:1 et plus d'un bout à l'autre du dégradé, dans les deux apparences.
     private static let upcomingRingOpacity = 0.6
     private static let restDashOpacity = 0.6
+    /// Le jour même : un disque pâle sous son anneau plein.
+    private static let todayFillOpacity = 0.35
 
     @ScaledMetric(relativeTo: .caption) private var headerSize = 12
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 44
@@ -37,8 +42,10 @@ struct StreakWidgetSmallViewBody: View {
             header
             Spacer(minLength: 4)
             streakNumber
+                .widgetAccentable()
             Spacer(minLength: 8)
             weekDots
+                .widgetAccentable()
             Spacer(minLength: 4)
             footer
         }
@@ -95,24 +102,27 @@ struct StreakWidgetSmallViewBody: View {
         switch state {
         case .completed:
             Circle()
-                .fill(Color.primary)
+                .fill(.foreground)
                 .frame(width: 14, height: 14)
         case .today:
-            Circle()
-                .fill(Color.primary.opacity(0.35))
-                .overlay(
-                    Circle()
-                        .strokeBorder(Color.primary, lineWidth: 2)
-                )
-                .frame(width: 14, height: 14)
+            ZStack {
+                Circle()
+                    .fill(.foreground)
+                    .opacity(Self.todayFillOpacity)
+                Circle()
+                    .strokeBorder(.foreground, lineWidth: 2)
+            }
+            .frame(width: 14, height: 14)
         case .upcoming:
             Circle()
-                .strokeBorder(Color.primary.opacity(Self.upcomingRingOpacity), lineWidth: 1.5)
+                .strokeBorder(.foreground, lineWidth: 1.5)
+                .opacity(Self.upcomingRingOpacity)
                 .frame(width: 14, height: 14)
         case .rest:
             // A dash on its own: inside a ring it looked like an upcoming day.
             Rectangle()
-                .fill(Color.primary.opacity(Self.restDashOpacity))
+                .fill(.foreground)
+                .opacity(Self.restDashOpacity)
                 .frame(width: 8, height: 2)
                 .frame(width: 14, height: 14)
         }
@@ -142,6 +152,16 @@ struct StreakWidgetSmallViewBody: View {
             in: RoundedRectangle(cornerRadius: 22)
         )
         .padding()
+}
+
+// Le premier plan du système, sans le dégradé : ce que l'extension pose en StandBy, teinté ou transparent.
+#Preview("Petit Streak Widget, monochrome sans fond") {
+    StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
+        .foregroundStyle(.primary)
+        .padding(16)
+        .frame(width: 158, height: 158)
+        .background(.black)
+        .environment(\.colorScheme, .dark)
 }
 
 #Preview("Petit Streak Widget, accessibilité 3") {

@@ -20,7 +20,9 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
     public var isLightened: Bool
     public var isRest: Bool
     public var metaText: String
-    public var buttonText: String
+    /// Le libellé de l'action du widget moyen : « Démarrer » sur le bouton qui lance la séance, « Ouvrir Pulse » sur la ligne qui
+    /// ouvre seulement l'app (jour de repos, séance pas encore prête).
+    public var actionText: String
     public var muscleLevels: [MuscleMapRegion: Int]
     public var accessoryTitle: String
     public var accessorySubtitle: String
@@ -32,13 +34,19 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
     /// Faux sans instantané du jour : le widget invite à ouvrir l'app au lieu de montrer une séance.
     public var isReady: Bool
 
+    /// Vrai quand il y a une séance à lancer : le widget moyen montre alors un vrai bouton « Démarrer », qui lance la séance sans
+    /// passer par l'accueil. Sinon (repos, séance pas prête), une simple ligne « Ouvrir Pulse », sans air de bouton.
+    public var startsSession: Bool {
+        isReady && !isRest
+    }
+
     public init(
         title: String,
         isAdjusted: Bool,
         isLightened: Bool,
         isRest: Bool,
         metaText: String,
-        buttonText: String,
+        actionText: String,
         muscleLevels: [MuscleMapRegion: Int],
         accessoryTitle: String,
         accessorySubtitle: String,
@@ -53,7 +61,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
         self.isLightened = isLightened
         self.isRest = isRest
         self.metaText = metaText
-        self.buttonText = buttonText
+        self.actionText = actionText
         self.muscleLevels = muscleLevels
         self.accessoryTitle = accessoryTitle
         self.accessorySubtitle = accessorySubtitle
@@ -79,7 +87,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
                 isLightened: false,
                 isRest: true,
                 metaText: restMeta,
-                buttonText: String(localized: "Voir", bundle: .module),
+                actionText: String(localized: "Ouvrir Pulse", bundle: .module),
                 muscleLevels: [:],
                 accessoryTitle: restTitle,
                 accessorySubtitle: restMeta,
@@ -104,7 +112,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
             isLightened: snapshot.isLightened,
             isRest: false,
             metaText: meta,
-            buttonText: String(localized: "Démarrer", bundle: .module),
+            actionText: String(localized: "Démarrer", bundle: .module),
             muscleLevels: levels,
             accessoryTitle: sessionTitle,
             accessorySubtitle: meta,
@@ -132,7 +140,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
             isLightened: true,
             isRest: false,
             metaText: meta,
-            buttonText: String(localized: "Démarrer", bundle: .module),
+            actionText: String(localized: "Démarrer", bundle: .module),
             muscleLevels: defaultMuscleLevels(for: title),
             accessoryTitle: title,
             accessorySubtitle: sub,
@@ -148,7 +156,7 @@ public struct TodaySessionWidgetContent: Sendable, Equatable {
         let hint = WidgetPlanningText.openToUpdate
         return TodaySessionWidgetContent(
             title: title, isAdjusted: false, isLightened: false, isRest: false, metaText: hint,
-            buttonText: String(localized: "Ouvrir Pulse", bundle: .module), muscleLevels: [:],
+            actionText: String(localized: "Ouvrir Pulse", bundle: .module), muscleLevels: [:],
             accessoryTitle: displayName, accessorySubtitle: title, accessoryDetail: hint, inlineText: title,
             accessibilityLabel: String(localized: "Séance du jour pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module),
             isReady: false)

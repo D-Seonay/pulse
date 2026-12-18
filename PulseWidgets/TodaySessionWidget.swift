@@ -1,3 +1,4 @@
+import AppIntents
 import PulseDesignSystem
 import PulseDomain
 import SwiftUI
@@ -5,6 +6,9 @@ import WidgetFeature
 import WidgetKit
 
 /// Le widget « Séance du jour » : moyen sur l'accueil, rectangulaire et en ligne sur l'écran verrouillé.
+/// Sur le moyen, « Démarrer » est un vrai bouton : il lance l'intention du contrôle du Centre de contrôle
+/// (`LaunchTodaySessionIntent`), qui ouvre Pulse sur `start-session` et lance la séance (ou rouvre celle en cours). Le reste du
+/// widget ouvre l'accueil.
 struct TodaySessionWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: TodaySessionWidgetContent.kind, provider: TodaySessionTimelineProvider()) { entry in
@@ -38,7 +42,12 @@ private struct TodaySessionWidgetEntryView: View {
             Label(entry.content.inlineText, systemImage: inlineIcon)
                 .accessibilityLabel(entry.content.accessibilityLabel)
         default:
-            TodaySessionWidgetMediumView(content: entry.content)
+            TodaySessionWidgetMediumView(content: entry.content) { label in
+                Button(intent: LaunchTodaySessionIntent()) {
+                    label
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
@@ -65,6 +74,8 @@ private struct TodaySessionWidgetEntryView: View {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))
+    // Sans séance prête : une ligne « Ouvrir Pulse » à la place du bouton.
+    TodaySessionEntry(date: .now, content: .make(snapshot: nil, at: .now, calendar: .current))
 }
 
 #Preview("Rectangulaire Séance", as: .accessoryRectangular) {

@@ -15,7 +15,8 @@ struct TodaySessionWidgetContentTests {
         #expect(content.isAdjusted)
         #expect(content.isLightened)
         #expect(!content.isRest)
-        #expect(content.buttonText == "Démarrer")
+        #expect(content.actionText == "Démarrer")
+        #expect(content.startsSession, "Une séance à lancer : un vrai bouton « Démarrer »")
         #expect(content.accessoryTitle == "Push")
         #expect(content.accessorySubtitle == "allégée", "Sans détail dans l'instantané, pas de chiffres inventés")
         #expect(content.accessoryDetail == "Allégée selon ta forme")
@@ -49,6 +50,8 @@ struct TodaySessionWidgetContentTests {
         #expect(content.muscleLevels.isEmpty)
         #expect(content.accessorySubtitle == "Récupération active")
         #expect(content.inlineText == "Jour de repos")
+        #expect(!content.startsSession, "Rien à lancer un jour de repos : pas de bouton")
+        #expect(content.actionText == "Ouvrir Pulse")
     }
 
     /// Sans instantané du jour, le widget ne montre pas la séance d'exemple comme si elle était prévue.
@@ -61,6 +64,7 @@ struct TodaySessionWidgetContentTests {
         #expect(!missing.isReady && !missing.isAdjusted && !missing.isRest)
         #expect(missing.title == "Séance pas encore prête")
         #expect(missing.muscleLevels.isEmpty)
+        #expect(!missing.startsSession && missing.actionText == "Ouvrir Pulse")
         #expect(missing.accessibilityLabel == "Séance du jour pas encore prête. Ouvre Pulse pour la mettre à jour")
         #expect(TodaySessionWidgetContent.make(snapshot: stale, at: now, calendar: calendar).isReady)
     }

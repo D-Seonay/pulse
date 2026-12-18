@@ -22,6 +22,7 @@ private struct StreakWidgetEntryView: View {
 
     @Environment(\.widgetFamily) private var family
     @Environment(\.widgetRenderingMode) private var renderingMode
+    @Environment(\.showsWidgetContainerBackground) private var showsBackground
     @Environment(\.pulseTheme) private var theme
 
     var body: some View {
@@ -42,9 +43,15 @@ private struct StreakWidgetEntryView: View {
             Label(entry.content.inlineText, systemImage: "flame.fill")
                 .accessibilityLabel(entry.content.accessibilityLabel)
         default:
+            // L'encre du thème sur son dégradé. Sans le dégradé (StandBy) ou teinté, cette encre (noire en sombre) tomberait sur le
+            // noir : le premier plan du système la remplace, points de la semaine compris.
             let palette = PulsePalette.accent(for: theme)
+            let keepsInk = WidgetAppearancePolicy.keepsBackgroundInk(
+                isFullColor: renderingMode == .fullColor,
+                showsBackground: showsBackground
+            )
             StreakWidgetSmallView(content: entry.content)
-                .foregroundStyle(renderingMode == .fullColor ? Color(palette.accentInk) : .primary)
+                .foregroundStyle(keepsInk ? AnyShapeStyle(Color(palette.accentInk)) : AnyShapeStyle(.primary))
         }
     }
 
