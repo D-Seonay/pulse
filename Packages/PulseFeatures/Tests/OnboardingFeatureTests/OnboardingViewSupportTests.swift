@@ -123,6 +123,17 @@ struct OnboardingViewSupportTests {
     @Test func calibrationExplanationKeepsTheNotEnoughNightsText() {
         let explanation = OnboardingCopy.calibrationExplanation(healthSkipped: false)
         #expect(explanation.hasPrefix("Pulse n'a pas assez de nuits"))
+        // L'accès a pu être refusé sans que HealthKit le dise : la phrase dit où le vérifier, comme les Paramètres.
+        #expect(explanation.contains("Santé → Partage → Apps → Pulse"))
+    }
+
+    // MARK: - Notification
+
+    @Test func theNotificationNoteSaysWhereToTurnItOnLater() {
+        #expect(OnboardingCopy.notificationNote(isOn: true, declined: false) == nil)
+        #expect(OnboardingCopy.notificationNote(isOn: false, declined: false) == "Activable plus tard dans Profil › Paramètres.")
+        #expect(OnboardingCopy.notificationNote(isOn: false, declined: true)
+            == "Notifications refusées. Activables plus tard dans Profil › Paramètres.")
     }
 
     // MARK: - Ligne de base

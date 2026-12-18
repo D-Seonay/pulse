@@ -167,14 +167,14 @@ public struct BodyPhotosScreen: View {
         }
     }
 
-    // MARK: Réglages
+    // MARK: Options
 
     private var settings: some View {
         VStack(alignment: .leading, spacing: 10) {
             PulseSectionHeader(PhotoText.settingsTitle)
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 12) {
-                    Toggle(PhotoText.lockWithFaceID, isOn: lockBinding)
+                    Toggle(PhotoText.lock(with: .current), isOn: lockBinding)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(PulsePalette.text)
                         .disabled(!model.hasPasscode || model.isAuthenticating)

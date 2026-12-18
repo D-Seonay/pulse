@@ -218,6 +218,13 @@ import Testing
         #expect(TrainText.addSelectionSpoken(count: 3) == "Ajouter 3 exercices")
     }
 
+    /// Sans résultat, le bouton des filtres dit ce qu'il fait : il réinitialise les filtres, ou ferme la feuille.
+    @Test func filtersButtonSaysWhatItDoes() {
+        #expect(TrainText.libraryResultsAction(count: 12, canReset: true) == "Voir 12 exercices")
+        #expect(TrainText.libraryResultsAction(count: 0, canReset: true) == "Réinitialiser les filtres")
+        #expect(TrainText.libraryResultsAction(count: 0, canReset: false) == "Fermer")
+    }
+
     @Test func importRowsCountWithPluralsAndSpeakWithoutDots() {
         #expect(TrainText.mappingCounts(sessions: 1, sets: 1) == "1 séance · 1 série")
         #expect(TrainText.mappingCounts(sessions: 12, sets: 80) == "12 séances · 80 séries")

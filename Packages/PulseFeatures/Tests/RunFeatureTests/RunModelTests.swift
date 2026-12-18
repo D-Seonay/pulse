@@ -117,7 +117,7 @@ struct RunModelTests {
         #expect(stored.overallRPE == 8)
         #expect(stored.note == "Jambes lourdes")
 
-        // « Pas noté » : la séance repart sans RPE noté.
+        // « Pas évalué » : la séance repart sans RPE.
         recap.rpe = nil
         recap.note = ""
         #expect(await recap.save())

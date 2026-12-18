@@ -146,7 +146,7 @@ public final class ActivityDetailModel {
         }
         if let estimated = session.estimatedRPE {
             let value = PulseFormat.decimal(estimated, maxFractionDigits: 1)
-            rows.append(ActivityMetric(label: String(localized: "RPE estimé", bundle: .module), value: value, spokenValue: value))
+            rows.append(ActivityMetric(label: String(localized: "Effort estimé", bundle: .module), value: value, spokenValue: value))
         }
         return rows
     }

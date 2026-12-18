@@ -134,6 +134,11 @@ enum FitnessAgeText {
     }
     static var connectHealth: String { String(localized: "Connecter Apple Santé", bundle: .module) }
     static var noMeasurement: String { String(localized: "Aucune mesure de VO2 max sur les 90 derniers jours.", bundle: .module) }
+    /// Sur la carte, sous les puces de période de Stats : le chiffre vient des 90 derniers jours (`FitnessAge.windowDays`), pas
+    /// de la période choisie.
+    static var periodNote: String {
+        String(localized: "Tiré de tes mesures de VO2 max des 90 derniers jours, quelle que soit la période.", bundle: .module)
+    }
     static var watchHint: String {
         String(localized: """
         L'Apple Watch estime ta VO2 max pendant une marche, une course ou une randonnée en extérieur d'au moins 20 minutes.

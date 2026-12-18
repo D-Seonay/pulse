@@ -123,16 +123,6 @@
         }
       }
     },
-    "Aucun exercice" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No exercises"
-          }
-        }
-      }
-    },
     "Aucun exercice du catalogue n'en fait son muscle principal." : {
       "localizations" : {
         "en" : {
@@ -291,6 +281,38 @@
         }
       }
     },
+    "Famille de mouvement" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement pattern"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Famille de mouvement"
+          }
+        }
+      }
+    },
+    "Fermer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
     "Filtres" : {
       "localizations" : {
         "en" : {
@@ -369,16 +391,6 @@
         }
       }
     },
-    "Isolation" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Isolation"
-          }
-        }
-      }
-    },
     "Les deux côtés ensemble" : {
       "localizations" : {
         "en" : {
@@ -453,6 +465,22 @@
         }
       }
     },
+    "Réinitialiser les filtres" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset filters"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réinitialiser les filtres"
+          }
+        }
+      }
+    },
     "Série %@, %@" : {
       "localizations" : {
         "en" : {
@@ -465,6 +493,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Série %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Ton programme n'a encore aucune routine : « Nouvelle » en crée une." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your program has no routine yet: tap “New” to create one."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme n'a encore aucune routine : « Nouvelle » en crée une."
           }
         }
       }
@@ -949,6 +993,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show %@"
+          }
+        }
+      }
+    },
+    "rép." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "reps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rép."
           }
         }
       }
@@ -3957,22 +4017,6 @@
         }
       }
     },
-    "Noter l'effort (RPE)" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rate effort (RPE)"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Noter l'effort (RPE)"
-          }
-        }
-      }
-    },
     "Nouveau programme" : {
       "localizations" : {
         "en" : {
@@ -4161,22 +4205,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Par série · %@"
-          }
-        }
-      }
-    },
-    "Plan de mouvement" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movement pattern"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plan de mouvement"
           }
         }
       }
@@ -5733,22 +5761,6 @@
         }
       }
     },
-    "Unilatéral" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unilateral"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unilatéral"
-          }
-        }
-      }
-    },
     "Vers %@" : {
       "localizations" : {
         "en" : {
@@ -6085,22 +6097,6 @@
         }
       }
     },
-    "reps" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "reps"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "reps"
-          }
-        }
-      }
-    },
     "s" : {
       "localizations" : {
         "en" : {
@@ -6274,6 +6270,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Étape %lld : %@"
+          }
+        }
+      }
+    },
+    "Évaluer l'effort (RPE)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate effort (RPE)"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évaluer l'effort (RPE)"
           }
         }
       }

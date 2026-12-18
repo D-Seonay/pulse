@@ -205,9 +205,9 @@ private struct RangeSteppers: View {
         .frame(minHeight: 44)
     }
 
-    /// La valeur affichée et son unité : « 8 reps », « 30 s », « 20 min » pour une machine de cardio réglée à la minute.
+    /// La valeur affichée et son unité : « 8 rép. », « 30 s », « 20 min » pour une machine de cardio réglée à la minute.
     private func shown(_ value: Int) -> (value: Int, unit: String) {
-        guard held else { return (value, String(localized: "reps", bundle: .module)) }
+        guard held else { return (value, String(localized: "rép.", bundle: .module)) }
         if step == 60, SetDurationText.isInMinutes(value) { return (value / 60, "min") }
         return (value, String(localized: "s", bundle: .module))
     }

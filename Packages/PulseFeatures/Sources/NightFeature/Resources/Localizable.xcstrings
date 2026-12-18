@@ -33,7 +33,7 @@
         }
       }
     },
-    "%@ vs ta moyenne" : {
+    "%@ par rapport à ta moyenne" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -44,7 +44,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vs ta moyenne"
+            "value" : "%@ par rapport à ta moyenne"
           }
         }
       }

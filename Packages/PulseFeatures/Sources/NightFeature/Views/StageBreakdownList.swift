@@ -73,7 +73,7 @@ struct StageBreakdownList: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(PulsePalette.text)
             if let delta = row.delta {
-                Text(String(localized: "\(delta) vs ta moyenne", bundle: .module))
+                Text(String(localized: "\(delta) par rapport à ta moyenne", bundle: .module))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.muted)
             }

@@ -227,7 +227,8 @@ enum OnboardingCopy {
 
     /// Pourquoi le check-in remplace le score mesuré : Apple Santé ignoré à l'écran 2, ou pas assez de nuits pour la ligne de base.
     /// Apple Santé ignoré, l'accès se demandera depuis Pulse (« Connecter Apple Santé », dans les Paramètres) : iOS ne liste pas
-    /// l'app dans Réglages › Santé tant qu'elle ne l'a jamais demandé.
+    /// l'app dans Réglages › Santé tant qu'elle ne l'a jamais demandé. Accès demandé, il a pu être refusé sans que HealthKit le
+    /// dise : la phrase dit où le vérifier, comme les Paramètres.
     static func calibrationExplanation(healthSkipped: Bool) -> String {
         if healthSkipped {
             return String(
@@ -240,9 +241,19 @@ enum OnboardingCopy {
         return String(
             localized: """
                 Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, \
-                qu'un score mesuré remplacera dès que ta ligne de base sera prête.
+                qu'un score mesuré remplacera dès que ta ligne de base sera prête. Apple Santé ne dit pas à Pulse si l'accès \
+                est refusé : vérifie-le dans Santé → Partage → Apps → Pulse.
                 """,
             bundle: .module)
+    }
+
+    /// La phrase sous l'interrupteur de la notification du matin : rien tant qu'il est allumé ; éteint, où la rallumer ; refusée
+    /// par iOS, le refus en plus, au lieu de le passer sous silence.
+    static func notificationNote(isOn: Bool, declined: Bool) -> String? {
+        guard !isOn else { return nil }
+        return declined
+            ? String(localized: "Notifications refusées. Activables plus tard dans Profil › Paramètres.", bundle: .module)
+            : String(localized: "Activable plus tard dans Profil › Paramètres.", bundle: .module)
     }
 
     /// « Estimé » pour un score issu du check-in, « En calibration (9 nuits) » tant que la ligne de base VFC se construit.
@@ -285,6 +296,27 @@ enum OnboardingCopy {
     /// Le poids tapé dans l'unité de l'app, ramené en kilos pour le profil ; `nil` efface le poids.
     static func storedBodyWeight(_ displayed: Double?, units: PulseUnits) -> Double? {
         displayed.map { units.kilograms(displayed: $0) }
+    }
+
+    /// « Entre une taille entre 100 et 250 centimètres. » : les bornes des Paramètres (`HeightLimits`). En pieds et pouces, les
+    /// menus ramènent déjà la taille dans ces bornes.
+    static var invalidHeightMessage: String {
+        let range = HeightLimits.centimeters
+        let low = Int(range.lowerBound)
+        let high = Int(range.upperBound)
+        return String(localized: "Entre une taille entre \(low) et \(high) centimètres.", bundle: .module)
+    }
+
+    /// « Entre un poids entre 20 et 400 kilos. », « … entre 45 et 881 livres. » : les bornes d'une pesée
+    /// (`BodyService.weightRange`) dans l'unité du champ, arrondies vers l'intérieur en livres, pour qu'une valeur annoncée valide
+    /// le soit vraiment.
+    static func invalidWeightMessage(units: PulseUnits) -> String {
+        let range = BodyService.weightRange
+        let low = units.displayedWeightNumber(units.displayedWeight(kilograms: range.lowerBound).rounded(.up), maxFractionDigits: 0)
+        let high = units.displayedWeightNumber(units.displayedWeight(kilograms: range.upperBound).rounded(.down),
+                                               maxFractionDigits: 0)
+        let name = MeasureUnit(weightIn: units).spokenName
+        return String(localized: "Entre un poids entre \(low) et \(high) \(name).", bundle: .module)
     }
 
     /// « Ton score est prêt : 58 sur 100, fatigue modérée », suivi de « estimé » pour un score issu du check-in.

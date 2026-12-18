@@ -12,6 +12,10 @@ struct AttendanceSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
+            // Sous les puces de période : la plupart des chiffres de la vue ne les suivent pas. Sans séance, rien à préciser.
+            if attendance.sessionsTotal > 0 {
+                StatsNote(text: Self.periodNote)
+            }
             AttendanceMatrixCard(weeks: attendance.weeks, calendar: window.calendar)
             let tiles = [streakTile, bestTile, regularityTile]
             StatsTileRow(tiles: tiles, compactTitleLines: 2)
@@ -29,6 +33,15 @@ struct AttendanceSection: View {
     }
 
     private static var noSessionYet: String { String(localized: "aucune séance validée pour l'instant", bundle: .module) }
+
+    /// Ce que la période choisie change dans la vue : la régularité et l'heure habituelle seulement. La grille couvre toujours
+    /// 16 semaines, la série en cours et le record d'affilée tout l'historique (`AttendanceStats.make`).
+    static var periodNote: String {
+        String(localized: """
+            Seules la régularité et l'heure de début la plus fréquente suivent la période choisie ; la grille montre toujours \
+            les 16 dernières semaines.
+            """, bundle: .module)
+    }
 
     /// « 1 semaine », « 3 semaines » (et « 0 semaine »).
     static func weeksText(_ weeks: Int) -> String {

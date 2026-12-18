@@ -205,6 +205,20 @@ struct StatsEmptyNote: View {
     }
 }
 
+/// Une précision en petit : ce que la période choisie change ou non dans une vue, ou ce qu'un chiffre veut dire (« Charge =
+/// minutes × effort ressenti »).
+struct StatsNote: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption)
+            .foregroundStyle(PulsePalette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 /// La carte d'un graphique : son étiquette d'instrument, une valeur ou un chevron à droite, puis le graphique. Aux tailles d'accessibilité,
 /// la valeur passe sous le titre. `spokenTitle` dit le titre quand il porte une abréviation (« FC au repos »).
 struct StatsChartCard<Content: View>: View {

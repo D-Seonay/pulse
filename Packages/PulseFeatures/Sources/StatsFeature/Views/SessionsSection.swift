@@ -4,9 +4,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Séances (d'après Overload, `SPEC.md` §7.6) : le nombre de séances, le RPE moyen, la durée moyenne et les objectifs
-/// atteints sur la période, puis les zones de répétitions, les séries par type et les routines les plus faites. Les séances de
-/// musculation terminées seulement. Une tuile sans valeur ne prend pas de place en haut : une carte la nomme en bas de vue.
+/// La vue Séances (d'après Overload, `SPEC.md` §7.6) : le nombre de séances, l'effort moyen ressenti (le RPE), la durée
+/// moyenne et les objectifs atteints sur la période, puis les zones de répétitions, les séries par type et les routines les
+/// plus faites. Les séances de musculation terminées seulement. Une tuile sans valeur ne prend pas de place en haut : une
+/// carte la nomme en bas de vue.
 struct SessionsSection: View {
     let sessions: SessionStats
     let window: StatsWindow
@@ -40,14 +41,13 @@ struct SessionsSection: View {
     private var rpeTile: StatsTileContent {
         let days = window.period.days
         return StatsTileContent(
-            title: String(localized: "RPE moyen", bundle: .module),
+            title: String(localized: "Effort moyen ressenti", bundle: .module),
             value: sessions.averageRPE.map { PulseFormat.decimal($0.value, maxFractionDigits: 1) },
             details: sessions.averageRPE.map {
                 [StatsText.rpeDelta($0, days: days, previousSessions: sessions.sessionsInPreviousPeriod)]
             } ?? [],
             emptyReason: sessions.sessionsInPeriod == 0
                 ? Self.noSession : String(localized: "aucune série notée sur la période", bundle: .module),
-            spokenTitle: String(localized: "Effort moyen ressenti", bundle: .module),
             spokenDetails: sessions.averageRPE.map {
                 [StatsText.rpeDeltaSpoken($0, days: days, previousSessions: sessions.sessionsInPreviousPeriod)]
             })

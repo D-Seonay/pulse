@@ -2481,6 +2481,22 @@
         }
       }
     },
+    "Guérie" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Healed"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guérie"
+          }
+        }
+      }
+    },
     "Gêne" : {
       "localizations" : {
         "en" : {

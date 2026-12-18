@@ -16,10 +16,11 @@ public enum CheckInText {
         return String(localized: "\(title) : \(value), \(name)", bundle: .module)
     }
 
-    /// Le titre et la phrase de la bannière. Accès à Apple Santé déjà demandé : sans aucun signal de la nuit, la montre est sans
-    /// doute en cause ; avec un signal reçu mais pas assez pour un score, la bannière dit lequel et ce qui manque, au lieu
-    /// d'affirmer qu'il n'y a pas de données. Jamais demandé (étape passée à l'onboarding) : la bannière dit qu'Apple Santé n'est
-    /// pas connecté, sans parler d'une montre que la personne n'a peut-être pas. `missing` : les facteurs absents du calcul.
+    /// Le titre et la phrase de la bannière. Accès à Apple Santé déjà demandé : sans aucun signal de la nuit, la montre ou un
+    /// accès coupé (Apple Santé ne dit pas à Pulse qu'il est refusé) sont sans doute en cause ; avec un signal reçu mais pas
+    /// assez pour un score, la bannière dit lequel et ce qui manque, au lieu d'affirmer qu'il n'y a pas de données. Jamais
+    /// demandé (étape passée à l'onboarding) : la bannière dit qu'Apple Santé n'est pas connecté, sans parler d'une montre que
+    /// la personne n'a peut-être pas. `missing` : les facteurs absents du calcul.
     public static func banner(healthRequested: Bool,
                               missing: [Factor] = Factor.allCases) -> (title: String, message: String) {
         guard healthRequested else {
@@ -30,9 +31,11 @@ public enum CheckInText {
         }
         let received = Factor.allCases.filter { !missing.contains($0) }
         guard !received.isEmpty else {
-            return (String(localized: "Pas de données de nuit", bundle: .module),
-                    String(localized: "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération.",
-                           bundle: .module))
+            let message = String(localized: """
+                Montre déchargée ou non portée, ou accès à Apple Santé coupé ? \
+                Trois questions suffisent pour estimer ta récupération.
+                """, bundle: .module)
+            return (String(localized: "Pas de données de nuit", bundle: .module), message)
         }
         let names = received.map(receivedName).formatted(.list(type: .and).locale(PulseLocale.current))
         // Le sommeil seul suffit à un score (`RecoveryCalculator.isEnoughForScore`) : ce qui manque, c'est presque toujours la
@@ -66,6 +69,20 @@ public enum CheckInText {
     /// Vrai quand la bannière s'affiche : toujours, sauf si la personne a dit ne pas avoir de montre.
     public static func showsBanner(noWatch: Bool) -> Bool {
         !noWatch
+    }
+
+    /// Vrai quand la bannière offre « Vérifier l'accès » : accès déjà demandé et aucun signal de la nuit, le cas où l'accès
+    /// peut avoir été coupé.
+    public static func offersAccessCheck(healthRequested: Bool, missing: [Factor] = Factor.allCases) -> Bool {
+        healthRequested && Factor.allCases.allSatisfy(missing.contains)
+    }
+
+    /// Le lien discret qui masque la bannière : « Continuer sans Apple Santé » quand Apple Santé n'est pas connecté, « Je n'ai
+    /// pas de montre » quand l'accès a été demandé mais que la nuit manque.
+    public static func dismissLabel(healthRequested: Bool) -> String {
+        healthRequested
+            ? String(localized: "Je n'ai pas de montre", bundle: .module)
+            : String(localized: "Continuer sans Apple Santé", bundle: .module)
     }
 
     /// Ce qu'un score estimé change pour les charges : la règle de `ProgressionPolicy.make`.

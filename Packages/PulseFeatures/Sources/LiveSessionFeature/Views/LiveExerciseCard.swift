@@ -325,7 +325,7 @@ private struct LiveColumnsHeader: View {
             if showsLoad {
                 Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
             }
-            Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Reps", bundle: .module))
+            Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Rép.", bundle: .module))
                 .frame(width: valueWidth)
             if !showsLoad {
                 Text(PulseUnits.current.distanceSymbol).frame(width: weightWidth)
