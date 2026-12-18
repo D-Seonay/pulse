@@ -108,6 +108,7 @@ struct RunTextTests {
         #expect(RunText.intervalRemaining(recovery, movingSeconds: 100) == "1:10")
         #expect(RunText.intervalNext(IntervalBlock(kind: .effort, repetition: 2, length: .meters(400)), repetitions: 2)
             == "Ensuite : Effort 2/2, 400 m")
+        #expect(RunText.intervalSkipMessage("Effort 3/8") == "« Effort 3/8 » se termine maintenant.")
     }
 
     @Test func splitIsSpokenInFull() {

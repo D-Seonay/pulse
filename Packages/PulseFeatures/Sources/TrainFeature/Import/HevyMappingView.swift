@@ -107,7 +107,8 @@ struct HevyMappingView: View {
             sheet = .create(name)
         }
         if model.choices[name] != .ignore {
-            Button(String(localized: "Ignorer", bundle: .module), role: .destructive) { model.choose(.ignore, for: name) }
+            // Pas de rôle destructif : ignorer se reprend (« Reprendre la proposition »), le rouge ferait croire à une perte.
+            Button(String(localized: "Ignorer", bundle: .module)) { model.choose(.ignore, for: name) }
         }
         Button(String(localized: "Reprendre la proposition", bundle: .module)) { model.restoreProposal(for: name) }
         Button(String(localized: "Annuler", bundle: .module), role: .cancel) {}

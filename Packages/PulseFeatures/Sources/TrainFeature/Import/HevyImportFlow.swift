@@ -21,7 +21,7 @@ public struct HevyImportFlow: View {
             .background(PulsePalette.background)
             .navigationTitle(String(localized: "Importer depuis Hevy", bundle: .module))
             .pulseInlineTitle()
-            .navigationBarBackButtonHidden(isImporting)
+            .navigationBarBackButtonHidden(hidesBackButton)
             .pulseAnnounce(model.doneAnnouncement)
             .pulseAnnounceError(model.failureAnnouncement)
     }
@@ -46,9 +46,13 @@ public struct HevyImportFlow: View {
         }
     }
 
-    private var isImporting: Bool {
-        if case .importing = model.step { return true }
-        return false
+    /// Pas de retour pendant l'import, ni pendant la correspondance : le modèle est recréé à chaque ouverture, et la flèche
+    /// perdrait tous les choix faits (issue #330). La correspondance a son propre « Retour au résumé ».
+    private var hidesBackButton: Bool {
+        switch model.step {
+        case .importing, .mapping: true
+        default: false
+        }
     }
 }
 

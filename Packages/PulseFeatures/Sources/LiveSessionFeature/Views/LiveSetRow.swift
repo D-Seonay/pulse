@@ -133,7 +133,7 @@ struct LiveSetRow: View {
                 Text(String(localized: "À l'échec", bundle: .module)).tag(SetType.failure)
             }
             Button(role: .destructive) {
-                Task { await model.deleteSet(set.id) }
+                Task { await model.requestDeleteSet(set.id) }
             } label: {
                 Label(String(localized: "Supprimer la série", bundle: .module), systemImage: "trash")
             }
