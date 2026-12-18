@@ -43,12 +43,12 @@ struct PlanningSpokenTests {
     }
 
     @Test func streakRowAgreesInNumberAndReadsWithoutTheMiddleDot() {
-        #expect(PlanningText.streakRow(weeks: 3, count: 2, target: 5) == "Série de 3 semaines · 2 sur 5 cette semaine")
-        #expect(PlanningText.streakRow(weeks: 1, count: 1, target: 4) == "Série de 1 semaine · 1 sur 4 cette semaine")
-        #expect(PlanningText.streakRow(weeks: 0, count: 0, target: 4) == "Série de 0 semaine · 0 sur 4 cette semaine")
-        #expect(PlanningText.streakRow(weeks: 3, count: 2, target: 5, spoken: true) == "Série de 3 semaines, 2 sur 5 cette semaine")
+        #expect(PlanningText.streakRow(weeks: 3, count: 2, target: 5) == "3 semaines d'affilée · 2 sur 5 cette semaine")
+        #expect(PlanningText.streakRow(weeks: 1, count: 1, target: 4) == "1 semaine d'affilée · 1 sur 4 cette semaine")
+        #expect(PlanningText.streakRow(weeks: 0, count: 0, target: 4) == "0 semaine d'affilée · 0 sur 4 cette semaine")
+        #expect(PlanningText.streakRow(weeks: 3, count: 2, target: 5, spoken: true) == "3 semaines d'affilée, 2 sur 5 cette semaine")
         #expect(PlanningText.monthEntrySpoken(weeks: 1, count: 2, target: 5)
-            == "Mois et série, Série de 1 semaine, 2 sur 5 cette semaine")
+            == "Mois et régularité, 1 semaine d'affilée, 2 sur 5 cette semaine")
     }
 
     @Test func pillarAndStreakCounterAgreeInNumber() {

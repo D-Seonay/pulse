@@ -98,7 +98,7 @@ Pour chaque écran : balayer de gauche à droite du début à la fin. L'ordre do
 - [ ] Les rangées de la semaine : « Validée, 11 240 kilos », « Sortie facile, 45 minutes » ; l'activation du bouton fonctionne toujours.
 - [ ] La carte du jour dit « Aujourd'hui, mercredi 18 » sans point médian.
 - [ ] Détail d'une course : l'allure se dit « 5 minutes 29 par kilomètre », la distance en kilomètres, la fréquence « battements par minute » ; une valeur absente dit « Non renseigné », pas « tiret ».
-- [ ] Mois et série : la légende se lit ; la rangée « Mois et série » et la carte de série disent « 1 semaine » (singulier) et non « 1 semaines », visible comme dit, et la rangée est lue sans point médian.
+- [ ] Mois et régularité : la légende se lit ; la rangée « Mois et régularité » (« 1 semaine d'affilée ») et la carte de régularité disent « 1 semaine » (singulier) et non « 1 semaines », visible comme dit, et la rangée est lue sans point médian.
 - [ ] Une séance déplacée : la raison dit « 36 heures » et non « 36 h » (écart reporté : à contrôler).
 - [ ] Erreurs de chargement annoncées.
 

@@ -179,7 +179,7 @@ public struct PlanningView: View {
     @ViewBuilder
     private var monthEntry: some View {
         let button = Button { path.append(.month) } label: {
-            PulseRow(systemImage: "flame", title: String(localized: "Mois et série", bundle: .module), detail: streakText)
+            PulseRow(systemImage: "flame", title: String(localized: "Mois et régularité", bundle: .module), detail: streakText)
         }
         .buttonStyle(PressableButtonStyle())
         .accessibilityIdentifier(PlanningIdentifiers.month)

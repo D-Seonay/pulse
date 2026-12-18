@@ -163,11 +163,11 @@ private struct ActivityPreviewHost: View {
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Mois et série") {
+#Preview("Mois et régularité") {
     MonthPreviewHost()
 }
 
-#Preview("Mois et série, accessibilité XL") {
+#Preview("Mois et régularité, accessibilité XL") {
     MonthPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

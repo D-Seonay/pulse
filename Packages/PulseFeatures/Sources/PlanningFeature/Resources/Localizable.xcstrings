@@ -17,6 +17,22 @@
         }
       }
     },
+    "%@ d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ in a row"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ d'affilée"
+          }
+        }
+      }
+    },
     "%@ déplacée à %@" : {
       "localizations" : {
         "en" : {
@@ -979,7 +995,7 @@
         }
       }
     },
-    "Mois et série" : {
+    "Mois et régularité" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -990,7 +1006,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mois et série"
+            "value" : "Mois et régularité"
           }
         }
       }
@@ -1577,22 +1593,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séance validée"
-          }
-        }
-      }
-    },
-    "Série de %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Streak: %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série de %@"
           }
         }
       }
