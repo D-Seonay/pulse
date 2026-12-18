@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le petit widget de l'écran d'accueil pour la série (maquette `ios-accueil`) : flamme, nombre de semaines,
-/// rangée des pastilles de la semaine, et progression sous forme « 3 sur 5 cette semaine ».
+/// The small home-screen widget for consistency (mock-up `ios-accueil`): flame, number of weeks, the week's dots with their
+/// weekday initials, and progress as « 3 sur 5 cette semaine ».
 public struct StreakWidgetSmallView: View {
     private let content: StreakWidgetContent
 
@@ -21,16 +21,16 @@ public struct StreakWidgetSmallView: View {
 struct StreakWidgetSmallViewBody: View {
     let content: StreakWidgetContent
 
-    /// Les anneaux « à venir » et « repos » et le tiret doivent faire au moins 3:1 sur le dégradé, dans les deux apparences
-    /// (mesuré avec l'encre du widget sur la mi-course du dégradé : 3,5:1 et plus).
+    /// The upcoming ring and the rest dash must reach at least 3:1 on the gradient, in both appearances (measured with the
+    /// widget ink on the middle of the gradient: 3.5:1 and more).
     private static let upcomingRingOpacity = 0.6
-    private static let restRingOpacity = 0.55
     private static let restDashOpacity = 0.6
 
     @ScaledMetric(relativeTo: .caption) private var headerSize = 12
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 44
     @ScaledMetric(relativeTo: .footnote) private var unitSize = 13
     @ScaledMetric(relativeTo: .caption) private var footerSize = 12
+    @ScaledMetric(relativeTo: .caption2) private var letterSize = 8
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -77,8 +77,15 @@ struct StreakWidgetSmallViewBody: View {
 
     private var weekDots: some View {
         HStack(spacing: 5) {
-            ForEach(Array(content.weekDays.enumerated()), id: \.offset) { _, state in
-                dot(for: state)
+            ForEach(Array(content.weekDays.enumerated()), id: \.offset) { index, state in
+                VStack(spacing: 2) {
+                    dot(for: state)
+                    if index < content.weekLetters.count {
+                        Text(content.weekLetters[index])
+                            .font(.system(size: letterSize, weight: .semibold))
+                            .opacity(state == .today ? 1 : 0.7)
+                    }
+                }
             }
         }
     }
@@ -103,14 +110,11 @@ struct StreakWidgetSmallViewBody: View {
                 .strokeBorder(Color.primary.opacity(Self.upcomingRingOpacity), lineWidth: 1.5)
                 .frame(width: 14, height: 14)
         case .rest:
-            Circle()
-                .strokeBorder(Color.primary.opacity(Self.restRingOpacity), lineWidth: 1)
+            // A dash on its own: inside a ring it looked like an upcoming day.
+            Rectangle()
+                .fill(Color.primary.opacity(Self.restDashOpacity))
+                .frame(width: 8, height: 2)
                 .frame(width: 14, height: 14)
-                .overlay(
-                    Rectangle()
-                        .fill(Color.primary.opacity(Self.restDashOpacity))
-                        .frame(width: 6, height: 1.5)
-                )
         }
     }
 

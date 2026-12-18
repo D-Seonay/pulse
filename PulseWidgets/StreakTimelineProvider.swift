@@ -9,7 +9,7 @@ struct StreakEntry: TimelineEntry {
     var theme: Theme = .amber
 }
 
-/// Lit l'état de la série pour alimenter le widget Série sur l'écran d'accueil et l'écran verrouillé.
+/// Reads the streak state to feed the « Régularité » widget on the home screen and the lock screen.
 struct StreakTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> StreakEntry {
         sampleEntry()

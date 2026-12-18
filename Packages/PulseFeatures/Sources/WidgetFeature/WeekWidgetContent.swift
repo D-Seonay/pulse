@@ -40,6 +40,16 @@ public struct WeekWidgetContent: Sendable, Equatable {
     public var acwrZone: WidgetLoadZone?
     public var tomorrowText: String
     public var accessibilityLabel: String
+
+    /// False before the first snapshot: the next-session row would only show a dash.
+    public var showsTomorrow: Bool {
+        tomorrowText != PulseFormat.dash
+    }
+
+    /// True when there is a real ratio to place on the load bar.
+    public var hasRatio: Bool {
+        acwrZone != nil
+    }
     /// La silhouette de la carte, celle du profil quand l'instantané la donne.
     public var muscleMapFigure: MuscleMapFigure
 
@@ -137,7 +147,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
         let spoken = String(localized: "Cette semaine : pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module)
         return WeekWidgetContent(
             badgeText: PulseFormat.dash, days: days, todayTitle: String(localized: "Pas encore prête", bundle: .module),
-            todayMeta: String(localized: "Ouvre Pulse pour la mettre à jour", bundle: .module), todayMuscleLevels: [:],
+            todayMeta: WidgetPlanningText.openToUpdate, todayMuscleLevels: [:],
             acwrRatio: 1, acwrZoneText: PulseFormat.dash, tomorrowText: PulseFormat.dash, accessibilityLabel: spoken)
     }
 
@@ -154,7 +164,7 @@ public struct WeekWidgetContent: Sendable, Equatable {
         ]
 
         let title = String(localized: "Pectoraux et triceps", bundle: .module)
-        let meta = String(localized: "14 séries · ajustée, RPE 7,5", bundle: .module)
+        let meta = String(localized: "Allégée selon ta forme", bundle: .module)
         let acwr = String(localized: "1,12 · zone optimale", bundle: .module)
         let tomorrow = String(localized: "Demain : endurance 45 min, zone 2", bundle: .module)
         let badge = String(localized: "3 sur 5", bundle: .module)

@@ -22,6 +22,11 @@ public struct LoadWidgetContent: Sendable, Equatable {
     public var zone: WidgetLoadZone?
     public var accessibilityLabel: String
 
+    /// True when there is a real ratio to place: without one, the gauges draw no marker and no arc.
+    public var hasRatio: Bool {
+        zone != nil
+    }
+
     public init(
         ratio: Double,
         ratioText: String,
@@ -57,7 +62,7 @@ public struct LoadWidgetContent: Sendable, Equatable {
     /// Pas encore d'instantané du jour : pas de ratio inventé, une invitation à ouvrir l'app.
     static var notReady: LoadWidgetContent {
         let spoken = String(localized: "Charge d'entraînement pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module)
-        return LoadWidgetContent(ratio: 1, ratioText: PulseFormat.dash, zoneText: String(localized: "Ouvre Pulse", bundle: .module),
+        return LoadWidgetContent(ratio: 1, ratioText: PulseFormat.dash, zoneText: WidgetPlanningText.openToUpdate,
                                  isOptimal: false, accessibilityLabel: spoken)
     }
 

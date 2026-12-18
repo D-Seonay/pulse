@@ -18,6 +18,7 @@ struct TodaySessionWidgetContentTests {
         #expect(content.buttonText == "Démarrer")
         #expect(content.accessoryTitle == "Push")
         #expect(content.accessorySubtitle == "allégée", "Sans détail dans l'instantané, pas de chiffres inventés")
+        #expect(content.accessoryDetail == "Allégée selon ta forme")
         #expect(content.inlineText == "Push")
         #expect(!content.muscleLevels.isEmpty)
     }
@@ -60,7 +61,7 @@ struct TodaySessionWidgetContentTests {
         #expect(!missing.isReady && !missing.isAdjusted && !missing.isRest)
         #expect(missing.title == "Séance pas encore prête")
         #expect(missing.muscleLevels.isEmpty)
-        #expect(missing.accessibilityLabel == "Séance du jour pas encore prête. Ouvre Pulse pour la charger")
+        #expect(missing.accessibilityLabel == "Séance du jour pas encore prête. Ouvre Pulse pour la mettre à jour")
         #expect(TodaySessionWidgetContent.make(snapshot: stale, at: now, calendar: calendar).isReady)
     }
 

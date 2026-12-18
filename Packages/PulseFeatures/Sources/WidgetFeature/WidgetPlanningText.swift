@@ -31,6 +31,11 @@ enum WidgetPlanningText {
 
     /// « L », « M », « M », « J », « V », « S », « D » en français, « M », « T », « W », « T », « F », « S », « S » en anglais :
     /// l'initiale du jour dans la langue de l'app, comme les boutons des jours (#266).
+    /// « Ouvre Pulse pour la mettre à jour »: the one hint every widget shows before its first snapshot.
+    public static var openToUpdate: String {
+        String(localized: "Ouvre Pulse pour la mettre à jour", bundle: .module)
+    }
+
     static func letter(of day: WidgetDay, calendar: Calendar) -> String {
         let weekdays: [Weekday] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
         let index = (calendar.component(.weekday, from: day.date) - 1) % 7

@@ -2,12 +2,13 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Les données affichées par le widget Série (streak) : semaine en cours, pastilles des jours et total de semaines.
+/// What the « Régularité » (streak) widget shows: the current week, the day dots and the number of weeks.
 public struct StreakWidgetContent: Sendable, Equatable {
     public static let kind = "StreakWidget"
 
     public static var displayName: String {
-        String(localized: "Série", bundle: .module)
+        // « Série » read like a set of an exercise, which the app calls « série » everywhere else.
+        String(localized: "Régularité", bundle: .module)
     }
 
     public static var summary: String {
@@ -25,6 +26,8 @@ public struct StreakWidgetContent: Sendable, Equatable {
     public var completedThisWeek: Int
     public var targetThisWeek: Int
     public var weekDays: [DayState]
+    /// The weekday initials under the dots (« L », « M »…), one per entry of `weekDays`; empty without a week.
+    public var weekLetters: [String]
     public var subtitle: String
     public var inlineText: String
     public var accessibilityLabel: String
@@ -36,6 +39,7 @@ public struct StreakWidgetContent: Sendable, Equatable {
         completedThisWeek: Int,
         targetThisWeek: Int,
         weekDays: [DayState],
+        weekLetters: [String] = [],
         subtitle: String,
         inlineText: String,
         accessibilityLabel: String,
@@ -45,6 +49,7 @@ public struct StreakWidgetContent: Sendable, Equatable {
         self.completedThisWeek = completedThisWeek
         self.targetThisWeek = targetThisWeek
         self.weekDays = weekDays
+        self.weekLetters = weekLetters
         self.subtitle = subtitle
         self.inlineText = inlineText
         self.accessibilityLabel = accessibilityLabel
@@ -61,8 +66,8 @@ public struct StreakWidgetContent: Sendable, Equatable {
     public static func make(snapshot: WidgetSnapshot?, at date: Date, calendar: Calendar) -> StreakWidgetContent {
         guard let planning = WidgetPlanningText.planning(snapshot, at: date, calendar: calendar) else { return notReady }
         let streak = planning.streak
-        return content(weeks: streak.weeks, completed: streak.completed, target: streak.target,
-                       days: planning.week.map(WidgetPlanningText.state(of:)),
+        let days = planning.week.map { (WidgetPlanningText.state(of: $0), WidgetPlanningText.letter(of: $0, calendar: calendar)) }
+        return content(weeks: streak.weeks, completed: streak.completed, target: streak.target, days: days,
                        spokenDays: spokenDays(of: planning.week, calendar: calendar))
     }
 
@@ -70,27 +75,28 @@ public struct StreakWidgetContent: Sendable, Equatable {
     static var notReady: StreakWidgetContent {
         StreakWidgetContent(
             streakWeeks: 0, completedThisWeek: 0, targetThisWeek: 0, weekDays: [],
-            subtitle: String(localized: "Ouvre Pulse pour la mettre à jour", bundle: .module),
-            inlineText: String(localized: "Série pas encore prête", bundle: .module),
-            accessibilityLabel: String(localized: "Série pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module),
+            subtitle: WidgetPlanningText.openToUpdate,
+            inlineText: String(localized: "Régularité pas encore prête", bundle: .module),
+            accessibilityLabel: String(localized: "Régularité pas encore prête. Ouvre Pulse pour la mettre à jour", bundle: .module),
             isReady: false)
     }
 
     /// Un exemple, pour la galerie de widgets et le gabarit avant le premier chargement.
     public static func sample(at date: Date, calendar: Calendar) -> StreakWidgetContent {
         let week = WidgetPlanningText.sampleWeek(containing: date, calendar: calendar)
-        return content(weeks: 14, completed: 3, target: 5, days: week.map(WidgetPlanningText.state(of:)),
+        return content(weeks: 14, completed: 3, target: 5,
+                       days: week.map { (WidgetPlanningText.state(of: $0), WidgetPlanningText.letter(of: $0, calendar: calendar)) },
                        spokenDays: WidgetPlanningText.spokenWeek(week, calendar: calendar))
     }
 
-    /// « Série de 14 semaines, 3 séances sur 5 cette semaine. Lundi fait, mardi fait… » : les nombres avec leurs mots, puis l'état
-    /// des jours quand on le connaît.
+    /// « 14 semaines d'affilée, 3 séances sur 5 cette semaine. Lundi fait, mardi fait… »: the numbers in words, then the state of
+    /// the days when known.
     static func spokenLabel(weeks: Int, completed: Int, target: Int, week: String) -> String {
         let weeksText = PulseSpoken.count(weeks, singular: String(localized: "semaine", bundle: .module),
                                           plural: String(localized: "semaines", bundle: .module))
         let sessionsText = PulseSpoken.count(completed, singular: String(localized: "séance", bundle: .module),
                                              plural: String(localized: "séances", bundle: .module))
-        let summary = String(localized: "Série de \(weeksText), \(sessionsText) sur \(target) cette semaine", bundle: .module)
+        let summary = String(localized: "\(weeksText) d'affilée, \(sessionsText) sur \(target) cette semaine", bundle: .module)
         return week.isEmpty ? summary : "\(summary). \(week)"
     }
 
@@ -98,7 +104,9 @@ public struct StreakWidgetContent: Sendable, Equatable {
         WidgetPlanningText.spokenWeek(week, calendar: calendar)
     }
 
-    private static func content(weeks: Int, completed: Int, target: Int, days: [DayState], spokenDays: String) -> StreakWidgetContent {
+    /// `days`: each day's dot and its weekday initial.
+    private static func content(weeks: Int, completed: Int, target: Int, days: [(state: DayState, letter: String)],
+                                spokenDays: String) -> StreakWidgetContent {
         let subtitleText = String(localized: "\(completed) sur \(target) cette semaine", bundle: .module)
         let inline = String(localized: "\(weeks) sem. · \(completed)/\(target)", bundle: .module)
         let label = spokenLabel(weeks: weeks, completed: completed, target: target,
@@ -107,7 +115,8 @@ public struct StreakWidgetContent: Sendable, Equatable {
             streakWeeks: weeks,
             completedThisWeek: completed,
             targetThisWeek: target,
-            weekDays: days,
+            weekDays: days.map(\.state),
+            weekLetters: days.map(\.letter),
             subtitle: subtitleText,
             inlineText: inline,
             accessibilityLabel: label
