@@ -91,8 +91,9 @@ struct LiveHeader: View {
         .pulseAnimation(.snappy, value: session.doneWorkingSets)
     }
 
-    /// « Terminer », sur une ligne. Quand toutes les séries sont validées, une coche le précède et il respire doucement : c'est
-    /// la seule chose qui reste à faire.
+    /// « Terminer », on one line. Quiet while sets remain, like « Terminer » during a run: filled, it drew the eye for the whole
+    /// session. Once every set is checked it fills in, a checkmark leads it and it breathes gently: it is the only thing left
+    /// to do.
     private var finishButton: some View {
         let palette = PulsePalette.accent(for: theme)
         let isDone = session.isDone
@@ -108,10 +109,10 @@ struct LiveHeader: View {
                     .font(PulseFont.title(.subheadline))
                     .lineLimit(1)
             }
-            .foregroundStyle(Color(palette.accentInk))
+            .foregroundStyle(isDone ? Color(palette.accentInk) : PulsePalette.text)
             .padding(.horizontal, 18)
             .frame(minHeight: 44)
-            .background(Color(palette.accent), in: Capsule())
+            .background(isDone ? AnyShapeStyle(Color(palette.accent)) : AnyShapeStyle(PulsePalette.surface2), in: Capsule())
             .breathing(isDone, glow: Color(palette.accent))
             .contentShape(Capsule())
         }

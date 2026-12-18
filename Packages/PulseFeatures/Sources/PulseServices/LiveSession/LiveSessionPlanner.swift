@@ -142,6 +142,7 @@ public enum LiveSessionPlanner {
                                              asksRPE: rpeEnabled),
             lastTimeText: LiveSessionText.lastTime(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
             lastTimeSpoken: LiveSessionText.lastTimeSpoken(lastSets, loadKind: loadKind, tracksDuration: tracksDuration),
+            lastTimeSetCount: lastSets.isEmpty ? nil : lastSets.count,
             note: recall.pinnedNote, sets: sets, warmupPlan: warmupPlan, loadDrop: loadDrop, barType: barType,
             rpeEnabled: rpeEnabled ? nil : false, tracksLoad: isCardio ? false : nil)
         return (exercise, loadAdjustment)

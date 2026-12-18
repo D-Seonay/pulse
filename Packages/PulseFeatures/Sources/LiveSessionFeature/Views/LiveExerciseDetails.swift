@@ -14,6 +14,8 @@ struct LiveExerciseDetails: View {
     /// L'illustration de l'exercice et ce qu'elle souligne ; `nil` pour un exercice sans illustration.
     var movement: LiveMovement?
     let onEditNote: () -> Void
+    /// Opens the plate calculator; `nil` outside barbell exercises.
+    var onShowPlates: (() -> Void)?
     let onRestore: () -> Void
     @State private var isShowingMovement = false
     @Environment(\.pulseTheme) private var theme
@@ -41,7 +43,8 @@ struct LiveExerciseDetails: View {
         if let superset {
             supersetBadge(superset, accent: accent)
         }
-        if let lastTime = exercise.lastTimeText {
+        // The « Précédent » column already shows each set of last time: the line only helps when last time had more sets.
+        if let lastTime = exercise.lastTimeText, !exercise.previousColumnShowsLastTime {
             Text(lastTime)
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.text2)
@@ -52,7 +55,7 @@ struct LiveExerciseDetails: View {
         }
         if let dayNote = exercise.dayNote {
             Label {
-                Text(dayNote)
+                Text(LiveExerciseCard.dayNoteText(dayNote, exercise: exercise.name))
             } icon: {
                 Image(systemName: "sparkles").accessibilityHidden(true)
             }
@@ -62,8 +65,13 @@ struct LiveExerciseDetails: View {
         if let cap = exercise.rpeCap {
             Text(LiveExerciseCard.rpeCapText(cap)).font(.footnote.weight(.semibold)).foregroundStyle(PulsePalette.warn)
         }
+        if movement != nil || onShowPlates != nil {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { movementAndPlates }
+                VStack(alignment: .leading, spacing: 0) { movementAndPlates }
+            }
+        }
         if let movement {
-            movementToggle
             if isShowingMovement {
                 // Trois allers-retours puis la pose de départ : la séance ne fait pas tourner l'animation sans fin.
                 ExerciseIllustrationView(illustration: movement.illustration, equipment: movement.equipment,
@@ -103,6 +111,28 @@ struct LiveExerciseDetails: View {
         .padding(.vertical, 2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(LiveExerciseCard.supersetSpokenText(superset))
+    }
+
+    @ViewBuilder
+    private var movementAndPlates: some View {
+        if movement != nil { movementToggle }
+        if let onShowPlates { platesButton(onShowPlates) }
+    }
+
+    /// « Disques à charger »: the plate calculator, on barbell exercises.
+    private func platesButton(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label {
+                Text(String(localized: "Disques à charger", bundle: .module))
+            } icon: {
+                Image(systemName: "circle.circle").accessibilityHidden(true)
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(PulsePalette.text2)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
     }
 
     /// « Voir le mouvement » / « Masquer le mouvement » : la silhouette reste repliée pour ne pas allonger la liste.

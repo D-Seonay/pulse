@@ -55,12 +55,13 @@ struct LiveExerciseCard: View {
 
     // MARK: En-tête
 
-    /// Aux tailles d'accessibilité, les boutons passent sous le nom pour lui laisser toute la largeur.
+    /// The name and its buttons on one row, then the details across the whole card: squeezed beside the buttons, they wrapped
+    /// every three words. At accessibility sizes the buttons move under the name.
     private var header: some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
-        return layout {
-            VStack(alignment: .leading, spacing: 4) {
+        return VStack(alignment: .leading, spacing: 4) {
+            layout {
                 Button {
                     isShowingSheet = true
                 } label: {
@@ -76,18 +77,15 @@ struct LiveExerciseCard: View {
                 // Un titre : le rotor « Titres » saute d'un exercice à l'autre.
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
-                details
-            }
-            HStack(spacing: 4) {
-                if exercise.isBarbell && exercise.loadKind == .external {
-                    platesButton
+                HStack(spacing: 4) {
+                    ExerciseProgressRing(done: exercise.doneSetCount, total: exercise.sets.count)
+                        .frame(minWidth: 44, minHeight: LiveSetRow.targetHeight)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(Self.progressSpokenText(done: exercise.doneSetCount, total: exercise.sets.count))
+                    menu
                 }
-                ExerciseProgressRing(done: exercise.doneSetCount, total: exercise.sets.count)
-                    .frame(minWidth: 44, minHeight: LiveSetRow.targetHeight)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Self.progressSpokenText(done: exercise.doneSetCount, total: exercise.sets.count))
-                menu
             }
+            details
         }
         .pulseAnimation(.snappy(duration: 0.25), value: exercise.isDone)
         .padding(.horizontal, 12)
@@ -122,7 +120,7 @@ struct LiveExerciseCard: View {
     private var details: some View {
         LiveExerciseDetails(exercise: exercise, superset: model.session.supersetPlace(of: exercise.id),
                             movement: LiveMovement(reference: exercise.exercise, library: model.train.library),
-                            onEditNote: editNote) {
+                            onEditNote: editNote, onShowPlates: showsPlates ? { isShowingPlates = true } : nil) {
             Task { await model.restoreLoads(exercise: exercise.id) }
         }
     }
@@ -132,19 +130,10 @@ struct LiveExerciseCard: View {
         isEditingNote = true
     }
 
-    /// Le calculateur de disques, sur les exercices à la barre (spec M4 §19.2).
-    private var platesButton: some View {
-        Button {
-            isShowingPlates = true
-        } label: {
-            Image(systemName: "circle.circle")
-                .font(.title3)
-                .foregroundStyle(PulsePalette.text2)
-                .frame(width: LiveSetRow.targetHeight, height: LiveSetRow.targetHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(String(localized: "Disques à charger", bundle: .module))
+    /// The plate calculator, on barbell exercises (spec M4 §19.2): a titled button under the name, next to « Voir le
+    /// mouvement ». On its own, its icon looked like the goal-reached target.
+    private var showsPlates: Bool {
+        exercise.isBarbell && exercise.loadKind == .external
     }
 
     private var menu: some View {
@@ -264,6 +253,19 @@ extension LiveExerciseCard {
     /// « RPE 7,5 max » : le plafond du jour.
     nonisolated static func rpeCapText(_ cap: Double) -> String {
         String(localized: "RPE \(PulseFormat.decimal(cap, maxFractionDigits: 1)) max", bundle: .module)
+    }
+
+    /// « +2,5 kg sur 1 série, 12 répétitions atteintes la dernière fois »: the day note without the exercise name, already
+    /// written above it in the card. Progression reasons lead with the name (« Développé couché : … ») because Today lists
+    /// them all together. A note that does not start with the name is kept as is.
+    nonisolated static func dayNoteText(_ note: String, exercise name: String) -> String {
+        guard !name.isEmpty, note.hasPrefix(name) else { return note }
+        let separators = CharacterSet.whitespaces.union(CharacterSet(charactersIn: ":\u{00A0}\u{202F}"))
+        let rest = note.dropFirst(name.count)
+        guard rest.first.map({ String($0).rangeOfCharacter(from: separators) != nil }) == true else { return note }
+        let trimmed = String(rest).trimmingCharacters(in: separators)
+        guard let first = trimmed.first else { return note }
+        return first.uppercased() + trimmed.dropFirst()
     }
 
     /// « Super set A2 » : la lettre du groupe dans la séance, la place de l'exercice dans le groupe.

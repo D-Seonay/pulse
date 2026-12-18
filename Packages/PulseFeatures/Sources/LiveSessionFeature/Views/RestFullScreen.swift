@@ -108,22 +108,30 @@ struct RestFullScreen: View {
                  font: PulseFont.value(size: diameter * 0.28, weight: .semibold))
     }
 
-    /// « SÉRIE SUIVANTE » puis « Développé couché, série 3 : 70 kg × 5 », dite en mots à VoiceOver.
+    /// « SÉRIE SUIVANTE », « Développé couché, série 3 », then « 70 kg × 5 » large, on one line: what you read from afar to
+    /// load the bar. VoiceOver says it all in words.
     @ViewBuilder
     private var nextSet: some View {
-        if let next = RestBanner.nextSetText(in: model.session) {
+        if let title = RestBanner.nextSetTitle(in: model.session) {
             VStack(spacing: 8) {
                 Text(String(localized: "Série suivante", bundle: .module))
                     .pulseEyebrow(PulsePalette.text2)
-                Text(next)
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(PulsePalette.text)
+                Text(title)
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(PulsePalette.text2)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
+                if let planned = RestBanner.nextSetPlannedText(in: model.session) {
+                    Text(planned)
+                        .font(PulseFont.value(.largeTitle, weight: .bold))
+                        .foregroundStyle(PulsePalette.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                }
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(RestBanner.nextSetSpokenLabel(in: model.session) ?? next)
+            .accessibilityLabel(RestBanner.nextSetSpokenLabel(in: model.session) ?? title)
         }
     }
 

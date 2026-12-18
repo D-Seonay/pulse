@@ -177,7 +177,7 @@ public struct LiveSessionView: View {
             if let target = rpeTarget {
                 RPEPicker(title: RPEPicker.title(exercise: target.exercise.name, setIndex: target.index),
                           spokenTitle: RPEPicker.spokenTitle(exercise: target.exercise.name, setIndex: target.index),
-                          selection: target.set.rpe, onSelect: { rpe in
+                          selection: target.set.rpe, explainsReserve: !target.exercise.tracksDuration, onSelect: { rpe in
                     rpeSet = nil
                     Task { await model.setRPE(rpe, set: target.set.id) }
                 }, onClose: { rpeSet = nil })

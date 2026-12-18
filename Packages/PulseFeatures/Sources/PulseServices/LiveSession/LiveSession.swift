@@ -228,6 +228,8 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
     /// La même chose dite à VoiceOver : « Dernière fois : 70 kilos, 5 répétitions, puis 5 répétitions ». Optionnel : une
     /// séance enregistrée avant M8 se relit sans.
     public var lastTimeSpoken: String?
+    /// How many sets `lastTimeText` sums up. Optional: a session saved before decodes without it and keeps its line.
+    public var lastTimeSetCount: Int?
     public var note: String?
     public var sets: [LiveSet]
     /// L'échauffement automatique de l'exercice, pour le recalculer quand la première charge de travail change ; `nil` quand
@@ -264,10 +266,18 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         tracksLoad ?? true
     }
 
+    /// True when the « Précédent » column already shows every set of last time, so the « Dernière fois » line would add
+    /// nothing. False without the count, or as soon as last time had more sets than the column shows (a set deleted during
+    /// the session, a shorter session today).
+    public var previousColumnShowsLastTime: Bool {
+        guard let count = lastTimeSetCount, count > 0 else { return false }
+        return sets.filter { $0.previous != nil }.count >= count
+    }
+
     public init(id: UUID = UUID(), exercise: ExerciseReference, name: String, loadKind: LoadKind, tracksDuration: Bool,
                 isBarbell: Bool, incrementKg: Double, supersetGroup: Int? = nil, restSeconds: Int, rpeCap: Double? = nil,
-                dayNote: String? = nil, lastTimeText: String? = nil, lastTimeSpoken: String? = nil, note: String? = nil,
-                sets: [LiveSet],
+                dayNote: String? = nil, lastTimeText: String? = nil, lastTimeSpoken: String? = nil,
+                lastTimeSetCount: Int? = nil, note: String? = nil, sets: [LiveSet],
                 warmupPlan: LiveWarmupPlan? = nil, replacedExercise: ExerciseReference? = nil,
                 replacementReason: ReplacementReason? = nil, loadDrop: LiveLoadDrop? = nil, barType: BarType? = nil,
                 rpeEnabled: Bool? = nil, longTermGoal: LongTermGoal? = nil, tracksLoad: Bool? = nil) {
@@ -284,6 +294,7 @@ public struct LiveExercise: Sendable, Equatable, Codable, Identifiable {
         self.dayNote = dayNote
         self.lastTimeText = lastTimeText
         self.lastTimeSpoken = lastTimeSpoken
+        self.lastTimeSetCount = lastTimeSetCount
         self.note = note
         self.sets = sets
         self.warmupPlan = warmupPlan

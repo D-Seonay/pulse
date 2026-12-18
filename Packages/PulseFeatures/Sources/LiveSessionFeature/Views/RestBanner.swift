@@ -271,6 +271,13 @@ extension RestBanner {
         return String(localized: "\(title) : \(planned)", bundle: .module)
     }
 
+    /// « 70 kg × 5 »: the next set's planned values on their own; `nil` without values or once every set is checked.
+    nonisolated static func nextSetPlannedText(in session: LiveSession) -> String? {
+        guard let next = session.nextSet(after: session.lastCheckedSet) else { return nil }
+        let exercise = session.exercises[next.exerciseIndex]
+        return exercise.plannedText(for: exercise.sets[next.setIndex])
+    }
+
     /// « Développé couché, série 3 » : la même série suivante, sans ses valeurs prévues, pour le bandeau « Reprendre la
     /// séance » où la place manque ; `nil` quand tout est validé.
     nonisolated static func nextSetTitle(in session: LiveSession) -> String? {
