@@ -31,8 +31,8 @@ struct WeekStrip: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableButtonStyle())
+                // « Aujourd'hui » est dit dans l'étiquette : le jour n'est pas une sélection, pas de trait `.isSelected`.
                 .accessibilityLabel(model.accessibilityText(of: day))
-                .accessibilityAddTraits(day.isToday ? .isSelected : [])
                 .accessibilityIdentifier(PlanningIdentifiers.stripPrefix + model.dayNumber(day))
             }
         }
@@ -196,14 +196,17 @@ struct WeekDayRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(model.accessibilityText(of: day))
-        .accessibilityAction(named: String(localized: "Déplacer", bundle: .module)) {
-            if !model.targets(for: day).isEmpty { model.moving = day }
-        }
-        .accessibilityAction(named: String(localized: "Rattraper", bundle: .module)) {
-            if model.canCatchUp(day) { model.catchingUp = day }
-        }
-        .accessibilityAction(named: String(localized: "Garder le jour prévu", bundle: .module)) {
-            if model.canKeepPlanned(day) { onKeepPlanned() }
+        // Seules les actions possibles ce jour-là, comme le menu de l'appui long.
+        .accessibilityActions {
+            if !model.targets(for: day).isEmpty {
+                Button(String(localized: "Déplacer", bundle: .module)) { model.moving = day }
+            }
+            if model.canCatchUp(day) {
+                Button(String(localized: "Rattraper", bundle: .module)) { model.catchingUp = day }
+            }
+            if model.canKeepPlanned(day) {
+                Button(String(localized: "Garder le jour prévu", bundle: .module), action: onKeepPlanned)
+            }
         }
         .accessibilityIdentifier(PlanningIdentifiers.dayPrefix + model.dayNumber(day))
     }

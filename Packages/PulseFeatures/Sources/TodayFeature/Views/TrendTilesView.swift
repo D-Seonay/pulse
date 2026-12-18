@@ -28,10 +28,11 @@ struct TrendTilesView: View {
     @ViewBuilder
     private func tileView(_ tile: TrendTile) -> some View {
         if tile.factor == .sleep, let onOpenSleep {
+            // Pressée comme les autres cartes qui s'ouvrent, avec un chevron : la tuile dit qu'elle se touche.
             Button(action: onOpenSleep) {
-                TrendTileView(tile: tile)
+                TrendTileView(tile: tile, opens: true)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle())
             .accessibilityHint(String(localized: "Ouvre le détail des nuits", bundle: .module))
             .accessibilityIdentifier(TodayIdentifiers.sleepTile)
         } else {
@@ -52,14 +53,22 @@ struct TrendTilesView: View {
 /// Le titre, la valeur et la courbe d'une tendance. VoiceOver lit une seule phrase, la courbe est muette.
 private struct TrendTileView: View {
     let tile: TrendTile
+    /// Un chevron en haut à droite : la tuile ouvre un détail.
+    var opens = false
     @Environment(\.pulseTheme) private var theme
 
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 4) {
-                Text(tile.title)
-                    .pulseEyebrow()
-                    .fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(tile.title)
+                        .pulseEyebrow()
+                        .fixedSize(horizontal: false, vertical: true)
+                    if opens {
+                        Spacer(minLength: 0)
+                        RowChevron()
+                    }
+                }
                 Text(tile.valueText)
                     .font(PulseFont.value(.title, weight: .regular))
                     .foregroundStyle(PulsePalette.text)

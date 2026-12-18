@@ -10,7 +10,8 @@ import SwiftUI
 struct RestBanner: View {
     let model: LiveSessionModel
     let rest: LiveRest
-    @ScaledMetric(relativeTo: .headline) private var ringSize = LiveSetRow.targetHeight
+    /// Assez grand pour un temps en `.title` : le chrono se lit téléphone posé au sol, plein écran coupé (le réglage par défaut).
+    @ScaledMetric(relativeTo: .title) private var ringSize: CGFloat = 80
     @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -95,7 +96,7 @@ struct RestBanner: View {
         Button {
             model.openRestFullScreen()
         } label: {
-            RestRing(rest: rest, now: now, diameter: ringSize, lineWidth: 4, font: PulseFont.value(.headline))
+            RestRing(rest: rest, now: now, diameter: min(ringSize, 160), lineWidth: 4, font: PulseFont.value(.title))
                 .contentShape(Circle())
         }
         .buttonStyle(LivePressStyle(pressedScale: 0.95))

@@ -39,7 +39,7 @@ public final class LiveSessionModel {
     public let photos: SessionPhotosModel?
 
     @ObservationIgnored let environment: LiveSessionEnvironment
-    @ObservationIgnored private let haptics: LiveSessionHaptics
+    @ObservationIgnored let haptics: LiveSessionHaptics
     @ObservationIgnored private var pendingChanges = 0
     /// Le début du repos dont la fin a déjà fait vibrer : +30 s ne la fait pas vibrer deux fois. L'écran s'en sert aussi pour
     /// annoncer la fin du repos à VoiceOver.
@@ -140,15 +140,20 @@ public final class LiveSessionModel {
         guard keypad.text != before else { return }
         onInput?(before, keypad.text)
         haptics.light()
-        switch focus.kind {
+        await save(value, to: focus)
+    }
+
+    /// Enregistre la valeur d'un champ de série : une charge en kilos, une distance en mètres, une durée en secondes.
+    func save(_ value: Double?, to field: KeypadField) async {
+        switch field.kind {
         case .weight:
-            await perform(.edit(exercise: focus.exercise, set: focus.set, weightKg: .some(value)))
+            await perform(.edit(exercise: field.exercise, set: field.set, weightKg: .some(value)))
         case .reps:
-            await perform(.edit(exercise: focus.exercise, set: focus.set, reps: .some(value.map { Int($0) })))
+            await perform(.edit(exercise: field.exercise, set: field.set, reps: .some(value.map { Int($0) })))
         case .duration:
-            await perform(.edit(exercise: focus.exercise, set: focus.set, durationSeconds: .some(value.map { Int($0) })))
+            await perform(.edit(exercise: field.exercise, set: field.set, durationSeconds: .some(value.map { Int($0) })))
         case .distance:
-            await perform(.setDistance(exercise: focus.exercise, set: focus.set, meters: value))
+            await perform(.setDistance(exercise: field.exercise, set: field.set, meters: value))
         }
     }
 
@@ -329,7 +334,7 @@ extension LiveSessionModel {
         return source.1 == nil ? .reps : nil
     }
 
-    private static func value(of kind: KeypadField.Kind, in set: LiveSet) -> Double? {
+    static func value(of kind: KeypadField.Kind, in set: LiveSet) -> Double? {
         switch kind {
         case .weight: set.weightKg
         case .reps: set.reps.map(Double.init)

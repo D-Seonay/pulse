@@ -66,7 +66,8 @@ struct MonthView: View {
                     .accessibilityIdentifier(PlanningIdentifiers.monthNext)
                 }
                 .foregroundStyle(PulsePalette.text)
-                Grid(horizontalSpacing: 4, verticalSpacing: 6) {
+                // Sans espace entre les colonnes, chaque case fait au moins 44 pt de large, même sur l'iPhone le plus étroit.
+                Grid(horizontalSpacing: 0, verticalSpacing: 6) {
                     GridRow {
                         ForEach(Array(model.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
                             Text(symbol)
@@ -84,6 +85,9 @@ struct MonthView: View {
                         }
                     }
                 }
+                // Sept colonnes : au-delà de `accessibility1`, les numéros ne tiendraient plus dans leur case. VoiceOver dit
+                // chaque jour en entier.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
     }
@@ -146,6 +150,8 @@ struct MonthView: View {
 private struct MonthDayCell: View {
     let day: MonthDay
     let number: String
+    /// La pastille grandit avec le numéro, jusqu'à 38 pt : 44 avec le cercle d'aujourd'hui, la largeur d'une colonne.
+    @ScaledMetric(relativeTo: .footnote) private var disc: CGFloat = 34
 
     var body: some View {
         VStack(spacing: 2) {
@@ -163,7 +169,7 @@ private struct MonthDayCell: View {
                     Circle().strokeBorder(PulsePalette.ink, lineWidth: 1.5).padding(-3)
                 }
             }
-            .frame(width: 34, height: 34)
+            .frame(width: min(disc, 38), height: min(disc, 38))
             HStack(spacing: 2) {
                 if let icon {
                     Image(systemName: icon)
@@ -178,7 +184,7 @@ private struct MonthDayCell: View {
             .frame(minHeight: 5)
         }
         .opacity(day.isInMonth ? 1 : 0.35)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 44)
     }
 
     private var numberColor: Color {
@@ -254,7 +260,7 @@ struct StreakCard: View {
     private func mark(_ week: StreakWeek) -> some View {
         if week.isCurrent && !week.isSuccess {
             ZStack {
-                Circle().stroke(PulsePalette.opalLine, lineWidth: 3)
+                Circle().stroke(PulsePalette.opalMuted, lineWidth: 3)
                 Circle().trim(from: 0, to: week.progress)
                     .stroke(PulsePalette.opalInk, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
@@ -265,7 +271,7 @@ struct StreakCard: View {
                 .font(.system(size: 20))
                 .foregroundStyle(PulsePalette.opalInk)
         } else {
-            Circle().strokeBorder(PulsePalette.opalLine, lineWidth: 1.5).frame(width: 20, height: 20)
+            Circle().strokeBorder(PulsePalette.opalMuted, lineWidth: 1.5).frame(width: 20, height: 20)
         }
     }
 

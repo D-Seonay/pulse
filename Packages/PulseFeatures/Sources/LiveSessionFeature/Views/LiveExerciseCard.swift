@@ -350,7 +350,7 @@ private struct LiveColumnsHeader: View {
             }
             Color.clear.frame(width: LiveSetRow.targetHeight, height: 1)
         }
-        .font(.caption2.weight(.semibold))
+        .font(.caption.weight(.semibold))
         .foregroundStyle(PulsePalette.muted)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
