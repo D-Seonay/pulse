@@ -15,8 +15,8 @@ public final class BodyPhotoCompareModel {
     public private(set) var poses: [BodyPose]
     public private(set) var before: BodyPhoto?
     public private(set) var after: BodyPhoto?
-    /// En kilos ; `nil` sans tendance à l'une des deux dates : la tuile est alors absente.
-    public private(set) var weightChange: Double?
+    /// The trend weight on both dates; `nil` without a trend on either date, and the tile is then hidden.
+    public private(set) var weightSpan: BodyWeightSpan?
     /// La part de la scène où l'on voit la photo d'avant, de 0 à 1.
     public var position = 0.5
     /// Les deux photos sans superposition ; la vue l'active d'office avec VoiceOver ou une taille d'accessibilité.
@@ -59,7 +59,7 @@ public final class BodyPhotoCompareModel {
         let ordered = before.takenAt < after.takenAt ? (before, after) : (after, before)
         self.before = ordered.0
         self.after = ordered.1
-        weightChange = nil
+        weightSpan = nil
         await refreshWeightChange()
     }
 
@@ -67,12 +67,30 @@ public final class BodyPhotoCompareModel {
     /// ignorée.
     public func refreshWeightChange() async {
         guard let before, let after else {
-            weightChange = nil
+            weightSpan = nil
             return
         }
-        let change = try? await service.weightChange(from: before.takenAt, to: after.takenAt)
+        let span = try? await service.weightSpan(from: before.takenAt, to: after.takenAt)
         guard self.before?.id == before.id, self.after?.id == after.id else { return }
-        weightChange = change ?? nil
+        weightSpan = span ?? nil
+    }
+
+    /// En kilos ; `nil` sans tendance à l'une des deux dates.
+    public var weightChange: Double? { weightSpan?.change }
+
+    /// True with more than two dates: the date tags then open a list of the other dates.
+    public var offersOtherDates: Bool { candidates.count > 2 }
+
+    /// The dates a tag can switch to: every date of the pose except the other side's day.
+    public func choices(replacingBefore: Bool) -> [BodyPhoto] {
+        guard let other = replacingBefore ? after : before else { return candidates }
+        return candidates.filter { !calendar.isDate($0.takenAt, inSameDayAs: other.takenAt) }
+    }
+
+    /// Puts `photo` in place of the before (or after) photo; the pair is put back in order.
+    public func replace(before replacingBefore: Bool, with photo: BodyPhoto) async {
+        guard let before, let after else { return }
+        await choose(before: replacingBefore ? photo : before, after: replacingBefore ? after : photo)
     }
 
     public func increment() {
@@ -117,7 +135,7 @@ public final class BodyPhotoCompareModel {
         return PhotoText.weeksApart(from: before.takenAt, to: after.takenAt, calendar: calendar)
     }
 
-    /// « 1er août 2026 » : une date proposée par « Changer les dates ».
+    /// « 1er août 2026 »: a date offered by a date tag.
     public func dateText(of photo: BodyPhoto) -> String {
         PhotoText.longDate(photo.takenAt, calendar: calendar)
     }
@@ -132,6 +150,11 @@ public final class BodyPhotoCompareModel {
         weightChange.map(PhotoText.signedKilos)
     }
 
+    /// « 78,8 → 77,2 kg ».
+    public var weightSpanText: String? {
+        weightSpan.map { PhotoText.weightSpan(before: $0.before, after: $0.after) }
+    }
+
     /// « Poids, tendance, moins 1,4 kilo ».
     public var weightSpoken: String? {
         weightChange.map(PhotoText.weightTrendSpoken)
@@ -141,6 +164,6 @@ public final class BodyPhotoCompareModel {
         let pair = BodyPhotoTimeline.defaultPair(pose: selectedPose, in: photos, calendar: calendar)
         before = pair?.before
         after = pair?.after
-        weightChange = nil
+        weightSpan = nil
     }
 }

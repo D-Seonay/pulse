@@ -4,21 +4,34 @@ import SwiftUI
 
 /// La visionneuse d'une photo de corps, en plein écran : l'image et « Supprimer » (avec confirmation), rien d'autre. Ni partage,
 /// ni copie, ni menu contextuel, ni glisser-déposer : une photo de corps ne quitte Pulse que par l'export des réglages.
+/// Swiping moves through the other dates of the same pose, oldest on the left; the title gives the pose and date shown.
 struct BodyPhotoViewer: View {
     let model: BodyPhotosModel
-    let photo: BodyPhoto
+    @State private var currentID: UUID
     @State private var confirmsDelete = false
     @Environment(\.dismiss) private var dismiss
 
+    init(model: BodyPhotosModel, photo: BodyPhoto) {
+        self.model = model
+        _currentID = State(initialValue: photo.id)
+    }
+
+    /// The photos of the opened pose, oldest first.
+    private var pages: [BodyPhoto] {
+        guard let pose = model.photos.first(where: { $0.id == currentID })?.pose else { return [] }
+        return model.photos.filter { $0.pose == pose }.sorted { $0.takenAt < $1.takenAt }
+    }
+
+    private var current: BodyPhoto? {
+        model.photos.first { $0.id == currentID }
+    }
+
     var body: some View {
         NavigationStack {
-            BodyPhotoImage(model: model, photoID: photo.id)
+            pager
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(model.spokenLabel(of: photo))
-                .accessibilityAddTraits(.isImage)
                 .background(PulsePalette.background.ignoresSafeArea())
-                .navigationTitle(model.spokenLabel(of: photo))
+                .navigationTitle(current.map(model.spokenLabel(of:)) ?? "")
                 .pulseInlineTitle()
                 .toolbar { toolbar }
                 .confirmationDialog(PhotoText.deleteTitle, isPresented: $confirmsDelete, titleVisibility: .visible) {
@@ -33,6 +46,28 @@ struct BodyPhotoViewer: View {
         .onDisappear { model.screenDisappeared() }
     }
 
+    @ViewBuilder
+    private var pager: some View {
+        #if os(iOS)
+        TabView(selection: $currentID) {
+            ForEach(pages) { photo in
+                page(photo).tag(photo.id)
+            }
+        }
+        .tabViewStyle(.page(indexDisplayMode: pages.count > 1 ? .automatic : .never))
+        #else
+        if let current { page(current) }
+        #endif
+    }
+
+    private func page(_ photo: BodyPhoto) -> some View {
+        BodyPhotoImage(model: model, photoID: photo.id)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(model.spokenLabel(of: photo))
+            .accessibilityAddTraits(.isImage)
+    }
+
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
@@ -42,13 +77,14 @@ struct BodyPhotoViewer: View {
             Button(role: .destructive) { confirmsDelete = true } label: {
                 Label(PhotoText.delete, systemImage: "trash")
             }
-            .disabled(model.showsCover)
+            .disabled(model.showsCover || current == nil)
         }
     }
 
     private func deletePhoto() {
+        let removed = currentID
         Task {
-            if await model.delete(photo.id) { dismiss() }
+            if await model.delete(removed) { dismiss() }
         }
     }
 }

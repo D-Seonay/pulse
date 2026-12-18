@@ -30,6 +30,20 @@ struct BodyPhotoCompareModelTests {
         BodyPhotoCompareModel(service: service, photos: photos, calendar: calendar)
     }
 
+    @Test func dateTagsOfferTheOtherDatesOnlyBeyondTwo() async {
+        let oldest = photo(.front, "2026-08-01T08:00")
+        let middle = photo(.front, "2026-09-30T08:00")
+        let newest = photo(.front, "2026-10-28T08:00")
+        #expect(!makeModel([oldest, newest]).offersOtherDates)
+        let model = makeModel([middle, newest, oldest])
+        #expect(model.offersOtherDates)
+        #expect(model.choices(replacingBefore: true).map(\.id) == [middle.id, oldest.id])
+        #expect(model.choices(replacingBefore: false).map(\.id) == [newest.id, middle.id])
+        await model.replace(before: true, with: middle)
+        #expect(model.before?.id == middle.id)
+        #expect(model.after?.id == newest.id)
+    }
+
     @Test func compareDefaultsToOldestAndNewest() {
         let oldest = photo(.front, "2026-08-01T08:00")
         let middle = photo(.front, "2026-09-30T08:00")
@@ -102,7 +116,8 @@ struct BodyPhotoCompareModelTests {
         await model.refreshWeightChange()
         #expect(try abs(#require(model.weightChange) - -1.4) < 0.01)
         #expect(model.weightText == "\u{2212}1,4 kg")
-        #expect(model.weightSpoken == "Poids, tendance, moins 1,4 kilo")
+        #expect(model.weightSpoken == "Poids entre ces deux dates, moins 1,4 kilo")
+        #expect(model.weightSpanText == "70 \u{2192} 68,6 kg")
     }
 
     @Test func signedKilosRoundsToATenth() {

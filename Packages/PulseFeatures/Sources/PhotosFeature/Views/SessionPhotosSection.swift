@@ -1,8 +1,9 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// La section « Photos » d'une séance : l'en-tête et « privées · 6 au maximum », la grille de vignettes (3 colonnes, 2 aux tailles
-/// d'accessibilité) et la case « Ajouter », qui disparaît à 6. Un appui sur une vignette ouvre la visionneuse. À poser dans le
+/// La section « Photos » d'une séance : l'en-tête et « 4 photos sur 6 », la grille de vignettes (3 colonnes, 2 aux tailles
+/// d'accessibilité) et la case « Ajouter », qui disparaît à 6. Without any photo it shrinks to one « Ajouter une photo »
+/// row. Un appui sur une vignette ouvre la visionneuse. À poser dans le
 /// récap, le détail d'une séance ou d'une course ; elle charge ses photos à l'apparition et poste les annonces VoiceOver.
 public struct SessionPhotosSection: View {
     private let model: SessionPhotosModel
@@ -17,8 +18,12 @@ public struct SessionPhotosSection: View {
     public var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 10) {
-                header
-                grid
+                if isEmpty {
+                    addRow
+                } else {
+                    header
+                    grid
+                }
                 if cameraState == .denied {
                     Text(PhotoText.cameraDeniedNote)
                         .font(.footnote)
@@ -44,9 +49,33 @@ public struct SessionPhotosSection: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
             PulseSectionHeader(PhotoText.sectionTitle)
-            Text(PhotoText.sectionNote)
+            Text(PhotoText.sessionCount(model.photos.count))
                 .pulseEyebrow()
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private var isEmpty: Bool { model.photos.isEmpty && !model.isAdding }
+
+    /// No photo yet: a single row that opens the add menu, instead of a card around one dashed square.
+    @ViewBuilder
+    private var addRow: some View {
+        if model.canAdd {
+            AddPhotoMenu(model: model, cameraState: cameraState) {
+                HStack(spacing: 12) {
+                    IconChip(systemName: "camera", size: 36)
+                    Text(PhotoText.addPhoto)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(PulsePalette.text)
+                    Spacer(minLength: 8)
+                    Image(systemName: "plus")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(PulsePalette.text2)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(PhotoText.addPhoto)
         }
     }
 

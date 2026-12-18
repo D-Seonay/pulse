@@ -170,6 +170,6 @@ struct BodyPhotosModelActionsTests: BodyPhotosModelTesting {
         #expect(model.spokenLabel(of: photo) == "Photo de profil, 1er août 2026")
         let day = try #require(model.days.first)
         #expect(model.dayTitle(day) == "1er août")
-        #expect(model.photoCountText(day) == "1 photo")
+        #expect(model.agoText(day) == "Il y a 15 semaines")
     }
 }

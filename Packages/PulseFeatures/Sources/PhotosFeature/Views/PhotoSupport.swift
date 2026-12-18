@@ -23,10 +23,12 @@ extension Image {
 
 /// Une vignette carrée : l'image remplit la case, rognée au centre ; sans image, un fond neutre. Avec `photoID` et `cache`, la
 /// vignette n'est décodée qu'une fois (les listes) ; sans eux, elle l'est à chaque passage (un aperçu seul à l'écran).
+/// `aspectRatio` is width over height: 3/4 for body photos, so a full-length shot keeps its head and feet.
 struct PhotoSquare: View {
     let data: Data?
     var photoID: UUID?
     var cache: DecodedPhotoCache?
+    var aspectRatio: CGFloat = 1
 
     private var image: Image? {
         guard let data else { return nil }
@@ -36,7 +38,7 @@ struct PhotoSquare: View {
 
     var body: some View {
         Color.clear
-            .aspectRatio(1, contentMode: .fit)
+            .aspectRatio(aspectRatio, contentMode: .fit)
             .overlay {
                 if let image {
                     image.resizable().scaledToFill()

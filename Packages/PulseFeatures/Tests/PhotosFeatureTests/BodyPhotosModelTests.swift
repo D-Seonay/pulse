@@ -93,10 +93,10 @@ struct BodyPhotosModelTests: BodyPhotosModelTesting {
         #expect(await model.exportArchive() == nil)
     }
 
-    @Test func headerGivesTheNoticeAndTheLastShot() async throws {
+    @Test func headerLeadsWithTheLastShotThenTheNotice() async throws {
         try await seed(.front, "2026-10-23T08:00")
         let model = await unlockedModel(StubOwnerAuthentication())
-        #expect(model.headerLines == [BodyPhotosTestText.notice, "Dernière prise il y a 4 semaines"])
+        #expect(model.headerLines == ["Dernière prise il y a 4 semaines", BodyPhotosTestText.notice])
     }
 
     @Test func headerWithoutPhotosIsTheNoticeAlone() async {

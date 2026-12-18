@@ -92,11 +92,12 @@ public final class BodyPhotosModel {
         !BodyPhotoTimeline.comparablePoses(photos, calendar: calendar).isEmpty
     }
 
-    /// Le texte fixe, la ligne « sans code » si besoin, puis la dernière prise s'il y a des photos.
+    /// The last shot first when there are photos, then the fixed notice and the « no passcode » line if needed.
     public var headerLines: [String] {
-        var lines = [PhotoText.bodyNotice]
-        if !hasPasscode { lines.append(PhotoText.noPasscodeNotice) }
+        var lines: [String] = []
         if let last = days.first?.day { lines.append(PhotoText.lastShot(last, now: now(), calendar: calendar)) }
+        lines.append(PhotoText.bodyNotice)
+        if !hasPasscode { lines.append(PhotoText.noPasscodeNotice) }
         return lines
     }
 
@@ -261,9 +262,8 @@ public final class BodyPhotosModel {
         PhotoText.dayTitle(day.day, now: now(), calendar: calendar)
     }
 
-    /// « 3 photos ».
-    public func photoCountText(_ day: BodyPhotoDay) -> String {
-        PhotoText.photoCount(day.photos.count)
+    public func agoText(_ day: BodyPhotoDay) -> String {
+        PhotoText.ago(day.day, now: now(), calendar: calendar)
     }
 
     /// « Remplacer la photo de face du 28 octobre ? ».

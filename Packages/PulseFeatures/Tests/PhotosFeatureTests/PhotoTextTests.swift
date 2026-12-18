@@ -65,6 +65,27 @@ struct PhotoTextTests {
         #expect(last("2026-10-27T10:00") == "Dernière prise il y a 4 semaines")
     }
 
+    @Test func agoIsRelativeToNow() {
+        let now = PhotosTestClock.date("2026-11-24T08:00")
+        func ago(_ text: String) -> String { PhotoText.ago(PhotosTestClock.date(text), now: now, calendar: calendar) }
+        #expect(ago("2026-11-24T06:00") == "Aujourd'hui")
+        #expect(ago("2026-11-23T23:00") == "Hier")
+        #expect(ago("2026-11-19T10:00") == "Il y a 5 jours")
+        #expect(ago("2026-11-10T10:00") == "Il y a 2 semaines")
+    }
+
+    @Test func compareTextsGiveTheWeightsAndTheGap() {
+        #expect(PhotoText.weightSpan(before: 78.84, after: 77.2) == "78,8 \u{2192} 77,2 kg")
+        #expect(PhotoText.previewCaption(apart: "12 semaines d'écart", weight: "\u{2212}1,6 kg")
+            == "12 semaines d'écart · \u{2212}1,6 kg")
+        #expect(PhotoText.previewCaption(apart: "12 semaines d'écart", weight: nil) == "12 semaines d'écart")
+        #expect(PhotoText.previewTitle(.front) == "Avant / après · Face")
+    }
+
+    @Test func sessionCountGivesPhotosOutOfSix() {
+        #expect(PhotoText.sessionCount(4) == "4 sur 6")
+    }
+
     @Test func overLimitMessageCountsTheDroppedPhotos() {
         #expect(PhotoText.overLimit(dropped: 2) == "6 photos au maximum par séance : 2 n'ont pas été ajoutées.")
         #expect(PhotoText.overLimit(dropped: 1) == "6 photos au maximum par séance : 1 n'a pas été ajoutée.")

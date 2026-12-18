@@ -29,8 +29,23 @@ extension PhotoText {
     }
 
     static var emptyBodyTitle: String { String(localized: "Aucune photo pour l'instant", bundle: .module) }
-    static var emptyBodyNote: String {
-        String(localized: "Ajoute une photo de face, de profil ou de dos pour suivre ta progression.", bundle: .module)
+
+    /// « Aujourd'hui », « Hier », « Il y a 5 jours » (under 14 days), « Il y a 4 semaines »: how long ago a day of shots was.
+    static func ago(_ day: Date, now: Date, calendar: Calendar) -> String {
+        let start = calendar.startOfDay(for: day)
+        let end = calendar.startOfDay(for: now)
+        let days = max(0, calendar.dateComponents([.day], from: start, to: end).day ?? 0)
+        switch days {
+        case 0: return String(localized: "Aujourd'hui", bundle: .module)
+        case 1: return String(localized: "Hier", bundle: .module)
+        default:
+            let count = days < 14
+                ? PulseSpoken.count(days, singular: String(localized: "jour", bundle: .module),
+                                    plural: String(localized: "jours", bundle: .module))
+                : PulseSpoken.count(days / 7, singular: String(localized: "semaine", bundle: .module),
+                                    plural: String(localized: "semaines", bundle: .module))
+            return String(localized: "Il y a \(count)", bundle: .module)
+        }
     }
     static var compare: String { String(localized: "Comparer avant / après", bundle: .module) }
     static var compareNeedsTwoDates: String {
@@ -73,12 +88,29 @@ extension PhotoText {
 
     static var compareTitle: String { String(localized: "Comparer", bundle: .module) }
     static var sideBySide: String { String(localized: "Côte à côte", bundle: .module) }
-    static var overlay: String { String(localized: "Superposer", bundle: .module) }
-    static var changeDates: String { String(localized: "Changer les dates", bundle: .module) }
-    static var before: String { String(localized: "Avant", bundle: .module) }
-    static var after: String { String(localized: "Après", bundle: .module) }
-    static var done: String { String(localized: "OK", bundle: .module) }
-    static var weightTrend: String { String(localized: "Poids, tendance", bundle: .module) }
+    static var slide: String { String(localized: "Glisser", bundle: .module) }
+    static var displayMode: String { String(localized: "Affichage", bundle: .module) }
+    static var otherDateHint: String { String(localized: "Choisis une autre date", bundle: .module) }
+    static var weightTrend: String { String(localized: "Poids entre ces deux dates", bundle: .module) }
+
+    /// « Avant / après · Face »: the eyebrow of the preview card at the top of the list.
+    static func previewTitle(_ pose: BodyPose) -> String {
+        String(localized: "Avant / après · \(poseName(pose))", bundle: .module)
+    }
+
+    /// « 12 semaines d'écart · −1,6 kg », or the gap alone without a weight trend.
+    static func previewCaption(apart: String, weight: String?) -> String {
+        guard let weight else { return apart }
+        return "\(apart) · \(weight)"
+    }
+
+    /// « 78,8 → 77,2 kg »: the trend weight on both dates, to the tenth.
+    static func weightSpan(before: Double, after: Double) -> String {
+        let units = PulseUnits.current
+        let first = PulseFormat.decimal(units.displayedWeight(kilograms: before), maxFractionDigits: 1)
+        let second = PulseFormat.decimal(units.displayedWeight(kilograms: after), maxFractionDigits: 1)
+        return "\(first) \u{2192} \(second) \(units.weightSymbol)"
+    }
     static var noJudgement: String {
         String(localized: "Les variations sont affichées sans jugement : c'est toi qui décides de ce qui compte.", bundle: .module)
     }

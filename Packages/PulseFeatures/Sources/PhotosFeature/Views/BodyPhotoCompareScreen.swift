@@ -3,12 +3,12 @@ import PulseDomain
 import SwiftUI
 
 /// La comparaison avant / après, poussée depuis Photos de corps : la pose (seulement celles qui ont deux dates), la scène qui
-/// superpose les deux photos avec un trait qu'on fait glisser (ou « Côte à côte »), l'écart, « Changer les dates » et la tuile du
-/// poids. Le cache et le verrou sont ceux de la section : l'écran se ferme quand elle se reverrouille.
+/// superpose les deux photos avec un trait qu'on fait glisser (ou « Côte à côte »), l'écart, le choix « Glisser | Côte à côte »
+/// et la tuile du poids. With more than two dates, each date tag opens the other dates of the pose. Le cache et le verrou sont
+/// ceux de la section : l'écran se ferme quand elle se reverrouille.
 struct BodyPhotoCompareScreen: View {
     @Bindable var model: BodyPhotoCompareModel
     let photos: BodyPhotosModel
-    @State private var showsDates = false
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -30,7 +30,7 @@ struct BodyPhotoCompareScreen: View {
                     }
                     caption
                 }
-                actions
+                modePicker
                 weightTile
             }
             .padding(PulseMetrics.spacing)
@@ -45,12 +45,6 @@ struct BodyPhotoCompareScreen: View {
         }
         .onDisappear { photos.screenDisappeared() }
         .task(id: [model.before?.id, model.after?.id]) { await model.refreshWeightChange() }
-        .onChange(of: photos.lockState) { _, state in
-            if state == .locked { showsDates = false }
-        }
-        .sheet(isPresented: $showsDates) {
-            BodyPhotoDatesSheet(model: model, photos: photos)
-        }
     }
 
     /// Les deux photos sans superposition : côte à côte, en colonne aux tailles d'accessibilité.
@@ -59,26 +53,22 @@ struct BodyPhotoCompareScreen: View {
             ? AnyLayout(VStackLayout(spacing: 10))
             : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         return layout {
-            sidePhoto(before, tag: model.beforeTag)
-            sidePhoto(after, tag: model.afterTag)
+            sidePhoto(before, isBefore: true)
+            sidePhoto(after, isBefore: false)
         }
     }
 
-    private func sidePhoto(_ photo: BodyPhoto, tag: String?) -> some View {
+    private func sidePhoto(_ photo: BodyPhoto, isBefore: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             BodyPhotoImage(model: photos, photoID: photo.id, contentMode: .fill)
                 .frame(maxWidth: .infinity)
                 .aspectRatio(3 / 4, contentMode: .fit)
                 .clipShape(RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous))
-            if let tag {
-                Text(tag)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(PulsePalette.text)
-            }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(model.spokenLabel(of: photo))
+                .accessibilityAddTraits(.isImage)
+            BodyPhotoDateTag(model: model, isBefore: isBefore, onPhoto: false)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(model.spokenLabel(of: photo))
-        .accessibilityAddTraits(.isImage)
     }
 
     @ViewBuilder
@@ -93,21 +83,14 @@ struct BodyPhotoCompareScreen: View {
         }
     }
 
-    private var actions: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { actionButtons }
-            VStack(alignment: .leading, spacing: 8) { actionButtons }
+    /// « Glisser | Côte à côte »: both modes named at once, the current one selected.
+    private var modePicker: some View {
+        Picker(PhotoText.displayMode, selection: $model.isSideBySide) {
+            Text(PhotoText.slide).tag(false)
+            Text(PhotoText.sideBySide).tag(true)
         }
-    }
-
-    @ViewBuilder
-    private var actionButtons: some View {
-        Button(model.isSideBySide ? PhotoText.overlay : PhotoText.sideBySide) { model.isSideBySide.toggle() }
-            .buttonStyle(PillButtonStyle())
-        if model.candidates.count > 2 {
-            Button(PhotoText.changeDates) { showsDates = true }
-                .buttonStyle(PillButtonStyle())
-        }
+        .pickerStyle(.segmented)
+        .frame(minHeight: 44)
     }
 
     @ViewBuilder
@@ -121,6 +104,11 @@ struct BodyPhotoCompareScreen: View {
                         Text(text)
                             .font(PulseFont.value(.title))
                             .foregroundStyle(PulsePalette.text)
+                        if let span = model.weightSpanText {
+                            Text(span)
+                                .font(.subheadline)
+                                .foregroundStyle(PulsePalette.text2)
+                        }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -175,8 +163,6 @@ private struct BodyPhotoCompareStage: View {
         }
         .aspectRatio(3 / 4, contentMode: .fit)
         .clipShape(RoundedRectangle(cornerRadius: PulseMetrics.radius, style: .continuous))
-        .overlay(alignment: .topLeading) { tag(model.beforeTag) }
-        .overlay(alignment: .topTrailing) { tag(model.afterTag) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(model.sliderSpokenLabel)
         .accessibilityValue(model.sliderSpokenValue)
@@ -187,79 +173,73 @@ private struct BodyPhotoCompareStage: View {
             @unknown default: break
             }
         }
+        // After the stage's own accessibility element, so the tags stay reachable on their own.
+        .overlay(alignment: .topLeading) { BodyPhotoDateTag(model: model, isBefore: true, onPhoto: true).padding(8) }
+        .overlay(alignment: .topTrailing) { BodyPhotoDateTag(model: model, isBefore: false, onPhoto: true).padding(8) }
+    }
+}
+
+/// The date of the before (or after) photo. With more than two dates it is a menu of the pose's other dates; otherwise plain
+/// text. On the stage it sits in a capsule over the photo; side by side, under it.
+private struct BodyPhotoDateTag: View {
+    let model: BodyPhotoCompareModel
+    let isBefore: Bool
+    let onPhoto: Bool
+
+    private var current: BodyPhoto? { isBefore ? model.before : model.after }
+    private var text: String? { isBefore ? model.beforeTag : model.afterTag }
+
+    var body: some View {
+        if let text {
+            if model.offersOtherDates {
+                Menu {
+                    ForEach(model.choices(replacingBefore: isBefore)) { photo in
+                        Button {
+                            Task { await model.replace(before: isBefore, with: photo) }
+                        } label: {
+                            if photo.id == current?.id {
+                                Label(model.dateText(of: photo), systemImage: "checkmark")
+                            } else {
+                                Text(model.dateText(of: photo))
+                            }
+                        }
+                    }
+                } label: {
+                    label(text, opensMenu: true)
+                }
+                .menuIndicator(.hidden)
+                .accessibilityHint(PhotoText.otherDateHint)
+            } else {
+                label(text, opensMenu: false)
+            }
+        }
     }
 
     @ViewBuilder
-    private func tag(_ text: String?) -> some View {
-        if let text {
+    private func label(_ text: String, opensMenu: Bool) -> some View {
+        let content = HStack(spacing: 4) {
             Text(text)
+            if opensMenu {
+                Image(systemName: "chevron.down")
+                    .font(.caption2.weight(.bold))
+                    .accessibilityHidden(true)
+            }
+        }
+        if onPhoto {
+            content
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PulsePalette.ink)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 4)
+                .frame(minHeight: 28)
                 .background(PulsePalette.page.opacity(0.85), in: Capsule())
-                .padding(8)
-        }
-    }
-}
-
-/// « Changer les dates » : deux listes des dates qui ont une photo de la pose.
-private struct BodyPhotoDatesSheet: View {
-    let model: BodyPhotoCompareModel
-    let photos: BodyPhotosModel
-    @State private var beforeID: UUID?
-    @State private var afterID: UUID?
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    picker(PhotoText.before, selection: $beforeID)
-                    picker(PhotoText.after, selection: $afterID)
-                }
-                .listRowBackground(PulsePalette.surface)
-            }
-            .scrollContentBackground(.hidden)
-            .background(PulsePalette.background)
-            .navigationTitle(PhotoText.changeDates)
-            .pulseInlineTitle()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(PhotoText.cancel) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(PhotoText.done, action: apply)
-                        .disabled(selected(beforeID) == nil || selected(afterID) == nil || beforeID == afterID)
-                }
-            }
-        }
-        .bodyPhotoPrivacy(photos)
-        .presentationDetents([.medium, .large])
-        .onAppear {
-            beforeID = model.before?.id
-            afterID = model.after?.id
-        }
-    }
-
-    private func picker(_ title: String, selection: Binding<UUID?>) -> some View {
-        Picker(title, selection: selection) {
-            ForEach(model.candidates) { photo in
-                Text(model.dateText(of: photo)).tag(Optional(photo.id))
-            }
-        }
-        .frame(minHeight: 44)
-    }
-
-    private func selected(_ id: UUID?) -> BodyPhoto? {
-        model.candidates.first { $0.id == id }
-    }
-
-    private func apply() {
-        guard let before = selected(beforeID), let after = selected(afterID) else { return }
-        Task {
-            await model.choose(before: before, after: after)
-            dismiss()
+                .contentShape(Capsule())
+        } else {
+            content
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(PulsePalette.text)
+                .frame(minHeight: 28, alignment: .leading)
+                .contentShape(Rectangle())
         }
     }
 }

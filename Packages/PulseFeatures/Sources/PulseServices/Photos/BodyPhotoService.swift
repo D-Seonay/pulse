@@ -109,10 +109,15 @@ public actor BodyPhotoService {
     /// de tendance. Les pesées lues vont de 14 jours avant la première date (la tendance d'un jour moyenne les 7 jours qui le finissent,
     /// et le dernier point de tendance utile peut dater de 6 jours avant la date) à la fin du jour de la seconde.
     public func weightChange(from: Date, to: Date) async throws -> Double? {
+        try await weightSpan(from: from, to: to)?.change
+    }
+
+    /// The trend weight on both dates (same reading window as `weightChange`), or `nil` if either has no trend.
+    public func weightSpan(from: Date, to: Date) async throws -> BodyWeightSpan? {
         let start = calendar.date(byAdding: .day, value: -2 * WeightTrend.window, to: calendar.startOfDay(for: from)) ?? from
         let end = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: to)) ?? to
         let trend = WeightTrend.make(measurements: try await measurements.measurements(from: start, to: end), now: now(),
                                      calendar: calendar)
-        return BodyPhotoTimeline.weightChange(trend: trend, from: from, to: to, calendar: calendar)
+        return BodyPhotoTimeline.weightSpan(trend: trend, from: from, to: to, calendar: calendar)
     }
 }

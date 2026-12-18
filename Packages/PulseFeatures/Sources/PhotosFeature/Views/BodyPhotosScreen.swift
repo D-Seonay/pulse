@@ -13,6 +13,7 @@ public struct BodyPhotosScreen: View {
     @State private var adding: BodyPhotoAddRequest?
     @State private var viewed: ViewedPhoto?
     @State private var compareModel: BodyPhotoCompareModel?
+    @State private var preview: BodyPhotoCompareModel?
     @State private var showsCompare = false
     @State private var exportDocument: BodyPhotoArchive?
     @State private var showsExporter = false
@@ -54,6 +55,7 @@ public struct BodyPhotosScreen: View {
         }
         .bodyPhotoPrivacy(model, offersUnlock: true)
         .task { await model.appear() }
+        .task(id: model.photos.map(\.id)) { await refreshPreview() }
         .onAppear { model.screenAppeared() }
         .onDisappear { model.screenDisappeared() }
         .onChange(of: model.lockState) { _, state in
@@ -127,15 +129,18 @@ public struct BodyPhotosScreen: View {
         if model.days.isEmpty {
             emptyState
         } else {
-            ForEach(model.days) { day in
-                BodyPhotoDayRow(model: model, day: day, columns: typeSize.isAccessibilitySize ? 2 : 3,
-                                onOpen: { viewed = ViewedPhoto(id: $0.id) },
-                                onAdd: { adding = BodyPhotoAddRequest(pose: $0, day: day.day) })
+            if model.canCompare, let preview {
+                BodyPhotoComparePreview(model: preview, photos: model, onOpen: openCompare)
             }
-            if model.canCompare {
-                Button(PhotoText.compare, action: openCompare)
-                    .buttonStyle(SecondaryButtonStyle())
-            } else {
+            ForEach(model.days) { day in
+                VStack(alignment: .leading, spacing: 8) {
+                    BodyPhotoDayHeader(title: model.dayTitle(day), detail: model.agoText(day))
+                    BodyPhotoSlots(model: model, day: day, columns: columns,
+                                   onOpen: { viewed = ViewedPhoto(id: $0.id) },
+                                   onAdd: { adding = BodyPhotoAddRequest(pose: $0, day: day.day) })
+                }
+            }
+            if !model.canCompare {
                 Text(PhotoText.compareNeedsTwoDates)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
@@ -144,20 +149,21 @@ public struct BodyPhotosScreen: View {
         }
     }
 
+    private var columns: Int { typeSize.isAccessibilitySize ? 2 : 3 }
+
+    /// No photo yet: the three dashed poses, ready to fill, under the shooting tip.
     private var emptyState: some View {
-        ObsidianCard {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(PhotoText.emptyBodyTitle)
-                    .font(.headline)
-                    .foregroundStyle(PulsePalette.text)
-                Text(PhotoText.emptyBodyNote)
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(PhotoText.addPhoto, action: addNext)
-                    .buttonStyle(PrimaryButtonStyle())
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(PhotoText.emptyBodyTitle)
+                .font(.headline)
+                .foregroundStyle(PulsePalette.text)
+                .accessibilityAddTraits(.isHeader)
+            Text(PhotoText.addTip)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
+                .fixedSize(horizontal: false, vertical: true)
+            BodyPhotoSlots(model: model, day: BodyPhotoDay(day: model.calendar.startOfDay(for: model.today), photos: [:]),
+                           columns: columns, onOpen: { _ in }, onAdd: { adding = BodyPhotoAddRequest(pose: $0) })
         }
     }
 
@@ -228,6 +234,17 @@ public struct BodyPhotosScreen: View {
         adding = BodyPhotoAddRequest.next(in: model.days, today: model.today, calendar: model.calendar)
     }
 
+    /// The before / after card follows the list: rebuilt whenever photos change, then its weight is read.
+    private func refreshPreview() async {
+        guard model.canCompare else {
+            preview = nil
+            return
+        }
+        let next = model.makeCompareModel()
+        preview = next
+        await next.refreshWeightChange()
+    }
+
     private func openCompare() {
         compareModel = model.makeCompareModel()
         showsCompare = true
@@ -261,74 +278,6 @@ public struct BodyPhotosScreen: View {
         confirmsDeleteAll = false
         showsExporter = false
         finishExport(failed: false)
-    }
-}
-
-/// Une rangée de jour : la date, le nombre de photos et les cases face, profil, dos. Une case pleine ouvre la visionneuse ; une
-/// case vide ajoute une photo de cette pose.
-private struct BodyPhotoDayRow: View {
-    let model: BodyPhotosModel
-    let day: BodyPhotoDay
-    let columns: Int
-    let onOpen: (BodyPhoto) -> Void
-    let onAdd: (BodyPose) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(model.dayTitle(day))
-                    .font(.headline)
-                    .foregroundStyle(PulsePalette.text)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Text(model.photoCountText(day))
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
-            }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
-                ForEach(BodyPose.allCases, id: \.self) { pose in
-                    slot(pose)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func slot(_ pose: BodyPose) -> some View {
-        if let photo = day.photos[pose] {
-            Button { onOpen(photo) } label: {
-                PhotoSquare(data: model.thumbnails[photo.id], photoID: photo.id, cache: model.decoded)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(model.spokenLabel(of: photo))
-            .accessibilityHint(PhotoText.openPhotoHint)
-        } else {
-            Button { onAdd(pose) } label: {
-                emptySlot(pose)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(PhotoText.emptyPoseLabel(pose))
-        }
-    }
-
-    /// La case vide d'une pose : un cadre en pointillés, un plus et le nom de la pose.
-    private func emptySlot(_ pose: BodyPose) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous)
-        return Color.clear
-            .aspectRatio(1, contentMode: .fit)
-            .overlay {
-                VStack(spacing: 4) {
-                    Image(systemName: "plus").font(.title3.weight(.semibold))
-                    Text(PhotoText.poseName(pose))
-                        .font(.footnote.weight(.semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                }
-                .foregroundStyle(PulsePalette.text2)
-                .padding(4)
-            }
-            .overlay { shape.strokeBorder(PulsePalette.ink.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [4, 4])) }
-            .contentShape(shape)
     }
 }
 

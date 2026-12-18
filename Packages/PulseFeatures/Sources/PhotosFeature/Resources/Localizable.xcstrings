@@ -125,6 +125,22 @@
         }
       }
     },
+    "%lld sur %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %2$lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld sur %2$lld"
+          }
+        }
+      }
+    },
     "Abandonner" : {
       "localizations" : {
         "en" : {
@@ -157,6 +173,22 @@
         }
       }
     },
+    "Affichage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "View"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affichage"
+          }
+        }
+      }
+    },
     "Ajout de la photo en cours" : {
       "localizations" : {
         "en" : {
@@ -169,22 +201,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ajout de la photo en cours"
-          }
-        }
-      }
-    },
-    "Ajoute une photo de face, de profil ou de dos pour suivre ta progression." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Add a front, side or back photo to track your progress."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ajoute une photo de face, de profil ou de dos pour suivre ta progression."
           }
         }
       }
@@ -301,22 +317,6 @@
         }
       }
     },
-    "Après" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "After"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Après"
-          }
-        }
-      }
-    },
     "Aucune photo pour l'instant" : {
       "localizations" : {
         "en" : {
@@ -329,6 +329,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucune photo pour l'instant"
+          }
+        }
+      }
+    },
+    "Aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Today"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd'hui"
           }
         }
       }
@@ -349,18 +365,18 @@
         }
       }
     },
-    "Avant" : {
+    "Avant / après · %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Before"
+            "value" : "Before / after · %@"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avant"
+            "value" : "Avant / après · %@"
           }
         }
       }
@@ -381,22 +397,6 @@
         }
       }
     },
-    "Changer les dates" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change dates"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Changer les dates"
-          }
-        }
-      }
-    },
     "Choisir dans Photos" : {
       "localizations" : {
         "en" : {
@@ -409,6 +409,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir dans Photos"
+          }
+        }
+      }
+    },
+    "Choisis une autre date" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick another date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisis une autre date"
           }
         }
       }
@@ -717,6 +733,54 @@
         }
       }
     },
+    "Glisser" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slide"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Glisser"
+          }
+        }
+      }
+    },
+    "Hier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yesterday"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier"
+          }
+        }
+      }
+    },
+    "Il y a %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ago"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a %@"
+          }
+        }
+      }
+    },
     "L'appareil photo est refusé. Autorise-le dans Réglages ; l'import depuis Photos reste possible." : {
       "localizations" : {
         "en" : {
@@ -941,22 +1005,6 @@
         }
       }
     },
-    "OK" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "OK"
-          }
-        }
-      }
-    },
     "Ouvre la photo en plein écran" : {
       "localizations" : {
         "en" : {
@@ -1165,18 +1213,18 @@
         }
       }
     },
-    "Poids, tendance" : {
+    "Poids entre ces deux dates" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Weight, trend"
+            "value" : "Weight between these dates"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Poids, tendance"
+            "value" : "Poids entre ces deux dates"
           }
         }
       }
@@ -1369,22 +1417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sans code sur cet iPhone, ces photos ne sont ni chiffrées ni verrouillables."
-          }
-        }
-      }
-    },
-    "Superposer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overlay"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Superposer"
           }
         }
       }
@@ -1657,22 +1689,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "photos"
-          }
-        }
-      }
-    },
-    "privées · %lld au maximum" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "private · %lld max"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "privées · %lld au maximum"
           }
         }
       }
