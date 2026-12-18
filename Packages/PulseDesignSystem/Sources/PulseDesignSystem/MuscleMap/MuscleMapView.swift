@@ -4,6 +4,8 @@ import SwiftUI
 /// La carte musculaire : face et dos côte à côte, dans la silhouette de `muscleMapFigure`. Corps en `muscleBody`, régions
 /// de base éteintes en `muscleOff`, niveaux 1 à 4 en mélange accent / `muscleOff`. Les régions en surimpression ne sont
 /// dessinées que si elles sont allumées.
+/// Avec `pulseMonochrome` (widget teinté, transparent, en veille), où ces aplats se confondraient, tout s'écrit à l'encre du
+/// premier plan et seule l'opacité distingue le corps, les régions éteintes et les niveaux (`monochromeOpacity`).
 /// `label` est lu par VoiceOver à la place du dessin : les appelants passent `MuscleMapSummary.text`, qui donne les niveaux.
 public struct MuscleMapView: View {
     private let levels: [MuscleMapRegion: Int]
@@ -13,6 +15,7 @@ public struct MuscleMapView: View {
 
     @Environment(\.pulseTheme) private var theme
     @Environment(\.muscleMapFigure) private var figure
+    @Environment(\.pulseMonochrome) private var isMonochrome
 
     public init(levels: [MuscleMapRegion: Int], label: String, height: CGFloat) {
         self.levels = levels
@@ -46,11 +49,32 @@ public struct MuscleMapView: View {
         let transform = Self.transform(for: box, in: size)
 
         for layer in artwork.layers(side, figure: figure) {
+            if isMonochrome {
+                guard let opacity = Self.monochromeOpacity(for: layer.region, levels: levels) else { continue }
+                var ink = context
+                ink.opacity = opacity
+                for path in layer.paths {
+                    ink.fill(path.applying(transform), with: .foreground)
+                }
+                continue
+            }
             guard let color = fill(for: layer.region, accent: accent) else { continue }
             for path in layer.paths {
                 context.fill(path.applying(transform), with: .color(color))
             }
         }
+    }
+
+    /// L'opacité d'une couche en monochrome : le corps à peine marqué, une région éteinte un peu plus, une région allumée à la
+    /// part d'accent de son niveau (`MuscleIntensity.accentShares`) ; une région en surimpression éteinte : rien.
+    nonisolated static func monochromeOpacity(for region: MuscleMapRegion?, levels: [MuscleMapRegion: Int]) -> Double? {
+        guard let region else { return 0.14 }
+        let level = levels[region] ?? 0
+        if level > 0 {
+            let shares = MuscleIntensity.accentShares
+            return shares[min(level, shares.count) - 1]
+        }
+        return region.isOverlay ? nil : 0.3
     }
 
     /// Ramène la `viewBox` sur la toile : d'abord le décalage de son origine, puis l'échelle.
