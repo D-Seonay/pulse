@@ -6,11 +6,14 @@ import WidgetFeature
 
 /// Les couleurs de la Live Activity. Les widgets suivent l'ambiance du profil (`WidgetThemeStore`), pas la Live Activity : elle
 /// prend l'accent par défaut (Ivoire), dont le tirage sombre se distingue à peine de celui d'Acier.
-/// La séance est toujours sombre (fond noir) : l'accent et son encre sont fixés à leurs tirages sombres. Avec le tirage dynamique,
-/// l'apparence claire du système rendrait l'accent en encre noire sur le noir de l'activité (1,1:1).
+/// La séance est toujours sombre (fond noir) : l'accent, son encre et le texte sont fixés à leurs tirages sombres. Avec le tirage
+/// dynamique, l'apparence claire du système rendrait l'accent en encre noire sur le noir de l'activité (1,1:1).
 enum SessionActivityStyle {
     static let accent = Color(PulsePalette.accent(for: .amber).accent.dark)
     static let accentInk = Color(PulsePalette.accent(for: .amber).accentInk.dark)
+    static let text = Color(PulsePalette.textRGBA)
+    static let text2 = Color(PulsePalette.text2RGBA)
+    static let muted = Color(PulsePalette.mutedRGBA)
 }
 
 extension View {
@@ -152,8 +155,8 @@ struct SessionRestButton<Intent: AppIntent>: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: height)
-                .foregroundStyle(isPrimary ? SessionActivityStyle.accentInk : .white)
-                .background(isPrimary ? SessionActivityStyle.accent : .white.opacity(0.14), in: Capsule())
+                .foregroundStyle(isPrimary ? SessionActivityStyle.accentInk : SessionActivityStyle.text)
+                .background(isPrimary ? SessionActivityStyle.accent : SessionActivityStyle.text.opacity(0.14), in: Capsule())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -185,7 +188,7 @@ struct SessionNextSetText: View {
     var body: some View {
         Text(nextSet)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.75))
+            .foregroundStyle(SessionActivityStyle.text2)
             .lineLimit(lineLimit)
             .minimumScaleFactor(0.85)
             .accessibilityHidden(true)
@@ -200,13 +203,13 @@ struct SessionTitleLine: View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(state.restInterval == nil ? state.title : SessionActivityText.restTitle)
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(SessionActivityStyle.text)
                 .lineLimit(1)
             if state.showsProgress {
                 Text(SessionActivityText.progressText(done: state.doneSets, planned: state.plannedSets))
                     .font(.subheadline.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(.white.opacity(0.55))
+                    .foregroundStyle(SessionActivityStyle.muted)
                     .lineLimit(1)
                     .fixedSize()
                     .contentTransition(.numericText(value: Double(state.doneSets)))
