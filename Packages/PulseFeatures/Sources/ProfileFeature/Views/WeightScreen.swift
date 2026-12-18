@@ -6,13 +6,15 @@ import SwiftUI
 
 /// L'écran Poids (spec M7 §14), poussé depuis la page Profil : la tendance et la courbe des 90 derniers jours, la dernière masse
 /// grasse, « Ajouter une pesée » et les mesures de l'année avec leur source. Une saisie manuelle se modifie au toucher et se
-/// supprime par balayage ; une mesure Apple Santé n'a ni l'un ni l'autre.
+/// supprime par balayage, après confirmation (issue #330) ; une mesure Apple Santé n'a ni l'un ni l'autre.
 struct WeightScreen: View {
     @State private var model: WeightModel
     /// Les pesées telles que la page Profil vient de les relire : quand elles changent (une pesée d'Apple Santé lue au retour
     /// au premier plan), l'écran se relit aussi.
     private let profileBody: BodyOverview?
     @Environment(\.scenePhase) private var scenePhase
+    /// La pesée dont la suppression attend une confirmation : elle ne se défait pas.
+    @State private var deleting: BodyMeasurement?
 
     /// `onChanged` part après chaque écriture : la page Profil se recharge.
     init(environment: ProfileEnvironment, profileBody: BodyOverview? = nil, onChanged: @escaping @MainActor () async -> Void) {
@@ -60,6 +62,14 @@ struct WeightScreen: View {
                 WeighInSheet(model: model)
             }
         }
+        .confirmationDialog(String(localized: "Supprimer cette pesée ?", bundle: .module), isPresented: isConfirmingDeletion,
+                            titleVisibility: .visible, presenting: deleting) { measurement in
+            Button(String(localized: "Supprimer", bundle: .module), role: .destructive) {
+                Task { await model.delete(measurement) }
+            }
+        } message: { _ in
+            Text(String(localized: "Elle est retirée de Pulse. Ça ne se défait pas.", bundle: .module))
+        }
         .task { await model.load() }
         // L'écran resté ouvert : au retour au premier plan il relit les pesées (#208), puis une fois encore quand le passage du
         // jour a fini de lire Apple Santé et que la page Profil s'est relue.
@@ -72,6 +82,10 @@ struct WeightScreen: View {
     }
 
     private var calendar: Calendar { model.environment.calendar }
+
+    private var isConfirmingDeletion: Binding<Bool> {
+        Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })
+    }
 
     // MARK: Tendance
 
@@ -166,9 +180,9 @@ struct WeightScreen: View {
                 let row = MeasurementRow(measurement: measurement, calendar: calendar, today: today)
                 if measurement.source == .manual {
                     Button { model.edit(measurement) } label: { row }
-                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) {
-                                Task { await model.delete(measurement) }
+                                deleting = measurement
                             } label: {
                                 Label(String(localized: "Supprimer", bundle: .module), systemImage: "trash")
                             }

@@ -243,8 +243,14 @@ extension SupplementFormView {
 
     private func archiveSection(_ supplement: Supplement) -> some View {
         Section {
-            Button(String(localized: "Archiver", bundle: .module), role: .destructive) { archiving = supplement }
-                .frame(minHeight: 44)
+            // Le signal de la palette plutôt que le rouge système, trop clair sur le papier (3,4:1) : comme « Tout supprimer ».
+            Button(role: .destructive) {
+                archiving = supplement
+            } label: {
+                Text(String(localized: "Archiver", bundle: .module))
+                    .foregroundStyle(PulsePalette.bad)
+                    .frame(minHeight: 44, alignment: .leading)
+            }
         }
         .listRowBackground(PulsePalette.surface)
     }

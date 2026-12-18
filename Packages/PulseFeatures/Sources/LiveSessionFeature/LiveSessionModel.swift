@@ -18,6 +18,9 @@ public final class LiveSessionModel {
     public internal(set) var errorMessage: String?
     /// Vrai pendant un remplacement d'exercice : un second appui dans « Remplacer » est ignoré (issue #204).
     public internal(set) var isReplacing = false
+    /// La série validée dont la suppression attend une confirmation (`requestDeleteSet(_:)`), que la carte de son exercice
+    /// présente ; `nil` sans demande (`LiveSessionModel+DeleteSet.swift`).
+    public internal(set) var setAwaitingDeletion: UUID?
     /// La demande d'ouverture du minuteur de repos en plein écran (issue #184), que la vue présente. Ouvert et fermé par
     /// `openRestFullScreen()` et `closeRestFullScreen()` (`LiveSessionModel+RestFullScreen.swift`).
     public internal(set) var isRestFullScreen = false
