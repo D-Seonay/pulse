@@ -75,7 +75,8 @@ struct ProgressionPane: View {
 
     private var changeColor: Color {
         guard let change = model.oneRepMaxChange30Days else { return PulsePalette.text2 }
-        return change > 0 ? PulsePalette.ok : (change < 0 ? PulsePalette.bad : PulsePalette.text2)
+        // Une baisse n'est pas une alerte : le signe « − » la dit, le signal reste à ce qui demande d'agir (issue #331).
+        return change > 0 ? PulsePalette.ok : PulsePalette.text2
     }
 
     /// « 72,5 × 5 », « −15 × 8 » assisté ; « 12 répétitions » sans charge ; « — » sans série.

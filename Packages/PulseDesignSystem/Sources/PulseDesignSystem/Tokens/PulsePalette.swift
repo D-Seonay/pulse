@@ -114,7 +114,9 @@ public enum PulsePalette {
     public static let runSoft = run.opacity(0.12)
     public static let goldSoft = gold.opacity(0.12)
 
-    /// La seule couleur de l'app : ce qui demande d'agir. Même teinte que `bad`.
+    /// La seule couleur de l'app : ce qui demande d'agir (surmenage, risque, douleur, erreur, suppression). Même teinte que
+    /// `bad`. Jamais pour fêter (records, meilleure série : `gold`), décorer, ni pour un choix voulu comme une série à l'échec
+    /// ou une décharge prévue : un rouge qui fête affaiblit celui qui alerte (issue #331).
     public static let signal = bad
 
     /// La piste allumée d'un interrupteur en sombre : un gris moyen, où le bouton blanc d'iOS se voit (3,85:1) et qui se détache

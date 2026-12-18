@@ -198,8 +198,8 @@ struct LiveSetRow: View {
         switch set.setType {
         case .working: PulsePalette.text2
         case .warmup: PulsePalette.warn
-        case .drop: PulsePalette.run
-        case .failure: PulsePalette.bad
+        // Dégressive et à l'échec sont des techniques voulues, pas des alertes : l'encre pleine, la lettre les distingue (#331).
+        case .drop, .failure: PulsePalette.text
         }
     }
 

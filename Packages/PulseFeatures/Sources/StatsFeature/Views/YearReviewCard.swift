@@ -17,7 +17,7 @@ struct YearReviewCard: View {
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 6) {
-                        Circle().fill(PulsePalette.signal).frame(width: 6, height: 6)
+                        Circle().fill(PulsePalette.gold).frame(width: 6, height: 6)
                         Text(String(localized: "Ton année avec Pulse", bundle: .module))
                             .pulseEyebrow(PulsePalette.text2)
                     }

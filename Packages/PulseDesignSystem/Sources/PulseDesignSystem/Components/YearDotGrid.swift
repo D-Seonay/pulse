@@ -16,7 +16,7 @@ public struct YearDotGrid: View {
     private let highlight: Color
     private let reveal: Double
 
-    public init(weeks: [[Int?]], highlighted: Set<Int> = [], ink: Color = PulsePalette.ink, highlight: Color = PulsePalette.signal,
+    public init(weeks: [[Int?]], highlighted: Set<Int> = [], ink: Color = PulsePalette.ink, highlight: Color = PulsePalette.gold,
                 reveal: Double = 1) {
         self.weeks = weeks
         self.highlighted = highlighted

@@ -71,7 +71,7 @@ struct WeekReviewListScreen: View {
                             .foregroundStyle(PulsePalette.text)
                         if review.isInProgress {
                             Text(WeekReviewText.inProgress)
-                                .pulseEyebrow(PulsePalette.signal)
+                                .pulseEyebrow(PulsePalette.text)
                         }
                     }
                     Text(summary)
