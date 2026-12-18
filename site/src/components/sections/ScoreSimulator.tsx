@@ -197,7 +197,7 @@ function CategoryWord({ category, reduced, locale }: { category: Category; reduc
           className="sim-trame col-start-1 row-start-1 font-display text-[clamp(2rem,1.2rem+3vw,3.1rem)] leading-none font-black tracking-[-0.045em] whitespace-nowrap text-ink"
         >
           {item === "overreached" && (
-            <span className="mr-[0.22em] mb-[0.1em] inline-block size-[0.24em] rounded-full bg-signal align-middle" />
+            <span className="mr-[0.22em] mb-[0.1em] inline-block size-[0.24em] rounded-full bg-signal-paper align-middle" />
           )}
           {CATEGORY_LABELS[locale][item]}
         </p>
@@ -318,7 +318,7 @@ function FeltCross({ phase }: { phase: "static" | "enter" | "exit" }) {
           d={d}
           pathLength={1}
           fill="none"
-          stroke="#ff4f2e"
+          stroke="var(--color-signal-paper)"
           strokeWidth={4.5}
           strokeLinecap="round"
           style={{ "--i": index } as CSSProperties}
@@ -407,7 +407,7 @@ export function ScoreSimulator({ locale = "fr" }: { locale?: Locale } = {}) {
         <header className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-              <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-signal-paper" />
               {copy.eyebrow}
             </p>
             <h2
@@ -472,7 +472,7 @@ export function ScoreSimulator({ locale = "fr" }: { locale?: Locale } = {}) {
             />
 
             <p className="flex gap-3 border-t border-rule pt-5 text-[13.5px] leading-relaxed text-muted">
-              <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-signal" />
+              <span aria-hidden="true" className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-signal-paper" />
               <span>{copy.note}</span>
             </p>
           </div>

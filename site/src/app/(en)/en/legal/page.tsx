@@ -6,19 +6,31 @@ import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { Grain } from "@/components/visual/Grain";
 import { PRIVACY_URL_EN, STUDIO_URL } from "@/lib/config";
-import { HOME_PATH, LEGAL_LANGUAGES, LEGAL_PATH } from "@/lib/i18n";
+import { HOME_PATH, LEGAL_LANGUAGES, LEGAL_PATH, OG_LOCALE } from "@/lib/i18n";
+
+const description = "Legal notice of the Pulse website and app, published by Seonay Studio.";
 
 export const metadata: Metadata = {
   title: "Legal notice",
-  description: "Legal notice of the Pulse website and app, published by Seonay Studio.",
+  description,
   alternates: { canonical: LEGAL_PATH.en, languages: LEGAL_LANGUAGES },
+  // Le partage de la page porte son titre et son adresse, pas ceux de l'accueil hérités de la mise en page.
+  openGraph: {
+    type: "website",
+    siteName: "Pulse",
+    locale: OG_LOCALE.en,
+    alternateLocale: [OG_LOCALE.fr],
+    url: LEGAL_PATH.en,
+    title: "Legal notice | Pulse",
+    description,
+  },
 };
 
 /** The legal notice in English: pulserecovery.app/en/legal, a translation of /mentions-legales. */
 export default function LegalNotice() {
   return (
     <>
-      <Nav anchorBase={HOME_PATH.en} locale="en" />
+      <Nav anchorBase={HOME_PATH.en} locale="en" otherLanguageHref={LEGAL_PATH.fr} />
       <main id="contenu" className="relative isolate flex-1 overflow-clip">
         <Grain />
         <div className="relative mx-auto max-w-6xl px-4 pt-32 pb-20 sm:px-6 sm:pt-40 sm:pb-28">
@@ -119,7 +131,7 @@ export default function LegalNotice() {
           </div>
         </div>
       </main>
-      <Footer anchorBase={HOME_PATH.en} locale="en" />
+      <Footer anchorBase={HOME_PATH.en} locale="en" otherLanguageHref={LEGAL_PATH.fr} />
     </>
   );
 }

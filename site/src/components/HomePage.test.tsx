@@ -37,7 +37,8 @@ describe("HomePage, English version", () => {
     const text = en.body.textContent!;
     for (const feature of FEATURES_EN) {
       expect(text).toContain(feature.title);
-      expect(text).toContain(feature.body);
+      expect(text).toContain(feature.lead);
+      for (const point of feature.points) expect(text).toContain(point);
     }
     for (const entry of FAQ_EN) {
       expect(text).toContain(entry.question);
@@ -106,6 +107,24 @@ describe("HomePage, English version", () => {
     expect(app.name).toBe("Pulse - Recovery & Gym Log");
     const faq = data["@graph"].find((node) => node["@type"] === "FAQPage")!;
     expect(faq.inLanguage).toBe("en");
+  });
+
+  it("says « Available on iPhone » in the hero, with the caveat on countries next to the badge (#193)", () => {
+    const hero = en.querySelector("#top")!;
+    expect(hero.textContent).toContain("Available on iPhone");
+    expect(hero.textContent).not.toContain("·");
+    expect(hero.querySelector(".dev-badge")?.textContent).toContain("Not yet on the App Store in every country.");
+    expect(fr.querySelector("#top .dev-badge p")).toBeNull();
+  });
+
+  it("shows the App Store badge before the title, and the badge only fades in", () => {
+    for (const doc of [en, fr]) {
+      const badge = doc.querySelector("#top .dev-badge")!;
+      expect(badge.querySelector('a[href^="https://apps.apple.com"]')).not.toBeNull();
+      // Ni flou ni retard propre : le badge suit l'horloge du fondu de globals.css (0,6 s), pas celle du titre.
+      expect(badge.closest(".dev-emerge")).toBeNull();
+      expect(badge.getAttribute("style")).toBeNull();
+    }
   });
 
   it("no longer says anywhere that the app is only in French", () => {

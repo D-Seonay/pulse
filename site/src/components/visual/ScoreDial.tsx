@@ -33,12 +33,19 @@ const LENS = DOT_RING + 16;
 /** Category thresholds (40 / 65 / 90) as fractions of the arc, from GaugeGeometry. */
 const THRESHOLDS = [0.4, 0.65, 0.9];
 
+/**
+ * Les couleurs du cadran viennent des jetons de globals.css, pour suivre le mode sombre : l'encre, et le rouge du
+ * papier (le cadran est posé sur une carte), celui de l'app en clair (#c02b08) comme en sombre (#ff4f2e).
+ */
+const INK = "var(--color-ink)";
+
 /** Category tone on paper, from PulsePalette: ink when fit, grey in fatigue, the signal when overreached. */
 export const TONE: Record<Category, string> = {
-  optimal: "#141414",
-  normal: "#141414",
-  moderateFatigue: "#6d6a64",
-  overreached: "#ff4f2e",
+  optimal: INK,
+  normal: INK,
+  // Le gris de fatigue de PulsePalette en clair ; en sombre, le texte secondaire (6,8:1 sur la carte).
+  moderateFatigue: "var(--color-fatigue)",
+  overreached: "var(--color-signal-paper)",
 };
 
 /** Score clamped to 0–100, NaN counts as 0 (GaugeGeometry.fraction). */
@@ -123,7 +130,7 @@ export function ScoreDial({
                 y1={tick.outer.y}
                 x2={tick.inner.x}
                 y2={tick.inner.y}
-                stroke={lit ? tone : "#141414"}
+                stroke={lit ? tone : INK}
                 strokeOpacity={lit ? trailOpacity(tick.fraction, fraction) : 0.16}
               />
             );
@@ -142,7 +149,7 @@ export function ScoreDial({
                 cx={tick.dot.x}
                 cy={tick.dot.y}
                 r={DOT_MAX}
-                fill={lit ? tone : "#141414"}
+                fill={lit ? tone : INK}
                 style={{ "--s": lit ? 0.35 + 0.65 * strength : 0.22, opacity: lit ? 1 : 0.28 } as CSSProperties}
               />
             );
@@ -150,7 +157,7 @@ export function ScoreDial({
         </g>
 
         {/* Category thresholds, as three fine inner pips. */}
-        <g fill="#141414" fillOpacity={0.35}>
+        <g fill={INK} fillOpacity={0.35}>
           {THRESHOLDS.map((threshold) => {
             const p = point(threshold, INNER - 7);
             return <circle key={threshold} cx={p.x} cy={p.y} r={1.3} />;
@@ -173,7 +180,7 @@ export function ScoreDial({
               y1={needle.outer.y}
               x2={needle.inner.x}
               y2={needle.inner.y}
-              stroke="#141414"
+              stroke={INK}
               strokeWidth={LINE_WIDTH * 1.6}
             />
           </g>

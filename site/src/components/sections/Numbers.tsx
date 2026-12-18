@@ -18,7 +18,7 @@ export function Numbers({ locale = "fr" }: { locale?: Locale } = {}) {
         <header className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">
           <div>
             <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-              <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-signal-paper" />
               {copy.eyebrow}
             </p>
             <h2

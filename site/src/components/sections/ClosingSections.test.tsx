@@ -163,7 +163,7 @@ describe("Footer", () => {
       "href",
       "/confidentialite",
     );
-    expect(within(footer).getByRole("link", { name: "Assistance" })).toHaveAttribute("href", "/support");
+    expect(within(footer).getByRole("link", { name: "Assistance ↗" })).toHaveAttribute("href", "/support");
     expect(footer.querySelector('a[href*="github.io"]')).toBeNull();
     expect(within(footer).getByRole("link", { name: "English" })).toHaveAttribute("href", "/en");
     expect(within(footer).getByRole("link", { name: "English" })).toHaveAttribute("hreflang", "en");
@@ -178,7 +178,7 @@ describe("Footer", () => {
     render(<Footer locale="en" />);
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("link", { name: "Privacy policy ↗" })).toHaveAttribute("href", "/en/privacy");
-    expect(within(footer).getByRole("link", { name: "Support" })).toHaveAttribute("href", "/en/support");
+    expect(within(footer).getByRole("link", { name: "Support ↗" })).toHaveAttribute("href", "/en/support");
     expect(within(footer).getByRole("link", { name: "Legal notice" })).toHaveAttribute("href", "/en/legal");
     expect(within(footer).getByRole("link", { name: "Français" })).toHaveAttribute("href", "/");
     expect(footer).toHaveTextContent(

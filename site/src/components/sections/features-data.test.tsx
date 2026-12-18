@@ -3,7 +3,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { CONTACT_FRAMES } from "@/components/visual/ContactSheet";
-import { FEATURES, TODAY_SCREEN_ALT } from "./features-data";
+import { FEATURES, featureText, TODAY_SCREEN_ALT } from "./features-data";
 import { Hero } from "./Hero";
 
 const PUBLIC = path.resolve(import.meta.dirname, "../../../public");
@@ -32,11 +32,10 @@ describe("FEATURES", () => {
     ]);
   });
 
-  it("points every capture at a file that exists in public/", () => {
+  it("points every capture at a French file that exists in public/screens/", () => {
     for (const feature of FEATURES) {
       if (feature.screen === null) continue;
-      expect(feature.screen.startsWith("/"), feature.id).toBe(true);
-      expect(fs.existsSync(path.join(PUBLIC, feature.screen)), feature.screen).toBe(true);
+      expect(fs.existsSync(path.join(PUBLIC, "screens", `${feature.screen}.jpg`)), feature.screen).toBe(true);
     }
   });
 
@@ -47,16 +46,26 @@ describe("FEATURES", () => {
 
   it("says the evening journal leaves the score alone, as the app does", () => {
     const journal = FEATURES.find((feature) => feature.id === "journal")!;
-    expect(journal.body).toMatch(/Ton score, lui, ne change pas\./);
-    expect(journal.body).toMatch(/dix soirées/);
+    expect(featureText(journal)).toMatch(/Ton score, lui, ne change pas\./);
+    expect(featureText(journal)).toMatch(/dix soirées/);
   });
 
-  it("gives every entry an eyebrow, a title, a body and a description of its visual", () => {
+  it("gives every entry an eyebrow, a title, a lead, a few points and a description of its visual", () => {
     for (const feature of FEATURES) {
       expect(feature.eyebrow.trim(), feature.id).not.toBe("");
       expect(feature.title.trim(), feature.id).not.toBe("");
-      expect(feature.body.trim(), feature.id).not.toBe("");
+      expect(feature.lead.trim(), feature.id).not.toBe("");
+      expect(feature.points.length, feature.id).toBeGreaterThanOrEqual(2);
+      for (const point of feature.points) expect(point.trim(), feature.id).not.toBe("");
       expect(feature.alt.trim(), feature.id).not.toBe("");
+    }
+  });
+
+  it("keeps each text short: a lead of one sentence, then two to four points", () => {
+    for (const feature of FEATURES) {
+      expect(sentences(feature.lead), feature.id).toHaveLength(1);
+      expect(feature.lead.length, feature.id).toBeLessThanOrEqual(90);
+      expect(feature.points.length, feature.id).toBeLessThanOrEqual(4);
     }
   });
 
@@ -84,7 +93,7 @@ describe("FEATURES", () => {
 
   it("never uses an em dash as punctuation", () => {
     for (const feature of FEATURES) {
-      for (const text of [feature.eyebrow, feature.title, feature.body, feature.alt]) {
+      for (const text of [feature.eyebrow, feature.title, feature.lead, ...feature.points, feature.alt]) {
         expect(text, feature.id).not.toContain("—");
       }
     }
@@ -92,12 +101,12 @@ describe("FEATURES", () => {
 
   it("only mentions a dose to say Pulse never advises one, in the same sentence", () => {
     for (const feature of FEATURES) {
-      for (const sentence of sentences(feature.body)) {
+      for (const sentence of [feature.lead, ...feature.points].flatMap(sentences)) {
         if (/\bdoses?\b/i.test(sentence)) expect(sentence, feature.id).toMatch(/\bjamais\b/i);
       }
     }
     // The supplements entry says it outright.
     const supplements = FEATURES.find((feature) => feature.id === "complements");
-    expect(supplements?.body).toMatch(/ne conseille jamais de dose/);
+    expect(featureText(supplements!)).toMatch(/ne conseille jamais de dose/);
   });
 });

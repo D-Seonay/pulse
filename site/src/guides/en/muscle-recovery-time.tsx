@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "../sources";
 import type { Guide } from "../types";
 
@@ -53,40 +54,37 @@ export const recoveryTimeEn: Guide = {
             <Link href="/en/guides/rest-days-between-workouts">how many rest days</Link>). But the time mostly changes with
             the volume of the session and how new the effort is:
           </p>
-          <div className="guide-table">
-            <table>
-              <caption>Rough recovery time for a muscle</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Session</th>
-                  <th scope="col">Example</th>
-                  <th scope="col">Recovery</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Light</th>
-                  <td>3 or 4 sets, far from failure</td>
-                  <td>About 24 hours</td>
-                </tr>
-                <tr>
-                  <th scope="row">Standard</th>
-                  <td>6 to 10 hard sets for the muscle</td>
-                  <td>About 48 hours</td>
-                </tr>
-                <tr>
-                  <th scope="row">High volume</th>
-                  <td>More than 10 sets, many taken to failure</td>
-                  <td>72 hours or more</td>
-                </tr>
-                <tr>
-                  <th scope="row">New</th>
-                  <td>An exercise you&apos;ve never done, a comeback, very slow lowering phases</td>
-                  <td>3 to 5 days</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Rough recovery time for a muscle">
+            <thead>
+              <tr>
+                <th scope="col">Session</th>
+                <th scope="col">Example</th>
+                <th scope="col">Recovery</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Light</th>
+                <td>3 or 4 sets, far from failure</td>
+                <td>About 24 hours</td>
+              </tr>
+              <tr>
+                <th scope="row">Standard</th>
+                <td>6 to 10 hard sets for the muscle</td>
+                <td>About 48 hours</td>
+              </tr>
+              <tr>
+                <th scope="row">High volume</th>
+                <td>More than 10 sets, many taken to failure</td>
+                <td>72 hours or more</td>
+              </tr>
+              <tr>
+                <th scope="row">New</th>
+                <td>An exercise you&apos;ve never done, a comeback, very slow lowering phases</td>
+                <td>3 to 5 days</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             These are ballpark figures, not rules. A study of trained men shows it well: after 8 sets of 10 reps for the
             legs, their strength still hadn&apos;t come back 72 hours later. After 8 sets of 3 heavier reps, it had.

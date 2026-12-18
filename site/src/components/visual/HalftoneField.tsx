@@ -5,7 +5,13 @@ import { useInView } from "@/components/motion/useInView";
 import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { cellForViewport, dotRadius, gridFor } from "@/lib/halftone";
 
+/** L'encre du papier clair, quand le jeton --color-ink est illisible (tests, CSS pas encore chargée). */
 const INK = "#141414";
+
+/** La couleur des points : l'encre de la page, lue sur le canevas, pour suivre le mode sombre (globals.css). */
+function inkOf(canvas: HTMLCanvasElement): string {
+  return getComputedStyle(canvas).getPropertyValue("--color-ink").trim() || INK;
+}
 const MAX_DPR = 2;
 const POINTER_REACH_IN_CELLS = 8;
 /** Dots thinner than this are not worth a path segment. */
@@ -24,6 +30,8 @@ type FieldState = {
   eased: { x: number; y: number };
   /** 0 (pointer gone) to 1 (pointer here), eased. */
   presence: number;
+  /** La couleur des points, relue à chaque redimensionnement et quand le mode clair ou sombre change. */
+  color: string;
 };
 
 const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
@@ -53,7 +61,7 @@ function paint(ctx: CanvasRenderingContext2D, s: FieldState, t: number) {
   const swing = 0.2 + 2.8 * light * (1 - light);
   const hasPointer = s.presence > 0.001;
 
-  ctx.fillStyle = INK;
+  ctx.fillStyle = s.color;
   ctx.beginPath();
   for (let row = 0; row < rows; row++) {
     const y = row * cell;
@@ -108,6 +116,7 @@ export function HalftoneField({ light, ink, interactive = false, className }: Ha
     target: null,
     eased: { x: 0, y: 0 },
     presence: 0,
+    color: INK,
   });
   const timeRef = useRef(0);
   /** True while a rAF loop is scheduled, so one-off paints can be skipped. */
@@ -130,6 +139,7 @@ export function HalftoneField({ light, ink, interactive = false, className }: Ha
       s.cell = cellForViewport(window.innerWidth);
       canvas.width = Math.round(s.width * s.dpr);
       canvas.height = Math.round(s.height * s.dpr);
+      s.color = inkOf(canvas);
     };
 
     // Resizing clears the canvas, so this repaint is not a duplicate of the
@@ -141,13 +151,23 @@ export function HalftoneField({ light, ink, interactive = false, className }: Ha
     };
 
     resize();
+    // Le visiteur passe en mode sombre (ou en sort) : les points prennent la nouvelle encre.
+    const scheme = window.matchMedia?.("(prefers-color-scheme: dark)");
+    scheme?.addEventListener?.("change", redraw);
+    const stopScheme = () => scheme?.removeEventListener?.("change", redraw);
     if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(redraw);
       observer.observe(canvas);
-      return () => observer.disconnect();
+      return () => {
+        observer.disconnect();
+        stopScheme();
+      };
     }
     window.addEventListener("resize", redraw);
-    return () => window.removeEventListener("resize", redraw);
+    return () => {
+      window.removeEventListener("resize", redraw);
+      stopScheme();
+    };
   }, []);
 
   // One paint whenever the inputs change. While looping, the loop repaints anyway.

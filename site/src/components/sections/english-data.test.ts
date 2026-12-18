@@ -3,7 +3,8 @@ import { contactFrames } from "@/components/visual/ContactSheet";
 import { CATEGORY_LABEL, CATEGORY_LABEL_EN } from "@/lib/score/engine";
 import { adjustSession, SAMPLE_PUSH, SAMPLE_PUSH_EN } from "@/lib/score/session";
 import { FAQ, FAQ_EN, faqFor } from "./faq-data";
-import { FEATURES, FEATURES_EN, featuresFor, TODAY_SCREEN_ALT_EN } from "./features-data";
+import { shownInFrench } from "@/lib/screens";
+import { FEATURES, FEATURES_EN, featuresFor, featureText, TODAY_SCREEN_ALT_EN } from "./features-data";
 import { NUMBERS, numbersFor } from "./numbers-data";
 
 /** Sentences of a body, split after . ! ? or … */
@@ -20,37 +21,63 @@ describe("FEATURES_EN", () => {
 
   it("translates every text, and never uses an em dash as punctuation", () => {
     for (const [index, feature] of FEATURES_EN.entries()) {
-      for (const key of ["eyebrow", "title", "body", "alt"] as const) {
+      for (const key of ["eyebrow", "title", "lead", "alt"] as const) {
         expect(feature[key].trim(), `${feature.id}.${key}`).not.toBe("");
         expect(feature[key], `${feature.id}.${key}`).not.toBe(FEATURES[index][key]);
         expect(feature[key], `${feature.id}.${key}`).not.toContain("—");
       }
+      // Autant de puces qu'en français, chacune traduite : le même sens, puce pour puce.
+      expect(feature.points, feature.id).toHaveLength(FEATURES[index].points.length);
+      for (const [position, point] of feature.points.entries()) {
+        expect(point.trim(), feature.id).not.toBe("");
+        expect(point, feature.id).not.toBe(FEATURES[index].points[position]);
+        expect(point, feature.id).not.toContain("—");
+      }
     }
   });
 
-  it("says every visual shows the app in French, since the captures are French", () => {
-    for (const feature of FEATURES_EN) expect(feature.alt, feature.id).toMatch(/shown in French/);
-    for (const frame of contactFrames("en")) expect(frame.alt, frame.src).toMatch(/shown in French/);
-    expect(contactFrames("en")[0].alt).toBe(TODAY_SCREEN_ALT_EN);
+  it("says a drawing shows the app in French, and a capture too while its English version is missing", () => {
+    for (const feature of FEATURES_EN) {
+      if (feature.screen === null) expect(feature.alt, feature.id).toMatch(/shown in French/);
+      else expect(feature.alt, feature.id).not.toMatch(/French/);
+    }
+    for (const frame of contactFrames("en", [])) expect(frame.alt, frame.src).toMatch(/shown in French/);
+    expect(contactFrames("en", [])[0].alt).toBe(shownInFrench(TODAY_SCREEN_ALT_EN));
+  });
+
+  it("shows an English capture as soon as it exists, described without the French caveat", () => {
+    const frames = contactFrames("en", ["today", "stats"]);
+    expect(frames.map((frame) => frame.src)).toEqual([
+      "/screens/en/today.jpg",
+      "/screens/workout.jpg",
+      "/screens/planning.jpg",
+      "/screens/en/stats.jpg",
+      "/screens/profile.jpg",
+    ]);
+    expect(frames[0].alt).toBe(TODAY_SCREEN_ALT_EN);
+    expect(frames[1].alt).toMatch(/shown in French/);
+    expect(frames[3].alt).not.toMatch(/French/);
+    // La page française garde toujours ses captures.
+    expect(contactFrames("fr", ["today"])[0].src).toBe("/screens/today.jpg");
   });
 
   it("only mentions a dose to say Pulse never recommends one, in the words of the English store sheet", () => {
     for (const feature of FEATURES_EN) {
-      for (const sentence of sentences(feature.body)) {
+      for (const sentence of [feature.lead, ...feature.points].flatMap(sentences)) {
         if (/\bdoses?\b/i.test(sentence)) expect(sentence, feature.id).toMatch(/\bnever\b/i);
       }
     }
-    expect(FEATURES_EN.find((feature) => feature.id === "complements")?.body).toMatch(/Pulse never recommends a dose\./);
+    expect(featureText(FEATURES_EN.find((feature) => feature.id === "complements")!)).toMatch(/Pulse never recommends a dose\./);
   });
 
   it("says the evening journal leaves the score alone, and after how many evenings it compares", () => {
     const journal = FEATURES_EN.find((feature) => feature.id === "journal")!;
-    expect(journal.body).toMatch(/ten evenings/);
-    expect(journal.body).toMatch(/Your score itself doesn't change\./);
+    expect(featureText(journal)).toMatch(/ten evenings/);
+    expect(featureText(journal)).toMatch(/Your score itself doesn't change\./);
   });
 
   it("carries the news of version 1.0.6 in both languages: pounds and guided intervals", () => {
-    const body = (list: typeof FEATURES, id: string) => list.find((feature) => feature.id === id)!.body;
+    const body = (list: typeof FEATURES, id: string) => featureText(list.find((feature) => feature.id === id)!);
     expect(body(FEATURES, "seance")).toMatch(/en kilos ou en livres/);
     expect(body(FEATURES_EN, "seance")).toMatch(/in kilograms or pounds/);
     expect(body(FEATURES, "course")).toMatch(/fractionné guidé/i);
