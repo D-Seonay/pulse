@@ -291,8 +291,8 @@
       "id": "back-squat",
       "anchor": "ankleNear",
       "load": [{"joint": "neck", "along": -1.2, "across": -3.4}],
-      "start": {"at": [52, 76.4], "torso": -88, "arms": [{"upper": -96.7, "fore": 100.2}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
-      "end": {"at": [52, 76.4], "torso": -52, "arms": [{"upper": -60.7, "fore": 136.2}], "legs": [{"thigh": 14.7, "shin": 93.9, "foot": 0}]},
+      "start": {"at": [52, 76.4], "torso": -88, "arms": [{"upper": 122, "fore": -73.8, "foreScale": 0.62, "abducted": true}], "legs": [{"thigh": 90.0, "shin": 90.0}]},
+      "end": {"at": [52, 76.4], "torso": -52, "arms": [{"upper": 158, "fore": -37.8, "foreScale": 0.62, "abducted": true}], "legs": [{"thigh": 14.7, "shin": 93.9, "foot": 0}]},
       "description": {"fr": "Barre sur le haut du dos, descendre en poussant les hanches en arrière, cuisses parallèles au sol, puis remonter.", "en": "Bar across your upper back, sit down and back until your thighs are parallel to the floor, then stand up."}
     },
     {

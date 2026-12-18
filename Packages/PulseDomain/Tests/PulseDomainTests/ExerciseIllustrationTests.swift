@@ -118,6 +118,23 @@ struct ExerciseIllustrationTests {
         #expect(PosePlausibility.issues(in: behind).contains { $0.hasPrefix("t = 0,5 : coude") })
     }
 
+    @Test("an abducted arm may look bent backwards from the side; the flag survives interpolation")
+    func abductedArm() throws {
+        let rack = PoseKeyframe(at: PosePoint(x: 52, y: 76.4), torso: -90, arms: [PoseArm(upper: 120, fore: -76, foreScale: 0.62)],
+                                legs: [PoseLeg(thigh: 90, shin: 90)])
+        #expect(PosePlausibility.frameIssues(rack, view: .side).contains { $0.hasPrefix("coude") })
+        var abducted = rack
+        abducted.arms = [PoseArm(upper: 120, fore: -76, foreScale: 0.62, abducted: true)]
+        #expect(PosePlausibility.frameIssues(abducted, view: .side).isEmpty)
+        var folded = abducted
+        folded.arms = [PoseArm(upper: 120, fore: -60, abducted: true)]
+        #expect(PosePlausibility.frameIssues(folded, view: .side).contains { $0.hasPrefix("coude") })
+        let middle = PoseKeyframe.interpolate(standing, abducted, progress: 0.5, view: .side)
+        #expect(middle.arms.allSatisfy { $0.abducted == true })
+        let arm = try JSONDecoder().decode(PoseArm.self, from: Data(#"{"upper": 120, "fore": -76, "abducted": true}"#.utf8))
+        #expect(arm.abducted == true)
+    }
+
     @Test("le JSON se lit : points en tableau, articulations nommées ou décalées, champs facultatifs")
     func decoding() throws {
         let json = """
