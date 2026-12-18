@@ -31,6 +31,22 @@
         }
       }
     },
+    "%@ · fait le %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · done %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · fait le %2$@"
+          }
+        }
+      }
+    },
     "%@, %@. %@" : {
       "localizations" : {
         "en" : {
@@ -67,6 +83,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld accumulation weeks, 1 intensification week (target RPE + 0.5), 1 deload week (volume −40%, weights −10%). Then the block stops: you choose whether to start another."
+          }
+        }
+      }
+    },
+    "1RM estimé %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated 1RM %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1RM estimé %@"
           }
         }
       }
@@ -369,6 +401,102 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Effort length"
+          }
+        }
+      }
+    },
+    "Masquer les exercices où il aide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide the exercises where it helps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masquer les exercices où il aide"
+          }
+        }
+      }
+    },
+    "Ouvre la progression de l'exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the exercise's progression"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la progression de l'exercice"
+          }
+        }
+      }
+    },
+    "Réglages de l'exercice" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exercise settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages de l'exercice"
+          }
+        }
+      }
+    },
+    "Série %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set %1$@, %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Voir l'exercice où il aide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the exercise where it helps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir l'exercice où il aide"
+          }
+        }
+      }
+    },
+    "Voir les %lld exercices où il aide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See the %lld exercises where it helps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir les %lld exercices où il aide"
           }
         }
       }
@@ -821,26 +949,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show %@"
-          }
-        }
-      }
-    },
-    "Voir les %lld autres" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show %lld more"
-          }
-        }
-      }
-    },
-    "Voir moins" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show less"
           }
         }
       }
@@ -6117,6 +6225,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "À éviter"
+          }
+        }
+      }
+    },
+    "É" : {
+      "comment" : "Warm-up set marker",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "É"
           }
         }
       }

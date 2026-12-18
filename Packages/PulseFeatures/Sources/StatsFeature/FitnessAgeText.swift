@@ -161,6 +161,14 @@ enum FitnessAgeText {
         "\(PulseFormat.decimal((value * 10).rounded() / 10, maxFractionDigits: 1)) mL/kg/min"
     }
 
+    /// « Courbe de 13 mesures, entre 44,8 et 46,5 »: the VO2 max curve said in words.
+    static func curveSpoken(_ samples: [TimedSample]) -> String {
+        let values = samples.map(\.value)
+        let low = PulseFormat.decimal(((values.min() ?? 0) * 10).rounded() / 10, maxFractionDigits: 1)
+        let high = PulseFormat.decimal(((values.max() ?? 0) * 10).rounded() / 10, maxFractionDigits: 1)
+        return String(localized: "Courbe de \(samples.count) mesures, entre \(low) et \(high)", bundle: .module)
+    }
+
     static func vo2MaxSpoken(_ value: Double) -> String {
         let number = PulseFormat.decimal((value * 10).rounded() / 10, maxFractionDigits: 1)
         return String(localized: "\(number) millilitres par kilo et par minute", bundle: .module)

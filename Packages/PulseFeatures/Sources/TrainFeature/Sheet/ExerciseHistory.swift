@@ -29,9 +29,11 @@ public struct ExerciseHistoryLine: Identifiable, Equatable, Sendable {
     public var maxRPE: Double?
     public var tonnageKg: Double
     public var hasRecord: Bool
+    /// The session's best estimated one-rep max (Brzycki); `nil` without an external load (bodyweight, assisted, timed).
+    public var oneRepMaxKg: Double?
 
     public init(id: UUID, date: Date, setsText: String, spokenSetsText: String? = nil, maxRPE: Double?, tonnageKg: Double,
-                hasRecord: Bool) {
+                hasRecord: Bool, oneRepMaxKg: Double? = nil) {
         self.id = id
         self.date = date
         self.setsText = setsText
@@ -39,6 +41,7 @@ public struct ExerciseHistoryLine: Identifiable, Equatable, Sendable {
         self.maxRPE = maxRPE
         self.tonnageKg = tonnageKg
         self.hasRecord = hasRecord
+        self.oneRepMaxKg = oneRepMaxKg
     }
 }
 
@@ -143,7 +146,8 @@ struct ExerciseHistory {
                 spokenSetsText: TrainText.spokenSets(performance.sets, loadKind: loadKind),
                 maxRPE: showsRPE ? performance.sets.compactMap(\.rpe).max() : nil,
                 tonnageKg: SessionTonnage.kilograms(of: performance.sets) { _ in loadKind },
-                hasRecord: performance.sets.contains(where: \.isPersonalRecord))
+                hasRecord: performance.sets.contains(where: \.isPersonalRecord),
+                oneRepMaxKg: bestEstimate(in: performance.sets))
         }
     }
 

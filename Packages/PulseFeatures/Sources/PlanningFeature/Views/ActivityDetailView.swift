@@ -63,16 +63,7 @@ struct ActivityDetailView: View {
             }
             if model.session != nil {
                 Section {
-                    Text(model.dateText)
-                        .font(.subheadline)
-                        .foregroundStyle(PulsePalette.text2)
-                    ForEach(model.metrics, id: \.label) { metric in
-                        LabeledContent(metric.label, value: metric.value)
-                            .foregroundStyle(PulsePalette.text)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel(metric.label)
-                            .accessibilityValue(metric.spokenValue)
-                    }
+                    ActivityMetricsHeader(dateText: model.dateText, metrics: model.metrics)
                 }
                 .listRowBackground(PulsePalette.surface)
                 if let track = model.routeTrack {
@@ -142,5 +133,69 @@ struct ActivityDetailView: View {
         .task { await model.load() }
         // Une feuille (partage, photos) ne fait pas disparaître le détail : seul le retour, ou un écran poussé, retire le fichier.
         .onDisappear { model.discardGPXFile() }
+    }
+}
+
+/// The top of the detail: the date, the first measure (the distance, else the duration) in large type, then the other measures
+/// as small tiles, three to a row (two, then one, at accessibility sizes).
+private struct ActivityMetricsHeader: View {
+    let dateText: String
+    let metrics: [ActivityMetric]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(dateText)
+                .font(.subheadline)
+                .foregroundStyle(PulsePalette.text2)
+            if let hero = metrics.first {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(hero.label)
+                        .pulseEyebrow()
+                    Text(hero.value)
+                        .font(PulseFont.value(.largeTitle))
+                        .foregroundStyle(PulsePalette.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(hero.label)
+                .accessibilityValue(hero.spokenValue)
+            }
+            let others = Array(metrics.dropFirst())
+            if !others.isEmpty {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: columns),
+                          alignment: .leading, spacing: 8) {
+                    ForEach(others, id: \.label) { metric in
+                        tile(metric)
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 6)
+    }
+
+    private var columns: Int {
+        typeSize.isAccessibilitySize ? (typeSize >= .accessibility3 ? 1 : 2) : 3
+    }
+
+    private func tile(_ metric: ActivityMetric) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(metric.label)
+                .font(.caption)
+                .foregroundStyle(PulsePalette.text2)
+                .lineLimit(2)
+            Text(metric.value)
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(PulsePalette.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(10)
+        .background(PulsePalette.surface2, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(metric.label)
+        .accessibilityValue(metric.spokenValue)
     }
 }

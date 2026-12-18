@@ -3,7 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// « Stock » de la fiche : les doses restantes, le seuil d'alerte, la barre et « À racheter » au stock bas.
+/// « Stock » de la fiche : les doses restantes, how long they last (« environ 5 semaines »), le seuil d'alerte, la barre et
+/// « À racheter » au stock bas.
 struct SupplementStockSection: View {
     let supplement: Supplement
 
@@ -15,9 +16,16 @@ struct SupplementStockSection: View {
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text(SupplementsModel.stockText(stock))
-                            .font(PulseFont.value(.title2))
-                            .foregroundStyle(tint)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(SupplementsModel.stockText(stock))
+                                .font(PulseFont.value(.title2))
+                                .foregroundStyle(tint)
+                            if let duration = SupplementsModel.stockDurationText(supplement) {
+                                Text(duration)
+                                    .font(.footnote)
+                                    .foregroundStyle(PulsePalette.text2)
+                            }
+                        }
                         Spacer(minLength: 8)
                         if let threshold = SupplementsModel.thresholdText(supplement) {
                             Text(threshold)
@@ -70,15 +78,17 @@ struct SupplementRegularitySection: View {
     }
 }
 
-/// « Dernières prises » de la fiche : les dix plus récentes des 30 derniers jours, jour, heure et dose.
+/// « Dernières prises » de la fiche : the seven most recent of the last 30 days (the regularity strip shows the rest), jour,
+/// heure et dose.
 struct SupplementIntakesSection: View {
+    static let shownIntakes = 7
     /// `nil` tant que l'historique n'est pas lu.
     let history: SupplementHistory?
     let unit: DoseUnit
     let calendar: Calendar
 
     var body: some View {
-        let intakes = Array((history?.intakes ?? []).prefix(10))
+        let intakes = Array((history?.intakes ?? []).prefix(Self.shownIntakes))
         VStack(spacing: 8) {
             PulseSectionHeader(String(localized: "Dernières prises", bundle: .module))
             ObsidianCard {

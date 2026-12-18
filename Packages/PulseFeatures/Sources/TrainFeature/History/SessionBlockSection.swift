@@ -5,8 +5,11 @@ import SwiftUI
 /// Un exercice de la séance, en lecture seule : son nom et l'unité de ses séries, sa note, puis ses séries.
 struct SessionBlockSection: View {
     let block: SessionExerciseBlock
+    /// Opens the exercise's sheet, on its progression.
+    let onOpen: (ExerciseReference) -> Void
 
     var body: some View {
+        let markers = SessionDetailModel.setMarkers(block.sets.map(\.type))
         Section {
             if let note = block.note {
                 Label(note, systemImage: "note.text")
@@ -14,11 +17,15 @@ struct SessionBlockSection: View {
                     .foregroundStyle(PulsePalette.text2)
                     .accessibilityLabel(String(localized: "Note : \(note)", bundle: .module))
             }
-            ForEach(block.sets) { set in
-                SetRow(set: set)
+            ForEach(Array(block.sets.enumerated()), id: \.element.id) { index, set in
+                SetRow(set: set, marker: markers[index])
             }
         } header: {
-            BlockHeader(block: block)
+            Button { onOpen(block.exercise) } label: {
+                BlockHeader(block: block)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(String(localized: "Ouvre la progression de l'exercice", bundle: .module))
         }
         .listRowBackground(PulsePalette.surface)
     }
@@ -35,6 +42,10 @@ private struct BlockHeader: View {
                 .font(.headline)
                 .foregroundStyle(PulsePalette.text)
                 .accessibilityAddTraits(.isHeader)
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(PulsePalette.text2)
+                .accessibilityHidden(true)
             Spacer(minLength: 8)
             if let unit = block.unitText {
                 Text(unit)
@@ -46,6 +57,7 @@ private struct BlockHeader: View {
             }
         }
         .textCase(nil)
+        .contentShape(Rectangle())
     }
 
     @ViewBuilder
@@ -63,9 +75,16 @@ private struct BlockHeader: View {
 /// discret quand il est manqué), son RPE et la mention de record.
 private struct SetRow: View {
     let set: SessionSetLine
+    /// « É » for a warm-up, else the set's number.
+    let marker: String
+    @ScaledMetric(relativeTo: .footnote) private var markerWidth: CGFloat = 22
 
     var body: some View {
         HStack(spacing: 10) {
+            Text(marker)
+                .font(.footnote.weight(.semibold).monospacedDigit())
+                .foregroundStyle(PulsePalette.text2)
+                .frame(width: markerWidth, alignment: .leading)
             Text(set.text)
                 .font(.body.weight(.semibold).monospacedDigit())
                 .foregroundStyle(set.type == .warmup ? PulsePalette.text2 : PulsePalette.text)
@@ -101,7 +120,13 @@ private struct SetRow: View {
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TrainText.sessionSetSpoken(set))
+        .accessibilityLabel(spokenLabel)
+    }
+
+    /// « Série 2, 80 kilos, 5 répétitions… »; a warm-up already says « échauffement ».
+    private var spokenLabel: String {
+        guard set.type != .warmup else { return TrainText.sessionSetSpoken(set) }
+        return String(localized: "Série \(marker), \(TrainText.sessionSetSpoken(set))", bundle: .module)
     }
 
     private var typeLabel: String? {

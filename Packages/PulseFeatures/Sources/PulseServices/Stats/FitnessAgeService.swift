@@ -54,6 +54,14 @@ public struct FitnessAgeService: Sendable {
         return estimate.map(FitnessAgeReading.estimate) ?? .noMeasurement
     }
 
+    /// The VO2 max measures of the last 90 days (the window of the estimate), oldest first; empty without access.
+    public func recentSamples() async throws -> [TimedSample] {
+        guard await !source.needsVO2MaxAuthorization() else { return [] }
+        let now = now()
+        let start = calendar.date(byAdding: .day, value: -FitnessAgeCalculator.windowDays, to: now) ?? now
+        return try await source.vo2MaxSamples(from: start, to: now).sorted { $0.date < $1.date }
+    }
+
     /// L'âge de forme à chacune de ces dates, chacun sur ses 90 jours d'avant (le bilan de l'année : au début et à la fin de la
     /// période). Une seule lecture d'Apple Santé ; `nil` quand la VO2 max n'a jamais été demandée (rien n'est lu ni demandé) ou
     /// quand la lecture échoue : le bilan saute alors la ligne.

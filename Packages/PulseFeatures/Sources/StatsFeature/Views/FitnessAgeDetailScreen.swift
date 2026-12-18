@@ -1,3 +1,4 @@
+import Charts
 import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
@@ -6,9 +7,10 @@ import SwiftUI
 
 /// Le détail de l'âge de forme, poussé depuis sa carte : la VO2 max retenue et sa date, la moyenne des gens de son âge, le
 /// calcul et sa source en clair, ce qui fait bouger le chiffre, et la mention « Repère d'entraînement, pas un avis médical. ».
-/// Pas de graphique dans cette version.
+/// The VO2 max card carries the curve of the 90 days' measures once there are at least two.
 struct FitnessAgeDetailScreen: View {
     let model: StatsModel
+    @State private var samples: [TimedSample] = []
 
     var body: some View {
         ScrollView {
@@ -29,6 +31,7 @@ struct FitnessAgeDetailScreen: View {
         .navigationTitle(FitnessAgeText.title)
         .pulseInlineTitle()
         .accessibilityIdentifier(StatsIdentifiers.fitnessAgeDetail)
+        .task { samples = (try? await model.environment.fitnessAge.recentSamples()) ?? [] }
     }
 
     @ViewBuilder
@@ -43,6 +46,9 @@ struct FitnessAgeDetailScreen: View {
         StatsChartCard(title: FitnessAgeText.vo2MaxTitle) {
             measure(value: estimate.vo2Max,
                     caption: FitnessAgeText.measures(estimate, calendar: calendar, today: today))
+            if samples.count >= 2 {
+                VO2MaxCurve(samples: samples)
+            }
             if let reference = estimate.referenceVO2Max, let caption = FitnessAgeText.referenceCaption(estimate) {
                 Rectangle().fill(PulsePalette.line).frame(height: 1)
                 Text(FitnessAgeText.referenceTitle)
@@ -85,6 +91,42 @@ struct FitnessAgeDetailScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// The 90 days' VO2 max measures as a line with a dot per measure, the axis padded around the values.
+private struct VO2MaxCurve: View {
+    let samples: [TimedSample]
+
+    var body: some View {
+        let values = samples.map(\.value)
+        let low = (values.min() ?? 0).rounded(.down) - 1
+        let high = (values.max() ?? 0).rounded(.up) + 1
+        let dateLabel = String(localized: "Date", bundle: .module)
+        let valueLabel = FitnessAgeText.vo2MaxTitle
+        Chart(samples, id: \.date) { sample in
+            LineMark(x: .value(dateLabel, sample.date), y: .value(valueLabel, sample.value))
+                .foregroundStyle(PulsePalette.ink)
+                .interpolationMethod(.monotone)
+            PointMark(x: .value(dateLabel, sample.date), y: .value(valueLabel, sample.value))
+                .foregroundStyle(PulsePalette.ink)
+                .symbolSize(18)
+        }
+        .chartYScale(domain: low...high)
+        .chartXAxis {
+            AxisMarks(values: .stride(by: .month)) { _ in
+                AxisGridLine().foregroundStyle(PulsePalette.line)
+                AxisValueLabel(format: .dateTime.month(.abbreviated)).foregroundStyle(PulsePalette.text2)
+            }
+        }
+        .chartYAxis {
+            AxisMarks(position: .trailing, values: .automatic(desiredCount: 3)) { _ in
+                AxisGridLine().foregroundStyle(PulsePalette.line)
+                AxisValueLabel().foregroundStyle(PulsePalette.text2)
+            }
+        }
+        .frame(height: 120)
+        .accessibilityLabel(FitnessAgeText.curveSpoken(samples))
     }
 }
 
