@@ -114,9 +114,9 @@ private extension ExerciseSheetTab {
 
 // MARK: - Technique
 
-/// La silhouette qui fait le mouvement (#183), la carte musculaire avec le rôle de chaque muscle, le matériel et le plan de
-/// mouvement, les prises et variantes avec ce qu'elles changent, puis les consignes, les erreurs à éviter et le rappel des
-/// douleurs. Un exercice perso n'a que ce qu'il possède : ni illustration, ni variantes, ni consignes, ni erreurs.
+/// La silhouette qui fait le mouvement (#183), the pain reminder, the cues and the mistakes to avoid, then la carte musculaire
+/// avec le rôle de chaque muscle, le matériel et le plan de mouvement, et les prises et variantes avec ce qu'elles changent.
+/// Un exercice perso n'a que ce qu'il possède : ni illustration, ni variantes, ni consignes, ni erreurs.
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
     let onOpenMuscle: (Muscle) -> Void
@@ -132,15 +132,18 @@ private struct TechniquePane: View {
                             .frame(height: 210)
                     }
                 }
+                if let reminder = model.painReminder {
+                    painCard(reminder)
+                }
+                // What is read at the gym comes first: the cues and the mistakes, right under the figure.
+                if let content = info.content {
+                    cues(content.cues.localized)
+                    mistakes(content.mistakes.localized)
+                }
                 ExerciseMusclesCard(info: info, levels: model.muscleLevels, onOpen: onOpenMuscle)
                 facts(info)
                 if let content = info.content {
                     ExerciseVariantsSection(variants: content.variants)
-                    cues(content.cues.localized)
-                    mistakes(content.mistakes.localized)
-                }
-                if let reminder = model.painReminder {
-                    painCard(reminder)
                 }
             }
         }

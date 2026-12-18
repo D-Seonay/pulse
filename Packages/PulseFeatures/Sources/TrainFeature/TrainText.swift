@@ -135,7 +135,11 @@ enum TrainText {
         if let rpe = line.maxRPE {
             parts.append(String(localized: "RPE \(PulseFormat.decimal(rpe, maxFractionDigits: 1))", bundle: .module))
         }
-        parts.append(String(localized: "\(tonnage(line.tonnageKg)) au total", bundle: .module))
+        if let oneRepMax = line.oneRepMaxKg {
+            parts.append(String(localized: "1RM estimé \(PulseSpoken.kilos((oneRepMax * 10).rounded() / 10))", bundle: .module))
+        } else {
+            parts.append(String(localized: "\(tonnage(line.tonnageKg)) au total", bundle: .module))
+        }
         if line.hasRecord { parts.append(String(localized: "record", bundle: .module)) }
         return parts.joined(separator: ", ")
     }

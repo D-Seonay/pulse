@@ -1707,6 +1707,38 @@
         }
       }
     },
+    "Courbe de %lld mesures, entre %@ et %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Curve of %1$lld measures, between %2$@ and %3$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Courbe de %1$lld mesures, entre %2$@ et %3$@"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Date"
+          }
+        }
+      }
+    },
     "En séries de travail : une série compte entière pour le muscle principal, à moitié pour les autres." : {
       "localizations" : {
         "en" : {

@@ -58,6 +58,22 @@ extension SupplementsModel {
         .joined(separator: ", ")
     }
 
+    /// « environ 5 semaines », « environ 9 jours », « environ 1 jour »: how long the stock lasts at the planned pace. `nil` without
+    /// a stock, or on « jours d'entraînement », whose pace is not known ahead.
+    static func stockDurationText(_ supplement: Supplement) -> String? {
+        guard let stock = supplement.stockDoses, stock >= 1 else { return nil }
+        let perDay: Double
+        switch supplement.days {
+        case .everyDay: perDay = 1
+        case .custom where !supplement.customWeekdays.isEmpty: perDay = Double(Set(supplement.customWeekdays).count) / 7
+        case .custom, .trainingDays: return nil
+        }
+        let days = Int((stock / perDay).rounded(.down))
+        if days >= 14 { return String(localized: "environ \(days / 7) semaines", bundle: .module) }
+        return days == 1 ? String(localized: "environ 1 jour", bundle: .module)
+            : String(localized: "environ \(days) jours", bundle: .module)
+    }
+
     /// « Activé » ou « Désactivé ».
     static func reminderText(_ isEnabled: Bool) -> String {
         isEnabled ? String(localized: "Activé", bundle: .module) : String(localized: "Désactivé", bundle: .module)

@@ -10,11 +10,10 @@ import SwiftUI
 public struct MuscleDetailView: View {
     @State private var model: MuscleDetailModel
     @State private var opened: ExerciseReference?
-    @State private var showsAllSecondary = false
+    @State private var showsSecondary = false
     @Environment(\.pulseTheme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Au-delà, les exercices où le muscle aide se replient derrière « Voir les autres ».
-    private static let secondaryPreview = 5
 
     public init(model: MuscleDetailModel) {
         _model = State(initialValue: model)
@@ -148,19 +147,19 @@ public struct MuscleDetailView: View {
         }
     }
 
+    /// The exercises where the muscle only helps, folded behind « Voir les 5 exercices où il aide ».
     @ViewBuilder
     private var secondarySection: some View {
         let all = model.secondaryExercises
         if !all.isEmpty {
-            let shown = showsAllSecondary ? all : Array(all.prefix(Self.secondaryPreview))
-            exercisesSection(String(localized: "Muscle secondaire dans", bundle: .module), shown, empty: "")
-            if all.count > Self.secondaryPreview {
-                Button(showsAllSecondary ? String(localized: "Voir moins", bundle: .module)
-                           : String(localized: "Voir les \(all.count - Self.secondaryPreview) autres", bundle: .module)) {
-                    PulseMotion.perform(.default, reduceMotion: reduceMotion) { showsAllSecondary.toggle() }
-                }
-                .buttonStyle(SecondaryButtonStyle())
+            if showsSecondary {
+                exercisesSection(String(localized: "Muscle secondaire dans", bundle: .module), all, empty: "")
             }
+            Button(showsSecondary ? String(localized: "Masquer les exercices où il aide", bundle: .module)
+                       : Self.helpsText(all.count)) {
+                PulseMotion.perform(.default, reduceMotion: reduceMotion) { showsSecondary.toggle() }
+            }
+            .buttonStyle(SecondaryButtonStyle())
         }
     }
 
@@ -173,13 +172,17 @@ public struct MuscleDetailView: View {
                     .font(.subheadline)
                     .foregroundStyle(PulsePalette.text2)
             }
-            ForEach(exercises) { exercise in
-                Button { opened = exercise.reference } label: { row(exercise) }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(exercise.name), \(exercise.equipment.localizedName)")
-                    .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
-                    .accessibilityAddTraits(.isButton)
+            if !exercises.isEmpty {
+                PulseListCard {
+                    ForEach(exercises) { exercise in
+                        Button { opened = exercise.reference } label: { row(exercise) }
+                            .buttonStyle(.plain)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(detail(of: exercise).map { "\(exercise.name), \($0)" } ?? exercise.name)
+                            .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
+                            .accessibilityAddTraits(.isButton)
+                    }
+                }
             }
         }
     }
@@ -193,9 +196,11 @@ public struct MuscleDetailView: View {
                     .font(.headline)
                     .foregroundStyle(PulsePalette.text)
                     .multilineTextAlignment(.leading)
-                Text(exercise.equipment.localizedName)
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.text2)
+                if let detail = detail(of: exercise) {
+                    Text(detail)
+                        .font(.footnote)
+                        .foregroundStyle(PulsePalette.text2)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             Image(systemName: "chevron.right")
@@ -203,10 +208,25 @@ public struct MuscleDetailView: View {
                 .foregroundStyle(PulsePalette.muted)
                 .accessibilityHidden(true)
         }
-        .padding(12)
-        .frame(minHeight: 44)
-        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous).strokeBorder(PulsePalette.line))
+        .pulseListRow()
+    }
+
+    /// « Barre · fait le 26 oct. » for an exercise done this past year, else the equipment alone.
+    private func detail(of exercise: ExerciseInfo) -> String? {
+        let equipment = exercise.equipment.localizedName
+        guard let date = model.lastDone[exercise.reference] else { return equipment }
+        return String(localized: "\(equipment) · fait le \(Self.shortDate(date, calendar: model.calendar))", bundle: .module)
+    }
+
+    /// « 26 oct. ».
+    static func shortDate(_ date: Date, calendar: Calendar) -> String {
+        PulseDateText.formatted(date, calendar: calendar, french: "d MMM", template: "dMMM")
+    }
+
+    /// « Voir les 5 exercices où il aide », « Voir l'exercice où il aide ».
+    static func helpsText(_ count: Int) -> String {
+        count == 1 ? String(localized: "Voir l'exercice où il aide", bundle: .module)
+            : String(localized: "Voir les \(count) exercices où il aide", bundle: .module)
     }
 
     // MARK: - Textes

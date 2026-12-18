@@ -310,6 +310,23 @@ public final class SessionDetailModel {
         return title.isEmpty ? String(localized: "Nouvelle routine", bundle: .module) : title
     }
 
+    /// The sheet of an exercise of the session, opened on its progression.
+    public func exerciseSheet(for reference: ExerciseReference) -> ExerciseSheetModel {
+        let sheet = ExerciseSheetModel(environment: environment, reference: reference)
+        sheet.tab = .progression
+        return sheet
+    }
+
+    /// The left-hand marker of each set: « É » for a warm-up, then 1, 2, 3… for the other sets, in order.
+    static func setMarkers(_ types: [SetType]) -> [String] {
+        var count = 0
+        return types.map { type in
+            guard type != .warmup else { return String(localized: "É", bundle: .module, comment: "Warm-up set marker") }
+            count += 1
+            return "\(count)"
+        }
+    }
+
     /// Les exercices dans l'ordre de leur première série, chacun avec toutes ses séries, échauffement compris, et son repère
     /// de super set (« A1 ») lu sur sa première série de travail.
     private func makeBlocks(of session: WorkoutSession) -> [SessionExerciseBlock] {

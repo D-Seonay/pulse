@@ -4,8 +4,8 @@ import PulseServices
 import SwiftUI
 
 /// L'onglet « Progression » : 1RM estimé et meilleure série, le plateau s'il y en a un, courbe sur 90 jours et tendance
-/// projetée, objectif à long terme, incrément et réglages de l'exercice, dernières séances. `onOpen` ouvre la fiche d'un autre
-/// exercice (la variante du plateau).
+/// projetée, the last sessions right under it, the long-term goal, then « Réglages de l'exercice » (increment, RPE,
+/// progression). `onOpen` ouvre la fiche d'un autre exercice (la variante du plateau).
 struct ProgressionPane: View {
     let model: ExerciseSheetModel
     let onOpen: (ExerciseReference) -> Void
@@ -22,15 +22,18 @@ struct ProgressionPane: View {
                 }
             }
             chartCard
+            sessions
             if model.trendState != .unavailable {
                 LongTermGoalCard(model: model)
             }
-            // Une machine de cardio n'a ni charge ni progression proposée : seul le RPE reste à régler.
-            if model.info?.pattern.isCardio != true {
-                IncrementCard(model: model)
+            VStack(alignment: .leading, spacing: 10) {
+                PulseSectionHeader(String(localized: "Réglages de l'exercice", bundle: .module))
+                // Une machine de cardio n'a ni charge ni progression proposée : seul le RPE reste à régler.
+                if model.info?.pattern.isCardio != true {
+                    IncrementCard(model: model)
+                }
+                ExerciseOptionsCard(model: model)
             }
-            ExerciseOptionsCard(model: model)
-            sessions
         }
     }
 
@@ -184,7 +187,8 @@ private struct Indicator: View {
     }
 }
 
-/// « 26 octobre · 72,5 × 5 · RPE 8 », le tonnage à droite et la mention « record » en or.
+/// « 26 octobre · 72,5 × 5 · RPE 8 », the session's estimated 1RM on the right (the tonnage without an external load) and la
+/// mention « record » en or.
 private struct SessionLineRow: View {
     let line: ExerciseHistoryLine
     let dateText: String
@@ -196,32 +200,38 @@ private struct SessionLineRow: View {
                 .frame(width: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(dateText)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(PulsePalette.text)
+                HStack(spacing: 6) {
+                    Text(dateText)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(PulsePalette.text)
+                    // Beside the date, not under the 1RM: the session's record can be another kind (a heavier 5 reps).
+                    if line.hasRecord {
+                        Text(String(localized: "record", bundle: .module))
+                            .font(.caption)
+                            .foregroundStyle(PulsePalette.gold)
+                    }
+                }
                 Text(details)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            VStack(alignment: .trailing, spacing: 2) {
-                Text(verbatim: "\(tonnageText) \(PulseUnits.current.weightSymbol)")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(PulsePalette.text)
-                if line.hasRecord {
-                    Text(String(localized: "record", bundle: .module))
-                        .font(.caption)
-                        .foregroundStyle(PulsePalette.gold)
-                }
-            }
+            Text(valueText)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(PulsePalette.text)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(TrainText.spokenHistoryLine(line, dateText: dateText))
     }
 
-    private var tonnageText: String {
-        PulseUnits.current.weightNumber(line.tonnageKg, maxFractionDigits: 0, grouped: true)
+    /// « 1RM 81,6 kg », what the record and the curve measure; « 1 800 kg » of tonnage without an estimate.
+    private var valueText: String {
+        let units = PulseUnits.current
+        guard let oneRepMax = line.oneRepMaxKg else {
+            return "\(units.weightNumber(line.tonnageKg, maxFractionDigits: 0, grouped: true)) \(units.weightSymbol)"
+        }
+        return String(localized: "1RM \(units.weight(oneRepMax, maxFractionDigits: 1))", bundle: .module)
     }
 
     /// « 70 × 5 · 5 · RPE 8,5 ».

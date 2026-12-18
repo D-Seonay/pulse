@@ -13,6 +13,7 @@ public struct SessionDetailView: View {
     @State private var correction: CorrectionDraft?
     @State private var isWorking = false
     @State private var errorMessage: String?
+    @State private var openedExercise: ExerciseReference?
     private let onRoutineSaved: (UUID, UUID) -> Void
     @Environment(\.dismiss) private var dismiss
 
@@ -66,6 +67,9 @@ public struct SessionDetailView: View {
                                       validate: model.timesProblem(of:), onSave: save)
             }
         }
+        .navigationDestination(item: $openedExercise) { reference in
+            ExerciseSheetView(model: model.exerciseSheet(for: reference))
+        }
         .pulseAnnounceError(errorMessage ?? model.errorMessage)
         .task { await model.load() }
     }
@@ -106,7 +110,7 @@ public struct SessionDetailView: View {
                 photosSection(photos)
             }
             ForEach(model.blocks) { block in
-                SessionBlockSection(block: block)
+                SessionBlockSection(block: block) { openedExercise = $0 }
             }
             actions
         }
@@ -157,7 +161,7 @@ public struct SessionDetailView: View {
     private var muscles: some View {
         Section {
             MuscleMapView(levels: model.muscleLevels,
-                          label: model.musclesSpokenText, height: 220)
+                          label: model.musclesSpokenText, height: 120)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)
         } header: {

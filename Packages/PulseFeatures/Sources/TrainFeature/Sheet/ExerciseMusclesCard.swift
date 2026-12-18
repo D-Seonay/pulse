@@ -17,7 +17,7 @@ struct ExerciseMusclesCard: View {
         let muscles = info.primaryMuscles.map { ($0, true) } + info.secondaryMuscles.map { ($0, false) }
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
-                MuscleMapView(levels: levels, label: mapLabel, height: 280)
+                MuscleMapView(levels: levels, label: mapLabel, height: 170)
                     .frame(maxWidth: .infinity)
                 ForEach(muscles.indices, id: \.self) { index in
                     let (muscle, isPrimary) = muscles[index]
