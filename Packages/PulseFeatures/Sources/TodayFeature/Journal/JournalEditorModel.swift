@@ -15,6 +15,16 @@ final class JournalEditorModel {
     var note = ""
     private(set) var hasLoaded = false
     private(set) var errorMessage: String?
+    /// The evenings already noted, counted up to `JournalEditorModel.explainedEvenings`; `nil` until read.
+    private(set) var notedEvenings: Int?
+
+    /// The Today card explains what the journal is for until this many evenings are noted.
+    static let explainedEvenings = 3
+
+    /// True while the card should still say what the journal is for: fewer than three evenings noted, or the count unknown.
+    var explainsItself: Bool {
+        (notedEvenings ?? 0) < Self.explainedEvenings
+    }
 
     @ObservationIgnored private let service: JournalService
     /// Appelé après chaque enregistrement réussi : le carnet relit ses jours.
@@ -47,6 +57,7 @@ final class JournalEditorModel {
             let isTyping = note != savedNote
             savedNote = entry?.note ?? ""
             if !isTyping { note = savedNote }
+            notedEvenings = try? await service.notedEveningCount(limit: Self.explainedEvenings)
             errorMessage = nil
         } catch {
             errorMessage = String(localized: "Pulse n'a pas pu lire ton journal.", bundle: .module)

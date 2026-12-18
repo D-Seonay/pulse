@@ -2,35 +2,66 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La carte « Hier soir » de l'accueil (issue #139) : les tags de la soirée en un tap et une note facultative. Elle se replie
-/// pour la journée (« Masquer ») ; repliée, il reste le lien vers le carnet.
+/// The « Hier soir » card on Today (issue #139): the evening's tags in one tap and an optional note. It folds for the day by
+/// hand (« Replier »), or by itself once the evening is answered; folded, it shows what was noted and keeps the carnet link.
 struct JournalCard: View {
     let model: JournalEditorModel
     let onOpenCarnet: () -> Void
     /// Minuit du soir masqué, en secondes depuis la date de référence ; 0 : rien de masqué.
     @AppStorage("today.journal.hiddenEvening") private var hiddenEvening: Double = 0
+    /// The evening the user opened again after it folded itself; 0: none.
+    @AppStorage("today.journal.openedEvening") private var openedEvening: Double = 0
+    /// The evening found already answered when the card appeared; 0: none. Such an evening shows folded.
+    @State private var answeredEvening: Double = 0
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var isHidden: Bool {
-        hiddenEvening == model.day.timeIntervalSinceReferenceDate
+    private var dayKey: Double {
+        model.day.timeIntervalSinceReferenceDate
+    }
+
+    /// Folded by hand, or answered before the card appeared and not opened again since. An evening being answered right now
+    /// stays open: the card folds the next time Today shows it.
+    private var isFolded: Bool {
+        Self.isFolded(day: dayKey, hidden: hiddenEvening, opened: openedEvening, answered: answeredEvening)
+    }
+
+    nonisolated static func isFolded(day: Double, hidden: Double, opened: Double, answered: Double) -> Bool {
+        hidden == day || (answered == day && opened != day)
     }
 
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
                 header
-                if !isHidden {
-                    JournalEditorView(model: model)
-                    Text(String(localized: "Sert au carnet et à repérer ce qui pèse sur tes nuits. Ne change pas ton score.",
-                                bundle: .module))
-                        .font(.footnote)
-                        .foregroundStyle(PulsePalette.text2)
+                if isFolded {
+                    Text(JournalText.foldedSummary(tags: model.orderedTags, note: model.note))
+                        .font(.subheadline)
+                        .foregroundStyle(PulsePalette.text)
+                        .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    JournalEditorView(model: model)
+                    if model.explainsItself {
+                        Text(String(localized: "Sert au carnet et à repérer ce qui pèse sur tes nuits. Ne change pas ton score.",
+                                    bundle: .module))
+                            .font(.footnote)
+                            .foregroundStyle(PulsePalette.text2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
-        .pulseAnimation(.snappy, value: isHidden)
+        .pulseAnimation(.snappy, value: isFolded)
+        .onAppear(perform: noteAnsweredEvening)
+        .onChange(of: model.hasLoaded) { noteAnsweredEvening() }
+        .onChange(of: model.day) { noteAnsweredEvening() }
         .accessibilityIdentifier(TodayIdentifiers.journalCard)
+    }
+
+    /// An evening that already has tags when the card shows up folds itself.
+    private func noteAnsweredEvening() {
+        guard model.hasLoaded, !model.tags.isEmpty, answeredEvening != dayKey else { return }
+        answeredEvening = dayKey
     }
 
     private var header: some View {
@@ -41,38 +72,39 @@ struct JournalCard: View {
             if dynamicTypeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 8) {
                     title
-                    HStack(spacing: 8) { summary; Spacer(minLength: 8); hideButton; carnetButton }
+                    HStack(spacing: 8) { foldButton; Spacer(minLength: 8); carnetButton }
                 }
             } else {
-                HStack(spacing: 8) { title; summary; Spacer(minLength: 8); hideButton; carnetButton }
+                HStack(spacing: 8) { title; Spacer(minLength: 8); foldButton; carnetButton }
             }
         }
         .frame(minHeight: 44)
     }
 
-    /// Repliée, ce qui a été noté : « Alcool, Stress ».
-    @ViewBuilder
-    private var summary: some View {
-        if isHidden, let tags = JournalText.list(model.orderedTags) {
-            Text(tags)
-                .font(.footnote)
-                .foregroundStyle(PulsePalette.text2)
-                .lineLimit(1)
-        }
-    }
-
-    private var hideButton: some View {
+    /// « Modifier » on a folded card, « Replier » on an open one: the chevron alone did not say what it did.
+    private var foldButton: some View {
         Button {
-            hiddenEvening = isHidden ? 0 : model.day.timeIntervalSinceReferenceDate
+            if isFolded {
+                hiddenEvening = 0
+                openedEvening = dayKey
+            } else {
+                hiddenEvening = dayKey
+                openedEvening = 0
+            }
         } label: {
-            Image(systemName: isHidden ? "chevron.down" : "chevron.up")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(PulsePalette.text2)
-                .frame(minWidth: 44, minHeight: 44)
-                .contentShape(Rectangle())
+            HStack(spacing: 4) {
+                Text(isFolded ? String(localized: "Modifier", bundle: .module) : String(localized: "Replier", bundle: .module))
+                    .font(.footnote.weight(.semibold))
+                Image(systemName: isFolded ? "chevron.down" : "chevron.up")
+                    .font(.caption2.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(PulsePalette.text2)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PressableButtonStyle())
-        .accessibilityLabel(isHidden ? String(localized: "Afficher le journal d'hier soir", bundle: .module)
+        .accessibilityLabel(isFolded ? String(localized: "Afficher le journal d'hier soir", bundle: .module)
                             : String(localized: "Masquer le journal d'hier soir", bundle: .module))
     }
 

@@ -16,11 +16,26 @@ struct JournalEditorView: View {
 
     var body: some View {
         @Bindable var model = model
+        let selection = Binding(get: { model.tags }, set: { tags in Task { await model.setTags(tags) } })
         VStack(alignment: .leading, spacing: 12) {
-            MultiChoicePills(options: JournalTag.allCases.map { (value: $0, label: JournalText.title($0)) },
-                             selection: Binding(get: { model.tags }, set: { tags in Task { await model.setTags(tags) } }),
-                             groupLabel: String(localized: "Ce qui a marqué la soirée", bundle: .module))
-                .accessibilityIdentifier(TodayIdentifiers.journalTags)
+            // The most common answer comes first, on its own, then the tags in two labelled groups: eleven pills in one block
+            // took a long scan every morning.
+            VStack(alignment: .leading, spacing: 10) {
+                MultiChoicePills(options: [(value: JournalTag.nothing, label: JournalText.title(.nothing))], selection: selection)
+                ForEach(JournalText.tagGroups, id: \.title) { group in
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(group.title)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(PulsePalette.text2)
+                            .accessibilityHidden(true)
+                        MultiChoicePills(options: group.tags.map { (value: $0, label: JournalText.title($0)) }, selection: selection,
+                                         groupLabel: group.title)
+                    }
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(String(localized: "Ce qui a marqué la soirée", bundle: .module))
+            .accessibilityIdentifier(TodayIdentifiers.journalTags)
             TextField(String(localized: "Un mot sur la soirée (facultatif)", bundle: .module), text: $model.note, axis: .vertical)
                 .lineLimit(1...4)
                 .font(.subheadline)

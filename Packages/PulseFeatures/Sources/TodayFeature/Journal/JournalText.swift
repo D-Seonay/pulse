@@ -10,6 +10,27 @@ enum JournalText {
         habitTitle(tag) ?? stateTitle(tag)
     }
 
+    /// A titled group of evening tags on the journal card.
+    struct TagGroup {
+        let title: String
+        let tags: [JournalTag]
+    }
+
+    /// « Habitudes » then « État », in catalogue order; « Rien de particulier » stands apart, before them.
+    static var tagGroups: [TagGroup] {
+        let tags = JournalTag.allCases.filter { $0 != .nothing }
+        return [
+            TagGroup(title: String(localized: "Habitudes", bundle: .module), tags: tags.filter { habitTitle($0) != nil }),
+            TagGroup(title: String(localized: "État", bundle: .module), tags: tags.filter { habitTitle($0) == nil })
+        ]
+    }
+
+    /// « Alcool, Stress · Anniversaire de Léa » : what a folded card shows, tags then the note; « Rien de noté » without either.
+    static func foldedSummary(tags: [JournalTag], note: String?) -> String {
+        let parts = [list(tags), JournalEntry.cleanedNote(note)].compactMap { $0 }
+        return parts.isEmpty ? String(localized: "Rien de noté", bundle: .module) : parts.joined(separator: " · ")
+    }
+
     /// Les habitudes du soir : alcool, stress, repas, caféine, écrans.
     private static func habitTitle(_ tag: JournalTag) -> String? {
         switch tag {

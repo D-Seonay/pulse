@@ -70,6 +70,13 @@ public final class JournalService: Sendable {
         return try await journal.entries(from: start, to: end).first
     }
 
+    /// How many evenings hold tags or a note, counted up to `limit`: the Today card explains itself only for the first ones.
+    public func notedEveningCount(limit: Int) async throws -> Int {
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now())) ?? now()
+        let entries = try await journal.entries(from: .distantPast, to: tomorrow)
+        return min(limit, entries.filter { !$0.isEmpty }.count)
+    }
+
     /// Enregistre les tags et la note du jour de `day`, et renvoie l'entrée gardée ; `nil` quand il ne reste rien (entrée retirée).
     @discardableResult
     public func save(day: Date, tags: [JournalTag], note: String?) async throws -> JournalEntry? {
