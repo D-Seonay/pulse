@@ -102,7 +102,7 @@ struct YearReviewPageView: View {
                         figureText(YearCountUp.partial(YearReviewText.weeks(streak.weeks), progress: progress), size: 88)
                     }
                     let range = YearReviewText.streakRange(streak, review: review, calendar: calendar)
-                    Text(String(localized: "Ta meilleure série d'affilée, \(range).", bundle: .module))
+                    Text(String(localized: "Ton record d'affilée, \(range).", bundle: .module))
                         .font(.body)
                         .foregroundStyle(PulsePalette.text2)
                         .fixedSize(horizontal: false, vertical: true)

@@ -43,19 +43,19 @@ enum PlanningText {
         PulseSpoken.kilometres(meters / 1000)
     }
 
-    /// « Série de 3 semaines · 2 sur 5 cette semaine » ; dit « Série de 3 semaines, 2 sur 5 cette semaine » : le point médian
-    /// n'est pas lu.
+    /// « 3 semaines d'affilée · 2 sur 5 cette semaine » ; dit « 3 semaines d'affilée, 2 sur 5 cette semaine » : le point
+    /// médian n'est pas lu. Same words as the « Régularité » widget.
     static func streakRow(weeks: Int, count: Int, target: Int, spoken: Bool = false) -> String {
-        let streak = String(localized: "Série de \(weeksText(weeks))", bundle: .module)
+        let streak = String(localized: "\(weeksText(weeks)) d'affilée", bundle: .module)
         let progress = String(localized: "\(count) sur \(target) cette semaine", bundle: .module)
         return spoken
             ? String(localized: "\(streak), \(progress)", bundle: .module)
             : String(localized: "\(streak) · \(progress)", bundle: .module)
     }
 
-    /// « Mois et série, Série de 3 semaines, 2 sur 5 cette semaine » : la rangée qui ouvre le mois, d'un seul tenant.
+    /// « Mois et régularité, 3 semaines d'affilée, 2 sur 5 cette semaine » : la rangée qui ouvre le mois, d'un seul tenant.
     static func monthEntrySpoken(weeks: Int, count: Int, target: Int) -> String {
-        let title = String(localized: "Mois et série", bundle: .module)
+        let title = String(localized: "Mois et régularité", bundle: .module)
         return String(localized: "\(title), \(streakRow(weeks: weeks, count: count, target: target, spoken: true))", bundle: .module)
     }
 

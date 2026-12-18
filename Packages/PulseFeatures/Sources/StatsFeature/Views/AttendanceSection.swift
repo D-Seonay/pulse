@@ -44,7 +44,7 @@ struct AttendanceSection: View {
             details.append(String(localized: "cette semaine \(week.count) / \(week.target)", bundle: .module))
             spoken.append(String(localized: "cette semaine \(PulseSpoken.outOf(week.count, week.target))", bundle: .module))
         }
-        return StatsTileContent(title: String(localized: "Série en cours", bundle: .module),
+        return StatsTileContent(title: String(localized: "D'affilée", bundle: .module),
                                 value: attendance.sessionsTotal > 0 ? Self.weeksText(attendance.streak.streak) : nil,
                                 details: details, emptyReason: Self.noSessionYet, spokenDetails: spoken)
     }
@@ -69,7 +69,7 @@ struct AttendanceSection: View {
         let reason = target == 1
             ? String(localized: "aucune semaine n'a encore atteint l'objectif de 1 séance", bundle: .module)
             : String(localized: "aucune semaine n'a encore atteint l'objectif de \(target) séances", bundle: .module)
-        return StatsTileContent(title: String(localized: "Meilleure série", bundle: .module),
+        return StatsTileContent(title: String(localized: "Record d'affilée", bundle: .module),
                                 value: attendance.best.map { Self.weeksText($0.weeks) }, details: details,
                                 emptyReason: reason,
                                 emptyTitle: String(localized: "Pas encore de semaine réussie", bundle: .module),

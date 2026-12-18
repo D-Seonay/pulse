@@ -1921,38 +1921,6 @@
         }
       }
     },
-    "Ta meilleure série : %@ d'affilée, %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your longest streak: %@ in a row, %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta meilleure série : %@ d'affilée, %@."
-          }
-        }
-      }
-    },
-    "Ta meilleure série d'affilée, %@." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your longest streak in a row, %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta meilleure série d'affilée, %@."
-          }
-        }
-      }
-    },
     "Tes muscles les plus travaillés : %@." : {
       "localizations" : {
         "en" : {
@@ -2203,16 +2171,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "training days"
-          }
-        }
-      }
-    },
-    "meilleure série" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "longest streak"
           }
         }
       }
@@ -4025,22 +3983,6 @@
         }
       }
     },
-    "Meilleure série" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Best streak"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Meilleure série"
-          }
-        }
-      }
-    },
     "Mesure" : {
       "localizations" : {
         "en" : {
@@ -5299,22 +5241,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Série"
-          }
-        }
-      }
-    },
-    "Série en cours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current streak"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série en cours"
           }
         }
       }
@@ -7061,6 +6987,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "équilibré"
+          }
+        }
+      }
+    },
+    "D'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'affilée"
+          }
+        }
+      }
+    },
+    "Record d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Best streak"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record d'affilée"
+          }
+        }
+      }
+    },
+    "record d'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "longest streak"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "record d'affilée"
+          }
+        }
+      }
+    },
+    "Ton record d'affilée : %@, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your longest streak: %@ in a row, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton record d'affilée : %@, %@."
+          }
+        }
+      }
+    },
+    "Ton record d'affilée, %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your longest streak in a row, %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton record d'affilée, %@."
           }
         }
       }

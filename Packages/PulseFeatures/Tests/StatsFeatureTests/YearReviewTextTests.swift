@@ -64,6 +64,16 @@ struct YearReviewTextTests {
         #expect(records.contains("records battus") && records.contains("→"))
     }
 
+    /// Same words as the « Régularité » widget and Planning: « d'affilée », never « série », which is also a set.
+    @Test func theLongestStreakSaysInARow() throws {
+        let full = try review()
+        let weeks = YearReviewText.weeks(try #require(full.regularity.bestStreak).weeks)
+        let spoken = YearReviewText.spoken(.regularity, review: full, calendar: calendar)
+        #expect(spoken.contains("Ton record d'affilée : \(weeks), du "))
+        #expect(!spoken.contains("série"))
+        #expect(YearReviewText.closingMetrics(full).last == YearReviewText.Line(value: weeks, label: "record d'affilée"))
+    }
+
     @Test func everyShareCardIsSignedAndLinksToTheAppStore() throws {
         for late in [false, true] {
             let review = try review(sinceNovember: late)

@@ -32,7 +32,7 @@ struct MonthView: View {
             .padding(PulseMetrics.spacing)
         }
         .pulseScreenBackground(aura: 0.4)
-        .navigationTitle(String(localized: "Mois et série", bundle: .module))
+        .navigationTitle(String(localized: "Mois et régularité", bundle: .module))
         .pulseInlineTitle()
         .pulseAnnounceError(model.errorMessage)
         .task { await model.load() }

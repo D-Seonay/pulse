@@ -39,7 +39,7 @@ extension YearReviewText {
         let regularity = review.regularity
         if let streak = regularity.bestStreak {
             let range = streakRange(streak, review: review, calendar: calendar)
-            parts.append(String(localized: "Ta meilleure série : \(weeks(streak.weeks)) d'affilée, \(range).", bundle: .module))
+            parts.append(String(localized: "Ton record d'affilée : \(weeks(streak.weeks)), \(range).", bundle: .module))
         }
         if let month = regularity.bestMonth {
             let name = self.month(month.month, calendar: calendar)
@@ -130,7 +130,7 @@ extension YearReviewText {
         return lines
     }
 
-    /// Les chiffres de la page de fin : séances, heures, records battus, meilleure série.
+    /// Les chiffres de la page de fin : séances, heures, records battus, record d'affilée.
     static func closingMetrics(_ review: YearReview) -> [Line] {
         var lines = [Line(value: "\(review.sessions)", label: sessionsWord(review.sessions)),
                      Line(value: hours(minutes: review.minutes), label: String(localized: "d'entraînement", bundle: .module))]
@@ -138,7 +138,7 @@ extension YearReviewText {
             lines.append(Line(value: "\(records.beaten)", label: recordsBeatenWord(records.beaten)))
         }
         if let streak = review.regularity.bestStreak {
-            lines.append(Line(value: weeks(streak.weeks), label: String(localized: "meilleure série", bundle: .module)))
+            lines.append(Line(value: weeks(streak.weeks), label: String(localized: "record d'affilée", bundle: .module)))
         } else {
             lines.append(Line(value: "\(review.regularity.trainedDays)", label: String(localized: "jours entraînés", bundle: .module)))
         }

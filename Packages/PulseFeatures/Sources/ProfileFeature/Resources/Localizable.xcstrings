@@ -4870,22 +4870,6 @@
         }
       }
     },
-    "Série en cours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Current streak"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Série en cours"
-          }
-        }
-      }
-    },
     "Taille" : {
       "localizations" : {
         "en" : {
@@ -6142,6 +6126,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernières règles lues le %@"
+          }
+        }
+      }
+    },
+    "D'affilée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Current streak"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'affilée"
           }
         }
       }
