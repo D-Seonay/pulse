@@ -70,12 +70,13 @@ struct ConstraintsStepView: View {
     }
 
     private var painSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            OnboardingSectionTitle(String(localized: "Douleurs ou limitations actuelles", bundle: .module))
+        let title = String(localized: "Douleurs ou limitations actuelles", bundle: .module)
+        return VStack(alignment: .leading, spacing: 10) {
+            OnboardingSectionTitle(title)
             MultiChoicePills(
                 options: PainArea.allCases.map { (value: PainChoice.area($0), label: $0.onboardingName) }
                     + [(value: PainChoice.none, label: String(localized: "Aucune", bundle: .module))],
-                selection: painBinding)
+                selection: painBinding, groupLabel: title)
             Text(String(
                 localized: "Les mouvements à risque pour les zones cochées sont remplacés par leur alternative.", bundle: .module))
                 .font(.footnote)

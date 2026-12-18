@@ -120,6 +120,8 @@ private extension ExerciseSheetTab {
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
     let onOpenMuscle: (Muscle) -> Void
+    /// Le rond du numéro de consigne suit le texte, qui grandit avec Dynamic Type.
+    @ScaledMetric(relativeTo: .footnote) private var cueBadge: CGFloat = 26
 
     var body: some View {
         if let info = model.info {
@@ -185,7 +187,7 @@ private struct TechniquePane: View {
                                 Text(verbatim: "\(index + 1)")
                                     .font(.footnote.weight(.bold))
                                     .foregroundStyle(PulsePalette.text)
-                                    .frame(width: 26, height: 26)
+                                    .frame(width: cueBadge, height: cueBadge)
                                     .background(PulsePalette.surface2, in: Circle())
                                     .accessibilityHidden(true)
                                 Text(cues[index])

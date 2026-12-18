@@ -233,12 +233,14 @@ private struct BodyPhotoDateTag: View {
                 .padding(.vertical, 4)
                 .frame(minHeight: 28)
                 .background(PulsePalette.page.opacity(0.85), in: Capsule())
-                .contentShape(Capsule())
+                // La pastille reste petite sur la photo ; le toucher, lui, couvre 44 pt.
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
         } else {
             content
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(PulsePalette.text)
-                .frame(minHeight: 28, alignment: .leading)
+                .frame(minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
     }

@@ -56,6 +56,9 @@ struct HypnogramChart: View {
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
+            // Plafonnée : aux tailles d'accessibilité, la colonne des noms mangerait la largeur du graphique. VoiceOver lit le
+            // graphique, pas cette colonne.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityHidden(true)
             chart
         }

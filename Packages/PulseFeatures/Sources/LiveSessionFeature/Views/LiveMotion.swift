@@ -184,7 +184,8 @@ struct ExerciseProgressRing: View {
                     .pulseTransition(.scale(scale: 0.3).combined(with: .opacity))
             } else {
                 Text(Self.countText(done: done, total: total))
-                    .font(.system(size: size * 0.3, weight: .bold).monospacedDigit())
+                    // Un tiers du disque, au moins 12 pt : « 2/3 » reste lisible sans élargir l'en-tête.
+                    .font(.system(size: max(12, size * 0.34), weight: .bold).monospacedDigit())
                     .foregroundStyle(done > 0 ? PulsePalette.text : PulsePalette.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

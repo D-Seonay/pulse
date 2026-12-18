@@ -53,7 +53,8 @@ public struct YearDotGrid: View {
                 }
             }
             context.fill(upcoming, with: .color(ink.opacity(0.16)))
-            context.fill(faint, with: .color(ink.opacity(0.38)))
+            // Un jour sans séance reste à 3:1 sur la surface et la page, dans les deux apparences.
+            context.fill(faint, with: .color(ink.opacity(0.5)))
             context.fill(filled, with: .color(ink))
             context.fill(accent, with: .color(highlight))
         }

@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 struct HevyIntroView: View {
     let model: HevyImportModel
     @State private var isPicking = false
+    /// Le rond du numéro d'étape suit le texte, qui grandit avec Dynamic Type.
+    @ScaledMetric(relativeTo: .subheadline) private var stepBadge: CGFloat = 28
 
     var body: some View {
         ScrollView {
@@ -45,7 +47,7 @@ struct HevyIntroView: View {
             Text(String(number))
                 .font(.subheadline.weight(.bold))
                 .foregroundStyle(PulsePalette.text)
-                .frame(width: 28, height: 28)
+                .frame(width: stepBadge, height: stepBadge)
                 .background(PulsePalette.surface2, in: Circle())
                 .accessibilityHidden(true)
             Text(text)
