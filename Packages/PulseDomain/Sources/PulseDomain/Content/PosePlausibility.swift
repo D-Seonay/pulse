@@ -57,7 +57,12 @@ public enum PosePlausibility {
         for (index, arm) in pose.arms.enumerated() {
             check(wristFlexion(arm), wristRange, "poignet \(index + 1)", into: &issues)
             if view == .side {
-                check(elbowFlexion(arm), elbowRange, "coude \(index + 1)", into: &issues)
+                // An abducted arm is only seen in projection from the side: its elbow may look bent either way.
+                if arm.abducted == true {
+                    check(abs(elbowFlexion(arm)), 0...elbowRange.upperBound, "coude \(index + 1)", into: &issues)
+                } else {
+                    check(elbowFlexion(arm), elbowRange, "coude \(index + 1)", into: &issues)
+                }
                 check(shoulderFlexion(arm, torso: pose.torso), shoulderRange, "épaule \(index + 1)", into: &issues)
             } else {
                 check(abs(elbowFlexion(arm)), 0...elbowRange.upperBound, "coude \(index + 1)", into: &issues)

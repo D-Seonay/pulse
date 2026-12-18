@@ -8,13 +8,17 @@ public struct PoseArm: Sendable, Equatable, Codable {
     public var hand: Double?
     public var upperScale: Double?
     public var foreScale: Double?
+    /// The arm reaches out to the side (hands on a bar behind the neck): seen from the side, its elbow may look bent backwards.
+    public var abducted: Bool?
 
-    public init(upper: Double, fore: Double, hand: Double? = nil, upperScale: Double? = nil, foreScale: Double? = nil) {
+    public init(upper: Double, fore: Double, hand: Double? = nil, upperScale: Double? = nil, foreScale: Double? = nil,
+                abducted: Bool? = nil) {
         self.upper = upper
         self.fore = fore
         self.hand = hand
         self.upperScale = upperScale
         self.foreScale = foreScale
+        self.abducted = abducted
     }
 }
 
@@ -58,7 +62,7 @@ public struct PoseKeyframe: Sendable, Equatable, Codable {
     public func resolved(view: PoseView) -> PoseKeyframe {
         func arm(_ arm: PoseArm) -> PoseArm {
             PoseArm(upper: arm.upper, fore: arm.fore, hand: arm.hand ?? arm.fore, upperScale: arm.upperScale ?? 1,
-                    foreScale: arm.foreScale ?? 1)
+                    foreScale: arm.foreScale ?? 1, abducted: arm.abducted)
         }
         func leg(_ leg: PoseLeg) -> PoseLeg {
             let foot = leg.foot ?? (view == .side ? leg.shin - 90 : leg.shin)
@@ -82,7 +86,8 @@ public struct PoseKeyframe: Sendable, Equatable, Codable {
         func lerp(_ first: Double?, _ last: Double?) -> Double { lerp(first ?? 1, last ?? first ?? 1) }
         let arms = zip(from.arms, to.arms).map { first, last in
             PoseArm(upper: turn(first.upper, last.upper), fore: turn(first.fore, last.fore), hand: turn(first.hand, last.hand),
-                    upperScale: lerp(first.upperScale, last.upperScale), foreScale: lerp(first.foreScale, last.foreScale))
+                    upperScale: lerp(first.upperScale, last.upperScale), foreScale: lerp(first.foreScale, last.foreScale),
+                    abducted: first.abducted == true || last.abducted == true ? true : nil)
         }
         let legs = zip(from.legs, to.legs).map { first, last in
             PoseLeg(thigh: turn(first.thigh, last.thigh), shin: turn(first.shin, last.shin), foot: turn(first.foot, last.foot),

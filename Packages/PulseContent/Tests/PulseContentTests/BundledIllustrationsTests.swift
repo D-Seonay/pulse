@@ -58,6 +58,19 @@ struct BundledIllustrationsTests {
         }
     }
 
+    @Test("back squat: elbows stay below the shoulders and the hands on the bar, never raised over the head")
+    func backSquatArmsStayDown() throws {
+        let squat = try #require(library.illustrations.first { $0.id == "back-squat" })
+        for step in 0...10 {
+            let joints = PoseKinematics.joints(for: squat, progress: Double(step) / 10)
+            let bar = joints.point(try #require(squat.load.first))
+            for (elbow, hand) in [(PoseJoint.elbowNear, PoseJoint.handNear), (.elbowFar, .handFar)] {
+                #expect(joints[elbow].y > joints[.neck].y + 2, Comment(rawValue: "t = \(step) : \(elbow.rawValue)"))
+                #expect(hypot(joints[hand].x - bar.x, joints[hand].y - bar.y) < 1.5, Comment(rawValue: "t = \(step) : \(hand.rawValue)"))
+            }
+        }
+    }
+
     @Test("chaque illustration se décrit en français et en anglais")
     func descriptionsAreBilingual() {
         for illustration in library.illustrations {
