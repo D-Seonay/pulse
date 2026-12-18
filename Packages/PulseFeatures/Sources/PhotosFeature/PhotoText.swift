@@ -132,9 +132,9 @@ public enum PhotoText {
 
     static var sectionTitle: String { String(localized: "Photos", bundle: .module) }
 
-    /// « privées · 6 au maximum ».
-    static var sectionNote: String {
-        String(localized: "privées · \(SessionPhoto.maxPerSession) au maximum", bundle: .module)
+    /// « 4 sur 6 », under the « Photos » title: the photos of the session out of the most it can hold.
+    static func sessionCount(_ count: Int) -> String {
+        String(localized: "\(count) sur \(SessionPhoto.maxPerSession)", bundle: .module)
     }
 
     static var addPhoto: String { String(localized: "Ajouter une photo", bundle: .module) }

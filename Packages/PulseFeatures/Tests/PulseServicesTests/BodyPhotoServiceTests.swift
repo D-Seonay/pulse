@@ -180,6 +180,17 @@ struct BodyPhotoServiceTests {
         #expect(try abs(#require(change) - -1.5) < 0.01)
     }
 
+    @Test func weightSpanGivesTheTrendOnBothDates() async throws {
+        for weighing in [weighing("2026-08-01T07:00", 70), weighing("2026-10-28T07:00", 68.6)] {
+            try await measurements.save(weighing)
+        }
+        let span = try #require(try await makeService().weightSpan(from: TestClock.date("2026-08-04T10:00"),
+                                                                   to: TestClock.date("2026-10-30T10:00")))
+        #expect(abs(span.before - 70) < 0.01)
+        #expect(abs(span.after - 68.6) < 0.01)
+        #expect(abs(span.change - -1.4) < 0.01)
+    }
+
     @Test func deleteRemovesOnePhoto() async throws {
         let service = makeService()
         let kept = try await service.save(processed(), pose: .front, takenAt: TestClock.date("2026-11-01T08:00"))

@@ -15,6 +15,20 @@ public struct BodyPhotoDay: Sendable, Equatable, Identifiable {
     }
 }
 
+/// The trend weight, in kilograms, on the dates of two body photos.
+public struct BodyWeightSpan: Sendable, Equatable {
+    public var before: Double
+    public var after: Double
+
+    public init(before: Double, after: Double) {
+        self.before = before
+        self.after = after
+    }
+
+    /// After minus before.
+    public var change: Double { after - before }
+}
+
 /// La frise des photos de corps : jours de prise, poses comparables, paire par défaut et variation de poids. Pure : les jours sont
 /// des jours de calendrier (`startOfDay`), jamais des secondes.
 public enum BodyPhotoTimeline {
@@ -50,9 +64,14 @@ public enum BodyPhotoTimeline {
     /// Tendance de l'après moins tendance de l'avant. La tendance d'une date est celle du dernier jour mesuré dans les 7 jours qui
     /// finissent ce jour (`WeightTrend.window`) ; nil si l'une manque.
     public static func weightChange(trend: WeightTrend, from: Date, to: Date, calendar: Calendar) -> Double? {
+        weightSpan(trend: trend, from: from, to: to, calendar: calendar)?.change
+    }
+
+    /// The trend weight on both dates; nil if either is missing.
+    public static func weightSpan(trend: WeightTrend, from: Date, to: Date, calendar: Calendar) -> BodyWeightSpan? {
         guard let before = trendValue(of: trend, on: from, calendar: calendar),
               let after = trendValue(of: trend, on: to, calendar: calendar) else { return nil }
-        return after - before
+        return BodyWeightSpan(before: before, after: after)
     }
 
     private static func trendValue(of trend: WeightTrend, on date: Date, calendar: Calendar) -> Double? {
