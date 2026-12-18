@@ -74,7 +74,7 @@ private struct PillBody: View {
             // Jamais tronquée : le texte passe à la ligne quand la place manque, et la pastille grandit en hauteur.
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(prominent ? Color(palette.accentInk) : PulsePalette.text)
-            .padding(.horizontal, fillsWidth ? 0 : PulseSpacing.l)
+            .padding(.horizontal, fillsWidth ? 0 : PulseSpacing.lg)
             .frame(minWidth: PulseMetrics.minTapTarget, maxWidth: fillsWidth ? .infinity : nil, minHeight: height)
             .background {
                 if prominent {

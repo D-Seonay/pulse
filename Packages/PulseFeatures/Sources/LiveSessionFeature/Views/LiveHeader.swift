@@ -24,7 +24,7 @@ struct LiveHeader: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         let titleRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xs))
-            : AnyLayout(HStackLayout(spacing: PulseSpacing.s))
+            : AnyLayout(HStackLayout(spacing: PulseSpacing.sm))
         let statsRow = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout())
         VStack(spacing: PulseSpacing.xs) {
             titleRow {
@@ -40,7 +40,7 @@ struct LiveHeader: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 // Les boutons gardent leur largeur : c'est le titre qui passe à la ligne, jamais « Terminer ».
-                HStack(spacing: PulseSpacing.s) {
+                HStack(spacing: PulseSpacing.sm) {
                     if let photos { LiveCameraButton(model: photos) }
                     menu
                     finishButton
@@ -84,9 +84,9 @@ struct LiveHeader: View {
             SessionProgressBar(done: session.doneWorkingSets, planned: session.plannedWorkingSets)
                 .padding(.top, 6)
         }
-        .padding(.horizontal, PulseSpacing.l)
+        .padding(.horizontal, PulseSpacing.lg)
         .padding(.top, PulseSpacing.xs)
-        .padding(.bottom, PulseSpacing.s)
+        .padding(.bottom, PulseSpacing.sm)
         // Une série validée fait rouler le tonnage et le compte des séries.
         .pulseAnimation(.snappy, value: session.tonnageKg)
         .pulseAnimation(.snappy, value: session.doneWorkingSets)

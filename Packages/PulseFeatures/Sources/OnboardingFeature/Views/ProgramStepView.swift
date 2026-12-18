@@ -34,7 +34,7 @@ struct ProgramStepView: View {
     @ViewBuilder
     private func group(_ title: String, _ list: [ProgramChoice]) -> some View {
         if !list.isEmpty {
-            VStack(alignment: .leading, spacing: PulseSpacing.s) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 Text(title)
                     .pulseEyebrow()
                     .padding(.horizontal, PulseSpacing.xs)
@@ -132,7 +132,7 @@ struct RecommendedProgramCard: View {
             .foregroundStyle(PulsePalette.text)
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.s) {
+                HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.sm) {
                     name
                     Spacer(minLength: 0)
                     OnboardingSelectionMark(isSelected: isSelected)
@@ -140,7 +140,7 @@ struct RecommendedProgramCard: View {
                 recommendedBadge(palette)
             }
         } else {
-            HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.s) {
+            HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.sm) {
                 name
                 Spacer(minLength: 0)
                 recommendedBadge(palette)
@@ -169,9 +169,9 @@ struct ProgramChoiceRow: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack(spacing: PulseSpacing.m) {
+            HStack(spacing: PulseSpacing.md) {
                 if dynamicTypeSize.isAccessibilitySize {
-                    VStack(alignment: .leading, spacing: PulseSpacing.s) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                         texts
                         MiniWeekRow(days: choice.plan.week)
                     }
@@ -298,7 +298,7 @@ struct WeekPreviewLegend: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: PulseSpacing.l) { items }
+            HStack(spacing: PulseSpacing.lg) { items }
             VStack(alignment: .leading, spacing: 6) { items }
         }
         .font(.footnote)

@@ -10,7 +10,7 @@ struct LoadCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: PulseSpacing.m) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 header
                 switch content {
                 case .hidden:
@@ -30,12 +30,12 @@ struct LoadCard: View {
     /// Le titre et la pastille de zone ; la pastille passe sous le titre quand le texte grandit.
     private var header: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: PulseSpacing.s) {
+            HStack(alignment: .center, spacing: PulseSpacing.sm) {
                 title
                 Spacer(minLength: 8)
                 zoneBadge
             }
-            VStack(alignment: .leading, spacing: PulseSpacing.s) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 title
                 zoneBadge
             }

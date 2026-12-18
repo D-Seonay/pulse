@@ -83,7 +83,7 @@ private struct StatsSelectionLabel: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, PulseSpacing.s)
+        .padding(.horizontal, PulseSpacing.sm)
         .padding(.vertical, 6)
         .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusMicro))
         .overlay(RoundedRectangle(cornerRadius: PulseMetrics.radiusMicro).strokeBorder(PulsePalette.line))

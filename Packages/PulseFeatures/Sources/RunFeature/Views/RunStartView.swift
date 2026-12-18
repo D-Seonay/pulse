@@ -15,7 +15,7 @@ struct RunStartView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: PulseSpacing.l) {
+            VStack(alignment: .leading, spacing: PulseSpacing.lg) {
                 goalCard
                 gpsCard
                 if let notice = model.locationNotice { RunNoticeLine(text: notice, systemImage: "location.slash") }
@@ -148,7 +148,7 @@ struct RunApproximateLocationNotice: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PulseSpacing.s) {
+        VStack(alignment: .leading, spacing: PulseSpacing.sm) {
             RunNoticeLine(text: text, systemImage: "location.slash")
             #if canImport(UIKit)
             Button(String(localized: "Ouvrir les réglages", bundle: .module)) {

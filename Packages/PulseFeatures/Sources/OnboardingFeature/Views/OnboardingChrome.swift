@@ -8,7 +8,7 @@ struct OnboardingTitle: View {
     var subtitle: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PulseSpacing.s) {
+        VStack(alignment: .leading, spacing: PulseSpacing.sm) {
             Text(title)
                 .font(PulseFont.title(.title))
                 .foregroundStyle(PulsePalette.text)
@@ -47,7 +47,7 @@ struct OnboardingInfoRow: View {
     let detail: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: PulseSpacing.m) {
+        HStack(alignment: .top, spacing: PulseSpacing.md) {
             IconChip(systemName: systemImage, tone: .accent)
             VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                 Text(title)
@@ -143,7 +143,7 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
                             footerBlock
                                 .padding(.horizontal, PulseMetrics.spacing)
                                 .padding(.top, 14)
-                                .padding(.bottom, PulseSpacing.s)
+                                .padding(.bottom, PulseSpacing.sm)
                                 .background(fade)
                         }
                     }
@@ -215,7 +215,7 @@ struct OnboardingButton<Style: ButtonStyle>: View {
                 isRunning = false
             }
         } label: {
-            HStack(spacing: PulseSpacing.s) {
+            HStack(spacing: PulseSpacing.sm) {
                 if isRunning {
                     ProgressView()
                         .tint(spinnerColor)
@@ -253,7 +253,7 @@ struct OnboardingOptionCard: View {
             action()
             PulseHaptics.selection()
         } label: {
-            HStack(spacing: PulseSpacing.m) {
+            HStack(spacing: PulseSpacing.md) {
                 Image(systemName: systemImage)
                     .font(.title3)
                     .foregroundStyle(isSelected ? Color(palette.accent) : PulsePalette.text2)

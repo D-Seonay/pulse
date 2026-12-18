@@ -27,7 +27,7 @@ struct YearReviewPageView: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, PulseSpacing.xl)
-                .padding(.vertical, PulseSpacing.l)
+                .padding(.vertical, PulseSpacing.lg)
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -216,7 +216,7 @@ private struct YearGridBlock: View {
 
     var body: some View {
         let weeks = review.regularity.weeks
-        VStack(alignment: .leading, spacing: PulseSpacing.s) {
+        VStack(alignment: .leading, spacing: PulseSpacing.sm) {
             YearDotGrid(weeks: YearReviewText.gridLevels(review), highlighted: YearReviewText.streakColumns(review.regularity),
                         reveal: reveal)
                 .frame(maxWidth: .infinity, alignment: .leading)

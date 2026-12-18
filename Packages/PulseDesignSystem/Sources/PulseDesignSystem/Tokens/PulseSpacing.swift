@@ -8,11 +8,11 @@ public enum PulseSpacing {
     /// 4 : entre un titre et son sous-titre.
     public static let xs: CGFloat = 4
     /// 8 : entre deux éléments d'une ligne, entre deux pastilles.
-    public static let s: CGFloat = 8
+    public static let sm: CGFloat = 8
     /// 12 : entre les blocs d'une carte.
-    public static let m: CGFloat = 12
+    public static let md: CGFloat = 12
     /// 16 : la marge d'une carte et l'écart entre deux cartes (`PulseMetrics.spacing`).
-    public static let l: CGFloat = 16
+    public static let lg: CGFloat = 16
     /// 24 : entre deux sections d'un écran.
     public static let xl: CGFloat = 24
 }

@@ -31,7 +31,7 @@ struct AlternativesPane: View {
 
     private func row(_ alternative: ExerciseInfo) -> some View {
         ObsidianCard {
-            HStack(spacing: PulseSpacing.m) {
+            HStack(spacing: PulseSpacing.md) {
                 VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                     Text(alternative.name)
                         .font(.headline)

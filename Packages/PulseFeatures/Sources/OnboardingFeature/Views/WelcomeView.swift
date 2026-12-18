@@ -37,7 +37,7 @@ struct WelcomeView: View {
 
     private var brand: some View {
         let palette = PulsePalette.accent(for: theme)
-        return VStack(spacing: PulseSpacing.m) {
+        return VStack(spacing: PulseSpacing.md) {
             Image(systemName: "waveform.path.ecg")
                 .font(.title.weight(.bold))
                 .foregroundStyle(Color(palette.accentInk))

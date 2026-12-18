@@ -64,7 +64,7 @@ struct RunLiveMetrics: View {
     /// Côte à côte, l'une sous l'autre aux tailles de texte d'accessibilité.
     private var paces: some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: PulseSpacing.m)) : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.m))
+            ? AnyLayout(VStackLayout(spacing: PulseSpacing.md)) : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.md))
         return layout {
             pace(snapshot.currentKilometerPace, name: String(localized: "allure km", bundle: .module),
                  spokenName: String(localized: "Allure du kilomètre en cours", bundle: .module))
@@ -132,7 +132,7 @@ struct RunProgressBar: View {
     }
 
     private func bar(fraction: Double, left: String, spoken: String) -> some View {
-        HStack(spacing: PulseSpacing.m) {
+        HStack(spacing: PulseSpacing.md) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(PulsePalette.runSoft)

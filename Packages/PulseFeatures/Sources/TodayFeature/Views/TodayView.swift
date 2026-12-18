@@ -222,7 +222,7 @@ public struct TodayView: View {
     @ViewBuilder
     private var recoveryOrCheckIn: some View {
         if case .needsCheckIn(let missing) = model.score {
-            VStack(spacing: PulseSpacing.m) {
+            VStack(spacing: PulseSpacing.md) {
                 CheckInView(form: model.checkIn, scrollable: false, errorMessage: model.errorMessage,
                             isSubmitting: model.isSubmittingCheckIn, healthOffer: healthOffer, missing: missing) { _ in
                     Task { await model.submitCheckIn() }
@@ -245,7 +245,7 @@ private struct TodayHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .top, spacing: PulseSpacing.s) {
+            HStack(alignment: .top, spacing: PulseSpacing.sm) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(model.dateText)
                         .pulseEyebrow(PulsePalette.text2)
@@ -275,7 +275,7 @@ private struct TodayHeader: View {
         Button {
             Task { await model.refresh() }
         } label: {
-            HStack(spacing: PulseSpacing.s) {
+            HStack(spacing: PulseSpacing.sm) {
                 // Pendant la lecture, un indicateur à la place du point : la touche a bien été prise en compte.
                 if model.isLoading {
                     ProgressView()
@@ -289,7 +289,7 @@ private struct TodayHeader: View {
                 Text(syncText)
                     .pulseEyebrow(PulsePalette.text2)
             }
-            .padding(.horizontal, PulseSpacing.m)
+            .padding(.horizontal, PulseSpacing.md)
             .frame(minHeight: 32)
             .background(PulsePalette.surface.opacity(0.6), in: Capsule())
             .overlay(Capsule().strokeBorder(PulsePalette.strokeStrong, lineWidth: 1))

@@ -18,5 +18,5 @@ public enum PulseMetrics {
     public static let heroControl: CGFloat = 72
     /// L'opacité d'un contrôle désactivé.
     public static let disabledOpacity: Double = 0.35
-    public static let spacing: CGFloat = PulseSpacing.l
+    public static let spacing: CGFloat = PulseSpacing.lg
 }

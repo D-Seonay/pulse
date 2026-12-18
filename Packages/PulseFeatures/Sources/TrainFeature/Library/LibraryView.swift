@@ -40,7 +40,7 @@ public struct LibraryView: View {
                 if !(model.isSearching && model.results.isEmpty) {
                     Button(String(localized: "Créer un exercice", bundle: .module)) { create(named: "") }
                         .buttonStyle(SecondaryButtonStyle())
-                        .padding(.top, PulseSpacing.m)
+                        .padding(.top, PulseSpacing.md)
                 }
             }
             .padding(PulseMetrics.spacing)
@@ -113,7 +113,7 @@ public struct LibraryView: View {
         Text(String(localized: "Aucun exercice ne correspond.", bundle: .module))
             .font(.subheadline)
             .foregroundStyle(PulsePalette.text2)
-            .padding(.top, PulseSpacing.s)
+            .padding(.top, PulseSpacing.sm)
         if !model.filter.isEmpty {
             let withoutFilters = model.countWithoutFilters
             if withoutFilters > 0 {
@@ -220,7 +220,7 @@ private struct ExerciseRow: View {
 
     private var mainButton: some View {
         Button(action: action) {
-            HStack(spacing: PulseSpacing.m) {
+            HStack(spacing: PulseSpacing.md) {
                 ExerciseIllustrationChip(illustration: info.illustration, equipment: info.equipment,
                                          fallbackSystemName: info.pattern.symbolName)
                 VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
@@ -236,7 +236,7 @@ private struct ExerciseRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 trailing
             }
-            .padding([.vertical, .leading], PulseSpacing.m)
+            .padding([.vertical, .leading], PulseSpacing.md)
             .padding(.trailing, PulseSpacing.xs)
             .contentShape(Rectangle())
         }

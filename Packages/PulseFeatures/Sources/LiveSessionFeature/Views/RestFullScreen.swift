@@ -79,7 +79,7 @@ struct RestFullScreen: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .padding(.vertical, PulseSpacing.l)
+                        .padding(.vertical, PulseSpacing.lg)
                     } else {
                         VStack(spacing: 32) {
                             ring(rest: rest, now: now, diameter: portraitDiameter(in: size))
@@ -87,7 +87,7 @@ struct RestFullScreen: View {
                             buttons
                         }
                         .padding(.top, 64)
-                        .padding(.bottom, PulseSpacing.l)
+                        .padding(.bottom, PulseSpacing.lg)
                     }
                 }
                 .padding(.horizontal, PulseSpacing.xl)
@@ -113,7 +113,7 @@ struct RestFullScreen: View {
     @ViewBuilder
     private var nextSet: some View {
         if let title = RestBanner.nextSetTitle(in: model.session) {
-            VStack(spacing: PulseSpacing.s) {
+            VStack(spacing: PulseSpacing.sm) {
                 Text(String(localized: "Série suivante", bundle: .module))
                     .pulseEyebrow(PulsePalette.text2)
                 Text(title)
@@ -141,11 +141,11 @@ struct RestFullScreen: View {
     @ViewBuilder
     private var buttons: some View {
         if typeSize.isAccessibilitySize {
-            VStack(spacing: PulseSpacing.m) { buttonRow }
+            VStack(spacing: PulseSpacing.md) { buttonRow }
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: PulseSpacing.m) { buttonRow }
-                VStack(spacing: PulseSpacing.m) { buttonRow }
+                HStack(spacing: PulseSpacing.md) { buttonRow }
+                VStack(spacing: PulseSpacing.md) { buttonRow }
             }
         }
     }
@@ -171,7 +171,7 @@ struct RestFullScreen: View {
                 .foregroundStyle(isProminent ? Color(palette.accentInk) : PulsePalette.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, PulseSpacing.l)
+                .padding(.horizontal, PulseSpacing.lg)
                 .frame(maxWidth: .infinity, minHeight: PulseMetrics.heroControl)
                 .background(isProminent ? AnyShapeStyle(Color(palette.accent)) : AnyShapeStyle(PulsePalette.surface2),
                             in: Capsule())
@@ -196,7 +196,7 @@ struct RestFullScreen: View {
                 .contentShape(Circle())
         }
         .buttonStyle(LivePressStyle(pressedScale: 0.9))
-        .padding(PulseSpacing.l)
+        .padding(PulseSpacing.lg)
         .accessibilityLabel(Self.closeLabel)
         .accessibilityIdentifier(LiveSessionIdentifiers.restFullScreenClose)
     }
@@ -206,7 +206,7 @@ struct RestFullScreen: View {
         Capsule()
             .fill(PulsePalette.text2.opacity(0.5))
             .frame(width: 40, height: 5)
-            .padding(.top, PulseSpacing.s)
+            .padding(.top, PulseSpacing.sm)
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
     }
