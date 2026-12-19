@@ -1025,6 +1025,38 @@
         }
       }
     },
+    "Enregistrer sans évaluer l'effort" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save without rating effort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer sans évaluer l'effort"
+          }
+        }
+      }
+    },
+    "Rép." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rép."
+          }
+        }
+      }
+    },
     "Répétitions encore possibles : 10 = aucune, 9 = 1, 8 = 2, 7 = 3, 6 = 4" : {
       "localizations" : {
         "en" : {
@@ -1053,6 +1085,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer cette série validée ?"
+          }
+        }
+      }
+    },
+    "Séance commencée il y a longtemps : la terminer à %@ ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Workout started a long time ago: end it at %@?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Séance commencée il y a longtemps : la terminer à %@ ?"
+          }
+        }
+      }
+    },
+    "Terminer à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "End at %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminer à %@"
           }
         }
       }
@@ -1293,22 +1357,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chercher un autre exercice"
-          }
-        }
-      }
-    },
-    "Clore à %@" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "End at %@"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clore à %@"
           }
         }
       }
@@ -1629,22 +1677,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Enregistrer"
-          }
-        }
-      }
-    },
-    "Enregistrer sans noter" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Save without rating"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enregistrer sans noter"
           }
         }
       }
@@ -3005,22 +3037,6 @@
         }
       }
     },
-    "Reps" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reps"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Reps"
-          }
-        }
-      }
-    },
     "Retenue pour cet exercice. Le poids de chaque barre se règle dans les Paramètres." : {
       "localizations" : {
         "en" : {
@@ -3337,22 +3353,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Séance"
-          }
-        }
-      }
-    },
-    "Séance commencée il y a longtemps : la clore à %@ ?" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Workout started a long time ago: end it at %@?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Séance commencée il y a longtemps : la clore à %@ ?"
           }
         }
       }

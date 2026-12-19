@@ -183,19 +183,31 @@ struct ScoredView: View {
 
     // MARK: - Notification
 
+    /// Allumé d'office : la demande d'iOS, au bouton du bas, reste le vrai consentement. Éteint, la carte dit où la rallumer ;
+    /// refusé par iOS, elle le dit aussi, et VoiceOver l'annonce (le focus est resté sur le bouton du bas).
     private var notificationCard: some View {
-        ObsidianCard {
-            Toggle(isOn: $model.notifyWhenScoreReady) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Me prévenir quand mon score est prêt", bundle: .module))
-                        .font(.subheadline.weight(.bold))
-                    Text(String(localized: "Une notification le matin, dès que ta nuit est lue.", bundle: .module))
+        let note = OnboardingCopy.notificationNote(isOn: model.notifyWhenScoreReady, declined: model.notificationsDeclined)
+        return ObsidianCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Toggle(isOn: $model.notifyWhenScoreReady) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Me prévenir quand mon score est prêt", bundle: .module))
+                            .font(.subheadline.weight(.bold))
+                        Text(String(localized: "Une notification le matin, dès que ta nuit est lue.", bundle: .module))
+                            .font(.footnote)
+                            .foregroundStyle(PulsePalette.text2)
+                    }
+                }
+                .tint(Color(PulsePalette.accent(for: theme).accent))
+                if let note {
+                    Text(note)
                         .font(.footnote)
-                        .foregroundStyle(PulsePalette.text2)
+                        .foregroundStyle(model.notificationsDeclined ? PulsePalette.text2 : PulsePalette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .tint(Color(PulsePalette.accent(for: theme).accent))
         }
+        .pulseAnnounce(model.notificationsDeclined ? note : nil)
     }
 }
 

@@ -9,10 +9,10 @@ enum BiometricMeasure {
     case hrv
     case restingHeartRate
 
-    /// « Variabilité et ligne de base », « Fréquence cardiaque au repos » : le nom dit, sans « FC ».
+    /// « Variabilité cardiaque et ligne de base », « Fréquence cardiaque au repos » : le nom dit, sans « FC ».
     var spokenName: String {
         switch self {
-        case .hrv: String(localized: "Variabilité et ligne de base", bundle: .module)
+        case .hrv: String(localized: "Variabilité cardiaque et ligne de base", bundle: .module)
         case .restingHeartRate: String(localized: "Fréquence cardiaque au repos", bundle: .module)
         }
     }
@@ -31,11 +31,22 @@ enum BiometricMeasure {
         }
     }
 
-    /// « Variabilité, en millisecondes » : le titre de l'axe vertical.
+    /// « Variabilité cardiaque, en millisecondes » : le titre de l'axe vertical.
     var axisTitle: String {
         switch self {
-        case .hrv: String(localized: "Variabilité, en millisecondes", bundle: .module)
+        case .hrv: String(localized: "Variabilité cardiaque, en millisecondes", bundle: .module)
         case .restingHeartRate: String(localized: "Fréquence cardiaque au repos, en battements par minute", bundle: .module)
+        }
+    }
+
+    /// Ce que la ligne de base en pointillés veut dire, écrit sous la légende du graphique. Elle vient du score du matin : la
+    /// médiane VFC des 14 nuits d'avant (`RecoveryCalculator.hrvWindowDays`), la moyenne de FC au repos des 7 nuits d'avant
+    /// (`restingHeartRateWindowDays`).
+    var baselineNote: String {
+        switch self {
+        case .hrv: String(localized: "Ligne de base : ta valeur habituelle, la médiane des 14 nuits d'avant.", bundle: .module)
+        case .restingHeartRate:
+            String(localized: "Ligne de base : ta valeur habituelle, la moyenne des 7 nuits d'avant.", bundle: .module)
         }
     }
 }
@@ -246,7 +257,7 @@ extension StatsText {
             """, bundle: .module)
     }
 
-    /// « Variabilité et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, ligne de base 54
+    /// « Variabilité cardiaque et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, ligne de base 54
     /// millisecondes. » Sans point, « Pas assez de données » se dit par le descripteur.
     static func baselineSummary(measure: BiometricMeasure, points: [BaselinePoint], period: StatsPeriod) -> String {
         let values = points.map(\.value)

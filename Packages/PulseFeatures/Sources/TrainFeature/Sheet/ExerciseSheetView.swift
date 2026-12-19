@@ -155,7 +155,7 @@ private struct TechniquePane: View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 8) {
                 fact(String(localized: "Matériel", bundle: .module), info.equipment.localizedName)
-                fact(String(localized: "Plan de mouvement", bundle: .module), info.pattern.localizedName)
+                fact(String(localized: "Famille de mouvement", bundle: .module), info.pattern.localizedName)
                 fact(String(localized: "Charge", bundle: .module), info.loadKind.localizedName)
             }
         }

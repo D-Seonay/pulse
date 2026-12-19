@@ -51,7 +51,7 @@ struct PainFollowUpCard: View {
     @ViewBuilder
     private func buttons(lineLimit: Int?) -> some View {
         ForEach(PainFollowUpAnswer.allCases, id: \.self) { answer in
-            Button(answer.label) { onAnswer(answer) }
+            Button(answer.label(for: episode.area)) { onAnswer(answer) }
                 .buttonStyle(SecondaryButtonStyle())
                 .lineLimit(lineLimit)
                 .accessibilityIdentifier(TodayIdentifiers.painAnswer(answer))

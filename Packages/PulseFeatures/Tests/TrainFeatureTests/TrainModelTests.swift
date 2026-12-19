@@ -108,7 +108,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     #expect(model.errorMessage != nil)
     #expect(model.routines.isEmpty)
     #expect(model.today == nil)
-    #expect(!model.showsNoProgram)
+    #expect(!model.showsNoRoutine)
 }
 /// Une écriture arrivée pendant une lecture (import, séance supprimée) : la relecture demandée a lieu après elle (#207).
 @MainActor @Test func trainModelRefreshDuringARefreshRereadsAfterIt() async throws {
@@ -140,22 +140,35 @@ func pplProgram(withRun run: Bool = false) -> Program {
     try await fixture.profiles.save(UserProfile(onboardingCompletedAt: fixture.now, createdAt: fixture.now, updatedAt: fixture.now))
     let model = TrainModel(environment: fixture.environment)
     // Avant la première lecture, rien ne dit qu'il n'y a pas de programme.
-    #expect(!model.hasLoaded && !model.showsNoProgram)
+    #expect(!model.hasLoaded && !model.showsNoRoutine)
     await model.refresh()
-    #expect(model.hasLoaded && model.showsNoProgram)
+    #expect(model.hasLoaded && model.showsNoRoutine)
+    #expect(model.noRoutineText == "Aucun programme actif pour l'instant.")
     #expect(model.strengthSubtitle == "Aucun programme actif")
     #expect(model.runSubtitle == "Aucune course au programme")
+}
+
+/// Un programme actif encore sans routine ne se dit pas « aucun programme actif » : le texte dit comment créer la première.
+@MainActor @Test func trainModelTellsAnEmptyProgramFromNoProgram() async throws {
+    let fixture = TrainFixture()
+    let created = TrainClock.date(day: 1, hour: 9)
+    try await fixture.activate(Program(name: "Vide", sessionsPerWeek: 0, weekLayout: Array(repeating: nil, count: 7), days: [],
+                                       createdAt: created, updatedAt: created))
+    let model = TrainModel(environment: fixture.environment)
+    await model.refresh()
+    #expect(model.program != nil && model.showsNoRoutine)
+    #expect(model.noRoutineText == "Ton programme n'a encore aucune routine : « Nouvelle » en crée une.")
 }
 
 @MainActor @Test func trainModelSaysNothingAboutTheProgramBeforeTheFirstRead() async throws {
     let fixture = TrainFixture()
     try await fixture.activate(pplProgram(withRun: true))
     let model = TrainModel(environment: fixture.environment)
-    #expect(!model.showsNoProgram)
+    #expect(!model.showsNoRoutine)
     #expect(model.strengthSubtitle == "Séance du jour")
     #expect(model.runSubtitle == "Course du jour")
     await model.refresh()
-    #expect(!model.showsNoProgram)
+    #expect(!model.showsNoRoutine)
     #expect(model.runSubtitle.hasSuffix(" · prévue samedi"))
 }
 

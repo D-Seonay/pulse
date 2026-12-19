@@ -149,7 +149,7 @@ struct StatsChartSummaryTests {
         let points = [BaselinePoint(date: Spoken.date(11, 10), value: 42, baseline: 54),
                       BaselinePoint(date: Spoken.date(11, 11), value: 70, baseline: 54)]
         #expect(StatsText.baselineSummary(measure: .hrv, points: points, period: .month)
-            == "Variabilité et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, "
+            == "Variabilité cardiaque et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, "
             + "ligne de base 54 millisecondes.")
         let resting = [BaselinePoint(date: Spoken.date(11, 10), value: 58, baseline: nil),
                        BaselinePoint(date: Spoken.date(11, 11), value: 60, baseline: nil)]
@@ -368,7 +368,7 @@ struct StatsChartDescriptorTests {
         #expect(built.series.map(\.name) == ["Mesure", "Ligne de base"])
         #expect(built.series[0].dataPoints.count == 2 && built.series[1].dataPoints.count == 1)
         #expect(built.yAxis?.valueDescriptionProvider(56) == "56 millisecondes")
-        #expect(built.yAxis?.title == "Variabilité, en millisecondes")
+        #expect(built.yAxis?.title == "Variabilité cardiaque, en millisecondes")
         let resting = StatsChartDescriptors.baseline(measure: .restingHeartRate, points: points, window: window)
             .makeChartDescriptor()
         #expect(resting.yAxis?.valueDescriptionProvider(1) == "1 battement par minute")

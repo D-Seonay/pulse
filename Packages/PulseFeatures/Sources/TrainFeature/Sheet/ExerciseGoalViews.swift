@@ -138,14 +138,14 @@ private struct LongTermGoalSheet: View {
     }
 }
 
-/// Les réglages de séance de l'exercice (issue #153) : noter l'effort (RPE) et la progression proposée, actifs par défaut.
+/// Les réglages de séance de l'exercice (issue #153) : évaluer l'effort (RPE) et la progression proposée, actifs par défaut.
 struct ExerciseOptionsCard: View {
     let model: ExerciseSheetModel
 
     var body: some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
-                toggle(String(localized: "Noter l'effort (RPE)", bundle: .module),
+                toggle(String(localized: "Évaluer l'effort (RPE)", bundle: .module),
                        detail: String(localized: "Coupé : la séance ne demande pas le RPE de cet exercice et la progression l'ignore.",
                                       bundle: .module),
                        isOn: Binding(get: { model.rpeEnabled }, set: { value in Task { await model.setRPEEnabled(value) } }))

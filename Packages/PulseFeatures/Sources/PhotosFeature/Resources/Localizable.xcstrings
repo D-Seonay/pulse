@@ -1021,6 +1021,22 @@
         }
       }
     },
+    "Options" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Options"
+          }
+        }
+      }
+    },
     "Ouvre la photo en plein écran" : {
       "localizations" : {
         "en" : {
@@ -1033,6 +1049,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la photo en plein écran"
+          }
+        }
+      }
+    },
+    "Ouvrir les réglages d'iOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open iOS Settings"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir les réglages d'iOS"
           }
         }
       }
@@ -1405,22 +1437,6 @@
         }
       }
     },
-    "Réglages" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Settings"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglages"
-          }
-        }
-      }
-    },
     "Sans code sur cet iPhone, ces photos ne sont ni chiffrées ni verrouillables." : {
       "localizations" : {
         "en" : {
@@ -1641,6 +1657,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouiller avec Face ID"
+          }
+        }
+      }
+    },
+    "Verrouiller avec Touch ID" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock with Touch ID"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller avec Touch ID"
+          }
+        }
+      }
+    },
+    "Verrouiller avec le code de l'iPhone" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock with iPhone passcode"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller avec le code de l'iPhone"
           }
         }
       }

@@ -1,12 +1,16 @@
 import PulseDesignSystem
 import PulseServices
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
-/// « Rappel de photo » dans les réglages des photos de corps : désactivé, toutes les 2 semaines ou tous les mois, et la note qui
-/// dit ce que montre la notification, ou que les notifications sont coupées. Aux tailles d'accessibilité, le menu passe sous le
-/// titre.
+/// « Rappel de photo » dans les options des photos de corps : désactivé, toutes les 2 semaines ou tous les mois, et la note qui
+/// dit ce que montre la notification, ou que les notifications sont coupées, avec « Ouvrir les réglages d'iOS ». Aux tailles
+/// d'accessibilité, le menu passe sous le titre.
 struct BodyPhotoReminderPicker: View {
     let model: BodyPhotosModel
+    @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
@@ -41,6 +45,12 @@ struct BodyPhotoReminderPicker: View {
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.signal)
                     .fixedSize(horizontal: false, vertical: true)
+                #if canImport(UIKit)
+                Button(PhotoText.openIOSSettings) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .buttonStyle(PillButtonStyle())
+                #endif
             }
         }
         // Relue à l'apparition et au retour des réglages d'iOS.

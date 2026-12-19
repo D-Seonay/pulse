@@ -135,7 +135,7 @@ struct CarnetDayRow: View {
     }
 }
 
-/// « Ce qui pèse sur ta récup » (issue #141) : par tag, les écarts nets du lendemain avec leur nombre de soirées, ou ce qu'il
+/// « Ce qui pèse sur ta récupération » (issue #141) : par tag, les écarts nets du lendemain avec leur nombre de soirées, ou ce qu'il
 /// manque pour comparer.
 struct TagImpactSection: View {
     let impacts: [TagImpact]
@@ -143,7 +143,7 @@ struct TagImpactSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PulseSectionHeader(String(localized: "Ce qui pèse sur ta récup", bundle: .module))
+            PulseSectionHeader(String(localized: "Ce qui pèse sur ta récupération", bundle: .module))
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 12) {
                     if impacts.isEmpty {

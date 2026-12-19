@@ -24,6 +24,9 @@ public final class OnboardingModel {
     /// « Je construis le mien » : aucun programme n'est adopté.
     public var choseCustomProgram = false
     public var notifyWhenScoreReady = true
+    /// Vrai quand iOS a refusé les notifications à `finish()` : l'écran le dit au lieu de passer le refus sous silence, et la
+    /// touche suivante termine sans redemander.
+    public internal(set) var notificationsDeclined = false
     public internal(set) var calibration: CalibrationPhase = .idle
     /// Ce que le programme adopté prévoit aujourd'hui, connu une fois le score calculé ; `nil` avant, et après un retour.
     public internal(set) var todayPlan: PlannedDay?
@@ -134,8 +137,10 @@ public final class OnboardingModel {
         profile.setTrainingAge(age, at: environment.now())
     }
 
+    /// Sans effet tant que la taille ou le poids sort des bornes (`canContinueFromProfile`) : le champ dit lesquelles.
     public func continueFromProfile() async {
         errorMessage = nil
+        guard canContinueFromProfile else { return }
         let increments = profile.strengthLevel.defaultIncrementsKg(in: profile.weightUnit)
         profile.upperIncrementKg = increments.upper
         profile.lowerIncrementKg = increments.lower
@@ -191,13 +196,18 @@ public final class OnboardingModel {
         await calibrate()
     }
 
+    /// Termine le parcours. Notification demandée mais refusée par iOS : l'interrupteur s'éteint et l'écran reste, pour dire
+    /// qu'elle s'active plus tard dans les Paramètres ; la touche suivante termine sans la demander.
     public func finish() async {
         errorMessage = nil
-        var granted = false
         if notifyWhenScoreReady {
-            granted = await environment.notifications.requestAuthorization()
+            guard await environment.notifications.requestAuthorization() else {
+                notifyWhenScoreReady = false
+                notificationsDeclined = true
+                return
+            }
         }
-        profile.morningScoreNotification = notifyWhenScoreReady && granted
+        profile.morningScoreNotification = notifyWhenScoreReady
         profile.onboardingCompletedAt = environment.now()
         guard await saveDraft() else {
             profile.onboardingCompletedAt = nil

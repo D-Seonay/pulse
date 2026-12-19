@@ -1673,6 +1673,22 @@
         }
       }
     },
+    "7 derniers jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last 7 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 derniers jours"
+          }
+        }
+      }
+    },
     "Année %@" : {
       "localizations" : {
         "en" : {
@@ -1721,6 +1737,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charge : moins"
+          }
+        }
+      }
+    },
+    "Charge = minutes × effort ressenti (de 1 à 10, estimé s'il n'est pas noté)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load = minutes × perceived effort (1 to 10, estimated when not logged)."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge = minutes × effort ressenti (de 1 à 10, estimé s'il n'est pas noté)."
+          }
+        }
+      }
+    },
+    "Charge des 7 derniers jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Load over the last 7 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge des 7 derniers jours"
+          }
+        }
+      }
+    },
+    "Charge moyenne sur 28 jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average load over 28 days"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge moyenne sur 28 jours"
           }
         }
       }
@@ -1817,6 +1881,38 @@
         }
       }
     },
+    "Ligne de base : ta valeur habituelle, la moyenne des 7 nuits d'avant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baseline: your usual value, the average of the previous 7 nights."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de base : ta valeur habituelle, la moyenne des 7 nuits d'avant."
+          }
+        }
+      }
+    },
+    "Ligne de base : ta valeur habituelle, la médiane des 14 nuits d'avant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Baseline: your usual value, the median of the previous 14 nights."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligne de base : ta valeur habituelle, la médiane des 14 nuits d'avant."
+          }
+        }
+      }
+    },
     "Ma régularité" : {
       "localizations" : {
         "en" : {
@@ -1893,6 +1989,22 @@
         }
       }
     },
+    "Moyenne sur 28 jours" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "28-day average"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moyenne sur 28 jours"
+          }
+        }
+      }
+    },
     "Ouvre le bilan de ton année, page par page" : {
       "localizations" : {
         "en" : {
@@ -1939,6 +2051,38 @@
         }
       }
     },
+    "Ratio aigu / chronique = 7 derniers jours ÷ moyenne sur 28 jours." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acute / chronic ratio = last 7 days ÷ 28-day average."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ratio aigu / chronique = 7 derniers jours ÷ moyenne sur 28 jours."
+          }
+        }
+      }
+    },
+    "Records de tout l'historique : la période choisie ne sert qu'à marquer ceux battus pendant celle-ci, d'un gain ou de « nouveau ». « premier » : aucun résultat d'avant sur ce critère." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All-time PRs: the selected period only marks the ones set during it, with a gain or “new”. “first”: no earlier result on this criterion."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records de tout l'historique : la période choisie ne sert qu'à marquer ceux battus pendant celle-ci, d'un gain ou de « nouveau ». « premier » : aucun résultat d'avant sur ce critère."
+          }
+        }
+      }
+    },
     "Réessayer" : {
       "localizations" : {
         "en" : {
@@ -1955,6 +2099,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Consistency."
+          }
+        }
+      }
+    },
+    "Seules la régularité et l'heure de début la plus fréquente suivent la période choisie ; la grille montre toujours les 16 dernières semaines." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only regularity and the most common start time follow the selected period; the grid always shows the last 16 weeks."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seules la régularité et l'heure de début la plus fréquente suivent la période choisie ; la grille montre toujours les 16 dernières semaines."
           }
         }
       }
@@ -2007,6 +2167,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tes plus grands progrès en 1RM estimé : %@."
+          }
+        }
+      }
+    },
+    "Tiré de tes mesures de VO2 max des 90 derniers jours, quelle que soit la période." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Based on your VO2 max measurements from the last 90 days, whatever the period."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiré de tes mesures de VO2 max des 90 derniers jours, quelle que soit la période."
           }
         }
       }
@@ -2101,6 +2277,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "HRV"
+          }
+        }
+      }
+    },
+    "Variabilité cardiaque et ligne de base" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate variability and baseline"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilité cardiaque et ligne de base"
+          }
+        }
+      }
+    },
+    "Variabilité cardiaque moyenne" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Average heart rate variability"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilité cardiaque moyenne"
+          }
+        }
+      }
+    },
+    "Variabilité cardiaque, en millisecondes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heart rate variability, in milliseconds"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Variabilité cardiaque, en millisecondes"
           }
         }
       }
@@ -2399,22 +2623,6 @@
         }
       }
     },
-    "Aiguë, 7 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acute, 7d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aiguë, 7 j"
-          }
-        }
-      }
-    },
     "Aucune nuit mesurée cette semaine." : {
       "localizations" : {
         "en" : {
@@ -2503,22 +2711,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Loading reviews"
-          }
-        }
-      }
-    },
-    "Chron., 28 j" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chronic, 28d"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chron., 28 j"
           }
         }
       }
@@ -3141,38 +3333,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Charge"
-          }
-        }
-      }
-    },
-    "Charge aiguë, 7 jours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Acute load, 7 days"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge aiguë, 7 jours"
-          }
-        }
-      }
-    },
-    "Charge chronique, 28 jours" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Chronic load, 28 days"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Charge chronique, 28 jours"
           }
         }
       }
@@ -4631,22 +4791,6 @@
         }
       }
     },
-    "RPE moyen" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average RPE"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RPE moyen"
-          }
-        }
-      }
-    },
     "Ratio" : {
       "localizations" : {
         "en" : {
@@ -4755,22 +4899,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Records"
-          }
-        }
-      }
-    },
-    "Records de tout l'historique ; « nouveau » marque ceux battus dans la période choisie." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "All-time PRs; “new” marks the ones set in the selected period."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Records de tout l'historique ; « nouveau » marque ceux battus dans la période choisie."
           }
         }
       }
@@ -5567,54 +5695,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Only one measurement, on %@"
-          }
-        }
-      }
-    },
-    "Variabilité et ligne de base" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variability and baseline"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variabilité et ligne de base"
-          }
-        }
-      }
-    },
-    "Variabilité moyenne" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average variability"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variabilité moyenne"
-          }
-        }
-      }
-    },
-    "Variabilité, en millisecondes" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variability, in milliseconds"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Variabilité, en millisecondes"
           }
         }
       }
@@ -6533,22 +6613,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "moins %@"
-          }
-        }
-      }
-    },
-    "moyenne par semaine" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "weekly average"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "moyenne par semaine"
           }
         }
       }

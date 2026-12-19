@@ -146,10 +146,19 @@ extension PhotoText {
         return String(localized: "\(title), \(amount)", bundle: .module)
     }
 
-    // MARK: Réglages
+    // MARK: Options
 
-    static var settingsTitle: String { String(localized: "Réglages", bundle: .module) }
-    static var lockWithFaceID: String { String(localized: "Verrouiller avec Face ID", bundle: .module) }
+    /// « Options » et non « Réglages », le mot des réglages d'iOS.
+    static var settingsTitle: String { String(localized: "Options", bundle: .module) }
+    /// « Verrouiller avec Face ID », « …avec Touch ID », ou « …avec le code de l'iPhone » sans biométrie.
+    static func lock(with biometry: DeviceBiometry) -> String {
+        switch biometry {
+        case .faceID: String(localized: "Verrouiller avec Face ID", bundle: .module)
+        case .touchID: String(localized: "Verrouiller avec Touch ID", bundle: .module)
+        case .none: String(localized: "Verrouiller avec le code de l'iPhone", bundle: .module)
+        }
+    }
+    static var openIOSSettings: String { String(localized: "Ouvrir les réglages d'iOS", bundle: .module) }
     static var lockNeedsPasscode: String {
         String(localized: "Le verrou demande un code sur cet iPhone.", bundle: .module)
     }

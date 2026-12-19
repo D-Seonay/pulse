@@ -21,6 +21,12 @@ enum ProfileUnits {
         units.displayedWeightNumber(units.editableWeight(kilograms: kilograms), maxFractionDigits: 2)
     }
 
+    /// L'exemple grisé du champ de pesée, 78,4 kg dans l'unité affichée : « 78,4 » en kilos, « 172,8 » en livres, avec le
+    /// séparateur décimal de la langue (« 78.4 » en anglais).
+    static func weighInPrompt(units: PulseUnits) -> String {
+        units.displayedWeightNumber(units.displayedWeight(kilograms: 78.4), maxFractionDigits: 1)
+    }
+
     /// Les bornes d'une pesée dans l'unité affichée : 20 et 400 en kilos ; arrondies vers l'intérieur en livres (45 et 881), pour
     /// qu'une valeur annoncée valide le soit vraiment.
     static func weighInBounds(units: PulseUnits) -> (low: Double, high: Double) {

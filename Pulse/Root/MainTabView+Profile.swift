@@ -14,12 +14,28 @@ extension MainTabView {
     var profileScreens: ProfileAppScreens {
         let dependencies = dependencies
         return ProfileAppScreens(
-            healthDiagnostics: {
-                AnyView(HealthDiagnosticsView(model: HealthDiagnosticsModel(dependencies: dependencies, today: dependencies.now())))
-            },
+            healthDiagnostics: { AnyView(Self.healthDiagnosticsScreen(dependencies: dependencies)) },
             dataDebug: dataDebugScreen,
             eraseConfirmation: { onErased in AnyView(EraseSheet(dependencies: dependencies, onErased: onErased)) },
             reviewTips: { await PulseTips.review(Self.allTips) })
+    }
+
+    /// Le diagnostic Apple Santé, lu à l'ouverture : poussé depuis les Paramètres, ou en feuille depuis l'accueil.
+    static func healthDiagnosticsScreen(dependencies: AppDependencies) -> HealthDiagnosticsView {
+        HealthDiagnosticsView(model: HealthDiagnosticsModel(dependencies: dependencies, today: dependencies.now()))
+    }
+
+    /// « Vérifier l'accès » du check-in de l'accueil (« Pas de données de nuit ») : le même diagnostic que les Paramètres, en
+    /// feuille ; la croix la referme.
+    var healthDiagnosticsSheet: some View {
+        NavigationStack {
+            Self.healthDiagnosticsScreen(dependencies: dependencies)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { router.showsHealthDiagnostics = false }
+                    }
+                }
+        }
     }
 
     /// Les astuces des gestes cachés de toutes les features, que « Revoir les astuces » remet en jeu (issue #100).

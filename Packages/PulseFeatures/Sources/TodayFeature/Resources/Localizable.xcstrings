@@ -349,6 +349,22 @@
         }
       }
     },
+    "Ce qui pèse sur ta récupération" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What weighs on your recovery"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui pèse sur ta récupération"
+          }
+        }
+      }
+    },
     "Choisis la zone et l'intensité : la séance du jour s'adapte" : {
       "localizations" : {
         "en" : {
@@ -485,6 +501,22 @@
         }
       }
     },
+    "Prévue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planned"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prévue"
+          }
+        }
+      }
+    },
     "Replier" : {
       "localizations" : {
         "en" : {
@@ -513,6 +545,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien de noté"
+          }
+        }
+      }
+    },
+    "Ton programme ne change pas : l'exercice revient quand tu réponds « %@ »." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your program doesn't change: the exercise comes back when you answer “%@”."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton programme ne change pas : l'exercice revient quand tu réponds « %@ »."
           }
         }
       }
@@ -1005,22 +1053,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta séance du jour laisse ces zones au repos. Pulse te demande tous les 3 jours si ça va mieux."
-          }
-        }
-      }
-    },
-    "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your program doesn't change: the exercise comes back when you answer “Healed”."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri »."
           }
         }
       }
@@ -2311,22 +2343,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "phases inconnues"
-          }
-        }
-      }
-    },
-    "Planifiée" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planned"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planifiée"
           }
         }
       }
@@ -4118,22 +4134,6 @@
         }
       }
     },
-    "Ce qui pèse sur ta récup" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What weighs on your recovery"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qui pèse sur ta récup"
-          }
-        }
-      }
-    },
     "Ce soir-là" : {
       "localizations" : {
         "en" : {
@@ -5014,22 +5014,6 @@
         }
       }
     },
-    "Ta soirée d'hier" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your evening yesterday"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta soirée d'hier"
-          }
-        }
-      }
-    },
     "Tague tes soirées depuis l'accueil, même les calmes avec « Rien de particulier » : après %lld soirées avec un même tag, Pulse compare tes lendemains." : {
       "localizations" : {
         "en" : {
@@ -5290,22 +5274,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tendances"
-          }
-        }
-      }
-    },
-    "Pourquoi ce score" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Why this score"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pourquoi ce score"
           }
         }
       }

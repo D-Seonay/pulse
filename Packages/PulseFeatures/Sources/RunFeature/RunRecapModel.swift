@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 
 /// Le récap d'une course enregistrée (spec V2a §4.5) : le tracé, les temps par km, le bilan, puis le RPE global et la note.
-/// Le RPE n'a aucune valeur présélectionnée : sans note, la charge prend le RPE estimé (spec §5.2).
+/// Le RPE n'a aucune valeur présélectionnée : sans effort évalué, la charge prend le RPE estimé (spec §5.2).
 @MainActor
 @Observable
 public final class RunRecapModel {
@@ -13,7 +13,7 @@ public final class RunRecapModel {
     public static let rpeRange = 1...10
 
     public let data: RunRecapData
-    /// `nil` : « Pas noté ».
+    /// `nil` : « Pas évalué ».
     public var rpe: Int?
     public var note = ""
     public private(set) var isSaving = false

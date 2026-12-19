@@ -74,7 +74,7 @@ public final class TodayModel {
     let journal: JournalEditorModel?
     /// Vrai quand le carnet est poussé depuis la carte « Hier soir ».
     var isShowingCarnet = false
-    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Ta soirée d'hier » de « Pourquoi ».
+    /// Ce qui a marqué la soirée d'hier et dont l'écart au lendemain est net : la section « Hier soir » de « Pourquoi ».
     var lastEveningImpacts: [TagImpact] = []
     var isSubmittingFeeling = false
     var feelingError: String?

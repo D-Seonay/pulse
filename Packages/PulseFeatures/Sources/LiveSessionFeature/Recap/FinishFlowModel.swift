@@ -106,7 +106,7 @@ public final class FinishFlowModel {
         return run { await $0.start(intent) }
     }
 
-    /// La séance oubliée vient d'être rouverte (spec M4 §16) : l'alerte propose de la clore à `suggestedEnd`, ce qui mène au
+    /// La séance oubliée vient d'être rouverte (spec M4 §16) : l'alerte propose de la terminer à `suggestedEnd`, ce qui mène au
     /// récap, ou de continuer, ce que fait aussi sa fermeture sans bouton (`cancelForgotten()`). Déjà affichée, ou écartée
     /// depuis moins de 3 h sans action, elle n'est pas reposée.
     public func offerToClose(at suggestedEnd: Date) {
@@ -114,8 +114,8 @@ public final class FinishFlowModel {
         forgotten = ForgottenPrompt(intent: .finish, suggestedEnd: suggestedEnd, isOnResume: true)
     }
 
-    /// Vrai quand clore la séance oubliée l'abandonne : sans série validée, rien ne s'enregistre, et le bouton de l'alerte dit
-    /// « Abandonner » au lieu de « Clore à… ».
+    /// Vrai quand terminer la séance oubliée l'abandonne : sans série validée, rien ne s'enregistre, et le bouton de l'alerte
+    /// dit « Abandonner » au lieu de « Terminer à… ».
     public var closingForgottenAbandons: Bool {
         !live.session.hasValidatedSet
     }
@@ -151,7 +151,7 @@ public final class FinishFlowModel {
         onMinimize()
     }
 
-    /// « Enregistrer » ou « Enregistrer sans noter » du récap, une fois la séance écrite.
+    /// « Enregistrer » ou « Enregistrer sans évaluer l'effort » du récap, une fois la séance écrite.
     public func recapSaved() {
         if recap?.shouldRequestReview == true { onReviewWanted?() }
         recap = nil

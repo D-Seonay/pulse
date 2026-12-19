@@ -33,10 +33,17 @@ struct OnboardingCompletionTests {
         #expect(model.isFinished)
     }
 
-    @Test func finishWithDeniedPermissionTurnsTheNotificationOff() async {
+    /// Un refus d'iOS n'est pas passé sous silence : l'interrupteur s'éteint et l'écran reste pour le dire ; la touche suivante
+    /// termine sans redemander.
+    @Test func finishWithDeniedPermissionTurnsTheNotificationOffAndSaysSo() async {
         let fixture = OnboardingFixture(notificationsGranted: false)
         let model = fixture.makeModel()
         await OnboardingFixture.adoptRecommended(model)
+        await model.finish()
+        #expect(await fixture.notifications.requestCount == 1)
+        #expect(!model.notifyWhenScoreReady)
+        #expect(model.notificationsDeclined)
+        #expect(!model.isFinished)
         await model.finish()
         #expect(await fixture.notifications.requestCount == 1)
         #expect(!model.profile.morningScoreNotification)

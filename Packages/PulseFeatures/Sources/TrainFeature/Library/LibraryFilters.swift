@@ -182,7 +182,7 @@ extension ExerciseFilter.Kind {
     var label: String {
         switch self {
         case .compound: String(localized: "Polyarticulaire", bundle: .module)
-        case .isolation: String(localized: "Isolation", bundle: .module)
+        case .isolation: String(localized: "Mouvement isolé", bundle: .module)
         }
     }
 }
@@ -190,7 +190,8 @@ extension ExerciseFilter.Kind {
 // MARK: - Feuille des filtres
 
 /// Les filtres fins : un muscle précis (ceux du groupe choisi, ou tous), un ou plusieurs matériels, polyarticulaire ou
-/// isolation, un côté à la fois, favoris seulement. La liste se met à jour derrière ; le bouton du bas dit combien restent.
+/// mouvement isolé, un côté à la fois, favoris seulement. La liste se met à jour derrière ; le bouton du bas dit combien
+/// restent, ou propose de réinitialiser les filtres quand aucun exercice ne passe.
 struct LibraryFiltersSheet: View {
     @Bindable var model: LibraryModel
     @Environment(\.dismiss) private var dismiss
@@ -219,12 +220,7 @@ struct LibraryFiltersSheet: View {
                 .padding(PulseMetrics.spacing)
             }
             .background(PulsePalette.background)
-            .safeAreaInset(edge: .bottom) {
-                Button(TrainText.libraryShowResults(count: model.results.count)) { dismiss() }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .padding(PulseMetrics.spacing)
-                    .background(.bar)
-            }
+            .safeAreaInset(edge: .bottom) { resultsButton }
             .navigationTitle(String(localized: "Filtres", bundle: .module))
             .pulseInlineTitle()
             .toolbar {
@@ -238,6 +234,19 @@ struct LibraryFiltersSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// « Voir 12 exercices » ferme la feuille. Sans résultat, il réinitialise les filtres de la feuille s'il y en a, sinon il
+    /// ferme la feuille et le dit.
+    private var resultsButton: some View {
+        let canReset = model.filter.refinementCount > 0
+        let resets = model.results.isEmpty && canReset
+        return Button(TrainText.libraryResultsAction(count: model.results.count, canReset: canReset)) {
+            if resets { resetRefinements() } else { dismiss() }
+        }
+        .buttonStyle(PrimaryButtonStyle())
+        .padding(PulseMetrics.spacing)
+        .background(.bar)
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {

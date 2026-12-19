@@ -19,7 +19,7 @@ struct BiometrySection: View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             if let fitnessAge { fitnessAge }
             StatsTileGrid(tiles: tiles)
-            BaselineChartCard(title: String(localized: "Variabilité et ligne de base", bundle: .module), unit: "ms",
+            BaselineChartCard(title: String(localized: "Variabilité cardiaque et ligne de base", bundle: .module), unit: "ms",
                               measure: .hrv, points: biometry.hrvPoints, style: .points, window: window)
             BaselineChartCard(title: String(localized: "FC au repos", bundle: .module), unit: "bpm",
                               measure: .restingHeartRate, points: biometry.restingPoints, style: .line, window: window)
@@ -42,7 +42,7 @@ struct BiometrySection: View {
             sleepSpoken.insert(shares.joined(separator: ", "), at: 0)
         }
         return [
-            StatsTileContent(title: String(localized: "Variabilité moyenne", bundle: .module),
+            StatsTileContent(title: String(localized: "Variabilité cardiaque moyenne", bundle: .module),
                              value: biometry.hrv.map { PulseFormat.integer($0.value, unit: "ms") },
                              details: details(biometry.hrv), emptyReason: noNight,
                              spokenValue: biometry.hrv.map { BiometricMeasure.hrv.spoken($0.value) },
@@ -78,7 +78,8 @@ struct BiometrySection: View {
 
 // MARK: - VFC et FC repos
 
-/// Une valeur par nuit (par semaine sur un an) et sa ligne de base en pointillés. La VFC se lit en points, la FC repos en ligne.
+/// Une valeur par nuit (par semaine sur un an) et sa ligne de base en pointillés, que la phrase sous la légende explique. La VFC
+/// se lit en points, la FC repos en ligne.
 private struct BaselineChartCard: View {
     enum Style {
         case points
@@ -107,6 +108,8 @@ private struct BaselineChartCard: View {
                     StatsLegendEntry(label: String(localized: "Ligne de base", bundle: .module), sample: .dashedLine,
                                      style: StatsInk.medium)
                 ])
+                // La légende est tue à VoiceOver ; cette phrase, elle, est lue.
+                StatsNote(text: measure.baselineNote)
             }
         }
     }

@@ -8,9 +8,9 @@ import SwiftUI
 import TrainFeature
 
 /// Le récap de fin de séance (spec M4 §17, maquette `recap`) : le bilan, les records battus, les muscles travaillés, l'effort
-/// global ressenti, la note, puis « Enregistrer », « Enregistrer sans noter » (l'effort proposé) et « Revenir à la séance ». Il
-/// n'a pas de bouton de fermeture : on en sort en enregistrant, ou en revenant à la séance tant que rien n'est écrit. `onSaved`
-/// est appelé une fois la séance écrite ; `onResume`, s'il est donné, rouvre la séance.
+/// global ressenti, la note, puis « Enregistrer », « Enregistrer sans évaluer l'effort » (l'effort proposé) et « Revenir à la
+/// séance ». Il n'a pas de bouton de fermeture : on en sort en enregistrant, ou en revenant à la séance tant que rien n'est
+/// écrit. `onSaved` est appelé une fois la séance écrite ; `onResume`, s'il est donné, rouvre la séance.
 public struct RecapView: View {
     private let model: RecapModel
     private let calendar: Calendar
@@ -260,7 +260,7 @@ public struct RecapView: View {
             Button {
                 Task { if await model.later() { onSaved() } }
             } label: {
-                Text(String(localized: "Enregistrer sans noter", bundle: .module))
+                Text(String(localized: "Enregistrer sans évaluer l'effort", bundle: .module))
             }
             .buttonStyle(SecondaryButtonStyle())
             .accessibilityHint(String(localized: "Enregistre la séance avec l'effort proposé", bundle: .module))
