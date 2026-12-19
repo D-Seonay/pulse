@@ -29,7 +29,7 @@ public struct DotBar: View {
                 if index < filled { value.addEllipse(in: dot) } else { track.addEllipse(in: dot) }
             }
             // Le pâle des points éteints de `DotScale`.
-            context.fill(track, with: .color(PulsePalette.text2.opacity(0.45)))
+            context.fill(track, with: .color(PulsePalette.faint))
             context.fill(value, with: .color(color))
         }
         .frame(height: 2 * Self.radius + 2)

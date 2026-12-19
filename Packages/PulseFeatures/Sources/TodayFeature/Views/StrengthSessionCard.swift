@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La carte d'une séance de musculation : titre, badge « Ajustée » ou « Planifiée », mini-carte musculaire et résumé,
+/// La carte d'une séance de musculation : titre, badge « Ajustée » ou « Prévue », mini-carte musculaire et résumé,
 /// « Pourquoi ? » et « Rétablir la séance d'origine » côte à côte. « Démarrer » n'est pas dans la carte : l'accueil l'ancre en bas de
 /// l'écran, sous le pouce (`TodayView`).
 struct StrengthSessionCard: View {
@@ -86,7 +86,7 @@ struct SessionCardHeader: View {
     }
 }
 
-/// « Ajustée » et « Décharge » en couleur d'accent, « Planifiée » en neutre ; le mot est toujours écrit.
+/// « Ajustée » et « Décharge » en couleur d'accent, « Prévue » en neutre ; le mot est toujours écrit.
 private struct SessionBadge: View {
     let badge: StrengthCard.Badge
     @Environment(\.pulseTheme) private var theme
@@ -117,7 +117,7 @@ private struct SessionBadge: View {
     private var text: String {
         switch badge {
         case .adjusted: String(localized: "Ajustée", bundle: .module)
-        case .planned: String(localized: "Planifiée", bundle: .module)
+        case .planned: String(localized: "Prévue", bundle: .module)
         case .deload: String(localized: "Décharge", bundle: .module)
         }
     }

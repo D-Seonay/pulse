@@ -53,7 +53,7 @@ struct BlockCard: View {
                 .frame(width: size, height: size)
         } else {
             Circle()
-                .fill(isPast || isCurrent ? PulsePalette.ink : PulsePalette.text2.opacity(0.45))
+                .fill(isPast || isCurrent ? PulsePalette.ink : PulsePalette.faint)
                 .frame(width: size, height: size)
         }
     }

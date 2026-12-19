@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "../sources";
 import type { Guide } from "../types";
 
@@ -43,45 +44,42 @@ export const progressiveOverloadEn: Guide = {
             Take a bench press for 3 sets of 8 to 12 reps at 60 kg (about 135 lb). You add reps until all your sets reach 12,
             then you add weight:
           </p>
-          <div className="guide-table">
-            <table>
-              <caption>A double progression on the bench press</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Session</th>
-                  <th scope="col">Weight</th>
-                  <th scope="col">Reps</th>
-                  <th scope="col">Next</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">1</th>
-                  <td>60 kg</td>
-                  <td>12, 10, 9</td>
-                  <td>Same weight</td>
-                </tr>
-                <tr>
-                  <th scope="row">2</th>
-                  <td>60 kg</td>
-                  <td>12, 11, 10</td>
-                  <td>Same weight</td>
-                </tr>
-                <tr>
-                  <th scope="row">3</th>
-                  <td>60 kg</td>
-                  <td>12, 12, 12</td>
-                  <td>+2.5 kg</td>
-                </tr>
-                <tr>
-                  <th scope="row">4</th>
-                  <td>62.5 kg</td>
-                  <td>10, 9, 8</td>
-                  <td>Work back up to 12</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="A double progression on the bench press">
+            <thead>
+              <tr>
+                <th scope="col">Session</th>
+                <th scope="col">Weight</th>
+                <th scope="col">Reps</th>
+                <th scope="col">Next</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1</th>
+                <td>60 kg</td>
+                <td>12, 10, 9</td>
+                <td>Same weight</td>
+              </tr>
+              <tr>
+                <th scope="row">2</th>
+                <td>60 kg</td>
+                <td>12, 11, 10</td>
+                <td>Same weight</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>60 kg</td>
+                <td>12, 12, 12</td>
+                <td>+2.5 kg</td>
+              </tr>
+              <tr>
+                <th scope="row">4</th>
+                <td>62.5 kg</td>
+                <td>10, 9, 8</td>
+                <td>Work back up to 12</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Adding a rep is already progress. The weight only goes up once the range is filled, which keeps you from climbing
             too fast and losing form.

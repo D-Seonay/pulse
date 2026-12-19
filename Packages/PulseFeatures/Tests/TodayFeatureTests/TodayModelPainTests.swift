@@ -115,5 +115,13 @@ struct TodayModelPainTests {
         #expect(rows.map(\.pill) == ["→", "\u{2212}1"])
         #expect(rows[1].title.hasSuffix("retiré : genou douloureux"))
         #expect(rows[0].detail != nil && rows[1].detail == nil)
+        #expect(rows[0].detail?.hasSuffix("quand tu réponds « Guérie ».") == true)
+    }
+
+    /// « Guéri » s'accorde avec la zone de la question : « Ton épaule, ça va mieux ? », « Guérie ».
+    @Test func healedAnswerAgreesWithTheArea() {
+        #expect(PainFollowUpAnswer.healed.label(for: .shoulders) == "Guérie")
+        #expect(PainFollowUpAnswer.healed.label(for: .knees) == "Guéri")
+        #expect(PainFollowUpAnswer.better.label(for: .shoulders) == "Un peu mieux")
     }
 }

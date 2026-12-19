@@ -172,6 +172,24 @@ describe.each(ALL.map((guide) => [guide.locale, guide.slug] as const))("the %s p
     expect(doc.body.textContent).toContain(GUIDE_COPY[guide.locale].disclaimer);
   });
 
+  it("lets every table scroll from the keyboard, in a region named by its caption", () => {
+    for (const table of doc.querySelectorAll("table")) {
+      const box = table.parentElement!;
+      expect(box.classList.contains("guide-table")).toBe(true);
+      expect(box.getAttribute("role")).toBe("region");
+      expect(box.getAttribute("tabindex")).toBe("0");
+      expect(box.getAttribute("aria-label")).toBe(table.querySelector("caption")?.textContent);
+    }
+    // Hors de GuideTable, pas de tableau : la boîte qui défile garde toujours son nom et son focus.
+    expect(doc.querySelectorAll(".guide-table:not([role=region])")).toHaveLength(0);
+  });
+
+  it("marks every source as opening in a new tab", () => {
+    for (const link of doc.querySelectorAll('#sources ~ ol a[target="_blank"]')) {
+      expect(link.textContent).toMatch(/ ↗$/);
+    }
+  });
+
   if (locale === "en") {
     it("leaves no French in the page", () => {
       const main = doc.querySelector("main")!;

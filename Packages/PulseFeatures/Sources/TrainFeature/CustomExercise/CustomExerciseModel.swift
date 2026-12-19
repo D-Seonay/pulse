@@ -24,6 +24,9 @@ public final class CustomExerciseModel {
     public var isUnilateral: Bool
     public var loadKind: LoadKind
     public var incrementKg: Double
+    /// Le repos par défaut, dans les bornes d'une routine (`RoutineRules.rest`, par pas de `RoutineRules.restStep`). Une
+    /// valeur enregistrée hors bornes (10 min, avant l'alignement) s'affiche ramenée dans les bornes ; elle ne s'écrit ainsi
+    /// qu'à l'enregistrement du formulaire.
     public var restSeconds: Int
     /// Polyarticulaire.
     public var isCompound: Bool
@@ -55,7 +58,7 @@ public final class CustomExerciseModel {
         isUnilateral = seed.isUnilateral
         loadKind = seed.loadKind
         incrementKg = seed.defaultIncrementKg
-        restSeconds = seed.defaultRestSeconds
+        restSeconds = RoutineRules.routineRest(seed.defaultRestSeconds)
         isCompound = seed.isCompound
         tracksDuration = seed.tracksDuration
         initialFields = fields

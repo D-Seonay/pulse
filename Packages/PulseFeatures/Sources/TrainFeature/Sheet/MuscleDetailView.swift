@@ -112,20 +112,28 @@ public struct MuscleDetailView: View {
                     Text(text)
                         .font(.title2.weight(.bold))
                         .foregroundStyle(PulsePalette.text)
+                    // Le rail a un bord en `muted` et la plage conseillée deux repères d'encre qui dépassent de la jauge : un fond
+                    // pâle ne se voyait pas sur la carte (1,2:1).
                     GeometryReader { proxy in
                         let width = proxy.size.width
                         ZStack(alignment: .leading) {
-                            Capsule().fill(PulsePalette.surface2)
-                            Rectangle()
-                                .fill(PulsePalette.line)
-                                .frame(width: width * (range.upperBound - range.lowerBound) / range.upperBound)
-                                .offset(x: width * range.lowerBound / range.upperBound)
-                            Capsule().fill(accent)
-                                .frame(width: max(8, width * min(sets, range.upperBound) / range.upperBound))
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(PulsePalette.surface2)
+                                Capsule().fill(accent)
+                                    .frame(width: max(8, width * min(sets, range.upperBound) / range.upperBound))
+                            }
+                            .clipShape(Capsule())
+                            .overlay(Capsule().strokeBorder(PulsePalette.muted, lineWidth: 1))
+                            .frame(height: 10)
+                            ForEach([range.lowerBound, range.upperBound], id: \.self) { mark in
+                                Rectangle()
+                                    .fill(PulsePalette.ink)
+                                    .frame(width: 2, height: 16)
+                                    .offset(x: min(max(0, width * mark / range.upperBound - 1), width - 2))
+                            }
                         }
-                        .clipShape(Capsule())
                     }
-                    .frame(height: 10)
+                    .frame(height: 16)
                     .accessibilityHidden(true)
                     HStack {
                         Text(verbatim: "0")

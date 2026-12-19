@@ -106,9 +106,11 @@ private struct KeypadKey: View {
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: LiveSetRow.targetHeight)
                 .background(isProminent ? Color(palette.accent) : PulsePalette.surface2, in: shape)
+                // Le fond seul se distingue à peine du panneau : le filet donne à la touche son bord à 3:1.
+                .overlay(shape.strokeBorder(PulsePalette.ink.opacity(isProminent ? 0 : 0.35), lineWidth: 1))
                 .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LivePressStyle())
         .opacity(isEnabled ? 1 : 0.35)
         .accessibilityLabel(spoken)
         .accessibilityIdentifier(identifier)

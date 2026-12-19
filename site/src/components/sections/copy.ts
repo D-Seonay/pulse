@@ -29,6 +29,8 @@ const FR = {
   hero: {
     available: "Disponible sur iPhone",
     soon: "Bientôt sur iPhone",
+    /** La réserve sur les pays, sous le badge : rien à dire en français, la fiche française est ouverte. */
+    storeNote: null as string | null,
     title: ["Ta nuit décide", "de ta séance."],
     lead: "Un score de récupération chaque matin, des séances de muscu guidées et tes compléments au même endroit.",
     scoreLink: "Voir comment marche le score ↓",
@@ -74,6 +76,8 @@ const FR = {
       "Le score du matin décide, le reste suit : ta nuit en détail, ta soirée, ta séance, ta course, ton programme, tes statistiques, tes compléments et tes widgets.",
     /** Rien à préciser en français : les écrans sont dans la langue de la page. */
     screensNote: null as string | null,
+    /** La même note une fois les captures anglaises posées : seuls les écrans dessinés restent en français. */
+    drawnScreensNote: null as string | null,
     sheetEyebrow: "Planche contact",
     sheetTitle: "Toute la pellicule.",
     sheetIntro: "Cinq écrans de l'app, posés sur la table lumineuse.",
@@ -82,7 +86,7 @@ const FR = {
     sheetLabel: "Planche contact : cinq écrans de Pulse",
     frames: {
       workout: "Le récap d'une séance Push : durée, séries, volume, record et muscles sollicités.",
-      planning: "Le planning de la semaine, avec la séance prévue chaque jour.",
+      planning: "Le planning de la semaine : la séance prévue chaque jour.",
       stats: "Les statistiques de biométrie sur 90 jours : FC au repos, sommeil moyen et récupération moyenne.",
       profile: "Le profil : séances, score du matin, poids et records.",
     },
@@ -90,7 +94,7 @@ const FR = {
   privacy: {
     eyebrow: "Confidentialité",
     title: "Ta nuit reste sur ton iPhone.",
-    intro: "Pas de compte à créer, aucun serveur Pulse où envoyer tes données, pas de publicité, aucune analytics.",
+    intro: "Pas de compte à créer, aucun serveur Pulse où envoyer tes données, pas de publicité, et l'app n'a aucune mesure d'audience.",
     policyLink: "Lire la politique de confidentialité ↗",
     route: [
       {
@@ -146,7 +150,7 @@ const FR = {
     contact: "Contact",
     legalNotice: "Mentions légales",
     privacyPolicy: "Politique de confidentialité ↗",
-    support: "Assistance",
+    support: "Assistance ↗",
     copyright: "© 2026 Pulse par Seonay Studio",
   },
 };
@@ -173,16 +177,18 @@ const EN: SiteCopy = {
     soon: "Coming soon to the App Store",
   },
   hero: {
-    available: "Available on iPhone · not yet in every country's App Store",
+    available: "Available on iPhone",
     soon: "Coming soon to iPhone",
+    // L'app n'est pas encore dans le store américain ni britannique : à retirer une fois l'issue #193 réglée.
+    storeNote: "Not yet on the App Store in every country.",
     title: ["Your night decides", "your workout."],
     lead: "A recovery score every morning, guided strength workouts and your supplements in one place.",
     scoreLink: "See how the score works ↓",
     bullets: ["Free", "No account", "Your Health data stays on your iPhone"],
     statsAlt:
-      "Pulse's Stats screen, Biometrics tab, shown in French: resting heart rate of 68 bpm, average sleep of 6 h 25 min and average recovery of 79.",
+      "Pulse's Stats screen, Biometrics tab: resting heart rate of 68 bpm, average sleep of 6 h 25 min and average recovery of 79.",
     planningAlt:
-      "Pulse's Planning screen, shown in French: the week of 16 November, day by day, with the workout planned for each day.",
+      "Pulse's Planning screen: the week of 16 November, day by day, with the workout planned for each day.",
   },
   simulator: {
     eyebrow: "The score, live",
@@ -219,6 +225,7 @@ const EN: SiteCopy = {
     intro:
       "The morning score decides, the rest follows: your night in detail, your evening, your workout, your run, your program, your stats, your supplements and your widgets.",
     screensNote: "The screens here show the app in French. Pulse is in English too.",
+    drawnScreensNote: "The drawn screens show the app in French. Pulse is in English too.",
     sheetEyebrow: "Contact sheet",
     sheetTitle: "The whole roll.",
     sheetIntro: "Five screens of the app, laid out on the light table.",
@@ -226,16 +233,16 @@ const EN: SiteCopy = {
     sheetHover: "Hover over a frame to see it under the loupe.",
     sheetLabel: "Contact sheet: five Pulse screens",
     frames: {
-      workout: "The recap of a Push workout, shown in French: duration, sets, volume, PR and muscles worked.",
-      planning: "The week's planning, shown in French, with the workout planned for each day.",
-      stats: "Biometrics stats over 90 days, shown in French: resting heart rate, average sleep and average recovery.",
-      profile: "The profile, shown in French: workouts, morning score, weight and PRs.",
+      workout: "The recap of a Push workout: duration, sets, volume, PR and muscles worked.",
+      planning: "The week's planning: the workout planned for each day.",
+      stats: "Biometrics stats over 90 days: resting heart rate, average sleep and average recovery.",
+      profile: "The profile: workouts, morning score, weight and PRs.",
     },
   },
   privacy: {
     eyebrow: "Privacy",
     title: "Your night stays on your iPhone.",
-    intro: "No account to create, no Pulse server to send your data to, no ads, no analytics.",
+    intro: "No account to create, no Pulse server to send your data to, no ads, and the app has no analytics.",
     policyLink: "Read the privacy policy ↗",
     route: [
       {
@@ -291,7 +298,7 @@ const EN: SiteCopy = {
     contact: "Contact",
     legalNotice: "Legal notice",
     privacyPolicy: "Privacy policy ↗",
-    support: "Support",
+    support: "Support ↗",
     copyright: "© 2026 Pulse by Seonay Studio",
   },
 };

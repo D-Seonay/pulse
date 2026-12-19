@@ -739,6 +739,38 @@
         }
       }
     },
+    "Effort estimé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estimated effort"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort estimé"
+          }
+        }
+      }
+    },
+    "Effort ressenti, de 1 à 10" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perceived effort, 1 to 10"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effort ressenti, de 1 à 10"
+          }
+        }
+      }
+    },
     "En plus" : {
       "localizations" : {
         "en" : {
@@ -883,6 +915,22 @@
         }
       }
     },
+    "L'effort ressenti remplace l'effort estimé dans ta charge d'entraînement." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your perceived effort replaces the estimated effort in your training load."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'effort ressenti remplace l'effort estimé dans ta charge d'entraînement."
+          }
+        }
+      }
+    },
     "La séance passe sur le jour choisi ; le jour manqué devient « Rattrapée »." : {
       "localizations" : {
         "en" : {
@@ -911,22 +959,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lancer la séance"
-          }
-        }
-      }
-    },
-    "Le RPE ressenti remplace le RPE estimé dans ta charge d'entraînement." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your felt RPE replaces the estimated RPE in your training load."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le RPE ressenti remplace le RPE estimé dans ta charge d'entraînement."
           }
         }
       }
@@ -1295,38 +1327,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu rétablir la semaine."
-          }
-        }
-      }
-    },
-    "RPE estimé" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimated RPE"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RPE estimé"
-          }
-        }
-      }
-    },
-    "RPE ressenti" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Felt RPE"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "RPE ressenti"
           }
         }
       }

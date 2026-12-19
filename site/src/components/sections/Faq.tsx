@@ -28,7 +28,7 @@ export function Faq({ locale = "fr" }: { locale?: Locale } = {}) {
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20 lg:py-32">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
-            <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
+            <span aria-hidden="true" className="size-2 rounded-full bg-signal-paper" />
             {copy.eyebrow}
           </p>
           <h2

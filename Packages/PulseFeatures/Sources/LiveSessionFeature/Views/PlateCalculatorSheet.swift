@@ -101,7 +101,7 @@ struct PlateCalculatorSheet: View {
         if typeSize.isAccessibilitySize {
             // La charge au-dessus, les deux boutons dessous : la valeur garde toute la largeur.
             VStack(spacing: 12) {
-                loadText(load)
+                loadText(load, exercise: exercise)
                 HStack(spacing: 12) {
                     minusButton(load, exercise: exercise)
                     Spacer()
@@ -111,7 +111,7 @@ struct PlateCalculatorSheet: View {
         } else {
             HStack(alignment: .center, spacing: 12) {
                 minusButton(load, exercise: exercise)
-                loadText(load)
+                loadText(load, exercise: exercise)
                 plusButton(load, exercise: exercise)
             }
         }
@@ -144,7 +144,7 @@ struct PlateCalculatorSheet: View {
             .foregroundStyle(PulsePalette.muted)
     }
 
-    private func loadText(_ load: Double) -> some View {
+    private func loadText(_ load: Double, exercise: LiveExercise) -> some View {
         Text(verbatim: PulseUnits.current.weight(load, maxFractionDigits: 2))
             .font(PulseFont.score(size: scoreSize))
             .lineLimit(1)
@@ -153,6 +153,8 @@ struct PlateCalculatorSheet: View {
             .pulseAnimation(.snappy, value: load)
             .frame(maxWidth: .infinity)
             .accessibilityLabel(Self.loadSpokenText(load))
+            // Le geste « ajuster » de VoiceOver fait ±2,5 kg (±5 lb), comme les boutons − et +.
+            .modifier(AdjustableValue { up in Task { await apply(Self.stepped(load, sign: up ? 1 : -1), exercise: exercise) } })
     }
 
     private func minusButton(_ load: Double, exercise: LiveExercise) -> some View {

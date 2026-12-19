@@ -113,7 +113,8 @@ export function Nav({
               lang={other.locale}
               hrefLang={other.locale}
               aria-label={other.label}
-              className={`font-mono text-[11px] tracking-[0.18em] text-ink/80 uppercase transition-colors hover:text-ink ${focusRing}`}
+              // Au moins 24 × 24 px, la cible minimale de WCAG 2.5.8, autour d'un texte de 12 px.
+              className={`inline-flex min-h-6 min-w-6 items-center justify-center font-mono text-[12px] tracking-[0.18em] text-ink/80 uppercase transition-colors hover:text-ink ${focusRing}`}
             >
               {other.short}
             </a>

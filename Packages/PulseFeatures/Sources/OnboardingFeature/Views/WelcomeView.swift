@@ -6,6 +6,8 @@ import SwiftUI
 struct WelcomeView: View {
     let model: OnboardingModel
     @Environment(\.pulseTheme) private var theme
+    /// Le carré du logo grandit avec son pictogramme, en `.title` comme lui.
+    @ScaledMetric(relativeTo: .title) private var logoSize: CGFloat = 56
 
     var body: some View {
         OnboardingScreen(errorMessage: model.errorMessage) {
@@ -35,13 +37,13 @@ struct WelcomeView: View {
 
     private var brand: some View {
         let palette = PulsePalette.accent(for: theme)
-        return VStack(spacing: 12) {
+        return VStack(spacing: PulseSpacing.md) {
             Image(systemName: "waveform.path.ecg")
-                .font(.system(size: 28, weight: .bold))
+                .font(.title.weight(.bold))
                 .foregroundStyle(Color(palette.accentInk))
-                .frame(width: 56, height: 56)
+                .frame(width: logoSize, height: logoSize)
                 .background(palette.gradient(startPoint: .topLeading, endPoint: .bottomTrailing),
-                            in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
                 .shadow(color: Color(palette.accent2).opacity(0.55), radius: 22, y: 8)
                 .accessibilityHidden(true)
             Text(String(localized: "Ton corps décide de la séance du jour.", bundle: .module))

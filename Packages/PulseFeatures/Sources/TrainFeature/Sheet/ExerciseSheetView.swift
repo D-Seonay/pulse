@@ -120,6 +120,8 @@ private extension ExerciseSheetTab {
 private struct TechniquePane: View {
     let model: ExerciseSheetModel
     let onOpenMuscle: (Muscle) -> Void
+    /// Le rond du numéro de consigne suit le texte, qui grandit avec Dynamic Type.
+    @ScaledMetric(relativeTo: .footnote) private var cueBadge: CGFloat = 26
 
     var body: some View {
         if let info = model.info {
@@ -153,7 +155,7 @@ private struct TechniquePane: View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 8) {
                 fact(String(localized: "Matériel", bundle: .module), info.equipment.localizedName)
-                fact(String(localized: "Plan de mouvement", bundle: .module), info.pattern.localizedName)
+                fact(String(localized: "Famille de mouvement", bundle: .module), info.pattern.localizedName)
                 fact(String(localized: "Charge", bundle: .module), info.loadKind.localizedName)
             }
         }
@@ -185,7 +187,7 @@ private struct TechniquePane: View {
                                 Text(verbatim: "\(index + 1)")
                                     .font(.footnote.weight(.bold))
                                     .foregroundStyle(PulsePalette.text)
-                                    .frame(width: 26, height: 26)
+                                    .frame(width: cueBadge, height: cueBadge)
                                     .background(PulsePalette.surface2, in: Circle())
                                     .accessibilityHidden(true)
                                 Text(cues[index])
@@ -218,7 +220,7 @@ private struct TechniquePane: View {
                             } icon: {
                                 Image(systemName: "xmark")
                                     .font(.caption.weight(.bold))
-                                    .foregroundStyle(PulsePalette.bad)
+                                    .foregroundStyle(PulsePalette.muted)
                                     .accessibilityHidden(true)
                             }
                             .accessibilityElement(children: .combine)
@@ -237,8 +239,9 @@ private struct TechniquePane: View {
                     .foregroundStyle(PulsePalette.text)
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
+                // La douleur déclarée est le vrai risque de la fiche : elle prend le signal, les erreurs de technique l'encre.
                 Image(systemName: "exclamationmark.triangle.fill")
-                    .foregroundStyle(PulsePalette.warn)
+                    .foregroundStyle(PulsePalette.signal)
                     .accessibilityHidden(true)
             }
             .accessibilityElement(children: .combine)

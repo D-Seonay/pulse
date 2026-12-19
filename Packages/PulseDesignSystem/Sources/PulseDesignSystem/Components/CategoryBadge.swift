@@ -40,9 +40,9 @@ public struct CategoryBadge: View {
     @ViewBuilder
     private func chrome(color: Color) -> some View {
         if dynamicTypeSize.isAccessibilitySize {
-            RoundedRectangle(cornerRadius: 13)
+            RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny)
                 .fill(PulsePalette.opal.opacity(0.85))
-                .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(color.opacity(0.32), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny).strokeBorder(color.opacity(0.32), lineWidth: 1))
         } else {
             Capsule()
                 .fill(PulsePalette.opal.opacity(0.85))

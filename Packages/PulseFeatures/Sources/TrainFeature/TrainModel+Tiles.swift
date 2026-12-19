@@ -3,10 +3,17 @@ import PulseDomain
 import PulseServices
 
 extension TrainModel {
-    /// « Aucun programme actif » sous « Mes routines » : pas avant la première lecture, qui n'en sait encore rien, ni quand la
-    /// lecture a échoué, l'erreur s'affiche à la place.
-    var showsNoProgram: Bool {
+    /// Le texte de « Mes routines » vide (`noRoutineText`) : pas avant la première lecture, qui n'en sait encore rien, ni quand
+    /// la lecture a échoué, l'erreur s'affiche à la place.
+    var showsNoRoutine: Bool {
         hasLoaded && routines.isEmpty && errorMessage == nil
+    }
+
+    /// Sous « Mes routines » vide : sans programme actif, « Aucun programme actif pour l'instant. » ; avec un programme actif
+    /// qui n'a encore aucune routine, comment en créer une.
+    var noRoutineText: String {
+        program == nil ? String(localized: "Aucun programme actif pour l'instant.", bundle: .module)
+            : String(localized: "Ton programme n'a encore aucune routine : « Nouvelle » en crée une.", bundle: .module)
     }
 
     /// La tuile Musculation : « Push · ajustée · ~ 55 min », « Repos · prochaine : Pull, mardi », « Course aujourd'hui »,

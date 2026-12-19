@@ -16,7 +16,7 @@ public struct SupplementsCard: View {
 
     public var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 Button(action: onOpen) { header }
                     .buttonStyle(PressableButtonStyle())
                     .accessibilityIdentifier(SupplementsIdentifiers.card)
@@ -42,9 +42,9 @@ public struct SupplementsCard: View {
             .pulseEyebrow(PulsePalette.text2)
         return Group {
             if dynamicTypeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                     title
-                    HStack(spacing: 8) {
+                    HStack(spacing: PulseSpacing.sm) {
                         stockAlert
                         countChip
                         Spacer(minLength: 8)
@@ -52,7 +52,7 @@ public struct SupplementsCard: View {
                     }
                 }
             } else {
-                HStack(spacing: 8) {
+                HStack(spacing: PulseSpacing.sm) {
                     title
                     stockAlert
                     Spacer(minLength: 8)
@@ -82,7 +82,7 @@ public struct SupplementsCard: View {
                 .pulseEyebrow(PulsePalette.text)
                 .padding(.horizontal, 10)
                 .frame(minHeight: 24)
-                .overlay(Capsule().strokeBorder(PulsePalette.ink.opacity(0.2), lineWidth: 1))
+                .overlay(Capsule().strokeBorder(PulsePalette.strokeStrong, lineWidth: 1))
                 .accessibilityLabel(SupplementsModel.summarySpoken(taken: model.overview.takenCount, due: model.overview.dueCount))
         }
     }

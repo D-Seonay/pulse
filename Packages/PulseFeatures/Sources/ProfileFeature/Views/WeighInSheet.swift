@@ -13,7 +13,8 @@ struct WeighInSheet: View {
         Form {
             Section {
                 HStack(spacing: 8) {
-                    TextField(ProfileText.weightFieldLabel, text: weightText, prompt: Text(verbatim: "78,4"))
+                    TextField(ProfileText.weightFieldLabel, text: weightText,
+                              prompt: Text(verbatim: ProfileUnits.weighInPrompt(units: .current)))
                         .pulseNumericKeyboard()
                         .focused($isWeightFocused)
                         .font(PulseFont.value(.title2))

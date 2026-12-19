@@ -50,7 +50,7 @@ public struct DotScale: View {
                     context.fill(Path(ellipseIn: Self.circle(center, radius)), with: .color(PulsePalette.ink))
                 case .faint:
                     // Le pâle des points éteints de la jauge de charge.
-                    context.fill(Path(ellipseIn: Self.circle(center, radius)), with: .color(PulsePalette.text2.opacity(0.45)))
+                    context.fill(Path(ellipseIn: Self.circle(center, radius)), with: .color(PulsePalette.faint))
                 case .ring:
                     break
                 }

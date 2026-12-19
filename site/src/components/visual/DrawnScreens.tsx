@@ -438,7 +438,7 @@ export function RunScreen({ label, className }: DrawnProps) {
 
 /** The four rows of the hypnogram, top to bottom (SleepStage.chartOrder), with their ink on the print. */
 const STAGE_ROWS = [
-  { stage: "awake", name: "Éveil", tone: "bg-signal" },
+  { stage: "awake", name: "Éveil", tone: "bg-signal-paper" },
   { stage: "rem", name: "Paradoxal", tone: "bg-ink/45" },
   { stage: "core", name: "Léger", tone: "bg-ink/70" },
   { stage: "deep", name: "Profond", tone: "bg-ink" },
@@ -710,7 +710,7 @@ export function JournalScreen({ label, className }: DrawnProps) {
                   <span className="text-[0.7em] text-muted">{impact.count}</span>
                 </p>
                 <p className="mt-[0.25em] flex gap-[0.45em] text-[0.7em] leading-snug">
-                  {impact.unfavorable && <span className="mt-[0.15em] w-[0.22em] shrink-0 self-stretch rounded-full bg-signal" />}
+                  {impact.unfavorable && <span className="mt-[0.15em] w-[0.22em] shrink-0 self-stretch rounded-full bg-signal-paper" />}
                   <span className={impact.unfavorable ? "text-ink" : "text-muted"}>{impact.summary}</span>
                 </p>
               </div>
@@ -731,7 +731,7 @@ export function JournalScreen({ label, className }: DrawnProps) {
               <span
                 className={[
                   "rounded-full px-[0.7em] py-[0.25em] font-mono text-[0.5em] tracking-[0.1em] uppercase",
-                  day.caution ? "bg-signal/15" : "bg-ink/8",
+                  day.caution ? "bg-signal-paper/15" : "bg-ink/8",
                 ].join(" ")}
               >
                 {day.badge}

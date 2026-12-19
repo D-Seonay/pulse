@@ -1,3 +1,4 @@
+import CheckInFeature
 import LiveSessionFeature
 import PlanningFeature
 import ProfileFeature
@@ -138,6 +139,9 @@ struct MainTabView: View {
                           onOpenProfile: { router.selectedTab = .profile }, onStartSession: start, onResumeSession: resume,
                           onStartRun: startRun, onCreateRoutine: { router.selectedTab = .session },
                           onPlanChanged: catchUpDone, onOpenWeekReview: { router.weekReview = WeekReviewRequest(weekStart: $0) })
+                    // « Vérifier l'accès » du check-in, sous TodayView : le diagnostic Apple Santé des Paramètres, en feuille.
+                    .environment(\.checkInHealthCheck, { router.showsHealthDiagnostics = true })
+                    .sheet(isPresented: $router.showsHealthDiagnostics) { healthDiagnosticsSheet }
             }
             Tab(String(localized: "Planning"), systemImage: "calendar", value: Item.planning) {
                 PlanningView(model: planning, train: train, onStartSession: start, onResumeSession: resume,

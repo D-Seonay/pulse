@@ -6,6 +6,11 @@ import UIKit
 #endif
 
 /// Retours haptiques. Sans effet hors iOS, pour que le package compile et se teste sur Mac.
+///
+/// La règle, pour ne pas vibrer deux fois : `.sensoryFeedback` dans les styles de bouton, pour l'appui lui-même
+/// (`PressableButtonStyle`, `PillButtonStyle`) ; `PulseHaptics` pour ce que l'appui produit (une sélection qui change, une
+/// série validée, une séance finie), appelé depuis l'action ou le modèle. Une pilule de choix coupe donc son retour d'appui :
+/// la sélection a le sien.
 public enum PulseHaptics {
     @MainActor
     public static func selection() {

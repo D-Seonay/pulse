@@ -743,6 +743,38 @@
         }
       }
     },
+    "Elle est retirée de Pulse. Ça ne se défait pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It will be removed from Pulse. This can't be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle est retirée de Pulse. Ça ne se défait pas."
+          }
+        }
+      }
+    },
+    "Supprimer cette pesée ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete this weigh-in?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette pesée ?"
+          }
+        }
+      }
+    },
     "bilan de la semaine" : {
       "localizations" : {
         "en" : {

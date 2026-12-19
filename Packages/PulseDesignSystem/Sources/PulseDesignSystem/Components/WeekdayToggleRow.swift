@@ -50,7 +50,7 @@ public struct WeekdayToggleRow: View {
     }
 
     private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
+        RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous)
     }
 
     private func toggle(_ day: Weekday) {

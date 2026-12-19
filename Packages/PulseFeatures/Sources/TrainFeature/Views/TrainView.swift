@@ -150,8 +150,8 @@ public struct TrainView: View {
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.bad)
             }
-            if model.showsNoProgram {
-                Text(String(localized: "Aucun programme actif pour l'instant.", bundle: .module))
+            if model.showsNoRoutine {
+                Text(model.noRoutineText)
                     .font(.subheadline)
                     .foregroundStyle(PulsePalette.text2)
             }

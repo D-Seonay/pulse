@@ -5,7 +5,8 @@ import PulseServices
 import SwiftUI
 
 /// La vue Records (spec M7 §10) : les records de force, qui ouvrent la progression de l'exercice, les records récents, puis les
-/// meilleurs temps de course. Un record ignore la période ; elle ne sert qu'à marquer « nouveau » ce qui a été battu dedans.
+/// meilleurs temps de course. Un record ignore la période ; elle ne sert qu'à marquer ce qui a été battu dedans, et une phrase
+/// en tête de vue le dit.
 struct RecordsSection: View {
     let records: RecordStats
     let window: StatsWindow
@@ -16,16 +17,23 @@ struct RecordsSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
+            // Sous les puces de période, avant les cartes : la période ne choisit pas les records affichés.
+            StatsNote(text: Self.periodNote)
             StrengthRecordsCard(lines: records.strength, window: window, open: open) { sharing = $0 }
             RecentRecordsCard(days: records.recent, window: window, open: open)
             RunRecordsCard(runs: records.runs, window: window) { sharing = $0 }
-            Text(String(localized: "Records de tout l'historique ; « nouveau » marque ceux battus dans la période choisie.",
-                        bundle: .module))
-                .font(.caption)
-                .foregroundStyle(PulsePalette.muted)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .shareCardSheet(content: $sharing)
+    }
+
+    /// La phrase en tête de vue. Deux marques, deux notions : « nouveau » (Force, Course) dit un record battu dans la période
+    /// choisie (en force, le gain s'affiche à sa place quand un record d'avant la période existe), « premier » (Records
+    /// récents, `StatsText.firstRecordMark`) un tout premier résultat sur un critère, quelle que soit la période.
+    static var periodNote: String {
+        String(localized: """
+            Records de tout l'historique : la période choisie ne sert qu'à marquer ceux battus pendant celle-ci, d'un gain ou \
+            de « nouveau ». « premier » : aucun résultat d'avant sur ce critère.
+            """, bundle: .module)
     }
 
     static var newMark: String { String(localized: "nouveau", bundle: .module) }

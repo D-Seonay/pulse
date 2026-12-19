@@ -96,4 +96,10 @@ struct PhotoTextTests {
         #expect(PhotoText.liveButtonLabel(count: 1) == "Ajouter une photo, 1 photo dans la séance")
         #expect(PhotoText.liveButtonLabel(count: 3) == "Ajouter une photo, 3 photos dans la séance")
     }
+
+    @Test func lockNamesTheDeviceBiometry() {
+        #expect(PhotoText.lock(with: .faceID) == "Verrouiller avec Face ID")
+        #expect(PhotoText.lock(with: .touchID) == "Verrouiller avec Touch ID")
+        #expect(PhotoText.lock(with: .none) == "Verrouiller avec le code de l'iPhone")
+    }
 }

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "./sources";
 import type { Guide } from "./types";
 
@@ -55,40 +56,37 @@ export const tempsRecuperation: Guide = {
             <Link href="/guides/jours-de-repos-musculation">combien de jours de repos</Link>). Mais la durée change surtout
             avec le volume de la séance et la nouveauté de l&apos;effort :
           </p>
-          <div className="guide-table">
-            <table>
-              <caption>Temps de récupération indicatif d&apos;un muscle</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Séance</th>
-                  <th scope="col">Exemple</th>
-                  <th scope="col">Récupération</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Légère</th>
-                  <td>3 ou 4 séries, loin de l&apos;échec</td>
-                  <td>Environ 24 heures</td>
-                </tr>
-                <tr>
-                  <th scope="row">Classique</th>
-                  <td>6 à 10 séries dures pour le muscle</td>
-                  <td>Environ 48 heures</td>
-                </tr>
-                <tr>
-                  <th scope="row">Gros volume</th>
-                  <td>Plus de 10 séries, beaucoup jusqu&apos;à l&apos;échec</td>
-                  <td>72 heures ou plus</td>
-                </tr>
-                <tr>
-                  <th scope="row">Nouvelle</th>
-                  <td>Exercice jamais fait, reprise, descentes très lentes</td>
-                  <td>3 à 5 jours</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Temps de récupération indicatif d'un muscle">
+            <thead>
+              <tr>
+                <th scope="col">Séance</th>
+                <th scope="col">Exemple</th>
+                <th scope="col">Récupération</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Légère</th>
+                <td>3 ou 4 séries, loin de l&apos;échec</td>
+                <td>Environ 24 heures</td>
+              </tr>
+              <tr>
+                <th scope="row">Classique</th>
+                <td>6 à 10 séries dures pour le muscle</td>
+                <td>Environ 48 heures</td>
+              </tr>
+              <tr>
+                <th scope="row">Gros volume</th>
+                <td>Plus de 10 séries, beaucoup jusqu&apos;à l&apos;échec</td>
+                <td>72 heures ou plus</td>
+              </tr>
+              <tr>
+                <th scope="row">Nouvelle</th>
+                <td>Exercice jamais fait, reprise, descentes très lentes</td>
+                <td>3 à 5 jours</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Ce sont des ordres de grandeur, pas des règles. Une étude sur des hommes entraînés le montre bien : après 8 séries
             de 10 répétitions aux jambes, leur force n&apos;était toujours pas revenue 72 heures plus tard. Après 8 séries de

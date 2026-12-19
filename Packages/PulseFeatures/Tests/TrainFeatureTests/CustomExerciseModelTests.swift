@@ -113,6 +113,21 @@ import Testing
     #expect(saved.loadKind == .bodyweight)
 }
 
+/// Le repos suit les bornes d'une routine (0 à 5 min) : un ancien repos de 10 min s'ouvre ramené à 5 min, sans compter comme
+/// une modification, et ne s'écrit ainsi qu'à l'enregistrement.
+@MainActor @Test func customExerciseKeepsTheRestWithinTheRoutineBounds() async throws {
+    let fixture = TrainFixture()
+    var original = userExercise(name: "Zercher squat")
+    original.defaultRestSeconds = 600
+    try await fixture.store(original)
+    let model = CustomExerciseModel(environment: fixture.environment, draft: nil, editing: original)
+    #expect(model.restSeconds == RoutineRules.rest.upperBound)
+    #expect(!model.hasChanges)
+    model.name = "Zercher squat lourd"
+    let saved = try await model.save()
+    #expect(saved.defaultRestSeconds == RoutineRules.rest.upperBound)
+}
+
 @MainActor @Test func customExerciseKnowsWhenItWasChanged() {
     let model = CustomExerciseModel(environment: TrainFixture().environment, draft: nil, editing: nil)
     #expect(!model.hasChanges)

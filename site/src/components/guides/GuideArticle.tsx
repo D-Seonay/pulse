@@ -13,21 +13,24 @@ import { jsonLdScript } from "@/lib/seo";
 export const guideLink =
   "focus-ring rounded-sm underline decoration-rule decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink";
 
+/** Un lien du fil d'Ariane : au moins 24 px de haut, la cible minimale de WCAG 2.5.8, pour un texte de 12 px. */
+const crumbLink = `${guideLink} inline-flex min-h-6 items-center`;
+
 /** Le fil d'Ariane visible : Accueil › Guides › le guide (ou Accueil › Guides sur la page des guides). */
 export function Breadcrumb({ locale, current }: { locale: Locale; current?: string }) {
   const copy = GUIDE_COPY[locale];
   return (
-    <nav aria-label={copy.breadcrumb} className="font-mono text-[11px] tracking-[0.14em] text-muted uppercase">
+    <nav aria-label={copy.breadcrumb} className="font-mono text-[12px] tracking-[0.14em] text-muted uppercase">
       <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <li>
-          <Link href={HOME_PATH[locale]} className={guideLink}>
+          <Link href={HOME_PATH[locale]} className={crumbLink}>
             {copy.home}
           </Link>
         </li>
         <li aria-hidden="true">/</li>
         <li>
           {current ? (
-            <Link href={GUIDES_PATHS[locale]} className={guideLink}>
+            <Link href={GUIDES_PATHS[locale]} className={crumbLink}>
               {copy.guides}
             </Link>
           ) : (
@@ -107,7 +110,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
             className="mt-10 max-w-[52rem] rounded-[18px] border border-ink/15 bg-card p-6 sm:p-8"
           >
             <h2 id="essentiel" className="flex items-center gap-3 font-mono text-[11px] tracking-[0.18em] uppercase">
-              <span aria-hidden="true" className="size-2.5 rounded-full bg-signal" />
+              <span aria-hidden="true" className="size-2.5 rounded-full bg-signal-paper" />
               {copy.shortAnswer}
             </h2>
             <p className="mt-4 text-[18px] leading-[1.65] text-ink sm:text-[19px]">{guide.answer}</p>
@@ -181,6 +184,8 @@ export function GuideArticle({ guide }: { guide: Guide }) {
                     <li key={source.url}>
                       <a href={source.url} target="_blank" rel="noopener noreferrer" className={guideLink}>
                         {source.label}
+                        {/* Le lien ouvre un nouvel onglet, comme les autres liens « ↗ » du site. */}
+                        <span aria-hidden="true"> ↗</span>
                       </a>
                     </li>
                   ))}

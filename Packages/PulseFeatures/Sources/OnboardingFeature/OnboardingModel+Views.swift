@@ -1,5 +1,6 @@
 import Foundation
 import PulseDomain
+import PulseServices
 
 extension OnboardingModel {
     /// Les modèles de la bibliothèque, le recommandé en tête, les autres dans l'ordre de la bibliothèque.
@@ -31,6 +32,32 @@ extension OnboardingModel {
     /// Vrai quand les séances par semaine dépassent les jours laissés libres par les repos obligatoires : l'écran le signale.
     public var sessionsExceedFreeDays: Bool {
         profile.trainingDaysPerWeek > freeWeekdayCount
+    }
+
+    /// Vrai quand la taille est vide ou dans les bornes des Paramètres (`HeightLimits`, 100 à 250 cm) : « 1780 » ne passe pas.
+    public var isHeightValid: Bool {
+        profile.heightCm.map { HeightLimits.centimeters.contains($0) } ?? true
+    }
+
+    /// Vrai quand le poids, en kilos quelle que soit l'unité du champ, est vide ou dans les bornes d'une pesée
+    /// (`BodyService.weightRange`, 20 à 400 kg).
+    public var isWeightValid: Bool {
+        profile.weightKg.map { BodyService.weightRange.contains($0) } ?? true
+    }
+
+    /// « Continuer » reste inactif à l'étape du profil tant que la taille ou le poids sort de ses bornes.
+    public var canContinueFromProfile: Bool {
+        isHeightValid && isWeightValid
+    }
+
+    /// Le message sous le champ de la taille ; `nil` quand elle est vide ou valide.
+    public var heightError: String? {
+        isHeightValid ? nil : OnboardingCopy.invalidHeightMessage
+    }
+
+    /// Le message sous le champ du poids, avec les bornes dans l'unité du champ ; `nil` quand il est vide ou valide.
+    public var weightError: String? {
+        isWeightValid ? nil : OnboardingCopy.invalidWeightMessage(units: units)
     }
 
     /// La dernière date de naissance possible : aujourd'hui.

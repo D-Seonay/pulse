@@ -5,7 +5,8 @@ import SwiftUI
 
 /// Les chiffres de la course en cours : le temps en mouvement (rafraîchi chaque seconde depuis le départ et les pauses), la
 /// distance, l'allure du km en cours et la moyenne, la progression de l'objectif et la FC. Les gros chiffres suivent la taille du
-/// texte, plafonnée pour tenir dans l'écran.
+/// texte, plafonnée pour tenir dans l'écran. Ils sont en `.light`, pas en `.thin` comme `PulseFont.score` : l'écran se lit d'un
+/// coup d'œil en courant, souvent en plein soleil, où un trait fin s'efface.
 struct RunLiveMetrics: View {
     let snapshot: RunSnapshot
     @ScaledMetric(relativeTo: .largeTitle) private var timeSize: CGFloat = 88
@@ -14,7 +15,7 @@ struct RunLiveMetrics: View {
 
     var body: some View {
         VStack(spacing: 20) {
-            VStack(spacing: 4) {
+            VStack(spacing: PulseSpacing.xs) {
                 time
                 distance
             }
@@ -33,7 +34,7 @@ struct RunLiveMetrics: View {
         TimelineView(.periodic(from: snapshot.startedAt, by: 1)) { context in
             let seconds = Int(RunClock.movingSeconds(from: snapshot.startedAt, pauses: snapshot.pauses, at: context.date))
             Text(RunText.elapsed(seconds: seconds))
-                .font(PulseFont.score(size: min(timeSize, 140)))
+                .font(PulseFont.value(size: min(timeSize, 140), weight: .light))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -47,7 +48,7 @@ struct RunLiveMetrics: View {
 
     private var distance: some View {
         Text(RunText.liveDistance(snapshot.distanceMeters))
-            .font(PulseFont.score(size: min(distanceSize, 80)))
+            .font(PulseFont.value(size: min(distanceSize, 80), weight: .light))
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -63,7 +64,7 @@ struct RunLiveMetrics: View {
     /// Côte à côte, l'une sous l'autre aux tailles de texte d'accessibilité.
     private var paces: some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            ? AnyLayout(VStackLayout(spacing: PulseSpacing.md)) : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.md))
         return layout {
             pace(snapshot.currentKilometerPace, name: String(localized: "allure km", bundle: .module),
                  spokenName: String(localized: "Allure du kilomètre en cours", bundle: .module))
@@ -73,7 +74,7 @@ struct RunLiveMetrics: View {
     }
 
     private func pace(_ seconds: Int?, name: String, spokenName: String) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: PulseSpacing.xxs) {
             Text(RunText.pace(seconds))
                 .font(PulseFont.value(.title2))
                 .lineLimit(1)
@@ -131,7 +132,7 @@ struct RunProgressBar: View {
     }
 
     private func bar(fraction: Double, left: String, spoken: String) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: PulseSpacing.md) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(PulsePalette.runSoft)

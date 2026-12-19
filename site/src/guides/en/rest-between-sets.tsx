@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "../sources";
 import type { Guide } from "../types";
 
@@ -70,40 +71,37 @@ export const restBetweenSetsEn: Guide = {
       content: (
         <>
           <p>These times are starting points, to adjust to how you feel:</p>
-          <div className="guide-table">
-            <table>
-              <caption>Rest time between two sets</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Goal or exercise</th>
-                  <th scope="col">Reps per set</th>
-                  <th scope="col">Rest</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Strength, very heavy sets</th>
-                  <td>1 to 5</td>
-                  <td>3 to 5 min</td>
-                </tr>
-                <tr>
-                  <th scope="row">Muscle, big lifts (squat, bench press, row)</th>
-                  <td>6 to 12</td>
-                  <td>2 to 3 min</td>
-                </tr>
-                <tr>
-                  <th scope="row">Muscle, small exercises (curls, raises, calves)</th>
-                  <td>8 to 15</td>
-                  <td>1 to 2 min</td>
-                </tr>
-                <tr>
-                  <th scope="row">Muscular endurance, circuits</th>
-                  <td>15 or more</td>
-                  <td>30 s to 1 min</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Rest time between two sets">
+            <thead>
+              <tr>
+                <th scope="col">Goal or exercise</th>
+                <th scope="col">Reps per set</th>
+                <th scope="col">Rest</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Strength, very heavy sets</th>
+                <td>1 to 5</td>
+                <td>3 to 5 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Muscle, big lifts (squat, bench press, row)</th>
+                <td>6 to 12</td>
+                <td>2 to 3 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Muscle, small exercises (curls, raises, calves)</th>
+                <td>8 to 15</td>
+                <td>1 to 2 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Muscular endurance, circuits</th>
+                <td>15 or more</td>
+                <td>30 s to 1 min</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Warm-up sets, which are lighter, need less: a minute is usually enough. And the number of sets matters as much as
             the rest (see <Link href="/en/guides/sets-per-muscle-per-week">how many sets per muscle per week</Link>).

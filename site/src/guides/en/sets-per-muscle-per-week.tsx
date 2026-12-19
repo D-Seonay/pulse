@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "../sources";
 import type { Guide } from "../types";
 
@@ -76,51 +77,48 @@ export const setsPerMuscleEn: Guide = {
             practice: 16 sets of chest in one session is too many for the last ones to be any good. Many coaches cap it at
             around 8 to 10 sets per muscle per session, and prefer hitting each muscle at least twice a week.
           </p>
-          <div className="guide-table">
-            <table>
-              <caption>Example: a 4-day upper / lower program</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Muscle</th>
-                  <th scope="col">Sessions per week</th>
-                  <th scope="col">Sets per session</th>
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Chest</th>
-                  <td>2</td>
-                  <td>6</td>
-                  <td>12</td>
-                </tr>
-                <tr>
-                  <th scope="row">Back</th>
-                  <td>2</td>
-                  <td>7</td>
-                  <td>14</td>
-                </tr>
-                <tr>
-                  <th scope="row">Quads</th>
-                  <td>2</td>
-                  <td>6</td>
-                  <td>12</td>
-                </tr>
-                <tr>
-                  <th scope="row">Hamstrings</th>
-                  <td>2</td>
-                  <td>5</td>
-                  <td>10</td>
-                </tr>
-                <tr>
-                  <th scope="row">Side delts</th>
-                  <td>2</td>
-                  <td>4</td>
-                  <td>8 + help from presses</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Example: a 4-day upper / lower program">
+            <thead>
+              <tr>
+                <th scope="col">Muscle</th>
+                <th scope="col">Sessions per week</th>
+                <th scope="col">Sets per session</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Chest</th>
+                <td>2</td>
+                <td>6</td>
+                <td>12</td>
+              </tr>
+              <tr>
+                <th scope="row">Back</th>
+                <td>2</td>
+                <td>7</td>
+                <td>14</td>
+              </tr>
+              <tr>
+                <th scope="row">Quads</th>
+                <td>2</td>
+                <td>6</td>
+                <td>12</td>
+              </tr>
+              <tr>
+                <th scope="row">Hamstrings</th>
+                <td>2</td>
+                <td>5</td>
+                <td>10</td>
+              </tr>
+              <tr>
+                <th scope="row">Side delts</th>
+                <td>2</td>
+                <td>4</td>
+                <td>8 + help from presses</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Leave about 48 hours between two hard sessions for the same muscle. The guide{" "}
             <Link href="/en/guides/rest-days-between-workouts">how many rest days between workouts</Link> gives complete

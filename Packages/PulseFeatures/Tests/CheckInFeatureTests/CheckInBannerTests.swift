@@ -7,7 +7,21 @@ struct CheckInBannerTests {
     @Test func theBannerAsksAboutTheWatchOnceHealthAccessWasRequested() {
         let banner = CheckInText.banner(healthRequested: true)
         #expect(banner.title == "Pas de données de nuit")
-        #expect(banner.message == "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération.")
+        #expect(banner.message == "Montre déchargée ou non portée, ou accès à Apple Santé coupé ? "
+            + "Trois questions suffisent pour estimer ta récupération.")
+    }
+
+    /// Sans aucun signal, l'accès peut avoir été coupé : la bannière offre le diagnostic. Avec un signal reçu, ou Apple Santé
+    /// jamais demandé, elle ne l'offre pas.
+    @Test func theBannerOffersTheAccessCheckOnlyWithoutAnySignal() {
+        #expect(CheckInText.offersAccessCheck(healthRequested: true, missing: Factor.allCases))
+        #expect(!CheckInText.offersAccessCheck(healthRequested: true, missing: [.restingHeartRate, .sleep]))
+        #expect(!CheckInText.offersAccessCheck(healthRequested: false, missing: Factor.allCases))
+    }
+
+    @Test func theDismissLinkNamesAppleHealthWhenItIsNotConnected() {
+        #expect(CheckInText.dismissLabel(healthRequested: false) == "Continuer sans Apple Santé")
+        #expect(CheckInText.dismissLabel(healthRequested: true) == "Je n'ai pas de montre")
     }
 
     @Test func theBannerSaysWhatWasReceivedWhenTheNightIsMissing() {

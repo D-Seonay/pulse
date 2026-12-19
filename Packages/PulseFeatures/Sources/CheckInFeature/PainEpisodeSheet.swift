@@ -126,7 +126,7 @@ enum PainSheetText {
     static var reportTitle: String { String(localized: "J'ai une douleur", bundle: .module) }
     static var editTitle: String { String(localized: "Modifier la douleur", bundle: .module) }
     static var area: String { String(localized: "Où ?", bundle: .module) }
-    static var intensity: String { String(localized: "Comment ?", bundle: .module) }
+    static var intensity: String { String(localized: "Intensité", bundle: .module) }
     static var started: String { String(localized: "Début", bundle: .module) }
     static var healed: String { String(localized: "Guérie", bundle: .module) }
     static var healedOn: String { String(localized: "Guérie le", bundle: .module) }

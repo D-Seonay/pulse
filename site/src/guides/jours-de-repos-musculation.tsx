@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "./sources";
 import type { Guide } from "./types";
 
@@ -67,35 +68,32 @@ export const joursDeRepos: Guide = {
       content: (
         <>
           <p>Ces trois organisations respectent les 48 heures pour chaque muscle :</p>
-          <div className="guide-table">
-            <table>
-              <caption>Exemples de semaines d&apos;entraînement</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Programme</th>
-                  <th scope="col">Jours de séance</th>
-                  <th scope="col">Jours sans musculation</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Corps entier, 3 jours</th>
-                  <td>Lundi, mercredi, vendredi</td>
-                  <td>4</td>
-                </tr>
-                <tr>
-                  <th scope="row">Haut / bas, 4 jours</th>
-                  <td>Lundi haut, mardi bas, jeudi haut, vendredi bas</td>
-                  <td>3</td>
-                </tr>
-                <tr>
-                  <th scope="row">Push / pull / jambes, 6 jours</th>
-                  <td>Push, pull, jambes, push, pull, jambes</td>
-                  <td>1</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Exemples de semaines d'entraînement">
+            <thead>
+              <tr>
+                <th scope="col">Programme</th>
+                <th scope="col">Jours de séance</th>
+                <th scope="col">Jours sans musculation</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Corps entier, 3 jours</th>
+                <td>Lundi, mercredi, vendredi</td>
+                <td>4</td>
+              </tr>
+              <tr>
+                <th scope="row">Haut / bas, 4 jours</th>
+                <td>Lundi haut, mardi bas, jeudi haut, vendredi bas</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <th scope="row">Push / pull / jambes, 6 jours</th>
+                <td>Push, pull, jambes, push, pull, jambes</td>
+                <td>1</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Plus tu as de jours de séance, plus chacune doit rester raisonnable. Six séances par semaine ne marchent que si le
             volume de chaque muscle reste dans le repère de{" "}

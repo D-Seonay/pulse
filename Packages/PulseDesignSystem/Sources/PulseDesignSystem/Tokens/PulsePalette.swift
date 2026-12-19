@@ -64,6 +64,7 @@ public enum PulsePalette {
     public static let mutedLightRGBA = PulseRGBA(hex: 0x68655F)
     public static let text = Color(light: textLightRGBA, dark: textRGBA)
     public static let text2 = Color(light: text2LightRGBA, dark: text2RGBA)
+    /// Jamais en texte sur `surface2` en clair (4,50:1, à la limite), ni avec une opacité en plus : `text2` à la place.
     public static let muted = Color(light: mutedLightRGBA, dark: mutedRGBA)
 
     // Opale : la dalle tramée du score. Une trame de points s'y imprime avec le score : encre noire sur papier en clair,
@@ -104,6 +105,7 @@ public enum PulsePalette {
     public static let goldRGBA = PulseRGBA(hex: 0xEDE3CC)
     public static let goldLightRGBA = PulseRGBA(hex: 0x75623A)
     public static let ok = Color(light: okLightRGBA, dark: okRGBA)
+    /// Jamais en texte sur `surface2` en clair (4,17:1), ni en texte sur son propre fond `warnSoft` : `text2` à la place.
     public static let warn = Color(light: warnLightRGBA, dark: warnRGBA)
     public static let bad = Color(light: badLightRGBA, dark: badRGBA)
     public static let run = Color(light: runLightRGBA, dark: runRGBA)
@@ -114,7 +116,9 @@ public enum PulsePalette {
     public static let runSoft = run.opacity(0.12)
     public static let goldSoft = gold.opacity(0.12)
 
-    /// La seule couleur de l'app : ce qui demande d'agir. Même teinte que `bad`.
+    /// La seule couleur de l'app : ce qui demande d'agir (surmenage, risque, douleur, erreur, suppression). Même teinte que
+    /// `bad`. Jamais pour fêter (records, meilleure série : `gold`), décorer, ni pour un choix voulu comme une série à l'échec
+    /// ou une décharge prévue : un rouge qui fête affaiblit celui qui alerte (issue #331).
     public static let signal = bad
 
     /// La piste allumée d'un interrupteur en sombre : un gris moyen, où le bouton blanc d'iOS se voit (3,85:1) et qui se détache
@@ -128,6 +132,14 @@ public enum PulsePalette {
     public static let muscleOffLightRGBA = PulseRGBA(hex: 0xCFCAC0)
     public static let muscleBody = Color(light: muscleBodyLightRGBA, dark: muscleBodyRGBA)
     public static let muscleOff = Color(light: muscleOffLightRGBA, dark: muscleOffRGBA)
+
+    // Filets et pâles : les opacités d'encre partagées, au lieu de 0,14, 0,16, 0,18 ou 0,2 choisis écran par écran.
+    /// Le filet d'un élément qui ne se touche pas, ou d'un rond d'icône : discret.
+    public static let stroke = ink.opacity(0.16)
+    /// Le filet d'un contrôle (pastille, bouton secondaire) : un cran plus net que `stroke`.
+    public static let strokeStrong = ink.opacity(0.2)
+    /// Le pâle d'un point éteint ou d'une piste (`DotBar`, `DotScale`, `LoadGauge`) : `text2` à 45 %.
+    public static let faint = text2.opacity(0.45)
 
     /// Les couleurs d'ambiance du thème. « Ivoire » (l'ancien ambre) est chaud : encre brun-noir sur papier, blanc cassé sur
     /// noir. « Acier » (l'ancienne améthyste) est froid : encre bleu-noir, blanc bleuté. `accent2` est le gris où le dégradé

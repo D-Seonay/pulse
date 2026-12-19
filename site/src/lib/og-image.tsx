@@ -25,7 +25,8 @@ export const OG_TEXT: Record<Locale, { alt: string; title: [string, string]; cap
 const PAPER = "#efece5";
 const INK = "#141414";
 const MUTED = "#68655f";
-const SIGNAL = "#ff4f2e";
+// Le rouge posé sur le papier, celui de l'app en mode clair (--color-signal-paper de globals.css).
+const SIGNAL = "#c02b08";
 
 /**
  * Open Graph card, drawn at build time. No remote font or image: the icon is

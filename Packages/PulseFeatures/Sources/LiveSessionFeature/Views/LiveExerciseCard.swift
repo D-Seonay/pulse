@@ -107,6 +107,15 @@ struct LiveExerciseCard: View {
         } message: {
             Text(String(localized: "Ses séries sont retirées de la séance.", bundle: .module))
         }
+        .confirmationDialog(String(localized: "Supprimer cette série validée ?", bundle: .module),
+                            isPresented: isConfirmingSetDeletion, titleVisibility: .visible,
+                            presenting: model.setAwaitingDeletion) { set in
+            Button(String(localized: "Supprimer la série", bundle: .module), role: .destructive) {
+                Task { await model.deleteSet(set) }
+            }
+        } message: { _ in
+            Text(String(localized: "Elle est retirée de la séance avec ce qui a été saisi. Ça ne se défait pas.", bundle: .module))
+        }
         .alert(String(localized: "Note", bundle: .module), isPresented: $isEditingNote) {
             TextField(String(localized: "Note de l'exercice", bundle: .module), text: $noteDraft)
             Button(String(localized: "Enregistrer", bundle: .module)) {
@@ -115,6 +124,12 @@ struct LiveExerciseCard: View {
             }
             Button(String(localized: "Annuler", bundle: .module), role: .cancel) {}
         }
+    }
+
+    /// Vrai quand la série validée qui attend sa confirmation est dans cet exercice : une seule carte présente la boîte.
+    private var isConfirmingSetDeletion: Binding<Bool> {
+        Binding(get: { model.setAwaitingDeletion.map { pending in exercise.sets.contains { $0.id == pending } } ?? false },
+                set: { if !$0 { model.cancelSetDeletion() } })
     }
 
     private var details: some View {
@@ -325,7 +340,7 @@ private struct LiveColumnsHeader: View {
             if showsLoad {
                 Text(LiveSetRow.weightColumnTitle(for: loadKind)).frame(width: weightWidth)
             }
-            Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Reps", bundle: .module))
+            Text(tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Rép.", bundle: .module))
                 .frame(width: valueWidth)
             if !showsLoad {
                 Text(PulseUnits.current.distanceSymbol).frame(width: weightWidth)
@@ -335,7 +350,7 @@ private struct LiveColumnsHeader: View {
             }
             Color.clear.frame(width: LiveSetRow.targetHeight, height: 1)
         }
-        .font(.caption2.weight(.semibold))
+        .font(.caption.weight(.semibold))
         .foregroundStyle(PulsePalette.muted)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -348,7 +363,8 @@ private struct LiveColumnsHeader: View {
 private extension View {
     /// Les balayages d'une série. De gauche à droite : valide la série (ou la dévalide), comme la coche ; un balayage complet
     /// suffit. De droite à gauche : supprime, poubelle rouge sur fond sombre. Une série validée ne part pas d'un balayage
-    /// complet : sa suppression ne se défait pas. Un balayage fait ferme l'astuce qui l'explique (issue #100).
+    /// complet et demande une confirmation : sa suppression ne se défait pas (issue #330). Un balayage fait ferme l'astuce qui
+    /// l'explique (issue #100).
     func setSwipeActions(model: LiveSessionModel, set: LiveSet) -> some View {
         let isDone = set.completedAt != nil
         return swipeActions(edge: .leading, allowsFullSwipe: true) {
@@ -366,7 +382,7 @@ private extension View {
         .swipeActions(edge: .trailing, allowsFullSwipe: !isDone) {
             Button(role: .destructive) {
                 LiveSessionTips.performed(.swipeSet)
-                Task { await model.deleteSet(set.id) }
+                Task { await model.requestDeleteSet(set.id) }
             } label: {
                 LiveSwipeIcon("trash", title: String(localized: "Supprimer la série", bundle: .module),
                               color: PulsePalette.signal)

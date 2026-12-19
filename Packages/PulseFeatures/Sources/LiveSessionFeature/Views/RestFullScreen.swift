@@ -73,13 +73,13 @@ struct RestFullScreen: View {
                     if size.width > size.height {
                         HStack(spacing: 32) {
                             ring(rest: rest, now: now, diameter: max(120, min(size.height - 32, size.width * 0.45)))
-                            VStack(spacing: 24) {
+                            VStack(spacing: PulseSpacing.xl) {
                                 nextSet
                                 buttons
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .padding(.vertical, 16)
+                        .padding(.vertical, PulseSpacing.lg)
                     } else {
                         VStack(spacing: 32) {
                             ring(rest: rest, now: now, diameter: portraitDiameter(in: size))
@@ -87,10 +87,10 @@ struct RestFullScreen: View {
                             buttons
                         }
                         .padding(.top, 64)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, PulseSpacing.lg)
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, PulseSpacing.xl)
                 .frame(minHeight: size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -113,7 +113,7 @@ struct RestFullScreen: View {
     @ViewBuilder
     private var nextSet: some View {
         if let title = RestBanner.nextSetTitle(in: model.session) {
-            VStack(spacing: 8) {
+            VStack(spacing: PulseSpacing.sm) {
                 Text(String(localized: "Série suivante", bundle: .module))
                     .pulseEyebrow(PulsePalette.text2)
                 Text(title)
@@ -141,11 +141,11 @@ struct RestFullScreen: View {
     @ViewBuilder
     private var buttons: some View {
         if typeSize.isAccessibilitySize {
-            VStack(spacing: 12) { buttonRow }
+            VStack(spacing: PulseSpacing.md) { buttonRow }
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { buttonRow }
-                VStack(spacing: 12) { buttonRow }
+                HStack(spacing: PulseSpacing.md) { buttonRow }
+                VStack(spacing: PulseSpacing.md) { buttonRow }
             }
         }
     }
@@ -171,8 +171,8 @@ struct RestFullScreen: View {
                 .foregroundStyle(isProminent ? Color(palette.accentInk) : PulsePalette.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, minHeight: 72)
+                .padding(.horizontal, PulseSpacing.lg)
+                .frame(maxWidth: .infinity, minHeight: PulseMetrics.heroControl)
                 .background(isProminent ? AnyShapeStyle(Color(palette.accent)) : AnyShapeStyle(PulsePalette.surface2),
                             in: Capsule())
                 .contentShape(Capsule())
@@ -196,7 +196,7 @@ struct RestFullScreen: View {
                 .contentShape(Circle())
         }
         .buttonStyle(LivePressStyle(pressedScale: 0.9))
-        .padding(16)
+        .padding(PulseSpacing.lg)
         .accessibilityLabel(Self.closeLabel)
         .accessibilityIdentifier(LiveSessionIdentifiers.restFullScreenClose)
     }
@@ -206,7 +206,7 @@ struct RestFullScreen: View {
         Capsule()
             .fill(PulsePalette.text2.opacity(0.5))
             .frame(width: 40, height: 5)
-            .padding(.top, 8)
+            .padding(.top, PulseSpacing.sm)
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
     }

@@ -137,6 +137,22 @@
         }
       }
     },
+    "Activable plus tard dans Profil › Paramètres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can turn it on later in Profile › Settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activable plus tard dans Profil › Paramètres."
+          }
+        }
+      }
+    },
     "Adopter %@" : {
       "localizations" : {
         "en" : {
@@ -233,22 +249,6 @@
         }
       }
     },
-    "Autre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autre"
-          }
-        }
-      }
-    },
     "Barres, machines, poulies" : {
       "localizations" : {
         "en" : {
@@ -329,6 +329,102 @@
         }
       }
     },
+    "Continuer sans Apple Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue without Apple Health"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer sans Apple Santé"
+          }
+        }
+      }
+    },
+    "Entre un poids entre %@ et %@ %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a weight between %1$@ and %2$@ %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre un poids entre %@ et %@ %@."
+          }
+        }
+      }
+    },
+    "Entre une taille entre %lld et %lld centimètres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enter a height between %1$lld and %2$lld centimeters."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entre une taille entre %lld et %lld centimètres."
+          }
+        }
+      }
+    },
+    "Non précisé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not specified"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non précisé"
+          }
+        }
+      }
+    },
+    "Notifications refusées. Activables plus tard dans Profil › Paramètres." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications declined. You can turn them on later in Profile › Settings."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notifications refusées. Activables plus tard dans Profil › Paramètres."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête. Apple Santé ne dit pas à Pulse si l'accès est refusé : vérifie-le dans Santé → Partage → Apps → Pulse." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse doesn't have enough nights to measure your recovery. Your answers give a first estimate, which a measured score will replace once your baseline is ready. Apple Health doesn't tell Pulse if access is denied: check it in Health → Sharing → Apps → Pulse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête. Apple Santé ne dit pas à Pulse si l'accès est refusé : vérifie-le dans Santé → Partage → Apps → Pulse."
+          }
+        }
+      }
+    },
     "cm" : {
       "localizations" : {
         "en" : {
@@ -373,22 +469,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Continuer"
-          }
-        }
-      }
-    },
-    "Continuer sans montre" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continue without a watch"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Continuer sans montre"
           }
         }
       }
@@ -806,22 +886,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse l'adapte à ton matériel, à tes douleurs et à tes jours de repos."
-          }
-        }
-      }
-    },
-    "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse doesn't have enough nights to measure your recovery. Your answers give a first estimate, which a measured score will replace once your baseline is ready."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pulse n'a pas assez de nuits pour mesurer ta récupération. Tes réponses donnent une première estimation, qu'un score mesuré remplacera dès que ta ligne de base sera prête."
           }
         }
       }
