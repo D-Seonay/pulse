@@ -11,6 +11,8 @@ export function proxy(request: NextRequest) {
   const english = pathname.startsWith("/en/");
   const slug = pathname.slice(english ? "/en/guides/".length : "/guides/".length).replace(/\/$/, "");
   if (GUIDE_SLUGS[english ? "en" : "fr"].includes(slug)) return NextResponse.next();
+  // L'image de partage de la page des guides (app/(fr)/guides/opengraph-image.tsx), servie à côté des guides.
+  if (/^opengraph-image(-[a-z0-9]+)?$/.test(slug)) return NextResponse.next();
   return NextResponse.rewrite(new URL("/_guide-introuvable", request.url));
 }
 

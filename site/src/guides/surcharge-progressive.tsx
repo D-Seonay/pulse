@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "./sources";
 import type { Guide } from "./types";
 
@@ -44,45 +45,42 @@ export const surchargeProgressive: Guide = {
             Prends un développé couché en 3 séries de 8 à 12 répétitions, à 60 kg. Tu ajoutes des répétitions jusqu&apos;à
             ce que toutes tes séries touchent 12, puis tu montes la charge :
           </p>
-          <div className="guide-table">
-            <table>
-              <caption>Exemple de double progression au développé couché</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Séance</th>
-                  <th scope="col">Charge</th>
-                  <th scope="col">Répétitions</th>
-                  <th scope="col">Ensuite</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">1</th>
-                  <td>60 kg</td>
-                  <td>12, 10, 9</td>
-                  <td>Même charge</td>
-                </tr>
-                <tr>
-                  <th scope="row">2</th>
-                  <td>60 kg</td>
-                  <td>12, 11, 10</td>
-                  <td>Même charge</td>
-                </tr>
-                <tr>
-                  <th scope="row">3</th>
-                  <td>60 kg</td>
-                  <td>12, 12, 12</td>
-                  <td>+2,5 kg</td>
-                </tr>
-                <tr>
-                  <th scope="row">4</th>
-                  <td>62,5 kg</td>
-                  <td>10, 9, 8</td>
-                  <td>On remonte vers 12</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Exemple de double progression au développé couché">
+            <thead>
+              <tr>
+                <th scope="col">Séance</th>
+                <th scope="col">Charge</th>
+                <th scope="col">Répétitions</th>
+                <th scope="col">Ensuite</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1</th>
+                <td>60 kg</td>
+                <td>12, 10, 9</td>
+                <td>Même charge</td>
+              </tr>
+              <tr>
+                <th scope="row">2</th>
+                <td>60 kg</td>
+                <td>12, 11, 10</td>
+                <td>Même charge</td>
+              </tr>
+              <tr>
+                <th scope="row">3</th>
+                <td>60 kg</td>
+                <td>12, 12, 12</td>
+                <td>+2,5 kg</td>
+              </tr>
+              <tr>
+                <th scope="row">4</th>
+                <td>62,5 kg</td>
+                <td>10, 9, 8</td>
+                <td>On remonte vers 12</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Ajouter une répétition, c&apos;est déjà progresser. La charge ne monte que quand la fourchette est remplie, ce qui
             évite de grimper trop vite et de casser la technique.

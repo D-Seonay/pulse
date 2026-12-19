@@ -1,5 +1,7 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 import { assertPublishable, CONTACT_EMAIL, PUBLIC_PAGE_REDIRECTS } from "./src/lib/config";
+import { listEnglishScreens } from "./src/lib/english-screens";
 import { securityHeaders } from "./src/lib/security-headers";
 
 // Fait échouer le build de production Vercel tant que CONTACT_EMAIL est vide.
@@ -7,6 +9,11 @@ assertPublishable(process.env, CONTACT_EMAIL);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  env: {
+    // Les captures anglaises déjà posées dans public/screens/en/ : la page anglaise les montre à la place des
+    // françaises (src/lib/screens.ts).
+    PULSE_EN_SCREENS: listEnglishScreens(path.join(process.cwd(), "public")).join(","),
+  },
   experimental: {
     // Une mise en page racine par langue (app/(fr), app/(en)) : la page 404 est globale, avec son propre document.
     globalNotFound: true,

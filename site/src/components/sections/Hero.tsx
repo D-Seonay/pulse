@@ -8,6 +8,7 @@ import { PulseTrace } from "@/components/visual/PulseTrace";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
 import { APP_STORE_LIVE } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
+import { capture } from "@/lib/screens";
 import { HeroDarkroom } from "./HeroDarkroom";
 
 /** Delay before an element starts to emerge, on the hero clock (see globals.css). */
@@ -45,22 +46,19 @@ function PhoneFan({ locale }: { locale: Locale }) {
   return (
     <div className="hero-fan relative mx-auto flex items-start justify-center">
       <PhoneFrame
-        src="/screens/stats.jpg"
-        alt={copy.statsAlt}
+        {...capture("stats", locale, copy.statsAlt)}
         sizes="(min-width: 1024px) 270px, 45vw"
         className="fan-side dev-fan"
         style={{ "--fan": "translateX(calc(var(--w) * -0.64)) rotate(-7deg)", ...at(1.3) } as CSSProperties}
       />
       <PhoneFrame
-        src="/screens/planning.jpg"
-        alt={copy.planningAlt}
+        {...capture("planning", locale, copy.planningAlt)}
         sizes="(min-width: 1024px) 270px, 45vw"
         className="fan-side dev-fan"
         style={{ "--fan": "translateX(calc(var(--w) * 0.64)) rotate(7deg)", ...at(1.42) } as CSSProperties}
       />
       <PhoneFrame
-        src="/screens/today.jpg"
-        alt={todayScreenAlt(locale)}
+        {...capture("today", locale, todayScreenAlt(locale))}
         priority
         sizes="(min-width: 1024px) 320px, 55vw"
         className="fan-center dev-fan"
@@ -90,7 +88,7 @@ export function Hero({ locale = "fr" }: { locale?: Locale } = {}) {
           className="dev-emerge inline-flex items-center gap-2 rounded-full border border-rule bg-paper/70 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-muted"
           style={at(0.9)}
         >
-          <span aria-hidden="true" className="size-2 rounded-full bg-signal" />
+          <span aria-hidden="true" className="size-2 rounded-full bg-signal-paper" />
           {APP_STORE_LIVE ? copy.available : copy.soon}
         </p>
 
@@ -113,14 +111,16 @@ export function Hero({ locale = "fr" }: { locale?: Locale } = {}) {
           {copy.lead}
         </p>
 
-        <div
-          className="dev-emerge mt-7 flex flex-col items-center justify-center gap-x-9 gap-y-5 sm:mt-8 sm:flex-row"
-          style={at(1.22)}
-        >
-          <AppStoreBadge locale={locale} height={48} placement="hero" />
+        <div className="mt-7 flex flex-col items-center justify-center gap-x-9 gap-y-5 sm:mt-8 sm:flex-row">
+          {/* Le badge n'attend pas le développement : un fondu seul, entièrement visible à 0,6 s (globals.css). */}
+          <div className="dev-badge flex flex-col items-center gap-4">
+            <AppStoreBadge locale={locale} height={48} placement="hero" />
+            {copy.storeNote && <p className="max-w-[32ch] text-[13px] leading-snug text-muted">{copy.storeNote}</p>}
+          </div>
           <a
             href="#score"
-            className="focus-ring rounded-sm text-[15px] font-medium text-ink underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink"
+            className="dev-emerge focus-ring rounded-sm text-[15px] font-medium text-ink underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink"
+            style={at(1.22)}
           >
             {copy.scoreLink}
           </a>

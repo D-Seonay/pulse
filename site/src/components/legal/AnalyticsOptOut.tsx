@@ -75,7 +75,7 @@ export function AnalyticsOptOut({ locale = "fr" }: { locale?: Locale }) {
         <button
           type="button"
           onClick={() => writeState(state === "counted")}
-          className="focus-ring rounded-full border border-ink/80 px-4 py-1.5 text-[14px] font-medium transition-colors hover:bg-ink hover:text-paper"
+          className="focus-ring inline-flex min-h-11 items-center rounded-full border border-ink/80 px-5 text-[14px] font-medium transition-colors hover:bg-ink hover:text-paper"
         >
           {state === "counted" ? copy.optOut : copy.optIn}
         </button>

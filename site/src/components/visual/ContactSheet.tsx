@@ -7,16 +7,17 @@ import { useReducedMotion } from "@/components/motion/useReducedMotion";
 import { COPY } from "@/components/sections/copy";
 import { todayScreenAlt } from "@/components/sections/features-data";
 import type { Locale } from "@/lib/i18n";
+import { capture, type ScreenName } from "@/lib/screens";
 
 /** The five raw captures, in the order of the roll, described in the language of the page. */
-export const contactFrames = (locale: Locale) => {
+export const contactFrames = (locale: Locale, english?: readonly ScreenName[]) => {
   const alt = COPY[locale].features.frames;
   return [
-    { src: "/screens/today.jpg", alt: todayScreenAlt(locale) },
-    { src: "/screens/workout.jpg", alt: alt.workout },
-    { src: "/screens/planning.jpg", alt: alt.planning },
-    { src: "/screens/stats.jpg", alt: alt.stats },
-    { src: "/screens/profile.jpg", alt: alt.profile },
+    capture("today", locale, todayScreenAlt(locale), english),
+    capture("workout", locale, alt.workout, english),
+    capture("planning", locale, alt.planning, english),
+    capture("stats", locale, alt.stats, english),
+    capture("profile", locale, alt.profile, english),
   ];
 };
 
@@ -81,7 +82,8 @@ export function ContactSheet({ className, locale = "fr" }: { className?: string;
         <span aria-hidden="true" className="crop-mark -bottom-4 -left-4 -scale-y-100" />
         <span aria-hidden="true" className="crop-mark -right-4 -bottom-4 -scale-100" />
 
-        <div className="film-strip">
+        {/* La pellicule reste celle du mode clair, sombre de toute façon (globals.css, .scheme-light). */}
+        <div className="film-strip scheme-light">
           <div aria-hidden="true" className="film-perfs" />
           <ol className="film-frames">
             {frames.map((frame, index) => {

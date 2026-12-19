@@ -12,7 +12,7 @@ export function GuidesTeaser({ locale = "fr" }: { locale?: Locale } = {}) {
   const copy = GUIDE_COPY[locale];
   const featured = FEATURED.map((key) => guideByKey(key, locale)).filter((guide): guide is Guide => guide !== undefined);
   return (
-    <section id="guides" aria-labelledby="guides-title" className="scroll-mt-20 border-t border-rule">
+    <section id="guides" aria-labelledby="guides-title" className="scroll-mt-20 border-b border-rule">
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28">
         <p className="font-mono text-[11px] tracking-[0.18em] text-muted uppercase">{copy.guides}</p>
         <h2

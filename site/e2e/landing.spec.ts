@@ -264,7 +264,18 @@ test.describe("English version", () => {
     expect(await (await request.get("/en/legal")).text()).toContain('lang="en"');
     const missing = await request.get("/en/nope");
     expect(missing.status()).toBe(404);
-    expect(await missing.text()).toContain("Pas de pouls sur cette page.");
+    // La page 404 globale ne connaît pas l'adresse demandée : elle parle les deux langues.
+    const page404 = await missing.text();
+    expect(page404).toContain("Pas de pouls sur cette page.");
+    expect(page404).toMatch(/<section lang="en"[^>]*>[\s\S]*No pulse on this page\./);
+  });
+
+  test("the language switch of a legal notice leads to the other legal notice", async ({ page }) => {
+    await page.goto("/mentions-legales");
+    await page.getByRole("contentinfo").getByRole("link", { name: "English" }).click();
+    await expect(page).toHaveURL(/\/en\/legal$/);
+    await page.getByRole("contentinfo").getByRole("link", { name: "Français" }).click();
+    await expect(page).toHaveURL(/\/mentions-legales$/);
   });
 
   for (const [path, destination] of [
@@ -282,6 +293,17 @@ test.describe("English version", () => {
 });
 
 test.describe("guides", () => {
+  test("the guides pages and the legal notices carry a share image that answers", async ({ request }) => {
+    for (const path of ["/guides", "/en/guides", "/mentions-legales", "/en/legal"]) {
+      const html = await (await request.get(path)).text();
+      const image = html.match(/<meta property="og:image" content="([^"]+)"/)?.[1];
+      expect(image, path).toBeTruthy();
+      const response = await request.get(new URL(image!).pathname);
+      expect(response.status(), image).toBe(200);
+      expect(response.headers()["content-type"]).toContain("image/png");
+    }
+  });
+
   test("an unknown guide answers 404, in both languages", async ({ request }) => {
     expect((await request.get("/guides/n-existe-pas")).status()).toBe(404);
     expect((await request.get("/en/guides/does-not-exist")).status()).toBe(404);
