@@ -73,6 +73,11 @@ public enum RunText {
         }
     }
 
+    /// Le message de la confirmation de « Bloc suivant » : « « Effort 3/8 » se termine maintenant. »
+    static func intervalSkipMessage(_ title: String) -> String {
+        String(localized: "« \(title) » se termine maintenant.", bundle: .module)
+    }
+
     /// « Ensuite : Récupération, 1 min 30 ».
     static func intervalNext(_ block: IntervalBlock, repetitions: Int) -> String {
         let title = PulseIntervalText.title(block, repetitions: repetitions)

@@ -33,18 +33,18 @@
         }
       }
     },
-    "Comment ?" : {
+    "Continuer sans Apple Santé" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "How bad?"
+            "value" : "Continue without Apple Health"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment ?"
+            "value" : "Continuer sans Apple Santé"
           }
         }
       }
@@ -145,6 +145,22 @@
         }
       }
     },
+    "Intensité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensity"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intensité"
+          }
+        }
+      }
+    },
     "J'ai une douleur" : {
       "localizations" : {
         "en" : {
@@ -205,6 +221,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Modifier la douleur"
+          }
+        }
+      }
+    },
+    "Montre déchargée ou non portée, ou accès à Apple Santé coupé ? Trois questions suffisent pour estimer ta récupération." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Watch out of battery or not worn, or Apple Health access turned off? Three questions are enough to estimate your recovery."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Montre déchargée ou non portée, ou accès à Apple Santé coupé ? Trois questions suffisent pour estimer ta récupération."
+          }
+        }
+      }
+    },
+    "Ouvre le diagnostic Apple Santé" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens the Apple Health diagnostics"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le diagnostic Apple Santé"
           }
         }
       }
@@ -285,6 +333,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer cette douleur ? Elle disparaît de l'historique."
+          }
+        }
+      }
+    },
+    "Vérifier l'accès" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check access"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier l'accès"
           }
         }
       }
@@ -669,22 +733,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas de données de nuit"
-          }
-        }
-      }
-    },
-    "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Watch out of battery or not worn? Three questions are enough to estimate your recovery."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Montre déchargée ou non portée ? Trois questions suffisent pour estimer ta récupération."
           }
         }
       }

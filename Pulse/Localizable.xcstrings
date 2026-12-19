@@ -1,6 +1,22 @@
 {
   "sourceLanguage" : "fr",
   "strings" : {
+    "Tape %@ pour confirmer" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type %@ to confirm"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tape %@ pour confirmer"
+          }
+        }
+      }
+    },
     "·" : {
       "localizations" : {
         "en" : {
@@ -863,22 +879,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les entraînements de musculation que Pulse y a enregistrés, et leur énergie."
-          }
-        }
-      }
-    },
-    "Tapez %@ pour confirmer" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Type %@ to confirm"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tapez %@ pour confirmer"
           }
         }
       }

@@ -6,8 +6,8 @@ import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
-/// La vue Charge (spec M7 §6) : aiguë, chronique et ratio du jour, la courbe du ratio et son bilan, la charge par discipline,
-/// puis les totaux de la période.
+/// La vue Charge (spec M7 §6) : aiguë (« 7 derniers jours »), chronique (« Moyenne sur 28 jours ») et ratio du jour, la courbe
+/// du ratio et son bilan, la charge par discipline, puis les totaux de la période.
 struct LoadSection: View {
     let load: LoadStats
     let window: StatsWindow
@@ -16,8 +16,9 @@ struct LoadSection: View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
             // Avant 28 jours d'historique, la carte du ratio le dit seule : trois tuiles vides répéteraient la même phrase.
             if load.daysUntilRatio == nil || load.today != nil {
-                // Les trois chiffres du jour sur une seule ligne.
-                StatsTileGrid(tiles: tiles, columns: 3)
+                // Les trois chiffres du jour sur une seule ligne, leurs titres sur deux lignes au plus.
+                StatsTileGrid(tiles: tiles, columns: 3, compactTitleLines: 2)
+                StatsNote(text: String(localized: "Ratio aigu / chronique = 7 derniers jours ÷ moyenne sur 28 jours.", bundle: .module))
             }
             LoadRatioCard(load: load, window: window)
             LoadBarsCard(bars: load.bars, totals: load.totals, window: window)
@@ -36,14 +37,15 @@ struct LoadSection: View {
             acuteSpoken.append(String(localized: "\(change) par rapport à la semaine passée", bundle: .module))
         }
         return [
-            StatsTileContent(title: String(localized: "Aiguë, 7 j", bundle: .module),
+            // La charge aiguë : la somme des 7 derniers jours, aujourd'hui compris.
+            StatsTileContent(title: String(localized: "7 derniers jours", bundle: .module),
                              value: today.map { StatsText.number($0.acute) }, details: acuteDetails, emptyReason: reason,
-                             spokenTitle: String(localized: "Charge aiguë, 7 jours", bundle: .module), spokenDetails: acuteSpoken),
-            StatsTileContent(title: String(localized: "Chron., 28 j", bundle: .module),
+                             spokenTitle: String(localized: "Charge des 7 derniers jours", bundle: .module), spokenDetails: acuteSpoken),
+            // La charge chronique : la somme des 28 derniers jours divisée par 4, une semaine moyenne.
+            StatsTileContent(title: String(localized: "Moyenne sur 28 jours", bundle: .module),
                              value: today.map { StatsText.number($0.chronic) },
                              details: [String(localized: "par semaine", bundle: .module)], emptyReason: reason,
-                             spokenTitle: String(localized: "Charge chronique, 28 jours", bundle: .module),
-                             spokenDetails: [String(localized: "moyenne par semaine", bundle: .module)]),
+                             spokenTitle: String(localized: "Charge moyenne sur 28 jours", bundle: .module)),
             StatsTileContent(title: String(localized: "Ratio", bundle: .module),
                              value: today.map { PulseFormat.decimal($0.ratio, maxFractionDigits: 2) },
                              details: today.map { [Self.zoneTitle($0.zone)] } ?? [], emptyReason: reason,
@@ -145,6 +147,20 @@ private struct LoadRatioCard: View {
                           yEnd: .value(String(localized: "Haut de la zone optimale", bundle: .module), 1.3))
                 .foregroundStyle(StatsInk.zone)
                 .accessibilityHidden(true)
+            // Le fond pâle ne se voit pas seul (1,15:1) : ses deux bords sont tracés à 3:1 et la zone est nommée, comme le risque.
+            ForEach([0.8, 1.3], id: \.self) { edge in
+                RuleMark(y: .value(String(localized: "Zone optimale", bundle: .module), edge))
+                    .foregroundStyle(StatsInk.light)
+                    .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                    .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                        if edge == 1.3 {
+                            Text(String(localized: "0,8–1,3 optimal", bundle: .module))
+                                .pulseEyebrow(PulsePalette.text2)
+                                .accessibilityHidden(true)
+                        }
+                    }
+                    .accessibilityHidden(true)
+            }
             RuleMark(y: .value(String(localized: "Risque", bundle: .module), 1.5))
                 .foregroundStyle(PulsePalette.signal)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))

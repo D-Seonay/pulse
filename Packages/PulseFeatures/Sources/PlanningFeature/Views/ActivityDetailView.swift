@@ -70,7 +70,7 @@ struct ActivityDetailView: View {
                     routeSection(track)
                 }
                 Section {
-                    Picker(String(localized: "RPE ressenti", bundle: .module), selection: $model.rpe) {
+                    Picker(String(localized: "Effort ressenti, de 1 à 10", bundle: .module), selection: $model.rpe) {
                         Text(String(localized: "—", bundle: .module))
                             .accessibilityLabel(String(localized: "Non renseigné", bundle: .module))
                             .tag(Double?.none)
@@ -83,7 +83,7 @@ struct ActivityDetailView: View {
                 } header: {
                     Text(String(localized: "Ressenti", bundle: .module))
                 } footer: {
-                    Text(String(localized: "Le RPE ressenti remplace le RPE estimé dans ta charge d'entraînement.", bundle: .module))
+                    Text(String(localized: "L'effort ressenti remplace l'effort estimé dans ta charge d'entraînement.", bundle: .module))
                 }
                 .listRowBackground(PulsePalette.surface)
                 if let photos = model.photos {

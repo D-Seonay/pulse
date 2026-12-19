@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "../sources";
 import type { Guide } from "../types";
 
@@ -65,35 +66,32 @@ export const restDaysEn: Guide = {
       content: (
         <>
           <p>These three splits all keep 48 hours for each muscle:</p>
-          <div className="guide-table">
-            <table>
-              <caption>Sample training weeks</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Program</th>
-                  <th scope="col">Training days</th>
-                  <th scope="col">Days without lifting</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Full body, 3 days</th>
-                  <td>Monday, Wednesday, Friday</td>
-                  <td>4</td>
-                </tr>
-                <tr>
-                  <th scope="row">Upper / lower, 4 days</th>
-                  <td>Monday upper, Tuesday lower, Thursday upper, Friday lower</td>
-                  <td>3</td>
-                </tr>
-                <tr>
-                  <th scope="row">Push / pull / legs, 6 days</th>
-                  <td>Push, pull, legs, push, pull, legs</td>
-                  <td>1</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Sample training weeks">
+            <thead>
+              <tr>
+                <th scope="col">Program</th>
+                <th scope="col">Training days</th>
+                <th scope="col">Days without lifting</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Full body, 3 days</th>
+                <td>Monday, Wednesday, Friday</td>
+                <td>4</td>
+              </tr>
+              <tr>
+                <th scope="row">Upper / lower, 4 days</th>
+                <td>Monday upper, Tuesday lower, Thursday upper, Friday lower</td>
+                <td>3</td>
+              </tr>
+              <tr>
+                <th scope="row">Push / pull / legs, 6 days</th>
+                <td>Push, pull, legs, push, pull, legs</td>
+                <td>1</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             The more training days you have, the more reasonable each one must stay. Six sessions a week only work if the
             volume for each muscle stays within{" "}

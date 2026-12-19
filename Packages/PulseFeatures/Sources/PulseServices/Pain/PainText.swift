@@ -79,9 +79,11 @@ extension PainIntensity {
 }
 
 extension PainFollowUpAnswer {
-    /// « Guéri », « Un peu mieux », « Pareil ou pire ».
-    public var label: String {
+    /// « Guéri », « Un peu mieux », « Pareil ou pire » : la réponse à « Ton genou, ça va mieux ? ». « Guéri » s'accorde avec la
+    /// zone de la question : « Guérie » pour l'épaule.
+    public func label(for area: PainArea) -> String {
         switch self {
+        case .healed where area == .shoulders: String(localized: "Guérie", bundle: .module)
         case .healed: String(localized: "Guéri", bundle: .module)
         case .better: String(localized: "Un peu mieux", bundle: .module)
         case .same: String(localized: "Pareil ou pire", bundle: .module)

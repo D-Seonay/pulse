@@ -19,6 +19,20 @@ public struct CheckInHealthOffer {
     }
 }
 
+private struct CheckInHealthCheckKey: EnvironmentKey {
+    static var defaultValue: (() -> Void)? { nil }
+}
+
+extension EnvironmentValues {
+    /// « Vérifier l'accès » de la bannière « Pas de données de nuit » : l'app y ouvre son diagnostic Apple Santé (celui des
+    /// Paramètres). Passé par l'environnement, sans traverser les écrans qui posent le check-in ; `nil` (aperçus, onboarding) :
+    /// la bannière n'offre pas le lien.
+    public var checkInHealthCheck: (() -> Void)? {
+        get { self[CheckInHealthCheckKey.self] }
+        set { self[CheckInHealthCheckKey.self] = newValue }
+    }
+}
+
 /// Le check-in sans montre : trois questions, l'estimation en direct, puis la validation.
 @MainActor
 public struct CheckInView: View {
@@ -29,15 +43,18 @@ public struct CheckInView: View {
     private let healthOffer: CheckInHealthOffer?
     private let missing: [Factor]
     private let onSubmit: (CheckInAnswers) -> Void
-    /// « Je n'ai pas de montre » touché sur la bannière, ou l'interrupteur de Réglages → Apple Santé.
+    /// « Je n'ai pas de montre » (ou « Continuer sans Apple Santé ») touché sur la bannière, ou l'interrupteur de Réglages →
+    /// Apple Santé.
     @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
+    @Environment(\.checkInHealthCheck) private var healthCheck
 
     /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres.
     /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
     /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
-    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit ». La bannière offre « Je n'ai
-    /// pas de montre », qui la masque pour de bon. `missing` : les facteurs que la nuit n'a pas fournis, pour que la bannière dise
-    /// ce qui a été reçu et ce qui manque.
+    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit », avec « Vérifier l'accès »
+    /// quand l'app le fournit (`checkInHealthCheck`). La bannière offre « Je n'ai pas de montre » (« Continuer sans Apple
+    /// Santé » quand il n'est pas connecté), qui la masque pour de bon. `missing` : les facteurs que la nuit n'a pas fournis,
+    /// pour que la bannière dise ce qui a été reçu et ce qui manque.
     public init(form: CheckInForm, scrollable: Bool = true, errorMessage: String? = nil, isSubmitting: Bool = false,
                 healthOffer: CheckInHealthOffer? = nil, missing: [Factor] = Factor.allCases,
                 onSubmit: @escaping (CheckInAnswers) -> Void) {
@@ -88,11 +105,12 @@ public struct CheckInView: View {
     }
 
     private var banner: some View {
-        let text = CheckInText.banner(healthRequested: healthOffer == nil, missing: missing)
+        let healthRequested = healthOffer == nil
+        let text = CheckInText.banner(healthRequested: healthRequested, missing: missing)
         return ObsidianCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
-                    Image(systemName: CheckInText.bannerSymbol(healthRequested: healthOffer == nil, missing: missing))
+                    Image(systemName: CheckInText.bannerSymbol(healthRequested: healthRequested, missing: missing))
                         .font(.title2)
                         .foregroundStyle(PulsePalette.warn)
                         .accessibilityHidden(true)
@@ -107,20 +125,25 @@ public struct CheckInView: View {
                 if let healthOffer, let connect = healthOffer.connect {
                     connectButton(healthOffer, action: connect)
                 }
-                noWatchButton
+                if let healthCheck, CheckInText.offersAccessCheck(healthRequested: healthRequested, missing: missing) {
+                    Button(String(localized: "Vérifier l'accès", bundle: .module), action: healthCheck)
+                        .buttonStyle(SecondaryButtonStyle())
+                        .accessibilityHint(String(localized: "Ouvre le diagnostic Apple Santé", bundle: .module))
+                }
+                noWatchButton(healthRequested: healthRequested)
             }
         }
     }
 
-    /// « Je n'ai pas de montre » : discret, sous la bannière. La bannière disparaît et ne revient plus, le check-in reste ; le
-    /// focus perdu, VoiceOver dit où la remettre.
-    private var noWatchButton: some View {
+    /// « Je n'ai pas de montre », ou « Continuer sans Apple Santé » quand il n'est pas connecté : discret, sous la bannière. La
+    /// bannière disparaît et ne revient plus, le check-in reste ; le focus perdu, VoiceOver dit où la remettre.
+    private func noWatchButton(healthRequested: Bool) -> some View {
         Button {
             noWatch = true
             PulseAnnouncement.post(String(localized: "Bannière masquée. Tu peux la remettre dans Réglages, Apple Santé.",
                                           bundle: .module))
         } label: {
-            Text(String(localized: "Je n'ai pas de montre", bundle: .module))
+            Text(CheckInText.dismissLabel(healthRequested: healthRequested))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(PulsePalette.text2)
                 .underline()
@@ -249,6 +272,7 @@ public struct CheckInQuestions: View {
             Text(String(localized: "Réponds aux trois questions", bundle: .module))
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.opalMuted)
+                .opalClearing()
         }
     }
 
@@ -263,6 +287,11 @@ public struct CheckInQuestions: View {
 
 #Preview("Vide") {
     CheckInView(form: CheckInForm(), onSubmit: { _ in })
+}
+
+#Preview("Pas de données de nuit, vérifier l'accès") {
+    CheckInView(form: CheckInForm(), onSubmit: { _ in })
+        .environment(\.checkInHealthCheck, {})
 }
 
 #Preview("Apple Santé jamais demandé") {

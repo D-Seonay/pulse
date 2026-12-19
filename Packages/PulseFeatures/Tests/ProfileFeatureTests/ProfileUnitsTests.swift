@@ -18,6 +18,11 @@ struct ProfileUnitsTests {
         #expect(ProfileUnits.weightText(kilograms: 78.4, units: kilos) == "78,4")
     }
 
+    @Test func theWeighInPromptFollowsTheUnit() {
+        #expect(ProfileUnits.weighInPrompt(units: kilos) == "78,4")
+        #expect(ProfileUnits.weighInPrompt(units: pounds) == "172,8")
+    }
+
     @Test func weighInBoundsAndMessagesFollowTheUnit() {
         #expect(ProfileUnits.weighInBounds(units: pounds) == (45, 881))
         #expect(ProfileUnits.invalidWeightMessage(units: pounds) == "Entre un poids entre 45 et 881 livres.")

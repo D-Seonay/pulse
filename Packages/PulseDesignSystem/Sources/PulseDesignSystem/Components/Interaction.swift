@@ -15,11 +15,13 @@ public struct PressableButtonStyle: ButtonStyle {
 
 private struct PressableBody: View {
     let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
-            .opacity(configuration.isPressed ? 0.88 : 1)
+            // Désactivée, la carte s'estompe comme les autres contrôles : on voit qu'elle ne s'ouvrira pas.
+            .opacity(isEnabled ? (configuration.isPressed ? 0.88 : 1) : PulseMetrics.disabledOpacity)
             .pulseAnimation(.spring(response: 0.28, dampingFraction: 0.7), value: configuration.isPressed)
             .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, pressed in pressed }
     }
@@ -28,22 +30,40 @@ private struct PressableBody: View {
 // MARK: - Pastille d'action
 
 /// Une petite action en pastille (« Lancer », « + Nouvelle », « Mon programme ») : `prominent` la remplit de l'accent, sinon
-/// elle est cernée d'un filet. Cible d'au moins 44 pt de haut.
+/// elle est cernée d'un filet. Cible d'au moins 44 pt de haut. C'est aussi le corps des pilules de choix (`ChoicePills`,
+/// `ScalePills`) : une seule pastille dans l'app, la sélection y est la pastille pleine.
 public struct PillButtonStyle: ButtonStyle {
     private let prominent: Bool
+    /// La hauteur à l'œil : 36 pour une action, 44 pour une pilule de choix. La cible fait toujours 44 pt au moins.
+    private let height: CGFloat
+    /// Vrai dans une échelle : la pastille prend sa part de la ligne au lieu de la largeur de son texte.
+    private let fillsWidth: Bool
+    /// Faux pour une pilule de choix, qui confirme déjà la sélection par son propre retour haptique.
+    private let pressFeedback: Bool
 
     public init(prominent: Bool = false) {
+        self.init(prominent: prominent, height: 36, fillsWidth: false, pressFeedback: true)
+    }
+
+    init(prominent: Bool, height: CGFloat, fillsWidth: Bool, pressFeedback: Bool) {
         self.prominent = prominent
+        self.height = height
+        self.fillsWidth = fillsWidth
+        self.pressFeedback = pressFeedback
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        PillBody(configuration: configuration, prominent: prominent)
+        PillBody(configuration: configuration, prominent: prominent, height: height, fillsWidth: fillsWidth,
+                 pressFeedback: pressFeedback)
     }
 }
 
 private struct PillBody: View {
     let configuration: ButtonStyleConfiguration
     let prominent: Bool
+    let height: CGFloat
+    let fillsWidth: Bool
+    let pressFeedback: Bool
     @Environment(\.pulseTheme) private var theme
     @Environment(\.isEnabled) private var isEnabled
 
@@ -54,22 +74,24 @@ private struct PillBody: View {
             // Jamais tronquée : le texte passe à la ligne quand la place manque, et la pastille grandit en hauteur.
             .fixedSize(horizontal: false, vertical: true)
             .foregroundStyle(prominent ? Color(palette.accentInk) : PulsePalette.text)
-            .padding(.horizontal, 16)
-            .frame(minWidth: 44, minHeight: 36)
+            .padding(.horizontal, fillsWidth ? 0 : PulseSpacing.lg)
+            .frame(minWidth: PulseMetrics.minTapTarget, maxWidth: fillsWidth ? .infinity : nil, minHeight: height)
             .background {
                 if prominent {
                     Capsule().fill(Color(palette.accent))
                 } else {
-                    Capsule().strokeBorder(PulsePalette.ink.opacity(0.2), lineWidth: 1)
+                    Capsule().strokeBorder(PulsePalette.strokeStrong, lineWidth: 1)
                 }
             }
-            // La pastille est plus basse que 44 pt à l'œil, sa cible ne l'est pas.
-            .padding(.vertical, 4)
+            // Plus basse que 44 pt à l'œil, la pastille garde une cible de 44 pt.
+            .padding(.vertical, max(0, (PulseMetrics.minTapTarget - height) / 2))
             .contentShape(Rectangle())
             .scaleEffect(configuration.isPressed ? 0.95 : 1)
-            .opacity(isEnabled ? 1 : 0.35)
+            .opacity(isEnabled ? 1 : PulseMetrics.disabledOpacity)
             .pulseAnimation(.spring(response: 0.25, dampingFraction: 0.65), value: configuration.isPressed)
-            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, pressed in pressed }
+            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, pressed in
+                pressFeedback && pressed
+            }
     }
 }
 
@@ -110,7 +132,7 @@ public struct IconChip: View {
             .frame(width: size, height: size)
             .background {
                 switch tone {
-                case .neutral: Circle().strokeBorder(PulsePalette.ink.opacity(0.16), lineWidth: 1)
+                case .neutral: Circle().strokeBorder(PulsePalette.stroke, lineWidth: 1)
                 case .accent: Circle().fill(palette.soft)
                 case .inverted: Circle().fill(PulsePalette.ink)
                 }

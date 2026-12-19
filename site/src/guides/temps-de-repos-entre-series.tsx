@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "./sources";
 import type { Guide } from "./types";
 
@@ -72,40 +73,37 @@ export const reposEntreSeries: Guide = {
       content: (
         <>
           <p>Ces durées sont des points de départ, à ajuster selon ce que tu ressens :</p>
-          <div className="guide-table">
-            <table>
-              <caption>Temps de repos entre deux séries</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Objectif ou exercice</th>
-                  <th scope="col">Répétitions par série</th>
-                  <th scope="col">Repos</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Force, séries très lourdes</th>
-                  <td>1 à 5</td>
-                  <td>3 à 5 min</td>
-                </tr>
-                <tr>
-                  <th scope="row">Muscle, gros exercices (squat, développé, rowing)</th>
-                  <td>6 à 12</td>
-                  <td>2 à 3 min</td>
-                </tr>
-                <tr>
-                  <th scope="row">Muscle, petits exercices (curl, élévations, mollets)</th>
-                  <td>8 à 15</td>
-                  <td>1 à 2 min</td>
-                </tr>
-                <tr>
-                  <th scope="row">Endurance musculaire, circuits</th>
-                  <td>15 et plus</td>
-                  <td>30 s à 1 min</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Temps de repos entre deux séries">
+            <thead>
+              <tr>
+                <th scope="col">Objectif ou exercice</th>
+                <th scope="col">Répétitions par série</th>
+                <th scope="col">Repos</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Force, séries très lourdes</th>
+                <td>1 à 5</td>
+                <td>3 à 5 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Muscle, gros exercices (squat, développé, rowing)</th>
+                <td>6 à 12</td>
+                <td>2 à 3 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Muscle, petits exercices (curl, élévations, mollets)</th>
+                <td>8 à 15</td>
+                <td>1 à 2 min</td>
+              </tr>
+              <tr>
+                <th scope="row">Endurance musculaire, circuits</th>
+                <td>15 et plus</td>
+                <td>30 s à 1 min</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Les séries d&apos;échauffement, plus légères, demandent moins : une minute suffit en général. Et le nombre de
             séries compte autant que le repos (voir{" "}

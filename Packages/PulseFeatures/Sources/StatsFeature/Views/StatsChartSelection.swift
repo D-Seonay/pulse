@@ -72,7 +72,7 @@ private struct StatsSelectionLabel: View {
     let reading: StatsChartReading
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(reading.title)
                 .pulseEyebrow(PulsePalette.text2)
             ForEach(reading.lines.indices, id: \.self) { index in
@@ -83,9 +83,9 @@ private struct StatsSelectionLabel: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 8)
+        .padding(.horizontal, PulseSpacing.sm)
         .padding(.vertical, 6)
-        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(PulsePalette.line))
+        .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusMicro))
+        .overlay(RoundedRectangle(cornerRadius: PulseMetrics.radiusMicro).strokeBorder(PulsePalette.line))
     }
 }

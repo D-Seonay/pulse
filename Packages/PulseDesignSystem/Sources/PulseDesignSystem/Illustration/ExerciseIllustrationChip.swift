@@ -28,7 +28,7 @@ public struct ExerciseIllustrationChip: View {
             ExerciseIllustrationView(illustration: illustration, equipment: equipment, style: .thumbnail)
                 .padding(size * 0.14)
                 .frame(width: size, height: size)
-                .background(Circle().strokeBorder(PulsePalette.ink.opacity(0.16), lineWidth: 1))
+                .background(Circle().strokeBorder(PulsePalette.stroke, lineWidth: 1))
                 .clipShape(Circle())
                 .accessibilityHidden(true)
         } else {

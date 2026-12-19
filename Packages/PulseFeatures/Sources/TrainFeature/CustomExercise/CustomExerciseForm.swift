@@ -1,6 +1,7 @@
 import PulseContent
 import PulseDesignSystem
 import PulseDomain
+import PulseServices
 import SwiftUI
 
 /// Le formulaire d'un exercice perso (spec M4 §10.3). À présenter dans une `NavigationStack` (feuille ou pile) : il fournit
@@ -105,7 +106,7 @@ public struct CustomExerciseForm: View {
         Section(String(localized: "Mouvement", bundle: .module)) {
             MenuPicker(title: String(localized: "Matériel", bundle: .module), options: Equipment.allCases,
                        label: \.localizedName, selection: Binding(get: { model.equipment }, set: { model.setEquipment($0) }))
-            MenuPicker(title: String(localized: "Plan de mouvement", bundle: .module), options: MovementPattern.allCases,
+            MenuPicker(title: String(localized: "Famille de mouvement", bundle: .module), options: MovementPattern.allCases,
                        label: \.localizedName, selection: $model.pattern)
             MenuPicker(title: String(localized: "Région", bundle: .module), options: BodyRegion.allCases,
                        label: \.localizedName, selection: Binding(get: { model.region }, set: { model.setRegion($0) }))
@@ -117,7 +118,7 @@ public struct CustomExerciseForm: View {
 
     private var settingsSection: some View {
         Section(String(localized: "Réglages", bundle: .module)) {
-            Toggle(String(localized: "Unilatéral", bundle: .module), isOn: $model.isUnilateral)
+            Toggle(String(localized: "Un côté à la fois", bundle: .module), isOn: $model.isUnilateral)
             Toggle(String(localized: "Polyarticulaire", bundle: .module), isOn: $model.isCompound)
             Toggle(String(localized: "Tenu en secondes", bundle: .module), isOn: $model.tracksDuration)
             let units = PulseUnits.current
@@ -127,7 +128,8 @@ public struct CustomExerciseForm: View {
             }
             .accessibilityLabel(String(localized: "Incrément de charge", bundle: .module))
             .accessibilityValue(TrainUnits.incrementSpoken(model.incrementKg, units: units))
-            Stepper(value: $model.restSeconds, in: 15...600, step: 15) {
+            // Les mêmes bornes qu'un exercice de routine : le repos par défaut y est repris tel quel.
+            Stepper(value: $model.restSeconds, in: RoutineRules.rest, step: RoutineRules.restStep) {
                 Text(String(localized: "Repos : \(PulseFormat.restDuration(seconds: model.restSeconds))", bundle: .module))
             }
             .accessibilityLabel(String(localized: "Repos", bundle: .module))

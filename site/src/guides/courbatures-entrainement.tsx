@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "./sources";
 import type { Guide } from "./types";
 
@@ -58,35 +59,32 @@ export const courbatures: Guide = {
       title: "Quand tu peux t'entraîner quand même",
       content: (
         <>
-          <div className="guide-table">
-            <table>
-              <caption>Courbatures et séance du jour</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Courbatures</th>
-                  <th scope="col">Ce que tu ressens</th>
-                  <th scope="col">Ce que tu peux faire</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Légères</th>
-                  <td>Sensibles au toucher, elles passent à l&apos;échauffement</td>
-                  <td>La séance prévue</td>
-                </tr>
-                <tr>
-                  <th scope="row">Marquées</th>
-                  <td>Elles gênent l&apos;amplitude, tu te sens moins fort</td>
-                  <td>D&apos;autres muscles, ou les mêmes plus léger</td>
-                </tr>
-                <tr>
-                  <th scope="row">Fortes</th>
-                  <td>Elles gênent la marche, l&apos;escalier, le sommeil</td>
-                  <td>Repos actif : marche, vélo léger, mobilité</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Courbatures et séance du jour">
+            <thead>
+              <tr>
+                <th scope="col">Courbatures</th>
+                <th scope="col">Ce que tu ressens</th>
+                <th scope="col">Ce que tu peux faire</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Légères</th>
+                <td>Sensibles au toucher, elles passent à l&apos;échauffement</td>
+                <td>La séance prévue</td>
+              </tr>
+              <tr>
+                <th scope="row">Marquées</th>
+                <td>Elles gênent l&apos;amplitude, tu te sens moins fort</td>
+                <td>D&apos;autres muscles, ou les mêmes plus léger</td>
+              </tr>
+              <tr>
+                <th scope="row">Fortes</th>
+                <td>Elles gênent la marche, l&apos;escalier, le sommeil</td>
+                <td>Repos actif : marche, vélo léger, mobilité</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Pendant les courbatures, la force du muscle touché baisse souvent de quelques jours. Forcer à tout prix une charge
             lourde sur un muscle très courbaturé, c&apos;est surtout risquer une technique moins propre.

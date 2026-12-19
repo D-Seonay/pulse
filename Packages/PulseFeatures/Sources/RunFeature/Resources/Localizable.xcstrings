@@ -901,22 +901,6 @@
         }
       }
     },
-    "Note ton effort : sans note, Pulse l'estime" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rate your effort: if you don't, Pulse estimates it"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Note ton effort : sans note, Pulse l'estime"
-          }
-        }
-      }
-    },
     "Objectif" : {
       "localizations" : {
         "en" : {
@@ -1013,7 +997,7 @@
         }
       }
     },
-    "Pas noté" : {
+    "Pas évalué" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1024,7 +1008,23 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas noté"
+            "value" : "Pas évalué"
+          }
+        }
+      }
+    },
+    "Passer au bloc suivant ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skip to the next block?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer au bloc suivant ?"
           }
         }
       }
@@ -1955,6 +1955,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre les réglages de Pulse dans iOS, où activer la position exacte"
+          }
+        }
+      }
+    },
+    "« %@ » se termine maintenant." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” ends now."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« %@ » se termine maintenant."
+          }
+        }
+      }
+    },
+    "Évalue ton effort : sinon, Pulse l'estime" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rate your effort: if you don't, Pulse estimates it"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Évalue ton effort : sinon, Pulse l'estime"
           }
         }
       }

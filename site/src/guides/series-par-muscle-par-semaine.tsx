@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "./sources";
 import type { Guide } from "./types";
 
@@ -79,51 +80,48 @@ export const seriesParMuscle: Guide = {
             bonne qualité. Beaucoup d&apos;entraîneurs plafonnent autour de 8 à 10 séries par muscle et par séance, et
             préfèrent toucher chaque muscle au moins deux fois par semaine.
           </p>
-          <div className="guide-table">
-            <table>
-              <caption>Exemple : un programme haut du corps / bas du corps sur 4 jours</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Muscle</th>
-                  <th scope="col">Séances par semaine</th>
-                  <th scope="col">Séries par séance</th>
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Pectoraux</th>
-                  <td>2</td>
-                  <td>6</td>
-                  <td>12</td>
-                </tr>
-                <tr>
-                  <th scope="row">Dos</th>
-                  <td>2</td>
-                  <td>7</td>
-                  <td>14</td>
-                </tr>
-                <tr>
-                  <th scope="row">Quadriceps</th>
-                  <td>2</td>
-                  <td>6</td>
-                  <td>12</td>
-                </tr>
-                <tr>
-                  <th scope="row">Ischios-jambiers</th>
-                  <td>2</td>
-                  <td>5</td>
-                  <td>10</td>
-                </tr>
-                <tr>
-                  <th scope="row">Épaules (côté)</th>
-                  <td>2</td>
-                  <td>4</td>
-                  <td>8 + l&apos;aide des développés</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Exemple : un programme haut du corps / bas du corps sur 4 jours">
+            <thead>
+              <tr>
+                <th scope="col">Muscle</th>
+                <th scope="col">Séances par semaine</th>
+                <th scope="col">Séries par séance</th>
+                <th scope="col">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Pectoraux</th>
+                <td>2</td>
+                <td>6</td>
+                <td>12</td>
+              </tr>
+              <tr>
+                <th scope="row">Dos</th>
+                <td>2</td>
+                <td>7</td>
+                <td>14</td>
+              </tr>
+              <tr>
+                <th scope="row">Quadriceps</th>
+                <td>2</td>
+                <td>6</td>
+                <td>12</td>
+              </tr>
+              <tr>
+                <th scope="row">Ischios-jambiers</th>
+                <td>2</td>
+                <td>5</td>
+                <td>10</td>
+              </tr>
+              <tr>
+                <th scope="row">Épaules (côté)</th>
+                <td>2</td>
+                <td>4</td>
+                <td>8 + l&apos;aide des développés</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             Laisse environ 48 heures entre deux séances dures d&apos;un même muscle. Le guide{" "}
             <Link href="/guides/jours-de-repos-musculation">combien de jours de repos entre deux séances</Link> donne des

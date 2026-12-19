@@ -4,9 +4,14 @@ import { analyticsEnabled, SITE_URL, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "
 import type { Locale } from "@/lib/i18n";
 import "@/app/globals.css";
 
+/*
+ * Inter et JetBrains Mono ne servent qu'en repli de SF Pro et SF Mono (globals.css, --font-sans et --font-mono) :
+ * sans préchargement, un appareil Apple ne les télécharge pas, et les autres les chargent dès que le texte s'affiche.
+ */
 const sans = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  preload: false,
 });
 
 const display = Archivo({
@@ -18,6 +23,7 @@ const display = Archivo({
 const mono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 /**

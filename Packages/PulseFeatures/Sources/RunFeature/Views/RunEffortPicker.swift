@@ -2,11 +2,12 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le RPE global de la course, de 1 à 10, ou « Pas noté » (spec V2a §4.5, §5.2). Aucune valeur n'est présélectionnée : tant que
-/// rien n'est touché, aucune pastille n'est allumée, pas même « Pas noté ». Cinq colonnes, trois aux tailles d'accessibilité.
+/// Le RPE global de la course, de 1 à 10, ou « Pas évalué » (spec V2a §4.5, §5.2). Aucune valeur n'est présélectionnée : tant
+/// que rien n'est touché, aucune pastille n'est allumée, pas même « Pas évalué ». Cinq colonnes, trois aux tailles
+/// d'accessibilité.
 struct RunEffortPicker: View {
     @Binding var selection: Int?
-    /// « Pas noté » a été choisi : la pastille s'allume, la valeur reste `nil`.
+    /// « Pas évalué » a été choisi : la pastille s'allume, la valeur reste `nil`.
     @State private var choseUnset = false
     @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -33,8 +34,8 @@ struct RunEffortPicker: View {
                     }
                 }
             }
-            pill(String(localized: "Pas noté", bundle: .module), isSelected: selection == nil && choseUnset,
-                 spoken: String(localized: "Pas noté", bundle: .module), identifier: RunIdentifiers.effortUnset) {
+            pill(String(localized: "Pas évalué", bundle: .module), isSelected: selection == nil && choseUnset,
+                 spoken: String(localized: "Pas évalué", bundle: .module), identifier: RunIdentifiers.effortUnset) {
                 selection = nil
                 choseUnset = true
             }
@@ -42,9 +43,9 @@ struct RunEffortPicker: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// « Note ton effort : sans note, Pulse l'estime ».
+    /// « Évalue ton effort : sinon, Pulse l'estime ». « Note » désigne seulement le texte libre du récap.
     static var prompt: String {
-        String(localized: "Note ton effort : sans note, Pulse l'estime", bundle: .module)
+        String(localized: "Évalue ton effort : sinon, Pulse l'estime", bundle: .module)
     }
 
     /// « 7 sur 10 ».

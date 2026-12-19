@@ -139,7 +139,7 @@ struct StatsRecentRecordsTextTests {
     }
 
     @Test func aCriterionWithoutAFormerBestIsAFirstNotANew() {
-        // « nouveau », en pied de la vue Records, marque ce qui a été battu dans la période : la carte dit « premier ».
+        // « nouveau », expliqué en tête de la vue Records, marque ce qui a été battu dans la période : la carte dit « premier ».
         #expect(StatsText.firstRecordMark == "premier")
     }
 }

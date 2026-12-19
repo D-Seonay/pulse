@@ -6,18 +6,30 @@ import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { Grain } from "@/components/visual/Grain";
 import { PRIVACY_URL, STUDIO_URL } from "@/lib/config";
-import { LEGAL_LANGUAGES, LEGAL_PATH } from "@/lib/i18n";
+import { LEGAL_LANGUAGES, LEGAL_PATH, OG_LOCALE } from "@/lib/i18n";
+
+const description = "Mentions légales du site et de l'application Pulse, édités par Seonay Studio.";
 
 export const metadata: Metadata = {
   title: "Mentions légales",
-  description: "Mentions légales du site et de l'application Pulse, édités par Seonay Studio.",
+  description,
   alternates: { canonical: LEGAL_PATH.fr, languages: LEGAL_LANGUAGES },
+  // Le partage de la page porte son titre et son adresse, pas ceux de l'accueil hérités de la mise en page.
+  openGraph: {
+    type: "website",
+    siteName: "Pulse",
+    locale: OG_LOCALE.fr,
+    alternateLocale: [OG_LOCALE.en],
+    url: LEGAL_PATH.fr,
+    title: "Mentions légales | Pulse",
+    description,
+  },
 };
 
 export default function MentionsLegales() {
   return (
     <>
-      <Nav anchorBase="/" />
+      <Nav anchorBase="/" otherLanguageHref={LEGAL_PATH.en} />
       <main id="contenu" className="relative isolate flex-1 overflow-clip">
         <Grain />
         <div className="relative mx-auto max-w-6xl px-4 pt-32 pb-20 sm:px-6 sm:pt-40 sm:pb-28">
@@ -117,7 +129,7 @@ export default function MentionsLegales() {
           </div>
         </div>
       </main>
-      <Footer anchorBase="/" />
+      <Footer anchorBase="/" otherLanguageHref={LEGAL_PATH.en} />
     </>
   );
 }

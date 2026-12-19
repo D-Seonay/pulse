@@ -95,7 +95,7 @@ public struct FinishFlow: View {
     private var forgottenTitle: String {
         guard let prompt = flow.forgotten else { return "" }
         let time = FinishFlowModel.timeText(prompt.suggestedEnd, calendar: flow.calendar)
-        return String(localized: "Séance commencée il y a longtemps : la clore à \(time) ?", bundle: .module)
+        return String(localized: "Séance commencée il y a longtemps : la terminer à \(time) ?", bundle: .module)
     }
 
     @ViewBuilder
@@ -103,10 +103,10 @@ public struct FinishFlow: View {
         if let prompt = flow.forgotten {
             let time = FinishFlowModel.timeText(prompt.suggestedEnd, calendar: flow.calendar)
             if flow.closingForgottenAbandons {
-                // Sans série validée, clore revient à abandonner : le bouton le dit.
+                // Sans série validée, terminer revient à abandonner : le bouton le dit.
                 Button(String(localized: "Abandonner", bundle: .module), role: .destructive) { flow.chooseEnd(usingSuggestion: true) }
             } else {
-                Button(String(localized: "Clore à \(time)", bundle: .module)) { flow.chooseEnd(usingSuggestion: true) }
+                Button(String(localized: "Terminer à \(time)", bundle: .module)) { flow.chooseEnd(usingSuggestion: true) }
                 .keyboardShortcut(.defaultAction)
             }
             if prompt.isOnResume {

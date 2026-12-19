@@ -39,7 +39,7 @@ import Testing
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .external) == "Charge (kg)")
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .bodyweight) == "Lest (kg)")
         #expect(LiveSetRow.cellTitle(for: .weight, loadKind: .assisted) == "Assistance (kg)")
-        #expect(LiveSetRow.cellTitle(for: .reps, loadKind: .external) == "Reps")
+        #expect(LiveSetRow.cellTitle(for: .reps, loadKind: .external) == "Rép.")
         #expect(LiveSetRow.cellTitle(for: .duration, loadKind: .external) == "Durée")
     }
 

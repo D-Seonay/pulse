@@ -93,9 +93,10 @@ struct StatsAttendanceSpokenTests {
     @Test func columnValueListsTheTrainedDays() {
         let trained = week(levels: [2, 0, 1, 0, 3, 4, 0])
         #expect(StatsText.attendanceDays(week: trained, calendar: Spoken.calendar)
-            == "4 jours d'entraînement : lundi, mercredi, vendredi, samedi")
+            == "4 jours d'entraînement : lundi (charge moyenne), mercredi (charge légère), vendredi (charge soutenue), "
+            + "samedi (charge forte)")
         let single = week(levels: [0, 0, 0, 1, 0, 0, 0])
-        #expect(StatsText.attendanceDays(week: single, calendar: Spoken.calendar) == "1 jour d'entraînement : jeudi")
+        #expect(StatsText.attendanceDays(week: single, calendar: Spoken.calendar) == "1 jour d'entraînement : jeudi (charge légère)")
         let empty = week(levels: [0, 0, 0, 0, 0, 0, 0])
         #expect(StatsText.attendanceDays(week: empty, calendar: Spoken.calendar) == "aucun jour d'entraînement")
     }
@@ -112,7 +113,7 @@ struct StatsAttendanceSpokenTests {
         days[1].hasActivity = true
         days[0].hasActivity = true
         #expect(StatsText.attendanceDays(week: days, calendar: Spoken.calendar)
-            == "1 jour d'entraînement : lundi · autre entraînement : mardi")
+            == "1 jour d'entraînement : lundi (charge moyenne) · autre entraînement : mardi")
         var only = week(levels: [0, 0, 0, 0, 0, 0, 0])
         only[3].hasActivity = true
         #expect(StatsText.attendanceDays(week: only, calendar: Spoken.calendar)
@@ -122,7 +123,7 @@ struct StatsAttendanceSpokenTests {
     @Test func futureDaysAreNotCounted() {
         let days = [AttendanceDay(date: Spoken.date(11, 17), level: 1, isFuture: false),
                     AttendanceDay(date: Spoken.date(11, 18), level: 0, isFuture: true)]
-        #expect(StatsText.attendanceDays(week: days, calendar: Spoken.calendar) == "1 jour d'entraînement : mardi")
+        #expect(StatsText.attendanceDays(week: days, calendar: Spoken.calendar) == "1 jour d'entraînement : mardi (charge légère)")
     }
 }
 
@@ -148,7 +149,7 @@ struct StatsChartSummaryTests {
         let points = [BaselinePoint(date: Spoken.date(11, 10), value: 42, baseline: 54),
                       BaselinePoint(date: Spoken.date(11, 11), value: 70, baseline: 54)]
         #expect(StatsText.baselineSummary(measure: .hrv, points: points, period: .month)
-            == "Variabilité et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, "
+            == "Variabilité cardiaque et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, "
             + "ligne de base 54 millisecondes.")
         let resting = [BaselinePoint(date: Spoken.date(11, 10), value: 58, baseline: nil),
                        BaselinePoint(date: Spoken.date(11, 11), value: 60, baseline: nil)]
@@ -367,7 +368,7 @@ struct StatsChartDescriptorTests {
         #expect(built.series.map(\.name) == ["Mesure", "Ligne de base"])
         #expect(built.series[0].dataPoints.count == 2 && built.series[1].dataPoints.count == 1)
         #expect(built.yAxis?.valueDescriptionProvider(56) == "56 millisecondes")
-        #expect(built.yAxis?.title == "Variabilité, en millisecondes")
+        #expect(built.yAxis?.title == "Variabilité cardiaque, en millisecondes")
         let resting = StatsChartDescriptors.baseline(measure: .restingHeartRate, points: points, window: window)
             .makeChartDescriptor()
         #expect(resting.yAxis?.valueDescriptionProvider(1) == "1 battement par minute")

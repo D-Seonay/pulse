@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { GuideTable } from "@/components/guides/GuideTable";
 import { study } from "../sources";
 import type { Guide } from "../types";
 
@@ -57,35 +58,32 @@ export const sorenessEn: Guide = {
       title: "When you can train anyway",
       content: (
         <>
-          <div className="guide-table">
-            <table>
-              <caption>Soreness and today&apos;s workout</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Soreness</th>
-                  <th scope="col">How it feels</th>
-                  <th scope="col">What you can do</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">Mild</th>
-                  <td>Tender to the touch, gone after the warm-up</td>
-                  <td>The planned workout</td>
-                </tr>
-                <tr>
-                  <th scope="row">Marked</th>
-                  <td>It limits your range of motion, you feel weaker</td>
-                  <td>Other muscles, or the same ones lighter</td>
-                </tr>
-                <tr>
-                  <th scope="row">Severe</th>
-                  <td>It gets in the way of walking, stairs, sleep</td>
-                  <td>Active rest: walking, easy cycling, mobility</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <GuideTable caption="Soreness and today's workout">
+            <thead>
+              <tr>
+                <th scope="col">Soreness</th>
+                <th scope="col">How it feels</th>
+                <th scope="col">What you can do</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mild</th>
+                <td>Tender to the touch, gone after the warm-up</td>
+                <td>The planned workout</td>
+              </tr>
+              <tr>
+                <th scope="row">Marked</th>
+                <td>It limits your range of motion, you feel weaker</td>
+                <td>Other muscles, or the same ones lighter</td>
+              </tr>
+              <tr>
+                <th scope="row">Severe</th>
+                <td>It gets in the way of walking, stairs, sleep</td>
+                <td>Active rest: walking, easy cycling, mobility</td>
+              </tr>
+            </tbody>
+          </GuideTable>
           <p>
             While you&apos;re sore, the affected muscle is often weaker for a few days. Forcing a heavy weight on a very sore
             muscle mostly means risking sloppier form.

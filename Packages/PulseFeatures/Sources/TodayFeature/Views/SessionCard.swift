@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La carte « Séance du jour » : musculation (ajustée, planifiée ou rétablie), mobilité ou repos au choix, course, repos
+/// La carte « Séance du jour » : musculation (ajustée, prévue ou rétablie), mobilité ou repos au choix, course, repos
 /// ou aucun programme ; ou, une fois la séance lancée, son bilan ou « Reprendre la séance ». Une course se lance de la carte
 /// même, par « Démarrer la course ».
 struct SessionCard: View {

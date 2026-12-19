@@ -37,7 +37,8 @@ struct JournalCard: View {
                     Text(JournalText.foldedSummary(tags: model.orderedTags, note: model.note))
                         .font(.subheadline)
                         .foregroundStyle(PulsePalette.text)
-                        .lineLimit(2)
+                        // Deux lignes, quatre aux tailles d'accessibilité : le résumé reste lisible sans déplier.
+                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? 4 : 2)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     JournalEditorView(model: model)

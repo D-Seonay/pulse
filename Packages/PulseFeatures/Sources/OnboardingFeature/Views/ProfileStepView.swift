@@ -3,8 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Écran 3, `profil-init` : prénom, morphologie, unités et ancienneté en musculation. Rien n'est obligatoire, « Continuer »
-/// n'est jamais bloqué.
+/// Écran 3, `profil-init` : prénom, morphologie, unités et ancienneté en musculation. Rien n'est obligatoire ; « Continuer »
+/// n'est bloqué que par une taille ou un poids hors bornes (mêmes bornes que les Paramètres et les pesées), dont le message
+/// s'affiche sous le champ.
 struct ProfileStepView: View {
     /// Les champs numériques : le clavier décimal n'a pas de touche Retour, « OK » le referme.
     private enum MeasureField: Hashable {
@@ -43,11 +44,14 @@ struct ProfileStepView: View {
                 title: String(localized: "Continuer", bundle: .module), identifier: OnboardingIdentifiers.profileContinue,
                 style: PrimaryButtonStyle()
             ) { await continueFromProfile() }
+                // Pendant la saisie, la valeur corrigée n'est pas encore écrite : le bouton reste actif, le modèle tranche.
+                .disabled(focusedField == nil && !model.canContinueFromProfile)
         }
     }
 
     /// Un champ numérique en cours de saisie ne valide sa valeur qu'en perdant le focus : on le lui retire d'abord, et on laisse
-    /// le formulaire l'écrire dans le profil avant d'enregistrer.
+    /// le formulaire l'écrire dans le profil avant d'enregistrer. Une valeur hors bornes ainsi écrite arrête le modèle, et son
+    /// message apparaît sous le champ.
     private func continueFromProfile() async {
         if focusedField != nil {
             focusedField = nil
@@ -86,7 +90,7 @@ struct ProfileStepView: View {
             Picker(String(localized: "Sexe", bundle: .module), selection: $model.profile.sex) {
                 Text(String(localized: "Femme", bundle: .module)).tag(Sex.female)
                 Text(String(localized: "Homme", bundle: .module)).tag(Sex.male)
-                Text(String(localized: "Autre", bundle: .module)).tag(Sex.unspecified)
+                Text(String(localized: "Non précisé", bundle: .module)).tag(Sex.unspecified)
             }
             .adaptiveSegmentedPicker()
             .labelsHidden()
@@ -131,7 +135,9 @@ struct ProfileStepView: View {
                     title: title, value: $model.profile.heightCm,
                     unit: String(localized: "cm", bundle: .module), spokenUnit: .centimeters, field: .height)
             }
+            measureError(model.heightError)
         }
+        .pulseAnnounceError(model.heightError)
     }
 
     private var weightField: some View {
@@ -140,6 +146,19 @@ struct ProfileStepView: View {
             measureInput(
                 title: String(localized: "Poids actuel", bundle: .module), value: weightBinding(units: units),
                 unit: units.weightSymbol, spokenUnit: OnboardingCopy.MeasureUnit(weightIn: units), field: .weight)
+            measureError(model.weightError)
+        }
+        .pulseAnnounceError(model.weightError)
+    }
+
+    /// Les bornes d'une taille ou d'un poids hors limites, sous le champ (mêmes bornes que les Paramètres et les pesées).
+    @ViewBuilder
+    private func measureError(_ message: String?) -> some View {
+        if let message {
+            Text(message)
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.bad)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

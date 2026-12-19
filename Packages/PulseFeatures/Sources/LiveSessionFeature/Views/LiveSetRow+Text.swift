@@ -65,8 +65,8 @@ extension LiveSetRow {
         tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Répétitions", bundle: .module)
     }
 
-    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Reps », « Durée » ;
-    /// « Charge (lb) » en livres.
+    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Rép. » (la cellule est étroite,
+    /// VoiceOver dit « Répétitions »), « Durée » ; « Charge (lb) » en livres.
     nonisolated static func cellTitle(for kind: KeypadField.Kind, loadKind: LoadKind, units: PulseUnits = .current) -> String {
         let symbol = units.weightSymbol
         return switch kind {
@@ -76,7 +76,7 @@ extension LiveSetRow {
             case .bodyweight: String(localized: "Lest (\(symbol))", bundle: .module)
             case .assisted: String(localized: "Assistance (\(symbol))", bundle: .module)
             }
-        case .reps: String(localized: "Reps", bundle: .module)
+        case .reps: String(localized: "Rép.", bundle: .module)
         case .duration: String(localized: "Durée", bundle: .module)
         case .distance: String(localized: "Distance (\(units.distanceSymbol))", bundle: .module)
         }

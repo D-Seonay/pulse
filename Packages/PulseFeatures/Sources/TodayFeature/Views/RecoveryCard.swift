@@ -4,7 +4,7 @@ import PulseServices
 import SwiftUI
 
 /// La dalle tramée de récupération, dont la lumière suit le score : catégorie, jauge, marqueur, les trois facteurs de la
-/// nuit (masqués si aucun n'est mesuré), la source d'un score estimé et le lien « Pourquoi ce score » ; toucher la dalle
+/// nuit (masqués si aucun n'est mesuré), la source d'un score estimé et le lien « Pourquoi ce score ? » ; toucher la dalle
 /// ouvre aussi l'écran « Pourquoi ».
 /// Avant 4 h, elle montre le score de la veille. `.needsCheckIn` n'est pas une carte : l'accueil affiche alors le check-in.
 struct RecoveryCard: View {
@@ -114,6 +114,7 @@ struct RecoveryCard: View {
                 Text(String(localized: "Lecture d'Apple Santé…", bundle: .module))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.opalMuted)
+                    .opalClearing()
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
@@ -123,6 +124,7 @@ struct RecoveryCard: View {
                 .foregroundStyle(PulsePalette.opalMuted)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+                .opalClearing()
                 .frame(maxWidth: .infinity)
         }
     }
@@ -170,14 +172,14 @@ private struct CardHeader: View {
     }
 }
 
-/// « Pourquoi ce score » en bas de la dalle : toute la dalle s'ouvre au toucher, ce lien le montre et donne une cible nette.
+/// « Pourquoi ce score ? » en bas de la dalle : toute la dalle s'ouvre au toucher, ce lien le montre et donne une cible nette.
 private struct WhyLink: View {
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(String(localized: "Pourquoi ce score", bundle: .module))
+                Text(String(localized: "Pourquoi ce score ?", bundle: .module))
                     .font(.subheadline.weight(.semibold))
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.right")

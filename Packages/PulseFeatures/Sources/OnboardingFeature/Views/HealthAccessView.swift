@@ -38,7 +38,7 @@ struct HealthAccessView: View {
                 identifier: OnboardingIdentifiers.healthAllow, style: PrimaryButtonStyle()
             ) { await model.allowHealth() }
             OnboardingButton(
-                title: String(localized: "Continuer sans montre", bundle: .module),
+                title: String(localized: "Continuer sans Apple Santé", bundle: .module),
                 identifier: OnboardingIdentifiers.healthSkip, style: LinkButtonStyle()
             ) { await model.skipHealth() }
         }

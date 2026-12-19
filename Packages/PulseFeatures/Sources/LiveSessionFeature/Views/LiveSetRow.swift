@@ -133,7 +133,7 @@ struct LiveSetRow: View {
                 Text(String(localized: "À l'échec", bundle: .module)).tag(SetType.failure)
             }
             Button(role: .destructive) {
-                Task { await model.deleteSet(set.id) }
+                Task { await model.requestDeleteSet(set.id) }
             } label: {
                 Label(String(localized: "Supprimer la série", bundle: .module), systemImage: "trash")
             }
@@ -171,7 +171,7 @@ struct LiveSetRow: View {
             .padding(2)
             .background(PulsePalette.liveBackground, in: Circle())
             .offset(x: -2, y: 6)
-            .transition(.scale.combined(with: .opacity))
+            .pulseTransition(.scale.combined(with: .opacity))
             .accessibilityHidden(true)
     }
 
@@ -186,7 +186,7 @@ struct LiveSetRow: View {
             .padding(2)
             .background(PulsePalette.liveBackground, in: Circle())
             .offset(x: -2, y: -6)
-            .transition(.scale.combined(with: .opacity))
+            .pulseTransition(.scale.combined(with: .opacity))
             .accessibilityHidden(true)
     }
 
@@ -198,15 +198,15 @@ struct LiveSetRow: View {
         switch set.setType {
         case .working: PulsePalette.text2
         case .warmup: PulsePalette.warn
-        case .drop: PulsePalette.run
-        case .failure: PulsePalette.bad
+        // Dégressive et à l'échec sont des techniques voulues, pas des alertes : l'encre pleine, la lettre les distingue (#331).
+        case .drop, .failure: PulsePalette.text
         }
     }
 
     private var previous: some View {
         Text(set.previous ?? "\u{2014}")
             .font(.footnote.monospacedDigit())
-            .foregroundStyle(PulsePalette.muted.opacity(isDone ? 0.6 : 1))
+            .foregroundStyle(PulsePalette.muted)
             .lineLimit(2)
             .minimumScaleFactor(0.7)
             .multilineTextAlignment(.center)
@@ -223,7 +223,7 @@ struct LiveSetRow: View {
             isEmpty: set.weightKg == nil && exercise.loadKind == .external,
             isProposed: !isDone && Self.isProposed(kind, in: set), isFocused: model.focus == field(kind), width: width(weightWidth),
             label: Self.weightSpokenTitle(for: exercise.loadKind), hint: keypadHint,
-            identifier: LiveSessionIdentifiers.weight(exercise: exerciseIndex, set: index)
+            identifier: LiveSessionIdentifiers.weight(exercise: exerciseIndex, set: index), adjust: adjuster(kind)
         ) { model.focus(field(kind)); rpeSet = nil }
     }
 
@@ -238,7 +238,7 @@ struct LiveSetRow: View {
             spokenText: exercise.tracksDuration ? KeypadInput.durationSeconds(shown).map(PulseSpoken.duration(seconds:)) : nil,
             isProposed: !isDone && Self.isProposed(kind, in: set), isFocused: model.focus == field(kind), width: width(valueWidth),
             label: Self.valueLabel(tracksDuration: exercise.tracksDuration), hint: keypadHint,
-            identifier: LiveSessionIdentifiers.reps(exercise: exerciseIndex, set: index)
+            identifier: LiveSessionIdentifiers.reps(exercise: exerciseIndex, set: index), adjust: adjuster(kind)
         ) { model.focus(field(kind)); rpeSet = nil }
     }
 
@@ -312,53 +312,6 @@ struct LiveSetRow: View {
     }
 }
 
-/// Une valeur touchable. Proposée par Pulse : grise dans un cadre pointillé, comme une suggestion ; saisie : à l'encre pleine
-/// dans un cadre net ; vide : estompée. En noir et blanc, c'est le cadre et le gris qui font la différence, pas la couleur.
-private struct ValueCell: View {
-    let text: String
-    let isEmpty: Bool
-    /// Ce que VoiceOver dit à la place du texte : « 1 minute 30 » pour « 1:30 ».
-    var spokenText: String?
-    let isProposed: Bool
-    let isFocused: Bool
-    let width: CGFloat?
-    let label: String
-    let hint: String
-    let identifier: String
-    let action: () -> Void
-    @Environment(\.pulseTheme) private var theme
-
-    var body: some View {
-        let accent = Color(PulsePalette.accent(for: theme).accent)
-        Button(action: action) {
-            Text(text)
-                .font(PulseFont.value(.title2, weight: .bold))
-                .padding(.horizontal, 4)
-                .foregroundStyle(isEmpty ? PulsePalette.muted : (isProposed ? PulsePalette.text2 : PulsePalette.text))
-                .pulseNumericTransition(value: Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .frame(width: width)
-                .frame(maxWidth: width == nil ? .infinity : nil, minHeight: LiveSetRow.targetHeight)
-                .background(isFocused ? PulsePalette.surface2 : PulsePalette.surface, in: shape)
-                .overlay(shape.strokeBorder(isFocused ? accent : PulsePalette.ink.opacity(isProposed ? 0.3 : 0.12),
-                                            style: StrokeStyle(lineWidth: isFocused ? 2 : 1, dash: isProposed && !isFocused ? [3, 3] : [])))
-                .contentShape(shape)
-        }
-        .buttonStyle(LivePressStyle())
-        .pulseAnimation(.snappy(duration: 0.18), value: isFocused)
-        .accessibilityLabel(label)
-        .accessibilityValue(LiveSetRow.cellSpokenValue(text: spokenText ?? text, isEmpty: isEmpty, isProposed: isProposed))
-        .accessibilityHint(hint)
-        .accessibilityAddTraits(isFocused ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous)
-    }
-}
-
 // MARK: - Distance
 
 // Hors du corps de la structure, qui touche la limite de longueur de SwiftLint.
@@ -376,7 +329,13 @@ extension LiveSetRow {
             spokenText: set.distanceMeters.map { PulseSpoken.kilometres($0 / 1_000) },
             isProposed: false, isFocused: model.focus == field(kind), width: width(weightWidth),
             label: Self.distanceSpokenTitle(), hint: keypadHint,
-            identifier: LiveSessionIdentifiers.distance(exercise: exerciseIndex, set: index)
+            identifier: LiveSessionIdentifiers.distance(exercise: exerciseIndex, set: index), adjust: adjuster(kind)
         ) { model.focus(field(kind)); rpeSet = nil }
+    }
+
+    /// Le geste « ajuster » de VoiceOver sur un champ : le pas −/+ du clavier, sans l'ouvrir.
+    func adjuster(_ kind: KeypadField.Kind) -> (Bool) -> Void {
+        let target = field(kind)
+        return { up in Task { await model.adjust(target, up: up) } }
     }
 }

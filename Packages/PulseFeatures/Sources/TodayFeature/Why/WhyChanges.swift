@@ -71,8 +71,9 @@ enum WhyChanges {
     static func painChanges(_ changes: [PainChange], directory: ExerciseDirectory) -> [Change] {
         changes.enumerated().map { index, change in
             let pill = if case .removed = change.kind { "\u{2212}1" } else { "→" }
+            let healed = PainFollowUpAnswer.healed.label(for: change.area)
             let detail = index == 0
-                ? String(localized: "Ton programme ne change pas : l'exercice revient quand tu réponds « Guéri ».", bundle: .module)
+                ? String(localized: "Ton programme ne change pas : l'exercice revient quand tu réponds « \(healed) ».", bundle: .module)
                 : nil
             return Change(pill: pill, title: PainText.change(change, directory: directory), detail: detail)
         }

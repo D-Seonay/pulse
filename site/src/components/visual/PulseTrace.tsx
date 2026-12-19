@@ -29,7 +29,7 @@ export type PulseTraceProps = {
 
 /**
  * Drawn with `pathLength="1"`, so `progress` maps straight onto the dash
- * offset. Colour comes from `currentColor`; the dot is always the signal colour.
+ * offset. Colour comes from `currentColor`; the dot is the red of the paper (`--color-signal-paper`).
  * Decorative: hidden from assistive tech.
  */
 export function PulseTrace({
@@ -95,7 +95,7 @@ export function PulseTrace({
           cx={PEAK.x}
           cy={PEAK.y}
           r={34}
-          fill="var(--color-signal)"
+          fill="var(--color-signal-paper)"
           className={dotClassName}
           style={{
             opacity: drawn >= TRACE_PEAK ? 1 : 0,

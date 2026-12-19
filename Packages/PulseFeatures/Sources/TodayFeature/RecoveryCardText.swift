@@ -11,7 +11,7 @@ enum RecoveryCardText {
         return String(localized: "\(base), \(marker)", bundle: .module)
     }
 
-    /// Sous la jauge d'un score estimé, d'où il vient : la phrase de « Pourquoi ce score ». `nil` pour un score mesuré.
+    /// Sous la jauge d'un score estimé, d'où il vient : la phrase de « Pourquoi ce score ? ». `nil` pour un score mesuré.
     static func estimatedNote(for recovery: DailyRecovery) -> String? {
         guard recovery.isEstimated else { return nil }
         return String(localized: "Pas de données de nuit : ce score vient de ton check-in.", bundle: .module)

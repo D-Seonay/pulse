@@ -214,7 +214,7 @@ private struct SetCorrectionRow: View {
                             .pulseNumericKeyboard()
                     }
                 } else {
-                    field(String(localized: "reps", bundle: .module),
+                    field(String(localized: "rép.", bundle: .module),
                           spoken: TrainText.correctionFieldLabel(.reps, setNumber: number),
                           value: $correction.reps, format: .number)
                         .pulseNumericKeyboard()

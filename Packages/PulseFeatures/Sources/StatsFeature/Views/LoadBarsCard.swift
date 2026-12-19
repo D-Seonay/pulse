@@ -14,11 +14,18 @@ struct LoadBarsCard: View {
     let window: StatsWindow
     @ScaledMetric(relativeTo: .body) private var chartHeight: CGFloat = 170
 
+    /// Ce que vaut la charge, qui n'a pas d'unité : les minutes d'une séance multipliées par son effort (RPE) noté, sinon
+    /// estimé, sinon 6 ; plafonné à 5 pour le vélo (`TrainingLoad.loadSession`).
+    static var formula: String {
+        String(localized: "Charge = minutes × effort ressenti (de 1 à 10, estimé s'il n'est pas noté).", bundle: .module)
+    }
+
     var body: some View {
         StatsChartCard(title: StatsText.loadTitle(window.period.loadBucket)) {
             if totals.totalLoad > 0 {
                 chart
                 StatsLegend(patterns: LoadDiscipline.allCases.map { ($0.name, $0.pattern) })
+                StatsNote(text: Self.formula)
             } else {
                 StatsEmptyNote(reason: String(localized: "aucune séance chronométrée sur la période", bundle: .module))
             }

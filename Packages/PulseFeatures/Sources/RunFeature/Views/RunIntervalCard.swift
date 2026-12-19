@@ -6,11 +6,14 @@ import SwiftUI
 /// Le bloc en cours d'un fractionné guidé : son nom (« Effort 3/8 »), sa longueur, ce qu'il en reste (compte à rebours rafraîchi
 /// chaque seconde pour un bloc en temps, mètres restants pour un bloc en distance), le bloc suivant et « Bloc suivant ». En
 /// pause, le compte à rebours est figé et « Bloc suivant » est désactivé. Une fois le fractionné terminé : « Fractionné terminé ».
+/// « Bloc suivant » demande une confirmation : touché par erreur en courant, il ne se défait pas (issue #330).
 struct RunIntervalCard: View {
     let snapshot: RunSnapshot
     let progress: IntervalProgress
     /// « Bloc suivant », avec le rang du bloc affiché : le service ignore le geste si ce bloc vient de finir.
     let skip: (Int) -> Void
+    /// Le bloc que « Bloc suivant » propose de terminer, le temps de la confirmation.
+    @State private var skipping: IntervalSpan?
 
     var body: some View {
         ObsidianCard {
@@ -24,6 +27,17 @@ struct RunIntervalCard: View {
             }
         }
         .accessibilityIdentifier(RunIdentifiers.intervalCard)
+        .confirmationDialog(String(localized: "Passer au bloc suivant ?", bundle: .module), isPresented: isConfirmingSkip,
+                            titleVisibility: .visible, presenting: skipping) { span in
+            // Mis en pause pendant la confirmation : « Bloc suivant » reste sans effet, comme son bouton désactivé.
+            Button(String(localized: "Bloc suivant", bundle: .module)) { if !snapshot.isPaused { skip(span.index) } }
+        } message: { span in
+            Text(RunText.intervalSkipMessage(PulseIntervalText.title(span.block, repetitions: progress.repetitions)))
+        }
+    }
+
+    private var isConfirmingSkip: Binding<Bool> {
+        Binding(get: { skipping != nil }, set: { if !$0 { skipping = nil } })
     }
 
     private func running(_ current: IntervalSpan) -> some View {
@@ -41,7 +55,7 @@ struct RunIntervalCard: View {
                     .accessibilityLabel(RunText.intervalNextSpoken(next, repetitions: progress.repetitions))
             }
             Button {
-                skip(current.index)
+                skipping = current
             } label: {
                 Label(String(localized: "Bloc suivant", bundle: .module), systemImage: "forward.end.fill")
             }

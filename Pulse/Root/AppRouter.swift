@@ -37,6 +37,9 @@ final class AppRouter {
     /// Le bilan de la semaine à présenter en feuille par-dessus les onglets : le rappel du dimanche touché, ou l'entrée de
     /// l'accueil. La feuille fermée le remet à `nil`.
     var weekReview: WeekReviewRequest?
+    /// Vrai quand « Vérifier l'accès » du check-in de l'accueil demande le diagnostic Apple Santé, présenté en feuille. La
+    /// feuille fermée le remet à faux.
+    var showsHealthDiagnostics = false
 
     func open(_ link: AppLink) {
         switch link {

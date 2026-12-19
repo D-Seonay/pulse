@@ -15,7 +15,7 @@ struct RunStartView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: PulseSpacing.lg) {
                 goalCard
                 gpsCard
                 if let notice = model.locationNotice { RunNoticeLine(text: notice, systemImage: "location.slash") }
@@ -76,7 +76,7 @@ struct RunStartView: View {
             HStack(spacing: 14) {
                 IconChip(systemName: model.locationDenied ? "location.slash" : "location.fill",
                          tone: quality == .ready && !model.locationDenied ? .inverted : .neutral)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                     Text(String(localized: "GPS", bundle: .module))
                         .pulseEyebrow()
                     Text(gpsStatus(quality))
@@ -115,7 +115,7 @@ struct RunStartView: View {
         } label: {
             Text(String(localized: "Partir", bundle: .module))
                 .font(PulseFont.title(.title3, weight: .semibold))
-                .frame(maxWidth: .infinity, minHeight: 64)
+                .frame(maxWidth: .infinity, minHeight: PulseMetrics.heroControl)
         }
         .buttonStyle(PrimaryButtonStyle())
         .disabled(model.isBusy)
@@ -148,7 +148,7 @@ struct RunApproximateLocationNotice: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: PulseSpacing.sm) {
             RunNoticeLine(text: text, systemImage: "location.slash")
             #if canImport(UIKit)
             Button(String(localized: "Ouvrir les réglages", bundle: .module)) {
@@ -170,7 +170,7 @@ struct RunAnnouncesToggle: View {
 
     var body: some View {
         Toggle(isOn: $model.announcesKilometres) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                 Text(String(localized: "Annonces vocales", bundle: .module))
                     .font(.headline)
                 Text(model.launch?.intervals == nil

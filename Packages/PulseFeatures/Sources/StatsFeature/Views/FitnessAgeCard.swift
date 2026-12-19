@@ -28,13 +28,15 @@ struct FitnessAgeCard: View {
                 StatsChartCard(title: FitnessAgeText.title, showsChevron: true) {
                     FitnessAgeScaleSummary(estimate: estimate, calendar: calendar, today: today)
                     failureNote
+                    // Sous les puces de période de Stats, que le chiffre ne suit pas.
+                    StatsNote(text: FitnessAgeText.periodNote)
                     FitnessAgeDisclaimer()
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(FitnessAgeText.spoken(estimate, calendar: calendar, today: today))
+            .accessibilityLabel(FitnessAgeText.spoken(estimate, calendar: calendar, today: today) + " " + FitnessAgeText.periodNote)
             .accessibilityHint(FitnessAgeText.openDetailHint)
             .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier(StatsIdentifiers.fitnessAgeCard)
