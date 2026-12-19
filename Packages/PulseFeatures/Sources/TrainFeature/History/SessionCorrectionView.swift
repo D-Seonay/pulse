@@ -4,8 +4,8 @@ import PulseServices
 import SwiftUI
 
 /// La feuille « Modifier » du détail d'une séance (spec M6 §8) : horaires, RPE global et note, puis pour chaque exercice ses séries hors
-/// échauffement (charge, répétitions ou durée tenue, RPE). Un balayage retire une série. Un enregistrement raté s'affiche dans
-/// la feuille, qui reste ouverte ; avec des modifications, la fermer (« Annuler » ou balayage) demande confirmation.
+/// échauffement (charge, répétitions ou durée tenue, RPE). « Retirer » ou un balayage retire une série. Un enregistrement raté s'affiche
+/// dans la feuille, qui reste ouverte ; avec des modifications, la fermer (« Annuler » ou balayage) demande confirmation.
 struct SessionCorrectionView: View {
     let blocks: [(name: String, setIDs: [UUID])]
     /// Why the start and end cannot be saved, or `nil` (`SessionDetailModel.timesProblem(of:)`).
@@ -65,7 +65,8 @@ struct SessionCorrectionView: View {
                 if !indices.isEmpty {
                     Section {
                         ForEach(Array(indices.enumerated()), id: \.element) { position, index in
-                            SetCorrectionRow(number: position + 1, correction: $correction.sets[index])
+                            SetCorrectionRow(number: position + 1, correction: $correction.sets[index],
+                                             onRemove: { correction.removedSetIDs.insert(correction.sets[index].id) })
                                 .swipeActions {
                                     Button(role: .destructive) {
                                         correction.removedSetIDs.insert(correction.sets[index].id)
@@ -175,6 +176,8 @@ private struct SessionTimesSection: View {
 private struct SetCorrectionRow: View {
     let number: Int
     @Binding var correction: SetCorrection
+    /// « Retirer », visible dans l'en-tête de la série (issue #330).
+    let onRemove: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
@@ -182,10 +185,14 @@ private struct SetCorrectionRow: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(spacing: 12))
         VStack(alignment: .leading, spacing: 8) {
-            Text(String(localized: "Série \(number)", bundle: .module))
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(PulsePalette.text)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 8) {
+                Text(String(localized: "Série \(number)", bundle: .module))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(PulsePalette.text)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 8)
+                SetRemoveButton(number: number, action: onRemove)
+            }
             layout {
                 let units = PulseUnits.current
                 // La charge se corrige dans l'unité affichée ; elle reste stockée en kilos. Une série de cardio n'a pas de charge.

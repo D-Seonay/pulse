@@ -391,6 +391,54 @@
         }
       }
     },
+    "L'objectif « %@ » est effacé de cet exercice. Ça ne se défait pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “%@” goal will be cleared from this exercise. This can't be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'objectif « %@ » est effacé de cet exercice. Ça ne se défait pas."
+          }
+        }
+      }
+    },
+    "Le bloc est retiré du programme, avec ses semaines prévues. Ça ne se défait pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The block will be removed from the program, along with its planned weeks. This can't be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bloc est retiré du programme, avec ses semaines prévues. Ça ne se défait pas."
+          }
+        }
+      }
+    },
+    "Le bloc « %@ » est retiré du programme, avec ses semaines prévues. Ça ne se défait pas." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The “%@” block will be removed from the program, along with its planned weeks. This can't be undone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le bloc « %@ » est retiré du programme, avec ses semaines prévues. Ça ne se défait pas."
+          }
+        }
+      }
+    },
     "Les deux côtés ensemble" : {
       "localizations" : {
         "en" : {
@@ -445,6 +493,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ouvre la progression de l'exercice"
+          }
+        }
+      }
+    },
+    "Retirer l'objectif ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the goal?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer l'objectif ?"
+          }
+        }
+      }
+    },
+    "Retirer la série %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove set %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la série %lld"
+          }
+        }
+      }
+    },
+    "Retirer le bloc ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remove the block?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer le bloc ?"
           }
         }
       }

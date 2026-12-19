@@ -61,8 +61,8 @@ struct LongTermGoalCard: View {
     }
 }
 
-/// La saisie de l'objectif à long terme : la charge dans l'unité de l'utilisateur et 1 à 12 répétitions. « Retirer » efface
-/// un objectif existant.
+/// La saisie de l'objectif à long terme : la charge dans l'unité de l'utilisateur et 1 à 12 répétitions. « Retirer l'objectif »
+/// efface un objectif existant, après confirmation.
 private struct LongTermGoalSheet: View {
     let model: ExerciseSheetModel
     @State private var weight: Double?
@@ -95,15 +95,8 @@ private struct LongTermGoalSheet: View {
                     Text(String(localized: "Convertie en 1RM estimé (Brzycki), elle se compare à la tendance projetée.",
                                 bundle: .module))
                 }
-                if model.longTermGoal != nil {
-                    Section {
-                        Button(String(localized: "Retirer l'objectif", bundle: .module), role: .destructive) {
-                            Task {
-                                await model.clearLongTermGoal()
-                                dismiss()
-                            }
-                        }
-                    }
+                if let goal = model.goalText {
+                    removeSection(goal)
                 }
             }
             .navigationTitle(String(localized: "Objectif à long terme", bundle: .module))
@@ -122,6 +115,20 @@ private struct LongTermGoalSheet: View {
             if let goal = model.longTermGoal {
                 weight = TrainUnits.displayedWeight(goal.weightKg, units: .current)
                 reps = goal.reps
+            }
+        }
+    }
+
+    /// « Retirer l'objectif », après confirmation (issue #330) : l'objectif et la date où il a été atteint sont effacés.
+    private func removeSection(_ goal: String) -> some View {
+        Section {
+            ConfirmedRemoveButton(String(localized: "Retirer l'objectif", bundle: .module),
+                                  question: String(localized: "Retirer l'objectif ?", bundle: .module),
+                                  message: TrainText.goalRemovalMessage(goal)) {
+                Task {
+                    await model.clearLongTermGoal()
+                    dismiss()
+                }
             }
         }
     }
