@@ -917,22 +917,6 @@
         }
       }
     },
-    "ACWR" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ACWR"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ACWR"
-          }
-        }
-      }
-    },
     "Ajouter 30 secondes de repos" : {
       "localizations" : {
         "en" : {
@@ -1649,22 +1633,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valider la série suivante : %@"
-          }
-        }
-      }
-    },
-    "Voir" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "View"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voir"
           }
         }
       }

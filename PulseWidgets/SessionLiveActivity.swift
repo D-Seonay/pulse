@@ -1,5 +1,6 @@
 import ActivityKit
 import PulseDesignSystem
+import PulseDomain
 import PulseLiveActivity
 import SwiftUI
 import WidgetFeature
@@ -8,12 +9,14 @@ import WidgetKit
 /// La Live Activity de la séance (spec M4 §15.3) : le repos et la série suivante sur l'écran verrouillé et dans la Dynamic Island,
 /// le titre et la durée écoulée hors repos, et la progression des séries de travail tout du long. Elle n'affiche rien d'autre que
 /// `ContentState` (spec M4 §15.4).
+/// Touchée hors de ses boutons, elle rouvre la séance en cours (`start-session`), pas seulement l'app.
 struct SessionLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PulseSessionAttributes.self) { context in
             SessionLockScreenView(state: context.model)
                 .activityBackgroundTint(PulsePalette.liveBackground)
-                .activitySystemActionForegroundColor(.white)
+                .activitySystemActionForegroundColor(SessionActivityStyle.text)
+                .widgetURL(AppLink.startSession.url)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
@@ -36,6 +39,7 @@ struct SessionLiveActivity: Widget {
                 SessionMinimalView(state: context.model)
             }
             .keylineTint(SessionActivityStyle.accent)
+            .widgetURL(AppLink.startSession.url)
         }
     }
 }

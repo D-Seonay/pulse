@@ -1,9 +1,12 @@
 import PulseDesignSystem
 import PulseDomain
 import SwiftUI
+import WidgetKit
 
 /// The small home-screen widget for load (mock-up `ios-page2`): the ACWR ratio large, its zone, the gauge bar and the 0,8 / 1,3
 /// bounds under their place on the bar.
+/// La barre est celle de l'app (`LoadGaugeBar`). En monochrome (`pulseMonochrome`), les encres passent au premier plan du
+/// système (`WidgetInk`) ; le ratio et la barre vont dans le groupe d'accent.
 public struct LoadWidgetSmallView: View {
     private let content: LoadWidgetContent
 
@@ -21,6 +24,7 @@ public struct LoadWidgetSmallView: View {
 struct LoadWidgetSmallViewBody: View {
     let content: LoadWidgetContent
 
+    @Environment(\.pulseMonochrome) private var isMonochrome
     @ScaledMetric(relativeTo: .caption) private var headerSize = 12
     @ScaledMetric(relativeTo: .largeTitle) private var ratioSize = 38
     @ScaledMetric(relativeTo: .caption) private var zoneSize = 12.5
@@ -31,9 +35,11 @@ struct LoadWidgetSmallViewBody: View {
             header
             Spacer(minLength: 4)
             bigRatio
+                .widgetAccentable()
             zoneLabel
             Spacer(minLength: 8)
-            gaugeBar
+            LoadGaugeBar(ratio: content.hasRatio ? content.ratio : nil, dotCount: 20, markerDiameter: 12)
+                .widgetAccentable()
             Spacer(minLength: 4)
             boundsRow
         }
@@ -42,6 +48,8 @@ struct LoadWidgetSmallViewBody: View {
         .accessibilityLabel(content.accessibilityLabel)
     }
 
+    private var ink: WidgetInk { WidgetInk(isMonochrome: isMonochrome) }
+
     private var header: some View {
         Label {
             Text(LoadWidgetContent.displayName)
@@ -49,7 +57,7 @@ struct LoadWidgetSmallViewBody: View {
             Image(systemName: "chart.line.uptrend.xyaxis")
         }
         .font(.system(size: headerSize, weight: .bold))
-        .foregroundStyle(PulsePalette.muted)
+        .foregroundStyle(ink.muted)
         .lineLimit(1)
         .minimumScaleFactor(0.8)
     }
@@ -57,7 +65,7 @@ struct LoadWidgetSmallViewBody: View {
     private var bigRatio: some View {
         Text(content.ratioText)
             .font(.system(size: ratioSize, weight: .light).monospacedDigit())
-            .foregroundStyle(PulsePalette.text)
+            .foregroundStyle(ink.text)
             .monospacedDigit()
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -66,40 +74,9 @@ struct LoadWidgetSmallViewBody: View {
     private var zoneLabel: some View {
         Text(content.zoneText)
             .font(.system(size: zoneSize, weight: .bold))
-            .foregroundStyle(content.zone?.tint ?? PulsePalette.muted)
+            .foregroundStyle(ink.zone(content.zone))
             .lineLimit(2)
             .minimumScaleFactor(0.8)
-    }
-
-    private var gaugeBar: some View {
-        GeometryReader { proxy in
-            let fraction = LoadGaugeGeometry.fraction(ratio: content.ratio)
-            let xPos = min(max(proxy.size.width * fraction, 4), proxy.size.width - 4)
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            stops: [
-                                .init(color: PulsePalette.run, location: 0),
-                                .init(color: PulsePalette.ok, location: 0.2),
-                                .init(color: PulsePalette.ok, location: 0.6),
-                                .init(color: PulsePalette.warn, location: 0.78),
-                                .init(color: PulsePalette.bad, location: 1.0)
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .frame(height: 7)
-                if content.hasRatio {
-                    Circle()
-                        .fill(PulsePalette.text)
-                        .frame(width: 11, height: 11)
-                        .offset(x: xPos - 5.5)
-                }
-            }
-        }
-        .frame(height: 11)
     }
 
     /// 0,8 and 1,3 under the points where they fall on the bar (20 % and 60 % of its width), each with a small tick: written at
@@ -109,7 +86,7 @@ struct LoadWidgetSmallViewBody: View {
             ForEach(Self.bounds, id: \.self) { bound in
                 VStack(spacing: 1) {
                     Rectangle()
-                        .fill(PulsePalette.muted)
+                        .fill(ink.muted)
                         .frame(width: 1, height: 3)
                     Text(verbatim: PulseFormat.decimal(bound, maxFractionDigits: 1))
                         .fixedSize()
@@ -119,7 +96,7 @@ struct LoadWidgetSmallViewBody: View {
         }
         .frame(height: boundsSize + 6)
         .font(.system(size: boundsSize, weight: .semibold))
-        .foregroundStyle(PulsePalette.muted)
+        .foregroundStyle(ink.muted)
     }
 
     /// The bounds of the optimal zone.
@@ -133,6 +110,15 @@ struct LoadWidgetSmallViewBody: View {
         .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: 22))
         .padding()
         .background(PulsePalette.background)
+}
+
+#Preview("Petit Charge Widget, monochrome") {
+    LoadWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
+        .environment(\.pulseMonochrome, true)
+        .padding(16)
+        .frame(width: 158, height: 158)
+        .background(.black)
+        .environment(\.colorScheme, .dark)
 }
 
 #Preview("Petit Charge Widget, accessibilité 3") {
