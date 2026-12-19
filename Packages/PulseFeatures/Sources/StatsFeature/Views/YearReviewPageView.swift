@@ -26,8 +26,8 @@ struct YearReviewPageView: View {
                     Spacer(minLength: 0)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 24)
-                .padding(.vertical, 16)
+                .padding(.horizontal, PulseSpacing.xl)
+                .padding(.vertical, PulseSpacing.lg)
                 .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .topLeading)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -57,7 +57,7 @@ struct YearReviewPageView: View {
             // L'année se resserre en arrivant : les chiffres partent espacés et se rejoignent.
             YearReveal(order: 1, duration: 1.4) { progress in
                 Text(YearReviewText.year(review.year))
-                    .font(PulseFont.score(size: 132))
+                    .pulseScoreFont(size: 132)
                     .tracking(-4 + 36 * (1 - progress))
                     .foregroundStyle(PulsePalette.text)
                     .lineLimit(1)
@@ -73,7 +73,7 @@ struct YearReviewPageView: View {
                 rule.scaleEffect(x: progress, anchor: .leading)
             }
             .padding(.vertical, 32)
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xl) {
                 figure(YearReviewText.Line(value: "\(review.sessions)", label: YearReviewText.sessionsWord(review.sessions)),
                        size: 72, unitInline: true, order: 4)
                 figure(YearReviewText.Line(value: YearReviewText.hours(minutes: review.minutes),
@@ -147,7 +147,7 @@ struct YearReviewPageView: View {
     }
 
     func fact(title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xs) {
             Text(title)
                 .pulseEyebrow(PulsePalette.text2)
             Text(value)
@@ -172,7 +172,7 @@ struct YearReviewPageView: View {
     }
 
     private func figureBody(_ line: YearReviewText.Line, value: String, size: CGFloat, unitInline: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xs) {
             if unitInline {
                 ValueUnitText.text(parts: ValueUnitText.parts(value) + [ValueUnitText.Part(text: line.label, isUnit: true)],
                                    size: size, unitFont: .title3)
@@ -216,7 +216,7 @@ private struct YearGridBlock: View {
 
     var body: some View {
         let weeks = review.regularity.weeks
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: PulseSpacing.sm) {
             YearDotGrid(weeks: YearReviewText.gridLevels(review), highlighted: YearReviewText.streakColumns(review.regularity),
                         reveal: reveal)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -269,11 +269,14 @@ private struct YearGridBlock: View {
 
 /// La marque : PULSE en capitales mono espacées, précédée d'un point d'encre, comme sur les cartes de partage.
 struct YearWordmark: View {
+    /// Le point grandit avec le mot, en `.caption` comme lui.
+    @ScaledMetric(relativeTo: .caption) private var dotSize: CGFloat = 6
+
     var body: some View {
         HStack(spacing: 6) {
-            Circle().fill(PulsePalette.ink).frame(width: 6, height: 6)
+            Circle().fill(PulsePalette.ink).frame(width: dotSize, height: dotSize)
             Text(verbatim: "PULSE")
-                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .font(.system(.caption, design: .monospaced, weight: .semibold))
                 .tracking(3)
                 .foregroundStyle(PulsePalette.ink)
         }

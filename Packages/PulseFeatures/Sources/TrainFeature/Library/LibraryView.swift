@@ -40,7 +40,7 @@ public struct LibraryView: View {
                 if !(model.isSearching && model.results.isEmpty) {
                     Button(String(localized: "Créer un exercice", bundle: .module)) { create(named: "") }
                         .buttonStyle(SecondaryButtonStyle())
-                        .padding(.top, 12)
+                        .padding(.top, PulseSpacing.md)
                 }
             }
             .padding(PulseMetrics.spacing)
@@ -58,7 +58,7 @@ public struct LibraryView: View {
                 .accessibilityIdentifier(TrainIdentifiers.libraryCreate)
             }
         }
-        .safeAreaInset(edge: .bottom) { confirmBar }
+        .pulseDockedAction(isPresented: model.mode == .pick(multiple: true)) { confirmButton }
         .navigationDestination(item: $opened) { reference in
             ExerciseSheetView(model: model.sheet(for: reference))
         }
@@ -90,7 +90,7 @@ public struct LibraryView: View {
                     : TrainText.exercises(results.count))
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(PulsePalette.text2)
-                .padding(.top, 4)
+                .padding(.top, PulseSpacing.xs)
                 .accessibilityAddTraits(.updatesFrequently)
         }
         if model.isSearching {
@@ -113,7 +113,7 @@ public struct LibraryView: View {
         Text(String(localized: "Aucun exercice ne correspond.", bundle: .module))
             .font(.subheadline)
             .foregroundStyle(PulsePalette.text2)
-            .padding(.top, 8)
+            .padding(.top, PulseSpacing.sm)
         if !model.filter.isEmpty {
             let withoutFilters = model.countWithoutFilters
             if withoutFilters > 0 {
@@ -135,11 +135,7 @@ public struct LibraryView: View {
     @ViewBuilder
     private func section(_ title: String, _ exercises: [ExerciseInfo]) -> some View {
         if !exercises.isEmpty {
-            Text(title)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(PulsePalette.text)
-                .padding(.top, 8)
-                .accessibilityAddTraits(.isHeader)
+            PulseSectionHeader(title)
             rows(exercises)
         }
     }
@@ -187,20 +183,15 @@ public struct LibraryView: View {
 
     // MARK: - Choix
 
-    /// Le bouton d'ajout, en choix multiple seulement.
-    @ViewBuilder
-    private var confirmBar: some View {
-        if model.mode == .pick(multiple: true) {
-            let count = model.selection.count
-            Button(TrainText.addSelectionTitle(count: count)) {
-                onPick(model.confirm())
-            }
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityLabel(TrainText.addSelectionSpoken(count: count))
-            .disabled(count == 0)
-            .padding(PulseMetrics.spacing)
-            .background(.bar)
+    /// Le bouton d'ajout, ancré en bas en choix multiple seulement.
+    private var confirmButton: some View {
+        let count = model.selection.count
+        return Button(TrainText.addSelectionTitle(count: count)) {
+            onPick(model.confirm())
         }
+        .buttonStyle(PrimaryButtonStyle())
+        .accessibilityLabel(TrainText.addSelectionSpoken(count: count))
+        .disabled(count == 0)
     }
 }
 
@@ -221,18 +212,18 @@ private struct ExerciseRow: View {
             FavoriteStar(name: info.name, isFavorite: isFavorite, action: onFavorite)
                 .accessibilityIdentifier(TrainIdentifiers.exerciseFavoritePrefix + info.id.identifier)
         }
-        .padding(.trailing, 2)
-        .frame(minHeight: 44)
+        .padding(.trailing, PulseSpacing.xxs)
+        .frame(minHeight: PulseMetrics.minTapTarget)
         .background(PulsePalette.surface, in: shape)
         .overlay(shape.strokeBorder(isSelected ? PulsePalette.text2 : PulsePalette.line))
     }
 
     private var mainButton: some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: PulseSpacing.md) {
                 ExerciseIllustrationChip(illustration: info.illustration, equipment: info.equipment,
                                          fallbackSystemName: info.pattern.symbolName)
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                     Text(info.name)
                         .font(.headline)
                         .foregroundStyle(PulsePalette.text)
@@ -245,11 +236,11 @@ private struct ExerciseRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 trailing
             }
-            .padding([.vertical, .leading], 12)
-            .padding(.trailing, 4)
+            .padding([.vertical, .leading], PulseSpacing.md)
+            .padding(.trailing, PulseSpacing.xs)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "\(info.name), \(spokenSubtitle)", bundle: .module))
         .accessibilityValue(isFavorite ? String(localized: "Favori", bundle: .module) : "")

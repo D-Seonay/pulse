@@ -133,6 +133,14 @@ public enum PulsePalette {
     public static let muscleBody = Color(light: muscleBodyLightRGBA, dark: muscleBodyRGBA)
     public static let muscleOff = Color(light: muscleOffLightRGBA, dark: muscleOffRGBA)
 
+    // Filets et pâles : les opacités d'encre partagées, au lieu de 0,14, 0,16, 0,18 ou 0,2 choisis écran par écran.
+    /// Le filet d'un élément qui ne se touche pas, ou d'un rond d'icône : discret.
+    public static let stroke = ink.opacity(0.16)
+    /// Le filet d'un contrôle (pastille, bouton secondaire) : un cran plus net que `stroke`.
+    public static let strokeStrong = ink.opacity(0.2)
+    /// Le pâle d'un point éteint ou d'une piste (`DotBar`, `DotScale`, `LoadGauge`) : `text2` à 45 %.
+    public static let faint = text2.opacity(0.45)
+
     /// Les couleurs d'ambiance du thème. « Ivoire » (l'ancien ambre) est chaud : encre brun-noir sur papier, blanc cassé sur
     /// noir. « Acier » (l'ancienne améthyste) est froid : encre bleu-noir, blanc bleuté. `accent2` est le gris où le dégradé
     /// finit, l'encre est ce qui s'écrit sur l'accent.

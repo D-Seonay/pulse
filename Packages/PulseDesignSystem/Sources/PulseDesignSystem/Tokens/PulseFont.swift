@@ -3,9 +3,10 @@ import SwiftUI
 /// La typographie « Argentique » : SF Pro pour lire, SF Mono pour étiqueter. Les grands chiffres sont fins, comme gravés sur un
 /// cadran ; les valeurs des cartes sont moyennes ; les étiquettes sont en capitales mono espacées, comme sur un instrument.
 public enum PulseFont {
-    /// Un grand chiffre : le score, un minuteur, un total. Fin, chiffres à chasse fixe.
+    /// Un grand chiffre : le score, un minuteur, un total. Fin, chiffres à chasse fixe ; sous 28 pt, `.light` plutôt que
+    /// `.thin`, qui ne se lit plus en plein soleil. Taille fixe : pour qu'elle suive Dynamic Type, `pulseScoreFont(size:)`.
     public static func score(size: CGFloat) -> Font {
-        .system(size: size, weight: .thin).monospacedDigit()
+        .system(size: size, weight: size < 28 ? .light : .thin).monospacedDigit()
     }
 
     /// Une valeur dans une carte (« 7 h 12 », « 62 ms ») : chiffres à chasse fixe. Suit la taille du texte.
@@ -32,11 +33,29 @@ public enum PulseFont {
 }
 
 public extension View {
+    /// `PulseFont.score` qui suit Dynamic Type : `size` à la taille par défaut, mis à l'échelle comme `style`. Évite d'avoir à
+    /// déclarer un `@ScaledMetric` dans chaque vue qui affiche un grand chiffre.
+    func pulseScoreFont(size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> some View {
+        modifier(ScaledScoreFont(size: size, style: style))
+    }
+
     /// Une étiquette d'instrument : mono, capitales, espacée, grise par défaut.
     func pulseEyebrow(_ color: Color = PulsePalette.muted) -> some View {
         font(PulseFont.eyebrow)
             .textCase(.uppercase)
             .tracking(1.4)
             .foregroundStyle(color)
+    }
+}
+
+private struct ScaledScoreFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+
+    init(size: CGFloat, style: Font.TextStyle) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+    }
+
+    func body(content: Content) -> some View {
+        content.font(PulseFont.score(size: size))
     }
 }

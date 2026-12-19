@@ -10,7 +10,7 @@ struct LoadCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 header
                 switch content {
                 case .hidden:
@@ -30,12 +30,12 @@ struct LoadCard: View {
     /// Le titre et la pastille de zone ; la pastille passe sous le titre quand le texte grandit.
     private var header: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 8) {
+            HStack(alignment: .center, spacing: PulseSpacing.sm) {
                 title
                 Spacer(minLength: 8)
                 zoneBadge
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 title
                 zoneBadge
             }
@@ -57,7 +57,7 @@ struct LoadCard: View {
                 .pulseEyebrow(tint)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 10)
-                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 4 : 0)
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? PulseSpacing.xs : 0)
                 .frame(minHeight: 24)
                 .overlay { badgeOutline(tint: tint) }
                 // La jauge dit déjà la zone.
@@ -69,7 +69,7 @@ struct LoadCard: View {
     @ViewBuilder
     private func badgeOutline(tint: Color) -> some View {
         if dynamicTypeSize.isAccessibilitySize {
-            RoundedRectangle(cornerRadius: 12).strokeBorder(tint.opacity(0.4), lineWidth: 1)
+            RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny).strokeBorder(tint.opacity(0.4), lineWidth: 1)
         } else {
             Capsule().strokeBorder(tint.opacity(0.4), lineWidth: 1)
         }

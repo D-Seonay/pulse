@@ -161,28 +161,14 @@ struct PillButton: View {
     /// Vrai dans une échelle : la pilule prend sa part de la ligne au lieu de la largeur de son texte.
     var fillsWidth = false
     let action: () -> Void
-    @Environment(\.pulseTheme) private var theme
 
     var body: some View {
-        let palette = PulsePalette.accent(for: theme)
-        Button(action: action) {
-            Text(label)
-                .font(.footnote.weight(isSelected ? .heavy : .semibold))
-                .foregroundStyle(isSelected ? Color(palette.accentInk) : PulsePalette.text2)
-                .padding(.horizontal, fillsWidth ? 0 : 16)
-                .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: PillAccessibility.minHeight)
-                .background {
-                    if isSelected {
-                        Capsule().fill(Color(palette.accent))
-                    } else {
-                        Capsule().strokeBorder(PulsePalette.ink.opacity(0.18), lineWidth: 1)
-                    }
-                }
-                .contentShape(Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(PillAccessibility.label(visible: label, spoken: spokenLabel))
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        // Le corps de `PillButtonStyle`, à la hauteur d'une pilule de choix : une seule pastille dans l'app.
+        Button(label, action: action)
+            .buttonStyle(PillButtonStyle(prominent: isSelected, height: PillAccessibility.minHeight, fillsWidth: fillsWidth,
+                                         pressFeedback: false))
+            .accessibilityLabel(PillAccessibility.label(visible: label, spoken: spokenLabel))
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
