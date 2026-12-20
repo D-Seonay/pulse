@@ -260,6 +260,11 @@ import Testing
         #expect(RPEPicker.label(for: 7.5) == "7,5")
         #expect(RPEPicker.label(for: 8) == "8")
         #expect(RPEPicker.title(exercise: "Squat", setIndex: 2) == "Squat · Série 3 · RPE")
+        // Neuf valeurs puis « — », avec les identifiants que les tests d'interface touchent.
+        #expect(RPEPicker.options.count == 10)
+        #expect(RPEPicker.options[3].identifier == "live.rpe.7,5")
+        #expect(RPEPicker.options.last?.value == .clear)
+        #expect(RPEPicker.options.last?.identifier == "live.rpe.clear")
     }
 
     @Test func identifiersFollowTheBrief() {

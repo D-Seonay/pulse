@@ -10,7 +10,7 @@ struct LongTermGoalCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(String(localized: "Objectif à long terme", bundle: .module))
                         .font(.headline)
@@ -19,7 +19,7 @@ struct LongTermGoalCard: View {
                     Spacer(minLength: 8)
                     Button(model.longTermGoal == nil ? String(localized: "Fixer", bundle: .module)
                                                      : String(localized: "Modifier", bundle: .module)) { isEditing = true }
-                        .frame(minHeight: 44)
+                        .frame(minHeight: PulseMetrics.minTapTarget)
                         .accessibilityLabel(model.longTermGoal == nil
                                             ? String(localized: "Fixer un objectif à long terme", bundle: .module)
                                             : String(localized: "Modifier l'objectif à long terme", bundle: .module))
@@ -45,9 +45,9 @@ struct LongTermGoalCard: View {
     private func goalLine(_ goal: String) -> some View {
         let isReached = if case .reached = model.goalStatus { true } else { false }
         let status = model.goalStatusText ?? ""
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(verbatim: isReached ? "🎯 \(goal)" : goal)
-                .font(.title3.weight(.heavy))
+                .font(PulseFont.value(.title3))
                 .foregroundStyle(PulsePalette.text)
             if let status = model.goalStatusText {
                 Text(status)
@@ -151,7 +151,7 @@ struct ExerciseOptionsCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 toggle(String(localized: "Évaluer l'effort (RPE)", bundle: .module),
                        detail: String(localized: "Coupé : la séance ne demande pas le RPE de cet exercice et la progression l'ignore.",
                                       bundle: .module),
@@ -172,7 +172,7 @@ struct ExerciseOptionsCard: View {
 
     private func toggle(_ title: String, detail: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                 Text(title)
                     .font(.headline)
                     .foregroundStyle(PulsePalette.text)
@@ -182,6 +182,6 @@ struct ExerciseOptionsCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: PulseMetrics.minTapTarget)
     }
 }

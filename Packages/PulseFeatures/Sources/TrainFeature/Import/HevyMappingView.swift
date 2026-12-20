@@ -35,7 +35,7 @@ struct HevyMappingView: View {
             }
             .padding(PulseMetrics.spacing)
         }
-        .safeAreaInset(edge: .bottom) { importBar }
+        .pulseDockedAction { importButton }
         .confirmationDialog(menuName ?? "", isPresented: menuBinding, titleVisibility: .visible, presenting: menuName) { name in
             menu(for: name)
         }
@@ -47,7 +47,7 @@ struct HevyMappingView: View {
     // MARK: - Contenu
 
     private var intro: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xs) {
             Text(String(localized: "Associe tes exercices", bundle: .module))
                 .font(.title2.weight(.bold))
                 .foregroundStyle(PulsePalette.text)
@@ -66,26 +66,25 @@ struct HevyMappingView: View {
     @ViewBuilder
     private func section(_ title: String, _ names: [HevyNameSummary]) -> some View {
         if !names.isEmpty {
-            Text(title)
-                .font(.title3.weight(.bold))
-                .foregroundStyle(PulsePalette.text)
-                .padding(.top, 8)
-                .accessibilityAddTraits(.isHeader)
-            ForEach(names) { summary in
-                HevyMappingRow(summary: summary, choiceLabel: model.label(for: summary.name),
-                               isIgnored: model.choices[summary.name] == .ignore, needsReview: model.needsReview(summary.name)) {
-                    menuName = summary.name
+            PulseSectionHeader(title)
+            // Une liste qu'on parcourt avant d'importer : une carte de lignes. Le choix passe par le menu de la ligne, sans geste
+            // propre à `List` (ni glissement, ni réordonnancement).
+            PulseListCard {
+                ForEach(names) { summary in
+                    HevyMappingRow(summary: summary, choiceLabel: model.label(for: summary.name),
+                                   isIgnored: model.choices[summary.name] == .ignore,
+                                   needsReview: model.needsReview(summary.name)) {
+                        menuName = summary.name
+                    }
                 }
             }
         }
     }
 
-    private var importBar: some View {
+    private var importButton: some View {
         Button(importTitle) { Task { await model.start() } }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(!model.canImport)
-            .padding(PulseMetrics.spacing)
-            .background(.bar)
             .accessibilityIdentifier(TrainIdentifiers.hevyImportStart)
     }
 

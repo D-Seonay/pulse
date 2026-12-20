@@ -5,8 +5,8 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Les phrases qui remplacent des lignes vides, en français et en anglais : ce qui manque à une vue, les catégories à zéro
-/// sous les barres, les mois sous la grille d'assiduité, la disposition des tuiles et les tranches des barres de charge.
+/// Les phrases qui remplacent des lignes vides, en français et en anglais : les catégories à zéro sous les barres, les mois
+/// sous la grille d'assiduité, et les tranches et la légende des barres de charge.
 struct StatsMissingTextTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -56,44 +56,6 @@ struct StatsMissingTextTests {
         }
     }
 
-    // MARK: Ce qui manque
-
-    private func tile(_ title: String, value: String? = nil, reason: String = "raison") -> StatsTileContent {
-        StatsTileContent(title: title, value: value, emptyReason: reason)
-    }
-
-    @Test func eachMissingTileGetsOneLine() {
-        let lines = StatsText.missingLines([
-            tile("RPE moyen", reason: "aucune série notée sur la période"),
-            tile("Durée moyenne", value: "1 h 03"),
-            tile("Objectifs atteints", reason: "aucun exercice avec un objectif proposé sur la période")
-        ])
-        #expect(lines == ["RPE moyen : aucune série notée sur la période",
-                          "Objectifs atteints : aucun exercice avec un objectif proposé sur la période"])
-        #expect(StatsText.missingLines([tile("Durée moyenne", value: "1 h 03")]).isEmpty)
-    }
-
-    @Test func tilesMissingForTheSameReasonShareTheirLine() {
-        let tiles = [tile("RPE moyen"), tile("Durée moyenne"), tile("Objectifs atteints")]
-        #expect(StatsText.missingLines(tiles) == ["RPE moyen, durée moyenne et objectifs atteints : raison"])
-        // Un sigle garde ses capitales au milieu de la phrase.
-        #expect(StatsText.missingLines([tile("Durée moyenne"), tile("RPE moyen")]) == ["Durée moyenne et RPE moyen : raison"])
-        AppLanguage.inEnglish {
-            let english = [tile("Average RPE", reason: "reason"), tile("Goals reached", reason: "reason")]
-            #expect(StatsText.missingLines(english) == ["Average RPE and goals reached: reason"])
-        }
-    }
-
-    // MARK: Tuiles
-
-    @Test func filledTilesNeverLeaveAnOrphan() {
-        #expect(StatsTileRow.columns(for: 1) == 1)
-        #expect(StatsTileRow.columns(for: 2) == 2)
-        #expect(StatsTileRow.columns(for: 3) == 3)
-        // Quatre tuiles : deux lignes de deux, pas trois et une.
-        #expect(StatsTileRow.columns(for: 4) == 2)
-    }
-
     // MARK: Assiduité
 
     @Test func theUsualHourIsOneLine() {
@@ -133,5 +95,16 @@ struct StatsMissingTextTests {
         #expect(LoadBarLayers.layers(of: LoadBar(start: bar.start, strength: 0, run: 0, ride: 0)).isEmpty)
         // Trois motifs distincts, sans niveau de gris.
         #expect(LoadDiscipline.allCases.map(\.pattern) == [InkPattern.solid, .dots, .hatch])
+    }
+
+    /// La légende ne nomme que les disciplines dessinées sur la période, dans l'ordre des tranches.
+    @Test func theLoadLegendListsOnlyTheDisciplinesDrawn() {
+        let strengthOnly = [LoadBar(start: Self.date(11, 9), strength: 900, run: 0, ride: 0),
+                            LoadBar(start: Self.date(11, 16), strength: 1_200, run: 0, ride: 0)]
+        #expect(LoadBarLayers.legend(of: strengthOnly) == [.strength])
+        let mixed = [LoadBar(start: Self.date(11, 9), strength: 0, run: 0, ride: 400),
+                     LoadBar(start: Self.date(11, 16), strength: 1_200, run: 0, ride: 0)]
+        #expect(LoadBarLayers.legend(of: mixed) == [.strength, .ride])
+        #expect(LoadBarLayers.legend(of: []).isEmpty)
     }
 }

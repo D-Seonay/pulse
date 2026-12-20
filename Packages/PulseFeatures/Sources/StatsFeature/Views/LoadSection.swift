@@ -7,19 +7,17 @@ import PulseServices
 import SwiftUI
 
 /// La vue Charge (spec M7 §6) : aiguë (« 7 derniers jours »), chronique (« Moyenne sur 28 jours ») et ratio du jour, la courbe
-/// du ratio et son bilan, la charge par discipline, puis les totaux de la période.
+/// du ratio et son bilan, la charge par discipline, puis les totaux de la période. Comme dans toutes les vues de Stats, une
+/// tuile sans valeur reste à sa place et dit pourquoi (`StatsEmptyNote`) : avant 28 jours d'historique, combien il en manque.
 struct LoadSection: View {
     let load: LoadStats
     let window: StatsWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
-            // Avant 28 jours d'historique, la carte du ratio le dit seule : trois tuiles vides répéteraient la même phrase.
-            if load.daysUntilRatio == nil || load.today != nil {
-                // Les trois chiffres du jour sur une seule ligne, leurs titres sur deux lignes au plus.
-                StatsTileGrid(tiles: tiles, columns: 3, compactTitleLines: 2)
-                StatsNote(text: String(localized: "Ratio aigu / chronique = 7 derniers jours ÷ moyenne sur 28 jours.", bundle: .module))
-            }
+            // Les trois chiffres du jour sur une seule ligne, leurs titres sur deux lignes au plus.
+            StatsTileGrid(tiles: tiles, columns: 3, compactTitleLines: 2)
+            StatsNote(text: String(localized: "Ratio aigu / chronique = 7 derniers jours ÷ moyenne sur 28 jours.", bundle: .module))
             LoadRatioCard(load: load, window: window)
             LoadBarsCard(bars: load.bars, totals: load.totals, window: window)
             LoadTotalsCard(totals: load.totals)
@@ -63,7 +61,7 @@ struct LoadSection: View {
             : String(localized: "28 jours d'historique nécessaires, encore \(days) jours", bundle: .module)
     }
 
-    /// La phrase de la carte du ratio avant 28 jours d'historique, seule carte de la vue tant qu'elle s'affiche.
+    /// La phrase de la carte du ratio avant 28 jours d'historique, à la place de la courbe.
     static func ratioWaitingText(days: Int) -> String {
         days == 1
             ? String(localized: "Le ratio aigu / chronique s'affiche après 28 jours d'historique (encore 1 jour)", bundle: .module)
@@ -152,7 +150,7 @@ private struct LoadRatioCard: View {
                 RuleMark(y: .value(String(localized: "Zone optimale", bundle: .module), edge))
                     .foregroundStyle(StatsInk.light)
                     .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                    .annotation(position: .top, alignment: .trailing, spacing: 2) {
+                    .annotation(position: .top, alignment: .trailing, spacing: PulseSpacing.xxs) {
                         if edge == 1.3 {
                             Text(String(localized: "0,8–1,3 optimal", bundle: .module))
                                 .pulseEyebrow(PulsePalette.text2)
@@ -164,7 +162,7 @@ private struct LoadRatioCard: View {
             RuleMark(y: .value(String(localized: "Risque", bundle: .module), 1.5))
                 .foregroundStyle(PulsePalette.signal)
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 4]))
-                .annotation(position: .top, alignment: .leading, spacing: 2) {
+                .annotation(position: .top, alignment: .leading, spacing: PulseSpacing.xxs) {
                     Text(String(localized: "1,5 risque", bundle: .module))
                         .pulseEyebrow(PulsePalette.signal)
                         .accessibilityHidden(true)
@@ -216,9 +214,9 @@ private struct LoadTotalsCard: View {
             } else {
                 if dynamicTypeSize.isAccessibilitySize {
                     // Une ligne par total : l'étiquette, puis la valeur dessous, à pleine largeur.
-                    VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.md) {
                         ForEach(rows, id: \.label) { row in
-                            VStack(alignment: .leading, spacing: 2) {
+                            VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                                 Text(row.label).pulseEyebrow()
                                 valueText(row)
                             }
@@ -228,7 +226,7 @@ private struct LoadTotalsCard: View {
                         }
                     }
                 } else {
-                    Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 10) {
+                    Grid(alignment: .leading, horizontalSpacing: PulseSpacing.lg, verticalSpacing: 10) {
                         ForEach(rows, id: \.label) { row in
                             // Un seul élément par ligne : la cellule de gauche est tue, celle de droite dit l'étiquette et la valeur.
                             GridRow {
@@ -293,7 +291,7 @@ private struct ShareBar: View {
     var body: some View {
         let strength = min(max(strengthShare, 0), 1)
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xxs))
             : AnyLayout(HStackLayout())
         VStack(alignment: .leading, spacing: 6) {
             layout {
@@ -304,7 +302,7 @@ private struct ShareBar: View {
             .font(.caption)
             .foregroundStyle(PulsePalette.text2)
             GeometryReader { proxy in
-                HStack(spacing: 2) {
+                HStack(spacing: PulseSpacing.xxs) {
                     Capsule().fill(StatsInk.full).frame(width: proxy.size.width * strength)
                     Capsule().fill(StatsInk.medium)
                 }
@@ -312,7 +310,7 @@ private struct ShareBar: View {
             .frame(height: barHeight)
             .accessibilityHidden(true)
         }
-        .padding(.top, 4)
+        .padding(.top, PulseSpacing.xs)
         .accessibilityElement(children: .combine)
     }
 }

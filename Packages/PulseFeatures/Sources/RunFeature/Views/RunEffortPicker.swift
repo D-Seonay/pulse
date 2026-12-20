@@ -3,17 +3,19 @@ import PulseDomain
 import SwiftUI
 
 /// Le RPE global de la course, de 1 à 10, ou « Pas évalué » (spec V2a §4.5, §5.2). Aucune valeur n'est présélectionnée : tant
-/// que rien n'est touché, aucune pastille n'est allumée, pas même « Pas évalué ». Cinq colonnes, trois aux tailles
-/// d'accessibilité.
+/// que rien n'est touché, aucune pastille n'est allumée, pas même « Pas évalué ». La même échelle que l'effort d'une séance et
+/// le RPE d'une série (`ScalePills` à 56 pt) : cinq colonnes, trois aux tailles d'accessibilité, puis « Pas évalué » sur
+/// toute la largeur.
 struct RunEffortPicker: View {
     @Binding var selection: Int?
     /// « Pas évalué » a été choisi : la pastille s'allume, la valeur reste `nil`.
     @State private var choseUnset = false
-    @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var columns: [GridItem] {
-        Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 3 : 5)
+    /// Une case de l'échelle : une note de 1 à 10, ou « Pas évalué ».
+    enum Choice: Hashable {
+        case value(Int)
+        case unset
     }
 
     var body: some View {
@@ -25,22 +27,30 @@ struct RunEffortPicker: View {
                 .font(.footnote)
                 .foregroundStyle(PulsePalette.text2)
                 .fixedSize(horizontal: false, vertical: true)
-            LazyVGrid(columns: columns, spacing: 8) {
-                ForEach(Array(RunRecapModel.rpeRange), id: \.self) { value in
-                    pill("\(value)", isSelected: selection == value, spoken: Self.spoken(value),
-                         identifier: RunIdentifiers.effortPrefix + "\(value)") {
-                        selection = value
-                        choseUnset = false
-                    }
-                }
-            }
-            pill(String(localized: "Pas évalué", bundle: .module), isSelected: selection == nil && choseUnset,
-                 spoken: String(localized: "Pas évalué", bundle: .module), identifier: RunIdentifiers.effortUnset) {
-                selection = nil
-                choseUnset = true
-            }
+            ScalePills(options: Self.valueOptions, selection: choice, height: PulseMetrics.minButtonHeight,
+                       columns: typeSize.isAccessibilitySize ? 3 : 5)
+            ScalePills(options: [Self.unsetOption], selection: choice, height: PulseMetrics.minButtonHeight)
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// La case allumée : la note choisie, « Pas évalué » s'il a été touché, sinon aucune.
+    private var choice: Binding<Choice?> {
+        Binding(get: {
+            if let selection { return .value(selection) }
+            return choseUnset ? .unset : nil
+        }, set: { newValue in
+            switch newValue {
+            case .value(let value)?:
+                selection = value
+                choseUnset = false
+            case .unset?:
+                selection = nil
+                choseUnset = true
+            case nil:
+                break
+            }
+        })
     }
 
     /// « Évalue ton effort : sinon, Pulse l'estime ». « Note » désigne seulement le texte libre du récap.
@@ -53,26 +63,17 @@ struct RunEffortPicker: View {
         PulseSpoken.outOf(value, RunRecapModel.rpeRange.upperBound)
     }
 
-    private func pill(_ label: String, isSelected: Bool, spoken: String, identifier: String,
-                      action: @escaping () -> Void) -> some View {
-        let palette = PulsePalette.accent(for: theme)
-        return Button(action: action) {
-            Text(label)
-                .font(.headline.monospacedDigit())
-                .foregroundStyle(isSelected ? Color(palette.accentInk) : PulsePalette.text)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background {
-                    if isSelected {
-                        Capsule().fill(Color(palette.accent))
-                    } else {
-                        Capsule().strokeBorder(PulsePalette.ink.opacity(0.2), lineWidth: 1)
-                    }
-                }
-                .contentShape(Capsule())
+    /// Les dix notes, chacune avec l'identifiant que les tests d'interface touchent (`run.recap.rpe.7`).
+    static var valueOptions: [ScalePills<Choice>.Option] {
+        RunRecapModel.rpeRange.map { value in
+            ScalePills.Option(value: .value(value), label: "\(value)", spokenLabel: Self.spoken(value),
+                              identifier: RunIdentifiers.effortPrefix + "\(value)")
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(spoken)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(identifier)
+    }
+
+    /// « Pas évalué », seul sur sa ligne : son texte ne tiendrait pas dans une case de note.
+    static var unsetOption: ScalePills<Choice>.Option {
+        let label = String(localized: "Pas évalué", bundle: .module)
+        return ScalePills.Option(value: .unset, label: label, spokenLabel: label, identifier: RunIdentifiers.effortUnset)
     }
 }

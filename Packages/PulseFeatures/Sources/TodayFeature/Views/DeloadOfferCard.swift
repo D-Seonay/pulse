@@ -12,7 +12,7 @@ struct DeloadOfferCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 Text(String(localized: "Semaine de décharge", bundle: .module))
                     .pulseEyebrow(PulsePalette.text2)
                     .accessibilityAddTraits(.isHeader)
@@ -43,14 +43,15 @@ struct DeloadOfferCard: View {
             """, bundle: .module)
     }
 
-    /// Côte à côte, empilés aux tailles d'accessibilité.
+    /// Côte à côte, empilés aux tailles d'accessibilité. La décharge est ce que Pulse recommande (spec M6 §10 : la charge reste
+    /// haute deux jours de suite) : elle est le bouton plein, « Pas cette fois » reste secondaire.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
+            ? AnyLayout(VStackLayout(spacing: PulseSpacing.sm))
+            : AnyLayout(HStackLayout(spacing: PulseSpacing.sm))
         return layout {
             Button(String(localized: "Commencer la décharge", bundle: .module)) { onDecide(true) }
-                .buttonStyle(SecondaryButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier(TodayIdentifiers.deloadAccept)
             Button(String(localized: "Pas cette fois", bundle: .module)) { onDecide(false) }
                 .buttonStyle(SecondaryButtonStyle())

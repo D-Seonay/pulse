@@ -212,4 +212,13 @@ struct RunTextTests {
             #expect(RunText.splitLabel(RunSplit(kilometer: 3, seconds: 332, distanceMeters: 1_000)) == "Km 3")
         }
     }
+
+    /// L'échelle d'effort : dix notes puis « Pas évalué », avec les identifiants que les tests d'interface touchent.
+    @MainActor @Test func theEffortScaleKeepsItsValuesAndIdentifiers() {
+        #expect(RunEffortPicker.valueOptions.map(\.value) == (1...10).map { RunEffortPicker.Choice.value($0) })
+        #expect(RunEffortPicker.valueOptions.first?.identifier == "run.recap.rpe.1")
+        #expect(RunEffortPicker.valueOptions.last?.spokenLabel == "10 sur 10")
+        #expect(RunEffortPicker.unsetOption.value == .unset)
+        #expect(RunEffortPicker.unsetOption.identifier == "run.recap.rpe.unset")
+    }
 }

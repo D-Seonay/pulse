@@ -28,7 +28,7 @@ public struct RecapView: View {
 
     public var body: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(spacing: PulseSpacing.lg) {
                 if let recap = model.recap {
                     header(recap)
                     stats(recap)
@@ -59,7 +59,7 @@ public struct RecapView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(16)
+            .padding(PulseSpacing.lg)
         }
         .scrollDismissesKeyboard(.interactively)
         .pulseAnnounceError(model.errorMessage)
@@ -96,7 +96,7 @@ public struct RecapView: View {
     // MARK: Bilan
 
     private func header(_ recap: SessionRecap) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: PulseSpacing.xs) {
             Image(systemName: "sparkles")
                 .font(.largeTitle)
                 .foregroundStyle(PulsePalette.accent(for: theme).gradient(startPoint: .topLeading, endPoint: .bottomTrailing))
@@ -115,12 +115,13 @@ public struct RecapView: View {
                 .padding(.top, 6)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 8)
+        .padding(.top, PulseSpacing.sm)
     }
 
     private func stats(_ recap: SessionRecap) -> some View {
         let columns = typeSize.isAccessibilitySize ? 1 : 2
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
+        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: PulseSpacing.sm), count: columns),
+                         spacing: PulseSpacing.sm) {
             stat(PulseFormat.duration(minutes: recap.durationMinutes), String(localized: "Durée", bundle: .module),
                  spoken: Self.statSpoken(.duration(minutes: recap.durationMinutes)))
             stat(PulseUnits.current.weightNumber(recap.tonnageKg, maxFractionDigits: 1, grouped: true),
@@ -136,7 +137,7 @@ public struct RecapView: View {
 
     private func stat(_ value: String, _ name: String, spoken: (name: String, value: String),
                       color: Color = PulsePalette.text) -> some View {
-        VStack(spacing: 2) {
+        VStack(spacing: PulseSpacing.xxs) {
             Text(value)
                 .font(PulseFont.value(.largeTitle))
                 .foregroundStyle(color)
@@ -146,7 +147,7 @@ public struct RecapView: View {
                 .pulseEyebrow()
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 12)
+        .padding(.vertical, PulseSpacing.md)
         .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken.name)
@@ -161,7 +162,7 @@ public struct RecapView: View {
             Image(systemName: "target").foregroundStyle(PulsePalette.ok).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+        .padding(PulseSpacing.md)
         .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken ?? text)
@@ -202,11 +203,11 @@ public struct RecapView: View {
     private func effort() -> some View {
         card(title: String(localized: "Effort global ressenti", bundle: .module), detail: model.effortText,
                      detailIsSpoken: false) {
-            Slider(value: Binding(get: { Double(model.rpe) }, set: { model.rpe = Int($0.rounded()) }),
-                   in: Double(RecapModel.rpeRange.lowerBound)...Double(RecapModel.rpeRange.upperBound), step: 1)
-                .tint(Color(PulsePalette.accent(for: theme).accent))
-                .accessibilityLabel(String(localized: "Effort global ressenti", bundle: .module))
-                .accessibilityValue(model.effortSpokenText)
+            // La même échelle que le RPE d'une série et l'effort d'une course : dix cases de 56 pt, sur deux lignes.
+            ScalePills(options: Self.effortOptions,
+                       selection: Binding(get: { model.rpe }, set: { if let value = $0 { model.rpe = value } }),
+                       groupLabel: String(localized: "Effort global ressenti", bundle: .module),
+                       height: PulseMetrics.minButtonHeight, columns: typeSize.isAccessibilitySize ? 3 : 5)
                 .accessibilityIdentifier(LiveSessionIdentifiers.recapRPE)
             HStack {
                 Text(String(localized: "1 très facile", bundle: .module))
@@ -231,7 +232,7 @@ public struct RecapView: View {
             TextField(String(localized: "Comment s'est passée la séance ?", bundle: .module),
                       text: Bindable(model).note, axis: .vertical)
                 .lineLimit(2...6)
-                .padding(12)
+                .padding(PulseSpacing.md)
                 .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
         }
     }
@@ -239,7 +240,7 @@ public struct RecapView: View {
     // MARK: Actions
 
     private var actions: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: PulseSpacing.sm) {
             if model.recap != nil {
                 Button {
                     Task { if await model.save() { onSaved() } }
@@ -275,20 +276,20 @@ public struct RecapView: View {
             }
         }
         .disabled(model.isSaving)
-        .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 8)
+        .padding(.horizontal, PulseSpacing.lg)
+        .padding(.top, PulseSpacing.sm)
+        .padding(.bottom, PulseSpacing.sm)
         .background(PulsePalette.background)
     }
 }
 
 // La carte commune du récap, hors du corps du type pour qu'il reste court.
 extension RecapView {
-    /// `detailIsSpoken` est faux quand le détail double ce que VoiceOver dit déjà ailleurs (le curseur d'effort, l'unité des barres).
+    /// `detailIsSpoken` est faux quand le détail double ce que VoiceOver dit déjà ailleurs (l'échelle d'effort, l'unité des barres).
     private func card(title: String, detail: String? = nil, detailIsSpoken: Bool = true,
                       @ViewBuilder content: () -> some View) -> some View {
         let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xs)) : AnyLayout(HStackLayout())
         return VStack(alignment: .leading, spacing: 10) {
             layout {
                 Text(title)
@@ -333,6 +334,14 @@ extension RecapView {
 // MARK: - Textes
 
 extension RecapView {
+    /// Les dix cases de l'effort global : « 7 », que VoiceOver dit « 7 sur 10, dur ».
+    static var effortOptions: [ScalePills<Int>.Option] {
+        RecapModel.rpeRange.map { value in
+            ScalePills.Option(value: value, label: "\(value)", spokenLabel: RecapModel.effortSpoken(value),
+                              identifier: LiveSessionIdentifiers.recapRPE + ".\(value)")
+        }
+    }
+
     /// « 1 sur 2 », les compléments de la séance déjà pris.
     static func supplementsDetail(_ overview: SupplementOverview) -> String {
         let items = overview.workoutItems
@@ -375,7 +384,7 @@ private struct RecapLongTermGoalLine: View {
             Image(systemName: "flag.checkered").foregroundStyle(PulsePalette.gold).accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(12)
+        .padding(PulseSpacing.md)
         .background(PulsePalette.surface, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(reached.spokenText)

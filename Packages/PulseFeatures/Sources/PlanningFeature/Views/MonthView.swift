@@ -44,7 +44,7 @@ struct MonthView: View {
 
     private var calendar: some View {
         ObsidianCard {
-            VStack(spacing: 12) {
+            VStack(spacing: PulseSpacing.md) {
                 HStack {
                     Button { Task { await model.show(offset: -1) } } label: {
                         Image(systemName: "chevron.left").frame(width: 44, height: 44)
@@ -116,8 +116,8 @@ struct MonthView: View {
     /// Les trois marques sur une ligne ; l'une sous l'autre quand elles ne tiennent pas.
     private var legend: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { legendItems }
-            VStack(alignment: .leading, spacing: 8) { legendItems }
+            HStack(spacing: PulseSpacing.lg) { legendItems }
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) { legendItems }
         }
         .font(.caption)
         .foregroundStyle(PulsePalette.text2)
@@ -154,7 +154,7 @@ private struct MonthDayCell: View {
     @ScaledMetric(relativeTo: .footnote) private var disc: CGFloat = 34
 
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: PulseSpacing.xxs) {
             ZStack {
                 if !day.done.isEmpty {
                     Circle().fill(PulsePalette.ink)
@@ -170,7 +170,7 @@ private struct MonthDayCell: View {
                 }
             }
             .frame(width: min(disc, 38), height: min(disc, 38))
-            HStack(spacing: 2) {
+            HStack(spacing: PulseSpacing.xxs) {
                 if let icon {
                     Image(systemName: icon)
                         .font(.caption2.weight(.semibold))
@@ -208,7 +208,11 @@ struct StreakCard: View {
     let weekText: String
     /// Le grand chiffre suit Dynamic Type, comme les tuiles des statistiques.
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 52
+    /// La marque d'une semaine suit Dynamic Type, plafonnée à 24 pt : les douze marques tiennent encore sur une ligne.
+    @ScaledMetric(relativeTo: .title3) private var scaledMarkSize: CGFloat = 20
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    private var markSize: CGFloat { min(scaledMarkSize, 24) }
 
     var body: some View {
         OpalCard {
@@ -265,13 +269,13 @@ struct StreakCard: View {
                     .stroke(PulsePalette.opalInk, style: StrokeStyle(lineWidth: 3, lineCap: .round))
                     .rotationEffect(.degrees(-90))
             }
-            .frame(width: 20, height: 20)
+            .frame(width: markSize, height: markSize)
         } else if week.isSuccess {
             Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 20))
+                .font(.system(size: markSize))
                 .foregroundStyle(PulsePalette.opalInk)
         } else {
-            Circle().strokeBorder(PulsePalette.opalMuted, lineWidth: 1.5).frame(width: 20, height: 20)
+            Circle().strokeBorder(PulsePalette.opalMuted, lineWidth: 1.5).frame(width: markSize, height: markSize)
         }
     }
 

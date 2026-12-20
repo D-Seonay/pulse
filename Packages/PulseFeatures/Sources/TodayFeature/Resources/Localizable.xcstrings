@@ -365,6 +365,22 @@
         }
       }
     },
+    "Check-in du matin" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morning check-in"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check-in du matin"
+          }
+        }
+      }
+    },
     "Choisis la zone et l'intensité : la séance du jour s'adapte" : {
       "localizations" : {
         "en" : {

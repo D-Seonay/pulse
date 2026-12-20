@@ -6,21 +6,18 @@ import SwiftUI
 
 /// La vue Séances (d'après Overload, `SPEC.md` §7.6) : le nombre de séances, l'effort moyen ressenti (le RPE), la durée
 /// moyenne et les objectifs atteints sur la période, puis les zones de répétitions, les séries par type et les routines les
-/// plus faites. Les séances de musculation terminées seulement. Une tuile sans valeur ne prend pas de place en haut : une
-/// carte la nomme en bas de vue.
+/// plus faites. Les séances de musculation terminées seulement. Comme dans toutes les vues de Stats, une tuile sans valeur
+/// reste à sa place et dit pourquoi (`StatsEmptyNote`).
 struct SessionsSection: View {
     let sessions: SessionStats
     let window: StatsWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
-            let tiles = [countTile, rpeTile, durationTile, goalsTile]
-            StatsTileRow(tiles: tiles, compactTitleLines: 2)
+            StatsTileGrid(tiles: [countTile, rpeTile, durationTile, goalsTile])
             RepZonesCard(sessions: sessions)
             SetTypesCard(sessions: sessions)
             RoutinesCard(routines: sessions.routines)
-            // Sans séance, les cartes du dessus le disent déjà : seules les tuiles qui pourraient avoir une valeur sont nommées.
-            StatsMissingCard(tiles: sessions.sessionsInPeriod == 0 ? [] : tiles)
         }
     }
 
@@ -99,12 +96,12 @@ private struct StatsDotBars: View {
     var body: some View {
         let largest = max(items.map(\.count).max() ?? 0, 1)
         if dynamicTypeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 ForEach(items) { item in
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.xs) {
+                        HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.sm) {
                             name(item)
-                            Spacer(minLength: 8)
+                            Spacer(minLength: PulseSpacing.sm)
                             count(item)
                         }
                         bar(item, largest: largest)
