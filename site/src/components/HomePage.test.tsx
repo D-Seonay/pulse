@@ -33,6 +33,41 @@ describe("HomePage, English version", () => {
     expect(en.querySelectorAll("h2")).toHaveLength(fr.querySelectorAll("h2").length);
   });
 
+  it("names the same sections and questions for the analytics in both languages", () => {
+    const sections = (doc: Document) =>
+      [...doc.querySelectorAll("[data-track-section]")].map((element) => element.getAttribute("data-track-section"));
+    expect(sections(fr)).toEqual(["score", "features", "privacy", "numbers", "guides", "faq", "final-cta"]);
+    expect(sections(en)).toEqual(sections(fr));
+    const questions = (doc: Document) =>
+      [...doc.querySelectorAll("details[data-faq-question]")].map((element) => element.getAttribute("data-faq-question"));
+    expect(questions(fr)).toEqual(FAQ.map((entry) => entry.id));
+    expect(questions(en)).toEqual(questions(fr));
+  });
+
+  it("counts the clicks that leave the page with Umami's attributes", () => {
+    for (const [doc, target] of [
+      [fr, "en"],
+      [en, "fr"],
+    ] as const) {
+      const switches = doc.querySelectorAll(`a[hreflang="${target}"]`);
+      expect(switches.length).toBeGreaterThan(0);
+      for (const link of switches) {
+        expect(link.getAttribute("data-umami-event")).toBe("locale-switch");
+        expect(link.getAttribute("data-umami-event-locale")).toBe(target);
+      }
+      for (const link of doc.querySelectorAll('a[href^="mailto:"]')) {
+        expect(link.getAttribute("data-umami-event")).toBe("email-click");
+      }
+      for (const link of doc.querySelectorAll('a[target="_blank"]')) {
+        expect(["privacy-open", "support-open", "outbound-click"]).toContain(link.getAttribute("data-umami-event"));
+      }
+      // Next.js links navigate on the client: Umami's own click handling would reload the page.
+      for (const link of doc.querySelectorAll('a[href^="/"]:not([hreflang]):not([target])')) {
+        expect(link.hasAttribute("data-umami-event"), link.getAttribute("href")!).toBe(false);
+      }
+    }
+  });
+
   it("serves every feature and every answer in English", () => {
     const text = en.body.textContent!;
     for (const feature of FEATURES_EN) {

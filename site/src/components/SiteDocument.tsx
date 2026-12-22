@@ -1,6 +1,7 @@
 import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
-import { analyticsEnabled, SITE_URL, UMAMI_SCRIPT_URL, UMAMI_WEBSITE_ID } from "@/lib/config";
+import { ScrollDepth } from "@/components/analytics/ScrollDepth";
+import { analyticsEnabled, SITE_URL, UMAMI_SCRIPT_URL, umamiScriptAttributes } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 import "@/app/globals.css";
 
@@ -36,13 +37,9 @@ export function SiteDocument({ locale, children }: { locale: Locale; children: R
     <html lang={locale} className={`${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {children}
+        <ScrollDepth />
         {analyticsEnabled(process.env) && (
-          <Script
-            src={UMAMI_SCRIPT_URL}
-            data-website-id={UMAMI_WEBSITE_ID}
-            data-domains={new URL(SITE_URL).hostname}
-            strategy="afterInteractive"
-          />
+          <Script src={UMAMI_SCRIPT_URL} {...umamiScriptAttributes(SITE_URL)} strategy="afterInteractive" />
         )}
       </body>
     </html>

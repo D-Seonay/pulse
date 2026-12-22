@@ -72,6 +72,7 @@ export function Features({ locale = "fr" }: { locale?: Locale } = {}) {
   return (
     <section
       id="fonctionnalites"
+      data-track-section="features"
       aria-labelledby="features-title"
       className="relative isolate overflow-clip border-b border-rule"
     >

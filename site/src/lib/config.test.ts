@@ -14,6 +14,8 @@ import {
   SUPPORT_PATH,
   SUPPORT_URL,
   SUPPORT_URL_EN,
+  UMAMI_WEBSITE_ID,
+  umamiScriptAttributes,
 } from "./config";
 
 describe("public page redirects", () => {
@@ -83,6 +85,17 @@ describe("assertPublishable", () => {
   });
   it("accepts production with an e-mail", () => {
     expect(() => assertPublishable({ VERCEL_ENV: "production" }, "contact@example.com")).not.toThrow();
+  });
+});
+
+describe("umamiScriptAttributes", () => {
+  it("counts the site's own host only and turns on page speed and error reports", () => {
+    expect(umamiScriptAttributes("https://pulserecovery.app")).toEqual({
+      "data-website-id": UMAMI_WEBSITE_ID,
+      "data-domains": "pulserecovery.app",
+      "data-performance": "true",
+      "data-errors": "true",
+    });
   });
 });
 

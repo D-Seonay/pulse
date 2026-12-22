@@ -61,6 +61,19 @@ export const UMAMI_SCRIPT_URL = `${UMAMI_SCRIPT_ORIGIN}/insight.js`;
 /** Where the Umami script posts page views: the same self-hosted instance (/api/send). */
 export const UMAMI_COLLECT_ORIGIN = "https://stats.seonay.eu";
 
+/**
+ * The attributes of the Umami script tag: the website, the only host it counts, and two opt-in reports sent to the
+ * same instance, the page speed (Core Web Vitals) and uncaught JavaScript errors. The legal notice mentions both.
+ */
+export function umamiScriptAttributes(siteUrl: string): Record<string, string> {
+  return {
+    "data-website-id": UMAMI_WEBSITE_ID,
+    "data-domains": new URL(siteUrl).hostname,
+    "data-performance": "true",
+    "data-errors": "true",
+  };
+}
+
 type Env = Record<string, string | undefined>;
 
 /** Previews, local builds and e2e runs load no analytics: only Vercel production counts visits. */

@@ -34,7 +34,7 @@ export function GuidesIndex({ locale }: { locale: Locale }) {
           <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {GUIDES_BY_LOCALE[locale].map((guide) => (
               <li key={guide.slug}>
-                <GuideCard guide={guide} headingLevel="h2" />
+                <GuideCard guide={guide} headingLevel="h2" placement="index" />
               </li>
             ))}
           </ul>

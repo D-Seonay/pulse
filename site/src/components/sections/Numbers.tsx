@@ -12,7 +12,7 @@ import { numbersFor } from "./numbers-data";
 export function Numbers({ locale = "fr" }: { locale?: Locale } = {}) {
   const copy = COPY[locale].numbers;
   return (
-    <section id="chiffres" aria-labelledby="numbers-title" className="relative isolate overflow-clip border-b border-rule">
+    <section id="chiffres" data-track-section="numbers" aria-labelledby="numbers-title" className="relative isolate overflow-clip border-b border-rule">
       <Grain />
       <div className="relative mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-28 lg:py-32">
         <header className="grid gap-5 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end lg:gap-14">

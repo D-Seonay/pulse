@@ -113,6 +113,9 @@ export function Nav({
               lang={other.locale}
               hrefLang={other.locale}
               aria-label={other.label}
+              data-umami-event="locale-switch"
+              data-umami-event-locale={other.locale}
+              data-umami-event-placement="nav"
               // Au moins 24 × 24 px, la cible minimale de WCAG 2.5.8, autour d'un texte de 12 px.
               className={`inline-flex min-h-6 min-w-6 items-center justify-center font-mono text-[12px] tracking-[0.18em] text-ink/80 uppercase transition-colors hover:text-ink ${focusRing}`}
             >
@@ -167,6 +170,9 @@ export function Nav({
               href={otherLanguageHref ?? HOME_PATH[other.locale]}
               lang={other.locale}
               hrefLang={other.locale}
+              data-umami-event="locale-switch"
+              data-umami-event-locale={other.locale}
+              data-umami-event-placement="menu"
               className={`block py-3.5 font-mono text-[13px] tracking-[0.18em] uppercase ${focusRing}`}
             >
               {other.label}

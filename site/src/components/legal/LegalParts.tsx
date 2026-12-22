@@ -1,13 +1,25 @@
 import type { ReactNode } from "react";
-import { CONTACT_EMAIL } from "@/lib/config";
+import { outboundTarget } from "@/lib/analytics";
+import { CONTACT_EMAIL, PRIVACY_URL } from "@/lib/config";
 
 /** The pieces shared by the legal notice in French (/mentions-legales) and in English (/en/legal). */
 export const legalLink =
   "focus-ring rounded-sm underline decoration-rule decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink";
 
+/** A link to another site, in a new tab. The privacy policy counts as `privacy-open`, any other as `outbound-click`. */
 export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+  const tracking = href.startsWith(PRIVACY_URL)
+    ? { "data-umami-event": "privacy-open" }
+    : { "data-umami-event": "outbound-click", "data-umami-event-target": outboundTarget(href) };
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={legalLink}>
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      {...tracking}
+      data-umami-event-placement="legal"
+      className={legalLink}
+    >
       {children}
     </a>
   );
@@ -16,7 +28,12 @@ export function ExternalLink({ href, children }: { href: string; children: React
 /** The address of the publisher, or an honest placeholder until CONTACT_EMAIL is set. */
 export function Email({ placeholder }: { placeholder: string }) {
   return CONTACT_EMAIL ? (
-    <a href={`mailto:${CONTACT_EMAIL}`} className={legalLink}>
+    <a
+      href={`mailto:${CONTACT_EMAIL}`}
+      data-umami-event="email-click"
+      data-umami-event-placement="legal"
+      className={legalLink}
+    >
       {CONTACT_EMAIL}
     </a>
   ) : (

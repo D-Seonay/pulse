@@ -139,6 +139,11 @@ describe.each(ALL.map((guide) => [guide.locale, guide.slug] as const))("the %s p
     for (const href of switches) expect(href).toBe(guidePath(translation.slug, translation.locale));
   });
 
+  it("ends with the marker that counts the guide as read", () => {
+    const article = doc.querySelector("article")!;
+    expect(article.lastElementChild?.hasAttribute("data-guide-end")).toBe(true);
+  });
+
   it("offers the App Store badge of its language, counted as a guide click", () => {
     const badge = doc.querySelector('a[data-umami-event="app-store"][data-umami-event-placement="guide"]');
     expect(badge?.getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//);

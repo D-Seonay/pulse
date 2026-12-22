@@ -1,13 +1,10 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { UMAMI_OPT_OUT_KEY } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 
-/**
- * Umami's tracker sends nothing while this localStorage key is set (read in the Umami tracker source;
- * docs: docs.umami.is/docs/exclude-my-own-visits). The choice applies to this site in this browser only.
- */
-export const UMAMI_OPT_OUT_KEY = "umami.disabled";
+export { UMAMI_OPT_OUT_KEY };
 
 type OptOutState = "counted" | "excluded" | "unavailable";
 

@@ -92,8 +92,13 @@ export default function MentionsLegales() {
             <p>
               Il mesure son audience avec <ExternalLink href="https://umami.is">Umami</ExternalLink>, un logiciel libre
               installé sur un serveur que l&apos;éditeur gère lui-même, en France. C&apos;est un outil sans cookie qui ne crée aucun identifiant durable et ne suit pas d&apos;un site à l&apos;autre.
-              Seuls des chiffres agrégés en sortent : pages vues, clics sur le badge de l&apos;App Store, site
-              d&apos;origine, pays, type d&apos;appareil et de navigateur. Ils servent uniquement à savoir combien de personnes découvrent Pulse et par où elles arrivent.
+              Seuls des chiffres agrégés en sortent : pages vues, site d&apos;origine, pays, type d&apos;appareil et de
+              navigateur ; jusqu&apos;où les pages sont lues, quelles parties de l&apos;accueil et quels guides sont lus,
+              quelles questions de la FAQ sont ouvertes ; les clics sur le badge de l&apos;App Store, les guides, le
+              changement de langue, l&apos;adresse de contact et les liens vers d&apos;autres sites ; la vitesse
+              d&apos;affichage des pages et les erreurs techniques qui s&apos;y produisent (le message d&apos;erreur et la
+              page concernée). Ils servent uniquement à savoir combien de personnes découvrent Pulse, par où elles
+              arrivent, ce qui les mène à l&apos;App Store et si le site fonctionne bien.
             </p>
             <p>
               Ton adresse IP sert seulement, au moment de la visite, à en déduire le pays et à reconnaître une même visite :

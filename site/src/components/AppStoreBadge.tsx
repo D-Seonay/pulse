@@ -63,6 +63,7 @@ export function AppStoreBadge({
         aria-label={copy.label}
         data-umami-event="app-store"
         data-umami-event-placement={placement}
+        data-umami-event-locale={locale}
         className={[
           "focus-ring inline-flex shrink-0 rounded-[12px] [--focus-offset:-6px]",
           className,
