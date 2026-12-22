@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Pulse — Privacy Policy</title>
-<meta name="description" content="What Pulse reads from Apple Health, what it writes there, how it uses your location for a run, what it does with your photos, and where your data lives.">
+<meta name="description" content="What Pulse reads from Apple Health, what it writes there, how it uses your location for a run, what it does with your photos, where your data lives, and its anonymous usage statistics.">
 <link rel="alternate" hreflang="fr" href="https://d-seonay.github.io/pulse/confidentialite/">
 <link rel="alternate" hreflang="en" href="https://d-seonay.github.io/pulse/confidentialite/en/">
 <link rel="alternate" hreflang="x-default" href="https://d-seonay.github.io/pulse/confidentialite/">
@@ -43,7 +43,7 @@
 
 <section id="in-short">
   <h2>In short</h2>
-  <p class="lead">Pulse has no server, no account, no ads and no analytics. What Pulse reads from Apple Health stays on your iPhone. What you enter and what Pulse calculates syncs through your private iCloud when iCloud is turned on for Pulse in iOS Settings (it is by default); without an iCloud account, nothing syncs. The developer has no access to that space. Your body photos never leave your iPhone.</p>
+  <p class="lead">Pulse has no account and no ads. The only thing it sends to the developer is anonymous audience measurement (the screens opened and the features used, never your health data or any identifier), which you can turn off in Settings. What Pulse reads from Apple Health stays on your iPhone. What you enter and what Pulse calculates syncs through your private iCloud when iCloud is turned on for Pulse in iOS Settings (it is by default); without an iCloud account, nothing syncs. The developer has no access to that space. Your body photos never leave your iPhone.</p>
 </section>
 
 <section id="reading">
@@ -81,7 +81,7 @@
     <li>Pulse follows your location in the background, with the screen locked, only between the start and the end of that run. It never follows it outside the start screen and the run, or for anything else.</li>
     <li>During the run, the points of your route are kept on your iPhone, so the run can resume if the app closes. They are erased once the run is saved.</li>
     <li>The saved run keeps a simplified route, which syncs through your private iCloud and is written to Apple Health if you allow it.</li>
-    <li>Your location never leaves your iPhone, your iCloud and Apple Health: it is not sent to the developer or to any third party, unless you export a run as GPX yourself.</li>
+    <li>Your location never leaves your iPhone, your iCloud and Apple Health: it is not sent to the developer or to any third party, unless you export a run as GPX yourself. (The country and city the statistics server derives from your IP address are described below, in Anonymous usage statistics.)</li>
     <li><strong>GPX export</strong>: from the detail of a run done with Pulse, “Export as GPX” creates a file that contains the route, that is, the location, time and altitude of each point. It only exists while that detail is open, in a temporary folder of the app: it is erased when you leave the detail, when you delete the run and by “Delete everything”. It only goes where you send it from the share sheet (Strava, Files, a message…). Once sent, it follows the rules of the app or service that receives it.</li>
   </ul>
   <p>You can remove access at any time in iOS Settings (Privacy &amp; Security, Location Services, Pulse).</p>
@@ -112,12 +112,24 @@
   <p>The widgets and the workout Live Activity read a summary saved on your iPhone (today's score, the planned workout, the title and durations of the workout in progress). The run Live Activity shows the title, time, distance and pace of the run in progress. Reminders are local notifications, scheduled by the iPhone. The check-in reminder (“How are you feeling?”), which is only sent if your watch has measured nothing for 3 days, shows no health data; its three quick replies save your check-in as in the app, and its setting stays on the iPhone. The voice announcements of a run are spoken by the iPhone itself. Siri and the Shortcuts app only give today's score, an exercise's estimated 1RM, this month's records or this week's workouts, and only check off a supplement, once the iPhone is unlocked; the answer is prepared by Pulse on the iPhone. The shortcuts that start your workout or a run simply open the app. Share images (workout, run, night, records, weekly or yearly review) are made on the iPhone and only go where you send them from the share sheet.</p>
 </section>
 
+<section id="statistics">
+  <h2>Anonymous usage statistics</h2>
+  <p>To know what to improve, Pulse counts the screens you open and the features you use. This is audience measurement: anonymous, done by the developer alone, with no tracking whatsoever from one app or website to another.</p>
+  <ul>
+    <li><strong>What is sent</strong>: the screen opened (Today, Train, Settings…) and the action taken (the app opened, a step of the first launch, a workout or run started, finished or abandoned, a check-in, a permission granted or denied, a widget added, a Hevy import), with a few coarse details: the version of Pulse, the number of exercises and sets of a workout as a range ("4 to 6"). The server adds what it derives from the connection: iPhone or iPad, iOS version, screen size, app language, and country, region and city, derived from the IP address.</li>
+    <li><strong>What is never sent</strong>: no data read from Apple Health or calculated from it (not your score, your sleep, your weight or your heart rate), nothing you type (first name, notes, workout or exercise names), not your GPS location, not your photos, and no identifier at all: no advertising identifier, no device, install or account identifier.</li>
+    <li><strong>Where</strong>: on an Umami server run by the developer, in France (stats.seonay.eu). No third party receives these statistics. The IP address is not kept; the server groups a month's sends under a fingerprint that changes every month and does not reveal who you are.</li>
+    <li><strong>How long</strong>: 25 months, then automatic deletion.</li>
+    <li><strong>Turning them off</strong>: <strong>Profile, Settings, About</strong>, "Share anonymous usage statistics". On by default; once off, nothing is sent from the next action on. This choice stays on the iPhone, even after "Delete everything". Offline, nothing is set aside: the send is lost.</li>
+  </ul>
+  <p>Legal basis: the developer's legitimate interest in measuring the audience of the app, within the limits of consent-exempt audience measurement (anonymous statistics, for the publisher alone, kept 25 months at most), and your right to object at any time with this setting. These statistics are not linked to you and are not used for advertising tracking: that is why Pulse does not ask for iOS's tracking permission.</p>
+</section>
 <section id="does-not">
   <h2>What Pulse does not do</h2>
   <ul>
-    <li>No server: Pulse sends no data to its developer.</li>
+    <li>No health data, nothing you enter and no identifier is sent to the developer: only the anonymous usage statistics described above, as long as you leave them on.</li>
     <li>No account to create.</li>
-    <li>No analytics, no tracking tool.</li>
+    <li>No third-party analytics or advertising SDK, no tracking from one app or website to another.</li>
     <li>No ads.</li>
     <li>No sharing with third parties. Apple's services (Health, iCloud) act on your behalf, under their own terms.</li>
   </ul>
@@ -156,7 +168,7 @@
 </section>
 
 <footer>
-  <p class="note">Updated 10 December 2026. This page is a translation of the <a href="../" lang="fr" hreflang="fr">French policy</a>, which it follows section by section. If the two differ, the French version prevails.</p>
+  <p class="note">Updated 22 December 2026. This page is a translation of the <a href="../" lang="fr" hreflang="fr">French policy</a>, which it follows section by section. If the two differ, the French version prevails.</p>
 </footer>
 </main>
 </body>

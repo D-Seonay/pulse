@@ -57,7 +57,7 @@ Les pratiquants qui combinent la musculation intensive (programmes Push/Pull/Leg
 ### Principes Directeurs
 - **Transparence totale** : Aucun score magique. L'écran *« Pourquoi ? »* détaille chaque pondération et explicite chaque modification suggérée.
 - **Souveraineté de l'athlète** : Une adaptation n'est jamais imposée. L'utilisateur peut à tout instant rétablir la *« Séance d'origine »* en un geste.
-- **100% Hors-ligne & Zéro Télémétrie** : Vos données de santé restent sur votre appareil et dans votre conteneur privé iCloud. Aucun serveur tiers, aucun tracker d'analytics.
+- **100% Hors-ligne & Données de santé privées** : Vos données de santé restent sur votre appareil et dans votre conteneur privé iCloud. Aucun serveur tiers, aucun SDK d'analytics ; seules des statistiques d'usage anonymes (écrans, fonctions, sans identifiant), désactivables dans les réglages, partent vers notre propre serveur Umami en France (voir [`docs/analytics.md`](docs/analytics.md)).
 - **Performance & Clarté** : Saisie d'une série en moins de 4 secondes, interface OLED à contraste élevé, clavier numérique dédié, chrono en Live Activity & Dynamic Island.
 
 ---
@@ -353,6 +353,7 @@ Quels tests tournent où :
 
 - **Local-First** : Pulse est conçu pour être utilisable à 100% sans connexion réseau.
 - **Zéro Serveur / Zéro Tiers** : Aucune donnée biométrique ne transite sur des serveurs privés ou des plateformes tierces d'analytics.
+- **Statistiques d'usage anonymes** : Pulse compte les écrans ouverts et les fonctions utilisées sur un serveur Umami auto-hébergé, sans identifiant, sans donnée de santé ni texte saisi, conservées 25 mois. Réglage *Profil › Paramètres › À propos › Partager des statistiques d'usage anonymes*. Détail dans [`docs/analytics.md`](docs/analytics.md).
 - **Sauvegarde Chiffrée** : Si iCloud est activé, la synchronisation s'effectue exclusivement dans le conteneur CloudKit privé de l'utilisateur, inaccessible aux tiers et aux créateurs de l'application.
 - **Droit à l'oubli** : Un bouton de purge totale permet d'effacer immédiatement l'intégralité des données locales et synchronisées en conformité avec le RGPD.
 
