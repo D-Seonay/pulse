@@ -91,19 +91,16 @@ export default function LegalNotice() {
           <Rubrique id="personal-data" number={4} title="Personal data and cookies">
             <p>This website sets no cookies and shows no ads.</p>
             <p>
-              It measures its audience with <ExternalLink href="https://umami.is">Umami Cloud</ExternalLink> (Umami
-              Software, Inc.), a cookieless tool that creates no lasting identifier and does not track you from one site
+              It measures its audience with <ExternalLink href="https://umami.is">Umami</ExternalLink>, open-source software
+              installed on a server the publisher runs himself, in France. It is a cookieless tool that creates no lasting identifier and does not track you from one site
               to another. Only aggregated figures come out of it: page views, clicks on the App Store badge, referring
               site, country, type of device and browser. They are only used to know how many people discover Pulse and
               where they come from.
             </p>
             <p>
               Your IP address is only used during the visit, to work out the country and recognise a single visit: it is
-              not stored in the statistics. They are kept for 6 months. Umami Cloud has servers in the European Union and
-              in the United States; transfers outside the Union are covered by the European Commission&apos;s standard
-              contractual clauses, set out in{" "}
-              <ExternalLink href="https://umami.is/dpa">Umami&apos;s data processing agreement</ExternalLink>. This
-              measurement relies on the publisher&apos;s legitimate interest in knowing its website&apos;s audience.
+              not stored in the statistics. They are kept for 6 months, shared with no third party and never leave the
+              European Union. This measurement relies on the publisher&apos;s legitimate interest in knowing its website&apos;s audience.
             </p>
             <p>
               You can object to it at any time. The button below saves your choice in this browser (local storage, no

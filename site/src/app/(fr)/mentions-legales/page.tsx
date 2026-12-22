@@ -90,18 +90,15 @@ export default function MentionsLegales() {
               Ce site ne dépose aucun cookie et n&apos;affiche aucune publicité.
             </p>
             <p>
-              Il mesure son audience avec <ExternalLink href="https://umami.is">Umami Cloud</ExternalLink> (Umami Software,
-              Inc.), un outil sans cookie qui ne crée aucun identifiant durable et ne suit pas d&apos;un site à l&apos;autre.
+              Il mesure son audience avec <ExternalLink href="https://umami.is">Umami</ExternalLink>, un logiciel libre
+              installé sur un serveur que l&apos;éditeur gère lui-même, en France. C&apos;est un outil sans cookie qui ne crée aucun identifiant durable et ne suit pas d&apos;un site à l&apos;autre.
               Seuls des chiffres agrégés en sortent : pages vues, clics sur le badge de l&apos;App Store, site
               d&apos;origine, pays, type d&apos;appareil et de navigateur. Ils servent uniquement à savoir combien de personnes découvrent Pulse et par où elles arrivent.
             </p>
             <p>
               Ton adresse IP sert seulement, au moment de la visite, à en déduire le pays et à reconnaître une même visite :
-              elle n&apos;est pas enregistrée dans les statistiques. Celles-ci sont conservées 6 mois. Umami Cloud a des
-              serveurs dans l&apos;Union européenne et aux États-Unis ; les transferts hors de l&apos;Union sont encadrés par les
-              clauses contractuelles types de la Commission européenne, prévues par l&apos;
-              <ExternalLink href="https://umami.is/dpa">accord de traitement des données d&apos;Umami</ExternalLink>. Cette
-              mesure repose sur l&apos;intérêt légitime de l&apos;éditeur à connaître l&apos;audience de son site.
+              elle n&apos;est pas enregistrée dans les statistiques. Celles-ci sont conservées 6 mois, ne sont transmises à
+              aucun tiers et ne quittent pas l&apos;Union européenne. Cette mesure repose sur l&apos;intérêt légitime de l&apos;éditeur à connaître l&apos;audience de son site.
             </p>
             <p>
               Tu peux t&apos;y opposer à tout moment. Le bouton ci-dessous enregistre ton choix dans ce navigateur (stockage

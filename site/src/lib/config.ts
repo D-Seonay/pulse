@@ -53,12 +53,13 @@ export const PUBLIC_PAGE_REDIRECTS = [
 ] as const;
 export const STUDIO_URL = "https://seonay.com";
 
-// Mesure d'audience Umami Cloud : sans cookie, chargée seulement sur le site de production.
-export const UMAMI_WEBSITE_ID = "f388ea38-0747-4e48-8082-887e7f149352";
-export const UMAMI_SCRIPT_ORIGIN = "https://cloud.umami.is";
-export const UMAMI_SCRIPT_URL = `${UMAMI_SCRIPT_ORIGIN}/script.js`;
-/** Where the Umami script posts page views (read in its source: gateway.umami.is/api/send). */
-export const UMAMI_COLLECT_ORIGIN = "https://gateway.umami.is";
+// Cookieless audience measurement with self-hosted Umami, loaded on the production site only.
+export const UMAMI_WEBSITE_ID = "f6abcfa3-3325-490e-9a13-e771513eb69f";
+export const UMAMI_SCRIPT_ORIGIN = "https://stats.seonay.eu";
+/** The tracker is served under a custom name (TRACKER_SCRIPT_NAME) so ad blockers do not drop it. */
+export const UMAMI_SCRIPT_URL = `${UMAMI_SCRIPT_ORIGIN}/insight.js`;
+/** Where the Umami script posts page views: the same self-hosted instance (/api/send). */
+export const UMAMI_COLLECT_ORIGIN = "https://stats.seonay.eu";
 
 type Env = Record<string, string | undefined>;
 
