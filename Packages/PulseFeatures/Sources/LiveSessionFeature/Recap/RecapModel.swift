@@ -68,7 +68,12 @@ public final class RecapModel {
 
     /// « 7 sur 10, dur », pour VoiceOver.
     public var effortSpokenText: String {
-        String(localized: "\(rpe) sur 10, \(Self.effortWord(rpe))", bundle: .module)
+        Self.effortSpoken(rpe)
+    }
+
+    /// « 7 sur 10, dur » : une case de l'échelle d'effort, pour VoiceOver.
+    nonisolated static func effortSpoken(_ rpe: Int) -> String {
+        String(localized: "\(rpe) sur 10, \(effortWord(rpe))", bundle: .module)
     }
 
     /// Lit le bilan, et place le RPE sur sa valeur suggérée. Un échec s'affiche et se retente par le même appel.

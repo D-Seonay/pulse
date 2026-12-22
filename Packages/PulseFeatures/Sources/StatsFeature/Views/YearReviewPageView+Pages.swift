@@ -11,7 +11,7 @@ extension YearReviewPageView {
             VStack(alignment: .leading, spacing: 28) {
                 // Le nombre de records monte, gonfle un instant à mi-course et se pose.
                 YearReveal(order: 1, duration: YearRevealTiming.countDuration) { progress in
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                         figureText(YearCountUp.partial("\(records.beaten)", progress: progress), size: 112,
                                    numberColor: PulsePalette.gold)
                             .scaleEffect(1 + 0.12 * sin(.pi * progress), anchor: .bottomLeading)
@@ -20,7 +20,7 @@ extension YearReviewPageView {
                     }
                 }
                 if !records.gains.isEmpty {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                         lead(String(localized: "Tes plus grands progrès", bundle: .module))
                         Text(YearReviewText.estimatedOneRepMax)
                             .font(.footnote)
@@ -40,7 +40,7 @@ extension YearReviewPageView {
     }
 
     func gainRow(_ gain: YearRecordGain, progress: Double = 1) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.md) {
             VStack(alignment: .leading, spacing: 3) {
                 Text(gain.name)
                     .font(.headline)
@@ -50,7 +50,7 @@ extension YearReviewPageView {
                     .font(.subheadline.monospacedDigit())
                     .foregroundStyle(PulsePalette.text2)
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: PulseSpacing.sm)
             figureText(YearCountUp.partial(YearReviewText.gainDelta(gain), progress: progress), size: 30)
         }
         .padding(.vertical, 14)
@@ -67,7 +67,7 @@ extension YearReviewPageView {
                     // Chaque barre se remplit pendant que son nombre de séries monte.
                     YearReveal(order: 2 + index, duration: YearRevealTiming.countDuration) { progress in
                         VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.md) {
                                 Text(String(format: "%02d", index + 1))
                                     .font(.system(.footnote, design: .monospaced, weight: .medium))
                                     .foregroundStyle(PulsePalette.muted)
@@ -75,7 +75,7 @@ extension YearReviewPageView {
                                     .font(.title3.weight(.semibold))
                                     .foregroundStyle(PulsePalette.text)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Spacer(minLength: 8)
+                                Spacer(minLength: PulseSpacing.sm)
                                 figureText(YearCountUp.partial(YearReviewText.sets(load.sets), progress: progress), size: 30)
                             }
                             DotBar(fraction: most > 0 ? progress * load.sets / most : 0,
@@ -100,7 +100,7 @@ extension YearReviewPageView {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(line.name)
                         .pulseEyebrow(PulsePalette.text2)
-                    ValueUnitText.text(number: line.value, unit: line.unit, size: 56, unitFont: .title3)
+                    ValueUnitText.text(number: line.value, unit: line.unit, size: figureSize(56), unitFont: .title3)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(line.detail)
@@ -120,7 +120,7 @@ extension YearReviewPageView {
 
     var closing: some View {
         VStack(alignment: .leading, spacing: 28) {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 Text(String(localized: "Voilà ton année.", bundle: .module))
                     .font(PulseFont.title(.largeTitle, weight: .semibold))
                     .foregroundStyle(PulsePalette.text)
@@ -151,7 +151,7 @@ extension YearReviewPageView {
                         highlighted: YearReviewText.streakColumns(review.regularity), reveal: reveal)
                 .frame(maxWidth: .infinity, alignment: .leading)
             let metrics = YearReviewText.closingMetrics(review)
-            Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 20) {
+            Grid(alignment: .leading, horizontalSpacing: PulseSpacing.lg, verticalSpacing: 20) {
                 ForEach(Array(stride(from: 0, to: metrics.count, by: 2)), id: \.self) { start in
                     GridRow {
                         ForEach(Array(metrics[start..<min(start + 2, metrics.count)].enumerated()), id: \.element.label) { offset, line in

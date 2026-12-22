@@ -6,9 +6,9 @@ struct DoneSessionCard: View {
     let card: DoneCard
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: PulseSpacing.md) {
             SessionCardHeader(title: card.title)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                 Label(String(localized: "Séance faite", bundle: .module), systemImage: "checkmark.circle.fill")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.ok)
@@ -24,18 +24,21 @@ struct DoneSessionCard: View {
     }
 }
 
-/// Une séance est en cours : « Reprendre la séance » rouvre l'écran en direct.
+/// Une séance est en cours. « Reprendre la séance » est ancré en bas de l'accueil (`TodayPrimaryAction`) ; tant que le
+/// check-in attend, rien n'est ancré et la carte le porte en secondaire (`onResume`, `nil` sinon).
 struct ResumeSessionCard: View {
     let title: String
-    let onResume: () -> Void
+    let onResume: (() -> Void)?
 
     var body: some View {
         SessionCardHeader(title: title)
         Text(String(localized: "Séance en cours", bundle: .module))
             .font(.subheadline)
             .foregroundStyle(PulsePalette.text2)
-        Button(String(localized: "Reprendre la séance", bundle: .module), action: onResume)
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityIdentifier(TodayIdentifiers.sessionResume)
+        if let onResume {
+            Button(String(localized: "Reprendre la séance", bundle: .module), action: onResume)
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier(TodayIdentifiers.sessionResume)
+        }
     }
 }

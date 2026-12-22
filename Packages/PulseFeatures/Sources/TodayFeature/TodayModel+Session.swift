@@ -41,6 +41,11 @@ extension TodayModel {
         return true
     }
 
+    /// L'action ancrée en bas de l'accueil, d'après la carte et le score (voir `TodayPrimaryAction.make`).
+    var primaryAction: TodayPrimaryAction? {
+        TodayPrimaryAction.make(card: card, score: score)
+    }
+
     /// Ouvre les 20 min de mobilité. Rien n'est enregistré.
     public func startMobility() {
         sheet = .mobility

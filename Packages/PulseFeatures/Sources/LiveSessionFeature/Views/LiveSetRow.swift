@@ -8,7 +8,8 @@ import SwiftUI
 /// Les cibles font 56 pt de haut et au moins 44 de large. Dès `xLarge`, la ligne passe sur deux lignes et chaque cellule
 /// porte son titre.
 struct LiveSetRow: View {
-    static let targetHeight: CGFloat = 56
+    /// La hauteur d'un bouton plein : une ligne de série se touche aussi sûrement qu'un bouton.
+    static let targetHeight: CGFloat = PulseMetrics.minButtonHeight
     /// Les largeurs des colonnes à la taille de texte par défaut, que l'en-tête des colonnes reprend ; elles suivent la taille
     /// du texte. Le précédent prend le reste.
     static let badgeWidth: CGFloat = 44
@@ -36,13 +37,13 @@ struct LiveSetRow: View {
     var body: some View {
         Group {
             if Self.usesStackedLayout(typeSize) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: PulseSpacing.sm) {
+                    HStack(spacing: PulseSpacing.sm) {
                         typeMenu
                         previous
                         checkButton
                     }
-                    HStack(alignment: .bottom, spacing: 8) {
+                    HStack(alignment: .bottom, spacing: PulseSpacing.sm) {
                         if exercise.showsLoad {
                             titled(Self.cellTitle(for: .weight, loadKind: exercise.loadKind)) { weightCell }
                         }
@@ -68,7 +69,7 @@ struct LiveSetRow: View {
             }
         }
         .padding(.horizontal, Self.horizontalPadding)
-        .padding(.vertical, 4)
+        .padding(.vertical, PulseSpacing.xs)
         .background { rowBackground }
         .pulseAnimation(.snappy(duration: 0.25), value: isUpcoming)
         .pulseAnimation(.snappy(duration: 0.25), value: isDone)
@@ -90,7 +91,7 @@ struct LiveSetRow: View {
 
     /// Une cellule et son titre visible, au-dessus, quand la ligne passe sur deux lignes. Le titre est muet : la cellule le dit.
     private func titled(_ title: String, @ViewBuilder cell: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PulsePalette.muted)
@@ -168,7 +169,7 @@ struct LiveSetRow: View {
             // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(PulsePalette.ok)
-            .padding(2)
+            .padding(PulseSpacing.xxs)
             .background(PulsePalette.liveBackground, in: Circle())
             .offset(x: -2, y: 6)
             .pulseTransition(.scale.combined(with: .opacity))
@@ -183,7 +184,7 @@ struct LiveSetRow: View {
             // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(PulsePalette.gold)
-            .padding(2)
+            .padding(PulseSpacing.xxs)
             .background(PulsePalette.liveBackground, in: Circle())
             .offset(x: -2, y: -6)
             .pulseTransition(.scale.combined(with: .opacity))

@@ -14,7 +14,7 @@ struct LibraryFilterBar: View {
         VStack(alignment: .leading, spacing: 10) {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
+                    HStack(spacing: PulseSpacing.sm) {
                         filtersButton
                         LibraryChip(label: String(localized: "Tous", bundle: .module), isSelected: model.filter.coversAllMuscles) {
                             model.filter.select(group: nil)
@@ -61,7 +61,7 @@ struct LibraryFilterBar: View {
     /// Les critères posés en plus du groupe, chacun avec sa croix.
     private var activeCriteria: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: PulseSpacing.sm) {
                 ForEach(LibraryCriterion.all(in: model.filter), id: \.self) { criterion in
                     Button { model.filter.remove(criterion) } label: {
                         HStack(spacing: 6) {
@@ -72,21 +72,21 @@ struct LibraryFilterBar: View {
                         }
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(PulsePalette.text)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, PulseSpacing.md)
                         .frame(minHeight: 36)
                         .background(PulsePalette.surface2, in: Capsule())
                         .contentShape(Capsule())
                     }
                     .buttonStyle(.plain)
-                    .frame(minHeight: 44)
+                    .frame(minHeight: PulseMetrics.minTapTarget)
                     .accessibilityLabel(String(localized: "Retirer le filtre \(criterion.label)", bundle: .module))
                 }
                 Button(String(localized: "Tout effacer", bundle: .module)) { model.clearFilters() }
                     .buttonStyle(.plain)
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(PulsePalette.text2)
-                    .frame(minHeight: 44)
-                    .padding(.horizontal, 4)
+                    .frame(minHeight: PulseMetrics.minTapTarget)
+                    .padding(.horizontal, PulseSpacing.xs)
             }
             .padding(.horizontal, PulseMetrics.spacing)
         }
@@ -94,43 +94,27 @@ struct LibraryFilterBar: View {
     }
 }
 
-/// Une pilule de la rangée qui défile, au style des pilules de choix.
+/// Une pilule de la rangée qui défile : la pastille unique de l'app (`PillButtonStyle`), pleine quand elle est choisie. La
+/// rangée défile dans son `ScrollView` horizontal ; la pilule garde la largeur de son texte, sur une seule ligne.
 private struct LibraryChip: View {
     let label: String
     var systemImage: String?
     let isSelected: Bool
     let action: () -> Void
-    @Environment(\.pulseTheme) private var theme
 
     var body: some View {
-        let palette = PulsePalette.accent(for: theme)
-        Button {
-            action()
-            PulseHaptics.selection()
-        } label: {
+        // Pas de `PulseHaptics.selection()` ici : le style vibre déjà à l'appui, et deux retours pour un toucher, c'est un de trop.
+        Button(action: action) {
             HStack(spacing: 6) {
                 if let systemImage {
                     Image(systemName: systemImage)
-                        .font(.footnote.weight(.bold))
                         .accessibilityHidden(true)
                 }
                 Text(label)
                     .lineLimit(1)
             }
-            .font(.footnote.weight(isSelected ? .heavy : .semibold))
-            .foregroundStyle(isSelected ? Color(palette.accentInk) : PulsePalette.text2)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 44)
-            .background {
-                if isSelected {
-                    Capsule().fill(Color(palette.accent))
-                } else {
-                    Capsule().strokeBorder(PulsePalette.ink.opacity(0.18), lineWidth: 1)
-                }
-            }
-            .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PillButtonStyle(prominent: isSelected))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
@@ -199,7 +183,7 @@ struct LibraryFiltersSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: PulseSpacing.xl) {
                     section(String(localized: "Muscle", bundle: .module)) {
                         ChoicePills(options: muscleOptions, selection: muscleSelection,
                                     groupLabel: String(localized: "Muscle", bundle: .module))
@@ -212,7 +196,7 @@ struct LibraryFiltersSheet: View {
                         ChoicePills(options: kindOptions, selection: kindSelection,
                                     groupLabel: String(localized: "Type d'exercice", bundle: .module))
                     }
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                         toggle(String(localized: "Un côté à la fois", bundle: .module), isOn: $model.filter.unilateralOnly)
                         toggle(String(localized: "Seulement mes favoris", bundle: .module), isOn: $model.filter.favoritesOnly)
                     }
@@ -220,7 +204,7 @@ struct LibraryFiltersSheet: View {
                 .padding(PulseMetrics.spacing)
             }
             .background(PulsePalette.background)
-            .safeAreaInset(edge: .bottom) { resultsButton }
+            .pulseDockedAction { resultsButton }
             .navigationTitle(String(localized: "Filtres", bundle: .module))
             .pulseInlineTitle()
             .toolbar {
@@ -245,8 +229,6 @@ struct LibraryFiltersSheet: View {
             if resets { resetRefinements() } else { dismiss() }
         }
         .buttonStyle(PrimaryButtonStyle())
-        .padding(PulseMetrics.spacing)
-        .background(.bar)
     }
 
     private func section(_ title: String, @ViewBuilder content: () -> some View) -> some View {
@@ -262,7 +244,7 @@ struct LibraryFiltersSheet: View {
                 .foregroundStyle(PulsePalette.text)
         }
         .tint(PulsePalette.ink)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: PulseMetrics.minTapTarget, alignment: .leading)
     }
 
     /// Les muscles du groupe choisi, ou tous sans groupe.

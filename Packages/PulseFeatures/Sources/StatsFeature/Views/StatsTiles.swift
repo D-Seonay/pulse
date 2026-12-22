@@ -55,7 +55,8 @@ struct StatsTileContent: Identifiable {
 }
 
 /// Les tuiles sur deux colonnes (ou trois, plus serrées : `columns`), une seule aux tailles d'accessibilité (comme les
-/// tendances de l'accueil). Les tuiles d'une même ligne prennent la hauteur de la plus haute.
+/// tendances de l'accueil). Les tuiles d'une même ligne prennent la hauteur de la plus haute. Le seul modèle de Stats pour
+/// une donnée qui manque : la tuile reste à sa place, et dit pourquoi (`StatsEmptyNote`), jamais un zéro ni un trou.
 struct StatsTileGrid: View {
     let tiles: [StatsTileContent]
     var columns = 2
@@ -66,7 +67,7 @@ struct StatsTileGrid: View {
     var body: some View {
         VStack(spacing: 10) {
             ForEach(rows.indices, id: \.self) { index in
-                HStack(alignment: .top, spacing: columnCount > 2 ? 8 : 10) {
+                HStack(alignment: .top, spacing: columnCount > 2 ? PulseSpacing.sm : 10) {
                     ForEach(rows[index]) {
                         StatsTile(content: $0, isCompact: columnCount > 2, compactTitleLines: compactTitleLines)
                     }
@@ -88,49 +89,6 @@ struct StatsTileGrid: View {
     }
 }
 
-/// Les tuiles qui ont une valeur, sur une ligne régulière : une, deux ou trois de front, quatre en deux lignes de deux. Celles
-/// qui n'en ont pas ne prennent pas de place ici : la section les nomme en bas de vue (`StatsMissingCard`). Sans aucune valeur,
-/// pas de ligne.
-struct StatsTileRow: View {
-    let tiles: [StatsTileContent]
-    /// Les lignes d'un titre dans une ligne de trois : deux quand les titres sont longs (« Record d'affilée »).
-    var compactTitleLines = 1
-
-    var body: some View {
-        let filled = tiles.filter { $0.value != nil }
-        if !filled.isEmpty {
-            StatsTileGrid(tiles: filled, columns: Self.columns(for: filled.count), compactTitleLines: compactTitleLines)
-        }
-    }
-
-    /// Jamais de tuile orpheline : trois au plus sur une ligne, quatre en carré.
-    nonisolated static func columns(for count: Int) -> Int {
-        count == 4 ? 2 : min(max(count, 1), 3)
-    }
-}
-
-/// Ce qui manque à la vue, en bas et à voix basse : une ligne par raison (« RPE moyen : aucune série notée sur la période »),
-/// à la place des tuiles vides. Rien quand tout est renseigné.
-struct StatsMissingCard: View {
-    let tiles: [StatsTileContent]
-
-    var body: some View {
-        let lines = StatsText.missingLines(tiles)
-        if !lines.isEmpty {
-            StatsChartCard(title: StatsEmptyNote.title) {
-                VStack(alignment: .leading, spacing: 6) {
-                    ForEach(lines, id: \.self) { line in
-                        Text(line)
-                            .font(.footnote)
-                            .foregroundStyle(PulsePalette.text2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-    }
-}
-
 /// Une tuile : le nombre en grand et son unité en petit sur la même ligne de base (`ValueUnitText`). VoiceOver la lit d'une
 /// phrase. `isCompact` : une tuile d'une ligne de trois, au chiffre plus petit et aux marges resserrées.
 struct StatsTile: View {
@@ -147,7 +105,7 @@ struct StatsTile: View {
         // Aux tailles d'accessibilité, ni la valeur ni le titre ne rétrécissent ni ne se coupent : la tuile grandit.
         let isLarge = dynamicTypeSize.isAccessibilitySize
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                 // Dans une ligne de trois, le titre tient sur une ligne (ou deux, `compactTitleLines`) : les trois chiffres
                 // restent alignés. Un titre rétréci ou plus court garde la hauteur réservée : les chiffres voisins restent à la
                 // même hauteur.
@@ -173,7 +131,7 @@ struct StatsTile: View {
                     }
                 } else {
                     StatsEmptyNote(reason: content.emptyReason, heading: content.emptyTitle)
-                        .padding(.top, 4)
+                        .padding(.top, PulseSpacing.xs)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -191,7 +149,7 @@ struct StatsEmptyNote: View {
     nonisolated static var title: String { String(localized: "Pas assez de données", bundle: .module) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(heading)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(PulsePalette.text2)
@@ -232,7 +190,7 @@ struct StatsChartCard<Content: View>: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 header
                 content
             }
@@ -241,15 +199,15 @@ struct StatsChartCard<Content: View>: View {
 
     private var header: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xs))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: PulseSpacing.sm))
         return layout {
             Text(title)
                 .pulseEyebrow(PulsePalette.text2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(spokenTitle ?? title)
                 .accessibilityAddTraits(.isHeader)
-            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: PulseSpacing.sm) }
             if let trailing {
                 Text(trailing)
                     .font(PulseFont.value(.headline))

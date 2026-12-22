@@ -24,7 +24,7 @@ struct LoadBarsCard: View {
         StatsChartCard(title: StatsText.loadTitle(window.period.loadBucket)) {
             if totals.totalLoad > 0 {
                 chart
-                StatsLegend(patterns: LoadDiscipline.allCases.map { ($0.name, $0.pattern) })
+                StatsLegend(patterns: LoadBarLayers.legend(of: bars).map { ($0.name, $0.pattern) })
                 StatsNote(text: Self.formula)
             } else {
                 StatsEmptyNote(reason: String(localized: "aucune séance chronométrée sur la période", bundle: .module))

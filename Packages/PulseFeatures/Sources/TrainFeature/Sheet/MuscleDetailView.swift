@@ -59,7 +59,7 @@ public struct MuscleDetailView: View {
     }
 
     private func paragraph(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xs) {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(PulsePalette.muted)
@@ -110,7 +110,7 @@ public struct MuscleDetailView: View {
             ObsidianCard {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(text)
-                        .font(.title2.weight(.bold))
+                        .font(PulseFont.value(.title2))
                         .foregroundStyle(PulsePalette.text)
                     // Le rail a un bord en `muted` et la plage conseillée deux repères d'encre qui dépassent de la jauge : un fond
                     // pâle ne se voyait pas sur la carte (1,2:1).
@@ -184,7 +184,7 @@ public struct MuscleDetailView: View {
                 PulseListCard {
                     ForEach(exercises) { exercise in
                         Button { opened = exercise.reference } label: { row(exercise) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(PressableButtonStyle())
                             .accessibilityElement(children: .ignore)
                             .accessibilityLabel(detail(of: exercise).map { "\(exercise.name), \($0)" } ?? exercise.name)
                             .accessibilityHint(String(localized: "Ouvre la fiche de l'exercice", bundle: .module))
@@ -196,10 +196,10 @@ public struct MuscleDetailView: View {
     }
 
     private func row(_ exercise: ExerciseInfo) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: PulseSpacing.md) {
             ExerciseIllustrationChip(illustration: exercise.illustration, equipment: exercise.equipment,
                                      fallbackSystemName: exercise.pattern.symbolName)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                 Text(exercise.name)
                     .font(.headline)
                     .foregroundStyle(PulsePalette.text)

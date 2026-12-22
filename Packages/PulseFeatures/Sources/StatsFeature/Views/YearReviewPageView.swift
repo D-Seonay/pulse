@@ -8,9 +8,16 @@ import SwiftUI
 /// VoiceOver, elle est un seul élément qui dit ses chiffres. Dans l'écran du bilan, ses morceaux entrent l'un après l'autre et
 /// ses chiffres montent quand on y arrive (`YearReveal`).
 struct YearReviewPageView: View {
+    /// Le plafond des grands chiffres : au plus 1,3 fois leur taille par défaut, pour que la page tienne aux grandes tailles de
+    /// texte (au-delà, le chiffre rétrécit encore jusqu'à moitié plutôt que de se couper).
+    static let maxFigureScale: CGFloat = 1.3
+
     let page: YearReviewPage
     let review: YearReview
     let calendar: Calendar
+    /// L'échelle des grands chiffres, en pour cent : 100 à la taille de texte par défaut, puis comme `.largeTitle`. Les chiffres
+    /// de `figureText` et de `ValueUnitText` sont posés dans un texte attribué, où `pulseScoreFont` ne s'applique pas.
+    @ScaledMetric(relativeTo: .largeTitle) private var figureScalePercent: CGFloat = 100
 
     var body: some View {
         GeometryReader { proxy in
@@ -135,6 +142,12 @@ struct YearReviewPageView: View {
 
     // MARK: Pièces
 
+    /// La taille d'un grand chiffre de `size` points à la taille de texte par défaut : elle suit Dynamic Type, plafonnée à
+    /// `maxFigureScale`.
+    func figureSize(_ size: CGFloat) -> CGFloat {
+        size * min(figureScalePercent / 100, Self.maxFigureScale)
+    }
+
     var rule: some View {
         Rectangle().fill(PulsePalette.line).frame(height: 1)
     }
@@ -175,7 +188,7 @@ struct YearReviewPageView: View {
         VStack(alignment: .leading, spacing: PulseSpacing.xs) {
             if unitInline {
                 ValueUnitText.text(parts: ValueUnitText.parts(value) + [ValueUnitText.Part(text: line.label, isUnit: true)],
-                                   size: size, unitFont: .title3)
+                                   size: figureSize(size), unitFont: .title3)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
             } else {
@@ -186,8 +199,10 @@ struct YearReviewPageView: View {
         }
     }
 
-    /// Un chiffre déjà écrit avec son unité (« 12 semaines », « 412,3 t ») : le nombre en grand et fin, l'unité en petit.
+    /// Un chiffre déjà écrit avec son unité (« 12 semaines », « 412,3 t ») : le nombre en grand et fin, l'unité en petit. `size`
+    /// est la taille par défaut : elle suit Dynamic Type (`figureSize`).
     func figureText(_ value: String, size: CGFloat, numberColor: Color = PulsePalette.text) -> some View {
+        let numberFont = PulseFont.score(size: figureSize(size))
         var result = AttributedString()
         for (index, part) in ValueUnitText.parts(value).enumerated() {
             if index > 0 {
@@ -196,7 +211,7 @@ struct YearReviewPageView: View {
                 result.append(space)
             }
             var run = AttributedString(part.text)
-            run.font = part.isUnit ? .title3 : PulseFont.score(size: size)
+            run.font = part.isUnit ? .title3 : numberFont
             run.foregroundColor = part.isUnit ? PulsePalette.text2 : numberColor
             result.append(run)
         }
@@ -224,7 +239,7 @@ private struct YearGridBlock: View {
                 if weeks.count < YearReviewText.quarterMarksMinimumWeeks {
                     HStack {
                         Text(YearReviewText.shortMonth(review.start, calendar: calendar))
-                        Spacer(minLength: 4)
+                        Spacer(minLength: PulseSpacing.xs)
                         Text(YearReviewText.shortMonth(lastDay, calendar: calendar))
                     }
                     .fixedSize(horizontal: weeks.count < 10, vertical: false)

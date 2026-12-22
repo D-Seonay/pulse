@@ -5,7 +5,7 @@ import SwiftUI
 
 /// La vue Assiduité (spec M7 §9) : la matrice des 16 dernières semaines, puis la série en cours, la meilleure série et la
 /// régularité sur une ligne, et l'heure habituelle d'une phrase. Le nombre de séances et leur durée moyenne sont dans la vue
-/// Séances. Une tuile sans valeur ne prend pas de place : une carte la nomme en bas de vue.
+/// Séances. Comme dans toutes les vues de Stats, une tuile sans valeur reste à sa place et dit pourquoi (`StatsEmptyNote`).
 struct AttendanceSection: View {
     let attendance: AttendanceStats
     let window: StatsWindow
@@ -17,18 +17,15 @@ struct AttendanceSection: View {
                 StatsNote(text: Self.periodNote)
             }
             AttendanceMatrixCard(weeks: attendance.weeks, calendar: window.calendar)
-            let tiles = [streakTile, bestTile, regularityTile]
-            StatsTileRow(tiles: tiles, compactTitleLines: 2)
+            StatsTileGrid(tiles: [streakTile, bestTile, regularityTile], columns: 3, compactTitleLines: 2)
             if let hour = attendance.usualHour {
                 Text(StatsText.usualHourLine(hour))
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 4)
+                    .padding(.horizontal, PulseSpacing.xs)
                     .accessibilityLabel(StatsText.usualHourSpoken(hour))
             }
-            // Sans aucune séance, la matrice le dit déjà.
-            StatsMissingCard(tiles: attendance.sessionsTotal == 0 ? [] : tiles)
         }
     }
 
@@ -125,7 +122,7 @@ private struct AttendanceMatrixCard: View {
                 StatsEmptyNote(reason: String(localized: "aucune séance validée sur les 16 dernières semaines", bundle: .module))
             } else {
                 VStack(spacing: 6) {
-                    HStack(alignment: .top, spacing: 4) {
+                    HStack(alignment: .top, spacing: PulseSpacing.xs) {
                         ForEach(weeks.indices, id: \.self) { index in
                             column(weeks[index], isCurrent: index == weeks.count - 1)
                         }
@@ -138,7 +135,7 @@ private struct AttendanceMatrixCard: View {
     }
 
     private func column(_ week: [AttendanceDay], isCurrent: Bool) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: PulseSpacing.xs) {
             ForEach(week) { day in
                 AttendanceDot(level: day.isFuture ? nil : day.level, isActivity: !day.isFuture && day.level == 0 && day.hasActivity)
             }
@@ -154,7 +151,7 @@ private struct AttendanceMatrixCard: View {
     /// au moins l'un de l'autre. Tu à VoiceOver, qui lit déjà la date de chaque semaine.
     private var months: some View {
         let labels = StatsText.attendanceMonthLabels(weeks: weeks, calendar: calendar)
-        return HStack(alignment: .top, spacing: 4) {
+        return HStack(alignment: .top, spacing: PulseSpacing.xs) {
             ForEach(labels.indices, id: \.self) { index in
                 // Le texte caché donne la hauteur de la ligne, à toute taille de texte.
                 Text(verbatim: "0")
@@ -179,7 +176,7 @@ private struct AttendanceMatrixCard: View {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
                     reading
-                    Spacer(minLength: 8)
+                    Spacer(minLength: PulseSpacing.sm)
                     scale
                 }
                 VStack(alignment: .leading, spacing: 6) {

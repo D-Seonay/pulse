@@ -35,7 +35,7 @@ struct RecoveryCard: View {
     /// l'action « Pourquoi ce score ? ».
     private func scoredCard(_ recovery: DailyRecovery) -> some View {
         OpalCard(heat: recovery.score) {
-            VStack(spacing: 16) {
+            VStack(spacing: PulseSpacing.lg) {
                 CardHeader(title: String(localized: "Récupération", bundle: .module), category: recovery.category, marker: marker)
                 // La jauge dit aussi la catégorie et le marqueur : la pastille de l'en-tête n'est pas relue.
                 RecoveryGauge(score: recovery.score, category: recovery.category, style: .large,
@@ -69,7 +69,7 @@ struct RecoveryCard: View {
 
     private func yesterdayCard(_ yesterday: DailyRecovery?) -> some View {
         OpalCard(heat: yesterday?.score) {
-            VStack(spacing: 16) {
+            VStack(spacing: PulseSpacing.lg) {
                 CardHeader(title: String(localized: "Score d'hier", bundle: .module), category: yesterday?.category, marker: nil)
                 RecoveryGauge(score: yesterday?.score, category: yesterday?.category, style: .large)
                     .frame(maxWidth: .infinity)
@@ -96,7 +96,7 @@ struct RecoveryCard: View {
     /// La jauge vide, avec ce qui se passe : la lecture en cours, ou l'échec du calcul et comment réessayer. Jamais un « — » muet.
     private var placeholderCard: some View {
         OpalCard {
-            VStack(spacing: 16) {
+            VStack(spacing: PulseSpacing.lg) {
                 CardHeader(title: String(localized: "Récupération", bundle: .module), category: nil, marker: nil)
                 RecoveryGauge(score: nil, category: nil, style: .large)
                     .frame(maxWidth: .infinity)
@@ -108,7 +108,7 @@ struct RecoveryCard: View {
     @ViewBuilder
     private var placeholderStatus: some View {
         if isLoading {
-            HStack(spacing: 8) {
+            HStack(spacing: PulseSpacing.sm) {
                 ProgressView()
                     .tint(PulsePalette.opalInk)
                 Text(String(localized: "Lecture d'Apple Santé…", bundle: .module))
@@ -142,12 +142,12 @@ private struct CardHeader: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 8) {
+            HStack(alignment: .center, spacing: PulseSpacing.sm) {
                 titleText
-                Spacer(minLength: 8)
+                Spacer(minLength: PulseSpacing.sm)
                 badge
             }
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 titleText
                 badge
             }
@@ -178,16 +178,16 @@ private struct WhyLink: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: PulseSpacing.sm) {
                 Text(String(localized: "Pourquoi ce score ?", bundle: .module))
                     .font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
+                Spacer(minLength: PulseSpacing.sm)
                 Image(systemName: "arrow.right")
                     .font(.footnote.weight(.bold))
                     .accessibilityHidden(true)
             }
             .foregroundStyle(PulsePalette.opalInk)
-            .frame(maxWidth: .infinity, minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: PulseMetrics.minTapTarget)
             .overlay(alignment: .top) { PulsePalette.opalLine.frame(height: 1) }
             .contentShape(Rectangle())
         }
@@ -204,7 +204,7 @@ private struct FactorColumns: View {
     var body: some View {
         let layout = dynamicTypeSize >= .xxLarge
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.sm))
         layout {
             ForEach(factors, id: \.factor) { factor in
                 column(factor)
@@ -213,7 +213,7 @@ private struct FactorColumns: View {
     }
 
     private func column(_ factor: FactorDisplay) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(factor.title)
                 .pulseEyebrow(PulsePalette.opalMuted)
                 .fixedSize(horizontal: false, vertical: true)

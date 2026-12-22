@@ -251,6 +251,10 @@ private func savedSessions(_ fixture: LiveFixture) async throws -> [WorkoutSessi
     model.rpe = 7
     #expect(model.effortText == "7 · dur")
     #expect(model.effortSpokenText == "7 sur 10, dur")
+    // L'échelle du récap : dix cases, que VoiceOver dit comme le détail de la carte.
+    #expect(RecapView.effortOptions.map(\.value) == Array(1...10))
+    #expect(RecapView.effortOptions[6].spokenLabel == "7 sur 10, dur")
+    #expect(RecapView.effortOptions[6].identifier == "recap.rpe.7")
     model.rpe = 10
     #expect(model.effortText == "10 · maximal")
 }

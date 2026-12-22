@@ -39,57 +39,67 @@ public struct HistoryView: View {
         .task { await model.load() }
     }
 
+    /// Une liste qu'on parcourt, pas qu'on édite : une carte de lignes par mois, comme les autres listes de l'onglet. Aucun
+    /// geste propre à `List` n'y servait (ni glissement, ni menu, ni réordonnancement) ; le tirer pour rafraîchir reste. La
+    /// pile reste paresseuse mois par mois : un long import Hevy ne charge pas toutes ses lignes d'un coup.
     private var list: some View {
-        List {
-            if let message = errorMessage ?? model.errorMessage {
-                Section {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: PulseMetrics.spacing) {
+                if let message = errorMessage ?? model.errorMessage {
                     Text(message)
                         .font(.footnote)
                         .foregroundStyle(PulsePalette.bad)
                 }
-                .listRowBackground(PulsePalette.surface)
-            }
-            if model.months.isEmpty, model.errorMessage == nil {
-                Section {
+                if model.months.isEmpty, model.errorMessage == nil {
                     Text(String(localized: "Aucune séance pour l'instant. Tes séances terminées apparaîtront ici.", bundle: .module))
                         .font(.subheadline)
                         .foregroundStyle(PulsePalette.text2)
                 }
-                .listRowBackground(PulsePalette.surface)
-            }
-            ForEach(model.months) { month in
-                Section {
-                    ForEach(month.sessions) { line in
-                        NavigationLink(value: TrainDestination.session(line.id)) {
-                            HistoryRow(line: line, dateText: model.dateText(line.date), spokenDateText: model.spokenDateText(line.date))
-                        }
-                        .accessibilityIdentifier(TrainIdentifiers.historyRowPrefix + line.id.uuidString)
-                    }
-                } header: {
-                    Text(month.title)
+                ForEach(model.months) { month in
+                    monthSection(month)
                 }
-                .listRowBackground(PulsePalette.surface)
+                if model.hasImportedSessions {
+                    removal
+                }
             }
-            if model.hasImportedSessions {
-                removal
-            }
+            .padding(PulseMetrics.spacing)
         }
-        .scrollContentBackground(.hidden)
         .refreshable { await model.load() }
     }
 
+    private func monthSection(_ month: HistoryMonth) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            // « octobre 2026 » devient « Octobre 2026 » : l'en-tête de `List` passait en capitales, un titre de section non.
+            PulseSectionHeader(month.title.localizedCapitalized)
+            PulseListCard {
+                ForEach(month.sessions) { line in
+                    NavigationLink(value: TrainDestination.session(line.id)) {
+                        HStack(spacing: PulseSpacing.md) {
+                            HistoryRow(line: line, dateText: model.dateText(line.date), spokenDateText: model.spokenDateText(line.date))
+                            RowChevron()
+                        }
+                        .pulseListRow()
+                    }
+                    .buttonStyle(PressableButtonStyle())
+                    .accessibilityIdentifier(TrainIdentifiers.historyRowPrefix + line.id.uuidString)
+                }
+            }
+        }
+    }
+
     private var removal: some View {
-        Section {
+        VStack(alignment: .leading, spacing: PulseSpacing.sm) {
             Button(role: .destructive) { confirmsRemoval = true } label: {
                 Text(String(localized: "Supprimer toutes les séances importées de Hevy", bundle: .module))
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
+            .buttonStyle(SecondaryButtonStyle())
             .disabled(isRemoving)
             .accessibilityIdentifier(TrainIdentifiers.historyRemoveImported)
-        } footer: {
             Text(String(localized: "Pour annuler un import raté.", bundle: .module))
+                .font(.footnote)
+                .foregroundStyle(PulsePalette.text2)
         }
-        .listRowBackground(PulsePalette.surface)
+        .padding(.top, PulseSpacing.sm)
     }
 
     private func removeImported() async {
