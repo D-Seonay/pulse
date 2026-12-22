@@ -15,6 +15,7 @@ export function Privacy({ locale = "fr" }: { locale?: Locale } = {}) {
   return (
     <section
       id="confidentialite"
+      data-track-section="privacy"
       aria-labelledby="privacy-title"
       className="focus-on-ink relative isolate overflow-clip bg-ink text-paper"
     >
@@ -40,6 +41,8 @@ export function Privacy({ locale = "fr" }: { locale?: Locale } = {}) {
             href={PRIVACY_PATH[locale]}
             target="_blank"
             rel="noopener noreferrer"
+            data-umami-event="privacy-open"
+            data-umami-event-placement="privacy-section"
             className="focus-ring mt-8 inline-block rounded-sm text-[15px] font-medium text-paper underline decoration-paper/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-paper"
           >
             {copy.policyLink}

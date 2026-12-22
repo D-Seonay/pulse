@@ -1,3 +1,4 @@
+import { SectionViews } from "@/components/analytics/SectionViews";
 import { Faq } from "@/components/sections/Faq";
 import { Features } from "@/components/sections/Features";
 import { FinalCta } from "@/components/sections/FinalCta";
@@ -32,6 +33,7 @@ export function HomePage({ locale }: { locale: Locale }) {
         <FinalCta locale={locale} />
       </main>
       <Footer locale={locale} />
+      <SectionViews />
     </>
   );
 }

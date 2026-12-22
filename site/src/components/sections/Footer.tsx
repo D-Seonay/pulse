@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { outboundTarget } from "@/lib/analytics";
 import { CONTACT_EMAIL, PRIVACY_PATH, STUDIO_URL, SUPPORT_PATH } from "@/lib/config";
 import { HOME_PATH, LEGAL_PATH, type Locale } from "@/lib/i18n";
 import { COPY, linkHref } from "./copy";
@@ -26,6 +27,7 @@ function Column({ title, children }: { title: string; children: React.ReactNode 
  * The privacy policy and the support page are linked by the addresses of the
  * site (/confidentialite, /support, /en/privacy, /en/support), which redirect
  * to the pages GitHub Pages serves: the footer never shows the repository's name.
+ * Every link here opens a new tab or loads a whole page, so Umami tracks the clicks through `data-umami-event`.
  */
 export function Footer({
   anchorBase = "",
@@ -48,6 +50,9 @@ export function Footer({
               href={STUDIO_URL}
               target="_blank"
               rel="noopener noreferrer"
+              data-umami-event="outbound-click"
+              data-umami-event-target={outboundTarget(STUDIO_URL)}
+              data-umami-event-placement="footer"
               className="focus-ring inline-block rounded-sm font-display text-[clamp(1.6rem,1.2rem+1.6vw,2.4rem)] leading-[1] font-black tracking-[-0.04em] text-balance underline decoration-paper/25 decoration-2 underline-offset-[8px] transition-colors hover:decoration-paper"
             >
               {copy.signature}
@@ -75,12 +80,26 @@ export function Footer({
                 </Link>
               </li>
               <li>
-                <a href={PRIVACY_PATH[locale]} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <a
+                  href={PRIVACY_PATH[locale]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="privacy-open"
+                  data-umami-event-placement="footer"
+                  className={linkClass}
+                >
                   {copy.privacyPolicy}
                 </a>
               </li>
               <li>
-                <a href={SUPPORT_PATH[locale]} target="_blank" rel="noopener noreferrer" className={linkClass}>
+                <a
+                  href={SUPPORT_PATH[locale]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-umami-event="support-open"
+                  data-umami-event-placement="footer"
+                  className={linkClass}
+                >
                   {copy.support}
                 </a>
               </li>
@@ -88,7 +107,12 @@ export function Footer({
             {CONTACT_EMAIL ? (
               <Column title={copy.contact}>
                 <li>
-                  <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}>
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    data-umami-event="email-click"
+                    data-umami-event-placement="footer"
+                    className={linkClass}
+                  >
                     {CONTACT_EMAIL}
                   </a>
                 </li>
@@ -99,7 +123,15 @@ export function Footer({
 
         <p className="mt-14 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 text-[13px] text-paper/60">
           <span>{copy.copyright}</span>
-          <a href={otherLanguageHref ?? HOME_PATH[other.locale]} lang={other.locale} hrefLang={other.locale} className={linkClass}>
+          <a
+            href={otherLanguageHref ?? HOME_PATH[other.locale]}
+            lang={other.locale}
+            hrefLang={other.locale}
+            data-umami-event="locale-switch"
+            data-umami-event-locale={other.locale}
+            data-umami-event-placement="footer"
+            className={linkClass}
+          >
             {other.label}
           </a>
         </p>

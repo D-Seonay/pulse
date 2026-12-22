@@ -399,7 +399,7 @@ export function ScoreSimulator({ locale = "fr" }: { locale?: Locale } = {}) {
   const set = (key: keyof SimulatorInput) => (value: number) => setInput((current) => ({ ...current, [key]: value }));
 
   return (
-    <section id="score" aria-labelledby="score-title" className="relative isolate overflow-clip border-b border-rule">
+    <section id="score" data-track-section="score" aria-labelledby="score-title" className="relative isolate overflow-clip border-b border-rule">
       <Grain />
       <RegistrationMarks />
 

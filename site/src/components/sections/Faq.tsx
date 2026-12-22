@@ -24,7 +24,7 @@ function DotPlus() {
 export function Faq({ locale = "fr" }: { locale?: Locale } = {}) {
   const copy = COPY[locale].faq;
   return (
-    <section id="faq" aria-labelledby="faq-title" className="relative isolate overflow-clip border-b border-rule">
+    <section id="faq" data-track-section="faq" aria-labelledby="faq-title" className="relative isolate overflow-clip border-b border-rule">
       <div className="mx-auto grid max-w-6xl gap-12 px-4 py-24 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:gap-20 lg:py-32">
         <div className="lg:sticky lg:top-28 lg:self-start">
           <p className="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted uppercase">
@@ -44,6 +44,8 @@ export function Faq({ locale = "fr" }: { locale?: Locale } = {}) {
             href={SUPPORT_PATH[locale]}
             target="_blank"
             rel="noopener noreferrer"
+            data-umami-event="support-open"
+            data-umami-event-placement="faq"
             className="focus-ring mt-7 inline-block rounded-sm text-[15px] font-medium text-ink underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink"
           >
             {copy.supportLink}
@@ -52,7 +54,7 @@ export function Faq({ locale = "fr" }: { locale?: Locale } = {}) {
 
         <FaqCollapse className="faq-list">
           {faqFor(locale).map((entry) => (
-            <details key={entry.id} id={`faq-${entry.id}`} className="faq-item" open>
+            <details key={entry.id} id={`faq-${entry.id}`} data-faq-question={entry.id} className="faq-item" open>
               <summary className="faq-summary">
                 <span className="faq-question">{entry.question}</span>
                 <DotPlus />

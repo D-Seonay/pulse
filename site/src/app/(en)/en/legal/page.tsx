@@ -93,9 +93,12 @@ export default function LegalNotice() {
             <p>
               It measures its audience with <ExternalLink href="https://umami.is">Umami</ExternalLink>, open-source software
               installed on a server the publisher runs himself, in France. It is a cookieless tool that creates no lasting identifier and does not track you from one site
-              to another. Only aggregated figures come out of it: page views, clicks on the App Store badge, referring
-              site, country, type of device and browser. They are only used to know how many people discover Pulse and
-              where they come from.
+              to another. Only aggregated figures come out of it: page views, referring site, country, type of device and
+              browser; how far pages are read, which parts of the home page and which guides are read, which FAQ
+              questions are opened; clicks on the App Store badge, the guides, the language switch, the contact address
+              and links to other sites; how fast pages load and the technical errors that occur on them (the error
+              message and the page concerned). They are only used to know how many people discover Pulse, where they
+              come from, what leads them to the App Store and whether the site works well.
             </p>
             <p>
               Your IP address is only used during the visit, to work out the country and recognise a single visit: it is

@@ -17,6 +17,7 @@ describe("AppStoreBadge", () => {
     );
     expect(link).toHaveAttribute("data-umami-event", "app-store");
     expect(link).toHaveAttribute("data-umami-event-placement", "hero");
+    expect(link).toHaveAttribute("data-umami-event-locale", "fr");
     expect(screen.queryByText("Bientôt sur l'App Store")).not.toBeInTheDocument();
   });
 
@@ -28,6 +29,7 @@ describe("AppStoreBadge", () => {
       "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?l=en-GB&pt=129703446&ct=site&mt=8",
     );
     expect(link).toHaveAttribute("data-umami-event", "app-store");
+    expect(link).toHaveAttribute("data-umami-event-locale", "en");
     expect(container.querySelector("img")).toHaveAttribute("src", "/badges/app-store-en.svg");
     expect(screen.queryByRole("link", { name: "Télécharger Pulse dans l'App Store" })).not.toBeInTheDocument();
   });
