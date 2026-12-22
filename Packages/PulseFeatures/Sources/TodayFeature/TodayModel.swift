@@ -29,6 +29,8 @@ public final class TodayModel {
     var catchUpError: String?
     /// Vrai pendant le rattrapage : les deux boutons de la question restent inactifs.
     var isCatchingUp = false
+    /// The training break covering today, its error and whether it is being ended (`TodayModel+Pause`).
+    var pauseCard = PauseCardState()
     /// La carte de charge d'entraînement : cachée tant que l'historique ne couvre pas 28 jours.
     private(set) var load: LoadCardContent = .hidden
     /// La semaine de décharge à proposer : l'ACWR est resté ≥ 1,5 deux jours de suite (spec M6 §10).
@@ -166,6 +168,7 @@ public final class TodayModel {
         await refreshJournal()
         await refreshPains()
         profile = day.profile
+        pauseCard.pause = day.profile?.trainingBreaks.covering(now, calendar: environment.calendar)
         program = day.program
         live = await environment.readLive(plannedDay: day.plannedDay, previous: live, directory: directory)
         greeting = Self.greeting(firstName: day.profile?.firstName)
@@ -344,27 +347,5 @@ public final class TodayModel {
             factors = []
             marker = nil
         }
-    }
-}
-
-extension TodayModel {
-    private static func greeting(firstName: String?) -> String {
-        let name = firstName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !name.isEmpty else { return String(localized: "Bonjour", bundle: .module) }
-        return String(localized: "Bonjour \(name)", bundle: .module)
-    }
-
-    /// « lundi 2 novembre », dans le fuseau du calendrier injecté.
-    private static func dateText(_ date: Date, calendar: Calendar) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = PulseLocale.current
-        formatter.calendar = calendar
-        formatter.timeZone = calendar.timeZone
-        formatter.setLocalizedDateFormatFromTemplate("EEEEdMMMM")
-        return formatter.string(from: date)
-    }
-
-    private static func timeText(_ date: Date, calendar: Calendar) -> String {
-        PulseDateText.time(date, calendar: calendar)
     }
 }

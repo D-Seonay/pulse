@@ -317,6 +317,22 @@ private let drift = "Un modèle partagé a changé : figer sa copie dans la vers
     #expect(!added.contains { $0.contains("unique") })
 }
 
+@Test func v21SchemaMatchesItsFingerprint() throws {
+    try checkFingerprint(of: Schema(versionedSchema: PulseSchemaV21.self), against: "schema-v21")
+}
+
+/// V21 only adds the profile's training breaks, synced: optional JSON data, without a uniqueness constraint (CloudKit refuses
+/// them). A profile from before reads back without any break.
+@Test func v21OnlyAddsTheTrainingBreaks() {
+    let v20 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV20.self)))
+    let v21 = Set(SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV21.self)))
+    #expect(v20.subtracting(v21).isEmpty)
+    let added = v21.subtracting(v20)
+    #expect(Set(added.compactMap { $0.split(separator: ":").first.map(String.init) }) == ["StoredProfile.trainingBreaks"])
+    #expect(added.allSatisfy { $0.contains("Optional<Data>") })
+    #expect(!added.contains { $0.contains("unique") })
+}
+
 @Test func fingerprintNamesTheInverseOfEachRelationship() {
     let lines = SchemaFingerprint.lines(Schema(versionedSchema: PulseSchemaV2.self))
     #expect(lines.contains { $0.hasPrefix("StoredProgram.days -> StoredRoutineDay") && $0.contains("inverse: program") })

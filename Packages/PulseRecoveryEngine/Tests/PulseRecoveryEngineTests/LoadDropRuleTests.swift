@@ -39,6 +39,18 @@ struct LoadDropRuleTests {
         #expect(drop(days: 10) == nil)
     }
 
+    @Test func anExerciseBackAfterAnIllnessBreakDropsTenPercent() {
+        let illness = LoadDropRule.drop(daysSinceLast: 12, recentSets: [], exercise: routine(), tracksDuration: false,
+                                        illnessReturn: true)
+        #expect(illness == LoadDrop(reason: .illnessReturn, percent: 10))
+        #expect(illness?.text == "Reprise après ta pause maladie : −10 %")
+        // A layoff of more than four weeks keeps its own drop; the illness comeback comes before a pain return and a plateau.
+        #expect(LoadDropRule.drop(daysSinceLast: 60, recentSets: [], exercise: routine(), tracksDuration: false,
+                                  illnessReturn: true)?.reason == .layoff(weeks: 8))
+        #expect(LoadDropRule.drop(daysSinceLast: 12, recentSets: [], exercise: routine(), tracksDuration: false, plateau: true,
+                                  painReturn: true, illnessReturn: true)?.reason == .illnessReturn)
+    }
+
     // MARK: - Reprise
 
     @Test func theLayoffCurveStepsUpWithTheWeeksOff() {

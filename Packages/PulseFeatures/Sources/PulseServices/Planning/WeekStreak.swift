@@ -8,12 +8,16 @@ public struct StreakWeek: Sendable, Equatable, Identifiable {
     public var count: Int
     public var target: Int
     public var isCurrent: Bool
+    /// A training break covers at least one of its days and the week did not reach its target: it neither counts nor breaks
+    /// the streak.
+    public var isPaused: Bool
 
-    public init(weekStart: Date, count: Int, target: Int, isCurrent: Bool) {
+    public init(weekStart: Date, count: Int, target: Int, isCurrent: Bool, isPaused: Bool = false) {
         self.weekStart = weekStart
         self.count = count
         self.target = target
         self.isCurrent = isCurrent
+        self.isPaused = isPaused && count < target
     }
 
     public var id: Date { weekStart }
@@ -72,22 +76,24 @@ public enum WeekStreak {
     }
 
     /// `historyStart` : la fin de l'onboarding ou la première séance, la plus ancienne des deux ; la série ne remonte pas
-    /// avant sa semaine.
+    /// avant sa semaine. `breaks`: the user's training breaks; a week they touch that misses its target is skipped, neither
+    /// counted nor breaking the streak.
     public static func summary(sessions: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
-                               calendar: Calendar) -> StreakSummary {
+                               calendar: Calendar, breaks: [TrainingBreak] = []) -> StreakSummary {
         let current = WeekSchedule.weekStart(of: now, calendar: calendar)
         let perWeek = weeklyCounts(sessions: sessions, calendar: calendar)
         func week(_ offset: Int) -> StreakWeek? {
             guard let start = calendar.date(byAdding: .weekOfYear, value: -offset, to: current) else { return nil }
-            return StreakWeek(weekStart: start, count: perWeek[start] ?? 0, target: target, isCurrent: offset == 0)
+            return StreakWeek(weekStart: start, count: perWeek[start] ?? 0, target: target, isCurrent: offset == 0,
+                              isPaused: breaks.touchWeek(startingOn: start, calendar: calendar))
         }
         let weeks = (0..<pillarWeeks).reversed().compactMap(week)
         guard let historyStart else { return StreakSummary(streak: 0, weeks: weeks) }
         let firstWeek = WeekSchedule.weekStart(of: historyStart, calendar: calendar)
         var streak = (week(0)?.isSuccess ?? false) ? 1 : 0
         var offset = 1
-        while let past = week(offset), past.weekStart >= firstWeek, past.isSuccess {
-            streak += 1
+        while let past = week(offset), past.weekStart >= firstWeek, past.isSuccess || past.isPaused {
+            if past.isSuccess { streak += 1 }
             offset += 1
         }
         return StreakSummary(streak: streak, weeks: weeks)
@@ -104,8 +110,9 @@ public enum WeekStreak {
 
     /// La plus longue suite de semaines réussies depuis la semaine de `historyStart` ; la semaine en cours compte si elle est
     /// déjà réussie. À égalité, la suite la plus récente l'emporte ; `nil` sans début d'historique ou sans semaine réussie.
+    /// A week touched by a training break that misses its target is skipped: the run goes on across it.
     public static func best(sessions: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
-                            calendar: Calendar) -> BestStreak? {
+                            calendar: Calendar, breaks: [TrainingBreak] = []) -> BestStreak? {
         guard let historyStart else { return nil }
         let current = WeekSchedule.weekStart(of: now, calendar: calendar)
         let perWeek = weeklyCounts(sessions: sessions, calendar: calendar)
@@ -116,7 +123,7 @@ public enum WeekStreak {
             if (perWeek[week] ?? 0) >= target {
                 run = BestStreak(weeks: (run?.weeks ?? 0) + 1, firstWeek: run?.firstWeek ?? week, lastWeek: week)
                 if let candidate = run, candidate.weeks >= (best?.weeks ?? 0) { best = candidate }
-            } else {
+            } else if !breaks.touchWeek(startingOn: week, calendar: calendar) {
                 run = nil
             }
             guard let next = calendar.date(byAdding: .weekOfYear, value: 1, to: week), next > week else { break }

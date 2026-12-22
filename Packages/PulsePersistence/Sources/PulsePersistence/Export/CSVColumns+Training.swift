@@ -37,6 +37,7 @@ enum CSVColumns {
         .init(name: "active_program_id") { $1.uuid($0.activeProgramID) },
         .init(name: "deload_week_started_at") { $1.date($0.deloadWeekStartedAt) },
         .init(name: "deload_declined_at") { $1.date($0.deloadDeclinedAt) },
+        .init(name: "training_breaks") { $1.breaks($0.trainingBreaks) },
         .init(name: "created_at") { $1.date($0.createdAt) }, .init(name: "updated_at") { $1.date($0.updatedAt) }
     ]
 

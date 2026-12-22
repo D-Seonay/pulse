@@ -351,6 +351,22 @@
         }
       }
     },
+    "Reprise après ta pause maladie : −%lld %%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back after being ill: −%lld%%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reprise après ta pause maladie : −%lld %%"
+          }
+        }
+      }
+    },
     "Sortie longue raccourcie : %@" : {
       "localizations" : {
         "en" : {

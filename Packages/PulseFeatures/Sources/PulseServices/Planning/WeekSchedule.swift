@@ -14,6 +14,8 @@ public enum PlanningDayState: Sendable, Equatable {
     case rest
     /// Un jour de repos imposé par le profil.
     case mandatoryRest
+    /// A day inside a training break chosen by the user (`TrainingBreak`), with no session that validates it: never missed.
+    case paused
 }
 
 /// Un jour de la semaine datée : ce qui était prévu, ce qui a été fait, et s'il a été déplacé.
@@ -29,9 +31,11 @@ public struct PlanningDay: Sendable, Equatable, Identifiable {
     public var isToday: Bool
     public var isPast: Bool
     public var state: PlanningDayState
+    /// The training break covering this day, if any.
+    public var pause: TrainingBreak?
 
     public init(date: Date, weekday: Weekday, routine: RoutineDay?, scheduled: ScheduledDay?, sessions: [WorkoutSession],
-                isToday: Bool, isPast: Bool, state: PlanningDayState) {
+                isToday: Bool, isPast: Bool, state: PlanningDayState, pause: TrainingBreak? = nil) {
         self.date = date
         self.weekday = weekday
         self.routine = routine
@@ -40,6 +44,7 @@ public struct PlanningDay: Sendable, Equatable, Identifiable {
         self.isToday = isToday
         self.isPast = isPast
         self.state = state
+        self.pause = pause
     }
 
     public var id: Date { date }
@@ -50,8 +55,9 @@ public struct PlanningDay: Sendable, Equatable, Identifiable {
     }
 
     /// Un jour d'aujourd'hui ou plus tard, pas encore validé, peut échanger sa séance avec un autre (spec M6 §4).
+    /// A day inside a training break is not: nothing is swapped or caught up into a break.
     public var isMovable: Bool {
-        !isPast && state != .done
+        !isPast && state != .done && state != .paused
     }
 }
 
@@ -65,15 +71,18 @@ public struct ScheduleContext: Sendable {
     public var calendar: Calendar
     /// Les débuts des autres entraînements d'Apple Santé (`HealthActivities`), pour la grille du mois.
     public var activities: [Date]
+    /// The user's training breaks (`UserProfile.trainingBreaks`): their days are paused, never missed.
+    public var breaks: [TrainingBreak]
 
     public init(program: Program?, overrides: [ScheduledDay] = [], sessions: [WorkoutSession] = [], restWeekdays: [Weekday] = [],
-                calendar: Calendar, activities: [Date] = []) {
+                calendar: Calendar, activities: [Date] = [], breaks: [TrainingBreak] = []) {
         self.program = program
         self.overrides = overrides
         self.sessions = sessions
         self.restWeekdays = restWeekdays
         self.calendar = calendar
         self.activities = activities
+        self.breaks = breaks
     }
 }
 
@@ -106,22 +115,27 @@ public enum WeekSchedule {
         let scheduled = program.flatMap { TodayPlanner.override(on: date, for: $0, calendar: calendar, in: overrides) }
         let done = context.sessions.filter { calendar.isDate($0.startedAt, inSameDayAs: date) && shows($0) }
         let isPast = date < today
+        let pause = context.breaks.covering(date, calendar: calendar)
         let state: PlanningDayState
         if let routine {
             if done.contains(where: { validates($0, routine) }) {
                 state = .done
             } else if CatchUp.isCaughtUp(scheduled) {
                 state = .caughtUp
+            } else if pause != nil {
+                state = .paused
             } else {
                 state = isPast ? .missed : .planned
             }
         } else if !done.isEmpty {
             state = .done
+        } else if pause != nil {
+            state = .paused
         } else {
             state = context.restWeekdays.contains(weekday) ? .mandatoryRest : .rest
         }
         return PlanningDay(date: date, weekday: weekday, routine: routine, scheduled: scheduled, sessions: done,
-                           isToday: calendar.isDate(date, inSameDayAs: today), isPast: isPast, state: state)
+                           isToday: calendar.isDate(date, inSameDayAs: today), isPast: isPast, state: state, pause: pause)
     }
 
     /// Une séance de musculation terminée, une course ou un vélo : jamais une séance en cours ou abandonnée.

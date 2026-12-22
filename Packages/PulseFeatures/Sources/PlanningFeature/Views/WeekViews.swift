@@ -5,7 +5,8 @@ import SwiftUI
 import TrainFeature
 
 /// La bande des 7 jours (maquette `planning`) : aujourd'hui en plein, un point plein pour un jour validé, creux pour un jour
-/// prévu, un petit trait pour un jour manqué (rien pour un repos). Elle double la liste « Cette semaine » : l'appelant la
+/// prévu, un petit trait pour un jour manqué (rien pour un repos).
+/// Two short bars for a paused day. Elle double la liste « Cette semaine » : l'appelant la
 /// plafonne à `...xxxLarge`, sept colonnes ne tiennent pas plus.
 struct WeekStrip: View {
     let model: PlanningModel
@@ -49,6 +50,13 @@ struct WeekStrip: View {
         case .missed:
             // Un trait, pas un point : manqué ne se confond ni avec fait ni avec prévu, ni avec un repos (rien).
             Capsule().fill(color).frame(width: 8, height: 2).frame(height: 6)
+        case .paused:
+            // Two short bars, like a pause sign: neither done, planned, missed nor a plain rest.
+            HStack(spacing: 2) {
+                Capsule().fill(color).frame(width: 2, height: 6)
+                Capsule().fill(color).frame(width: 2, height: 6)
+            }
+            .frame(height: 6)
         case .caughtUp, .rest, .mandatoryRest:
             Color.clear.frame(width: 6, height: 6)
         }
@@ -217,7 +225,7 @@ struct WeekDayRow: View {
 
     /// Le nom d'un jour de repos, manqué ou rattrapé s'efface devant les séances à faire et faites.
     private var isDimmed: Bool {
-        isRest || day.state == .missed || day.state == .caughtUp
+        isRest || day.state == .missed || day.state == .caughtUp || day.state == .paused
     }
 
     /// La date, la séance et l'état côte à côte ; aux tailles d'accessibilité, la date au-dessus et l'état sous le nom.
@@ -306,6 +314,7 @@ struct WeekDayRow: View {
     /// Le pictogramme d'un jour manqué sans rattrapage possible, rattrapé, déplacé ou réglé par l'anti-interférence.
     private var stateIcon: String? {
         if day.state == .missed { return "minus.circle" }
+        if day.state == .paused { return "pause.circle" }
         if day.state == .caughtUp { return "arrow.uturn.forward" }
         if day.movedFrom != nil { return "arrow.left.arrow.right" }
         if day.scheduled.map(AntiInterference.isRule) == true { return "arrow.triangle.2.circlepath" }

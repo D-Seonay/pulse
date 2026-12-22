@@ -1931,6 +1931,16 @@
         }
       }
     },
+    "Au retour, la première séance de chaque exercice part plus léger (−10 %), le temps de reprendre le rythme." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you're back, the first workout of each exercise starts lighter (−10%) while you get back into the rhythm."
+          }
+        }
+      }
+    },
     "Autour de la séance" : {
       "localizations" : {
         "en" : {
@@ -2253,6 +2263,16 @@
         }
       }
     },
+    "Dernier jour aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Last day today"
+          }
+        }
+      }
+    },
     "Dernière fois %@" : {
       "localizations" : {
         "en" : {
@@ -2297,6 +2317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Douleur"
+          }
+        }
+      }
+    },
+    "Du %@ au %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From %1$@ to %2$@"
           }
         }
       }
@@ -2581,6 +2611,16 @@
         }
       }
     },
+    "Jusqu'à %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Until %@"
+          }
+        }
+      }
+    },
     "La créatine agit par accumulation : la régularité compte plus que le moment." : {
       "localizations" : {
         "en" : {
@@ -2753,6 +2793,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Magnésium"
+          }
+        }
+      }
+    },
+    "Malade" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ill"
           }
         }
       }
@@ -2993,6 +3043,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas encore de séance cette semaine."
+          }
+        }
+      }
+    },
+    "Pause · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break · %@"
+          }
+        }
+      }
+    },
+    "Pause, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break, %@"
+          }
+        }
+      }
+    },
+    "Perso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personal"
           }
         }
       }
@@ -3363,6 +3443,16 @@
         }
       }
     },
+    "Tes séances prévues ne comptent pas comme manquées et ta série « d'affilée » reste gelée jusqu'à ton retour." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your planned workouts don't count as missed, and your streak stays frozen until you're back."
+          }
+        }
+      }
+    },
     "Ton bas du dos, ça va mieux ?" : {
       "localizations" : {
         "en" : {
@@ -3535,6 +3625,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un peu mieux"
+          }
+        }
+      }
+    },
+    "Vacances" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holidays"
           }
         }
       }

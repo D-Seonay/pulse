@@ -31,22 +31,46 @@ struct SessionCard: View {
                     CatchUpPrompt(content: prompt, error: model.catchUpError, isBusy: model.isCatchingUp, onAccept: acceptCatchUp,
                                   onKeep: model.keepPlannedSession)
                 }
-                switch model.card {
-                case .loading: loading
-                case .strength(let card):
-                    StrengthSessionCard(
-                        card: card, onWhy: onWhy,
-                        onOrigin: { choose(original: card.badge == .adjusted) })
-                    if model.canStartWithoutCheckIn { startWithoutCheckIn }
-                case .mobilityOrRest(let dayName): mobilityOrRest(dayName)
-                case .run(let card): run(card)
-                case .rest(let next, let suggestsMobility): rest(next, suggestsMobility: suggestsMobility)
-                case .noProgram: noProgram
-                case .done(let card): DoneSessionCard(card: card)
-                case .inProgress(let title): ResumeSessionCard(title: title, onResume: resumeInCard)
+                if model.showsPause, let pause = model.pause {
+                    PauseSessionContent(pause: pause, now: model.environment.now(), calendar: model.environment.calendar,
+                                        error: model.pauseCard.error, isBusy: model.pauseCard.isEnding,
+                                        onResume: endPauseAction)
+                } else {
+                    cardContent
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    @ViewBuilder
+    private var cardContent: some View {
+        switch model.card {
+        case .loading: loading
+        case .strength(let card):
+            StrengthSessionCard(
+                card: card, onWhy: onWhy,
+                onOrigin: { choose(original: card.badge == .adjusted) })
+            if model.canStartWithoutCheckIn { startWithoutCheckIn }
+        case .mobilityOrRest(let dayName): mobilityOrRest(dayName)
+        case .run(let card): run(card)
+        case .rest(let next, let suggestsMobility): rest(next, suggestsMobility: suggestsMobility)
+        case .noProgram: noProgram
+        case .done(let card): DoneSessionCard(card: card)
+        case .inProgress(let title): ResumeSessionCard(title: title, onResume: resumeInCard)
+        }
+    }
+
+    /// The « Reprendre aujourd'hui » action, only when the screen can end the break. A typed property rather than a ternary on a
+    /// method reference: the Release compiler fails on the latter (see PlanningView, 969406b).
+    private var endPauseAction: (() -> Void)? {
+        guard model.canEndPause else { return nil }
+        return { endPause() }
+    }
+
+    private func endPause() {
+        Task {
+            if await model.endPause() { onPlanChanged() }
         }
     }
 

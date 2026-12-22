@@ -33,6 +33,11 @@ struct CSVFormat: @unchecked Sendable {
     func raw<E: RawRepresentable>(_ value: E?) -> String? where E.RawValue == String { value?.rawValue }
     func list<E: RawRepresentable>(_ values: [E]) -> String where E.RawValue == String { values.map(\.rawValue).joined(separator: "|") }
     func doubles(_ values: [Double]) -> String { values.map(Self.plain).joined(separator: "|") }
+    /// One break per item, "reason/first day/last day": "illness/2026-12-21T00:00:00+01:00/2026-12-27T00:00:00+01:00|…".
+    func breaks(_ values: [TrainingBreak]) -> String {
+        values.map { [$0.reason.rawValue, dates.string(from: $0.firstDay), dates.string(from: $0.lastDay)].joined(separator: "/") }
+            .joined(separator: "|")
+    }
     /// Une valeur absente reste une case vide : « 400||401 ».
     func doubles(_ values: [Double?]) -> String { values.map { $0.map(Self.plain) ?? "" }.joined(separator: "|") }
 

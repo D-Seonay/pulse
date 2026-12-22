@@ -41,7 +41,7 @@ public struct AttendanceStats: Sendable, Equatable {
     // swiftlint:disable function_parameter_count
     /// `activities` : les débuts des autres entraînements d'Apple Santé, montrés dans la matrice seulement.
     public static func make(sessions: [WorkoutSession], activities: [Date] = [], target: Int, historyStart: Date?, period: StatsPeriod,
-                            now: Date, calendar: Calendar) -> AttendanceStats {
+                            now: Date, calendar: Calendar, breaks: [TrainingBreak] = []) -> AttendanceStats {
         // Les tuiles comptent les mêmes séances que la série. La matrice montre en plus les vélos terminés : le vélo ne compte
         // pas pour la série (spec M6 §5), mais une sortie reste un jour d'activité.
         let counted = sessions.filter(WeekStreak.counts)
@@ -51,15 +51,17 @@ public struct AttendanceStats: Sendable, Equatable {
 
         return AttendanceStats(
             weeks: matrix(sessions.filter(showsInMatrix), activities: activities, now: now, calendar: calendar),
-            streak: WeekStreak.summary(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar),
-            best: WeekStreak.best(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar),
+            streak: WeekStreak.summary(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar,
+                                       breaks: breaks),
+            best: WeekStreak.best(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar,
+                                  breaks: breaks),
             sessionsInPeriod: inPeriod.count,
             sessionsTotal: counted.count,
             firstSession: counted.map(\.startedAt).min(),
             averageMinutes: minutes.isEmpty ? nil : minutes.reduce(0, +) / Double(minutes.count),
             usualHour: usualHour(of: inPeriod, calendar: calendar),
             regularity: regularity(sessions: sessions, target: target, historyStart: historyStart, interval: interval, now: now,
-                                   calendar: calendar))
+                                   calendar: calendar, breaks: breaks))
     }
     // swiftlint:enable function_parameter_count
 
@@ -80,9 +82,9 @@ public struct AttendanceStats: Sendable, Equatable {
 
     // swiftlint:disable function_parameter_count
     /// Les semaines (lundi) qui chevauchent la période, sans remonter avant la semaine de `historyStart` ; la semaine en cours
-    /// n'est jugée que si elle est déjà réussie.
+    /// n'est jugée que si elle est déjà réussie. A week touched by a training break is judged only if it succeeded.
     private static func regularity(sessions: [WorkoutSession], target: Int, historyStart: Date?, interval: DateInterval,
-                                   now: Date, calendar: Calendar) -> Double? {
+                                   now: Date, calendar: Calendar, breaks: [TrainingBreak]) -> Double? {
         guard let historyStart else { return nil }
         let perWeek = WeekStreak.weeklyCounts(sessions: sessions, calendar: calendar)
         let current = WeekSchedule.weekStart(of: now, calendar: calendar)
@@ -92,7 +94,8 @@ public struct AttendanceStats: Sendable, Equatable {
         var successful = 0
         while week <= current {
             let success = (perWeek[week] ?? 0) >= target
-            if week < current || success {
+            let paused = breaks.touchWeek(startingOn: week, calendar: calendar)
+            if (week < current && !paused) || success {
                 total += 1
                 if success { successful += 1 }
             }

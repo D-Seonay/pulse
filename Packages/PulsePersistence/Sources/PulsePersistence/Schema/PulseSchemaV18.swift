@@ -10,7 +10,7 @@ public enum PulseSchemaV18: VersionedSchema {
 
     /// Les 19 modèles synchronisés, figés en V19 : `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée.
     static let syncedModels: [any PersistentModel.Type] = [
-        StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
+        PulseSchemaV20.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
         PulseSchemaV19.StoredWorkoutSession.self, PulseSchemaV19.StoredWorkoutSet.self,
         StoredScheduledDay.self, StoredDailyRecovery.self, StoredCheckIn.self,
         StoredSupplement.self, StoredSupplementIntake.self, StoredBodyMeasurement.self, StoredPersonalRecord.self,

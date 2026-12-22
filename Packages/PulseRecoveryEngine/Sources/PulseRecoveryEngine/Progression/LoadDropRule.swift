@@ -13,6 +13,8 @@ public struct LoadDrop: Sendable, Equatable, Codable {
         case plateau
         /// La première séance de l'exercice après la guérison d'une douleur qui l'avait écarté (#245).
         case painReturn
+        /// The first session of the exercise after a training break taken for illness (`TrainingBreak`).
+        case illnessReturn
     }
 
     public var reason: Reason
@@ -42,6 +44,8 @@ public struct LoadDrop: Sendable, Equatable, Codable {
             String(localized: "Plateau : on repart un peu plus léger, −\(percent) %", bundle: .module)
         case .painReturn:
             String(localized: "Reprise après ta douleur : −\(percent) %", bundle: .module)
+        case .illnessReturn:
+            String(localized: "Reprise après ta pause maladie : −\(percent) %", bundle: .module)
         }
     }
 }
@@ -85,6 +89,9 @@ public enum LoadDropRule {
     static let heavyMissPercent = 10
     static let plateauPercent = 10
     static let painReturnPercent = 10
+    /// The first session of an exercise after an illness break: −10 %, like a pain return, while the body gets back up to speed.
+    /// A heuristic, without a validated value.
+    static let illnessReturnPercent = 10
 
     /// Les jours de calendrier de `start` à `end`, de minuit à minuit dans `calendar` : lundi 19 h puis deux lundis plus tard à
     /// 18 h 30 font 14 jours. La pause des charges proposées et la reprise du plateau se comptent ainsi toutes les deux.
@@ -106,12 +113,15 @@ public enum LoadDropRule {
     /// La baisse du jour, ou `nil`. `daysSinceLast` : les jours depuis la dernière séance avec l'exercice ; `recentSets` : les
     /// séries hors échauffement de ses dernières séances hors décharge, de la plus récente à la plus ancienne ; `plateau` :
     /// un plateau est détecté sur l'exercice ; `painReturn` : l'exercice revient après la guérison d'une douleur qui l'avait écarté.
+    /// `illnessReturn`: the exercise comes back for the first time after an illness break; it comes right after a layoff.
     /// Pour un exercice tenu, la fourchette se lit en secondes.
     public static func drop(daysSinceLast: Int?, recentSets: [[WorkoutSet]], exercise: RoutineExercise,
-                            tracksDuration: Bool, plateau: Bool = false, painReturn: Bool = false) -> LoadDrop? {
+                            tracksDuration: Bool, plateau: Bool = false, painReturn: Bool = false,
+                            illnessReturn: Bool = false) -> LoadDrop? {
         if let days = daysSinceLast, let percent = layoffPercent(daysSinceLast: days) {
             return LoadDrop(reason: .layoff(weeks: days / 7), percent: percent)
         }
+        if illnessReturn { return LoadDrop(reason: .illnessReturn, percent: illnessReturnPercent) }
         if painReturn { return LoadDrop(reason: .painReturn, percent: painReturnPercent) }
         if plateau { return LoadDrop(reason: .plateau, percent: plateauPercent) }
         guard recentSets.count >= 2 else { return nil }

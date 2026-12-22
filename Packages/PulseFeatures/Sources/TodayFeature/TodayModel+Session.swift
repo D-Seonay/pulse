@@ -42,8 +42,10 @@ extension TodayModel {
     }
 
     /// L'action ancrée en bas de l'accueil, d'après la carte et le score (voir `TodayPrimaryAction.make`).
+    /// Nothing during a training break: the card shows the break and its « Reprendre aujourd'hui » instead.
     var primaryAction: TodayPrimaryAction? {
-        TodayPrimaryAction.make(card: card, score: score)
+        guard !showsPause else { return nil }
+        return TodayPrimaryAction.make(card: card, score: score)
     }
 
     /// Ouvre les 20 min de mobilité. Rien n'est enregistré.

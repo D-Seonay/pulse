@@ -313,6 +313,16 @@
         }
       }
     },
+    "Arrête la pause : la séance du jour revient" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ends the break: today's workout comes back"
+          }
+        }
+      }
+    },
     "Aucune séance prévue" : {
       "localizations" : {
         "en" : {
@@ -469,6 +479,16 @@
         }
       }
     },
+    "En pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a break"
+          }
+        }
+      }
+    },
     "Habitudes" : {
       "localizations" : {
         "en" : {
@@ -517,6 +537,26 @@
         }
       }
     },
+    "Prends le temps qu'il faut. Ta série t'attend, rien ne compte comme manqué." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take the time you need. Your streak is waiting, nothing counts as missed."
+          }
+        }
+      }
+    },
+    "Profite. Ta série t'attend, rien ne compte comme manqué." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enjoy it. Your streak is waiting, nothing counts as missed."
+          }
+        }
+      }
+    },
     "Prévue" : {
       "localizations" : {
         "en" : {
@@ -533,6 +573,16 @@
         }
       }
     },
+    "Pulse n'a pas pu arrêter ta pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't end your break."
+          }
+        }
+      }
+    },
     "Replier" : {
       "localizations" : {
         "en" : {
@@ -545,6 +595,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Replier"
+          }
+        }
+      }
+    },
+    "Repose-toi. Ta série t'attend, et la reprise se fera en douceur." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rest up. Your streak is waiting, and you'll ease back in."
+          }
+        }
+      }
+    },
+    "Reprendre aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume today"
           }
         }
       }

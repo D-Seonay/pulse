@@ -7,6 +7,8 @@ public enum PlanningError: Error, Equatable, Sendable {
     case noProgram
     /// Un des deux jours est passé, validé, hors de la semaine de l'autre, ou les deux jours sont vides.
     case notMovable
+    /// No profile yet: there is nowhere to keep a training break.
+    case noProfile
 }
 
 /// La semaine en cours, la série et le programme lus ensemble pour l'onglet Planning.
@@ -73,10 +75,12 @@ public struct PlanningService: Sendable {
         let historyStart = ([profile?.onboardingCompletedAt] + [sessions.first?.startedAt]).compactMap { $0 }.min()
         let week = try await workouts.sessions(from: weekStart, to: weekEnd)
         let context = ScheduleContext(program: program, overrides: overrides, sessions: week,
-                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
+                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar,
+                                      breaks: profile?.trainingBreaks ?? [])
         let days = WeekSchedule.days(weekStart: weekStart, context: context, now: now)
         let streak = WeekStreak.summary(sessions: sessions, target: WeekStreak.target(program: program, profile: profile),
-                                        historyStart: historyStart, now: now, calendar: calendar)
+                                        historyStart: historyStart, now: now, calendar: calendar,
+                                        breaks: profile?.trainingBreaks ?? [])
         let moved = program.map { program in overrides.contains { $0.moveReason == .user && ($0.programID ?? program.id) == program.id } }
         let loadStart = TrainingLoad.historyStart(sessions: sessions, onboardingCompletedAt: profile?.onboardingCompletedAt)
         return PlanningOverview(profile: profile, program: program, days: days, streak: streak, hasUserMoves: moved ?? false,
@@ -86,12 +90,12 @@ public struct PlanningService: Sendable {
     /// La grille du mois de `month`.
     public func month(_ month: Date) async throws -> MonthGrid {
         let range = MonthCalendar.visibleRange(of: month, calendar: calendar)
-        let (_, program) = try await profileAndProgram()
+        let (profile, program) = try await profileAndProgram()
         let overrides = try await scheduledDays.days(from: range.start, to: range.end)
         let sessions = try await workouts.sessions(from: range.start, to: range.end)
         let activities = await activities?.starts(from: range.start, to: range.end) ?? []
         let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions, calendar: calendar,
-                                      activities: activities)
+                                      activities: activities, breaks: profile?.trainingBreaks ?? [])
         return MonthCalendar.grid(month: month, context: context, now: now())
     }
 
@@ -130,7 +134,8 @@ public struct PlanningService: Sendable {
         let sessions = try await workouts.sessions(from: weekStart, to: weekEnd)
         let today = calendar.startOfDay(for: now)
         let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions,
-                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
+                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar,
+                                      breaks: profile?.trainingBreaks ?? [])
         let days = [first, second].map { WeekSchedule.day(on: calendar.startOfDay(for: $0), context: context, today: today) }
         guard days[0].date != days[1].date, days.allSatisfy({ $0.isMovable && $0.date >= weekStart && $0.date < weekEnd }),
               days.contains(where: { $0.routine != nil }) else { throw PlanningError.notMovable }

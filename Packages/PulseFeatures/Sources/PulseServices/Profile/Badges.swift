@@ -51,11 +51,12 @@ public enum Badges {
     public static let fullMonthWeeks = 4
 
     public static func make(sessions: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
-                            calendar: Calendar) -> BadgeShelf {
+                            calendar: Calendar, breaks: [TrainingBreak] = []) -> BadgeShelf {
         let counted = sessions.filter(WeekStreak.counts).sorted { $0.startedAt < $1.startedAt }
-        let weeks = successfulWeeks(counted: counted, target: target, historyStart: historyStart, now: now, calendar: calendar)
+        let weeks = successfulWeeks(counted: counted, target: target, historyStart: historyStart, now: now, calendar: calendar,
+                                    breaks: breaks)
         let streak = WeekStreak.summary(sessions: sessions, target: target, historyStart: historyStart, now: now,
-                                        calendar: calendar).streak
+                                        calendar: calendar, breaks: breaks).streak
 
         let streakDates = streakEarnings(weeks)
         let sessionDates = Dictionary(uniqueKeysWithValues: sessionGoals.compactMap { goal in
@@ -102,10 +103,12 @@ public enum Badges {
         var reachedAt: Date
     }
 
+    // swiftlint:disable function_parameter_count
     /// Les semaines de la semaine de `historyStart` à la semaine en cours, `nil` à la place d'une semaine manquée (la semaine en
-    /// cours n'est réussie qu'une fois son objectif atteint). Vide sans début d'historique.
+    /// cours n'est réussie qu'une fois son objectif atteint). Vide sans début d'historique. A week touched by a training break
+    /// that missed its target is left out: it neither counts nor breaks a run.
     private static func successfulWeeks(counted: [WorkoutSession], target: Int, historyStart: Date?, now: Date,
-                                        calendar: Calendar) -> [SuccessfulWeek?] {
+                                        calendar: Calendar, breaks: [TrainingBreak]) -> [SuccessfulWeek?] {
         guard let historyStart else { return [] }
         var perWeek = [Date: [Date]]()
         for session in counted {
@@ -116,12 +119,17 @@ public enum Badges {
         var weeks: [SuccessfulWeek?] = []
         while week <= current {
             let starts = perWeek[week] ?? []
-            weeks.append(starts.count >= target ? SuccessfulWeek(monday: week, reachedAt: starts[target - 1]) : nil)
+            if starts.count >= target {
+                weeks.append(SuccessfulWeek(monday: week, reachedAt: starts[target - 1]))
+            } else if !breaks.touchWeek(startingOn: week, calendar: calendar) {
+                weeks.append(nil)
+            }
             guard let next = calendar.date(byAdding: .weekOfYear, value: 1, to: week), next > week else { break }
             week = next
         }
         return weeks
     }
+    // swiftlint:enable function_parameter_count
 
     /// Pour chaque palier de série atteint, la date de la séance qui a fait réussir la semaine où la suite l'a atteint.
     private static func streakEarnings(_ weeks: [SuccessfulWeek?]) -> [Int: Date] {

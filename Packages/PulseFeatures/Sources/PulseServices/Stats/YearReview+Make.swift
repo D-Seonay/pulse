@@ -16,8 +16,10 @@ extension YearReview {
     /// Le bilan de `year`, ou `nil` sous `YearReviewCalendar.minimumSessions` séances terminées dans l'année.
     /// `sessions` : tout l'historique jusqu'à la fin de l'année au moins (les records se comparent à ce qui précède) ;
     /// `recoveries` : les scores de l'année ; `fitnessAge` : l'âge de forme aux deux bouts, déjà lu (`fitnessAgeDates`).
+    /// `breaks`: the user's training breaks, skipped by the best streak.
     public static func make(year: Int, sessions: [WorkoutSession], recoveries: [DailyRecovery], directory: ExerciseDirectory,
-                            weeklyTarget: Int, fitnessAge: YearFitnessAgeChange?, now: Date, calendar: Calendar) -> YearReview? {
+                            weeklyTarget: Int, fitnessAge: YearFitnessAgeChange?, now: Date, calendar: Calendar,
+                            breaks: [TrainingBreak] = []) -> YearReview? {
         // Mois et semaines grégoriens, dans le fuseau de l'iPhone (#291).
         let calendar = YearReviewCalendar.gregorian(calendar)
         guard let summary = summary(year: year, sessions: sessions, now: now, calendar: calendar),
@@ -33,7 +35,8 @@ extension YearReview {
             sessions: inYear.count,
             minutes: inYear.compactMap { TrainingLoad.loadSession($0)?.minutes }.reduce(0, +),
             volume: volume(of: inYear),
-            regularity: regularity(inYear, target: weeklyTarget, start: start, end: end, interval: interval, calendar: calendar),
+            regularity: regularity(inYear, target: weeklyTarget, start: start, end: end, interval: interval, calendar: calendar,
+                                   breaks: breaks),
             records: records(sessions: sessions, interval: interval, directory: directory, now: now),
             muscles: muscles(of: inYear, directory: directory),
             body: body.restingHeartRate == nil && body.hrv == nil && body.fitnessAge == nil ? nil : body)
@@ -86,7 +89,7 @@ extension YearReview {
     /// La série et la grille suivent les règles de la vue Assiduité : la série compte musculation et course, la grille montre en
     /// plus les vélos, et le niveau d'un jour suit les quartiles de la charge de l'année.
     private static func regularity(_ sessions: [WorkoutSession], target: Int, start: Date, end: Date, interval: DateInterval,
-                                   calendar: Calendar) -> YearRegularity {
+                                   calendar: Calendar, breaks: [TrainingBreak]) -> YearRegularity {
         let shown = sessions.filter(AttendanceStats.showsInMatrix)
         var loads = [Date: Double]()
         for session in shown {
@@ -114,7 +117,8 @@ extension YearReview {
         // La semaine en cours ne compte que si elle est déjà réussie, comme dans Stats : « maintenant » est la fin de la période.
         let streakNow = min(calendar.date(byAdding: .day, value: 1, to: end) ?? end, interval.end).addingTimeInterval(-1)
         return YearRegularity(
-            bestStreak: WeekStreak.best(sessions: sessions, target: target, historyStart: start, now: streakNow, calendar: calendar),
+            bestStreak: WeekStreak.best(sessions: sessions, target: target, historyStart: start, now: streakNow, calendar: calendar,
+                                        breaks: breaks),
             weeklyTarget: target, bestMonth: bestMonth(trained, calendar: calendar), weeks: weeks, trainedDays: trained.count)
     }
     // swiftlint:enable function_parameter_count

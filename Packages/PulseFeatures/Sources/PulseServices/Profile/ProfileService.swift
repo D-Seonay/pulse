@@ -87,12 +87,13 @@ public struct ProfileService: Sendable {
             sessionsTotal: counted.count,
             firstSession: counted.map(\.startedAt).min(),
             streakWeeks: WeekStreak.summary(sessions: sessions, target: target, historyStart: historyStart, now: now,
-                                            calendar: calendar).streak,
+                                            calendar: calendar, breaks: profile?.trainingBreaks ?? []).streak,
             morningScore: recovery?.score,
             morningScoreIsEstimated: recovery?.isEstimated ?? false,
             wallLifts: RecordStats.wall(recordStats.strength, sessions: sessions),
             runs: recordStats.runs,
-            badges: Badges.make(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar))
+            badges: Badges.make(sessions: sessions, target: target, historyStart: historyStart, now: now, calendar: calendar,
+                                breaks: profile?.trainingBreaks ?? []))
     }
 
     /// Le programme actif du profil, comme `StatsService`.

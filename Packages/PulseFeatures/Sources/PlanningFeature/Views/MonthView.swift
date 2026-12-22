@@ -262,7 +262,7 @@ struct StreakCard: View {
 
     @ViewBuilder
     private func mark(_ week: StreakWeek) -> some View {
-        if week.isCurrent && !week.isSuccess {
+        if week.isCurrent && !week.isSuccess && !week.isPaused {
             ZStack {
                 Circle().stroke(PulsePalette.opalMuted, lineWidth: 3)
                 Circle().trim(from: 0, to: week.progress)
@@ -274,6 +274,11 @@ struct StreakCard: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: markSize))
                 .foregroundStyle(PulsePalette.opalInk)
+        } else if week.isPaused {
+            // A week of a training break: neither a success nor a miss.
+            Image(systemName: "pause.circle")
+                .font(.system(size: 20))
+                .foregroundStyle(PulsePalette.opalMuted)
         } else {
             Circle().strokeBorder(PulsePalette.opalMuted, lineWidth: 1.5).frame(width: markSize, height: markSize)
         }

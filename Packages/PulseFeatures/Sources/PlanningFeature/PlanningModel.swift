@@ -15,6 +15,8 @@ public final class PlanningModel {
     public var moving: PlanningDay?
     /// Le jour manqué dont on choisit le jour de rattrapage (« Rattraper… »).
     public var catchingUp: PlanningDay?
+    /// The break being chosen or changed in the « Faire une pause » sheet; `nil` when the sheet is closed.
+    public var breakDraft: TrainingBreakDraft?
 
     @ObservationIgnored let environment: PlanningEnvironment
     @ObservationIgnored private var isLoading = false
@@ -212,14 +214,22 @@ public final class PlanningModel {
         case .planned:
             return plannedDetail(of: day, spoken: spoken)
         case .rest:
-            if let moved = days.first(where: { $0.movedFrom.map { environment.calendar.isDate($0, inSameDayAs: day.date) } ?? false }),
-               let routine = moved.routine {
-                return String(localized: "\(routine.name) déplacée à \(weekdayName(moved.date))", bundle: .module)
-            }
-            return String(localized: "Récupération", bundle: .module)
+            return restDetail(of: day)
         case .mandatoryRest:
             return String(localized: "Choisi à l'inscription", bundle: .module)
+        case .paused:
+            guard let reason = day.pause?.reason else { return String(localized: "Pause", bundle: .module) }
+            return spoken ? TrainingBreakText.spokenDayDetail(of: reason) : TrainingBreakText.dayDetail(of: reason)
         }
+    }
+
+    /// « Legs déplacée à samedi » for a rest day whose session moved away, « Récupération » otherwise.
+    private func restDetail(of day: PlanningDay) -> String {
+        if let moved = days.first(where: { $0.movedFrom.map { environment.calendar.isDate($0, inSameDayAs: day.date) } ?? false }),
+           let routine = moved.routine {
+            return String(localized: "\(routine.name) déplacée à \(weekdayName(moved.date))", bundle: .module)
+        }
+        return String(localized: "Récupération", bundle: .module)
     }
 
     /// « Rattrapage de mardi », « Déplacée de mardi », « Sortie facile · 45 min » ou « Prévue ».
@@ -233,9 +243,10 @@ public final class PlanningModel {
         return routine.kind == .run ? PlanningText.run(routine, spoken: spoken) : String(localized: "Prévue", bundle: .module)
     }
 
-    /// L'icône d'un jour : la discipline faite, sinon celle prévue, sinon un repos.
+    /// L'icône d'un jour : la discipline faite, sinon celle prévue, sinon un repos. A paused day shows its break's reason.
     public func icon(of day: PlanningDay) -> String {
         if let session = day.sessions.first { return PlanningText.icon(of: session.kind) }
+        if day.state == .paused, let reason = day.pause?.reason { return TrainingBreakText.icon(of: reason) }
         if let routine = day.routine { return PlanningText.icon(of: routine.kind) }
         return "moon.zzz"
     }
