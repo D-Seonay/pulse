@@ -34,8 +34,8 @@ const LENS = DOT_RING + 16;
 const THRESHOLDS = [0.4, 0.65, 0.9];
 
 /**
- * Les couleurs du cadran viennent des jetons de globals.css, pour suivre le mode sombre : l'encre, et le rouge du
- * papier (le cadran est posé sur une carte), celui de l'app en clair (#c02b08) comme en sombre (#ff4f2e).
+ * Les couleurs du cadran viennent des jetons de globals.css : l'encre, et le rouge du papier (le cadran est posé sur
+ * une carte), celui de l'app en clair (#c02b08).
  */
 const INK = "var(--color-ink)";
 
@@ -43,7 +43,7 @@ const INK = "var(--color-ink)";
 export const TONE: Record<Category, string> = {
   optimal: INK,
   normal: INK,
-  // Le gris de fatigue de PulsePalette en clair ; en sombre, le texte secondaire (6,8:1 sur la carte).
+  // Le gris de fatigue de PulsePalette en clair.
   moderateFatigue: "var(--color-fatigue)",
   overreached: "var(--color-signal-paper)",
 };
