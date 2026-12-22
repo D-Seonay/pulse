@@ -28,6 +28,8 @@ public final class SettingsModel {
     public private(set) var restEndSound = true
     public private(set) var countdownBeeps = false
     public private(set) var recordSound = true
+    /// "Share anonymous usage statistics": a per-device setting, outside the profile, on by default.
+    public private(set) var usageStatistics = true
     /// Le plan du sommeil (réveils habituels, coucher conseillé) : relu au chargement et après chaque réglage enregistré.
     public private(set) var sleepPlan: SleepPlan?
     /// Le rappel de check-in, réglé par appareil ; `nil` : l'app n'en offre pas.
@@ -64,6 +66,7 @@ public final class SettingsModel {
         restEndSound = environment.restSounds.restEndSound
         countdownBeeps = environment.restSounds.countdownBeeps
         recordSound = environment.restSounds.recordSound
+        usageStatistics = environment.analyticsPreferences.isEnabled
         checkInReminder = environment.checkInReminders?.settings
         weekReviewReminder = environment.weekReviewReminders?.settings
         considersCycle = environment.cycle?.isEnabled
@@ -107,6 +110,12 @@ public final class SettingsModel {
     public func setRecordSound(_ on: Bool) {
         environment.restSounds.setRecordSound(on)
         recordSound = on
+    }
+
+    /// Writes "Share anonymous usage statistics": off, not a single event leaves the iPhone from the next one on.
+    public func setUsageStatistics(_ on: Bool) {
+        environment.analyticsPreferences.setEnabled(on)
+        usageStatistics = on
     }
 
     /// Applique un réglage : l'écran le montre tout de suite, puis prend le profil enregistré. Une erreur affiche son message et

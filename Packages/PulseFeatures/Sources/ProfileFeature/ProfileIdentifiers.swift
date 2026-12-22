@@ -10,4 +10,6 @@ public enum ProfileIdentifiers {
     public static let hevyImport = "mydata.hevyImport"
     /// « Revoir les astuces », sur la page Affichage des Paramètres.
     public static let reviewTips = "settings.tips.review"
+    /// "Share anonymous usage statistics", on the About page of Settings.
+    public static let usageStatistics = "settings.privacy.usageStatistics"
 }

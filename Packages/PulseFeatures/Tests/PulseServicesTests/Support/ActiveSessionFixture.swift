@@ -20,6 +20,8 @@ struct ActiveSessionFixture {
     let sessionPhotos = InMemorySessionPhotoRepository()
     /// Les douleurs en cours d'année (#245) que lit le service.
     let pains = InMemoryPainEpisodeRepository()
+    /// The usage statistics the service reports.
+    let analytics = RecordingAnalytics()
 
     init(store: (any ActiveSessionStore)? = nil, failingWorkoutSaveAt: Int? = nil) {
         self.store = store ?? memoryStore
@@ -37,7 +39,8 @@ struct ActiveSessionFixture {
                                     activity: activity, calendar: TestClock.calendar, now: { clock.now },
                                     sessionPhotos: sessionPhotos,
                                     pains: PainService(repository: pains, library: .bundled, calendar: TestClock.calendar,
-                                                       now: { clock.now }))
+                                                       now: { clock.now }),
+                                    analytics: analytics)
     }
 
     /// Une séance terminée la semaine dernière avec ces séries, dans l'ordre.
