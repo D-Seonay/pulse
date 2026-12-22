@@ -61,6 +61,11 @@ public struct PlanningView: View {
             Text(String(localized: "Les deux jours échangent leur séance.", bundle: .module))
         }
         .catchUpDialog(model: model, onDone: planChanged)
+        .sheet(item: $model.breakDraft, onDismiss: { Task { await planChanged() } }, content: { draft in
+            NavigationStack {
+                TrainingBreakSheet(model: model, draft: draft)
+            }
+        })
     }
 
     private func refresh() async {
@@ -109,7 +114,10 @@ public struct PlanningView: View {
         // Sept colonnes ne tiennent pas au-delà de `xxxLarge`, et la liste « Cette semaine » donne les mêmes jours en grand.
         WeekStrip(model: model) { day in select(day, proxy: proxy) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        if let today = model.today {
+        // While a break covers today, its card takes the day's place: there is no session to start.
+        if let pause = model.currentBreak, model.isPausedToday {
+            TrainingBreakCard(model: model, pause: pause, onResume: endBreak)
+        } else if let today = model.today {
             TodayPlanCard(model: model, train: train, day: today, onStart: start, onResume: onResumeSession,
                           onStartRun: startRunAction)
         }
@@ -117,7 +125,20 @@ public struct PlanningView: View {
             BlockCard(block: block)
         }
         week
+        if let pause = model.currentBreak, !model.isPausedToday {
+            TrainingBreakCard(model: model, pause: pause, onResume: endBreak)
+        } else if model.currentBreak == nil {
+            TrainingBreakEntry(onOpen: model.newBreak)
+        }
         monthEntry
+    }
+
+    /// Ends the break (or cancels one to come), then reads the day's session again.
+    private func endBreak() {
+        Task {
+            await model.endBreak()
+            await planChanged()
+        }
     }
 
     /// Un jour de la bande ouvre son détail s'il en a un ; sinon la liste « Cette semaine » défile jusqu'à lui.

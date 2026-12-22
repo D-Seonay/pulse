@@ -49,6 +49,8 @@ public final class StoredProfile {
     public var activeProgramID: UUID?
     public var deloadWeekStartedAt: Date?
     public var deloadDeclinedAt: Date?
+    /// Added in V21: a profile from before reads back without any training break.
+    public var trainingBreaks: Data?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
@@ -80,6 +82,9 @@ public final class StoredProfile {
         }
         if profile.availablePlatesKg != current?.availablePlatesKg {
             availablePlatesKg = CodableColumn.encode(profile.availablePlatesKg)
+        }
+        if profile.trainingBreaks != current?.trainingBreaks {
+            trainingBreaks = CodableColumn.encode(profile.trainingBreaks)
         }
     }
 
@@ -153,6 +158,7 @@ public final class StoredProfile {
             sleepGoalMinutes: sleepGoalMinutes, weekdayWakeMinutes: weekdayWakeMinutes, weekendWakeMinutes: weekendWakeMinutes,
             bedtimeReminderEnabled: bedtimeReminderEnabled, bedtimeReminderLeadMinutes: bedtimeReminderLeadMinutes,
             onboardingCompletedAt: onboardingCompletedAt, activeProgramID: activeProgramID,
-            deloadWeekStartedAt: deloadWeekStartedAt, deloadDeclinedAt: deloadDeclinedAt, createdAt: createdAt, updatedAt: updatedAt)
+            deloadWeekStartedAt: deloadWeekStartedAt, deloadDeclinedAt: deloadDeclinedAt,
+            trainingBreaks: CodableColumn.decodeList(TrainingBreak.self, from: trainingBreaks), createdAt: createdAt, updatedAt: updatedAt)
     }
 }

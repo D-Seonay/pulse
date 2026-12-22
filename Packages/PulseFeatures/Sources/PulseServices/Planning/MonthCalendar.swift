@@ -11,7 +11,7 @@ public struct MonthDay: Sendable, Equatable, Identifiable {
     public var done: [SessionKind]
     /// Deux séances ou plus, ou un record battu.
     public var hasMark: Bool
-    /// La discipline prévue, aujourd'hui ou plus tard, quand rien n'est encore fait.
+    /// La discipline prévue, aujourd'hui ou plus tard, quand rien n'est encore fait ; `nil` inside a training break.
     public var planned: RoutineDayKind?
     /// Les séances faites ce jour-là, de la plus ancienne à la plus récente : de quoi ouvrir leur détail.
     public var sessions: [MonthDaySession]
@@ -95,7 +95,8 @@ public enum MonthCalendar {
         let kinds = SessionKind.allCases.filter { kind in done.contains { $0.kind == kind } }
         let hasRecord = done.contains { session in session.sets.contains(where: \.isPersonalRecord) }
         var planned: RoutineDayKind?
-        if kinds.isEmpty, date >= today, let program = context.program {
+        // A day inside a training break has nothing planned.
+        if kinds.isEmpty, date >= today, let program = context.program, context.breaks.covering(date, calendar: calendar) == nil {
             planned = TodayPlanner.routineDay(of: program, on: date, calendar: calendar, overrides: context.overrides)?.kind
         }
         return MonthDay(date: date, isInMonth: calendar.isDate(date, equalTo: month, toGranularity: .month),

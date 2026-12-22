@@ -10,7 +10,7 @@ public enum PulseSchemaV16: VersionedSchema {
     /// `StoredProgram`, qui gagne le bloc en V18, et ses jours et exercices par leur copie figée en V17.
     /// `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée en V18.
     static let syncedModels: [any PersistentModel.Type] = [
-        StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
+        PulseSchemaV20.StoredProfile.self, PulseSchemaV17.StoredProgram.self, PulseSchemaV17.StoredRoutineDay.self,
         PulseSchemaV17.StoredRoutineExercise.self,
         StoredUserExercise.self, PulseSchemaV19.StoredWorkoutSession.self, PulseSchemaV19.StoredWorkoutSet.self, StoredScheduledDay.self,
         StoredDailyRecovery.self, StoredCheckIn.self, StoredSupplement.self, StoredSupplementIntake.self,

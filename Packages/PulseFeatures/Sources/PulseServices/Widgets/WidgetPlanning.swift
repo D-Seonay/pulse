@@ -22,7 +22,9 @@ public struct WidgetPlanning: Sendable, Equatable {
         let streak = WidgetStreak(weeks: overview.streak.streak, completed: current?.count ?? 0,
                                   target: current?.target ?? WeekStreak.target(program: overview.program, profile: overview.profile))
         let week = overview.days.map { day in
-            WidgetDay(date: day.date, kind: kind(of: day.routine), state: state(of: day.state), isToday: day.isToday)
+            // A paused day reads as a rest day: the widget has no word for a break.
+            WidgetDay(date: day.date, kind: day.state == .paused ? .rest : kind(of: day.routine), state: state(of: day.state),
+                      isToday: day.isToday)
         }
         return WidgetPlanning(streak: streak, week: week, nextSession: nextSession(overview: overview, now: now, calendar: calendar),
                               loadRatio: loadRatio)
@@ -31,8 +33,10 @@ public struct WidgetPlanning: Sendable, Equatable {
     private static func nextSession(overview: PlanningOverview, now: Date, calendar: Calendar) -> WidgetNextSession? {
         guard let program = overview.program else { return nil }
         let today = calendar.startOfDay(for: now)
+        let breaks = overview.profile?.trainingBreaks ?? []
         for offset in 1...Weekday.allCases.count {
-            guard let date = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+            guard let date = calendar.date(byAdding: .day, value: offset, to: today),
+                  breaks.covering(date, calendar: calendar) == nil else { continue }
             let routine = overview.days.first { calendar.isDate($0.date, inSameDayAs: date) }.map(\.routine)
                 ?? TodayPlanner.routineDay(of: program, on: Weekday(date: date, calendar: calendar))
             if let routine {
@@ -55,7 +59,7 @@ public struct WidgetPlanning: Sendable, Equatable {
         case .done: .done
         case .missed: .missed
         case .planned: .planned
-        case .rest, .mandatoryRest, .caughtUp: .rest
+        case .rest, .mandatoryRest, .caughtUp, .paused: .rest
         }
     }
 

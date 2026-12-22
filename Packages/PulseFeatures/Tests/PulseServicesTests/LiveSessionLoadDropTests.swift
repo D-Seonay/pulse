@@ -84,6 +84,43 @@ struct LiveSessionLoadDropTests {
         #expect(added.loadDrop?.text == "Plateau : on repart un peu plus léger, −10 %")
     }
 
+    // MARK: - Illness comeback
+
+    /// Bench last done 12 days ago, then ill from 10 to 2 days ago: today's bench is the first one back.
+    private func illProfile(reason: TrainingBreakReason = .illness) -> UserProfile {
+        var profile = Fix.profile()
+        let calendar = Calendar.current
+        let first = calendar.startOfDay(for: Date.t0.addingTimeInterval(-10 * 86_400))
+        let last = calendar.startOfDay(for: Date.t0.addingTimeInterval(-2 * 86_400))
+        profile.trainingBreaks = [TrainingBreak(reason: reason, firstDay: first, lastDay: last, createdAt: .t0)]
+        return profile
+    }
+
+    private func benchAfterBreak(_ profile: UserProfile, past: Bool = false) -> LiveExercise {
+        var launch = SessionLaunch.routine(Fix.day([Fix.exercise(Fix.bench)]), programID: nil, recovery: nil, originalChosen: false,
+                                           profile: profile)
+        if past { launch.past = DateInterval(start: .t0.addingTimeInterval(-3600), duration: 3000) }
+        return LiveSessionPlanner.session(for: launch, directory: Fix.directory, history: [Fix.bench: flat], settings: [:],
+                                          profile: profile, now: .t0, recent: [Fix.bench: [recent(12)]]).exercises[0]
+    }
+
+    @Test func anExerciseBackAfterAnIllnessBreakDropsTenPercent() throws {
+        let bench = benchAfterBreak(illProfile())
+        #expect(bench.sets.map(\.proposed.weightKg) == [90, 90, 90])
+        let drop = try #require(bench.loadDrop)
+        #expect(drop.text == "Reprise après ta pause maladie : −10 %")
+        #expect(drop.originalWeightKg == 100)
+        #expect(benchAfterBreak(illProfile(reason: .vacation)).loadDrop == nil, "Only an illness break lightens the comeback")
+        #expect(benchAfterBreak(illProfile(), past: true).loadDrop == nil, "A session logged afterwards already took place")
+    }
+
+    @Test func anAddedExerciseBackAfterAnIllnessBreakGetsTheDropToo() {
+        let added = LiveSessionPlanner.exercise(Fix.bench, directory: Fix.directory, history: flat, settings: nil,
+                                                profile: Fix.profile(), policy: ProgressionPolicy(allowsIncrease: true),
+                                                recent: [recent(12)], now: .t0, illnessReturn: true)
+        #expect(added.loadDrop?.text == "Reprise après ta pause maladie : −10 %")
+    }
+
     // MARK: - Effort ressenti
 
     @Test func aMaximumAtRPETenIsConfirmedAgainstTheSessionBefore() {

@@ -154,12 +154,13 @@ public final class ActiveSessionService: Sendable {
                                                                       lastSets: history)
                 let painReturn = self.pains?.returningExercises([reference: recent], episodes: episodes,
                                                                 now: session.startedAt).contains(reference) ?? false
+                let illnessReturn = self.isIllnessReturn(reference, recent: recent, in: session, profile: profile)
                 added.append(LiveSessionPlanner.exercise(
                     reference, directory: directory, history: history,
                     settings: settings, profile: profile, policy: session.policy,
                     workedMuscles: worked, loadFactor: session.addedLoadFactor, recent: recent,
                     now: session.startedAt, calendar: self.calendar, plateau: plateaus.contains(reference),
-                    painReturn: painReturn))
+                    painReturn: painReturn, illnessReturn: illnessReturn))
                 worked.formUnion(directory.info(reference)?.primaryMuscles ?? [])
             }
             return try await self.freezingLongTermGoals(of: added, start: session.startedAt, known: known)
@@ -351,5 +352,14 @@ extension ActiveSessionService {
     func painReturns(recent: [ExerciseReference: [RecentExerciseSession]], at start: Date) async -> Set<ExerciseReference> {
         guard let pains else { return [] }
         return pains.returningExercises(recent, episodes: await pains.episodesOrNone(), now: start)
+    }
+
+    /// True when `reference`, added to `session`, comes back for the first time after an illness break (`IllnessReturn`); never
+    /// in a session logged afterwards.
+    func isIllnessReturn(_ reference: ExerciseReference, recent: [RecentExerciseSession], in session: LiveSession,
+                         profile: UserProfile?) -> Bool {
+        guard !session.isPastEntry else { return false }
+        return IllnessReturn.exercises(recent: [reference: recent], breaks: profile?.trainingBreaks ?? [], start: session.startedAt,
+                                       calendar: calendar).contains(reference)
     }
 }

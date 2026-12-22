@@ -26,7 +26,8 @@ extension PlanningService {
         let overrides = try await scheduledDays.days(from: weekStart, to: weekEnd)
         let sessions = try await workouts.sessions(from: weekStart, to: weekEnd)
         let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions,
-                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
+                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar,
+                                      breaks: profile?.trainingBreaks ?? [])
         let missedDay = WeekSchedule.day(on: yesterday, context: context, today: today)
         let todayDay = WeekSchedule.day(on: today, context: context, today: today)
         guard let target = CatchUp.targets(for: missedDay, in: [todayDay]).first, let missed = missedDay.routine else {
@@ -47,7 +48,8 @@ extension PlanningService {
         let sessions = try await workouts.sessions(from: weekStart, to: weekEnd)
         let today = calendar.startOfDay(for: now)
         let context = ScheduleContext(program: program, overrides: overrides, sessions: sessions,
-                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
+                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar,
+                                      breaks: profile?.trainingBreaks ?? [])
         let days = [source, target].map { WeekSchedule.day(on: calendar.startOfDay(for: $0), context: context, today: today) }
         guard days.allSatisfy({ $0.date >= weekStart && $0.date < weekEnd }),
               CatchUp.targets(for: days[0], in: [days[1]]).count == 1 else { throw PlanningError.notMovable }

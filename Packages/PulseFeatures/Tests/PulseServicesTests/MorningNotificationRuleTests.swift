@@ -34,6 +34,13 @@ struct MorningNotificationRuleTests {
         try announcement(recovery, profile: profile, lastOpenedAt: lastOpenedAt, lastNotifiedDay: lastNotifiedDay, now: now)?.message
     }
 
+    @Test func duringATrainingBreakTheMessageSaysNothingOfASession() throws {
+        let profile = UserProfile(trainingBreaks: [TrainingBreak(reason: .illness, firstDay: TestClock.date("2026-11-01T00:00"),
+                                                                 lastDay: TestClock.date("2026-11-04T00:00"),
+                                                                 createdAt: TestClock.date("2026-11-01T08:00"))])
+        #expect(try message(recovery(), profile: profile)?.body == "58 · fatigue modérée")
+    }
+
     @Test func measuredMorningScoreGivesTheMessage() throws {
         let result = try #require(try message(recovery()))
         #expect(result.title == "Ton score du matin est prêt")

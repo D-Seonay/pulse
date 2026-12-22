@@ -24,6 +24,8 @@ public enum LiveSessionPlanner {
         /// Les exercices qui reviennent après la guérison d'une douleur qui les avait écartés (#245) : leurs charges baissent de
         /// 10 % (`LoadDropRule`).
         var painReturns: Set<ExerciseReference> = []
+        /// The exercises back for the first time after an illness break (`IllnessReturn`): their loads drop by 10 %.
+        var illnessReturns: Set<ExerciseReference> = []
     }
 
     // swiftlint:disable function_parameter_count
@@ -31,15 +33,20 @@ public enum LiveSessionPlanner {
     /// charges après une pause ou des échecs répétés (`LoadDropRule`), la séance d'avant « la dernière fois » (un maximum à un
     /// RPE dur déjà confirmé) et la note reprise de la dernière fois. La pause se compte en jours de `calendar`. `plateaus` :
     /// les exercices en plateau (`PlateauDetector.plateaus`), dont les charges baissent ; `painReturns` : ceux qui reviennent
-    /// après une douleur guérie (`PainRules.returningArea`), dont les charges baissent aussi.
+    /// après une douleur guérie (`PainRules.returningArea`), dont les charges baissent aussi. The exercises back for the first
+    /// time after an illness break on `profile` (`IllnessReturn`) drop too, except in a session logged afterwards.
     public static func session(for launch: SessionLaunch, directory: ExerciseDirectory,
                                history: [ExerciseReference: [WorkoutSet]], settings: [ExerciseReference: ExerciseSettings],
                                profile: UserProfile?, now: Date,
                                recent: [ExerciseReference: [RecentExerciseSession]] = [:],
                                calendar: Calendar = .current, plateaus: Set<ExerciseReference> = [],
                                painReturns: Set<ExerciseReference> = []) -> LiveSession {
+        // A session logged afterwards does not come back lighter: it already took place.
+        let illnessReturns = launch.past == nil
+            ? IllnessReturn.exercises(recent: recent, breaks: profile?.trainingBreaks ?? [], start: now, calendar: calendar) : []
         let context = Context(directory: directory, profile: profile, policy: launch.policy, loadFactor: launch.loadFactor,
-                              start: launch.past?.start ?? now, calendar: calendar, plateaus: plateaus, painReturns: painReturns)
+                              start: launch.past?.start ?? now, calendar: calendar, plateaus: plateaus, painReturns: painReturns,
+                              illnessReturns: illnessReturns)
         let planned = Dictionary((launch.plannedDay?.exercises ?? []).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var applied = launch.applied
         var exercises: [LiveExercise] = []
@@ -74,7 +81,7 @@ public enum LiveSessionPlanner {
                                 workedMuscles: Set<Muscle> = [], routineExercise: RoutineExercise? = nil,
                                 loadFactor: Double = 1, recent: [RecentExerciseSession] = [],
                                 now: Date = Date(), calendar: Calendar = .current, plateau: Bool = false,
-                                painReturn: Bool = false) -> LiveExercise {
+                                painReturn: Bool = false, illnessReturn: Bool = false) -> LiveExercise {
         let info = directory.info(reference)
         let target = RoutineRules.defaultTarget(for: info)
         let restSeconds = info?.defaultRestSeconds ?? profile?.defaultRestSeconds ?? fallbackRestSeconds
@@ -82,7 +89,8 @@ public enum LiveSessionPlanner {
             order: 0, exercise: reference, sets: target.sets, repsMin: target.range.lowerBound, repsMax: target.range.upperBound,
             targetRPE: addedTargetRPE, restSeconds: restSeconds)
         let context = Context(directory: directory, profile: profile, policy: policy, loadFactor: loadFactor, start: now,
-                              calendar: calendar, plateaus: plateau ? [reference] : [], painReturns: painReturn ? [reference] : [])
+                              calendar: calendar, plateaus: plateau ? [reference] : [], painReturns: painReturn ? [reference] : [],
+                              illnessReturns: illnessReturn ? [reference] : [])
         return build(routineExercise, planned: nil, lastSets: history, recent: recent, settings: settings, context: context,
                      workedMuscles: workedMuscles).exercise
     }
@@ -115,7 +123,8 @@ public enum LiveSessionPlanner {
         let drop = progressionEnabled
             ? recall.drop(for: routineExercise, tracksDuration: tracksDuration,
                           plateau: context.plateaus.contains(routineExercise.exercise),
-                          painReturn: context.painReturns.contains(routineExercise.exercise))
+                          painReturn: context.painReturns.contains(routineExercise.exercise),
+                          illnessReturn: context.illnessReturns.contains(routineExercise.exercise))
             : nil
         let dropped = applyingDrop(drop, to: scaledSets,
                                    routineExercise: routineExercise, lastSets: lastSets, loadKind: loadKind,

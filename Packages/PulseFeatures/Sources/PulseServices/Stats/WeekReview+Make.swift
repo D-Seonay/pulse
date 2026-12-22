@@ -34,7 +34,7 @@ extension WeekReview {
         let days = WeekSchedule.days(weekStart: start, context: context(input, sessions: inWeek, calendar: calendar), now: now)
         func tally(_ kind: SessionKind, _ routine: RoutineDayKind) -> WeekReviewTally {
             WeekReviewTally(done: inWeek.filter { WeekStreak.counts($0) && $0.kind == kind }.count,
-                            planned: days.filter { $0.routine?.kind == routine }.count)
+                            planned: days.filter { $0.routine?.kind == routine && $0.state != .paused }.count)
         }
 
         return WeekReview(
@@ -54,7 +54,8 @@ extension WeekReview {
     /// Ce qu'il faut à la semaine datée : le programme actif, ses lignes, les séances données et les repos imposés du profil.
     private static func context(_ input: WeekReviewInput, sessions: [WorkoutSession], calendar: Calendar) -> ScheduleContext {
         ScheduleContext(program: input.program, overrides: input.overrides, sessions: sessions,
-                        restWeekdays: input.profile?.restWeekdays ?? [], calendar: calendar)
+                        restWeekdays: input.profile?.restWeekdays ?? [], calendar: calendar,
+                        breaks: input.profile?.trainingBreaks ?? [])
     }
 
     /// Les séries pondérées regroupées par groupe musculaire, les `topGroupCount` premiers ; à égalité, l'ordre de

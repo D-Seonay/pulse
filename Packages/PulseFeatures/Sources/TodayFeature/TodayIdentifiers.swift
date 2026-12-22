@@ -5,6 +5,8 @@ public enum TodayIdentifiers {
     public static let score = "today.score"
     public static let sessionTitle = "today.session.title"
     public static let sessionStart = "today.session.start"
+    public static let pauseTitle = "today.pause.title"
+    public static let pauseResume = "today.pause.resume"
     public static let sessionStartWithoutCheckIn = "today.session.startWithoutCheckIn"
     public static let runStart = "today.run.start"
     public static let runPace = "today.run.pace"

@@ -72,7 +72,7 @@ public enum PersistenceStack {
     /// déjà, et elle repassera au lancement suivant. The same holds while a background repair has not run yet.
     private static func makeContainer(configurations: [ModelConfiguration],
                                       repair: DayKeyRepairTiming = .beforeReturning) throws -> ModelContainer {
-        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV20.self), migrationPlan: PulseMigrationPlan.self,
+        let container = try ModelContainer(for: Schema(versionedSchema: PulseSchemaV21.self), migrationPlan: PulseMigrationPlan.self,
                                            configurations: configurations)
         switch repair {
         case .beforeReturning:

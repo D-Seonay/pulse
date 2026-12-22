@@ -237,6 +237,26 @@
         }
       }
     },
+    "1 semaine" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 week"
+          }
+        }
+      }
+    },
+    "2 semaines" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 weeks"
+          }
+        }
+      }
+    },
     "Abandonner" : {
       "localizations" : {
         "en" : {
@@ -313,6 +333,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Annuler la pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel the break"
+          }
+        }
+      }
+    },
+    "Au" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To"
           }
         }
       }
@@ -507,6 +547,16 @@
         }
       }
     },
+    "Combien de temps ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long?"
+          }
+        }
+      }
+    },
     "Continuer à modifier" : {
       "localizations" : {
         "en" : {
@@ -615,6 +665,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Distance"
+          }
+        }
+      }
+    },
+    "Du" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From"
           }
         }
       }
@@ -771,6 +831,16 @@
         }
       }
     },
+    "En pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On a break"
+          }
+        }
+      }
+    },
     "En plus" : {
       "localizations" : {
         "en" : {
@@ -847,6 +917,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exporter en GPX"
+          }
+        }
+      }
+    },
+    "Faire une pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Take a break"
           }
         }
       }
@@ -1027,6 +1107,26 @@
         }
       }
     },
+    "Modifier" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit"
+          }
+        }
+      }
+    },
+    "Modifier la pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edit the break"
+          }
+        }
+      }
+    },
     "Mois et régularité" : {
       "localizations" : {
         "en" : {
@@ -1171,6 +1271,26 @@
         }
       }
     },
+    "Pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break"
+          }
+        }
+      }
+    },
+    "Pause prévue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Break planned"
+          }
+        }
+      }
+    },
     "Planning" : {
       "localizations" : {
         "en" : {
@@ -1183,6 +1303,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Planning"
+          }
+        }
+      }
+    },
+    "Pourquoi ?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Why?"
           }
         }
       }
@@ -1203,6 +1333,16 @@
         }
       }
     },
+    "Pulse n'a pas pu arrêter ta pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't end your break."
+          }
+        }
+      }
+    },
     "Pulse n'a pas pu déplacer cette séance." : {
       "localizations" : {
         "en" : {
@@ -1215,6 +1355,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pulse n'a pas pu déplacer cette séance."
+          }
+        }
+      }
+    },
+    "Pulse n'a pas pu enregistrer ta pause." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse couldn't save your break."
           }
         }
       }
@@ -1469,6 +1619,16 @@
         }
       }
     },
+    "Reprendre aujourd'hui" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resume today"
+          }
+        }
+      }
+    },
     "Reprendre « %@ »" : {
       "localizations" : {
         "en" : {
@@ -1597,6 +1757,16 @@
         }
       }
     },
+    "Tes séances prévues ne comptent plus comme manquées pendant la pause" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your planned workouts no longer count as missed during the break"
+          }
+        }
+      }
+    },
     "Touche longue sur un jour à venir pour le déplacer, sur un jour manqué pour le rattraper." : {
       "localizations" : {
         "en" : {
@@ -1661,6 +1831,16 @@
         }
       }
     },
+    "Une pause doit aller au moins jusqu'à aujourd'hui." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A break has to last at least until today."
+          }
+        }
+      }
+    },
     "Une semaine est réussie quand tu fais toutes les séances prévues, courses comprises." : {
       "localizations" : {
         "en" : {
@@ -1689,6 +1869,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "V"
+          }
+        }
+      }
+    },
+    "Vacances, maladie, perso" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Holidays, illness, personal"
           }
         }
       }

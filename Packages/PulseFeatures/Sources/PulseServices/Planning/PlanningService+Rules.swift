@@ -18,7 +18,8 @@ extension PlanningService {
         let overrides = try await scheduledDays.days(from: weekStart, to: weekEnd)
         let context = ScheduleContext(program: program, overrides: overrides,
                                       sessions: try await workouts.sessions(from: weekStart, to: weekEnd),
-                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar)
+                                      restWeekdays: profile?.restWeekdays ?? [], calendar: calendar,
+                                      breaks: profile?.trainingBreaks ?? [])
         let day = WeekSchedule.day(on: calendar.startOfDay(for: date), context: context, today: today)
         guard let line = day.scheduled, AntiInterference.isRule(line) else { throw PlanningError.notMovable }
         let partners = ruleMovePartners(of: line, in: overrides)

@@ -58,7 +58,8 @@ public struct YearReviewService: Sendable {
         let end = YearReview.lastDay(of: interval, now: now, calendar: calendar)
         return YearReview.make(year: year, sessions: sessions, recoveries: scores, directory: directory,
                                weeklyTarget: WeekStreak.target(program: program, profile: profile),
-                               fitnessAge: await fitnessAgeChange(start: summary.start, end: end), now: now, calendar: calendar)
+                               fitnessAge: await fitnessAgeChange(start: summary.start, end: end), now: now, calendar: calendar,
+                               breaks: profile?.trainingBreaks ?? [])
     }
 
     private func summaries(of years: [Int]) async throws -> [YearReviewSummary] {

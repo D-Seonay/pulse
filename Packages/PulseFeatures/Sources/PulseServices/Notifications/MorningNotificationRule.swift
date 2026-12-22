@@ -42,7 +42,9 @@ public enum MorningNotificationRule {
               now < deadline else { return nil }
         let score = Int(recovery.score.rounded())
         let sentence = "\(score) · \(recovery.category.sentenceName)"
-        let body = session.isLightened ? String(localized: "\(sentence), séance allégée", bundle: .module) : sentence
+        // During a training break there is no session to lighten.
+        let isPaused = profile.trainingBreaks.covering(now, calendar: calendar) != nil
+        let body = session.isLightened && !isPaused ? String(localized: "\(sentence), séance allégée", bundle: .module) : sentence
         let message = MorningScoreMessage(title: String(localized: "Ton score du matin est prêt", bundle: .module), body: body)
         // Sans aucun sommeil enregistré, il peut encore arriver : on attend, la notification planifiée pour plus tard.
         let sleepMayStillCome = recovery.missingFactors.contains(.sleep) && recovery.asleepMinutes == nil

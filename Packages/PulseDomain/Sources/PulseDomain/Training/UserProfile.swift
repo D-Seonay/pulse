@@ -116,6 +116,8 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var activeProgramID: UUID?
     public var deloadWeekStartedAt: Date?
     public var deloadDeclinedAt: Date?
+    /// The breaks from training (holidays, illness, personal reasons), past, running and upcoming, sorted by first day.
+    public var trainingBreaks: [TrainingBreak]
     public var createdAt: Date
     public var updatedAt: Date
 
@@ -163,6 +165,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         activeProgramID: UUID? = nil,
         deloadWeekStartedAt: Date? = nil,
         deloadDeclinedAt: Date? = nil,
+        trainingBreaks: [TrainingBreak] = [],
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
@@ -209,6 +212,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
         self.activeProgramID = activeProgramID
         self.deloadWeekStartedAt = deloadWeekStartedAt
         self.deloadDeclinedAt = deloadDeclinedAt
+        self.trainingBreaks = trainingBreaks
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }
