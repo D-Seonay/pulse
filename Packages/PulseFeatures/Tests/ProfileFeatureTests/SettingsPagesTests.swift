@@ -17,7 +17,8 @@ struct SettingsPagesTests {
         ("Sommeil", [.sleepGoal, .weekdayWake, .weekendWake, .bedtimeReminder, .bedtimeLead]),
         ("Notifications", [.morningScore, .morningDeadline, .checkInReminder, .checkInReminderTime, .supplementReminders,
                            .restEndNotification, .weekReviewReminder, .weekReviewReminderTime]),
-        ("À propos", [.version, .rateApp, .licences, .diagnostics, .medicalNotice])
+        ("À propos", [.version, .rateApp, .licences, .diagnostics, .medicalNotice]),
+        ("Confidentialité", [.usageStatistics])
     ]
 
     @Test func everyFormerSettingIsOnExactlyOnePage() {
@@ -62,6 +63,6 @@ struct SettingsPagesTests {
         #expect(SettingsPage.run.settings == former["Course"])
         #expect(SettingsPage.sleep.settings == former["Sommeil"])
         #expect(SettingsPage.notifications.settings == former["Notifications"])
-        #expect(SettingsPage.about.settings == former["À propos"])
+        #expect(SettingsPage.about.settings == (former["À propos"] ?? []) + (former["Confidentialité"] ?? []))
     }
 }

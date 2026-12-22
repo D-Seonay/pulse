@@ -40,6 +40,8 @@ public struct TodayEnvironment: Sendable {
     /// Appelé après un check-in ou un ressenti enregistré : le score du jour a changé, la racine de l'app relit ses onglets
     /// (#207) ; rien par défaut.
     public var onDataChanged: DataChangeHandler
+    /// Anonymous usage statistics: the day's score shown, "Why" opened, a check-in done (docs/analytics.md). None by default.
+    public var analytics: any AnalyticsTracking
 
     public init(refresher: DayRefresher, workouts: any WorkoutRepository, userExercises: any UserExerciseRepository,
                 exerciseSettings: any ExerciseSettingsRepository, activeSession: ActiveSessionService, library: ContentLibrary,
@@ -48,7 +50,8 @@ public struct TodayEnvironment: Sendable {
                 checkInReminders: CheckInReminderService? = nil, journal: JournalService? = nil,
                 planning: PlanningService? = nil, catchUpDismissals: any CatchUpDismissals = InMemoryCatchUpDismissals(),
                 pains: PainService? = nil, blockReviewDismissals: any BlockReviewDismissals = InMemoryBlockReviewDismissals(),
-                runEfforts: (any RunBestEffortStore)? = nil, onDataChanged: @escaping DataChangeHandler = {}) {
+                runEfforts: (any RunBestEffortStore)? = nil, onDataChanged: @escaping DataChangeHandler = {},
+                analytics: any AnalyticsTracking = NoAnalytics()) {
         self.refresher = refresher
         self.workouts = workouts
         self.userExercises = userExercises
@@ -68,5 +71,6 @@ public struct TodayEnvironment: Sendable {
         self.blockReviewDismissals = blockReviewDismissals
         self.runEfforts = runEfforts
         self.onDataChanged = onDataChanged
+        self.analytics = analytics
     }
 }

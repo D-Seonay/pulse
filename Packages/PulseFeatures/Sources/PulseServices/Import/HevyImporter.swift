@@ -33,10 +33,13 @@ public final class HevyImporter: Sendable {
     private let library: ContentLibrary
     private let calendar: Calendar
     private let now: @Sendable () -> Date
+    /// Anonymous usage statistics: an import finished, with the number of sessions as a bucket (docs/analytics.md).
+    private let analytics: any AnalyticsTracking
     private let queue = SerialTaskQueue()
 
     public init(workouts: any WorkoutRepository, userExercises: any UserExerciseRepository, records: RecordsService,
-                mappings: any HevyMappingStore, library: ContentLibrary, calendar: Calendar, now: @escaping @Sendable () -> Date) {
+                mappings: any HevyMappingStore, library: ContentLibrary, calendar: Calendar, now: @escaping @Sendable () -> Date,
+                analytics: any AnalyticsTracking = NoAnalytics()) {
         self.workouts = workouts
         self.userExercises = userExercises
         self.records = records
@@ -44,6 +47,7 @@ public final class HevyImporter: Sendable {
         self.library = library
         self.calendar = calendar
         self.now = now
+        self.analytics = analytics
     }
 
     /// Ce que l'import de `data` ferait, compte tenu des séances déjà en base, des exercices perso et des choix retenus.
@@ -59,7 +63,9 @@ public final class HevyImporter: Sendable {
     /// n'est pas importé. `progress` reçoit la part des séances traitées, après chacune.
     public func run(_ preview: HevyImportPreview, choices: [String: HevyMappingChoice],
                     progress: @escaping @Sendable (Double) -> Void) async throws -> HevyImportResult {
-        try await queue.run { try await self.importing(preview, choices: choices, progress: progress) }
+        let result = try await queue.run { try await self.importing(preview, choices: choices, progress: progress) }
+        analytics.track(.hevyImportCompleted(sessions: result.importedSessions))
+        return result
     }
 
     /// Supprime toutes les séances importées de Hevy puis recalcule les records. Rend le nombre de séances supprimées.

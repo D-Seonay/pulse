@@ -5,8 +5,10 @@ import PulseServices
 import SwiftUI
 
 /// La carte « Séance du jour » : musculation (ajustée, prévue ou rétablie), mobilité ou repos au choix, course, repos
-/// ou aucun programme ; ou, une fois la séance lancée, son bilan ou « Reprendre la séance ». Une course se lance de la carte
-/// même, par « Démarrer la course ».
+/// ou aucun programme ; ou, une fois la séance lancée, son bilan ou la séance en cours. L'action principale (« Démarrer »,
+/// « 20 min de mobilité », « Démarrer la course », « Reprendre la séance ») n'est pas dans la carte : l'accueil l'ancre en
+/// bas de l'écran (`TodayPrimaryAction`). Tant que le check-in attend, rien n'est ancré : la carte la garde alors en bouton
+/// secondaire, sous le check-in qui reste l'action principale.
 struct SessionCard: View {
     let model: TodayModel
     /// Ouvre l'écran « Pourquoi ».
@@ -24,7 +26,7 @@ struct SessionCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 if let prompt = model.catchUpPrompt {
                     CatchUpPrompt(content: prompt, error: model.catchUpError, isBusy: model.isCatchingUp, onAccept: acceptCatchUp,
                                   onKeep: model.keepPlannedSession)
@@ -55,7 +57,7 @@ struct SessionCard: View {
         case .rest(let next, let suggestsMobility): rest(next, suggestsMobility: suggestsMobility)
         case .noProgram: noProgram
         case .done(let card): DoneSessionCard(card: card)
-        case .inProgress(let title): ResumeSessionCard(title: title, onResume: onResume)
+        case .inProgress(let title): ResumeSessionCard(title: title, onResume: resumeInCard)
         }
     }
 
@@ -70,6 +72,18 @@ struct SessionCard: View {
         Task {
             if await model.endPause() { onPlanChanged() }
         }
+    }
+
+    /// Vrai quand l'accueil ancre l'action principale en bas : la carte ne la répète pas.
+    private var isDocked: Bool {
+        model.primaryAction != nil
+    }
+
+    /// « Reprendre la séance » dans la carte, seulement quand rien n'est ancré. Propriété typée plutôt qu'un ternaire : le
+    /// compilateur Release échoue sur ce dernier avec une fermeture (voir PlanningView, 969406b).
+    private var resumeInCard: (() -> Void)? {
+        guard !isDocked else { return nil }
+        return onResume
     }
 
     private func acceptCatchUp() {
@@ -91,7 +105,7 @@ struct SessionCard: View {
         Text(String(localized: "Séance du jour", bundle: .module))
             .pulseEyebrow()
             .accessibilityAddTraits(.isHeader)
-        HStack(spacing: 8) {
+        HStack(spacing: PulseSpacing.sm) {
             ProgressView()
             detail(String(localized: "Lecture de ton programme…", bundle: .module))
         }
@@ -113,14 +127,16 @@ struct SessionCard: View {
 
     // MARK: - Mobilité ou repos
 
-    /// Choisir le repos, c'est ne rien faire : aucun bouton, rien n'est enregistré.
+    /// Choisir le repos, c'est ne rien faire : aucun bouton, rien n'est enregistré. « 20 min de mobilité » est ancré en bas.
     @ViewBuilder
     private func mobilityOrRest(_ dayName: String) -> some View {
         SessionCardHeader(title: dayName, badge: .adjusted)
         detail(String(localized: "Ton corps a besoin de récupérer : 20 min de mobilité ou repos complet, au choix.", bundle: .module))
-        Button(String(localized: "20 min de mobilité", bundle: .module), action: model.startMobility)
-            .buttonStyle(PrimaryButtonStyle())
-            .accessibilityIdentifier(TodayIdentifiers.sessionStart)
+        if !isDocked {
+            Button(String(localized: "20 min de mobilité", bundle: .module), action: model.startMobility)
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier(TodayIdentifiers.sessionStart)
+        }
         Button(String(localized: "Rétablir la séance d'origine", bundle: .module)) { choose(original: true) }
             .buttonStyle(SecondaryButtonStyle())
             .accessibilityIdentifier(TodayIdentifiers.sessionOrigin)
@@ -148,11 +164,12 @@ struct SessionCard: View {
         }
         if card.isDone {
             detail(String(localized: "Course faite aujourd'hui.", bundle: .module))
-        } else {
+        } else if !isDocked {
+            // Tant que le check-in attend : la course part de la carte, en secondaire. Sinon, elle est ancrée en bas.
             Button { onStartRun(card.launch) } label: {
                 Label(String(localized: "Démarrer la course", bundle: .module), systemImage: "figure.run")
             }
-            .buttonStyle(PrimaryButtonStyle())
+            .buttonStyle(SecondaryButtonStyle())
             .accessibilityIdentifier(TodayIdentifiers.runStart)
         }
     }

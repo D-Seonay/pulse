@@ -48,7 +48,8 @@ public struct CheckInView: View {
     @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
     @Environment(\.checkInHealthCheck) private var healthCheck
 
-    /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres.
+    /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres ;
+    /// la page pose son titre de section au-dessus.
     /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
     /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
     /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit », avec « Vérifier l'accès »
@@ -108,13 +109,13 @@ public struct CheckInView: View {
         let healthRequested = healthOffer == nil
         let text = CheckInText.banner(healthRequested: healthRequested, missing: missing)
         return ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
+                HStack(spacing: PulseSpacing.md) {
                     Image(systemName: CheckInText.bannerSymbol(healthRequested: healthRequested, missing: missing))
                         .font(.title2)
                         .foregroundStyle(PulsePalette.warn)
                         .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                         Text(text.title)
                             .font(.subheadline.weight(.bold))
                         Text(text.message)
@@ -147,7 +148,7 @@ public struct CheckInView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(PulsePalette.text2)
                 .underline()
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: PulseMetrics.minTapTarget, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -206,8 +207,8 @@ public struct CheckInQuestions: View {
     /// de chaque case : les repères visibles (réponse choisie, bouts de l'échelle) lui sont masqués.
     private func questionBlock(_ question: CheckInQuestion) -> some View {
         let ends = question.scaleEnds
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+        return VStack(alignment: .leading, spacing: PulseSpacing.sm) {
+            HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.sm) {
                 Text(question.title)
                     .font(.subheadline.weight(.bold))
                     .foregroundStyle(PulsePalette.text)
@@ -227,12 +228,12 @@ public struct CheckInQuestions: View {
             )
             HStack {
                 Text(ends.worst)
-                Spacer(minLength: 8)
+                Spacer(minLength: PulseSpacing.sm)
                 Text(ends.best)
             }
             .font(.caption)
             .foregroundStyle(PulsePalette.muted)
-            .padding(.horizontal, 4)
+            .padding(.horizontal, PulseSpacing.xs)
             .accessibilityHidden(true)
         }
     }
@@ -246,10 +247,10 @@ public struct CheckInQuestions: View {
 
     private var estimationCard: some View {
         OpalCard {
-            VStack(spacing: 4) {
+            VStack(spacing: PulseSpacing.xs) {
+                // L'en-tête de toutes les dalles opales : l'étiquette d'instrument de la carte de récupération.
                 Text(String(localized: "Estimation", bundle: .module))
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.opalMuted)
+                    .pulseEyebrow(PulsePalette.opalMuted)
                     .opalClearing()
                 Text(scoreText)
                     .font(PulseFont.score(size: scoreSize))

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>Pulse — Politique de confidentialité</title>
-<meta name="description" content="Ce que Pulse lit dans Apple Santé, ce qu'il y écrit, comment il utilise ta position pour une course, ce qu'il fait de tes photos, et où vivent tes données.">
+<meta name="description" content="Ce que Pulse lit dans Apple Santé, ce qu'il y écrit, comment il utilise ta position pour une course, ce qu'il fait de tes photos, où vivent tes données, et ses statistiques d'usage anonymes.">
 <link rel="alternate" hreflang="fr" href="https://d-seonay.github.io/pulse/confidentialite/">
 <link rel="alternate" hreflang="en" href="https://d-seonay.github.io/pulse/confidentialite/en/">
 <link rel="alternate" hreflang="x-default" href="https://d-seonay.github.io/pulse/confidentialite/">
@@ -43,7 +43,7 @@
 
 <section id="en-bref">
   <h2>En bref</h2>
-  <p class="lead">Pulse n'a ni serveur, ni compte, ni publicité, ni outil de mesure d'audience. Ce que Pulse lit dans Apple Santé reste sur ton iPhone. Ce que tu saisis et ce que Pulse calcule se synchronise par ton iCloud privé quand iCloud est activé pour Pulse dans les réglages d'iOS (c'est le cas par défaut) ; sans compte iCloud, rien ne se synchronise. Le développeur n'a aucun accès à cet espace. Tes photos de corps ne quittent jamais ton iPhone.</p>
+  <p class="lead">Pulse n'a ni compte ni publicité. Son seul envoi au développeur est une mesure d'audience anonyme (les écrans ouverts et les fonctions utilisées, jamais tes données de santé ni aucun identifiant), que tu peux couper dans les Paramètres. Ce que Pulse lit dans Apple Santé reste sur ton iPhone. Ce que tu saisis et ce que Pulse calcule se synchronise par ton iCloud privé quand iCloud est activé pour Pulse dans les réglages d'iOS (c'est le cas par défaut) ; sans compte iCloud, rien ne se synchronise. Le développeur n'a aucun accès à cet espace. Tes photos de corps ne quittent jamais ton iPhone.</p>
 </section>
 
 <section id="lecture">
@@ -81,7 +81,7 @@
     <li>Pulse suit ta position en arrière-plan, écran verrouillé, uniquement entre le départ et la fin de cette course. Il ne la suit jamais en dehors de l'écran de départ et de la course, ni pour autre chose.</li>
     <li>Pendant la course, les points de ton parcours sont gardés sur ton iPhone, pour reprendre la course si l'app se ferme. Ils sont effacés une fois la course enregistrée.</li>
     <li>La course enregistrée garde un tracé simplifié, qui se synchronise par ton iCloud privé et s'écrit dans Apple Santé si tu l'autorises.</li>
-    <li>Ta position ne quitte jamais ton iPhone, ton iCloud et Apple Santé : elle n'est envoyée ni au développeur ni à un tiers, sauf si tu exportes toi-même une course en GPX.</li>
+    <li>Ta position ne quitte jamais ton iPhone, ton iCloud et Apple Santé : elle n'est envoyée ni au développeur ni à un tiers, sauf si tu exportes toi-même une course en GPX. (Le pays et la ville que le serveur des statistiques déduit de ton adresse IP sont décrits plus bas, dans Statistiques d'usage anonymes.)</li>
     <li><strong>Export GPX</strong> : depuis le détail d'une course faite avec Pulse, « Exporter en GPX » crée un fichier qui contient le tracé, c'est-à-dire la position, l'heure et l'altitude de chaque point du parcours. Il n'existe que pendant que ce détail est ouvert, dans un dossier temporaire de l'app : il est effacé quand tu quittes le détail, quand tu supprimes la course et par « Tout supprimer ». Il ne part que là où tu l'envoies depuis la feuille de partage (Strava, Fichiers, un message…). Une fois envoyé, il suit les règles de l'app ou du service qui le reçoit.</li>
   </ul>
   <p>Tu peux retirer l'accès à tout moment dans les réglages d'iOS (Confidentialité et sécurité, Service de localisation, Pulse).</p>
@@ -112,12 +112,24 @@
   <p>Les widgets et la Live Activity de séance lisent un résumé enregistré sur ton iPhone (score du jour, séance prévue, titre et durées de la séance en cours). La Live Activity de course affiche le titre, le temps, la distance et l'allure de la course en cours. Les rappels sont des notifications locales, programmées par l'iPhone. Le rappel de check-in (« Comment tu te sens ? »), qui ne part que si ta montre n'a rien mesuré depuis 3 jours, n'affiche aucune donnée de santé ; ses trois réponses rapides enregistrent ton check-in comme dans l'app, et son réglage reste sur l'iPhone. Les annonces vocales de la course sont dites par l'iPhone lui-même. Siri et l'app Raccourcis ne donnent ton score du jour, le 1RM estimé d'un exercice, tes records du mois ou tes séances de la semaine, et ne cochent un complément, qu'une fois l'iPhone déverrouillé ; la réponse est préparée par Pulse sur l'iPhone. Les raccourcis qui démarrent ta séance ou une course ouvrent simplement l'app. Les images à partager (séance, course, nuit, records, bilan de la semaine ou de l'année) sont créées sur l'iPhone et ne partent que là où tu les envoies depuis la feuille de partage.</p>
 </section>
 
+<section id="statistiques">
+  <h2>Statistiques d'usage anonymes</h2>
+  <p>Pour savoir quoi améliorer, Pulse compte les écrans ouverts et les fonctions utilisées. C'est de la mesure d'audience : anonyme, faite par le développeur lui-même, sans aucun suivi d'une app ou d'un site à l'autre.</p>
+  <ul>
+    <li><strong>Ce qui est envoyé</strong> : l'écran ouvert (Aujourd'hui, Séance, Paramètres…) et l'action faite (l'app ouverte, une étape du premier lancement, une séance ou une course démarrée, terminée ou abandonnée, un check-in, une autorisation accordée ou refusée, un widget ajouté, un import Hevy), avec quelques précisions grossières : la version de Pulse, le nombre d'exercices et de séries d'une séance par tranche (« 4 à 6 »). Le serveur y ajoute ce qu'il déduit de la connexion : iPhone ou iPad, version d'iOS, taille de l'écran, langue de l'app, et pays, région et ville, déduits de l'adresse IP.</li>
+    <li><strong>Ce qui n'est jamais envoyé</strong> : aucune donnée lue dans Apple Santé ni calculée à partir d'elle (ni ton score, ni ton sommeil, ni ton poids, ni ta fréquence cardiaque), rien de ce que tu écris (prénom, notes, noms de séance ou d'exercice), ni ta position GPS, ni tes photos, ni aucun identifiant : pas d'identifiant publicitaire, pas d'identifiant d'appareil, d'installation ou de compte.</li>
+    <li><strong>Où</strong> : sur un serveur Umami exploité par le développeur, en France (stats.seonay.eu). Aucun tiers ne reçoit ces statistiques. L'adresse IP n'est pas conservée ; le serveur regroupe les envois d'un même mois par une empreinte qui change chaque mois et ne permet pas de savoir qui tu es.</li>
+    <li><strong>Combien de temps</strong> : 25 mois, puis effacement automatique.</li>
+    <li><strong>Les couper</strong> : <strong>Profil, Paramètres, À propos</strong>, « Partager des statistiques d'usage anonymes ». Actives par défaut ; coupées, plus rien n'est envoyé dès l'action suivante. Ce choix reste sur l'iPhone, même après « Tout supprimer ». Sans connexion, rien n'est mis de côté : l'envoi est perdu.</li>
+  </ul>
+  <p>Base légale : l'intérêt légitime du développeur à mesurer l'audience de son app, dans les limites de la mesure d'audience exemptée de consentement (statistiques anonymes, faites pour le seul éditeur, conservées 25 mois au plus), et ton droit de t'y opposer à tout moment par ce réglage. Ces statistiques ne sont pas liées à toi et ne servent pas au suivi publicitaire : c'est pourquoi Pulse ne te demande pas l'autorisation de suivi d'iOS.</p>
+</section>
 <section id="ne-fait-pas">
   <h2>Ce que Pulse ne fait pas</h2>
   <ul>
-    <li>Aucun serveur : Pulse n'envoie aucune donnée à son développeur.</li>
+    <li>Aucune donnée de santé, rien de ce que tu saisis et aucun identifiant n'est envoyé au développeur : seulement les statistiques d'usage anonymes décrites plus haut, tant que tu les laisses actives.</li>
     <li>Aucun compte à créer.</li>
-    <li>Aucune analytics, aucun outil de suivi.</li>
+    <li>Aucun SDK d'analyse ou de publicité d'un tiers, aucun suivi d'une app ou d'un site à l'autre.</li>
     <li>Aucune publicité.</li>
     <li>Aucun partage avec un tiers. Les services d'Apple (Santé, iCloud) agissent pour toi, selon leurs propres conditions.</li>
   </ul>
@@ -156,7 +168,7 @@
 </section>
 
 <footer>
-  <p class="note">Mise à jour le 10 décembre 2026.</p>
+  <p class="note">Mise à jour le 22 décembre 2026.</p>
 </footer>
 </main>
 </body>

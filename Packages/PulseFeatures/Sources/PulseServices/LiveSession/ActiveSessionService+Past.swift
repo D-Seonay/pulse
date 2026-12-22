@@ -12,10 +12,12 @@ extension ActiveSessionService {
                                     settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository,
                                     records: RecordsService, library: ContentLibrary, calendar: Calendar,
                                     now: @escaping @Sendable () -> Date,
-                                    health: HealthWorkoutExporter? = nil) -> ActiveSessionService {
+                                    health: HealthWorkoutExporter? = nil,
+                                    analytics: any AnalyticsTracking = NoAnalytics()) -> ActiveSessionService {
         ActiveSessionService(store: InMemoryActiveSessionStore(), workouts: workouts, profiles: profiles, settings: settings,
                              userExercises: userExercises, records: records, library: library, restNotifier: SilentRestNotifier(),
-                             activity: SilentSessionActivity(), calendar: calendar, now: now, health: health)
+                             activity: SilentSessionActivity(), calendar: calendar, now: now, health: health,
+                             analytics: analytics)
     }
     // swiftlint:enable function_parameter_count
 }

@@ -25,6 +25,7 @@ struct SettingsScreen: View {
             .pulseScreenBackground(aura: 0.5)
             .navigationTitle(String(localized: "Paramètres", bundle: .module))
             .pulseInlineTitle()
+            .onAppear { model.environment.analytics.track(.settingsScreen) }
             .task {
                 // Au retour d'une page, rien n'est relu sauf ce qui change hors des Paramètres (l'accès à Apple Santé demandé
                 // depuis le Diagnostic).

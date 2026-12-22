@@ -13,8 +13,11 @@ struct CatchUpPrompt: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
+            // Une question qui se lit comme une phrase, pas une étiquette d'instrument.
             Text(content.message)
-                .pulseEyebrow()
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(PulsePalette.text)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             buttons
             if let error {
@@ -31,8 +34,8 @@ struct CatchUpPrompt: View {
     /// Côte à côte, empilés aux tailles d'accessibilité.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
+            ? AnyLayout(VStackLayout(spacing: PulseSpacing.sm))
+            : AnyLayout(HStackLayout(spacing: PulseSpacing.sm))
         return layout {
             Button(content.acceptButton, action: onAccept)
                 .buttonStyle(SecondaryButtonStyle())

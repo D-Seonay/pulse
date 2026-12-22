@@ -743,6 +743,22 @@
         }
       }
     },
+    "Confidentialité" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentialité"
+          }
+        }
+      }
+    },
     "Elle est retirée de Pulse. Ça ne se défait pas." : {
       "localizations" : {
         "en" : {
@@ -755,6 +771,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Elle est retirée de Pulse. Ça ne se défait pas."
+          }
+        }
+      }
+    },
+    "Partager des statistiques d'usage anonymes" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Share anonymous usage statistics"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager des statistiques d'usage anonymes"
+          }
+        }
+      }
+    },
+    "Pulse compte les écrans ouverts et les fonctions utilisées, sans identifiant, sur son propre serveur en France. Jamais tes données de santé ni ce que tu écris, et rien ne sert à te suivre. Les statistiques sont effacées au bout de 25 mois." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse counts the screens you open and the features you use, with no identifier, on its own server in France. Never your health data or what you type, and nothing is used to track you. Statistics are deleted after 25 months."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pulse compte les écrans ouverts et les fonctions utilisées, sans identifiant, sur son propre serveur en France. Jamais tes données de santé ni ce que tu écris, et rien ne sert à te suivre. Les statistiques sont effacées au bout de 25 mois."
           }
         }
       }

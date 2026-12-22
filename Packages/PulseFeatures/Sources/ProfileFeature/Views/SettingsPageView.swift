@@ -33,7 +33,10 @@ struct SettingsPageView: View {
         .navigationTitle(page.title)
         .pulseInlineTitle()
         // Le message d'une autre page, ou d'une visite précédente, ne suit pas ici ; celui de cette page ne reste pas au sommaire.
-        .onAppear { model.dismissError() }
+        .onAppear {
+            model.dismissError()
+            model.environment.analytics.track(.settingsPageScreen(page.rawValue))
+        }
         .onDisappear { model.dismissError() }
         .task {
             // L'accès à Apple Santé peut avoir été demandé ailleurs (Diagnostic, bannière du check-in) depuis l'ouverture.
@@ -56,6 +59,7 @@ struct SettingsPageView: View {
             }
             if page == .about {
                 AboutSettingsSection(appVersion: model.environment.appVersion, screens: screens)
+                UsageStatisticsSection(model: model)
             } else if let profile = model.profile {
                 sections(profile)
             }

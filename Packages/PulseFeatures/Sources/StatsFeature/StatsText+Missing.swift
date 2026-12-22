@@ -3,47 +3,15 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les phrases qui remplacent des lignes vides : ce qui manque à une vue, les catégories à zéro sous des barres, les mois sous
-/// la grille d'assiduité. Des fonctions pures, testées en français et en anglais.
+/// Les phrases qui remplacent des lignes vides : les catégories à zéro sous des barres, les mois sous la grille d'assiduité.
+/// Des fonctions pures, testées en français et en anglais. Une tuile sans valeur, elle, dit pourquoi à sa place
+/// (`StatsEmptyNote`).
 extension StatsText {
     // MARK: Listes
-
-    /// « A », « A et B », « A, B et C ».
-    static func andList(_ items: [String]) -> String {
-        items.formatted(.list(type: .and).locale(PulseLocale.current))
-    }
 
     /// « A », « A ou B », « A, B ou C ».
     static func orList(_ items: [String]) -> String {
         items.formatted(.list(type: .or).locale(PulseLocale.current))
-    }
-
-    // MARK: Ce qui manque
-
-    /// Une ligne par raison, dans l'ordre des tuiles : « RPE moyen : aucune série notée sur la période ». Les tuiles qui manquent
-    /// pour la même raison partagent leur ligne (« RPE moyen, durée moyenne et objectifs atteints : aucune séance… ») plutôt
-    /// que de la répéter. Les tuiles qui ont une valeur n'y sont pas.
-    static func missingLines(_ tiles: [StatsTileContent]) -> [String] {
-        var reasons: [String] = []
-        var titles: [String: [String]] = [:]
-        for tile in tiles where tile.value == nil {
-            if titles[tile.emptyReason] == nil { reasons.append(tile.emptyReason) }
-            titles[tile.emptyReason, default: []].append(tile.title)
-        }
-        return reasons.map { reason in
-            let names = titles[reason] ?? []
-            let list = andList(names.enumerated().map { $0.offset == 0 ? $0.element : midSentence($0.element) })
-            return String(localized: "\(list) : \(reason)", bundle: .module)
-        }
-    }
-
-    /// Un titre repris au milieu d'une phrase perd sa majuscule (« Durée moyenne » → « durée moyenne »), sauf un sigle
-    /// (« RPE moyen »).
-    static func midSentence(_ title: String) -> String {
-        guard let first = title.first, first.isUppercase else { return title }
-        let second = title.dropFirst().first
-        guard second.map({ $0.isLowercase || $0 == " " }) ?? true else { return title }
-        return first.lowercased() + title.dropFirst()
     }
 
     // MARK: Catégories à zéro

@@ -107,6 +107,8 @@ public final class TodayModel {
     @ObservationIgnored private(set) var program: Program?
     /// La séance en cours, le bilan du jour et l'historique des exercices, relus à chaque actualisation.
     @ObservationIgnored private var live = LiveReading()
+    /// The day whose score was last reported as viewed: once a day per launch (docs/analytics.md).
+    @ObservationIgnored var scoreViewReportedDay: Date?
 
     public init(environment: TodayEnvironment) {
         self.environment = environment
@@ -197,6 +199,7 @@ public final class TodayModel {
             todayCheckIn = CheckIn(day: estimated.day, answers: answers, score: CheckInScorer.score(answers),
                                    createdAt: estimated.createdAt, updatedAt: estimated.updatedAt)
             applyWritten(estimated)
+            environment.analytics.track(.checkInCompleted)
             await environment.checkInReminders?.reschedule()
             environment.onDataChanged()
         } catch {
@@ -339,6 +342,7 @@ public final class TodayModel {
         if case .scored(let recovery) = updated {
             factors = FactorFormatter.displays(for: recovery)
             marker = FactorFormatter.marker(for: recovery)
+            reportScoreViewed(day: recovery.day)
         } else {
             factors = []
             marker = nil

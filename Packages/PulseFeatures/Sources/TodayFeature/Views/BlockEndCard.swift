@@ -15,7 +15,7 @@ struct BlockEndCard: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
                 Text(String(localized: "Bloc terminé", bundle: .module))
                     .pulseEyebrow(PulsePalette.text2)
                     .accessibilityAddTraits(.isHeader)
@@ -40,14 +40,15 @@ struct BlockEndCard: View {
         .pulseAnnounceError(errorMessage)
     }
 
-    /// Côte à côte, empilés aux tailles d'accessibilité.
+    /// Côte à côte, empilés aux tailles d'accessibilité. Relancer est ce que la carte propose (#247) : le bouton plein ; « Plus
+    /// tard » reste secondaire, le bloc se relance aussi depuis l'éditeur de programme.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 8))
+            ? AnyLayout(VStackLayout(spacing: PulseSpacing.sm))
+            : AnyLayout(HStackLayout(spacing: PulseSpacing.sm))
         return layout {
             Button(String(localized: "Relancer un bloc", bundle: .module), action: onRelaunch)
-                .buttonStyle(SecondaryButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier(TodayIdentifiers.blockRelaunch)
             Button(String(localized: "Plus tard", bundle: .module), action: onLater)
                 .buttonStyle(SecondaryButtonStyle())

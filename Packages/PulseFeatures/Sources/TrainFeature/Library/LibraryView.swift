@@ -140,13 +140,18 @@ public struct LibraryView: View {
         }
     }
 
+    /// Une liste qu'on parcourt : les lignes dans une seule carte, séparées d'un filet. Rien sans exercice, pas de carte vide.
+    /// La carte est paresseuse : la bibliothèque compte plus de cent exercices, chacun avec son illustration.
+    @ViewBuilder
     private func rows(_ exercises: [ExerciseInfo]) -> some View {
-        ForEach(exercises) { exercise in
-            ExerciseRow(info: exercise, oneRepMax: model.oneRepMax(for: exercise.reference), mode: model.mode,
-                        isSelected: model.selection.contains(exercise.reference),
-                        isFavorite: model.isFavorite(exercise.reference),
-                        onFavorite: { Task { await model.toggleFavorite(exercise.reference) } },
-                        action: { touch(exercise.reference) })
+        if !exercises.isEmpty {
+            PulseLazyListCard(exercises) { exercise in
+                ExerciseRow(info: exercise, oneRepMax: model.oneRepMax(for: exercise.reference), mode: model.mode,
+                            isSelected: model.selection.contains(exercise.reference),
+                            isFavorite: model.isFavorite(exercise.reference),
+                            onFavorite: { Task { await model.toggleFavorite(exercise.reference) } },
+                            action: { touch(exercise.reference) })
+            }
         }
     }
 
@@ -195,8 +200,8 @@ public struct LibraryView: View {
     }
 }
 
-/// Une ligne : nom, « groupe · matériel · 1RM », un chevron (consultation) ou une coche (choix), puis l'étoile du favori,
-/// bouton à part.
+/// Une ligne de `PulseListCard` : nom, « groupe · matériel · 1RM », un chevron (consultation) ou une coche (choix), puis
+/// l'étoile du favori, bouton à part. Toute la ligne, hors de l'étoile, se touche : les marges sont dans le bouton.
 private struct ExerciseRow: View {
     let info: ExerciseInfo
     let oneRepMax: Double?
@@ -213,9 +218,9 @@ private struct ExerciseRow: View {
                 .accessibilityIdentifier(TrainIdentifiers.exerciseFavoritePrefix + info.id.identifier)
         }
         .padding(.trailing, PulseSpacing.xxs)
-        .frame(minHeight: PulseMetrics.minTapTarget)
-        .background(PulsePalette.surface, in: shape)
-        .overlay(shape.strokeBorder(isSelected ? PulsePalette.text2 : PulsePalette.line))
+        .frame(maxWidth: .infinity, minHeight: PulseMetrics.minTapTarget)
+        // En choix, la ligne cochée prend le fond léger de `pulseListRow(tinted:)`, d'un bord à l'autre de la carte.
+        .background(isSelected ? PulsePalette.surface2.opacity(0.7) : Color.clear)
     }
 
     private var mainButton: some View {
@@ -236,7 +241,9 @@ private struct ExerciseRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 trailing
             }
-            .padding([.vertical, .leading], PulseSpacing.md)
+            .padding(.vertical, PulseSpacing.md)
+            // La marge des lignes de `PulseListCard` : le texte s'aligne sur celui des autres cartes de lignes.
+            .padding(.leading, PulseMetrics.spacing)
             .padding(.trailing, PulseSpacing.xs)
             .contentShape(Rectangle())
         }
@@ -247,10 +254,6 @@ private struct ExerciseRow: View {
         .accessibilityHint(hint)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier(TrainIdentifiers.exerciseRowPrefix + info.id.identifier)
-    }
-
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: PulseMetrics.radiusSmall, style: .continuous)
     }
 
     @ViewBuilder

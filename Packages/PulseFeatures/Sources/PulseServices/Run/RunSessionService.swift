@@ -45,6 +45,8 @@ public actor RunSessionService {
     let preferences: any RunPreferencesStore
     /// Le cache des meilleurs segments, rempli dès la fin de la course depuis les points bruts et les pauses.
     let bestEfforts: (any RunBestEffortStore)?
+    /// Anonymous usage statistics: a run started or saved (docs/analytics.md).
+    let analytics: any AnalyticsTracking
     let spokenText: @Sendable (RunAnnouncementEvent) -> String
     let now: @Sendable () -> Date
     let calendar: Calendar
@@ -82,8 +84,9 @@ public actor RunSessionService {
                 now: @escaping @Sendable () -> Date, calendar: Calendar,
                 keepAliveTicks: @escaping @Sendable (TimeInterval) -> AsyncStream<Void> = RunSessionService.periodicTicks(every:),
                 restartDelay: @escaping @Sendable (TimeInterval) async -> Void = { try? await Task.sleep(for: .seconds($0)) },
-                bestEfforts: (any RunBestEffortStore)? = nil) {
+                bestEfforts: (any RunBestEffortStore)? = nil, analytics: any AnalyticsTracking = NoAnalytics()) {
         self.bestEfforts = bestEfforts
+        self.analytics = analytics
         self.recorder = recorder
         self.location = location
         self.announcer = announcer
@@ -216,6 +219,7 @@ public actor RunSessionService {
         }
         // Pas de rappel d'oubli au départ : il attend le premier point retenu (voir `ActiveRun.watchesForgetting`).
         publish()
+        analytics.track(.runStarted(type: launch.runType?.rawValue ?? "free"))
         // Le premier bloc d'un fractionné guidé est dit dès le départ.
         if preferences.announcesKilometres, let progress = active.intervalProgress(at: startedAt) {
             await announcer.announce(spokenText(.interval(progress)))

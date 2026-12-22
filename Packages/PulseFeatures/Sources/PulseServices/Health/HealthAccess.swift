@@ -12,15 +12,18 @@ public struct HealthAccess: Sendable {
     private let cache: any HealthSampleCache
     private let once: any OnceLog
     private let afterRequest: @Sendable () async -> Void
+    /// Anonymous usage statistics: whether the request was answered or failed (docs/analytics.md).
+    private let analytics: any AnalyticsTracking
 
     /// `afterRequest` : ce que l'app fait une fois la demande passée, avant que l'appelant relise le jour (relancer les
     /// observateurs d'Apple Santé, que HealthKit a arrêtés faute d'accès).
     public init(source: any HealthSampleSource, cache: any HealthSampleCache, once: any OnceLog,
-                afterRequest: @escaping @Sendable () async -> Void = {}) {
+                afterRequest: @escaping @Sendable () async -> Void = {}, analytics: any AnalyticsTracking = NoAnalytics()) {
         self.source = source
         self.cache = cache
         self.once = once
         self.afterRequest = afterRequest
+        self.analytics = analytics
     }
 
     /// Les types dont une donnée en cache prouve la demande : les nuits, que Pulse ne fait que lire. Une course ou une pesée ne
@@ -45,7 +48,13 @@ public struct HealthAccess: Sendable {
     /// l'app y donner suite. Une demande qui échoue (Apple Santé indisponible) n'est pas retenue : elle reste à faire.
     /// L'appelant relit ensuite le jour, comme au retour au premier plan.
     public func request() async throws {
-        try await source.requestAuthorization()
+        do {
+            try await source.requestAuthorization()
+        } catch {
+            analytics.track(.healthPermission(.failed, source: .afterOnboarding))
+            throw error
+        }
+        analytics.track(.healthPermission(.requested, source: .afterOnboarding))
         once.record(.healthAccessRequest)
         await afterRequest()
     }

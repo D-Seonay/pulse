@@ -41,8 +41,8 @@ struct ProgressionPane: View {
 
     private var indicators: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            ? AnyLayout(VStackLayout(spacing: PulseSpacing.md))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.md))
         return layout {
             Indicator(title: String(localized: "1RM estimé", bundle: .module), value: oneRepMaxText,
                       detail: changeText, detailColor: changeColor,
@@ -88,7 +88,7 @@ struct ProgressionPane: View {
 
     private var chartCard: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(String(localized: "1RM estimé, 90 jours", bundle: .module))
                         .font(.headline)
@@ -167,12 +167,12 @@ private struct Indicator: View {
 
     var body: some View {
         ObsidianCard {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                 Text(title)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.text2)
                 Text(value)
-                    .font(.title2.weight(.heavy))
+                    .font(PulseFont.value(.title2))
                     .foregroundStyle(PulsePalette.text)
                     .minimumScaleFactor(0.7)
                 if let detail {
@@ -195,12 +195,12 @@ private struct SessionLineRow: View {
     let dateText: String
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(alignment: .top, spacing: PulseSpacing.md) {
             Image(systemName: line.hasRecord ? "trophy.fill" : "dumbbell.fill")
                 .foregroundStyle(line.hasRecord ? PulsePalette.gold : PulsePalette.text2)
                 .frame(width: 28)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                 HStack(spacing: 6) {
                     Text(dateText)
                         .font(.subheadline.weight(.semibold))
@@ -249,7 +249,7 @@ private struct IncrementCard: View {
     var body: some View {
         ObsidianCard {
             Stepper(value: incrementBinding, in: TrainUnits.incrementRange(units: units), step: TrainUnits.incrementStep) {
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
                     Text(String(localized: "Incrément de charge", bundle: .module))
                         .font(.headline)
                         .foregroundStyle(PulsePalette.text)
@@ -260,7 +260,7 @@ private struct IncrementCard: View {
             }
             .accessibilityLabel(String(localized: "Incrément de charge", bundle: .module))
             .accessibilityValue(TrainUnits.incrementSpoken(model.increment, units: units))
-            .frame(minHeight: 44)
+            .frame(minHeight: PulseMetrics.minTapTarget)
         }
     }
 

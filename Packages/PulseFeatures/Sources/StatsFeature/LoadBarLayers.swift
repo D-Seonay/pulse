@@ -51,4 +51,11 @@ enum LoadBarLayers {
     static func layers(of bar: LoadBar) -> [LoadBarLayer] {
         marks(of: bar).filter { $0.end > $0.start }
     }
+
+    /// Les disciplines de la légende : celles qui ont une tranche dessinée sur la période, dans l'ordre des tranches. Une
+    /// période sans course n'annonce pas de motif « Course » (comme la légende du sommeil, `SleepChartLayers.legend`).
+    static func legend(of bars: [LoadBar]) -> [LoadDiscipline] {
+        let drawn = Set(bars.flatMap { layers(of: $0).map(\.discipline) })
+        return LoadDiscipline.allCases.filter(drawn.contains)
+    }
 }

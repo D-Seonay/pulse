@@ -3,7 +3,9 @@ import PulseDomain
 import SwiftUI
 
 /// « Pourquoi ce score ? » : la lecture de la nuit, ce que le moteur a changé, les signaux du score et la formule,
-/// puis les boutons. Poussé dans la pile de l'accueil depuis la carte de récupération ou le bouton « Pourquoi ? ».
+/// puis les choix secondaires. Poussé dans la pile de l'accueil depuis la carte de récupération ou le bouton « Pourquoi ? ».
+/// « Valider et démarrer » (ou la mobilité, ou la reprise) est ancré en bas, comme sur l'accueil : il reste sous le pouce
+/// sans faire défiler tout l'écran.
 struct WhyView: View {
     let model: TodayModel
     /// Lance la séance affichée.
@@ -27,15 +29,29 @@ struct WhyView: View {
                     if model.canGiveFeeling {
                         WhyFeelingSection(model: model)
                     }
-                    ActionButtons(model: model, why: why, onStart: onStart, onResume: onResume)
+                    SecondaryActions(model: model, why: why)
                 }
                 .padding(PulseMetrics.spacing)
             }
         }
         .pulseScreenBackground(aura: 0.6)
+        .pulseDockedAction(isPresented: model.why?.primaryAction != nil) {
+            if let action = model.why?.primaryAction {
+                Button(action.title) { start(action) }
+                    .buttonStyle(PrimaryButtonStyle())
+            }
+        }
         // Le même mot que le lien de la carte : l'écran explique le score, qu'il ait adapté la séance ou non.
         .navigationTitle(String(localized: "Pourquoi ce score ?", bundle: .module))
         .pulseInlineTitle()
+    }
+
+    private func start(_ action: WhyContent.Action) {
+        switch action {
+        case .startSession: onStart()
+        case .startMobility: model.startMobility()
+        case .resumeSession: onResume()
+        }
     }
 }
 
@@ -48,9 +64,9 @@ private struct ReadingCard: View {
     var body: some View {
         OpalCard {
             VStack(alignment: .leading, spacing: 6) {
+                // L'en-tête de toutes les dalles opales : l'étiquette d'instrument de la carte de récupération.
                 Text(String(localized: "Lecture de ce matin", bundle: .module))
-                    .font(.footnote)
-                    .foregroundStyle(PulsePalette.opalMuted)
+                    .pulseEyebrow(PulsePalette.opalMuted)
                     .accessibilityAddTraits(.isHeader)
                     .opalClearing()
                 Text(text)
@@ -95,11 +111,11 @@ private struct ChangeRow: View {
 
     var body: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.sm))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: PulseSpacing.md))
         layout {
             pill
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                 Text(change.title)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(PulsePalette.text)
@@ -112,7 +128,7 @@ private struct ChangeRow: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, PulseSpacing.md)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(change.accessibilityLabel)
     }
@@ -123,7 +139,7 @@ private struct ChangeRow: View {
             .font(.system(.footnote, weight: .bold).monospacedDigit())
             .foregroundStyle(Color(palette.accent))
             .lineLimit(1)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, PulseSpacing.sm)
             .frame(minWidth: 44, minHeight: 32)
             .background(palette.soft, in: RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous))
             .accessibilityHidden(true)
@@ -149,7 +165,7 @@ private struct SignalsSection: View {
                     if !signals.isEmpty {
                         Divider().overlay(PulsePalette.line)
                     }
-                    VStack(alignment: .leading, spacing: 8) {
+                    VStack(alignment: .leading, spacing: PulseSpacing.sm) {
                         Text(formula)
                             .font(.footnote.weight(.semibold).monospacedDigit())
                             .foregroundStyle(PulsePalette.text)
@@ -186,8 +202,8 @@ private struct SignalBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             let layout = dynamicTypeSize.isAccessibilitySize
-                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: PulseSpacing.xxs))
+                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: PulseSpacing.sm))
             layout {
                 Text(signal.title)
                     .font(.subheadline)
@@ -221,19 +237,14 @@ private struct SignalBar: View {
 
 // MARK: - Boutons
 
-/// « Valider et démarrer » ou la mobilité, « Rétablir la séance d'origine » ou « Revenir à l'ajustée », et le dernier mot.
-private struct ActionButtons: View {
+/// « Rétablir la séance d'origine » ou « Revenir à l'ajustée », et le dernier mot. L'action principale est ancrée en bas
+/// (`WhyView`).
+private struct SecondaryActions: View {
     let model: TodayModel
     let why: WhyContent
-    let onStart: () -> Void
-    let onResume: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            if let action = why.primaryAction {
-                Button(action.title) { start(action) }
-                    .buttonStyle(PrimaryButtonStyle())
-            }
+        VStack(spacing: PulseSpacing.sm) {
             if let restoreTitle = why.restoreTitle {
                 Button(restoreTitle) {
                     Task { await model.toggleOriginalSessionFromWhy() }
@@ -245,15 +256,7 @@ private struct ActionButtons: View {
                 .foregroundStyle(PulsePalette.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 4)
-        }
-    }
-
-    private func start(_ action: WhyContent.Action) {
-        switch action {
-        case .startSession: onStart()
-        case .startMobility: model.startMobility()
-        case .resumeSession: onResume()
+                .padding(.top, PulseSpacing.xs)
         }
     }
 }

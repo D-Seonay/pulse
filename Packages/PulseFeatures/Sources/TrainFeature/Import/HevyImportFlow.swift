@@ -62,13 +62,13 @@ private struct HevyProgressView: View {
     let progress: Double?
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: PulseSpacing.lg) {
             if let progress {
                 ProgressView(value: progress)
                     .accessibilityLabel(title)
                     .accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
                 Text(progress.formatted(.percent.precision(.fractionLength(0))))
-                    .font(.title2.monospacedDigit().weight(.bold))
+                    .font(PulseFont.value(.title2))
                     .foregroundStyle(PulsePalette.text)
                     .accessibilityHidden(true)
             } else {
@@ -97,7 +97,7 @@ private struct HevyFailureView: View {
     let model: HevyImportModel
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: PulseSpacing.lg) {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.largeTitle)
                 .foregroundStyle(PulsePalette.signal)

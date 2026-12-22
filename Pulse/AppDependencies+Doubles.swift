@@ -28,6 +28,7 @@ extension AppDependencies.Wiring {
         notificationCanceling = nil
         notificationStatus = { .authorized }
         backgroundDelivery = nil
+        analytics = NoAnalytics()
     }
     #endif
 }

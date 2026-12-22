@@ -110,47 +110,84 @@ public struct MultiChoicePills<Value: Hashable>: View {
     }
 }
 
-/// Une échelle à choix unique sur une seule ligne : des cases de même largeur, de la pire réponse à la meilleure. La case
-/// montre un repère court (« 1 » à « 5 ») ; `spokenLabel` en donne le sens à VoiceOver (« Bon »).
+/// Une échelle à choix unique : des cases de même largeur, de la pire réponse à la meilleure. La case montre un repère court
+/// (« 1 » à « 5 ») ; `spokenLabel` en donne le sens à VoiceOver (« Bon »).
+///
+/// Sans `columns`, l'échelle tient sur une seule ligne (le check-in, cinq cases). Avec `columns`, elle passe en grille de
+/// cases alignées : dix cases ne tiennent pas sur une ligne à 44 pt de large chacune. `height` vaut 44 pt par défaut, et
+/// `PulseMetrics.minButtonHeight` (56) pour une saisie qui se fait en séance ou en fin d'effort, les mains moins sûres.
 public struct ScalePills<Value: Hashable>: View {
-    /// Une case de l'échelle : sa valeur, le repère qu'elle montre et ce que VoiceOver en dit.
+    /// Une case de l'échelle : sa valeur, le repère qu'elle montre, ce que VoiceOver en dit, et l'identifiant que les tests
+    /// d'interface touchent.
     public struct Option {
         public let value: Value
         public let label: String
         public let spokenLabel: String
+        public let identifier: String?
 
-        public init(value: Value, label: String, spokenLabel: String) {
+        public init(value: Value, label: String, spokenLabel: String, identifier: String? = nil) {
             self.value = value
             self.label = label
             self.spokenLabel = spokenLabel
+            self.identifier = identifier
         }
     }
+
+    /// L'écart entre deux cases, dans la ligne comme d'une ligne à l'autre.
+    private static var gap: CGFloat { 6 }
 
     private let options: [Option]
     @Binding private var selection: Value?
     private let groupLabel: String?
+    private let height: CGFloat
+    private let columns: Int?
+    /// Vrai quand toucher la case déjà choisie compte comme un choix : le RPE d'une série, dont le choix ferme le panneau.
+    private let confirmsReselection: Bool
 
-    public init(options: [Option], selection: Binding<Value?>, groupLabel: String? = nil) {
+    public init(
+        options: [Option],
+        selection: Binding<Value?>,
+        groupLabel: String? = nil,
+        height: CGFloat = PulseMetrics.minTapTarget,
+        columns: Int? = nil,
+        confirmsReselection: Bool = false
+    ) {
         self.options = options
         _selection = selection
         self.groupLabel = groupLabel
+        self.height = height
+        self.columns = columns
+        self.confirmsReselection = confirmsReselection
     }
 
     public var body: some View {
-        HStack(spacing: 6) {
-            ForEach(options.indices, id: \.self) { index in
-                let option = options[index]
-                PillButton(
-                    label: option.label, spokenLabel: option.spokenLabel, isSelected: selection == option.value,
-                    fillsWidth: true
-                ) {
-                    guard selection != option.value else { return }
-                    selection = option.value
-                    PulseHaptics.selection()
+        Group {
+            if let columns {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Self.gap), count: max(1, columns)),
+                          spacing: Self.gap) {
+                    cells
+                }
+            } else {
+                HStack(spacing: Self.gap) {
+                    cells
                 }
             }
         }
         .modifier(PillGroupModifier(label: groupLabel))
+    }
+
+    private var cells: some View {
+        ForEach(options.indices, id: \.self) { index in
+            let option = options[index]
+            PillButton(
+                label: option.label, spokenLabel: option.spokenLabel, isSelected: selection == option.value,
+                fillsWidth: true, height: height, identifier: option.identifier
+            ) {
+                guard selection != option.value || confirmsReselection else { return }
+                selection = option.value
+                PulseHaptics.selection()
+            }
+        }
     }
 }
 
@@ -160,21 +197,38 @@ struct PillButton: View {
     let isSelected: Bool
     /// Vrai dans une échelle : la pilule prend sa part de la ligne au lieu de la largeur de son texte.
     var fillsWidth = false
+    /// La hauteur à l'œil : 44 pt pour une pilule de choix, plus pour une échelle de saisie en séance.
+    var height: CGFloat = PillAccessibility.minHeight
+    var identifier: String?
     let action: () -> Void
 
     var body: some View {
         // Le corps de `PillButtonStyle`, à la hauteur d'une pilule de choix : une seule pastille dans l'app.
         Button(label, action: action)
-            .buttonStyle(PillButtonStyle(prominent: isSelected, height: PillAccessibility.minHeight, fillsWidth: fillsWidth,
-                                         pressFeedback: false))
+            .buttonStyle(PillButtonStyle(prominent: isSelected, height: max(height, PillAccessibility.minHeight),
+                                         fillsWidth: fillsWidth, pressFeedback: false))
             .accessibilityLabel(PillAccessibility.label(visible: label, spoken: spokenLabel))
             .accessibilityAddTraits(isSelected ? .isSelected : [])
+            .modifier(PillIdentifierModifier(identifier: identifier))
+    }
+}
+
+/// L'identifiant d'une pilule pour les tests d'interface, quand elle en a un.
+private struct PillIdentifierModifier: ViewModifier {
+    let identifier: String?
+
+    func body(content: Content) -> some View {
+        if let identifier {
+            content.accessibilityIdentifier(identifier)
+        } else {
+            content
+        }
     }
 }
 
 /// Retour à la ligne automatique des pilules (`.chips.wrap`).
 struct PillFlowLayout: Layout {
-    var spacing: CGFloat = 8
+    var spacing: CGFloat = PulseSpacing.sm
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         arrange(width: proposal.width ?? .infinity, subviews: subviews).size

@@ -109,6 +109,8 @@ struct AppDependencies: Sendable {
     let seeder: SampleDataSeeder
     /// L'autorisation des notifications dans les réglages d'iOS ; toujours accordée en mode mémoire et dans les tests.
     let notificationStatus: @Sendable () async -> NotificationAuthorizationStatus
+    /// Anonymous usage statistics (docs/analytics.md): Umami in Release, nothing in Debug and in tests.
+    let analytics: AnalyticsDependencies
 
     /// Ce qui change entre l'app réelle, le mode mémoire des tests d'interface et les tests de la cible app. Les extensions des
     /// autres fichiers (passage du jour, course) le lisent.
@@ -156,6 +158,8 @@ struct AppDependencies: Sendable {
         var launch: LaunchOptions
         /// Remplacé par le suivi des synchronisations quand le magasin va dans iCloud.
         var cloudSync: any CloudSyncMonitoring = NoCloudSync()
+        /// Anonymous usage statistics; none in the UI test modes and in tests.
+        var analytics: any AnalyticsTracking = NoAnalytics()
     }
 
     /// Apple Santé réel quand l'appareil le permet ; iCloud sur appareil, fichier local sur simulateur, mémoire en dernier recours.
@@ -180,7 +184,7 @@ struct AppDependencies: Sendable {
             healthSource = UnavailableHealthSource()
         }
         let scheduler = UserNotificationScheduler(now: now)
-        let authorizer = UserNotificationAuthorizer()
+        let authorizer = UserNotificationAuthorizer(analytics: AppAnalytics.liveTracker())
         let writer = reader != nil && launch.healthScenario == nil ? HealthKitWorkoutWriter() : nil
         var wiring = Wiring(health: reader ?? StubHealthReader(), healthSource: healthSource,
                             notifications: authorizer, liveSessionNotifications: authorizer,
@@ -192,7 +196,7 @@ struct AppDependencies: Sendable {
                             bodyPhotos: FileBodyPhotoStore(directory: bodyPhotosDirectory), notificationCanceling: scheduler,
                             backgroundDelivery: launch.healthScenario == nil ? reader.map(HealthKitBackgroundDelivery.init) : nil,
                             inspector: nil, notificationStatus: { await UserNotificationAuthorizer.status() },
-                            defaultsSuite: nil, calendar: calendar, now: now, launch: launch)
+                            defaultsSuite: nil, calendar: calendar, now: now, launch: launch, analytics: authorizer.analytics)
         #if DEBUG
         if let tested = launchStore(&wiring) { return tested }
         #endif
@@ -208,10 +212,6 @@ struct AppDependencies: Sendable {
             guard let fallback = try? make(wiring, mode: .inMemory, error: message) else { crash(error) }
             return fallback
         }
-    }
-
-    static func preview() -> AppDependencies {
-        testing()
     }
 
     /// Conteneur en mémoire, doublures et suite de préférences dédiée, pour les tests et les aperçus.
@@ -280,7 +280,7 @@ struct AppDependencies: Sendable {
             store: activeSession, workouts: workouts, profiles: profiles, settings: exerciseSettings, userExercises: userExercises,
             records: records, library: content, restNotifier: wiring.restNotifier, activity: wiring.sessionActivity, calendar: calendar,
             now: wiring.now, health: healthExporter(wiring, workouts, profiles, bodyMeasurements), sessionPhotos: photos.sessionRepository,
-            pains: stores.pains)
+            pains: stores.pains, analytics: wiring.analytics)
         return AppDependencies(
             health: wiring.health, healthSource: wiring.healthSource, notifications: wiring.notifications,
             liveSessionNotifications: wiring.liveSessionNotifications, checkInReminders: checkIns(wiring, stores, refresher),
@@ -303,7 +303,8 @@ struct AppDependencies: Sendable {
             inspector: wiring.inspector ?? SwiftDataStoreInspector(container: container, cloudEnabled: mode == .cloud),
             cloudSync: wiring.cloudSync, exporter: makeExporter(wiring, stores: stores, content: content),
             eraser: makeEraser(wiring, container: container, refresher: refresher),
-            seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus)
+            seeder: SampleDataSeeder(container: container, calendar: calendar), notificationStatus: wiring.notificationStatus,
+            analytics: AnalyticsDependencies(wiring))
     }
 
     #if DEBUG
@@ -336,6 +337,12 @@ struct AppDependencies: Sendable {
     #endif
 }
 
+extension AppDependencies {
+    static func preview() -> AppDependencies {
+        testing()
+    }
+}
+
 // MARK: - Données
 
 extension AppDependencies {
@@ -355,7 +362,7 @@ extension AppDependencies {
         let mappings = UserDefaultsHevyMappingStore(suiteName: wiring.defaultsSuite)
         let importer = HevyImporter(workouts: DeduplicatingWorkoutRepository(base: stores.storedWorkouts),
                                     userExercises: stores.userExercises, records: records, mappings: mappings, library: library,
-                                    calendar: wiring.calendar, now: wiring.now)
+                                    calendar: wiring.calendar, now: wiring.now, analytics: wiring.analytics)
         return (mappings, importer)
     }
 

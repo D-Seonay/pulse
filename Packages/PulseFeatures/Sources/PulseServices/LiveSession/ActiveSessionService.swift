@@ -45,6 +45,8 @@ public final class ActiveSessionService: Sendable {
     /// Les douleurs en cours d'année (#245) : les remplaçants proposés évitent les zones des épisodes actifs, et un exercice qui
     /// revient après une douleur guérie repart plus léger. `nil` : seules les douleurs du profil comptent.
     let pains: PainService?
+    /// Anonymous usage statistics: a session started, finished or abandoned (docs/analytics.md).
+    let analytics: any AnalyticsTracking
     let queue = SerialTaskQueue()
     /// L'historique lu par le son des records (#291), gardé pour la séance en cours : une lecture par exercice et par séance,
     /// au lieu d'une à chaque série validée.
@@ -54,7 +56,8 @@ public final class ActiveSessionService: Sendable {
                 settings: any ExerciseSettingsRepository, userExercises: any UserExerciseRepository, records: RecordsService,
                 library: ContentLibrary, restNotifier: any RestTimerNotifying, activity: any SessionActivityControlling,
                 calendar: Calendar, now: @escaping @Sendable () -> Date, health: HealthWorkoutExporter? = nil,
-                sessionPhotos: (any SessionPhotoRepository)? = nil, pains: PainService? = nil) {
+                sessionPhotos: (any SessionPhotoRepository)? = nil, pains: PainService? = nil,
+                analytics: any AnalyticsTracking = NoAnalytics()) {
         self.store = store
         self.workouts = workouts
         self.profiles = profiles
@@ -69,6 +72,7 @@ public final class ActiveSessionService: Sendable {
         self.health = health
         self.sessionPhotos = sessionPhotos
         self.pains = pains
+        self.analytics = analytics
     }
 
     /// La séance en cours, ou `nil` sans snapshot lisible. Un repos fini est effacé, enregistré, et sa notification annulée ;
@@ -129,6 +133,7 @@ public final class ActiveSessionService: Sendable {
                                                                      known: known)
             try await self.save(session, at: session.lastActionAt)
             if !session.isPastEntry { await self.activity.start(Self.activityState(for: session)) }
+            self.analytics.track(.workoutStarted(past: session.isPastEntry, fromProgram: launch.day != nil))
             return session
         }
     }
@@ -315,12 +320,6 @@ public final class ActiveSessionService: Sendable {
         return session
     }
 
-    /// La séance du snapshot, ou `nil` sans snapshot ou s'il est illisible.
-    func loadSession() async throws -> LiveSession? {
-        guard let snapshot = try await store.load() else { return nil }
-        return LiveSession.decode(snapshot.payload)
-    }
-
     /// Lève `alreadyInProgress` si une séance lisible est enregistrée ; efface un snapshot illisible (format inconnu, écriture
     /// corrompue), termine toute Live Activity de séance et annule la notification de repos.
     private func discardUnreadableSnapshot() async throws {
@@ -340,14 +339,20 @@ public final class ActiveSessionService: Sendable {
             throw ActiveSessionError.notStored
         }
     }
+}
+
+extension ActiveSessionService {
+    /// La séance du snapshot, ou `nil` sans snapshot ou s'il est illisible.
+    func loadSession() async throws -> LiveSession? {
+        guard let snapshot = try await store.load() else { return nil }
+        return LiveSession.decode(snapshot.payload)
+    }
 
     /// Les exercices archivés restent connus : une routine ou un historique peut encore les nommer.
     func directory() async throws -> ExerciseDirectory {
         ExerciseDirectory(library: library, userExercises: try await userExercises.all(includeArchived: true))
     }
-}
 
-extension ActiveSessionService {
     /// Les exercices du lancement qui reviennent après une douleur guérie (#245) ; aucun sans service des douleurs.
     func painReturns(recent: [ExerciseReference: [RecentExerciseSession]], at start: Date) async -> Set<ExerciseReference> {
         guard let pains else { return [] }
