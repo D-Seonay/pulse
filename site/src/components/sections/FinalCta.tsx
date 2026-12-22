@@ -14,6 +14,7 @@ export function FinalCta({ locale = "fr" }: { locale?: Locale } = {}) {
   const copy = COPY[locale].finalCta;
   return (
     <section
+      id="telecharger"
       aria-labelledby="final-title"
       className="focus-on-ink relative isolate overflow-clip bg-ink text-paper"
     >

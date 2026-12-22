@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, describe, expect, it } from "vitest";
 import { FAQ, FAQ_EN } from "@/components/sections/faq-data";
 import { FEATURES, FEATURES_EN } from "@/components/sections/features-data";
+import { HOME_SECTIONS } from "@/lib/analytics";
 import { HomePage } from "./HomePage";
 
 /** Le HTML servi d'un accueil, lu comme un document : ce que voit un visiteur sans JavaScript, ou un moteur. */
@@ -28,8 +29,10 @@ describe("HomePage, English version", () => {
 
   it("keeps the same sections and the same anchors as the French page", () => {
     const anchors = (doc: Document) => [...doc.querySelectorAll("section[id]")].map((section) => section.id);
-    expect(anchors(en)).toEqual(["top", "score", "fonctionnalites", "confidentialite", "chiffres", "guides", "faq"]);
+    expect(anchors(en)).toEqual(["top", "score", "fonctionnalites", "confidentialite", "chiffres", "guides", "faq", "telecharger"]);
     expect(anchors(en)).toEqual(anchors(fr));
+    // The section-view funnel follows these anchors, in page order.
+    expect(Object.keys(HOME_SECTIONS)).toEqual(anchors(fr));
     expect(en.querySelectorAll("h2")).toHaveLength(fr.querySelectorAll("h2").length);
   });
 
@@ -74,7 +77,8 @@ describe("HomePage, English version", () => {
     expect(links.length).toBeGreaterThanOrEqual(3);
     for (const link of links) {
       expect(link.getAttribute("href")).toContain("l=en-GB");
-      expect(link.getAttribute("href")).toContain("pt=129703446&ct=site&mt=8");
+      const placement = link.getAttribute("data-umami-event-placement");
+      expect(link.getAttribute("href")).toContain(`pt=129703446&ct=site-${placement}&mt=8`);
       expect(link.getAttribute("aria-label")).toBe("Download Pulse on the App Store");
       expect(link.querySelector("img")?.getAttribute("src")).toBe("/badges/app-store-en.svg");
     }

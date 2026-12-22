@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { AnalyticsOptOut } from "@/components/legal/AnalyticsOptOut";
 import { Email, ExternalLink, Fact, legalLink, Rubrique } from "@/components/legal/LegalParts";
 import { Footer } from "@/components/sections/Footer";
@@ -41,9 +42,16 @@ export default function MentionsLegales() {
               Ce qu&apos;il faut savoir sur qui édite ce site et l&apos;application Pulse, et où ils sont hébergés.
             </p>
             <p className="mt-4 text-[15px] text-muted">
-              <Link href={LEGAL_PATH.en} lang="en" hrefLang="en" className={legalLink}>
+              <TrackedLink
+                href={LEGAL_PATH.en}
+                event="language-switch"
+                eventData={{ to: "en" }}
+                lang="en"
+                hrefLang="en"
+                className={legalLink}
+              >
                 Read this page in English
-              </Link>
+              </TrackedLink>
             </p>
             <div aria-hidden="true" className="legal-dots mt-10 h-3 sm:mt-12" />
           </header>
@@ -51,7 +59,7 @@ export default function MentionsLegales() {
           <Rubrique id="editeur" number={1} title="Éditeur du site et de l'application">
             <dl>
               <Fact label="Éditeur">
-                <ExternalLink href={STUDIO_URL}>Seonay Studio</ExternalLink> (seonay.com)
+                <ExternalLink href={STUDIO_URL} outbound="studio">Seonay Studio</ExternalLink> (seonay.com)
               </Fact>
               <Fact label="Nom commercial du service">Pulse</Fact>
               <Fact label="Siège social">France</Fact>
@@ -65,7 +73,7 @@ export default function MentionsLegales() {
           <Rubrique id="hebergement" number={2} title="Hébergement">
             <p>
               Le site est hébergé par Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, États-Unis (
-              <ExternalLink href="https://vercel.com">vercel.com</ExternalLink>).
+              <ExternalLink href="https://vercel.com" outbound="vercel">vercel.com</ExternalLink>).
             </p>
             <p>
               Les pages Confidentialité et Assistance sont servies par GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr
@@ -90,15 +98,21 @@ export default function MentionsLegales() {
               Ce site ne dépose aucun cookie et n&apos;affiche aucune publicité.
             </p>
             <p>
-              Il mesure son audience avec <ExternalLink href="https://umami.is">Umami</ExternalLink>, un logiciel libre
-              installé sur un serveur que l&apos;éditeur gère lui-même, en France. C&apos;est un outil sans cookie qui ne crée aucun identifiant durable et ne suit pas d&apos;un site à l&apos;autre.
-              Seuls des chiffres agrégés en sortent : pages vues, clics sur le badge de l&apos;App Store, site
-              d&apos;origine, pays, type d&apos;appareil et de navigateur. Ils servent uniquement à savoir combien de personnes découvrent Pulse et par où elles arrivent.
+              Il mesure son audience avec <ExternalLink href="https://umami.is" outbound="umami">Umami</ExternalLink>, un logiciel libre
+              installé sur un serveur que l&apos;éditeur, Seonay Studio, gère lui-même, en France. C&apos;est un outil sans
+              cookie qui ne crée aucun identifiant durable et ne suit pas d&apos;un site à l&apos;autre. Il compte les pages
+              vues, le site d&apos;origine, le pays, le type d&apos;appareil et de navigateur, la langue de la page, la vitesse
+              d&apos;affichage des pages, les clics sur les boutons et les liens (badge de l&apos;App Store, guides, liens vers
+              d&apos;autres sites, changement de langue), les sections de l&apos;accueil vues, la profondeur de défilement, les
+              questions de la FAQ ouvertes et l&apos;usage du simulateur de score, jamais les valeurs choisies. Seuls des
+              chiffres agrégés en sortent. Ils servent uniquement à savoir combien de personnes découvrent Pulse, par où
+              elles arrivent et ce qu&apos;elles lisent.
             </p>
             <p>
               Ton adresse IP sert seulement, au moment de la visite, à en déduire le pays et à reconnaître une même visite :
-              elle n&apos;est pas enregistrée dans les statistiques. Celles-ci sont conservées 6 mois, ne sont transmises à
-              aucun tiers et ne quittent pas l&apos;Union européenne. Cette mesure repose sur l&apos;intérêt légitime de l&apos;éditeur à connaître l&apos;audience de son site.
+              elle n&apos;est pas enregistrée. Aucun tiers ne reçoit ces données : les statistiques restent sur ce serveur,
+              en France. Elles sont conservées 25 mois, puis supprimées automatiquement. Cette mesure repose sur
+              l&apos;intérêt légitime de l&apos;éditeur à connaître l&apos;audience de son site.
             </p>
             <p>
               Tu peux t&apos;y opposer à tout moment. Le bouton ci-dessous enregistre ton choix dans ce navigateur (stockage
@@ -109,7 +123,7 @@ export default function MentionsLegales() {
             <p>
               Comme tout hébergeur, Vercel peut conserver des journaux techniques de connexion, nécessaires au
               fonctionnement du serveur. Ce que l&apos;application fait des données de santé est décrit dans la{" "}
-              <ExternalLink href={PRIVACY_URL}>politique de confidentialité de Pulse</ExternalLink>.
+              <ExternalLink href={PRIVACY_URL} outbound="privacy">politique de confidentialité de Pulse</ExternalLink>.
             </p>
           </Rubrique>
 

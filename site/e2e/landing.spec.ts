@@ -249,7 +249,7 @@ test.describe("English version", () => {
   test("the badge of /en opens the listing in English, and the nav leads back to French", async ({ page }) => {
     await page.goto("/en");
     const badge = page.getByRole("link", { name: "Download Pulse on the App Store" }).first();
-    await expect(badge).toHaveAttribute("href", /id6829265826\?l=en-GB&pt=129703446&ct=site&mt=8$/);
+    await expect(badge).toHaveAttribute("href", /id6829265826\?l=en-GB&pt=129703446&ct=site-(hero|nav|menu|cta)&mt=8$/);
     await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Français" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
@@ -334,5 +334,59 @@ test.describe("guides", () => {
     await page.goto("/guides/surcharge-progressive");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBe(0);
+  });
+});
+
+test.describe("analytics events", () => {
+  // No tracker loads outside Vercel production: a stand-in `window.umami` records what the site sends.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const events: [string, unknown][] = [];
+      Object.assign(window, { __events: events, umami: { track: (name: string, data: unknown) => events.push([name, data]) } });
+    });
+  });
+
+  const events = (page: Page) => page.evaluate(() => (window as unknown as { __events: [string, Record<string, unknown>][] }).__events);
+
+  test("the home page reports its funnel, scroll depth, FAQ questions and the simulator", async ({ page }) => {
+    await page.goto("/");
+    await expect.poll(() => events(page)).toContainEqual(["section-view", { section: "hero" }]);
+
+    await page.getByRole("slider", { name: "Sommeil" }).fill("5");
+    await page.locator("details[data-faq='prix'] summary").click();
+    await scrollToBottom(page);
+
+    await expect.poll(() => events(page)).toEqual(
+      expect.arrayContaining([
+        ["simulator-use", { control: "sleep" }],
+        ["faq-open", { question: "prix" }],
+        ["section-view", { section: "simulator" }],
+        ["section-view", { section: "faq" }],
+        ["section-view", { section: "final-cta" }],
+        ["scroll-depth", { depth: 25 }],
+        ["scroll-depth", { depth: 100 }],
+      ]),
+    );
+    const all = await events(page);
+    // Once each per page load, and the folding of the FAQ after hydration is not counted.
+    expect(all.filter(([name]) => name === "simulator-use")).toHaveLength(1);
+    expect(all.filter(([name]) => name === "faq-open")).toHaveLength(1);
+    expect(all.filter(([name, data]) => name === "scroll-depth" && data.depth === 100)).toHaveLength(1);
+  });
+
+  test("a guide card reports guide-open and still navigates, and the end of the guide is reported", async ({ page }) => {
+    await page.goto("/guides");
+    await page.getByRole("main").getByRole("heading", { level: 2 }).getByRole("link").first().click();
+    await expect(page).toHaveURL(/\/guides\/[a-z-]+$/);
+    const slug = new URL(page.url()).pathname.split("/").pop();
+    // A client-side navigation keeps the page's memory, the event list included.
+    expect(await events(page)).toContainEqual(["guide-open", { slug, placement: "index" }]);
+    await scrollToBottom(page);
+    await expect.poll(() => events(page)).toContainEqual(["guide-read-end", { slug }]);
+  });
+
+  test("the 404 page reports the address that was asked for", async ({ page }) => {
+    await page.goto("/nowhere-to-be-found");
+    await expect.poll(() => events(page)).toContainEqual(["not-found", { path: "/nowhere-to-be-found" }]);
   });
 });

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { AnalyticsOptOut } from "@/components/legal/AnalyticsOptOut";
 import { Email, ExternalLink, Fact, legalLink, Rubrique } from "@/components/legal/LegalParts";
 import { Footer } from "@/components/sections/Footer";
@@ -43,9 +44,16 @@ export default function LegalNotice() {
             </p>
             <p className="mt-4 max-w-[52ch] text-[15px] leading-relaxed text-muted">
               This page is a translation of the{" "}
-              <Link href={LEGAL_PATH.fr} lang="fr" hrefLang="fr" className={legalLink}>
+              <TrackedLink
+                href={LEGAL_PATH.fr}
+                event="language-switch"
+                eventData={{ to: "fr" }}
+                lang="fr"
+                hrefLang="fr"
+                className={legalLink}
+              >
                 French legal notice
-              </Link>
+              </TrackedLink>
               . If the two differ, the French version prevails.
             </p>
             <div aria-hidden="true" className="legal-dots mt-10 h-3 sm:mt-12" />
@@ -54,7 +62,7 @@ export default function LegalNotice() {
           <Rubrique id="publisher" number={1} title="Publisher of the website and the app">
             <dl>
               <Fact label="Publisher">
-                <ExternalLink href={STUDIO_URL}>Seonay Studio</ExternalLink> (seonay.com)
+                <ExternalLink href={STUDIO_URL} outbound="studio">Seonay Studio</ExternalLink> (seonay.com)
               </Fact>
               <Fact label="Trade name of the service">Pulse</Fact>
               <Fact label="Registered office">France</Fact>
@@ -68,7 +76,7 @@ export default function LegalNotice() {
           <Rubrique id="hosting" number={2} title="Hosting">
             <p>
               The website is hosted by Vercel Inc., 340 S Lemon Ave #4133, Walnut, CA 91789, United States (
-              <ExternalLink href="https://vercel.com">vercel.com</ExternalLink>).
+              <ExternalLink href="https://vercel.com" outbound="vercel">vercel.com</ExternalLink>).
             </p>
             <p>
               The Privacy and Support pages are served by GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr St, San
@@ -91,16 +99,20 @@ export default function LegalNotice() {
           <Rubrique id="personal-data" number={4} title="Personal data and cookies">
             <p>This website sets no cookies and shows no ads.</p>
             <p>
-              It measures its audience with <ExternalLink href="https://umami.is">Umami</ExternalLink>, open-source software
-              installed on a server the publisher runs himself, in France. It is a cookieless tool that creates no lasting identifier and does not track you from one site
-              to another. Only aggregated figures come out of it: page views, clicks on the App Store badge, referring
-              site, country, type of device and browser. They are only used to know how many people discover Pulse and
-              where they come from.
+              It measures its audience with <ExternalLink href="https://umami.is" outbound="umami">Umami</ExternalLink>, open-source software
+              installed on a server the publisher, Seonay Studio, runs itself, in France. It is a cookieless tool that
+              creates no lasting identifier and does not track you from one site to another. It counts page views, the
+              referring site, country, type of device and browser, the language of the page, how fast pages load, clicks
+              on buttons and links (App Store badge, guides, links to other sites, language switch), the home page
+              sections viewed, how far down a page you scroll, the FAQ questions opened and use of the score simulator,
+              never the values chosen. Only aggregated figures come out of it. They are only used to know how many people
+              discover Pulse, where they come from and what they read.
             </p>
             <p>
               Your IP address is only used during the visit, to work out the country and recognise a single visit: it is
-              not stored in the statistics. They are kept for 6 months, shared with no third party and never leave the
-              European Union. This measurement relies on the publisher&apos;s legitimate interest in knowing its website&apos;s audience.
+              not stored. No third party receives this data: the statistics stay on this server, in France. They are kept
+              for 25 months, then deleted automatically. This measurement relies on the publisher&apos;s legitimate interest
+              in knowing its website&apos;s audience.
             </p>
             <p>
               You can object to it at any time. The button below saves your choice in this browser (local storage, no
@@ -110,7 +122,7 @@ export default function LegalNotice() {
             <AnalyticsOptOut locale="en" />
             <p>
               Like any host, Vercel may keep technical connection logs, which the server needs to work. What the app does
-              with health data is described in the <ExternalLink href={PRIVACY_URL_EN}>Pulse privacy policy</ExternalLink>
+              with health data is described in the <ExternalLink href={PRIVACY_URL_EN} outbound="privacy">Pulse privacy policy</ExternalLink>
               .
             </p>
           </Rubrique>

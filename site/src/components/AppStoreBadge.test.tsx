@@ -13,7 +13,7 @@ describe("AppStoreBadge", () => {
     const link = screen.getByRole("link", { name: "Télécharger Pulse dans l'App Store" });
     expect(link).toHaveAttribute(
       "href",
-      "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?pt=129703446&ct=site&mt=8",
+      "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?pt=129703446&ct=site-hero&mt=8",
     );
     expect(link).toHaveAttribute("data-umami-event", "app-store");
     expect(link).toHaveAttribute("data-umami-event-placement", "hero");
@@ -25,11 +25,18 @@ describe("AppStoreBadge", () => {
     const link = screen.getByRole("link", { name: "Download Pulse on the App Store" });
     expect(link).toHaveAttribute(
       "href",
-      "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?l=en-GB&pt=129703446&ct=site&mt=8",
+      "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?l=en-GB&pt=129703446&ct=site-hero&mt=8",
     );
     expect(link).toHaveAttribute("data-umami-event", "app-store");
     expect(container.querySelector("img")).toHaveAttribute("src", "/badges/app-store-en.svg");
     expect(screen.queryByRole("link", { name: "Télécharger Pulse dans l'App Store" })).not.toBeInTheDocument();
+  });
+
+  it("names its placement in the App Store Connect campaign, like in the click event", () => {
+    render(<AppStoreBadge live placement="guide" />);
+    const link = screen.getByRole("link", { name: "Télécharger Pulse dans l'App Store" });
+    expect(link.getAttribute("href")).toMatch(/\?pt=129703446&ct=site-guide&mt=8$/);
+    expect(link).toHaveAttribute("data-umami-event-placement", "guide");
   });
 
   it("keeps the French artwork on the French page", () => {

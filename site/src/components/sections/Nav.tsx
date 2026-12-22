@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 import { AppStoreBadge } from "@/components/AppStoreBadge";
+import { eventAttributes } from "@/lib/analytics";
 import { HOME_PATH, type Locale } from "@/lib/i18n";
 import { COPY, linkHref } from "./copy";
 
@@ -110,6 +111,7 @@ export function Nav({
           <li>
             <a
               href={otherLanguageHref ?? HOME_PATH[other.locale]}
+              {...eventAttributes("language-switch", { to: other.locale })}
               lang={other.locale}
               hrefLang={other.locale}
               aria-label={other.label}
@@ -165,6 +167,7 @@ export function Nav({
           <li className="border-b border-rule/70">
             <a
               href={otherLanguageHref ?? HOME_PATH[other.locale]}
+              {...eventAttributes("language-switch", { to: other.locale })}
               lang={other.locale}
               hrefLang={other.locale}
               className={`block py-3.5 font-mono text-[13px] tracking-[0.18em] uppercase ${focusRing}`}

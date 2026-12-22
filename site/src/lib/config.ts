@@ -4,27 +4,31 @@ export const APP_STORE_ID = "6829265826";
 export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id${APP_STORE_ID}`;
 
 // Lien de campagne d'App Store Connect (Analytics › Acquisition › Campaigns) : les téléchargements venus du site y sont
-// comptés sous « site ». Seuls les badges l'utilisent ; les données structurées gardent l'adresse canonique de la fiche.
+// comptés sous « site-<emplacement> » (site-hero, site-nav, site-menu, site-cta, site-guide). Seuls les badges
+// l'utilisent ; les données structurées gardent l'adresse canonique de la fiche.
 // Les paramètres vont sur l'adresse de la fiche française : la forme générée par Apple (/app/apple-store/id…, sans pays)
 // répond 404 dans un navigateur d'ordinateur, alors que celle-ci ouvre la fiche partout et garde pt et ct.
 export const APP_STORE_PROVIDER_TOKEN = "129703446";
-const CAMPAIGN_PARAMETERS = `pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
-export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${CAMPAIGN_PARAMETERS}`;
 
 // La fiche vue depuis la page anglaise : la même fiche, affichée en anglais (`l=en-GB`, la localisation English (U.K.)
 // de docs/app-store/fiche.md §5 ter). L'adresse sans pays (https://apps.apple.com/app/id…) serait plus juste pour un
 // visiteur hors de France, mais elle répond 404 dans un navigateur d'ordinateur tant que l'app n'est pas dans le store
 // américain (issue #193, vérifié le 6 décembre 2026) : à reprendre une fois #193 réglée.
 export const APP_STORE_URL_EN = `${APP_STORE_URL}?l=en-GB`;
-export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}&${CAMPAIGN_PARAMETERS}`;
 
 /** L'adresse canonique de la fiche, pour les données structurées. */
 export const APP_STORE_URLS: Record<Locale, string> = { fr: APP_STORE_URL, en: APP_STORE_URL_EN };
-/** L'adresse des badges, avec les paramètres de campagne. */
-export const APP_STORE_CAMPAIGN_URLS: Record<Locale, string> = {
-  fr: APP_STORE_CAMPAIGN_URL,
-  en: APP_STORE_CAMPAIGN_URL_EN,
-};
+
+/** Where an App Store badge sits on the site. Each placement is its own App Store Connect campaign. */
+export const APP_STORE_PLACEMENTS = ["hero", "nav", "menu", "cta", "guide"] as const;
+export type AppStorePlacement = (typeof APP_STORE_PLACEMENTS)[number];
+
+/** The badge's address: the listing in the page's language, with the campaign parameters of its placement. */
+export function appStoreCampaignUrl(locale: Locale, placement: AppStorePlacement): string {
+  const listing = APP_STORE_URLS[locale];
+  const campaign = `pt=${APP_STORE_PROVIDER_TOKEN}&ct=site-${placement}&mt=8`;
+  return `${listing}${listing.includes("?") ? "&" : "?"}${campaign}`;
+}
 
 // Apple a approuvé l'app le 2026-11-24 : le badge est un vrai lien vers la fiche.
 export const APP_STORE_LIVE = true;

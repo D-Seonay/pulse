@@ -25,7 +25,7 @@ export function GuidesTeaser({ locale = "fr" }: { locale?: Locale } = {}) {
         <ul className="mt-12 grid gap-5 md:grid-cols-3">
           {featured.map((guide) => (
             <li key={guide.slug}>
-              <GuideCard guide={guide} />
+              <GuideCard guide={guide} placement="home" />
             </li>
           ))}
         </ul>

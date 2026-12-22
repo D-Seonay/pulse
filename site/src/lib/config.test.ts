@@ -3,7 +3,8 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   analyticsEnabled,
-  APP_STORE_CAMPAIGN_URLS,
+  APP_STORE_PLACEMENTS,
+  appStoreCampaignUrl,
   APP_STORE_URLS,
   assertPublishable,
   PRIVACY_PATH,
@@ -51,11 +52,23 @@ describe("App Store addresses", () => {
   it("opens the same listing in each language, with the campaign parameters on the badges only", () => {
     expect(APP_STORE_URLS.fr).toBe("https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826");
     expect(APP_STORE_URLS.en).toBe(`${APP_STORE_URLS.fr}?l=en-GB`);
-    expect(APP_STORE_CAMPAIGN_URLS.fr).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=site&mt=8`);
-    expect(APP_STORE_CAMPAIGN_URLS.en).toBe(`${APP_STORE_URLS.fr}?l=en-GB&pt=129703446&ct=site&mt=8`);
+    expect(appStoreCampaignUrl("fr", "hero")).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=site-hero&mt=8`);
+    expect(appStoreCampaignUrl("en", "hero")).toBe(`${APP_STORE_URLS.fr}?l=en-GB&pt=129703446&ct=site-hero&mt=8`);
+  });
+
+  it("gives each badge placement its own App Store Connect campaign", () => {
+    expect(APP_STORE_PLACEMENTS).toEqual(["hero", "nav", "menu", "cta", "guide"]);
+    for (const placement of APP_STORE_PLACEMENTS) {
+      expect(appStoreCampaignUrl("fr", placement)).toMatch(new RegExp(`\\?pt=129703446&ct=site-${placement}&mt=8$`));
+      expect(appStoreCampaignUrl("en", placement)).toMatch(new RegExp(`\\?l=en-GB&pt=129703446&ct=site-${placement}&mt=8$`));
+    }
   });
   it("never sends a visitor to the American or British store, where the app is not published yet (#193)", () => {
-    for (const url of [...Object.values(APP_STORE_URLS), ...Object.values(APP_STORE_CAMPAIGN_URLS)]) {
+    const badges = APP_STORE_PLACEMENTS.flatMap((placement) => [
+      appStoreCampaignUrl("fr", placement),
+      appStoreCampaignUrl("en", placement),
+    ]);
+    for (const url of [...Object.values(APP_STORE_URLS), ...badges]) {
       expect(url).not.toMatch(/apps\.apple\.com\/(us|gb)\//);
     }
   });

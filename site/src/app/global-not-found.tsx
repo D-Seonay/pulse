@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SITE_URL } from "@/lib/config";
 import { HOME_PATH } from "@/lib/i18n";
+import { NotFoundEvent } from "@/components/analytics/NotFoundEvent";
 import { SiteDocument } from "@/components/SiteDocument";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
@@ -72,6 +73,7 @@ export default function GlobalNotFound() {
         </div>
       </main>
       <Footer anchorBase="/" />
+      <NotFoundEvent />
     </SiteDocument>
   );
 }

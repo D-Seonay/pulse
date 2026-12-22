@@ -8,6 +8,7 @@ import { Grain } from "@/components/visual/Grain";
 import { HalftoneField } from "@/components/visual/HalftoneField";
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
 import { ScoreDial, clampScore } from "@/components/visual/ScoreDial";
+import { track, type SimulatorControl } from "@/lib/analytics";
 import type { Locale } from "@/lib/i18n";
 import {
   CATEGORY_LABELS,
@@ -26,6 +27,9 @@ import { COPY, type SiteCopy } from "./copy";
 type SimulatorCopy = SiteCopy["simulator"];
 
 const INITIAL: SimulatorInput = { sleepHours: 7.5, hrvPercent: -5, rhrDeltaBpm: 2 };
+
+/** The slider named in the `simulator-use` event: which one the visitor reached for first, never its value. */
+const CONTROLS: Record<keyof SimulatorInput, SimulatorControl> = { sleepHours: "sleep", hrvPercent: "hrv", rhrDeltaBpm: "rhr" };
 
 /** The needle: a quick spring with a little overshoot, like RecoveryGauge's reveal but snappier for dragging. */
 const NEEDLE_SPRING: SpringConfig = { stiffness: 90, damping: 13 };
@@ -396,7 +400,14 @@ export function ScoreSimulator({ locale = "fr" }: { locale?: Locale } = {}) {
     return () => window.clearTimeout(id);
   }, [settled]);
 
-  const set = (key: keyof SimulatorInput) => (value: number) => setInput((current) => ({ ...current, [key]: value }));
+  const used = useRef(false);
+  const set = (key: keyof SimulatorInput) => (value: number) => {
+    if (!used.current) {
+      used.current = true;
+      track("simulator-use", { control: CONTROLS[key] });
+    }
+    setInput((current) => ({ ...current, [key]: value }));
+  };
 
   return (
     <section id="score" aria-labelledby="score-title" className="relative isolate overflow-clip border-b border-rule">

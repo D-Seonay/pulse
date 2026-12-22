@@ -28,6 +28,8 @@ const mono = JetBrains_Mono({
 
 /**
  * Le document commun aux deux langues : `<html lang>`, les polices, la feuille de style et la mesure d'audience.
+ * The tracker tags every page view and event with the page's language (`data-tag`, to split fr and en) and sends
+ * each page's Core Web Vitals (`data-performance`: LCP, INP, CLS, FCP, TTFB).
  * Chaque langue a sa mise en page racine (`app/(fr)/layout.tsx`, `app/(en)/layout.tsx`), seule façon de servir un
  * attribut `lang` juste dans le HTML de chaque page ; la page 404 l'utilise aussi (`app/global-not-found.tsx`).
  */
@@ -41,6 +43,8 @@ export function SiteDocument({ locale, children }: { locale: Locale; children: R
             src={UMAMI_SCRIPT_URL}
             data-website-id={UMAMI_WEBSITE_ID}
             data-domains={new URL(SITE_URL).hostname}
+            data-tag={locale}
+            data-performance="true"
             strategy="afterInteractive"
           />
         )}

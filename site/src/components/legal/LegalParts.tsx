@@ -1,13 +1,21 @@
 import type { ReactNode } from "react";
+import { eventAttributes, type OutboundTarget } from "@/lib/analytics";
 import { CONTACT_EMAIL } from "@/lib/config";
 
 /** The pieces shared by the legal notice in French (/mentions-legales) and in English (/en/legal). */
 export const legalLink =
   "focus-ring rounded-sm underline decoration-rule decoration-2 underline-offset-[5px] transition-colors hover:decoration-ink";
 
-export function ExternalLink({ href, children }: { href: string; children: ReactNode }) {
+/** A link that opens in a new tab, counted as an `outbound-link` event toward `outbound`. */
+export function ExternalLink({ href, outbound, children }: { href: string; outbound: OutboundTarget; children: ReactNode }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={legalLink}>
+    <a
+      href={href}
+      {...eventAttributes("outbound-link", { target: outbound })}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={legalLink}
+    >
       {children}
     </a>
   );
@@ -16,7 +24,7 @@ export function ExternalLink({ href, children }: { href: string; children: React
 /** The address of the publisher, or an honest placeholder until CONTACT_EMAIL is set. */
 export function Email({ placeholder }: { placeholder: string }) {
   return CONTACT_EMAIL ? (
-    <a href={`mailto:${CONTACT_EMAIL}`} className={legalLink}>
+    <a href={`mailto:${CONTACT_EMAIL}`} {...eventAttributes("outbound-link", { target: "contact" })} className={legalLink}>
       {CONTACT_EMAIL}
     </a>
   ) : (

@@ -1,10 +1,14 @@
 import Link from "next/link";
 import { AppStoreBadge } from "@/components/AppStoreBadge";
+import { ScrollDepth } from "@/components/analytics/ScrollDepth";
+import { SeenOnce } from "@/components/analytics/SeenOnce";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { Grain } from "@/components/visual/Grain";
 import { formatGuideDate, guideByKey, GUIDES_PATHS, guidePath, translationOf, type Guide } from "@/guides";
 import { GUIDE_COPY } from "@/guides/copy";
+import { eventAttributes, type GuidePlacement } from "@/lib/analytics";
 import { SITE_URL } from "@/lib/config";
 import { guideJsonLd } from "@/lib/guide-seo";
 import { HOME_PATH, type Locale } from "@/lib/i18n";
@@ -50,18 +54,31 @@ export function Breadcrumb({ locale, current }: { locale: Locale; current?: stri
   );
 }
 
-/** Une carte vers un guide : son titre et sa description, toute la carte cliquable. */
-export function GuideCard({ guide, headingLevel = "h3" }: { guide: Guide; headingLevel?: "h2" | "h3" }) {
+/**
+ * Une carte vers un guide : son titre et sa description, toute la carte cliquable.
+ * `placement` goes with the `guide-open` event, to tell which list the visitor picked the guide from.
+ */
+export function GuideCard({
+  guide,
+  placement,
+  headingLevel = "h3",
+}: {
+  guide: Guide;
+  placement: GuidePlacement;
+  headingLevel?: "h2" | "h3";
+}) {
   const Heading = headingLevel;
   return (
     <article className="group relative flex h-full flex-col rounded-[18px] border border-rule bg-card p-6 transition-colors hover:border-ink/40">
       <Heading className="font-display text-[1.35rem] leading-[1.1] font-black tracking-[-0.03em] text-balance">
-        <Link
+        <TrackedLink
           href={guidePath(guide.slug, guide.locale)}
+          event="guide-open"
+          eventData={{ slug: guide.slug, placement }}
           className="focus-ring rounded-sm after:absolute after:inset-0 after:content-['']"
         >
           {guide.title}
-        </Link>
+        </TrackedLink>
       </Heading>
       <p className="mt-3 flex-1 text-[15px] leading-relaxed text-muted">{guide.description}</p>
       <p aria-hidden="true" className="mt-5 font-mono text-[11px] tracking-[0.14em] text-ink/70 uppercase">
@@ -182,7 +199,13 @@ export function GuideArticle({ guide }: { guide: Guide }) {
                 <ol className="mt-4 grid list-decimal gap-3 pl-5 text-[14px] leading-relaxed text-muted marker:font-mono">
                   {guide.sources.map((source) => (
                     <li key={source.url}>
-                      <a href={source.url} target="_blank" rel="noopener noreferrer" className={guideLink}>
+                      <a
+                        href={source.url}
+                        {...eventAttributes("outbound-link", { target: "guide-source" })}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={guideLink}
+                      >
                         {source.label}
                         {/* Le lien ouvre un nouvel onglet, comme les autres liens « ↗ » du site. */}
                         <span aria-hidden="true"> ↗</span>
@@ -192,6 +215,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
                 </ol>
                 <p className="mt-8 text-[14px] leading-relaxed text-muted">{copy.disclaimer}</p>
               </section>
+              <SeenOnce event="guide-read-end" eventData={{ slug: guide.slug }} />
             </article>
           </div>
 
@@ -206,7 +230,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
               <ul className="mt-8 grid gap-5 md:grid-cols-3">
                 {related.map((entry) => (
                   <li key={entry.slug}>
-                    <GuideCard guide={entry} />
+                    <GuideCard guide={entry} placement="related" />
                   </li>
                 ))}
               </ul>
@@ -220,6 +244,7 @@ export function GuideArticle({ guide }: { guide: Guide }) {
         </div>
       </main>
       <Footer anchorBase={HOME_PATH[locale]} locale={locale} otherLanguageHref={otherLanguageHref} />
+      <ScrollDepth />
     </>
   );
 }

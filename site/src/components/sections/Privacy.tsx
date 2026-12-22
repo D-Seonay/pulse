@@ -1,4 +1,5 @@
 import { RegistrationMarks } from "@/components/visual/RegistrationMarks";
+import { eventAttributes } from "@/lib/analytics";
 import { PRIVACY_PATH } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 import { COPY } from "./copy";
@@ -38,6 +39,7 @@ export function Privacy({ locale = "fr" }: { locale?: Locale } = {}) {
           </p>
           <a
             href={PRIVACY_PATH[locale]}
+            {...eventAttributes("outbound-link", { target: "privacy" })}
             target="_blank"
             rel="noopener noreferrer"
             className="focus-ring mt-8 inline-block rounded-sm text-[15px] font-medium text-paper underline decoration-paper/30 decoration-2 underline-offset-[6px] transition-colors hover:decoration-paper"

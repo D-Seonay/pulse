@@ -1,4 +1,5 @@
 import { FaqCollapse } from "@/components/visual/FaqCollapse";
+import { eventAttributes } from "@/lib/analytics";
 import { SUPPORT_PATH } from "@/lib/config";
 import type { Locale } from "@/lib/i18n";
 import { COPY } from "./copy";
@@ -42,6 +43,7 @@ export function Faq({ locale = "fr" }: { locale?: Locale } = {}) {
           </p>
           <a
             href={SUPPORT_PATH[locale]}
+            {...eventAttributes("outbound-link", { target: "support" })}
             target="_blank"
             rel="noopener noreferrer"
             className="focus-ring mt-7 inline-block rounded-sm text-[15px] font-medium text-ink underline decoration-rule decoration-2 underline-offset-[6px] transition-colors hover:decoration-ink"
@@ -52,7 +54,7 @@ export function Faq({ locale = "fr" }: { locale?: Locale } = {}) {
 
         <FaqCollapse className="faq-list">
           {faqFor(locale).map((entry) => (
-            <details key={entry.id} id={`faq-${entry.id}`} className="faq-item" open>
+            <details key={entry.id} id={`faq-${entry.id}`} data-faq={entry.id} className="faq-item" open>
               <summary className="faq-summary">
                 <span className="faq-question">{entry.question}</span>
                 <DotPlus />
