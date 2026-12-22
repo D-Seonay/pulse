@@ -62,6 +62,10 @@ public struct ProfileEnvironment: Sendable {
     public var cycle: CycleTracking?
     /// Le bilan de l'année ; `nil` : la ligne « Ton année » n'apparaît pas.
     public var yearReview: YearReviewService?
+    /// Anonymous usage statistics: the Settings screens viewed (docs/analytics.md). None by default.
+    public var analytics: any AnalyticsTracking
+    /// "Share anonymous usage statistics", per device, on the About page of Settings.
+    public var analyticsPreferences: any AnalyticsPreferencesStore
 
     /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
     public var offersBodyPhotos: Bool {
@@ -82,8 +86,12 @@ public struct ProfileEnvironment: Sendable {
                 checkInReminders: CheckInReminderService? = nil, weekReviewReminders: WeekReviewReminders? = nil,
                 cloudSync: any CloudSyncMonitoring = NoCloudSync(),
                 restSounds: any RestSoundPreferencesStore = InMemoryRestSoundPreferencesStore(), pains: PainService? = nil,
-                cycle: CycleTracking? = nil, yearReview: YearReviewService? = nil) {
+                cycle: CycleTracking? = nil, yearReview: YearReviewService? = nil,
+                analytics: any AnalyticsTracking = NoAnalytics(),
+                analyticsPreferences: any AnalyticsPreferencesStore = InMemoryAnalyticsPreferencesStore()) {
         self.yearReview = yearReview
+        self.analytics = analytics
+        self.analyticsPreferences = analyticsPreferences
         self.profile = profile
         self.body = body
         self.settings = settings

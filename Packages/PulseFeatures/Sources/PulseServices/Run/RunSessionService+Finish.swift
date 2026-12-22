@@ -43,6 +43,7 @@ extension RunSessionService {
         let recap = try await persist(draft, builder: builder, end: end, healthKitID: health.workoutID)
         try? await drafts.clear()
         endSnapshots()
+        analytics.track(.runCompleted)
         return recap
     }
 
@@ -88,6 +89,7 @@ extension RunSessionService {
         let recap = try await persist(draft, builder: builder, end: end, healthKitID: draft.healthWrite.workoutID)
         try? await drafts.clear()
         endSnapshots()
+        analytics.track(.runCompleted)
         return recap
     }
 

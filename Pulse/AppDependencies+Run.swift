@@ -61,7 +61,7 @@ extension AppDependencies {
                 activity: adapters.activity, reminders: adapters.reminders,
                 drafts: SwiftDataRunDraftStore(modelContainer: container), workouts: workouts, tracks: tracks,
                 profiles: profiles, preferences: preferences, spokenText: RunText.spokenText(for:), now: wiring.now,
-                calendar: wiring.calendar, bestEfforts: bestEfforts)
+                calendar: wiring.calendar, bestEfforts: bestEfforts, analytics: wiring.analytics)
             self.tracks = tracks
             self.preferences = preferences
             self.bestEfforts = bestEfforts

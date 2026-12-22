@@ -8,3 +8,10 @@ public enum OnboardingStep: Int, CaseIterable, Sendable {
     case program
     case calibration
 }
+
+extension OnboardingStep {
+    /// The step's name in usage statistics: "welcome", "health"… (docs/analytics.md).
+    var analyticsName: String {
+        String(describing: self)
+    }
+}

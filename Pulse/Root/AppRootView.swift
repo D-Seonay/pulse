@@ -31,6 +31,10 @@ struct AppRootView: View {
             .environment(\.muscleMapFigure, model.muscleMapFigure)
             .task { await model.load() }
             .onOpenURL { AppLink(url: $0).map(router.open) }
+            // Anonymous usage statistics: each return to the foreground, the launch included (docs/analytics.md).
+            .onChange(of: scenePhase, initial: true) { _, phase in
+                if phase == .active { model.dependencies.reportAppOpen() }
+            }
             .onChange(of: scenePhase) { _, phase in
                 // En quittant l'app, Siri reçoit les noms des compléments, peut-être modifiés, pour « J'ai pris ma créatine ».
                 if phase == .background { PulseShortcuts.updateAppShortcutParameters() }

@@ -68,6 +68,9 @@ struct MainTabView: View {
         .alert(run.errorMessage ?? "", isPresented: isShowingRunError(presented: false)) {
             Button(String(localized: "OK")) { run.errorMessage = nil }
         }
+        .modifier(AnalyticsScreens(analytics: dependencies.analytics.tracker, tab: router.selectedTab,
+                                   isLiveSessionPresented: liveSession.isPresented, isRunPresented: run.isPresented,
+                                   isWeekReviewPresented: router.weekReview != nil))
     }
 
     /// Les bandeaux « Reprendre », les onglets et le plein écran de la séance en direct.

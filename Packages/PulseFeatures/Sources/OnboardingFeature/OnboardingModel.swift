@@ -74,6 +74,7 @@ public final class OnboardingModel {
             profile = stored
         }
         step = environment.stepStore.load() ?? .welcome
+        environment.analytics.track(.onboardingScreen(step.analyticsName))
         if step == .profile, let hints = try? await environment.health.profileHints() {
             // Les propositions d'Apple Santé n'ont pas été enregistrées : on les relit à la reprise.
             prefill(from: hints)
@@ -95,6 +96,7 @@ public final class OnboardingModel {
         environment.stepStore.clear()
         profile = restored
         isFinished = true
+        environment.analytics.track(.onboardingRestored)
         return true
     }
 
@@ -103,6 +105,7 @@ public final class OnboardingModel {
     public func begin() async {
         guard hasStarted else { return }
         errorMessage = nil
+        environment.analytics.track(.onboardingStarted)
         await advance(to: .health)
     }
 
@@ -114,8 +117,10 @@ public final class OnboardingModel {
             try await environment.health.requestAuthorization()
             // La demande est faite : iOS liste désormais Pulse dans Réglages › Santé, quoi que la personne ait répondu.
             environment.once.record(.healthAccessRequest)
+            environment.analytics.track(.healthPermission(.requested, source: .onboarding))
             hints = try? await environment.health.profileHints()
         } catch {
+            environment.analytics.track(.healthPermission(.failed, source: .onboarding))
             errorMessage = String(localized: "Pulse n'a pas pu accéder à Apple Santé. Tu peux continuer sans.", bundle: .module)
         }
         // Le brouillon est enregistré avant de recevoir les propositions : elles restent en mémoire jusqu'à la validation.
@@ -128,6 +133,7 @@ public final class OnboardingModel {
     public func skipHealth() async {
         errorMessage = nil
         healthSkipped = true
+        environment.analytics.track(.healthPermission(.skipped, source: .onboarding))
         await advance(to: .profile)
     }
 
@@ -215,6 +221,8 @@ public final class OnboardingModel {
         }
         environment.stepStore.clear()
         isFinished = true
+        environment.analytics.track(.onboardingCompleted(customProgram: profile.activeProgramID == nil,
+                                                         morningNotification: notifyWhenScoreReady))
     }
 
     public func goBack() {
@@ -227,6 +235,7 @@ public final class OnboardingModel {
         }
         step = previous
         environment.stepStore.save(previous)
+        environment.analytics.track(.onboardingScreen(previous.analyticsName))
     }
 
     // MARK: - Interne
@@ -237,6 +246,8 @@ public final class OnboardingModel {
         guard await saveDraft() else { return false }
         step = next
         environment.stepStore.save(next)
+        environment.analytics.track(.onboardingScreen(next.analyticsName))
+        environment.analytics.track(.onboardingStep(next.analyticsName))
         return true
     }
 

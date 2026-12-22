@@ -24,14 +24,15 @@ extension AppDependencies {
     func onboardingEnvironment() -> OnboardingEnvironment {
         OnboardingEnvironment(profiles: profiles, programs: programs, health: healthSource, nightHistory: nightHistory,
                               scores: scores, notifications: notifications, library: content, stepStore: onboardingSteps,
-                              calendar: calendar, now: now, once: once, train: trainEnvironment())
+                              calendar: calendar, now: now, once: once, train: trainEnvironment(), analytics: analytics.tracker)
     }
 
     /// « Connecter Apple Santé » (Paramètres, bannière du check-in) : la demande d'accès de l'onboarding, retenue dans les mêmes
     /// préférences. Comme à la fin de l'onboarding, les observateurs lancés au démarrage, avant l'accès, sont relancés.
     var healthAccess: HealthAccess {
         let delivery = backgroundDelivery
-        return HealthAccess(source: healthSource, cache: healthCache, once: once, afterRequest: { delivery?.restart() })
+        return HealthAccess(source: healthSource, cache: healthCache, once: once, afterRequest: { delivery?.restart() },
+                            analytics: analytics.tracker)
     }
 
     /// Les autres entraînements d'Apple Santé (natation, HIIT, sport…), lus dans le cache : la charge de l'accueil et des Stats,
@@ -49,7 +50,8 @@ extension AppDependencies {
                          nights: NightDetailService(cache: healthCache, profiles: profiles, calendar: calendar, now: now),
                          healthAccess: healthAccess, activities: healthActivities, checkInReminders: checkInReminders,
                          journal: journal(), planning: planning, catchUpDismissals: catchUpDismissals, pains: pains,
-                         blockReviewDismissals: blockReviewDismissals, runEfforts: run.bestEfforts, onDataChanged: onDataChanged)
+                         blockReviewDismissals: blockReviewDismissals, runEfforts: run.bestEfforts, onDataChanged: onDataChanged,
+                         analytics: analytics.tracker)
     }
 
     /// Le seul chemin vers le journal du soir : la carte de l'accueil, le carnet et les écarts tags ↔ biométrie. Sans état :
@@ -130,7 +132,7 @@ extension AppDependencies {
             train: trainEnvironment(onDataChanged: onDataChanged),
             sleepPlan: { await bedtime.plan() }, healthAccess: healthAccess, checkInReminders: checkInReminders,
             weekReviewReminders: weekReviewReminders, cloudSync: cloudSync, restSounds: restSounds, pains: pains,
-            cycle: cycle, yearReview: yearReview())
+            cycle: cycle, yearReview: yearReview(), analytics: analytics.tracker, analyticsPreferences: analytics.preferences)
     }
 
     /// « 1.0.2 (14) » : l'export et l'écran « À propos ».
@@ -189,7 +191,7 @@ extension AppDependencies {
     func pastSessionEnvironment() -> LiveSessionEnvironment {
         let service = ActiveSessionService.pastSessions(
             workouts: workouts, profiles: profiles, settings: exerciseSettings, userExercises: userExercises, records: records,
-            library: content, calendar: calendar, now: now, health: liveSession.health)
+            library: content, calendar: calendar, now: now, health: liveSession.health, analytics: analytics.tracker)
         return LiveSessionEnvironment(service: service, train: trainEnvironment(), notifications: liveSessionNotifications,
                                       calendar: calendar, now: now)
     }

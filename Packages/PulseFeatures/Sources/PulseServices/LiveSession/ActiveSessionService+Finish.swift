@@ -60,6 +60,8 @@ extension ActiveSessionService {
             let saved = try await self.write(session.workoutSession(status: .completed, endedAt: endedAt,
                                                                      overallRPE: overallRPE, note: note, savedAt: self.now()))
             try await self.clearSession()
+            self.analytics.track(.workoutCompleted(past: session.isPastEntry, exercises: Set(saved.sets.map(\.exercise)).count,
+                                                   sets: saved.sets.count))
             return await self.health?.export(saved) ?? saved
         }
     }
@@ -104,6 +106,7 @@ extension ActiveSessionService {
                 await self.discardPhotos(of: session.id)
             }
             try await self.clearSession()
+            self.analytics.track(.workoutAbandoned(past: session.isPastEntry))
             return abandoned
         }
     }

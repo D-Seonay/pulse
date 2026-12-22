@@ -64,7 +64,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Sendable {
         case .sleep: SleepSettingsSection.settings
         case .notifications: NotificationSettingsSection.settings
         case .display: DisplaySettingsSection.settings + TipsSettingsSection.settings
-        case .about: AboutSettingsSection.settings
+        case .about: AboutSettingsSection.settings + UsageStatisticsSection.settings
         }
     }
 
@@ -121,5 +121,5 @@ enum SettingID: String, CaseIterable, Sendable {
     // Affichage
     case appearance, theme, weightUnit, language, reviewTips
     // À propos
-    case version, rateApp, licences, diagnostics, medicalNotice
+    case version, rateApp, licences, diagnostics, medicalNotice, usageStatistics
 }
