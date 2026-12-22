@@ -82,8 +82,7 @@ export function ContactSheet({ className, locale = "fr" }: { className?: string;
         <span aria-hidden="true" className="crop-mark -bottom-4 -left-4 -scale-y-100" />
         <span aria-hidden="true" className="crop-mark -right-4 -bottom-4 -scale-100" />
 
-        {/* La pellicule reste celle du mode clair, sombre de toute façon (globals.css, .scheme-light). */}
-        <div className="film-strip scheme-light">
+        <div className="film-strip">
           <div aria-hidden="true" className="film-perfs" />
           <ol className="film-frames">
             {frames.map((frame, index) => {

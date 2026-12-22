@@ -8,7 +8,7 @@ import { cellForViewport, dotRadius, gridFor } from "@/lib/halftone";
 /** L'encre du papier clair, quand le jeton --color-ink est illisible (tests, CSS pas encore chargée). */
 const INK = "#141414";
 
-/** La couleur des points : l'encre de la page, lue sur le canevas, pour suivre le mode sombre (globals.css). */
+/** La couleur des points : l'encre de la page, lue sur le canevas (globals.css). */
 function inkOf(canvas: HTMLCanvasElement): string {
   return getComputedStyle(canvas).getPropertyValue("--color-ink").trim() || INK;
 }
@@ -30,7 +30,7 @@ type FieldState = {
   eased: { x: number; y: number };
   /** 0 (pointer gone) to 1 (pointer here), eased. */
   presence: number;
-  /** La couleur des points, relue à chaque redimensionnement et quand le mode clair ou sombre change. */
+  /** La couleur des points, relue à chaque redimensionnement. */
   color: string;
 };
 
@@ -151,23 +151,13 @@ export function HalftoneField({ light, ink, interactive = false, className }: Ha
     };
 
     resize();
-    // Le visiteur passe en mode sombre (ou en sort) : les points prennent la nouvelle encre.
-    const scheme = window.matchMedia?.("(prefers-color-scheme: dark)");
-    scheme?.addEventListener?.("change", redraw);
-    const stopScheme = () => scheme?.removeEventListener?.("change", redraw);
     if (typeof ResizeObserver !== "undefined") {
       const observer = new ResizeObserver(redraw);
       observer.observe(canvas);
-      return () => {
-        observer.disconnect();
-        stopScheme();
-      };
+      return () => observer.disconnect();
     }
     window.addEventListener("resize", redraw);
-    return () => {
-      window.removeEventListener("resize", redraw);
-      stopScheme();
-    };
+    return () => window.removeEventListener("resize", redraw);
   }, []);
 
   // One paint whenever the inputs change. While looping, the loop repaints anyway.

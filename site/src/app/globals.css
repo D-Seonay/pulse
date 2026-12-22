@@ -5,7 +5,7 @@
   --color-ink: #141414;
   --color-muted: #68655f;
   --color-rule: #cfc9bc;
-  /* Le rouge posé sur l'encre (les fonds sombres) : celui de l'app en mode sombre, 5,6:1 sur #141414. */
+  /* Le rouge posé sur l'encre (les sections sombres), 5,6:1 sur #141414. */
   --color-signal: #ff4f2e;
   /*
    * Le rouge posé sur le papier : celui de l'app en mode clair, 4,96:1 sur le papier. #ff4f2e n'y donne que 2,78:1,
@@ -27,58 +27,12 @@
 }
 
 :root {
-  color-scheme: light dark;
-}
-
-/*
- * Mode sombre : le noir de l'app la nuit. Le papier devient le fond noir, l'encre le texte clair, et les deux rouges
- * s'échangent : sur le noir, le rouge du mode sombre de l'app (6,4:1), sur ce qui est « encre » (un bouton clair),
- * celui du mode clair (5,3:1 sur #f4f4f1). Contrastes calculés à la main, tous au-dessus de 4,5:1 pour le texte et de
- * 3:1 pour les éléments graphiques ; les filets restent décoratifs, comme en clair.
- */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #000;
-    --color-ink: #f4f4f1;
-    --color-muted: #a2a2a0;
-    --color-rule: #2c2c2e;
-    --color-signal: #c02b08;
-    --color-signal-paper: #ff4f2e;
-    --color-card: #1a1a1c;
-  }
-
-  /*
-   * Les sections d'encre (confidentialité, appel final, pied de page, encadré des guides) et la nuit du hero restent
-   * sombres : une surface de l'app (#0e0e0f) au texte clair, avec le rouge du mode sombre.
-   */
-  .focus-on-ink,
-  .dev-night {
-    --color-ink: #0e0e0f;
-    --color-paper: #f4f4f1;
-    --color-signal: #ff4f2e;
-  }
-}
-
-/*
- * Ce qui montre l'app telle qu'elle est en mode clair ne bascule pas : l'écran d'un iPhone (les captures, prises en
- * clair, et les écrans dessinés qui leur répondent) et la bande de film de la planche contact gardent les couleurs du
- * papier, quel que soit le réglage du visiteur. Mêmes valeurs que @theme.
- */
-.scheme-light {
-  --color-paper: #efece5;
-  --color-ink: #141414;
-  --color-muted: #68655f;
-  --color-rule: #cfc9bc;
-  --color-signal: #ff4f2e;
-  --color-signal-paper: #c02b08;
-  --color-card: #fbfaf7;
   color-scheme: light;
 }
 
 /*
- * Un seul style de focus pour tout le site : un anneau d'encre sur le papier, dans les deux modes ; sur les sections
- * d'encre (.focus-on-ink), le rouge, 5,6:1 sur #141414 et 5,9:1 sur la surface sombre. Le décalage se règle par
- * élément avec --focus-offset.
+ * Un seul style de focus pour tout le site : un anneau d'encre sur le papier ; sur les sections d'encre
+ * (.focus-on-ink), le rouge, 5,6:1 sur #141414. Le décalage se règle par élément avec --focus-offset.
  */
 .focus-ring:focus-visible {
   outline: 2px solid var(--focus-color, var(--color-ink));
@@ -496,15 +450,9 @@ html {
   mask-image: linear-gradient(to bottom, #000 38%, transparent 74%);
 }
 
-/* Le gris de fatigue du cadran (PulsePalette) ; en sombre, le texte secondaire. */
+/* Le gris de fatigue du cadran (PulsePalette). */
 :root {
   --color-fatigue: #6d6a64;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-fatigue: var(--color-muted);
-  }
 }
 
 /* Each tick and dot of the dial lights on its own as the needle passes it. */

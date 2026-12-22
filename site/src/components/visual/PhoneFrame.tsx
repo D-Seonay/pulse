@@ -52,8 +52,8 @@ export function PhoneFrame({
       {/* Black bezel. */}
       <div aria-hidden="true" className="absolute inset-[1.1cqw] rounded-[15.8cqw] bg-[#050505]" />
 
-      {/* Screen. Toujours en clair, comme les captures (globals.css, .scheme-light). */}
-      <div className="scheme-light absolute overflow-hidden rounded-[13.6cqw] bg-ink" style={{ inset: `${BEZEL}cqw` }}>
+      {/* Screen. */}
+      <div className="absolute overflow-hidden rounded-[13.6cqw] bg-ink" style={{ inset: `${BEZEL}cqw` }}>
         {src === undefined ? (
           children
         ) : (
