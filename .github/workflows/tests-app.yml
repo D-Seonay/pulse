@@ -31,13 +31,16 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
       - name: Plan PulseUnit
         run: scripts/run-simulator-tests.sh PulseUnit "$RUNNER_TEMP/unit"
-      # actions/upload-artifact v7.0.2, pinned by SHA.
-      - name: Keep the logs and the result bundle
+      # actions/upload-artifact v7.0.2, pinned by SHA. The logs and the summary only: the result bundle of 4,600 tests
+      # weighs over 200 MB and says nothing more than they do.
+      - name: Keep the logs
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: unit-tests
-          path: ${{ runner.temp }}/unit
+          path: |
+            ${{ runner.temp }}/unit/*.log
+            ${{ runner.temp }}/unit/*.json
           retention-days: 7
 
   ui:
