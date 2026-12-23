@@ -17,6 +17,8 @@ public enum CalibrationPhase: Equatable {
 @Observable
 public final class OnboardingModel {
     public internal(set) var step: OnboardingStep = .welcome
+    /// True when the last move went back a step: the next screen then slides in from the leading edge.
+    public private(set) var movedBack = false
     /// Le brouillon du profil, enregistré à chaque étape ; il devient le profil définitif à `finish()`.
     public var profile: UserProfile
     public private(set) var recommendedTemplateID: String?
@@ -233,6 +235,7 @@ public final class OnboardingModel {
             todayPlan = nil
             calibrationGeneration += 1
         }
+        movedBack = true
         step = previous
         environment.stepStore.save(previous)
         environment.analytics.track(.onboardingScreen(previous.analyticsName))
@@ -244,6 +247,7 @@ public final class OnboardingModel {
     @discardableResult
     func advance(to next: OnboardingStep) async -> Bool {
         guard await saveDraft() else { return false }
+        movedBack = false
         step = next
         environment.stepStore.save(next)
         environment.analytics.track(.onboardingScreen(next.analyticsName))
