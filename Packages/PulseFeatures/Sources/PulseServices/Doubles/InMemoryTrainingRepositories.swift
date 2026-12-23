@@ -2,11 +2,11 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Doublures en mémoire des dépôts d'entraînement de SwiftData : exercices de l'utilisateur, réglages par exercice et records.
+/// In-memory fakes of the SwiftData training repositories: user exercises, per-exercise settings and records.
 
-/// `save` remplace l'exercice du même `id`, `delete` le retire des lectures et `all` trie comme le dépôt SwiftData : par nom
-/// (comme le Finder, sans casse ni accents) puis par date de création. `updatedAt` reste celui qu'on lui donne, là où le vrai
-/// dépôt pose l'heure de l'écriture : les tests des services le comparent à leur horloge (`RepositoryContract`, #216).
+/// `save` replaces the exercise with the same `id`, `delete` removes it from reads and `all` sorts like the SwiftData repository:
+/// by name (like Finder, ignoring case and accents) then by creation date. `updatedAt` stays the one it is given, where the real
+/// repository sets the write time: the service tests compare it to their clock (`RepositoryContract`, #216).
 public actor InMemoryUserExerciseRepository: UserExerciseRepository {
     private var stored: [UUID: UserExercise] = [:]
 
@@ -30,7 +30,7 @@ public actor InMemoryUserExerciseRepository: UserExerciseRepository {
     }
 }
 
-/// Un seul enregistrement actif par exercice : `save` met à jour celui qui existe et garde son `id`.
+/// Only one active record per exercise: `save` updates the existing one and keeps its `id`.
 public actor InMemoryExerciseSettingsRepository: ExerciseSettingsRepository {
     private var stored: [ExerciseReference: ExerciseSettings] = [:]
 
@@ -56,9 +56,9 @@ public actor InMemoryExerciseSettingsRepository: ExerciseSettingsRepository {
     }
 }
 
-/// Les records en mémoire, du plus récent au plus ancien. `replaceAll` suit la règle du dépôt SwiftData : un record dont la clé
-/// (série, type, charge) existe déjà garde son `id` et reçoit les nouvelles valeurs, les absents disparaissent, les nouveaux
-/// sont ajoutés.
+/// The records in memory, from newest to oldest. `replaceAll` follows the SwiftData repository rule: a record whose key
+/// (set, type, load) already exists keeps its `id` and gets the new values, the missing ones disappear, the new ones are
+/// added.
 public actor InMemoryPersonalRecordRepository: PersonalRecordRepository {
     private var stored: [PersonalRecord] = []
 
@@ -106,20 +106,20 @@ public actor InMemoryPersonalRecordRepository: PersonalRecordRepository {
         return result
     }
 
-    /// Vrai si le recalcul n'apporte rien de nouveau : seule la date de mise à jour diffère.
+    /// True if the recomputation brings nothing new: only the update date differs.
     private static func holdsSameValues(_ existing: PersonalRecord, _ replacement: PersonalRecord) -> Bool {
         var comparable = replacement
         comparable.updatedAt = existing.updatedAt
         return comparable == existing
     }
 
-    /// Identité d'un record d'un recalcul à l'autre : la série, le type et la charge.
+    /// Identity of a record from one recomputation to the next: the set, the type and the load.
     private static func sameKey(_ lhs: PersonalRecord, _ rhs: PersonalRecord) -> Bool {
         lhs.setID == rhs.setID && lhs.kind == rhs.kind && lhs.weightKg == rhs.weightKg
     }
 }
 
-/// Les choix de correspondance Hevy en mémoire, pour les tests et les aperçus.
+/// The Hevy mapping choices in memory, for tests and previews.
 public final class InMemoryHevyMappingStore: HevyMappingStore {
     private let stored: Mutex<[String: HevyMappingChoice]>
 

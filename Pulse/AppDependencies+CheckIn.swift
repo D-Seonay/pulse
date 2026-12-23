@@ -5,10 +5,10 @@ import PulseServices
 // MARK: - Rappel de check-in
 
 extension AppDependencies {
-    /// Le rappel de check-in : son réglage dans la suite de préférences que la suppression vide, le profil, les check-ins et les
-    /// scores, les mesures de montre et les nuits du cache local d'Apple Santé. Il est planifié par le planificateur des rappels du
-    /// coucher quand celui-ci sait le faire (l'app réelle), par une doublure sinon (tests, modes des tests d'interface). Une
-    /// réponse rapide passe par le passage du jour, comme le check-in de l'accueil.
+    /// The check-in reminder: its setting in the preferences suite that deletion clears, the profile, the check-ins and
+    /// scores, the watch measurements and the nights from the local Apple Health cache. It is scheduled by the bedtime
+    /// reminders scheduler when it can do so (the real app), by a fake otherwise (tests, UI test modes). A quick answer
+    /// goes through the day's pass, like the Today tab check-in.
     static func checkIns(_ wiring: Wiring, _ stores: RefresherStores, _ refresher: DayRefresher) -> CheckInReminderService {
         CheckInReminderService(
             store: UserDefaultsCheckInReminderStore(suiteName: wiring.defaultsSuite), profiles: stores.profiles,

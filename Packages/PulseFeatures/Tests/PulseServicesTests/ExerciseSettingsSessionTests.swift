@@ -3,7 +3,7 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// Les réglages par exercice en séance (issue #153) : progression et RPE coupés, barre devinée ou retenue.
+/// Per-exercise settings in a session (issue #153): progression and RPE turned off, bar guessed or remembered.
 struct ExerciseSettingsSessionTests {
     private typealias Fix = LiveFixtures
     private let curl = ExerciseReference.content(id: "ez-bar-preacher-curl")
@@ -23,7 +23,7 @@ struct ExerciseSettingsSessionTests {
     // MARK: - Progression
 
     @Test func withoutProgressionTheFieldsRepeatLastTime() throws {
-        // 60 × 12 sur les trois séries : la progression proposerait une hausse.
+        // 60 × 12 on all three sets: the progression would suggest an increase.
         let flat = [Fix.done(Fix.bench, 60, 12), Fix.done(Fix.bench, 60, 12), Fix.done(Fix.bench, 60, 11)]
         let session = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench)]), nil), history: [Fix.bench: flat],
                                   settings: settings(Fix.bench, progression: false))
@@ -43,8 +43,8 @@ struct ExerciseSettingsSessionTests {
         #expect(bench.sets.map(\.proposed.weightKg) == [nil, nil])
     }
 
-    /// Choix assumé : la décharge et la récupération restent prioritaires sur un réglage d'exercice. Progression coupée, les
-    /// charges d'une semaine de décharge baissent quand même de 10 %, et une séance allégée garde ses séries en moins.
+    /// Deliberate choice: the deload and the recovery still take priority over an exercise setting. With progression off, the
+    /// loads of a deload week still drop by 10%, and a lightened session keeps its fewer sets.
     @Test func withoutProgressionTheDeloadAndTheRecoveryStillApply() throws {
         let flat = [Fix.done(Fix.bench, 60, 12), Fix.done(Fix.bench, 60, 12), Fix.done(Fix.bench, 60, 11)]
         let day = Fix.day([Fix.exercise(Fix.bench)])
@@ -76,7 +76,7 @@ struct ExerciseSettingsSessionTests {
         #expect(session.exercises.map(\.asksRPE) == [true, false])
     }
 
-    /// RPE coupé : ni plafond de RPE, ni « RPE 7,5 max » dans la note du jour, même un jour de fatigue.
+    /// RPE off: no RPE cap, and no « RPE 7,5 max » in the note of the day, even on a tired day.
     @Test func aTurnedOffRPEShowsNoRPECap() throws {
         let day = Fix.day([Fix.exercise(Fix.bench, rpe: 8, rest: 120)])
         let history = [Fix.bench: Fix.rampingBench]
@@ -89,7 +89,7 @@ struct ExerciseSettingsSessionTests {
     }
 
     @Test func aTurnedOffRPEDoesNotHoldBackTheProgression() throws {
-        // RPE 9,5 la dernière fois : la hausse attend, sauf si le RPE de l'exercice est coupé.
+        // RPE 9.5 last time: the increase waits, unless the RPE of the exercise is turned off.
         let hard = [Fix.done(Fix.bench, 60, 12), Fix.done(Fix.bench, 60, 12), Fix.done(Fix.bench, 60, 12)].map { rated($0, 9.5) }
         let launch = Fix.launch(Fix.day([Fix.exercise(Fix.bench)]), nil)
         let held = Fix.session(launch, history: [Fix.bench: hard])
@@ -98,7 +98,7 @@ struct ExerciseSettingsSessionTests {
         #expect(try #require(ignored.exercises.first).sets.contains { $0.proposed.isIncrease })
     }
 
-    // MARK: - Barre
+    // MARK: - Bar
 
     @Test func barIsGuessedOrRemembered() throws {
         let day = Fix.day([Fix.exercise(Fix.bench), Fix.exercise(curl, order: 1), Fix.exercise(Fix.pecDeck, order: 2)])
@@ -133,13 +133,13 @@ struct ExerciseSettingsSessionTests {
         #expect(try await fixture.settings.settings(for: curl)?.barType == .women)
         #expect(try await service.barSetup(for: curl).bar == .women)
 
-        // Revenir à la barre devinée efface le choix : l'exercice suit de nouveau la détection.
+        // Going back to the guessed bar clears the choice: the exercise follows the detection again.
         try await service.saveBarType(.ez, for: curl)
         #expect(try await fixture.settings.settings(for: curl)?.barType == nil)
     }
 
-    /// La barre d'une séance lancée est déjà la barre résolue, choix inclus. La réenregistrer telle quelle (ce que faisait le
-    /// calculateur à son ouverture) garde le choix : la barre devinée vient de l'annuaire, pas de la séance.
+    /// The bar of a started session is already the resolved bar, choice included. Saving it again as is (what the calculator did
+    /// when it opened) keeps the choice: the guessed bar comes from the directory, not from the session.
     @Test func theRememberedBarSurvivesTheNextSession() async throws {
         let fixture = ActiveSessionFixture()
         try await fixture.settings.save(ExerciseSettings(exercise: Fix.bench, barType: .women, createdAt: .t0, updatedAt: .t0))
@@ -154,7 +154,7 @@ struct ExerciseSettingsSessionTests {
         #expect(try await fixture.settings.settings(for: Fix.bench)?.barType == .women)
         #expect(try await service.barSetup(for: Fix.bench).bar == .women)
 
-        // La barre devinée du développé couché, l'olympique, efface toujours le choix.
+        // The guessed bar of the bench press, the Olympic one, always clears the choice.
         try await service.saveBarType(.olympic, for: Fix.bench)
         #expect(try await fixture.settings.settings(for: Fix.bench)?.barType == nil)
     }

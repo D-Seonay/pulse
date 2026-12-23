@@ -2,14 +2,14 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Ce que la bannière du check-in propose quand l'accès à Apple Santé n'a jamais été demandé sur cet appareil.
+/// What the check-in banner offers when Apple Health access has never been requested on this device.
 public struct CheckInHealthOffer {
-    /// « Connecter Apple Santé » ; `nil` : la bannière le dit sans offrir l'action (l'onboarding, dont l'étape Apple Santé
-    /// vient d'être passée).
+    /// « Connecter Apple Santé »; `nil`: the banner says it without offering the action (onboarding, whose Apple Health step was just
+    /// skipped).
     public var connect: (() -> Void)?
-    /// Vrai pendant la demande : le bouton reste inactif.
+    /// True during the request: the button stays inactive.
     public var isConnecting: Bool
-    /// L'échec de la demande, affiché au-dessus du bouton.
+    /// The request failure, shown above the button.
     public var errorMessage: String?
 
     public init(connect: (() -> Void)? = nil, isConnecting: Bool = false, errorMessage: String? = nil) {
@@ -24,16 +24,16 @@ private struct CheckInHealthCheckKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// « Vérifier l'accès » de la bannière « Pas de données de nuit » : l'app y ouvre son diagnostic Apple Santé (celui des
-    /// Paramètres). Passé par l'environnement, sans traverser les écrans qui posent le check-in ; `nil` (aperçus, onboarding) :
-    /// la bannière n'offre pas le lien.
+    /// « Vérifier l'accès » of the « Pas de données de nuit » banner: the app opens its Apple Health diagnostic (the one in Settings).
+    /// Passed through the environment, without crossing the screens that host the check-in; `nil` (previews, onboarding): the banner
+    /// does not offer the link.
     public var checkInHealthCheck: (() -> Void)? {
         get { self[CheckInHealthCheckKey.self] }
         set { self[CheckInHealthCheckKey.self] = newValue }
     }
 }
 
-/// Le check-in sans montre : trois questions, l'estimation en direct, puis la validation.
+/// The check-in without a watch: three questions, the live estimate, then the confirmation.
 @MainActor
 public struct CheckInView: View {
     private let form: CheckInForm
@@ -43,19 +43,17 @@ public struct CheckInView: View {
     private let healthOffer: CheckInHealthOffer?
     private let missing: [Factor]
     private let onSubmit: (CheckInAnswers) -> Void
-    /// « Je n'ai pas de montre » (ou « Continuer sans Apple Santé ») touché sur la bannière, ou l'interrupteur de Réglages →
-    /// Apple Santé.
+    /// « Je n'ai pas de montre » (or « Continuer sans Apple Santé ») tapped on the banner, or the switch in Settings → Apple Health.
     @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
     @Environment(\.checkInHealthCheck) private var healthCheck
 
-    /// `scrollable: false` : le check-in s'intègre à une page qui défile déjà (l'accueil), sans défilement, marge ni fond propres ;
-    /// la page pose son titre de section au-dessus.
-    /// `errorMessage` : l'échec de l'enregistrement, affiché juste au-dessus du bouton. `isSubmitting` : le bouton reste inactif
-    /// pendant l'enregistrement. `healthOffer` : l'accès à Apple Santé n'a jamais été demandé, la bannière le dit (et offre de
-    /// le connecter) au lieu de parler de montre ; `nil` : la bannière « Pas de données de nuit », avec « Vérifier l'accès »
-    /// quand l'app le fournit (`checkInHealthCheck`). La bannière offre « Je n'ai pas de montre » (« Continuer sans Apple
-    /// Santé » quand il n'est pas connecté), qui la masque pour de bon. `missing` : les facteurs que la nuit n'a pas fournis,
-    /// pour que la bannière dise ce qui a été reçu et ce qui manque.
+    /// `scrollable: false`: the check-in fits in a page that already scrolls (Today), with no scrolling, margin or background of its own;
+    /// the page puts its section title above.
+    /// `errorMessage`: the save failure, shown just above the button. `isSubmitting`: the button stays inactive while saving.
+    /// `healthOffer`: Apple Health access was never requested, the banner says so (and offers to connect it) instead of talking about
+    /// a watch; `nil`: the « Pas de données de nuit » banner, with « Vérifier l'accès » when the app provides it (`checkInHealthCheck`).
+    /// The banner offers « Je n'ai pas de montre » (« Continuer sans Apple Santé » when it is not connected), which hides it for good.
+    /// `missing`: the factors the night did not provide, so the banner says what was received and what is missing.
     public init(form: CheckInForm, scrollable: Bool = true, errorMessage: String? = nil, isSubmitting: Bool = false,
                 healthOffer: CheckInHealthOffer? = nil, missing: [Factor] = Factor.allCases,
                 onSubmit: @escaping (CheckInAnswers) -> Void) {
@@ -88,7 +86,7 @@ public struct CheckInView: View {
             }
             CheckInQuestions(form: form)
             if let errorMessage {
-                // Sous les yeux, juste au-dessus du bouton qui vient d'échouer.
+                // Right in view, just above the button that just failed.
                 Text(errorMessage)
                     .font(.footnote)
                     .foregroundStyle(PulsePalette.bad)
@@ -136,8 +134,8 @@ public struct CheckInView: View {
         }
     }
 
-    /// « Je n'ai pas de montre », ou « Continuer sans Apple Santé » quand il n'est pas connecté : discret, sous la bannière. La
-    /// bannière disparaît et ne revient plus, le check-in reste ; le focus perdu, VoiceOver dit où la remettre.
+    /// « Je n'ai pas de montre », or « Continuer sans Apple Santé » when it is not connected: discreet, under the banner. The banner
+    /// disappears and does not come back, the check-in stays; with focus lost, VoiceOver says where to bring it back.
     private func noWatchButton(healthRequested: Bool) -> some View {
         Button {
             noWatch = true
@@ -155,8 +153,7 @@ public struct CheckInView: View {
         .accessibilityHint(String(localized: "Masque cette bannière chaque matin", bundle: .module))
     }
 
-    /// « Connecter Apple Santé » : secondaire, le check-in garde son bouton principal. L'échec de la demande s'affiche juste
-    /// au-dessus.
+    /// « Connecter Apple Santé »: secondary, the check-in keeps its primary button. The request failure shows just above.
     @ViewBuilder
     private func connectButton(_ offer: CheckInHealthOffer, action: @escaping () -> Void) -> some View {
         if let message = offer.errorMessage {
@@ -180,12 +177,12 @@ public struct CheckInView: View {
     }
 }
 
-/// Les trois questions du check-in, chacune sur une échelle d'une ligne, puis l'estimation en direct. Sans bannière ni bouton :
-/// le check-in du matin les pose autour (`CheckInView`), l'onboarding garde son propre bouton en bas d'écran.
+/// The three check-in questions, each on a one-line scale, then the live estimate. No banner or button: the morning check-in places
+/// them around (`CheckInView`), onboarding keeps its own button at the bottom of the screen.
 @MainActor
 public struct CheckInQuestions: View {
     private let form: CheckInForm
-    /// La taille de l'estimation suit Dynamic Type : un grand chiffre reste lisible au réglage du texte choisi.
+    /// The estimate size follows Dynamic Type: a large number stays readable at the chosen text setting.
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 64
 
     public init(form: CheckInForm) {
@@ -199,12 +196,12 @@ public struct CheckInQuestions: View {
             }
             estimationCard
         }
-        // L'estimation change sous le focus à chaque réponse : on la dit dès qu'elle est disponible, puis quand elle change.
+        // The estimate changes under focus on every answer: announce it as soon as it is available, then when it changes.
         .pulseAnnounce(CheckInText.announcement(score: form.estimatedScore, category: category))
     }
 
-    /// La question et, à droite, le mot de la réponse choisie ; l'échelle ; les mots de ses deux bouts. VoiceOver lit le mot
-    /// de chaque case : les repères visibles (réponse choisie, bouts de l'échelle) lui sont masqués.
+    /// The question and, on the right, the word of the chosen answer; the scale; the words at its two ends. VoiceOver reads the word of
+    /// each box: the visible cues (chosen answer, scale ends) are hidden from it.
     private func questionBlock(_ question: CheckInQuestion) -> some View {
         let ends = question.scaleEnds
         return VStack(alignment: .leading, spacing: PulseSpacing.sm) {
@@ -248,7 +245,7 @@ public struct CheckInQuestions: View {
     private var estimationCard: some View {
         OpalCard {
             VStack(spacing: PulseSpacing.xs) {
-                // L'en-tête de toutes les dalles opales : l'étiquette d'instrument de la carte de récupération.
+                // The header of all opal tiles: the instrument label of the recovery card.
                 Text(String(localized: "Estimation", bundle: .module))
                     .pulseEyebrow(PulsePalette.opalMuted)
                     .opalClearing()

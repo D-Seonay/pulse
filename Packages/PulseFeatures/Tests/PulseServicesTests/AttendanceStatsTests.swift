@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 
 struct AttendanceStatsTests {
-    /// Mercredi 18 novembre 2026 : la semaine en cours commence le lundi 16.
+    /// Wednesday, November 18, 2026: the current week starts on Monday the 16th.
     private let now = TestClock.date("2026-11-18T12:00")
     private var calendar: Calendar { TestClock.calendar }
 
@@ -53,7 +53,7 @@ struct AttendanceStatsTests {
     }
 
     @Test func levelsFollowQuartiles() {
-        // Charges quotidiennes 100, 200, 300 et 400 (minutes × RPE).
+        // Daily loads 100, 200, 300 and 400 (minutes × RPE).
         let sessions = [
             session(daysAgo: 6, minutes: 20, rpe: 5), session(daysAgo: 5, minutes: 40, rpe: 5),
             session(daysAgo: 4, minutes: 60, rpe: 5), session(daysAgo: 3, minutes: 80, rpe: 5)
@@ -73,7 +73,7 @@ struct AttendanceStatsTests {
         #expect(levels.sorted() == [1, 1])
     }
 
-    /// Le vélo apparaît dans la matrice sans compter pour la série ni pour les tuiles ; un abandon n'apparaît pas.
+    /// The bike shows in the matrix without counting for the streak or the tiles; an abandoned one does not show.
     @Test func matrixShowsRidesWithoutCountingThemForTheStreak() {
         let sessions = [session(daysAgo: 1, kind: .ride), session(daysAgo: 2, status: .abandoned),
                         session(daysAgo: 3, kind: .ride, status: .abandoned)]
@@ -101,13 +101,13 @@ struct AttendanceStatsTests {
         #expect(result.sessionsInPeriod == 3)
         #expect(result.sessionsTotal == 5)
         #expect(result.firstSession == day(100))
-        // La séance sans durée est ignorée de la moyenne.
+        // The session with no duration is ignored in the average.
         #expect(result.averageMinutes == 45)
     }
 
     @Test func regularityIgnoresWeeksBeforeHistory() {
-        // Période de 90 jours, historique depuis le lundi 2 novembre : semaines du 2, du 9 (réussies) et en cours (échouée,
-        // exclue) ; celles d'avant sont ignorées.
+        // 90-day period, history since Monday, November 2: weeks of the 2nd, the 9th (succeeded) and the current one (failed,
+        // excluded); the earlier ones are ignored.
         let sessions = [session(daysAgo: 14), session(daysAgo: 8)]
         let result = stats(sessions, historyStart: TestClock.date("2026-11-04T08:00"), period: .quarter)
         #expect(result.regularity == 1)
@@ -121,7 +121,7 @@ struct AttendanceStatsTests {
     }
 
     @Test func regularityFollowsThePeriod() {
-        // 7 jours : les semaines du 9 et du 16 ; la semaine du 9 réussie, la semaine en cours exclue.
+        // 7 days: the weeks of the 9th and the 16th; the week of the 9th succeeded, the current week excluded.
         let result = stats([session(daysAgo: 8)], period: .week)
         #expect(result.regularity == 1)
     }

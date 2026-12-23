@@ -1,16 +1,16 @@
 import Foundation
 import Synchronization
 
-/// Depuis quand chaque série dont un record dépend est vue manquante (#275) : le recalcul des records ne l'attend que
-/// `RecordsService.missingSetGrace`. Le compte part de l'appareil, pas de la date du record : sur un nouvel iPhone, un record
-/// vieux de deux ans est attendu autant qu'un autre.
+/// Since when each set a record depends on has been seen missing (#275): the records recompute waits for it only
+/// `RecordsService.missingSetGrace`. The count starts from the device, not from the record's date: on a new iPhone, a
+/// two-year-old record is awaited as much as any other.
 public protocol MissingSetLog: Sendable {
     func firstSeen() -> [UUID: Date]
     func setFirstSeen(_ dates: [UUID: Date])
 }
 
-/// Dates gardées dans `UserDefaults`, dans la suite que la suppression totale vide. Seul le nom de la suite est retenu :
-/// `UserDefaults` n'est pas `Sendable`.
+/// Dates kept in `UserDefaults`, in the suite that the full deletion clears. Only the suite name is kept:
+/// `UserDefaults` is not `Sendable`.
 public final class UserDefaultsMissingSetLog: MissingSetLog {
     static let key = "pulse.records.missingSetsFirstSeen"
 
@@ -34,7 +34,7 @@ public final class UserDefaultsMissingSetLog: MissingSetLog {
     }
 }
 
-/// Dates en mémoire, pour les tests et les aperçus.
+/// Dates in memory, for tests and previews.
 public final class InMemoryMissingSetLog: MissingSetLog {
     private let dates = Mutex<[UUID: Date]>([:])
 

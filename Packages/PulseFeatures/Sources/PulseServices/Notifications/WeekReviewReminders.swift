@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// Le réglage du rappel du bilan de la semaine : allumé par défaut, le dimanche à 19 h.
+/// The week recap reminder setting: on by default, on Sunday at 19:00.
 public struct WeekReviewReminderSettings: Sendable, Equatable {
-    /// 19 h, en minutes après minuit.
+    /// 19:00, in minutes after midnight.
     public static let defaultMinutes = 19 * 60
-    /// Les heures proposées : le dimanche de 16 h à 22 h, par demi-heure.
+    /// The times offered: on Sunday from 16:00 to 22:00, every half hour.
     public static let choices = Array(stride(from: 16 * 60, through: 22 * 60, by: 30))
 
     public var enabled: Bool
-    /// L'heure du rappel, en minutes après minuit.
+    /// The reminder time, in minutes after midnight.
     public var minutes: Int
 
     public init(enabled: Bool = true, minutes: Int = WeekReviewReminderSettings.defaultMinutes) {
@@ -19,14 +19,14 @@ public struct WeekReviewReminderSettings: Sendable, Equatable {
     }
 }
 
-/// Le réglage du rappel du bilan, gardé par appareil (hors du profil synchronisé, comme le rappel de check-in).
+/// The recap reminder setting, kept per device (outside the synced profile, like the check-in reminder).
 public protocol WeekReviewReminderStore: Sendable {
     var settings: WeekReviewReminderSettings { get }
     func save(_ settings: WeekReviewReminderSettings)
 }
 
-/// Réglage gardé dans `UserDefaults`, dans la suite que la suppression totale vide. Seul le nom de la suite est retenu :
-/// `UserDefaults` n'est pas `Sendable`.
+/// Setting kept in `UserDefaults`, in the suite that the full deletion empties. Only the suite name is kept:
+/// `UserDefaults` is not `Sendable`.
 public final class UserDefaultsWeekReviewReminderStore: WeekReviewReminderStore {
     static let disabledKey = "pulse.weekReviewReminder.disabled"
     static let minutesKey = "pulse.weekReviewReminder.minutes"
@@ -53,7 +53,7 @@ public final class UserDefaultsWeekReviewReminderStore: WeekReviewReminderStore 
     }
 }
 
-/// Réglage en mémoire, pour les tests et les aperçus.
+/// In-memory setting, for tests and previews.
 public final class InMemoryWeekReviewReminderStore: WeekReviewReminderStore {
     private let stored: Mutex<WeekReviewReminderSettings>
 
@@ -68,12 +68,12 @@ public final class InMemoryWeekReviewReminderStore: WeekReviewReminderStore {
     }
 }
 
-/// Le rappel du bilan de la semaine : une notification locale répétée chaque dimanche à l'heure choisie, au texte générique ;
-/// touchée, elle ouvre le bilan de la semaine qui se termine. Replanifiée quand le réglage change et à chaque retour au premier
-/// plan (une autorisation donnée entre-temps dans les réglages d'iOS la fait apparaître). Les planifications passent l'une après
-/// l'autre par une même file, et chacune relit le réglage : la dernière demande l'emporte.
+/// The week recap reminder: a local notification repeated every Sunday at the chosen time, with generic text; once
+/// tapped, it opens the recap of the week that is ending. Rescheduled when the setting changes and at each return to the
+/// foreground (a permission granted meanwhile in the iOS settings makes it appear). Schedules run one after the other
+/// through a single queue, and each rereads the setting: the last request wins.
 public struct WeekReviewReminders: Sendable {
-    /// Le dimanche, au sens de `Calendar.component(.weekday, …)`.
+    /// Sunday, in the sense of `Calendar.component(.weekday, …)`.
     public static let sunday = 1
 
     public static var title: String { String(localized: "Bilan de la semaine", bundle: .module) }
@@ -84,7 +84,7 @@ public struct WeekReviewReminders: Sendable {
     private let notifications: (any NotificationAuthorizing)?
     private let queue: SerialTaskQueue
 
-    /// `queue` : la file partagée par les copies ; l'app en passe une qui dure tout le lancement.
+    /// `queue`: the queue shared by the copies; the app passes one that lasts the whole launch.
     public init(store: any WeekReviewReminderStore, scheduler: any WeekReviewReminderScheduling,
                 notifications: (any NotificationAuthorizing)?, queue: SerialTaskQueue = SerialTaskQueue()) {
         self.store = store
@@ -95,8 +95,8 @@ public struct WeekReviewReminders: Sendable {
 
     public var settings: WeekReviewReminderSettings { store.settings }
 
-    /// Allume ou coupe le rappel. L'allumer demande l'autorisation des notifications (sans effet si elle a déjà été donnée ou
-    /// refusée).
+    /// Turns the reminder on or off. Turning it on asks for notification permission (no effect if already granted or
+    /// denied).
     public func setEnabled(_ enabled: Bool) async {
         var settings = store.settings
         settings.enabled = enabled
@@ -105,7 +105,7 @@ public struct WeekReviewReminders: Sendable {
         await reschedule()
     }
 
-    /// Choisit l'heure du rappel, en minutes après minuit.
+    /// Chooses the reminder time, in minutes after midnight.
     public func setMinutes(_ minutes: Int) async {
         var settings = store.settings
         settings.minutes = min(max(minutes, 0), 24 * 60 - 1)
@@ -113,14 +113,14 @@ public struct WeekReviewReminders: Sendable {
         await reschedule()
     }
 
-    /// Remet le rappel au planificateur, d'après le réglage du moment.
+    /// Hands the reminder back to the scheduler, from the setting of the moment.
     public func reschedule() async {
         try? await queue.run { [store, scheduler] in
             await scheduler.replaceWeekReviewReminder(with: Self.reminder(for: store.settings))
         }
     }
 
-    /// Le rappel du réglage ; `nil` quand il est coupé.
+    /// The reminder for the setting; `nil` when it is off.
     public static func reminder(for settings: WeekReviewReminderSettings) -> WeekReviewReminder? {
         guard settings.enabled else { return nil }
         return WeekReviewReminder(weekday: sunday, hour: settings.minutes / 60, minute: settings.minutes % 60, title: title,

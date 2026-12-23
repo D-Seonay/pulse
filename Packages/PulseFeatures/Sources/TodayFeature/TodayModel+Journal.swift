@@ -3,14 +3,14 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension TodayModel {
-    /// Relit le journal d'hier soir ; passé minuit, la carte passe au soir suivant.
+    /// Reloads last evening's journal; past midnight, the card moves on to the next evening.
     func refreshJournal() async {
         guard let journal, let service = environment.journal else { return }
         await journal.load(day: service.lastEvening())
         await refreshLastEveningImpacts()
     }
 
-    /// Relit ce que la soirée d'hier change d'habitude au lendemain ; une lecture qui échoue laisse la section vide.
+    /// Reloads what yesterday evening changes in habits the next day; a read that fails leaves the section empty.
     func refreshLastEveningImpacts() async {
         guard let service = environment.journal else { return }
         do {
@@ -20,7 +20,7 @@ extension TodayModel {
         }
     }
 
-    /// Le carnet, créé à l'ouverture : il garde ses pages tant qu'il reste poussé. `nil` sans journal.
+    /// The log, created when opened: it keeps its pages as long as it stays pushed. `nil` without a journal.
     func makeCarnet() -> CarnetModel? {
         guard let service = environment.journal else { return nil }
         let directory = currentDirectory

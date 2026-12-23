@@ -206,7 +206,7 @@ private actor CallCounter {
     }
 }
 
-/// Un dépôt dont la lecture d'une image échoue.
+/// A repository whose image read fails.
 private struct ImageFailingRepository: SessionPhotoRepository {
     struct Failure: Error {}
 

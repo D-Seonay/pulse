@@ -1,10 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Recolle les valeurs brutes du magasin local sur les scores du magasin synchronisé, par jour civil.
+/// Joins the raw values of the local store back onto the scores of the synced store, by civil day.
 enum RecoveryReadingJoin {
-    /// Un jour sans lecture garde les valeurs brutes que sa ligne synchronisée porte encore (anciennes lignes). Deux lectures
-    /// pour un même jour : la plus récente.
+    /// A day without a reading keeps the raw values its synced row still carries (old rows). Two readings for the same day: the
+    /// most recent one.
     static func fill(_ recoveries: [(key: String, recovery: DailyRecovery)], with readings: [StoredRecoveryReading],
                      calendar: Calendar) -> [DailyRecovery] {
         let byDay = DayRows.byDay(readings, calendar: calendar)

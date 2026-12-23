@@ -5,13 +5,13 @@ import PulseDomain
 import PulseServices
 
 public enum CustomExerciseError: Error, Equatable {
-    /// Le nom est vide ou un muscle secondaire est aussi le muscle principal.
+    /// The name is empty or a secondary muscle is also the primary muscle.
     case invalid
-    /// L'exercice n'existe pas encore : il n'y a rien à archiver.
+    /// The exercise does not exist yet: there is nothing to archive.
     case notSaved
 }
 
-/// Le formulaire d'un exercice perso : création (vide ou depuis le brouillon de l'import) ou modification (spec M4 §10.3).
+/// The form of a custom exercise: creation (empty or from the import draft) or editing (spec M4 §10.3).
 @MainActor
 @Observable
 public final class CustomExerciseModel {
@@ -24,24 +24,24 @@ public final class CustomExerciseModel {
     public var isUnilateral: Bool
     public var loadKind: LoadKind
     public var incrementKg: Double
-    /// Le repos par défaut, dans les bornes d'une routine (`RoutineRules.rest`, par pas de `RoutineRules.restStep`). Une
-    /// valeur enregistrée hors bornes (10 min, avant l'alignement) s'affiche ramenée dans les bornes ; elle ne s'écrit ainsi
-    /// qu'à l'enregistrement du formulaire.
+    /// The default rest, within the bounds of a routine (`RoutineRules.rest`, in steps of `RoutineRules.restStep`). A saved value
+    /// out of bounds (10 min, before the alignment) is shown brought back within bounds; it is only written when the form is
+    /// saved.
     public var restSeconds: Int
-    /// Polyarticulaire.
+    /// Compound.
     public var isCompound: Bool
-    /// Tenu en secondes (gainage) : la série se note en secondes, pas en répétitions.
+    /// Held for seconds (plank): the set is logged in seconds, not in reps.
     public var tracksDuration: Bool
     public let isEditing: Bool
 
     @ObservationIgnored private let environment: TrainEnvironment
     @ObservationIgnored private let original: UserExercise?
-    /// Les champs à l'ouverture du formulaire, pour savoir s'il a été modifié.
+    /// The fields when the form opened, to know whether it was modified.
     @ObservationIgnored private var initialFields: Fields?
 
-    /// Un formulaire vide (machine, poussée horizontale, haut du corps, charge externe, 2,5 kg, 90 s), rempli du brouillon `draft`
-    /// quand il y en a un, ou de `editing`, l'exercice à modifier, qui l'emporte sur le brouillon. `name`, s'il n'est pas vide,
-    /// remplace le nom d'une création (la recherche de la bibliothèque qui n'a rien trouvé).
+    /// An empty form (machine, horizontal push, upper body, external load, 2.5 kg, 90 s), filled from the draft `draft`
+    /// when there is one, or from `editing`, the exercise to modify, which wins over the draft. `name`, if not empty,
+    /// replaces the name of a creation (the library search that found nothing).
     public init(environment: TrainEnvironment, draft: UserExerciseDraft?, editing: UserExercise?, name prefilledName: String = "") {
         self.environment = environment
         original = editing
@@ -64,36 +64,36 @@ public final class CustomExerciseModel {
         initialFields = fields
     }
 
-    /// Un nom une fois rogné, et des muscles secondaires qui n'incluent pas le principal.
+    /// A name once trimmed, and secondary muscles that do not include the primary one.
     public var canSave: Bool {
         !trimmedName.isEmpty && !secondaryMuscles.contains(primaryMuscle)
     }
 
-    /// Vrai si un champ diffère de ce qu'il valait à l'ouverture du formulaire.
+    /// True if a field differs from what it was when the form opened.
     public var hasChanges: Bool {
         fields != initialFields
     }
 
-    /// Le muscle principal ; il quitte les muscles secondaires.
+    /// The primary muscle; it leaves the secondary muscles.
     public func setPrimaryMuscle(_ muscle: Muscle) {
         primaryMuscle = muscle
         secondaryMuscles.remove(muscle)
     }
 
-    /// Le matériel ; l'incrément et le repos qui valaient encore la suggestion de l'ancien choix suivent la nouvelle.
+    /// The equipment; the increment and rest that still matched the suggestion of the old choice follow the new one.
     public func setEquipment(_ newValue: Equipment) {
         follow(equipment: newValue, region: region)
     }
 
-    /// La région du corps ; mêmes règles que pour le matériel.
+    /// The body region; same rules as for the equipment.
     public func setRegion(_ newValue: BodyRegion) {
         follow(equipment: equipment, region: newValue)
     }
 
-    /// Enregistre l'exercice (nouveau, ou le même `id` s'il est modifié) et le rend. Un type de charge changé change ce que
-    /// valent les séries déjà enregistrées (une charge externe devient un lest ou une assistance) : les records sont recalculés,
-    /// et les onglets qui montrent records et tonnage se relisent. Si le recalcul échoue, l'erreur remonte : l'exercice est
-    /// enregistré, et « Enregistrer » de nouveau refait le recalcul.
+    /// Saves the exercise (new, or the same `id` if modified) and returns it. A changed load type changes what the sets already
+    /// saved are worth (an external load becomes a added weight or an assistance): records are recomputed, and the tabs that show
+    /// records and tonnage reload. If the recomputation fails, the error is thrown: the exercise is saved, and « Enregistrer »
+    /// again redoes the recomputation.
     public func save() async throws -> UserExercise {
         guard canSave else { throw CustomExerciseError.invalid }
         let now = environment.now()
@@ -105,14 +105,14 @@ public final class CustomExerciseModel {
             createdAt: original?.createdAt ?? now, updatedAt: now)
         try await environment.userExercises.save(exercise)
         if let original, original.loadKind != loadKind {
-            // L'exercice est enregistré : les autres onglets se relisent, même si le recalcul des records échoue.
+            // The exercise is saved: the other tabs reload, even if the recomputation of the records fails.
             defer { environment.onDataChanged() }
             _ = try await environment.records.recomputeAll()
         }
         return exercise
     }
 
-    /// Archive l'exercice modifié : il n'est plus proposé, mais ses anciennes séries le nomment encore.
+    /// Archives the modified exercise: it is no longer offered, but its old sets still name it.
     public func archive() async throws {
         guard var exercise = original else { throw CustomExerciseError.notSaved }
         exercise.isArchived = true
@@ -120,13 +120,13 @@ public final class CustomExerciseModel {
         try await environment.userExercises.save(exercise)
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private var trimmedName: String {
         name.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Tous les champs du formulaire, comparables d'un coup.
+    /// All the fields of the form, comparable in one go.
     private struct Fields: Equatable {
         var name: String
         var primaryMuscle: Muscle
@@ -165,13 +165,13 @@ public final class CustomExerciseModel {
         region = newRegion
     }
 
-    /// 5 kg pour la barre sur le bas du corps, 2,5 kg ailleurs (le contenu embarqué fait de même).
+    /// 5 kg for the barbell on the lower body, 2.5 kg elsewhere (the bundled content does the same).
     private static func suggestedIncrement(_ equipment: Equipment, _ region: BodyRegion) -> Double {
         equipment == .barbell && region == .lower ? 5 : 2.5
     }
 
-    /// 3 min pour la barre sur le bas du corps, 2 min pour la barre ailleurs, 1 min pour le tronc, la poulie, la barre EZ,
-    /// l'élastique et le poids du corps, 90 s sinon.
+    /// 3 min for the barbell on the lower body, 2 min for the barbell elsewhere, 1 min for the core, the cable, the EZ bar,
+    /// the band and bodyweight, 90 s otherwise.
     private static func suggestedRest(_ equipment: Equipment, _ region: BodyRegion) -> Int {
         switch (equipment, region) {
         case (.barbell, .lower): 180

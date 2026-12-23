@@ -1,14 +1,14 @@
 import Foundation
 import Synchronization
 
-/// Le réglage « Verrouiller avec Face ID » des photos de corps, gardé par appareil.
+/// The « Verrouiller avec Face ID » setting for body photos, kept per device.
 public protocol BodyPhotoLockStore: Sendable {
-    /// Vrai par défaut, tant que l'utilisateur ne l'a pas coupé.
+    /// True by default, until the user turns it off.
     var isLockEnabled: Bool { get }
     func setLockEnabled(_ on: Bool)
 }
 
-/// Réglage gardé dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
+/// Setting kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
 public final class UserDefaultsBodyPhotoLockStore: BodyPhotoLockStore {
     static let lockEnabledKey = "pulse.bodyPhotos.lockEnabled"
 
@@ -31,7 +31,7 @@ public final class UserDefaultsBodyPhotoLockStore: BodyPhotoLockStore {
     }
 }
 
-/// Réglage en mémoire, pour les tests et les aperçus.
+/// In-memory setting, for tests and previews.
 public final class InMemoryBodyPhotoLockStore: BodyPhotoLockStore {
     private let enabled: Mutex<Bool>
 

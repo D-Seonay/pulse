@@ -1,6 +1,6 @@
 import Foundation
 
-/// Phase de sommeil telle qu'exposée par Apple Santé.
+/// Sleep stage as exposed by Apple Health.
 public enum SleepStage: String, Sendable, Codable {
     case inBed
     case awake
@@ -9,7 +9,7 @@ public enum SleepStage: String, Sendable, Codable {
     case deep
     case rem
 
-    /// Vrai pour les phases pendant lesquelles l'utilisateur dort.
+    /// True for the stages during which the user is asleep.
     public var isAsleep: Bool {
         switch self {
         case .asleepUnspecified, .core, .deep, .rem: true
@@ -18,7 +18,7 @@ public enum SleepStage: String, Sendable, Codable {
     }
 }
 
-/// Un intervalle de sommeil d'une seule phase.
+/// A sleep interval of a single stage.
 public struct SleepInterval: Sendable, Equatable, Codable {
     public var start: Date
     public var end: Date

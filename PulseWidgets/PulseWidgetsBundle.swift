@@ -4,7 +4,7 @@ import WidgetKit
 
 @main
 struct PulseWidgetsBundle: WidgetBundle {
-    /// L'unité de poids choisie dans l'app, avant tout texte ; les chronologies et les Live Activities la relisent ensuite.
+    /// The weight unit chosen in the app, before any text; the timelines and the Live Activities read it afterwards.
     init() {
         WidgetUnitsStore.appGroup().apply()
     }

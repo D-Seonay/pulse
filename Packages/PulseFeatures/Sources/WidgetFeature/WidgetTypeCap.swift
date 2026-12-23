@@ -1,11 +1,10 @@
 import SwiftUI
 
-/// Les plafonds de taille de texte des widgets, un par widget. Aucune famille de widget (158 pt, 338 x 158, 338 x 354, le cercle de
-/// 76 pt, le rectangle de 66 pt) ne tient aux tailles d'accessibilité : le texte grandit jusqu'à `xxxLarge`, l'étiquette VoiceOver
-/// porte le reste.
+/// The text size caps of the widgets, one per widget. No widget family (158 pt, 338 x 158, 338 x 354, the 76 pt circle, the
+/// 66 pt rectangle) fits at the accessibility sizes: text grows up to `xxxLarge`, the VoiceOver label carries the rest.
 ///
-/// Chaque vue publique applique son plafond autour de la vue qui déclare les `@ScaledMetric` : un `ScaledMetric` lit
-/// l'environnement de la vue qui le déclare, un plafond posé dans le corps de cette même vue ne le plafonnerait pas.
+/// Each public view applies its cap around the view that declares the `@ScaledMetric` properties: a `ScaledMetric` reads the
+/// environment of the view that declares it, so a cap set in the body of that same view would not cap it.
 public enum WidgetTypeCap {
     public static let loadSmall: DynamicTypeSize = .xxxLarge
     public static let loadCircular: DynamicTypeSize = .xxxLarge
@@ -17,7 +16,7 @@ public enum WidgetTypeCap {
     public static let sessionRectangular: DynamicTypeSize = .xxxLarge
     public static let weekLarge: DynamicTypeSize = .xxxLarge
 
-    /// Tous les plafonds, pour le test : jamais au-delà de `accessibility3`.
+    /// All the caps, for the test: never beyond `accessibility3`.
     static let all: [DynamicTypeSize] = [loadSmall, loadCircular, streakSmall, streakCircular, nextWorkoutSmall, recoverySmall,
                                          sessionMedium, sessionRectangular, weekLarge]
 }

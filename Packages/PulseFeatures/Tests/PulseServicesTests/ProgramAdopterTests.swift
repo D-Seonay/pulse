@@ -88,7 +88,7 @@ struct ProgramAdopterTests {
     }
 }
 
-/// Un exercice tenu se compte en secondes : un remplaçant qui ne se compte pas pareil reprend la fourchette d'un exercice ajouté.
+/// A held exercise is counted in seconds: a replacement not counted the same way takes the range of an added exercise.
 extension ProgramAdopterTests {
     @Test func aBodyweightHyroxKeepsValidRanges() throws {
         let directory = ExerciseDirectory(library: library, userExercises: [])
@@ -98,18 +98,18 @@ extension ProgramAdopterTests {
             #expect(RoutineRules.issues(in: exercise, tracksDuration: timed).isEmpty,
                     Comment(rawValue: exercise.exercise.contentID ?? ""))
         }
-        // Force fonctionnelle, course facile, stations, fractionné, sortie longue.
+        // Functional strength, easy run, stations, intervals, long outing.
         try #require(program.days.count == 5)
-        // Le farmer's carry de la force fonctionnelle (3 × 40–60 s) devient des burpees : 8 à 12 répétitions.
+        // The farmer's carry of functional strength (3 × 40–60 s) becomes burpees: 8 to 12 reps.
         let burpees = try #require(program.days[0].exercises.first { $0.exercise.contentID == "burpee-broad-jump" })
         #expect(burpees.sets == 3 && burpees.repsMin == 8 && burpees.repsMax == 12)
-        // Les stations gardent leurs secondes.
+        // The stations keep their seconds.
         let skiErg = try #require(program.days[2].exercises.first { $0.exercise.contentID == "ski-erg" })
         #expect(skiErg.repsMin == 60 && skiErg.repsMax == 60)
     }
 
     @Test func repsReplacedByATimedExerciseStartFromTheAddedSeconds() throws {
-        // L'adducteur à la machine (12–15 répétitions) devient un gainage copenhague, tenu : 30 à 60 s.
+        // The adductor machine (12–15 reps) becomes a held Copenhagen plank: 30 to 60 s.
         let program = adopter.adopt(try template("ppl-3"), equipment: .homeGym, painAreas: [], restWeekdays: [], now: now)
         let legs = try #require(program.days.first { contentIDs($0).contains("copenhagen-plank") })
         let plank = try #require(legs.exercises.first { $0.exercise.contentID == "copenhagen-plank" })

@@ -1,11 +1,11 @@
 import Foundation
 
-/// Les chiffres du bilan qui montent : « 412,3 t » passe par « 0 t », « 187,6 t »… avant de s'arrêter sur la valeur écrite.
-/// Chaque nombre de la chaîne monte en même temps (« 7 h 40 », « +17,5 kg »), avec les décimales et le séparateur de
-/// milliers de la valeur finale ; le reste du texte ne bouge pas. Au bout (`progress` à 1), la chaîne d'origine revient telle
-/// quelle.
+/// The review figures that count up: « 412,3 t » goes through « 0 t », « 187,6 t »... before stopping on the written value.
+/// Each number of the string counts up at the same time (« 7 h 40 », « +17,5 kg »), with the decimals and the thousands
+/// separator of the final value; the rest of the text does not move. At the end (`progress` at 1), the original string
+/// comes back as is.
 nonisolated enum YearCountUp {
-    /// La chaîne à afficher quand le compte en est à `progress` (0…1).
+    /// The string to show when the count is at `progress` (0…1).
     static func partial(_ value: String, progress: Double) -> String {
         guard progress.isFinite, progress < 1 else { return value }
         let share = max(progress, 0)
@@ -25,12 +25,11 @@ nonisolated enum YearCountUp {
         return result
     }
 
-    /// Les séparateurs possibles au sein d'un nombre : décimales et milliers, dont les espaces insécables du français.
+    /// The possible separators within a number: decimals and thousands, including the French non-breaking spaces.
     private static let separators: Set<Character> = [",", ".", " ", "\u{00A0}", "\u{202F}"]
 
-    /// La fin du nombre qui commence à `start` : des chiffres, et un séparateur seulement s'il est suivi d'un chiffre. Une
-    /// espace ne sépare des milliers que devant trois chiffres tout juste (« 1 610 kg », mais « 7 h 40 » et « 62 → 58 » sont
-    /// deux nombres).
+    /// The end of the number that starts at `start`: digits, and a separator only if a digit follows. A space separates
+    /// thousands only before exactly three digits (« 1 610 kg », but « 7 h 40 » and « 62 → 58 » are two numbers).
     private static func numberEnd(_ characters: [Character], from start: Int) -> Int {
         var index = start
         while index < characters.count {
@@ -53,9 +52,8 @@ nonisolated enum YearCountUp {
         return count
     }
 
-    /// Un nombre écrit (« 1 610 », « 117,5 », « 909,000 ») multiplié par `share`, réécrit dans la même forme. Un séparateur
-    /// suivi de trois chiffres tout juste sépare des milliers (Pulse n'écrit jamais trois décimales), un autre marque les
-    /// décimales.
+    /// A written number (« 1 610 », « 117,5 », « 909,000 ») multiplied by `share`, rewritten in the same form. A separator followed
+    /// by exactly three digits separates thousands (Pulse never writes three decimals), any other marks decimals.
     private static func scaled(_ number: String, by share: Double) -> String {
         let characters = Array(number)
         var digits = ""
@@ -74,7 +72,7 @@ nonisolated enum YearCountUp {
         }
         guard let whole = Int(digits) else { return number }
         let factor = Int(pow(10, Double(fractionDigits)))
-        // Arrondi vers le bas : la valeur finale n'apparaît qu'au bout du compte.
+        // Rounded down: the final value only appears at the end of the count.
         let units = Int((Double(whole) * share).rounded(.down))
         var text = grouped(String(units / factor), separator: groupSeparator)
         if let decimalSeparator, fractionDigits > 0 {

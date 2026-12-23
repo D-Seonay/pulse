@@ -1,7 +1,7 @@
-/// Les réglages de la séance gardés sur cet iPhone (`UserDefaults`, lus par `@AppStorage`) : ils tiennent à la façon de poser
-/// le téléphone, pas au profil synchronisé.
+/// The session settings kept on this iPhone (`UserDefaults`, read by `@AppStorage`): they depend on how the phone is held,
+/// not on the synced profile.
 public enum LiveSessionPreferences {
-    /// Vrai quand le minuteur de repos s'ouvre en plein écran à chaque série validée qui lance un repos (issue #184). Coupé par
-    /// défaut : le bandeau suffit, l'anneau ou le bouton « agrandir » ouvre le plein écran à la demande.
+    /// True when the rest timer opens full screen at each validated set that starts a rest (issue #184). Off by default: the
+    /// banner is enough, the ring or the « agrandir » button opens full screen on demand.
     public static let restFullScreenKey = "live.restFullScreen"
 }

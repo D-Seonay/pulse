@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Le poids d'un jour : la mesure retenue (spec M7 §14).
+/// The weight of a day: the retained measurement (spec M7 §14).
 public struct WeightDay: Sendable, Equatable, Identifiable {
     public var date: Date
     public var weightKg: Double
@@ -16,7 +16,7 @@ public struct WeightDay: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La dernière masse grasse lue.
+/// The last body fat read.
 public struct BodyFatReading: Sendable, Equatable {
     public var percent: Double
     public var date: Date
@@ -27,28 +27,28 @@ public struct BodyFatReading: Sendable, Equatable {
     }
 }
 
-/// La tendance du poids : une valeur par jour mesuré, puis la moyenne des jours mesurés des 7 derniers jours. Pure : les jours
-/// sont des jours de calendrier (`startOfDay`, `date(byAdding: .day)`), jamais des secondes.
+/// The weight trend: one value per measured day, then the average of the measured days of the last 7 days. Pure: the days
+/// are calendar days (`startOfDay`, `date(byAdding: .day)`), never seconds.
 public struct WeightTrend: Sendable, Equatable {
-    /// Les jours de la moyenne.
+    /// The days of the average.
     public static let window = 7
-    /// Sans pesée depuis autant de jours, la tendance s'affiche avec sa date.
+    /// With no weigh-in for this many days, the trend is shown with its date.
     public static let staleDays = 14
-    /// Le plus vieux jour de référence de `change30Days`, en jours avant `lastMeasured`.
+    /// The oldest reference day of `change30Days`, in days before `lastMeasured`.
     public static let changeReferenceMaxDays = 37
 
-    /// Une valeur par jour mesuré, chronologique.
+    /// One value per measured day, chronological.
     public var days: [WeightDay]
-    /// Pour chaque jour mesuré, la moyenne des jours mesurés des 7 jours finissant ce jour (la date est le début du jour).
+    /// For each measured day, the average of the measured days of the 7 days ending that day (the date is the start of the day).
     public var trendPoints: [StatsPoint]
-    /// Le dernier point de tendance.
+    /// The last trend point.
     public var current: Double?
-    /// Le début du dernier jour mesuré.
+    /// The start of the last measured day.
     public var lastMeasured: Date?
-    /// Aucune pesée depuis 14 jours.
+    /// No weigh-in for 14 days.
     public var isStale: Bool
-    /// `current` moins la tendance du dernier jour mesuré entre 37 et 30 jours avant `lastMeasured` ; nul sans un tel jour, pour
-    /// qu'« en 30 j » ne compare jamais à une pesée vieille de plusieurs mois.
+    /// `current` minus the trend of the last measured day between 37 and 30 days before `lastMeasured`; nil without such a day,
+    /// so that « en 30 j » never compares with a weigh-in several months old.
     public var change30Days: Double?
     public var latestBodyFat: BodyFatReading?
 
@@ -74,7 +74,7 @@ public struct WeightTrend: Sendable, Equatable {
             })
     }
 
-    /// Une valeur par jour : la dernière mesure de poids du jour par `date`, une mesure manuelle l'emportant sur Apple Santé.
+    /// One value per day: the day's last weight measurement by `date`, a manual measurement winning over Apple Health.
     private static func weightDays(of measurements: [BodyMeasurement], calendar: Calendar) -> [WeightDay] {
         let weighed = measurements.filter { $0.weightKg != nil }
         let byDay = Dictionary(grouping: weighed) { calendar.startOfDay(for: $0.date) }
@@ -98,16 +98,16 @@ public struct WeightTrend: Sendable, Equatable {
     }
 }
 
-/// Garde `UserProfile.weightKg` sur le poids saisi dans Pulse (spec M7 §14, M8 §5.3) : le profil est synchronisé par iCloud, les
-/// pesées Apple Santé ne le sont pas (M8a), donc aucune valeur d'Apple Santé n'y entre.
+/// Keeps `UserProfile.weightKg` on the weight entered in Pulse (spec M7 §14, M8 §5.3): the profile is synced by iCloud,
+/// Apple Health weigh-ins are not (M8a), so no Apple Health value enters it.
 public enum ProfileWeightSync {
-    /// Les jours d'une tendance : 7 jours de moyenne, 30 jours de lecture.
+    /// The days of a trend: 7 days of average, 30 days of reading.
     private static let lookbackDays = 30
 
-    /// Met `UserProfile.weightKg` sur la tendance (arrondie au dixième) des pesées **manuelles** des 30 derniers jours, faute de
-    /// tendance sur le poids de la dernière pesée manuelle. Sans pesée manuelle, le poids est effacé si des pesées Apple Santé
-    /// existent (il ne doit plus porter une valeur issue d'Apple Santé), et laissé tel quel sinon. N'écrit que si la valeur change ;
-    /// rien sans profil.
+    /// Sets `UserProfile.weightKg` to the trend (rounded to the tenth) of the **manual** weigh-ins of the last 30 days, or else
+    /// to the weight of the last manual weigh-in if there is no trend. With no manual weigh-in, the weight is cleared if Apple
+    /// Health weigh-ins exist (it must no longer carry a value from Apple Health), and left as is otherwise. Only writes if the
+    /// value changes; nothing without a profile.
     public static func apply(measurements: any BodyMeasurementRepository, profiles: any ProfileRepository, now: Date,
                              calendar: Calendar) async throws {
         let today = calendar.startOfDay(for: now)
@@ -134,9 +134,9 @@ public enum ProfileWeightSync {
         }
     }
 
-    /// Le poids utilisé par les calculs (lu sur l'appareil, Apple Santé comprise) : la tendance de toutes les pesées des 30 derniers
-    /// jours, sinon la dernière pesée, quelle que soit sa source et sa date (la pesée manuelle l'emporte le même jour), sinon le
-    /// poids du profil. Les 30 derniers jours se lisent seuls ; l'historique complet seulement sans tendance récente.
+    /// The weight used by calculations (read on the device, Apple Health included): the trend of all weigh-ins of the last 30
+    /// days, otherwise the last weigh-in, whatever its source and date (the manual weigh-in wins on the same day), otherwise the
+    /// profile weight. The last 30 days are read alone; the full history only without a recent trend.
     public static func currentWeight(measurements: any BodyMeasurementRepository, profiles: any ProfileRepository, now: Date,
                                      calendar: Calendar) async -> Double? {
         let today = calendar.startOfDay(for: now)

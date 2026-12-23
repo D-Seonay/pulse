@@ -2,13 +2,13 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Ce que devient un widget selon ce que le système en fait : écran d'accueil en couleur pleine, teinté ou transparent
-/// (`widgetRenderingMode` accentué), écran verrouillé et StandBy la nuit (vibrant), StandBy le jour (couleur pleine, mais sans
-/// le fond du conteneur).
+/// What a widget becomes depending on what the system does with it: Home Screen in full color, tinted or clear
+/// (`widgetRenderingMode` accented), Lock Screen and StandBy at night (vibrant), StandBy by day (full color, but without
+/// the container background).
 public enum WidgetAppearancePolicy {
-    /// L'apparence à imposer au widget : celle choisie dans l'app (issue #185), sur l'écran d'accueil en couleur pleine, posé sur
-    /// son fond. Sinon `nil`, et le système garde la sienne : sans fond (StandBy), l'encre claire imposée tomberait sur le noir de
-    /// la veille ; teinté ou vibrant, le système recolore tout d'après l'opacité ou la luminance.
+    /// The appearance to force on the widget: the one chosen in the app (issue #185), on the Home Screen in full color, set on
+    /// its background. Otherwise `nil`, and the system keeps its own: without a background (StandBy), the forced light ink would
+    /// land on the previous night's black; tinted or vibrant, the system recolors everything from opacity or luminance.
     public static func colorScheme(
         for appearance: Appearance,
         isHomeScreen: Bool,
@@ -19,14 +19,14 @@ public enum WidgetAppearancePolicy {
         return appearance.colorScheme
     }
 
-    /// Vrai quand le widget doit s'écrire en monochrome (`pulseMonochrome`) : tout mode de rendu autre que la couleur pleine.
+    /// True when the widget must be drawn in monochrome (`pulseMonochrome`): any rendering mode other than full color.
     public static func isMonochrome(isFullColor: Bool) -> Bool {
         !isFullColor
     }
 
-    /// Vrai quand un widget posé sur un fond de couleur (le dégradé de Série) peut garder l'encre de ce fond : en couleur pleine,
-    /// fond affiché. Sans fond ou teinté, cette encre (noire en sombre) tomberait sur le noir : le premier plan du système la
-    /// remplace.
+    /// True when a widget set on a colored background (the Streak gradient) can keep that background's ink: in full color,
+    /// background shown. Without a background or tinted, this ink (black in dark) would land on black: the system foreground
+    /// replaces it.
     public static func keepsBackgroundInk(isFullColor: Bool, showsBackground: Bool) -> Bool {
         isFullColor && showsBackground
     }

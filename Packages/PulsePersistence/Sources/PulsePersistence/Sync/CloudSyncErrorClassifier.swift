@@ -2,11 +2,11 @@ import CloudKit
 import Foundation
 import PulseDomain
 
-/// Ramène une erreur de synchronisation (CloudKit, Core Data, réseau) à un cas qu'on sait expliquer. Les erreurs enveloppées
-/// (`NSUnderlyingErrorKey`) et les échecs partiels (`CKPartialErrorsByItemIDKey`) sont lus jusqu'au bout : un échec partiel dû au
-/// quota est un quota.
+/// Brings a sync error (CloudKit, Core Data, network) down to a case we can explain. Wrapped errors
+/// (`NSUnderlyingErrorKey`) and partial failures (`CKPartialErrorsByItemIDKey`) are read all the way down: a partial failure
+/// caused by the quota is a quota error.
 public enum CloudSyncErrorClassifier {
-    /// Le magasin miroir n'a pas pu démarrer faute de compte iCloud (`NSCloudKitMirroringDelegate`).
+    /// The mirroring store could not start because there is no iCloud account (`NSCloudKitMirroringDelegate`).
     static let missingAccountCoreDataCode = 134_400
 
     public static func classify(_ error: (any Error)?) -> CloudSyncProblem {
@@ -50,8 +50,8 @@ public enum CloudSyncErrorClassifier {
         }
     }
 
-    /// Le cas le plus parlant parmi les erreurs par enregistrement d'un échec partiel : quota, compte, réseau, iCloud occupé, puis
-    /// le reste.
+    /// The most telling case among the per-record errors of a partial failure: quota, account, network, iCloud busy, then
+    /// the rest.
     private static func partialProblem(_ error: NSError, depth: Int) -> CloudSyncProblem? {
         guard let items = error.userInfo[CKPartialErrorsByItemIDKey] as? [AnyHashable: any Error] else { return nil }
         let problems = Set(items.values.compactMap { classify($0 as NSError, depth: depth + 1) })

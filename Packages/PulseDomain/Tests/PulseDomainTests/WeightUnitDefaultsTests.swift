@@ -2,7 +2,7 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-@Suite("Matériel par défaut au changement d'unité")
+@Suite("Default equipment on unit change")
 struct WeightUnitDefaultsTests {
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
 
@@ -10,7 +10,7 @@ struct WeightUnitDefaultsTests {
         (pounds.displayedWeight(kilograms: kilograms) * 1_000).rounded() / 1_000
     }
 
-    @Test("en livres, les valeurs par défaut des kilos deviennent celles des livres")
+    @Test("in pounds, the kilo defaults become the pound ones")
     func defaultsSwapToPounds() {
         var profile = UserProfile()
         WeightUnitDefaults.switchUnit(of: &profile, to: .lb)
@@ -24,7 +24,7 @@ struct WeightUnitDefaultsTests {
         #expect(lb(profile.lowerIncrementKg) == 10)
     }
 
-    @Test("retour en kilos : les valeurs par défaut des livres redeviennent celles des kilos")
+    @Test("back to kilos: the pound defaults become the kilo ones again")
     func defaultsSwapBackToKilograms() {
         var profile = UserProfile(upperIncrementKg: 1.25, lowerIncrementKg: 2.5)
         WeightUnitDefaults.switchUnit(of: &profile, to: .lb)
@@ -37,7 +37,7 @@ struct WeightUnitDefaultsTests {
         #expect(profile.upperIncrementKg == 1.25 && profile.lowerIncrementKg == 2.5)
     }
 
-    @Test("une valeur réglée à la main reste telle quelle, les autres groupes changent")
+    @Test("a value set by hand stays as it is, the other groups change")
     func customisedValuesAreKept() {
         var profile = UserProfile(upperIncrementKg: 2, lowerIncrementKg: 5, barWeightKg: 18,
                                   availablePlatesKg: [20, 10, 5])
@@ -52,7 +52,7 @@ struct WeightUnitDefaultsTests {
         #expect(back.availablePlatesKg == [10, 5] && back.barWeightKg == 18 && back.womenBarWeightKg == 15)
     }
 
-    @Test("la même unité ne change rien")
+    @Test("the same unit changes nothing")
     func sameUnitIsANoOp() {
         var profile = UserProfile(barWeightKg: 18)
         let before = profile
@@ -60,7 +60,7 @@ struct WeightUnitDefaultsTests {
         #expect(profile == before)
     }
 
-    @Test("un profil déjà en livres avec le matériel en kilos prend une fois celui en livres")
+    @Test("a profile already in pounds with equipment in kilos takes the pound equipment once")
     func legacyPoundProfileAdoptsPoundDefaultsOnce() {
         var profile = UserProfile(weightUnit: .lb)
         #expect(WeightUnitDefaults.adoptPoundDefaultsIfNeeded(&profile))

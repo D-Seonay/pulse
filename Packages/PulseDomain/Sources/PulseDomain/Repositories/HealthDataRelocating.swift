@@ -1,8 +1,8 @@
 import Foundation
 
-/// Déplace vers le magasin local les valeurs Apple Health que d'anciennes versions ont laissées dans le magasin synchronisé
-/// (spec M8 §5.2). Appelé au lancement et à chaque passage du jour : iCloud peut redescendre d'anciennes lignes à tout moment.
+/// Moves to the local store the Apple Health values that older versions left in the synced store
+/// (spec M8 §5.2). Called at launch and at each day change: iCloud can bring old rows back down at any time.
 public protocol HealthDataRelocating: Sendable {
-    /// Rend vrai si quelque chose a été déplacé.
+    /// Returns true if something was moved.
     func relocate() async throws -> Bool
 }

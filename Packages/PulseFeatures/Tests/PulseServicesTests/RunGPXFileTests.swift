@@ -3,7 +3,7 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-@Suite("Fichier GPX d'une course")
+@Suite("GPX file of a run")
 struct RunGPXFileTests {
     private static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -21,14 +21,14 @@ struct RunGPXFileTests {
         return (session, RunTrack(id: session.id, points: points, splits: [], createdAt: start, updatedAt: start))
     }
 
-    @Test("le nom du fichier suit la date et l'heure locales du départ")
+    @Test("the file name follows the local date and time of the start")
     func fileNameFollowsLocalStart() {
-        // 2026-11-25 06:30 UTC, 07:30 à Paris.
+        // 2026-11-25 06:30 UTC, 07:30 in Paris.
         let start = Date(timeIntervalSince1970: 1_795_588_200)
         #expect(RunGPXFile.fileName(startedAt: start, calendar: Self.calendar) == "Pulse-course-2026-11-25-0730.gpx")
     }
 
-    @Test("le fichier écrit contient le GPX du tracé, et remplace celui écrit avant")
+    @Test("the written file contains the GPX of the track, and replaces the one written before")
     func writesTheTrackAndKeepsOnlyTheLatestFile() throws {
         let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         defer { try? FileManager.default.removeItem(at: directory) }
@@ -45,7 +45,7 @@ struct RunGPXFileTests {
         #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false)) == [secondURL.lastPathComponent])
         #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path(percentEncoded: false)) == [second.id.uuidString])
 
-        // Une autre course ne retire rien ; la course supprimée emporte son fichier.
+        // Another run removes nothing; the deleted run takes its file with it.
         RunGPXFile.remove(sessionID: first.id, directory: directory)
         #expect(FileManager.default.fileExists(atPath: secondURL.path(percentEncoded: false)))
         RunGPXFile.remove(sessionID: second.id, directory: directory)

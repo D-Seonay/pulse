@@ -20,7 +20,7 @@ struct TrainingLoadTests {
             overallRPE: rpe, durationMinutes: minutes, createdAt: start, updatedAt: start)
     }
 
-    /// Quatre séances par semaine sur les 28 derniers jours : les jours 0, 1, 3 et 5 de chaque semaine.
+    /// Four sessions per week over the last 28 days: days 0, 1, 3 and 5 of each week.
     private var regularWeeks: [WorkoutSession] {
         (0..<28).filter { [0, 1, 3, 5].contains($0 % 7) }.map { session(daysAgo: $0) }
     }
@@ -46,7 +46,7 @@ struct TrainingLoadTests {
         #expect(result.acute == 300)
     }
 
-    /// Spec M4 §14.6 : une séance abandonnée compte, sans RPE noté (6 par défaut) ; une séance encore en cours, jamais.
+    /// Spec M4 §14.6: an abandoned session counts, with no RPE noted (6 by default); a session still in progress never does.
     @Test func abandonedSessionsCountButNotInProgressOnes() throws {
         let sessions = [session(daysAgo: 1), session(daysAgo: 2, status: .inProgress), session(daysAgo: 3, rpe: nil, status: .abandoned)]
         let result = try #require(TrainingLoad.acwr(sessions: sessions, historyStart: daysAgo(40), now: now, calendar: calendar))
@@ -74,8 +74,8 @@ struct TrainingLoadTests {
         #expect(TrainingLoad.acwr(sessions: sessions, historyStart: nil, now: now, calendar: calendar) == nil)
     }
 
-    /// Le début de l'historique se lit sur tout l'historique : avec lui, une tranche de 28 jours (l'accueil) donne le même
-    /// ratio que toutes les séances (les Stats), même quand la tranche ne contient pas la plus ancienne séance.
+    /// The start of the history is read from the whole history: with it, a 28-day slice (the home screen) gives the same
+    /// ratio as all sessions (Stats), even when the slice does not contain the oldest session.
     @Test func aSliceAndTheFullHistoryGiveTheSameRatio() throws {
         let imported = WorkoutSession(startedAt: daysAgo(60), kind: .strength, source: .hevy, status: .completed, title: "Hevy",
                                       overallRPE: 7, durationMinutes: 60, createdAt: daysAgo(60), updatedAt: daysAgo(60))
@@ -87,8 +87,8 @@ struct TrainingLoadTests {
         #expect(fromSlice == TrainingLoad.acwr(sessions: all, historyStart: start, now: now, calendar: calendar))
     }
 
-    /// Les courses et les vélos importés d'Apple Santé datent d'avant Pulse : ils ne font pas reculer le début de
-    /// l'historique, sinon la charge chronique d'un nouvel utilisateur ne tiendrait que d'eux.
+    /// Runs and bike rides imported from Apple Health predate Pulse: they do not push back the start of
+    /// the history, otherwise a new user's chronic load would depend only on them.
     @Test func importedHealthWorkoutsDoNotStartTheHistory() {
         let runs = [50, 40, 30, 20, 10].map { days -> WorkoutSession in
             WorkoutSession(startedAt: daysAgo(days), kind: .run, source: .appleHealth, status: .completed, title: "Course",

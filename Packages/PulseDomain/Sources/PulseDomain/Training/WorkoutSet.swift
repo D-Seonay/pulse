@@ -13,7 +13,7 @@ public enum ReplacementReason: String, Sendable, Codable, CaseIterable {
     case other
 }
 
-/// Une série d'une séance (spec M2 §5.3). Une série « ratée » se lit dans `isMissed`, sans champ dédié.
+/// A set of a session (spec M2 §5.3). A « ratée » set is read from `isMissed`, with no dedicated field.
 public struct WorkoutSet: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var order: Int
@@ -26,7 +26,7 @@ public struct WorkoutSet: Sendable, Equatable, Codable, Identifiable {
     public var actualWeightKg: Double?
     public var actualReps: Int?
     public var durationSeconds: Int?
-    /// La distance d'une série de cardio, en mètres ; `nil` pour les autres séries.
+    /// The distance of a cardio set, in meters; `nil` for other sets.
     public var distanceMeters: Double?
     public var rpe: Double?
     public var restSeconds: Int?
@@ -61,7 +61,7 @@ public struct WorkoutSet: Sendable, Equatable, Codable, Identifiable {
         self.replacementReason = replacementReason
     }
 
-    /// Vrai quand moins de répétitions ont été faites que prévu.
+    /// True when fewer reps were done than planned.
     public var isMissed: Bool {
         guard let plannedReps, let actualReps else { return false }
         return actualReps < plannedReps

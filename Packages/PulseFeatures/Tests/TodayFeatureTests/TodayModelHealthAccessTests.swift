@@ -4,10 +4,10 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// « Connecter Apple Santé » sur la bannière du check-in, pour qui a passé l'étape Apple Santé de l'onboarding.
+/// « Connecter Apple Santé » on the check-in banner, for whoever passed the Apple Health step of onboarding.
 @MainActor
 struct TodayModelHealthAccessTests {
-    /// Apple Santé tant que Pulse n'a pas demandé l'accès : rien ne se lit. Une fois la demande faite, le scénario répond.
+    /// Apple Health as long as Pulse has not asked for access: nothing can be read. Once the request is made, the scenario answers.
     private actor LockedHealthSource: HealthSampleSource {
         private let inner: any HealthSampleSource
         private(set) var requests = 0
@@ -45,14 +45,14 @@ struct TodayModelHealthAccessTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard needsCheckIn(model) else { return }
-        // L'accès n'a jamais été demandé : la bannière offre de connecter Apple Santé au lieu de parler de montre.
+        // Access was never requested: the banner offers to connect Apple Health instead of talking about a watch.
         #expect(!model.healthAccessRequested)
 
         await model.connectHealth()
         #expect(await locked.requests == 1)
         #expect(fixture.once.hasHappened(.healthAccessRequest))
         #expect(model.healthAccessRequested && model.healthAccessError == nil && !model.isConnectingHealth)
-        // L'accueil s'est relu comme au retour au premier plan : le score mesuré remplace le check-in, sans relancer l'app.
+        // Today re-read itself as on returning to the foreground: the measured score replaces the check-in, without restarting the app.
         guard case .scored(let recovery) = model.score else {
             Issue.record("Un score mesuré était attendu, obtenu \(String(describing: model.score))")
             return
@@ -70,7 +70,7 @@ struct TodayModelHealthAccessTests {
         #expect(model.healthAccessRequested)
     }
 
-    /// Une installation d'avant ce réglage, avec des nuits déjà lues : la demande a été faite, la bannière parle de montre.
+    /// An install from before this setting, with nights already read: the request was made, the banner talks about a watch.
     @Test func nightsAlreadyReadCountAsARequest() async throws {
         let fixture = TodayFixture(scenario: .threeNights)
         try await fixture.adopt("ppl-3")
@@ -93,7 +93,7 @@ struct TodayModelHealthAccessTests {
         #expect(model.healthAccessError == "Pulse n'a pas pu accéder à Apple Santé.")
         #expect(!model.healthAccessRequested && !model.isConnectingHealth)
         #expect(!fixture.once.hasHappened(.healthAccessRequest))
-        // Un nouvel essai qui aboutit efface le message.
+        // A new attempt that succeeds clears the message.
         await fixture.source.setFails(false)
         await model.connectHealth()
         #expect(model.healthAccessError == nil && model.healthAccessRequested)

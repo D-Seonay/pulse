@@ -3,9 +3,9 @@ import Testing
 
 @testable import PulseDesignSystem
 
-@Suite("Textes du fractionné guidé")
+@Suite("Guided intervals text")
 struct PulseIntervalTextTests {
-    @Test("une longueur d'effort à l'écran et à l'oral")
+    @Test("an effort length on screen and out loud")
     func lengths() {
         #expect(PulseIntervalText.length(.meters(400)) == "400 m")
         #expect(PulseIntervalText.length(.meters(1_000)) == "1 km")
@@ -18,7 +18,7 @@ struct PulseIntervalTextTests {
         #expect(PulseIntervalText.lengthSpoken(.seconds(90)) == "1 minute 30")
     }
 
-    @Test("le résumé d'un fractionné, avec ou sans échauffement ni retour au calme")
+    @Test("the summary of an intervals workout, with or without warm-up or cool-down")
     func summaries() {
         #expect(PulseIntervalText.summary(.standard) == "10 min + 6 × 400 m, récup 1 min 30 + 10 min")
         let bare = IntervalWorkout(warmupMinutes: 0, repetitions: 4, effort: .seconds(180), recoverySeconds: 0, cooldownMinutes: 0)
@@ -28,7 +28,7 @@ struct PulseIntervalTextTests {
         #expect(PulseIntervalText.summarySpoken(bare) == "4 fois 3 minutes")
     }
 
-    @Test("le nom d'un bloc")
+    @Test("the name of a block")
     func blockTitles() {
         let effort = IntervalBlock(kind: .effort, repetition: 3, length: .meters(400))
         #expect(PulseIntervalText.title(effort, repetitions: 8) == "Effort 3/8")

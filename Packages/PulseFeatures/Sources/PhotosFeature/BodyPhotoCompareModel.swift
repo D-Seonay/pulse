@@ -4,12 +4,12 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// La comparaison avant / après d'une pose : les poses qui ont au moins deux dates, la paire de photos (la plus ancienne et la
-/// plus récente par défaut), la position du trait de la scène superposée et la variation de la tendance du poids entre les deux
-/// dates. Les images elles-mêmes passent par `BodyPhotosModel`, qui garde le verrou.
+/// The before / after comparison of a pose: the poses that have at least two dates, the pair of photos (the oldest and the
+/// most recent by default), the position of the line of the overlaid scene and the weight trend change between the two
+/// dates. The images themselves go through `BodyPhotosModel`, which holds the lock.
 @MainActor @Observable
 public final class BodyPhotoCompareModel {
-    /// Le pas du curseur avec VoiceOver (balayer vers le haut ou le bas) : 10 %.
+    /// The slider step with VoiceOver (swipe up or down): 10%.
     static let step = 0.1
 
     public private(set) var poses: [BodyPose]
@@ -17,9 +17,9 @@ public final class BodyPhotoCompareModel {
     public private(set) var after: BodyPhoto?
     /// The trend weight on both dates; `nil` without a trend on either date, and the tile is then hidden.
     public private(set) var weightSpan: BodyWeightSpan?
-    /// La part de la scène où l'on voit la photo d'avant, de 0 à 1.
+    /// The share of the scene where the before photo is visible, from 0 to 1.
     public var position = 0.5
-    /// Les deux photos sans superposition ; la vue l'active d'office avec VoiceOver ou une taille d'accessibilité.
+    /// The two photos without overlay; the view enables it by default with VoiceOver or an accessibility size.
     public var isSideBySide = false
     private var selectedPose: BodyPose
 
@@ -37,7 +37,7 @@ public final class BodyPhotoCompareModel {
         resetPair()
     }
 
-    /// La pose comparée ; changer de pose revient à sa paire par défaut. Une pose sans deux dates est ignorée.
+    /// The compared pose; changing pose goes back to its default pair. A pose without two dates is ignored.
     public var pose: BodyPose {
         get { selectedPose }
         set {
@@ -47,12 +47,12 @@ public final class BodyPhotoCompareModel {
         }
     }
 
-    /// Les photos de la pose, une par jour, la plus récente d'abord : les dates que propose « Changer les dates ».
+    /// The photos of the pose, one per day, most recent first: the dates offered by « Changer les dates ».
     public var candidates: [BodyPhoto] {
         BodyPhotoTimeline.days(photos.filter { $0.pose == selectedPose }, calendar: calendar).compactMap { $0.photos[selectedPose] }
     }
 
-    /// Choisit deux dates de la pose, remises dans l'ordre ; deux photos du même jour ne se comparent pas.
+    /// Chooses two dates of the pose, put in order; two photos of the same day are not compared.
     public func choose(before: BodyPhoto, after: BodyPhoto) async {
         guard before.pose == selectedPose, after.pose == selectedPose,
               !calendar.isDate(before.takenAt, inSameDayAs: after.takenAt) else { return }
@@ -63,8 +63,7 @@ public final class BodyPhotoCompareModel {
         await refreshWeightChange()
     }
 
-    /// Relit la variation de la tendance du poids pour la paire affichée ; une réponse arrivée après un changement de paire est
-    /// ignorée.
+    /// Rereads the weight trend change for the displayed pair; an answer that arrives after a pair change is ignored.
     public func refreshWeightChange() async {
         guard let before, let after else {
             weightSpan = nil
@@ -75,7 +74,7 @@ public final class BodyPhotoCompareModel {
         weightSpan = span ?? nil
     }
 
-    /// En kilos ; `nil` sans tendance à l'une des deux dates.
+    /// In kilos; `nil` without a trend at one of the two dates.
     public var weightChange: Double? { weightSpan?.change }
 
     /// True with more than two dates: the date tags then open a list of the other dates.
@@ -101,12 +100,12 @@ public final class BodyPhotoCompareModel {
         position = Self.clamped(position - Self.step)
     }
 
-    /// Arrondi au centième, borné à 0…1 : dix pas de 10 % tombent juste sur 1.
+    /// Rounded to the hundredth, clamped to 0…1: ten steps of 10% land exactly on 1.
     static func clamped(_ value: Double) -> Double {
         min(max((value * 100).rounded() / 100, 0), 1)
     }
 
-    // MARK: Textes
+    // MARK: Texts
 
     /// « Avant, 1er août · Après, 28 octobre ».
     public var sliderSpokenLabel: String {
@@ -140,12 +139,12 @@ public final class BodyPhotoCompareModel {
         PhotoText.longDate(photo.takenAt, calendar: calendar)
     }
 
-    /// « Photo de face, 1er août 2026 » : une photo de l'affichage côte à côte.
+    /// « Photo de face, 1er août 2026 »: a photo of the side-by-side display.
     public func spokenLabel(of photo: BodyPhoto) -> String {
         PhotoText.bodyPhotoLabel(pose: photo.pose, day: photo.takenAt, calendar: calendar)
     }
 
-    /// « −1,4 kg » ; `nil` sans variation.
+    /// « −1,4 kg »; `nil` without a change.
     public var weightText: String? {
         weightChange.map(PhotoText.signedKilos)
     }

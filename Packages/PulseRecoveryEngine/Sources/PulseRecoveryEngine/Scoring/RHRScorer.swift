@@ -1,4 +1,4 @@
-/// Score de fréquence cardiaque au repos par écart à la moyenne 7 jours (cahier des charges §4.3).
+/// Resting heart rate score by gap from the 7-day mean (requirements §4.3).
 public enum RHRScorer {
     public static func score(todayBpm: Double, baselineMeanBpm: Double) -> Double {
         let delta = todayBpm - baselineMeanBpm

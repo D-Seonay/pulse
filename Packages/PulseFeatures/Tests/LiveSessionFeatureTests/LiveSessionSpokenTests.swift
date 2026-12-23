@@ -6,7 +6,7 @@ import PulseServices
 import SwiftUI
 import Testing
 
-/// Ce que VoiceOver dit de la séance en direct : cellules, clavier, repos, en-tête, calculateur de disques. Des fonctions pures.
+/// What VoiceOver says about the live session: cells, keypad, rest, header, plate calculator. Pure functions.
 @Suite struct LiveSessionSpokenTests {
     private func session() -> LiveSession {
         let bench = LiveExercise(
@@ -21,7 +21,7 @@ import Testing
                            lastActionAt: LiveClock.date("2026-11-02T08:00"), exercises: [bench, plank])
     }
 
-    // MARK: Cellules d'une série
+    // MARK: Set cells
 
     @Test func weightCellsSayWhatTheyHoldInKilos() {
         #expect(LiveSetRow.weightSpokenTitle(for: .external) == "Charge en kilos")
@@ -50,7 +50,7 @@ import Testing
         #expect(LiveSetRow.checkSpokenValue(isDone: false) == "non validée")
     }
 
-    /// Sans balayage, VoiceOver supprime une série par le menu de son numéro : l'indice du menu le dit (issue #100).
+    /// Without a swipe, VoiceOver deletes a set through the menu of its number: the menu hint says so (issue #100).
     @Test func theTypeMenuSaysItAlsoDeletesTheSet() {
         #expect(LiveSetRow.typeMenuHint == "Change le type de la série, ou la supprime")
     }
@@ -87,7 +87,7 @@ import Testing
         #expect(LiveSessionView.addExerciseSpokenText == "Ajouter un exercice")
     }
 
-    // MARK: Clavier
+    // MARK: Keypad
 
     @Test func keypadStepsSayTheirUnit() {
         #expect(NumericKeypad.stepSpokenText(for: .weight, increment: 2.5, sign: -1) == "Retirer 2,5 kilos")
@@ -126,7 +126,7 @@ import Testing
         #expect(RPEPicker.spokenTitle(exercise: "Squat", setIndex: 2) == "Squat, série 3, RPE")
     }
 
-    // MARK: Repos
+    // MARK: Rest
 
     @Test func restStartAndEndAreSpoken() {
         #expect(RestBanner.restStartedText(seconds: 90) == "Repos de 1 minute 30")
@@ -164,7 +164,7 @@ import Testing
         var rest = LiveRest(startedAt: start, endsAt: start.addingTimeInterval(120), exerciseID: live.exercises[0].id)
         live.rest = rest
         var announced: [RestBanner.Announcement] = []
-        // Ce que `pulseAnnounceOnce` fait de la suite des annonces : un identifiant déjà dit ne se redit pas.
+        // What `pulseAnnounceOnce` does with the sequence of announcements: an identifier already said is not said again.
         func see(_ announcement: RestBanner.Announcement?) {
             guard let announcement, !announced.contains(where: { $0.event == announcement.event }) else { return }
             announced.append(announcement)
@@ -182,7 +182,7 @@ import Testing
             "Repos de 2 minutes",
             "Repos terminé. Série suivante : Développé couché, série 2 : 72,5 kilos, 5 répétitions"
         ])
-        // Le repos suivant a son propre identifiant : il est annoncé à son tour.
+        // The next rest has its own identifier: it is announced in its turn.
         let next = LiveRest(startedAt: start.addingTimeInterval(300), endsAt: start.addingTimeInterval(360),
                             exerciseID: live.exercises[0].id)
         see(RestBanner.announcement(for: next, endReached: start, in: live))
@@ -190,7 +190,7 @@ import Testing
         #expect(announced.last?.text == "Repos de 1 minute")
     }
 
-    // MARK: En-tête
+    // MARK: Header
 
     @Test func headerStatsAreSpokenWithUnits() {
         #expect(LiveHeader.tonnageSpokenText(kg: 1_240) == "1\u{202F}240 kilos")
@@ -202,7 +202,7 @@ import Testing
         #expect(LiveHeader.elapsedSpokenText(from: start, to: start.addingTimeInterval(20)) == "Moins d'une minute")
     }
 
-    // MARK: Calculateur de disques
+    // MARK: Plate calculator
 
     @Test func platesPerSideAreSpokenInKilos() {
         #expect(PlateCalculatorSheet.perSideSpokenText(PlateLoading(totalKg: 70, perSide: [25])) == "Par côté : 25 kilos")
@@ -225,7 +225,7 @@ import Testing
         #expect(PlateCalculatorSheet.plateSpokenText(2.5) == "2,5 kilos")
     }
 
-    // MARK: Remplacement
+    // MARK: Replacement
 
     @Test func replacementProposalIsSpokenWithoutSymbols() {
         let replacement = LiveExercise(

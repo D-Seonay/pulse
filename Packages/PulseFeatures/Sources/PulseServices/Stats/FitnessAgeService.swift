@@ -2,21 +2,21 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Ce que la carte « Âge de forme » peut dire.
+/// What the « Âge de forme » card can say.
 public enum FitnessAgeReading: Sendable, Equatable {
-    /// Apple Santé n'a jamais été demandé sur cet appareil (étape passée à l'onboarding) : la demande ouvrira la feuille d'iOS
-    /// avec tous les types lus, la carte propose « Connecter Apple Santé ».
+    /// Apple Health was never requested on this device (step skipped in onboarding): the request will open the iOS sheet with all the
+    /// read types, the card offers « Connecter Apple Santé ».
     case needsHealthAccess
-    /// Apple Santé a déjà été demandé, seule la VO2 max ne l'a jamais été (une installation d'avant l'âge de forme) : la feuille
-    /// d'iOS ne montrera qu'elle, la carte propose « Autoriser la VO2 max ».
+    /// Apple Health was already requested, only VO2 max never was (an install from before the fitness age): the iOS sheet will show
+    /// only it, the card offers « Autoriser la VO2 max ».
     case needsAuthorization
-    /// Aucune mesure sur 90 jours : pas de montre, pas de sortie en extérieur, ou lecture refusée (HealthKit ne le dit pas).
+    /// No measurement in 90 days: no watch, no outdoor run, or read denied (HealthKit does not tell).
     case noMeasurement
     case estimate(FitnessAgeEstimate)
 }
 
-/// Lit la VO2 max des 180 derniers jours dans Apple Santé, à la demande, et en tire l'âge de forme (`FitnessAgeCalculator`).
-/// Rien n'est stocké : ni cache, ni champ du profil.
+/// Reads the VO2 max of the last 180 days in Apple Health, on demand, and derives the fitness age from it
+/// (`FitnessAgeCalculator`). Nothing is stored: no cache, no profile field.
 public struct FitnessAgeService: Sendable {
     private let profiles: any ProfileRepository
     private let source: any HealthFitnessSource
@@ -25,9 +25,9 @@ public struct FitnessAgeService: Sendable {
     private let calendar: Calendar
     private let now: @Sendable () -> Date
 
-    /// `requestAccess` : la demande d'accès à Apple Santé de l'app (`HealthAccess.request`), qui porte sur tous les types lus.
-    /// Pour qui a déjà répondu aux autres types (`healthWasRequested`, `HealthAccess.wasRequested`), la feuille d'iOS ne montre
-    /// que la VO2 max ; sinon elle les montre tous.
+    /// `requestAccess`: the app's Apple Health access request (`HealthAccess.request`), which covers all the read types. For
+    /// someone who already answered the other types (`healthWasRequested`, `HealthAccess.wasRequested`), the iOS sheet only shows
+    /// VO2 max; otherwise it shows them all.
     public init(profiles: any ProfileRepository, source: any HealthFitnessSource,
                 healthWasRequested: @escaping @Sendable () async -> Bool, requestAccess: @escaping @Sendable () async throws -> Void,
                 calendar: Calendar, now: @escaping @Sendable () -> Date) {
@@ -39,8 +39,8 @@ public struct FitnessAgeService: Sendable {
         self.now = now
     }
 
-    /// Ne déclenche jamais la demande d'accès : un type jamais demandé rend `.needsAuthorization` ou `.needsHealthAccess`, sans
-    /// lecture.
+    /// Never triggers the access request: a type never requested returns `.needsAuthorization` or `.needsHealthAccess`, without a
+    /// read.
     public func reading() async throws -> FitnessAgeReading {
         let profile = try await profiles.load()
         guard await !source.needsVO2MaxAuthorization() else {
@@ -62,9 +62,9 @@ public struct FitnessAgeService: Sendable {
         return try await source.vo2MaxSamples(from: start, to: now).sorted { $0.date < $1.date }
     }
 
-    /// L'âge de forme à chacune de ces dates, chacun sur ses 90 jours d'avant (le bilan de l'année : au début et à la fin de la
-    /// période). Une seule lecture d'Apple Santé ; `nil` quand la VO2 max n'a jamais été demandée (rien n'est lu ni demandé) ou
-    /// quand la lecture échoue : le bilan saute alors la ligne.
+    /// The fitness age at each of these dates, each over its previous 90 days (the year in review: at the start and at the end of the
+    /// period). A single Apple Health read; `nil` when VO2 max was never requested (nothing is read or requested) or when the read
+    /// fails: the recap then skips the line.
     public func estimates(at dates: [Date]) async -> [FitnessAgeEstimate?]? {
         guard let first = dates.min(), let last = dates.max(), await !source.needsVO2MaxAuthorization(),
               let start = calendar.date(byAdding: .day, value: -FitnessAgeCalculator.windowDays, to: first),
@@ -76,7 +76,7 @@ public struct FitnessAgeService: Sendable {
         }
     }
 
-    /// « Autoriser la VO2 max » ou « Connecter Apple Santé » : la demande d'accès de l'app. L'appelant relit ensuite la carte.
+    /// « Autoriser la VO2 max » or « Connecter Apple Santé »: the app's access request. The caller then reloads the card.
     public func authorize() async throws {
         try await requestAccess()
     }

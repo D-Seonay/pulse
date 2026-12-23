@@ -1,6 +1,6 @@
 import Foundation
 
-/// Note libre sur un exercice, prise pendant une séance.
+/// Free note on an exercise, taken during a session.
 public struct ExerciseNote: Sendable, Equatable, Codable {
     public var exercise: ExerciseReference
     public var text: String
@@ -12,8 +12,8 @@ public struct ExerciseNote: Sendable, Equatable, Codable {
 }
 
 extension ExerciseNote {
-    /// Les notes non vides de `exercise`, sans doublon, une par ligne dans l'ordre de la séance ; `nil` sans aucune. Un
-    /// exercice présent deux fois dans la routine garde ainsi la note de chaque carte, et la séance suivante les reprend toutes.
+    /// The non-empty notes of `exercise`, without duplicates, one per line in session order; `nil` if there are none. An
+    /// exercise present twice in the routine thus keeps the note of each card, and the next session picks them all up.
     public static func merged(_ notes: [ExerciseNote], for exercise: ExerciseReference) -> String? {
         var texts: [String] = []
         for note in notes where note.exercise == exercise {

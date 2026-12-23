@@ -5,7 +5,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Ce que les sections savent de la période affichée : son intervalle (le domaine des courbes) et le calendrier des grains.
+/// What the sections know about the displayed period: its interval (the domain of the curves) and the calendar of the buckets.
 struct StatsWindow {
     let period: StatsPeriod
     let interval: DateInterval
@@ -17,36 +17,36 @@ struct StatsWindow {
         self.calendar = calendar
     }
 
-    /// Le domaine des courbes : l'intervalle de la période, pour qu'un point de semaine daté du lundi d'avant n'étire pas l'axe.
+    /// The domain of the curves: the interval of the period, so a week point dated on the previous Monday does not stretch the axis.
     var domain: ClosedRange<Date> { interval.start...interval.end }
 
-    /// Le dernier jour de la période : aujourd'hui.
+    /// The last day of the period: today.
     var today: Date { calendar.date(byAdding: .day, value: -1, to: interval.end) ?? interval.end }
 
-    /// L'unité d'un grain de courbe ou de barre.
+    /// The unit of a curve or bar bucket.
     func unit(of bucket: StatsBucket) -> Calendar.Component {
         StatsChartReadings.unit(of: bucket)
     }
 
-    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » sur un an : la comparaison écrite, sur une ligne ; `nil` sans période
-    /// précédente. VoiceOver dit la forme longue (`StatsText.comparisonSpoken`).
+    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » over a year: the comparison written on one line; `nil` without a previous
+    /// period. VoiceOver says the long form (`StatsText.comparisonSpoken`).
     func comparisonText(_ comparison: StatsComparison?) -> String? {
         StatsText.comparisonShort(comparison, days: period.days)
     }
 }
 
-/// Une tuile chiffrée : l'étiquette, le gros chiffre fin et ses précisions ; sans valeur, « Pas assez de données » (ou un titre
-/// plus juste) et la raison.
+/// A tile with a figure: the label, the big thin figure and its details; without a value, « Pas assez de données » (or a more
+/// fitting title) and the reason.
 struct StatsTileContent: Identifiable {
     let title: String
     let value: String?
     var details: [String] = []
-    /// Pourquoi la valeur manque, affiché sous le titre vide.
+    /// Why the value is missing, shown under the empty title.
     let emptyReason: String
-    /// Le titre affiché sans valeur : « Pas assez de données », sauf quand l'absence est un fait (« Pas encore de semaine
+    /// The title shown without a value: « Pas assez de données », except when the absence is a fact (« Pas encore de semaine
     /// réussie »).
     var emptyTitle: String = StatsEmptyNote.title
-    /// Ce que VoiceOver dit à la place du texte écrit quand il porte une abréviation ou une unité (« 58 bpm »).
+    /// What VoiceOver says in place of the written text when it carries an abbreviation or a unit (« 58 bpm »).
     var spokenTitle: String?
     var spokenValue: String?
     var spokenDetails: [String]?
@@ -54,13 +54,13 @@ struct StatsTileContent: Identifiable {
     var id: String { title }
 }
 
-/// Les tuiles sur deux colonnes (ou trois, plus serrées : `columns`), une seule aux tailles d'accessibilité (comme les
-/// tendances de l'accueil). Les tuiles d'une même ligne prennent la hauteur de la plus haute. Le seul modèle de Stats pour
-/// une donnée qui manque : la tuile reste à sa place, et dit pourquoi (`StatsEmptyNote`), jamais un zéro ni un trou.
+/// The tiles in two columns (or three, tighter: `columns`), a single one at accessibility sizes (like the home trends). The
+/// tiles of a same row take the height of the tallest. The only Stats pattern for missing data: the tile stays in place and
+/// says why (`StatsEmptyNote`), never a zero or a hole.
 struct StatsTileGrid: View {
     let tiles: [StatsTileContent]
     var columns = 2
-    /// Les lignes d'un titre dans une ligne de trois (voir `StatsTile.compactTitleLines`).
+    /// The lines of a title in a row of three (see `StatsTile.compactTitleLines`).
     var compactTitleLines = 1
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -71,12 +71,12 @@ struct StatsTileGrid: View {
                     ForEach(rows[index]) {
                         StatsTile(content: $0, isCompact: columnCount > 2, compactTitleLines: compactTitleLines)
                     }
-                    // Une ligne incomplète garde la largeur d'une colonne à sa tuile.
+                    // An incomplete row keeps the width of one column for its tile.
                     ForEach(rows[index].count..<columnCount, id: \.self) { _ in
                         Color.clear.frame(maxWidth: .infinity, maxHeight: 0)
                     }
                 }
-                // La ligne prend la hauteur de sa plus haute tuile, que les autres remplissent.
+                // The row takes the height of its tallest tile, which the others fill.
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -89,26 +89,25 @@ struct StatsTileGrid: View {
     }
 }
 
-/// Une tuile : le nombre en grand et son unité en petit sur la même ligne de base (`ValueUnitText`). VoiceOver la lit d'une
-/// phrase. `isCompact` : une tuile d'une ligne de trois, au chiffre plus petit et aux marges resserrées.
+/// A tile: the number in large type and its unit in small type on the same baseline (`ValueUnitText`). VoiceOver reads it
+/// as one sentence. `isCompact`: a tile in a row of three, with a smaller figure and tighter margins.
 struct StatsTile: View {
     let content: StatsTileContent
     var isCompact = false
-    /// Les lignes du titre d'une tuile compacte. À deux, chaque tuile de la ligne réserve deux lignes : un titre court
-    /// (« Régularité ») laisse la seconde vide et les chiffres restent alignés.
+    /// The lines of the title of a compact tile. At two, each tile of the row reserves two lines: a short title
+    /// (« Régularité ») leaves the second one empty and the figures stay aligned.
     var compactTitleLines = 1
     @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 34
     @ScaledMetric(relativeTo: .largeTitle) private var compactValueSize: CGFloat = 26
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        // Aux tailles d'accessibilité, ni la valeur ni le titre ne rétrécissent ni ne se coupent : la tuile grandit.
+        // At accessibility sizes, neither the value nor the title shrinks or gets cut: the tile grows.
         let isLarge = dynamicTypeSize.isAccessibilitySize
         ObsidianCard {
             VStack(alignment: .leading, spacing: PulseSpacing.xs) {
-                // Dans une ligne de trois, le titre tient sur une ligne (ou deux, `compactTitleLines`) : les trois chiffres
-                // restent alignés. Un titre rétréci ou plus court garde la hauteur réservée : les chiffres voisins restent à la
-                // même hauteur.
+                // In a row of three, the title fits on one line (or two, `compactTitleLines`): the three figures stay aligned. A
+                // shrunk or shorter title keeps the reserved height: the neighboring figures stay at the same height.
                 let reservesTwoLines = isCompact && !isLarge && compactTitleLines > 1
                 ZStack(alignment: .topLeading) {
                     Text(verbatim: reservesTwoLines ? "0\n0" : "0").pulseEyebrow().hidden()
@@ -141,7 +140,7 @@ struct StatsTile: View {
     }
 }
 
-/// « Pas assez de données » et sa raison, à la place d'un chiffre ou d'un graphique : jamais un zéro (spec M7 §2).
+/// « Pas assez de données » and its reason, in place of a figure or a chart: never a zero (spec M7 §2).
 struct StatsEmptyNote: View {
     let reason: String
     var heading: String = StatsEmptyNote.title
@@ -163,8 +162,7 @@ struct StatsEmptyNote: View {
     }
 }
 
-/// Une précision en petit : ce que la période choisie change ou non dans une vue, ou ce qu'un chiffre veut dire (« Charge =
-/// minutes × effort ressenti »).
+/// A small note: what the chosen period changes or not in a view, or what a figure means (« Charge = minutes × effort ressenti »).
 struct StatsNote: View {
     let text: String
 
@@ -177,13 +175,13 @@ struct StatsNote: View {
     }
 }
 
-/// La carte d'un graphique : son étiquette d'instrument, une valeur ou un chevron à droite, puis le graphique. Aux tailles d'accessibilité,
-/// la valeur passe sous le titre. `spokenTitle` dit le titre quand il porte une abréviation (« FC au repos »).
+/// The card of a chart: its instrument label, a value or a chevron on the right, then the chart. At accessibility sizes,
+/// the value moves under the title. `spokenTitle` says the title when it carries an abbreviation (« FC au repos »).
 struct StatsChartCard<Content: View>: View {
     let title: String
     var spokenTitle: String?
     var trailing: String?
-    /// Un chevron à droite du titre : toute la carte ouvre un détail.
+    /// A chevron on the right of the title: the whole card opens a detail.
     var showsChevron = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -223,7 +221,7 @@ struct StatsChartCard<Content: View>: View {
     }
 }
 
-/// Les axes communs des graphiques : filets pointillés, étiquettes grises, dates en « 12 nov. ».
+/// The common chart axes: dashed hairlines, gray labels, dates as « 12 nov. ».
 extension View {
     func statsAxes(calendar: Calendar) -> some View {
         chartXAxis {
@@ -243,7 +241,7 @@ extension View {
         .environment(\.timeZone, calendar.timeZone)
     }
 
-    /// Les mêmes axes, avec l'unité des valeurs sur l'axe vertical (« 60 ms », « 7 h »).
+    /// The same axes, with the unit of the values on the vertical axis (« 60 ms », « 7 h »).
     func statsAxes(calendar: Calendar, yUnit: String) -> some View {
         chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
@@ -267,23 +265,23 @@ extension View {
 }
 
 extension View {
-    /// Borne l'axe des dates à la période et rogne la zone du graphique : un point ou une barre de semaine daté du lundi
-    /// d'avant la période ne déborde pas sur les étiquettes de l'axe.
+    /// Bounds the date axis to the period and clips the chart area: a week point or bar dated on the Monday before the period
+    /// does not spill over the axis labels.
     func statsPinnedDomain(_ window: StatsWindow) -> some View {
         chartXScale(domain: window.domain)
             .chartPlotStyle { $0.clipped() }
     }
 }
 
-/// Les niveaux d'encre des séries : la plus importante en encre pleine, les autres de plus en plus claires. Une série qui porte
-/// une information atteint 3:1 contre le papier (`StatsInkContrastTests`) ; seul `zone`, un fond dit aussi par le texte, reste
-/// plus pâle.
+/// The ink levels of the series: the most important one in full ink, the others lighter and lighter. A series that carries
+/// information reaches 3:1 against the paper (`StatsInkContrastTests`); only `zone`, a background also said by the text, stays
+/// paler.
 enum StatsInk {
     static let fullOpacity = 1.0
     static let mediumOpacity = 0.72
     static let lightOpacity = 0.5
     static let zoneOpacity = 0.07
-    /// Les cinq niveaux d'assiduité : le niveau 0 est le fond de la grille, les niveaux 1 à 4 de plus en plus encrés.
+    /// The five attendance levels: level 0 is the grid background, levels 1 to 4 are more and more inked.
     static let attendanceOpacities = [zoneOpacity, 0.5, 0.67, 0.83, 1.0]
 
     static let full = PulsePalette.ink

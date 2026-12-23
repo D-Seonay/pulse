@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Mercredi 18 novembre 2026, 6 h : un profil sans montre, onboardé le 1er novembre, réveil en semaine à 7 h.
+/// Wednesday, November 18, 2026, 6:00: a profile with no watch, onboarded on November 1, weekday wake-up at 7:00.
 struct CheckInReminderServiceTests {
     private let calendar = TestClock.calendar
     private let profiles = InMemoryProfileRepository()

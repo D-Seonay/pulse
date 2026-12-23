@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La fiche d'un jour du carnet : la récupération du matin, les séances avec leurs notes, et le journal du soir, modifiable.
+/// A log day's detail screen: the morning recovery, the sessions with their notes, and the evening journal, editable.
 struct CarnetDayView: View {
     let model: CarnetModel
     let editor: JournalEditorModel

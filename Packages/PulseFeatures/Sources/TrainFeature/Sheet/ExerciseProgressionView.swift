@@ -3,9 +3,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'onglet « Progression » : 1RM estimé et meilleure série, le plateau s'il y en a un, courbe sur 90 jours et tendance
-/// projetée, the last sessions right under it, the long-term goal, then « Réglages de l'exercice » (increment, RPE,
-/// progression). `onOpen` ouvre la fiche d'un autre exercice (la variante du plateau).
+/// The « Progression » tab: estimated 1RM and best set, the plateau if there is one, a 90-day curve and projected trend,
+/// the last sessions right under it, the long-term goal, then « Réglages de l'exercice » (increment, RPE, progression).
+/// `onOpen` opens the detail screen of another exercise (the plateau variant).
 struct ProgressionPane: View {
     let model: ExerciseSheetModel
     let onOpen: (ExerciseReference) -> Void
@@ -28,7 +28,7 @@ struct ProgressionPane: View {
             }
             VStack(alignment: .leading, spacing: 10) {
                 PulseSectionHeader(String(localized: "Réglages de l'exercice", bundle: .module))
-                // Une machine de cardio n'a ni charge ni progression proposée : seul le RPE reste à régler.
+                // A cardio machine has no load and no suggested progression: only the RPE is left to set.
                 if model.info?.pattern.isCardio != true {
                     IncrementCard(model: model)
                 }
@@ -37,7 +37,7 @@ struct ProgressionPane: View {
         }
     }
 
-    // MARK: - Indicateurs
+    // MARK: - Indicators
 
     private var indicators: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
@@ -56,7 +56,7 @@ struct ProgressionPane: View {
         }
     }
 
-    /// Ouvre la fiche de la variante du plateau ; `nil` sans variante.
+    /// Opens the detail screen of the plateau variant; `nil` without a variant.
     private var openVariant: (() -> Void)? {
         guard let reference = model.plateauVariant?.reference else { return nil }
         return { onOpen(reference) }
@@ -66,7 +66,7 @@ struct ProgressionPane: View {
         model.currentOneRepMax.map { PulseUnits.current.weight($0, maxFractionDigits: 1) } ?? "—"
     }
 
-    /// « +2,5 kg en 30 jours » ; rien sans séance d'il y a 30 jours ou plus.
+    /// « +2,5 kg en 30 jours »; nothing without a session from 30 days ago or more.
     private var changeText: String? {
         guard let change = model.oneRepMaxChange30Days else { return nil }
         let sign = change > 0 ? "+" : (change < 0 ? "\u{2212}" : "")
@@ -75,16 +75,16 @@ struct ProgressionPane: View {
 
     private var changeColor: Color {
         guard let change = model.oneRepMaxChange30Days else { return PulsePalette.text2 }
-        // Une baisse n'est pas une alerte : le signe « − » la dit, le signal reste à ce qui demande d'agir (issue #331).
+        // A drop is not an alert: the « − » sign says it, the signal stays for what calls for action (issue #331).
         return change > 0 ? PulsePalette.ok : PulsePalette.text2
     }
 
-    /// « 72,5 × 5 », « −15 × 8 » assisté ; « 12 répétitions » sans charge ; « — » sans série.
+    /// « 72,5 × 5 », « −15 × 8 » assisted; « 12 répétitions » without a load; « — » without a set.
     private var bestSetText: String {
         model.bestSet?.text ?? "—"
     }
 
-    // MARK: - Courbe
+    // MARK: - Curve
 
     private var chartCard: some View {
         ObsidianCard {
@@ -113,8 +113,8 @@ struct ProgressionPane: View {
         }
     }
 
-    /// « Rythme actuel : +1,8 kg de 1RM estimé par mois », et l'invitation à renseigner l'ancienneté quand la projection part
-    /// de la première séance.
+    /// « Rythme actuel : +1,8 kg de 1RM estimé par mois », and the prompt to enter training age when the projection starts
+    /// from the first session.
     @ViewBuilder
     private var trend: some View {
         if let text = model.trendText {
@@ -133,7 +133,7 @@ struct ProgressionPane: View {
         }
     }
 
-    // MARK: - Séances
+    // MARK: - Sessions
 
     @ViewBuilder
     private var sessions: some View {
@@ -156,13 +156,13 @@ struct ProgressionPane: View {
     }
 }
 
-/// Une carte de chiffre clé : intitulé, valeur, détail.
+/// A key figure card: label, value, detail.
 private struct Indicator: View {
     let title: String
     let value: String
     let detail: String?
     let detailColor: Color
-    /// La carte dite en mots : « Maximum estimé sur une répétition, 80 kilos, en hausse de 2,5 kilos en 30 jours ».
+    /// The card spoken in words: « Maximum estimé sur une répétition, 80 kilos, en hausse de 2,5 kilos en 30 jours ».
     let spoken: String
 
     var body: some View {
@@ -242,7 +242,7 @@ private struct SessionLineRow: View {
     }
 }
 
-/// Le réglage de l'incrément de charge de l'exercice : de 0,25 à 20 kg par pas de 0,25 kg, ou de 0,5 à 44 lb par pas de 0,25 lb.
+/// The setting for the exercise's load increment: from 0.25 to 20 kg in steps of 0.25 kg, or from 0.5 to 44 lb in steps of 0.25 lb.
 private struct IncrementCard: View {
     let model: ExerciseSheetModel
 
@@ -266,7 +266,7 @@ private struct IncrementCard: View {
 
     private var units: PulseUnits { .current }
 
-    /// L'incrément dans l'unité affichée ; une valeur affichée inchangée n'écrit rien.
+    /// The increment in the displayed unit; an unchanged displayed value writes nothing.
     private var incrementBinding: Binding<Double> {
         let units = units
         return Binding(get: { TrainUnits.displayedIncrement(model.increment, units: units) }, set: { value in

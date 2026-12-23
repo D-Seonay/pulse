@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Un déplacement des valeurs Apple Santé qui note ses appels, pour les tests (spec M8 §5.2).
+/// A relocation of Apple Health values that records its calls, for tests (spec M8 §5.2).
 public actor RecordingHealthDataRelocation: HealthDataRelocating {
     public struct Failure: Error {}
 
@@ -10,7 +10,7 @@ public actor RecordingHealthDataRelocation: HealthDataRelocating {
     private let fails: Bool
     private let onCall: (@Sendable () async -> Void)?
 
-    /// `onCall` s'exécute à chaque appel, avant la réponse : un test y relève l'état du reste du passage à cet instant.
+    /// `onCall` runs on every call, before the response: a test reads there the state of the rest of the run at that moment.
     public init(result: Bool = false, fails: Bool = false, onCall: (@Sendable () async -> Void)? = nil) {
         self.result = result
         self.fails = fails

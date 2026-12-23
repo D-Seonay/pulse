@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Ce que le calculateur de disques montre pour un exercice (issue #153) : sa barre, le poids de chaque barre et les disques.
+/// What the plate calculator shows for an exercise (issue #153): its bar, the weight of each bar and the plates.
 public struct BarSetup: Sendable, Equatable {
     public var bar: BarType
     public var barWeightsKg: [BarType: Double]
@@ -13,12 +13,12 @@ public struct BarSetup: Sendable, Equatable {
         self.platesKg = platesKg
     }
 
-    /// Le poids de la barre de l'exercice.
+    /// The weight of the exercise's bar.
     public var barKg: Double {
         weight(of: bar)
     }
 
-    /// Le poids d'une barre ; son poids usuel s'il manque.
+    /// The weight of a bar; its usual weight if missing.
     public func weight(of bar: BarType) -> Double {
         barWeightsKg[bar] ?? bar.defaultWeightKg
     }

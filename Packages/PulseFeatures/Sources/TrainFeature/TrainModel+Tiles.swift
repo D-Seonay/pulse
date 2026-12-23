@@ -3,26 +3,26 @@ import PulseDomain
 import PulseServices
 
 extension TrainModel {
-    /// Le texte de « Mes routines » vide (`noRoutineText`) : pas avant la première lecture, qui n'en sait encore rien, ni quand
-    /// la lecture a échoué, l'erreur s'affiche à la place.
+    /// The text of an empty « Mes routines » (`noRoutineText`): not before the first read, which does not know yet, nor when
+    /// the read failed, the error is shown instead.
     var showsNoRoutine: Bool {
         hasLoaded && routines.isEmpty && errorMessage == nil
     }
 
-    /// Sous « Mes routines » vide : sans programme actif, « Aucun programme actif pour l'instant. » ; avec un programme actif
-    /// qui n'a encore aucune routine, comment en créer une.
+    /// Under an empty « Mes routines »: with no active program, « Aucun programme actif pour l'instant. »; with an active
+    /// program that has no routine yet, how to create one.
     var noRoutineText: String {
         program == nil ? String(localized: "Aucun programme actif pour l'instant.", bundle: .module)
             : String(localized: "Ton programme n'a encore aucune routine : « Nouvelle » en crée une.", bundle: .module)
     }
 
-    /// La tuile Musculation : « Push · ajustée · ~ 55 min », « Repos · prochaine : Pull, mardi », « Course aujourd'hui »,
+    /// The Strength tile: « Push · ajustée · ~ 55 min », « Repos · prochaine : Pull, mardi », « Course aujourd'hui »,
     /// « Aucun programme actif ».
     public var strengthSubtitle: String {
         strengthSubtitle(spoken: false)
     }
 
-    /// La même ligne dite en mots, sans « · » ni « ~ » : « Push, ajustée, environ 55 minutes ».
+    /// The same line spoken in words, without « · » or « ~ »: « Push, ajustée, environ 55 minutes ».
     public var strengthSubtitleSpoken: String {
         strengthSubtitle(spoken: true)
     }
@@ -51,8 +51,8 @@ extension TrainModel {
         }
     }
 
-    /// Sous un titre « Repos » (carte du jour du Planning) : « Prochaine séance : Pull, demain », « Prochaine séance : Pull,
-    /// mardi », ou « Aucune autre séance prévue cette semaine. » ; `nil` hors jour de repos.
+    /// Under a « Repos » title (Planning day card): « Prochaine séance : Pull, demain », « Prochaine séance : Pull, mardi »,
+    /// or « Aucune autre séance prévue cette semaine. »; `nil` outside a rest day.
     public var restSubtitle: String? {
         guard case .rest(let next)? = today?.plannedDay else { return nil }
         guard let next else { return String(localized: "Aucune autre séance prévue cette semaine.", bundle: .module) }
@@ -60,9 +60,9 @@ extension TrainModel {
         return String(localized: "Prochaine séance : \(next.day.name), \(when)", bundle: .module)
     }
 
-    /// La tuile Course : « Sortie facile · aujourd'hui », « Fractionné · prévue demain », « Sortie longue · prévue samedi », et
-    /// « prévue mercredi prochain » pour la course du même jour la semaine suivante. « Course du jour » avant la première lecture,
-    /// comme « Séance du jour » sur la tuile Musculation.
+    /// The Run tile: « Sortie facile · aujourd'hui », « Fractionné · prévue demain », « Sortie longue · prévue samedi », and
+    /// « prévue mercredi prochain » for the same-day run the following week. « Course du jour » before the first read,
+    /// like « Séance du jour » on the Strength tile.
     public var runSubtitle: String {
         guard hasLoaded else { return String(localized: "Course du jour", bundle: .module) }
         guard let nextRun else { return String(localized: "Aucune course au programme", bundle: .module) }
@@ -76,14 +76,14 @@ extension TrainModel {
         }
     }
 
-    /// Ce que dit le bouton « Courir » à VoiceOver : la course du jour ou une course libre, d'après ce que `runLaunch()` lance.
+    /// What the « Courir » button says to VoiceOver: the day's run or a free run, according to what `runLaunch()` starts.
     var runStartLabel: String {
         runLaunchIsPlanned
             ? String(localized: "Lancer la course du jour", bundle: .module)
             : String(localized: "Lancer une course libre", bundle: .module)
     }
 
-    /// Le nombre de jours d'aujourd'hui à `target`, de 0 à 6 ; `nil` avant la première lecture.
+    /// The number of days from today to `target`, from 0 to 6; `nil` before the first read.
     func daysUntil(_ target: Weekday) -> Int? {
         guard let weekday else { return nil }
         return (target.index - weekday.index + Weekday.allCases.count) % Weekday.allCases.count

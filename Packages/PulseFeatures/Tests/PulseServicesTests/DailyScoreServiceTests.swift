@@ -61,8 +61,8 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         #expect(try await records(fixture, on: "2026-11-02T00:00").first?.isEstimated == false)
     }
 
-    /// Un score écrit à 8 h sur une nuit partielle : la passe de midi applique d'abord la mesure fraîche, puis fige. Les
-    /// passes suivantes ne changent plus rien.
+    /// A score written at 8:00 on a partial night: the noon run first applies the fresh measurement, then freezes. The
+    /// next runs no longer change anything.
     @Test func noonFreezesTheUpToDateScore() async throws {
         let fixture = fixture()
         let morning = TestClock.date("2026-11-02T08:00")
@@ -79,7 +79,7 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         #expect(unchanged == frozen)
     }
 
-    /// À la passe qui fige, des données qui ne suffisent plus (lecture vide) gardent le score enregistré, et le figent.
+    /// At the freezing run, data that is no longer enough (empty read) keeps the stored score, and freezes it.
     @Test func noonFreezesTheStoredScoreWhenTheFreshDataFallShort() async throws {
         let fixture = fixture()
         let morning = TestClock.date("2026-11-02T08:00")
@@ -126,7 +126,7 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         let now = TestClock.date("2026-11-02T08:00")
         let answers = CheckInAnswers(sleep: 4, pain: 2, motivation: 0)
         let recovery = try await fixture.service.saveCheckIn(answers, now: now)
-        // 100 × 0,40 + 50 × 0,35 = 57,5 : le score estimé est entier, comme le score mesuré (#202).
+        // 100 × 0.40 + 50 × 0.35 = 57.5: the estimated score is an integer, like the measured score (#202).
         #expect(recovery.score == 58)
         #expect(recovery.isEstimated && recovery.frozenAt == nil)
         #expect(recovery.missingFactors == Factor.allCases)
@@ -234,7 +234,7 @@ struct DailyScoreServiceTests: DailyScoreTesting {
         let first = await NightHistory(source: measuredSource, cache: cache, calendar: calendar).refresh(now: morning)
         let stored = try scored(try await fixture.service.update(nights: first.nights, now: morning))
 
-        // Lecture complète sans erreur et sans échantillon : Santé a perdu l'ancre et ne montre plus rien.
+        // Full read with no error and no sample: Health lost the anchor and shows nothing anymore.
         let later = TestClock.date("2026-11-02T10:00")
         let emptySource = ScriptedHealthSource()
         for signal in NightSignal.allCases {
@@ -249,10 +249,10 @@ struct DailyScoreServiceTests: DailyScoreTesting {
     }
 }
 
-/// L'objectif de sommeil du profil : il entre dans le score du jour tant que celui-ci n'est pas figé.
+/// The sleep goal of the profile: it enters the score of the day as long as the score is not frozen.
 extension DailyScoreServiceTests {
-    /// Sept nuits de fréquence au repos à 50, puis la nuit du jour : 50 bpm et 420 min sans phases.
-    /// Le facteur sommeil vaut 87,5 contre l'objectif par défaut, 100 contre un objectif de 7 h.
+    /// Seven nights of resting heart rate at 50, then the night of the day: 50 bpm and 420 min with no stages.
+    /// The sleep factor is 87.5 against the default goal, 100 against a 7 h goal.
     private func plainNights() -> [NightSample] {
         let today = TestClock.date("2026-11-02T00:00")
         let history = (1...7).map { offset in
@@ -287,7 +287,7 @@ extension DailyScoreServiceTests {
         #expect(await repository.recoverySaves == 1)
     }
 
-    /// La passe qui fige compte encore l'objectif du moment ; une fois le score figé, un nouvel objectif n'y change rien.
+    /// The freezing run still counts the goal of the moment; once the score is frozen, a new goal changes nothing.
     @Test func goalChangeIsAppliedByTheFreezingPassThenIgnored() async throws {
         let fixture = fixture()
         let first = try scored(try await fixture.service.update(nights: plainNights(), sleepGoalMinutes: 480,
@@ -303,7 +303,7 @@ extension DailyScoreServiceTests {
         #expect(try await records(fixture, on: "2026-11-02T00:00").first?.sleepScore == 100)
     }
 
-    /// Un profil illisible à la passe qui fige : le score enregistré est figé tel quel, sans retomber sur l'objectif par défaut.
+    /// An unreadable profile at the freezing run: the stored score is frozen as is, without falling back to the default goal.
     @Test func unreadableProfileFreezesTheStoredScoreAsIs() async throws {
         let fixture = fixture()
         let stored = try scored(try await fixture.service.update(nights: plainNights(), sleepGoalMinutes: 420,

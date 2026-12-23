@@ -1,9 +1,9 @@
 import Foundation
 
-/// Un rappel de complément ponctuel (spec M5 §7) : un complément, un jour, une heure.
+/// A one-off supplement reminder (spec M5 §7): one supplement, one day, one time.
 public struct SupplementReminder: Sendable, Equatable {
     public var supplementID: UUID
-    /// Minuit local du jour du rappel : l'action « Pris » enregistre la prise pour ce jour-là.
+    /// Local midnight of the reminder's day: the « Pris » action records the intake for that day.
     public var day: Date
     public var fireDate: Date
     public var title: String
@@ -18,13 +18,13 @@ public struct SupplementReminder: Sendable, Equatable {
     }
 }
 
-/// Planifie les rappels de compléments. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules supplement reminders. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol SupplementReminderScheduling: Sendable {
-    /// Remplace tous les rappels de compléments en attente par ceux-ci.
+    /// Replaces all pending supplement reminders with these.
     func replaceSupplementReminders(with reminders: [SupplementReminder]) async
 }
 
-/// Doublure qui garde la dernière liste planifiée et compte les remplacements.
+/// Fake that keeps the last scheduled list and counts replacements.
 public actor StubSupplementReminderScheduler: SupplementReminderScheduling {
     public private(set) var reminders: [SupplementReminder] = []
     public private(set) var replaceCount = 0

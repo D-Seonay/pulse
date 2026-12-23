@@ -12,7 +12,7 @@ struct DeloadTests {
                     deloadDeclinedAt: declined.map(TestClock.date))
     }
 
-    /// Une séance de `minutes` minutes à RPE 6 chaque jour, `count` jours à partir de `start`.
+    /// A session of `minutes` minutes at RPE 6 every day, `count` days from `start`.
     private func sessions(from start: String, count: Int, minutes: Double) -> [WorkoutSession] {
         (0..<count).compactMap { offset in
             guard let date = calendar.date(byAdding: .day, value: offset, to: TestClock.date("\(start)T18:00")) else { return nil }
@@ -39,14 +39,14 @@ struct DeloadTests {
         #expect(Deload.status(profile: nil, now: now, calendar: calendar) == .none)
     }
 
-    /// La proposition sur `sessions` (tout l'historique), le début de l'historique lu comme l'accueil le lit.
+    /// The offer on `sessions` (the whole history), with the history start read the way the Today tab reads it.
     private func offer(_ sessions: [WorkoutSession], profile: UserProfile, now: String = "2026-11-19T20:00") -> DeloadOffer? {
         let start = TrainingLoad.historyStart(sessions: sessions, onboardingCompletedAt: profile.onboardingCompletedAt)
         return Deload.offer(sessions: sessions, historyStart: start, profile: profile, now: TestClock.date(now), calendar: calendar)
     }
 
     @Test func offeredWhenTheRatioStaysHighTwoDaysInARow() throws {
-        // Trois semaines calmes de 30 min, puis huit jours de 120 min.
+        // Three calm weeks of 30 min, then eight days of 120 min.
         let history = sessions(from: "2026-10-22", count: 21, minutes: 30) + sessions(from: "2026-11-12", count: 8, minutes: 120)
         let offer = try #require(offer(history, profile: profile()))
         #expect(offer.ratio >= 1.5)
@@ -61,8 +61,8 @@ struct DeloadTests {
         #expect(offer(history, profile: recent) == nil)
     }
 
-    /// Trois semaines sans séance, puis une semaine normale : le ratio vaut 4 hier et aujourd'hui, mais les deux semaines
-    /// d'avant la semaine aiguë n'ont pas trois séances. C'est une reprise, pas une surcharge : rien n'est proposé.
+    /// Three weeks without a session, then a normal week: the ratio is 4 yesterday and today, but the two weeks before
+    /// the acute week do not have three sessions. This is a comeback, not an overload: nothing is offered.
     @Test func notOfferedWhenComingBackFromABreak() throws {
         let before = sessions(from: "2026-09-01", count: 30, minutes: 60)
         let comeback = sessions(from: "2026-11-13", count: 7, minutes: 60)
@@ -71,19 +71,19 @@ struct DeloadTests {
                                                    now: TestClock.date("2026-11-19T20:00"), calendar: calendar))
         #expect(ratio.ratio == 4, "Le ratio reste affiché tel quel")
         #expect(offer(before + comeback, profile: profile()) == nil)
-        // Une semaine pleine, deux semaines de pause, puis la reprise : le ratio vaut 2, et rien n'est proposé non plus.
+        // A full week, two weeks of break, then the comeback: the ratio is 2, and nothing is offered either.
         let weekBeforeTheBreak = sessions(from: "2026-10-23", count: 7, minutes: 60)
         #expect(offer(before + weekBeforeTheBreak + comeback, profile: profile()) == nil)
-        // Deux séances seulement dans les deux semaines d'avant : toujours pas de base.
+        // Only two sessions in the two weeks before: still no baseline.
         let twoBefore = sessions(from: "2026-11-05", count: 2, minutes: 60)
         #expect(offer(before + twoBefore + comeback, profile: profile()) == nil)
-        // Trois séances : la base existe, la surcharge est réelle.
+        // Three sessions: the baseline exists, the overload is real.
         let threeBefore = sessions(from: "2026-11-05", count: 3, minutes: 60)
         #expect(offer(before + threeBefore + comeback, profile: profile()) != nil)
     }
 
-    /// Un nouvel utilisateur dont Apple Santé apporte des courses d'avant Pulse : sa charge chronique ne tient que d'elles,
-    /// son historique commence à la fin de l'onboarding. Rien n'est proposé avant 28 jours.
+    /// A new user whose Apple Health brings runs from before Pulse: their chronic load comes only from them,
+    /// their history starts at the end of onboarding. Nothing is offered before 28 days.
     @Test func notOfferedToANewUserWhoseHistoryIsOnlyImportedRuns() {
         let recent = UserProfile(onboardingCompletedAt: TestClock.date("2026-11-10T08:00"))
         let runs = sessions(from: "2026-09-20", count: 50, minutes: 20).map { run -> WorkoutSession in
@@ -149,7 +149,7 @@ struct DeloadTests {
                 "3 séries moins 40 %, à 100 kg d'avant la décharge × 0,9, pas 81")
     }
 
-    /// 100 kg × 8 avant la décharge, 90 kg × 8 pendant : la séance normale d'après repart de 100 kg, pas de 90.
+    /// 100 kg × 8 before the deload, 90 kg × 8 during it: the normal session after it restarts from 100 kg, not 90.
     @Test func afterADeloadLoadsRestartFromBeforeTheDeload() async throws {
         let fixture = ActiveSessionFixture()
         let before = TestClock.date("2026-10-20T08:00")
@@ -169,8 +169,8 @@ struct DeloadTests {
         #expect(added.first?.sets.map(\.proposed.weightKg) == [100, 100, 100], "Un exercice ajouté suit la même référence")
     }
 
-    /// Le pec deck : 50 kg avant la décharge, 40 pendant. Ajouté ou remplaçant, il part de 50 kg baissés de 10 %, même
-    /// après une relance : ni 40 (la dernière séance, sans baisse), ni 36 (baissé deux fois).
+    /// The pec deck: 50 kg before the deload, 40 during it. Added or as a replacement, it starts from 50 kg lowered by 10%, even
+    /// after a relaunch: not 40 (the last session, without the drop), nor 36 (lowered twice).
     @Test func addedAndReplacingExercisesTakeTheDeloadLoads() async throws {
         let fixture = ActiveSessionFixture()
         let before = TestClock.date("2026-10-26T08:00")
@@ -194,7 +194,7 @@ struct DeloadTests {
         #expect(replacing?.sets.filter { $0.setType != .warmup }.map(\.proposed.weightKg) == [45, 45])
     }
 
-    /// Rien de fait pendant la décharge : l'exercice ajouté part de 50 kg, baissés de 10 %.
+    /// Nothing done during the deload: the added exercise starts from 50 kg, lowered by 10%.
     @Test func anExerciseAddedEarlyInTheDeloadIsLowered() async throws {
         let fixture = ActiveSessionFixture()
         try await fixture.seedHistory((0..<3).map { _ in LiveFixtures.done(LiveFixtures.pecDeck, 50, 12) })

@@ -5,18 +5,18 @@ import Testing
 
 @testable import PulseServices
 
-/// Un brouillon qui délègue à `InMemoryRunDraftStore` et compte les écritures.
+/// A draft that delegates to `InMemoryRunDraftStore` and counts the writes.
 actor CountingRunDraftStore: RunDraftStore {
     private let inner: InMemoryRunDraftStore
     private(set) var saveCount = 0
-    /// La prochaine écriture attend devant cette porte, avant d'écrire.
+    /// The next write waits at this gate, before writing.
     private var heldAt: Gate?
 
     init(_ draft: RunDraft? = nil) {
         inner = InMemoryRunDraftStore(draft)
     }
 
-    /// Suspend la prochaine écriture (une seule) jusqu'à `gate.open()`, pour rejouer un entrelacement précis.
+    /// Suspends the next write (only one) until `gate.open()`, to replay a precise interleaving.
     func holdNextSave(at gate: Gate) {
         heldAt = gate
     }
@@ -39,7 +39,7 @@ actor CountingRunDraftStore: RunDraftStore {
     }
 }
 
-/// Le rappel d'oubli, avec les appels gardés dans l'ordre.
+/// The forgotten-run reminder, with the calls kept in order.
 actor OrderedRunReminderScheduler: RunReminderScheduling {
     enum Call: Equatable {
         case schedule(Date)
@@ -61,12 +61,12 @@ actor OrderedRunReminderScheduler: RunReminderScheduling {
     }
 }
 
-/// Les tops de la tâche qui garde le brouillon à jour sans point : le test les donne un par un.
+/// The ticks of the task that keeps the draft up to date without a point: the test gives them one by one.
 final class RunTickSource: Sendable {
     private let continuations = Mutex<[AsyncStream<Void>.Continuation]>([])
     private let cadences = Mutex<[TimeInterval]>([])
 
-    /// La cadence demandée pour chaque flux ouvert, dans l'ordre.
+    /// The cadence requested for each open stream, in order.
     var intervals: [TimeInterval] {
         cadences.withLock { $0 }
     }
@@ -78,13 +78,13 @@ final class RunTickSource: Sendable {
         return stream
     }
 
-    /// Un top au dernier flux ouvert.
+    /// One tick to the last open stream.
     func tick() {
         _ = continuations.withLock { $0.last }?.yield()
     }
 }
 
-/// Les attentes avant chaque relance de la localisation : le test ne dort pas, il note le délai demandé.
+/// The waits before each location restart: the test does not sleep, it notes the delay requested.
 final class RunRestartLog: Sendable {
     private let recorded = Mutex<[TimeInterval]>([])
 
@@ -97,11 +97,11 @@ final class RunRestartLog: Sendable {
     }
 }
 
-/// Le service de course et ses doublures, avec une horloge que le test avance point par point.
+/// The run service and its fakes, with a clock the test advances point by point.
 struct RunSessionFixture {
     static let start = TestClock.date("2026-11-24T07:00")
 
-    /// Un texte qui garde l'événement entier, pour comparer ce qui a été annoncé.
+    /// A text that keeps the whole event, to compare what was announced.
     static let spokenText: @Sendable (RunAnnouncementEvent) -> String = { event in
         switch event {
         case .kilometer(let kilometer, let moving, let split): "km \(kilometer) \(moving) \(split)"
@@ -160,8 +160,8 @@ struct RunSessionFixture {
             keepAliveTicks: { ticks.stream(every: $0) }, restartDelay: { restarts.wait($0) }, bestEfforts: bestEfforts)
     }
 
-    /// Le service d'un nouveau lancement de l'app, sur les mêmes magasins, après la mort du processus : la séance HealthKit
-    /// n'est pas récupérée.
+    /// The service of a new app launch, on the same stores, after the process died: the HealthKit workout
+    /// is not recovered.
     func relaunched(recorder: StubRunWorkoutRecorder = StubRunWorkoutRecorder(),
                     announcer: StubRunAnnouncer = StubRunAnnouncer()) -> RunSessionService {
         Self.makeService(recorder: recorder, location: StubRunLocationTracker(), announcer: announcer,
@@ -172,7 +172,7 @@ struct RunSessionFixture {
 
     var start: Date { Self.start }
 
-    /// Livre chaque point à l'heure de son horodatage et attend que le service l'ait traité.
+    /// Delivers each point at the time of its timestamp and waits for the service to process it.
     func push(_ points: [RunTrackPoint]) async {
         let handled = await service.handledPointCount
         for (index, point) in points.enumerated() {
@@ -182,27 +182,27 @@ struct RunSessionFixture {
         }
     }
 
-    /// Un état sans point (immobile, indisponible), attendu jusqu'à son traitement.
+    /// A state without a point (stationary, unavailable), awaited until it is processed.
     func push(event: RunLocationEvent) async {
         let handled = await service.handledPointCount
         await location.push(event: event)
         await service.waitUntilHandled(points: handled + 1)
     }
 
-    /// Le système ferme le flux de localisation ; attend que le service ait relancé le suivi `starts` fois en tout.
+    /// The system closes the location stream; waits until the service has restarted tracking `starts` times in total.
     func endLocationStream(untilStarts starts: Int) async {
         await location.endStream()
         while await location.startCount < starts { await Task.yield() }
     }
 
-    /// Une fréquence cardiaque livrée par la séance HealthKit, attendue jusqu'à son traitement.
+    /// A heart rate delivered by the HealthKit workout, awaited until it is processed.
     func pushHeartRate(_ bpm: Double) async {
         let handled = await service.handledHeartRateCount
         await recorder.pushHeartRate(bpm)
         await service.waitUntilHandled(heartRates: handled + 1)
     }
 
-    /// Avance l'horloge de `seconds`, donne un top à la tâche de maintien et attend son traitement.
+    /// Advances the clock by `seconds`, gives a tick to the keep-alive task and waits for it to be processed.
     func tick(after seconds: TimeInterval) async {
         clock.set(date: clock.now.addingTimeInterval(seconds))
         let handled = await service.handledTickCount
@@ -214,7 +214,7 @@ struct RunSessionFixture {
         clock.set(date: clock.now.addingTimeInterval(minutes * 60))
     }
 
-    /// Un brouillon de `meters` à 3 m/s, interrompu à son dernier point.
+    /// A draft of `meters` at 3 m/s, interrupted at its last point.
     static func interruptedDraft(meters: Double) -> RunDraft {
         let points = RunTraceFactory.clean(meters: meters, speed: 3, start: start)
         return RunDraft(sessionID: UUID(), launch: .free(), startedAt: start, points: points,

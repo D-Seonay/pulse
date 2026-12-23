@@ -2,14 +2,14 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Le bilan de la séance de musculation terminée aujourd'hui, montré sur la carte à la place de « Démarrer » : titre, durée,
-/// séries de travail, tonnage et records battus.
+/// The recap of the strength session finished today, shown on the card in place of « Démarrer »: title, duration,
+/// working sets, tonnage and records beaten.
 struct DoneCard: Equatable {
     var title: String
     var durationMinutes: Int
     var setCount: Int
     var tonnageKg: Double
-    /// Les séries de travail qui portent la marque de record.
+    /// The working sets that carry the record mark.
     var recordCount: Int
 
     init(title: String, durationMinutes: Int, setCount: Int, tonnageKg: Double, recordCount: Int) {
@@ -20,7 +20,7 @@ struct DoneCard: Equatable {
         self.recordCount = recordCount
     }
 
-    /// La dernière séance de musculation terminée (pas abandonnée) parmi `sessions`, ou `nil`.
+    /// The latest finished strength session (not abandoned) among `sessions`, or `nil`.
     static func latest(in sessions: [WorkoutSession]) -> DoneCard? {
         sessions
             .filter { $0.kind == .strength && $0.status == .completed }
@@ -35,7 +35,7 @@ struct DoneCard: Equatable {
                   tonnageKg: session.tonnageKg, recordCount: working.filter(\.isPersonalRecord).count)
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     /// « 55 min », « 1 h 15 ».
     var durationText: String { PulseFormat.duration(minutes: durationMinutes) }
@@ -50,7 +50,7 @@ struct DoneCard: Equatable {
         PulseUnits.current.weight(tonnageKg, maxFractionDigits: 1)
     }
 
-    /// « 1 record », « 2 records » ; `nil` sans record.
+    /// « 1 record », « 2 records »; `nil` without a record.
     var recordsText: String? {
         switch recordCount {
         case ..<1: nil
@@ -64,7 +64,7 @@ struct DoneCard: Equatable {
         ([durationText, setsText, tonnageText] + [recordsText].compactMap { $0 }).joined(separator: " · ")
     }
 
-    /// « 55 minutes, 18 séries, 6 420 kilos, 2 records » : les mêmes chiffres, dits en toutes lettres.
+    /// « 55 minutes, 18 séries, 6 420 kilos, 2 records »: the same figures, spelled out.
     var spokenStats: String {
         let sets = PulseSpoken.count(setCount, singular: String(localized: "série", bundle: .module),
                                      plural: String(localized: "séries", bundle: .module))
@@ -76,7 +76,7 @@ struct DoneCard: Equatable {
             .joined(separator: ", ")
     }
 
-    /// « Séance faite, 55 minutes, 18 séries, … » : le bloc du bilan lu d'un tenant.
+    /// « Séance faite, 55 minutes, 18 séries, … »: the recap block read in one piece.
     var spokenLabel: String {
         String(localized: "Séance faite, \(spokenStats)", bundle: .module)
     }

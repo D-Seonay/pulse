@@ -1,4 +1,4 @@
 #import <Foundation/Foundation.h>
 
-/// La langue des chaînes du catalogue pour le fil courant, à la place du français fixé pour les tests ; `nil` revient au français.
+/// The catalog string language for the current thread, in place of the French pinned for tests; `nil` goes back to French.
 void PulseLocalePinSetThreadLanguage(NSString *_Nullable language);

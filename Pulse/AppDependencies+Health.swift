@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 
 extension AppDependencies {
-    /// L'écriture des séances dans Apple Santé ; `nil` sans écrivain dans le câblage. Elle relit les pesées saisies pour la masse
-    /// du jour.
+    /// Writing sessions to Apple Health; `nil` without a writer in the wiring. It rereads the entered weigh-ins for the
+    /// day's mass.
     static func healthExporter(_ wiring: Wiring, _ workouts: any WorkoutRepository, _ profiles: any ProfileRepository,
                                _ measurements: any BodyMeasurementRepository) -> HealthWorkoutExporter? {
         wiring.healthWriter.map {

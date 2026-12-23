@@ -8,7 +8,7 @@ import Testing
     let day = TestCalendar.day(2026, 11, 20)
     let d = TestCalendar.date
 
-    /// Nuit du 19 au 20 novembre : 450 min endormi dont 90 profond, une pause éveillée de 10 min (fixture de NightAggregatorTests).
+    /// Night of 19 to 20 November: 450 min asleep including 90 deep, one awake break of 10 min (fixture of NightAggregatorTests).
     var typicalSleep: [SleepInterval] {
         [SleepInterval(start: d(2026, 11, 19, 23, 10), end: d(2026, 11, 20, 1, 0), stage: .core),
          .init(start: d(2026, 11, 20, 1, 0), end: d(2026, 11, 20, 2, 30), stage: .deep),
@@ -110,8 +110,8 @@ import Testing
         #expect(night.deepMinutes + night.coreMinutes + night.remMinutes + night.unspecifiedMinutes == night.asleepMinutes)
     }
 
-    /// 20 s de léger, puis deux plages de 30,5 min : les arrondis donneraient 31 + 31 + 0 pour un total de 61. Le reste va à la
-    /// plus longue phase hors profond, jamais à une phase qui tomberait sous zéro.
+    /// 20 s of light, then two ranges of 30.5 min: rounding would give 31 + 31 + 0 for a total of 61. The remainder goes to
+    /// the longest non-deep stage, never to a stage that would fall below zero.
     @Test func roundingResidueNeverBreaksTheSum() throws {
         let start = d(2026, 11, 20, 1, 0)
         let sleep = [SleepInterval(start: start, end: start.addingTimeInterval(20), stage: .core),

@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Huitième version (objectif de sommeil) : `StoredProfile`, synchronisé, gagne l'objectif de sommeil, les heures de lever
-/// en semaine et le week-end et le rappel de coucher, optionnels ou avec valeur par défaut (migration légère).
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Eighth version (sleep goal): `StoredProfile`, synced, gains the sleep goal, the wake-up times
+/// on weekdays and weekends and the bedtime reminder, optional or with a default value (lightweight migration).
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV8: VersionedSchema {
     public static let versionIdentifier = Schema.Version(8, 0, 0)
 
-    /// Les 17 modèles synchronisés, figés en V9 : `StoredDailyRecovery` et `StoredCheckIn`, qui gagnent leur clé de jour civil
-    /// en V9, par leur copie figée.
+    /// The 17 synced models, frozen in V9: `StoredDailyRecovery` and `StoredCheckIn`, which gain their civil day key
+    /// in V9, by their frozen copy.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV10.StoredProfile.self, PulseSchemaV11.StoredProgram.self, PulseSchemaV11.StoredRoutineDay.self,
         PulseSchemaV11.StoredRoutineExercise.self,
@@ -23,8 +23,8 @@ public enum PulseSchemaV8: VersionedSchema {
         StoredSessionPhoto.self
     ]
 
-    /// Les 8 modèles locaux, figés en V9 : `StoredRecoveryReading` (clé de jour civil) et `StoredRunDraft` (points en paquets)
-    /// par leur copie figée ; `StoredRunDraftChunk`, ajouté en V9, n'en fait pas partie.
+    /// The 8 local models, frozen in V9: `StoredRecoveryReading` (civil day key) and `StoredRunDraft` (points in chunks)
+    /// by their frozen copy; `StoredRunDraftChunk`, added in V9, is not part of it.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         PulseSchemaV8.StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -37,7 +37,7 @@ public enum PulseSchemaV8: VersionedSchema {
 }
 
 extension PulseSchemaV8 {
-    /// Copie figée de `StoredDailyRecovery` en V8 (inchangée depuis la V2) : ne pas modifier.
+    /// Frozen copy of `StoredDailyRecovery` in V8 (unchanged since V2): do not modify.
     @Model
     public final class StoredDailyRecovery {
         public var id: UUID = UUID()
@@ -66,7 +66,7 @@ extension PulseSchemaV8 {
         public init() {}
     }
 
-    /// Copie figée de `StoredCheckIn` en V8 (inchangée depuis la V1) : ne pas modifier.
+    /// Frozen copy of `StoredCheckIn` in V8 (unchanged since V1): do not modify.
     @Model
     public final class StoredCheckIn {
         public var id: UUID = UUID()
@@ -82,7 +82,7 @@ extension PulseSchemaV8 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRecoveryReading` en V8 (inchangée depuis la V7) : ne pas modifier.
+    /// Frozen copy of `StoredRecoveryReading` in V8 (unchanged since V7): do not modify.
     @Model
     public final class StoredRecoveryReading {
         @Attribute(.unique) public var day: Date = Date()
@@ -102,7 +102,7 @@ extension PulseSchemaV8 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRunDraft` en V8 (inchangée depuis la V5) : ne pas modifier.
+    /// Frozen copy of `StoredRunDraft` in V8 (unchanged since V5): do not modify.
     @Model
     public final class StoredRunDraft {
         @Attribute(.unique) public var id: UUID = UUID()

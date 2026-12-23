@@ -85,7 +85,7 @@ struct SupplementRegularityTests {
         let creatine = Fixture.supplement(created: TestClock.date("2026-11-11T08:00"))
         let intakes = ["2026-11-11", "2026-11-12", "2026-11-14", "2026-11-19"].map { Fixture.intake(of: creatine, at: "\($0)T08:00") }
         let regularity = SupplementRegularity.compute(for: creatine, schedule: Fixture.schedule([creatine], intakes: intakes), today: today)
-        // Du 11 au 19 : 9 jours dus ; aujourd'hui, pas encore pris, ne compte pas.
+        // From the 11th to the 19th: 9 days due; today, not taken yet, does not count.
         #expect(regularity == SupplementRegularity(takenDays: 4, dueDays: 9))
     }
 
@@ -101,7 +101,7 @@ struct SupplementRegularityTests {
         let whey = Fixture.supplement("Whey", timing: .afterWorkout, minutes: nil, days: .trainingDays,
                                 created: TestClock.date("2026-11-14T08:00"))
         let regularity = SupplementRegularity.compute(for: whey, schedule: Fixture.schedule([whey]), today: today)
-        // Du samedi 14 au jeudi 19 : lundi à jeudi.
+        // From Saturday the 14th to Thursday the 19th: Monday to Thursday.
         #expect(regularity == SupplementRegularity(takenDays: 0, dueDays: 4))
         let fresh = Fixture.supplement(created: TestClock.date("2026-11-20T08:00"))
         #expect(SupplementRegularity.compute(for: fresh, schedule: Fixture.schedule([fresh]), today: today).rate == nil)
@@ -134,7 +134,7 @@ struct SupplementCatalogTests {
         #expect(Set(SupplementCatalog.suggestions.map(\.id)).count == 10)
     }
 
-    /// #181 : le collagène, en poudre, en grammes, chaque matin à 8:00, sans type Apple Santé.
+    /// #181: collagen, as powder, in grams, every morning at 8:00, with no Apple Health type.
     @Test func collagenSuggestion() throws {
         let collagen = try #require(SupplementCatalog.suggestions.first { $0.id == "collagen" })
         #expect(collagen.name == "Collagène")

@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetFeature
 import WidgetKit
 
-/// Le widget « Charge » : ratio de charge aiguë sur chronique (ACWR) sur l'accueil et l'écran verrouillé.
+/// The « Charge » widget: acute to chronic load ratio (ACWR) on the Home Screen and the Lock Screen.
 struct LoadWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: LoadWidgetContent.kind, provider: LoadTimelineProvider()) { entry in

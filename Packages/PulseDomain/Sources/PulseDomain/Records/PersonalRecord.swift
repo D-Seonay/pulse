@@ -6,7 +6,7 @@ public enum RecordKind: String, Sendable, Codable, CaseIterable {
     case repsAtWeight
 }
 
-/// Un record personnel sur un exercice (spec V1 §5.6, §5.8).
+/// A personal record on an exercise (spec V1 §5.6, §5.8).
 public struct PersonalRecord: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var exercise: ExerciseReference

@@ -2,8 +2,7 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le rappel du bilan de la semaine dans les notifications : l'interrupteur, puis l'heure du dimanche. Le réglage est gardé sur
-/// cet iPhone.
+/// The week recap reminder in the notifications: the switch, then the Sunday time. The setting is kept on this iPhone.
 struct WeekReviewReminderRows: View {
     let model: SettingsModel
     let settings: WeekReviewReminderSettings
@@ -33,7 +32,7 @@ struct WeekReviewReminderRows: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Les heures proposées, avec l'heure enregistrée si elle n'en fait pas partie : le menu montre toujours la valeur en cours.
+    /// The offered times, plus the saved time if it is not one of them: the menu always shows the current value.
     static func choices(including minutes: Int) -> [Int] {
         let choices = WeekReviewReminderSettings.choices
         return choices.contains(minutes) ? choices : (choices + [minutes]).sorted()

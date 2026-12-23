@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Un point de courbe avec sa ligne de base : la VFC ou la FC repos d'une nuit (ou d'une semaine sur un an).
+/// A curve point with its baseline: the HRV or resting heart rate of a night (or of a week over a year).
 public struct BaselinePoint: Sendable, Equatable, Identifiable {
     public var date: Date
     public var value: Double
@@ -16,8 +16,8 @@ public struct BaselinePoint: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Une barre de sommeil : minutes dormies, dont la part de sommeil profond quand elle est connue. Quand au moins une nuit du
-/// grain a ses phases, les quatre phases (profond compris) se partagent la hauteur de la barre (spec sommeil §6.5).
+/// A sleep bar: minutes asleep, including the share of deep sleep when known. When at least one night of the bucket has its
+/// stages, the four stages (deep included) share the bar's height (spec sleep §6.5).
 public struct SleepPoint: Sendable, Equatable, Identifiable {
     public var date: Date
     public var asleepMinutes: Double
@@ -28,7 +28,7 @@ public struct SleepPoint: Sendable, Equatable, Identifiable {
 
     public var id: Date { date }
 
-    /// Vrai si la barre se découpe en phases ; sinon seul le profond est connu (ou rien).
+    /// True if the bar splits into stages; otherwise only deep sleep is known (or nothing).
     public var hasStages: Bool { coreMinutes != nil }
 
     public init(date: Date, asleepMinutes: Double, deepMinutes: Double?, coreMinutes: Double? = nil, remMinutes: Double? = nil,
@@ -42,7 +42,7 @@ public struct SleepPoint: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La part de chaque phase dans le sommeil des seules nuits qui ont leurs phases, de 0 à 1 ; les quatre s'additionnent à 1.
+/// The share of each stage in the sleep of only the nights that have their stages, from 0 to 1; the four add up to 1.
 public struct StageShares: Sendable, Equatable {
     public var deep: Double
     public var core: Double
@@ -57,7 +57,7 @@ public struct StageShares: Sendable, Equatable {
     }
 }
 
-/// Le nombre de journées d'une catégorie de forme sur la période.
+/// The number of days in a fitness category over the period.
 public struct CategoryCount: Sendable, Equatable, Identifiable {
     public var category: RecoveryCategory
     public var days: Int
@@ -70,25 +70,25 @@ public struct CategoryCount: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La vue Biométrie : tendances de VFC, FC repos et sommeil, score moyen et journées par état de forme (spec M7 §7).
+/// The Biometrics view: HRV, resting heart rate and sleep trends, mean score and days by fitness state (spec M7 §7).
 public struct BiometryStats: Sendable, Equatable {
     public var hrv: StatsComparison?
     public var restingHeartRate: StatsComparison?
-    /// Le sommeil moyen par nuit mesurée, en minutes.
+    /// The mean sleep per measured night, in minutes.
     public var sleepMinutes: StatsComparison?
-    /// La part de sommeil profond, de 0 à 1 ; `nil` sans nuit qui connaisse le sommeil et sa part profonde.
+    /// The share of deep sleep, from 0 to 1; `nil` without a night that knows the sleep and its deep share.
     public var deepShare: Double?
-    /// La part de chaque phase sur les seules nuits qui ont leurs phases ; `nil` sans aucune.
+    /// The share of each stage over only the nights that have their stages; `nil` without any.
     public var stageShares: StageShares?
     public var score: StatsComparison?
     public var hrvPoints: [BaselinePoint]
     public var restingPoints: [BaselinePoint]
     public var sleepPoints: [SleepPoint]
-    /// Toujours les quatre catégories, dans l'ordre de `RecoveryCategory.allCases`.
+    /// Always the four categories, in the order of `RecoveryCategory.allCases`.
     public var categories: [CategoryCount]
 
-    /// Les moyennes de VFC, FC et sommeil ignorent les journées estimées par check-in (sans mesure) ; le score et la
-    /// répartition les comptent.
+    /// The HRV, heart rate and sleep means ignore the days estimated by check-in (no measurement); the score and the breakdown
+    /// count them.
     public static func make(recoveries: [DailyRecovery], period: StatsPeriod, now: Date, calendar: Calendar) -> BiometryStats {
         let interval = period.interval(now: now, calendar: calendar)
         let previousInterval = period.previousInterval(now: now, calendar: calendar)
@@ -108,7 +108,7 @@ public struct BiometryStats: Sendable, Equatable {
         return BiometryStats(
             hrv: comparison { $0.sdnnMs },
             restingHeartRate: comparison { $0.restingHeartRate },
-            // Une nuit incomplète (moins de 3 h enregistrées, #197) ne compte pas dans la moyenne ; les barres la montrent encore.
+            // An incomplete night (under 3 h recorded, #197) does not count in the mean; the bars still show it.
             sleepMinutes: comparison { $0.asleepMinutes.flatMap { SleepGoal.isIncompleteNight(asleepMinutes: $0) ? nil : Double($0) } },
             deepShare: deepShare(of: measured),
             stageShares: stageShares(of: measured.map(\.recovery)),
@@ -123,14 +123,14 @@ public struct BiometryStats: Sendable, Equatable {
             })
     }
 
-    // MARK: - Lignes
+    // MARK: - Rows
 
     private struct DayRow {
         let day: Date
         let recovery: DailyRecovery
     }
 
-    /// Une ligne par jour de calendrier, la plus récemment mise à jour si deux se partagent le jour, dans l'ordre chronologique.
+    /// One row per calendar day, the most recently updated if two share the day, in chronological order.
     private static func dailyRows(_ recoveries: [DailyRecovery], calendar: Calendar) -> [DayRow] {
         var latest: [Date: DailyRecovery] = [:]
         for recovery in recoveries {
@@ -141,21 +141,21 @@ public struct BiometryStats: Sendable, Equatable {
         return latest.map { DayRow(day: $0.key, recovery: $0.value) }.sorted { $0.day < $1.day }
     }
 
-    // MARK: - Courbes
+    // MARK: - Curves
 
-    /// Le début du jour, ou du lundi de la semaine, qui contient `date`.
+    /// The start of the day, or of the Monday of the week, that contains `date`.
     private static func bucketStart(of date: Date, bucket: StatsBucket, calendar: Calendar) -> Date {
         bucket == .day ? calendar.startOfDay(for: date) : WeekSchedule.weekStart(of: date, calendar: calendar)
     }
 
-    /// Les lignes regroupées par grain, chronologiques : un groupe par nuit sur les périodes courtes, par semaine sur un an.
+    /// The rows grouped by bucket, chronological: one group per night over short periods, per week over a year.
     private static func grouped(_ rows: [DayRow], bucket: StatsBucket, calendar: Calendar) -> [(start: Date, rows: [DailyRecovery])] {
         Dictionary(grouping: rows) { bucketStart(of: $0.day, bucket: bucket, calendar: calendar) }
             .map { (start: $0.key, rows: $0.value.map(\.recovery)) }
             .sorted { $0.start < $1.start }
     }
 
-    /// Un point par grain qui compte au moins une valeur ; la ligne de base est moyennée sur les nuits qui en ont une.
+    /// One point per bucket that has at least one value; the baseline is averaged over the nights that have one.
     private static func baselinePoints(of rows: [DayRow], bucket: StatsBucket, calendar: Calendar, value: (DailyRecovery) -> Double?,
                                        baseline: (DailyRecovery) -> Double?) -> [BaselinePoint] {
         grouped(rows, bucket: bucket, calendar: calendar).compactMap { group in
@@ -165,9 +165,9 @@ public struct BiometryStats: Sendable, Equatable {
         }
     }
 
-    /// La hauteur d'une barre est la moyenne d'`asleepMinutes` de toutes les nuits du grain. Si au moins une nuit a ses phases,
-    /// leur part (sur ces seules nuits) découpe cette hauteur : les tranches s'additionnent toujours à la barre. Sinon seul le
-    /// profond moyen est donné, comme avant les phases.
+    /// A bar's height is the mean of `asleepMinutes` of all the nights in the bucket. If at least one night has its stages, their
+    /// share (over those nights only) splits that height: the slices always add up to the bar. Otherwise only the mean deep sleep is
+    /// given, as before the stages.
     private static func sleepPoints(of rows: [DayRow], bucket: StatsBucket, calendar: Calendar) -> [SleepPoint] {
         grouped(rows, bucket: bucket, calendar: calendar).compactMap { group in
             guard let height = average(group.rows.compactMap { $0.asleepMinutes.map(Double.init) }) else { return nil }
@@ -181,7 +181,7 @@ public struct BiometryStats: Sendable, Equatable {
         }
     }
 
-    /// Les parts de phase sur les nuits qui ont leurs phases (et un sommeil non nul), pondérées par leur durée.
+    /// The stage shares over the nights that have their stages (and a non-zero sleep), weighted by their duration.
     private static func stageShares(of recoveries: [DailyRecovery]) -> StageShares? {
         let staged = recoveries.filter { ($0.asleepMinutes ?? 0) > 0 && $0.coreMinutes != nil }
         func total(_ minutes: KeyPath<DailyRecovery, Int?>) -> Double {
@@ -193,9 +193,9 @@ public struct BiometryStats: Sendable, Equatable {
                            rem: total(\.remMinutes) / asleep, unspecified: total(\.unspecifiedMinutes) / asleep)
     }
 
-    // MARK: - Moyennes
+    // MARK: - Means
 
-    /// La part de profond sur les seules nuits qui connaissent le sommeil et sa part profonde.
+    /// The deep share over only the nights that know the sleep and its deep share.
     private static func deepShare(of rows: [DayRow]) -> Double? {
         let nights = rows.compactMap { row -> (asleep: Int, deep: Int)? in
             guard let asleep = row.recovery.asleepMinutes, let deep = row.recovery.deepMinutes else { return nil }

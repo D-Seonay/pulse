@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftUI
 import WidgetKit
 
-/// Widget de contrôle iOS 18 pour le Centre de Contrôle, l'écran verrouillé et le Bouton Action :
-/// permet de lancer directement la séance du jour.
+/// iOS 18 control widget for Control Center, the Lock Screen and the Action Button:
+/// launches today's session directly.
 struct LaunchSessionControlWidget: ControlWidget {
     static let kind = "fr.seonay.pulse.LaunchSessionControl"
 
@@ -20,12 +20,12 @@ struct LaunchSessionControlWidget: ControlWidget {
     }
 }
 
-/// Ouvre Pulse sur le lien `start-session` : l'accueil lance la séance du jour, ou rouvre celle en cours. Un jour sans
-/// musculation à lancer, l'accueil reste affiché.
+/// Opens Pulse on the `start-session` link: Today starts today's session, or reopens the one in progress. On a day with no
+/// strength session to start, Today stays shown.
 struct LaunchTodaySessionIntent: AppIntent {
     static let title: LocalizedStringResource = "Démarrer la séance"
     static let description = IntentDescription("Ouvre Pulse et lance la séance du jour.")
-    /// Le bouton du contrôle seulement : Raccourcis et Spotlight proposent déjà le raccourci de l'app, qui fait la même chose.
+    /// The control's button only: Shortcuts and Spotlight already offer the app's shortcut, which does the same thing.
     static let isDiscoverable = false
 
     func perform() async throws -> some IntentResult & OpensIntent {

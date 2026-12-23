@@ -2,17 +2,17 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le RPE global de la course, de 1 à 10, ou « Pas évalué » (spec V2a §4.5, §5.2). Aucune valeur n'est présélectionnée : tant
-/// que rien n'est touché, aucune pastille n'est allumée, pas même « Pas évalué ». La même échelle que l'effort d'une séance et
-/// le RPE d'une série (`ScalePills` à 56 pt) : cinq colonnes, trois aux tailles d'accessibilité, puis « Pas évalué » sur
-/// toute la largeur.
+/// The overall RPE of the run, from 1 to 10, or « Pas évalué » (spec V2a §4.5, §5.2). No value is preselected: as long
+/// as nothing is touched, no pill is lit, not even « Pas évalué ». The same scale as the effort of a session and
+/// the RPE of a set (`ScalePills` at 56 pt): five columns, three at accessibility sizes, then « Pas évalué » across
+/// the full width.
 struct RunEffortPicker: View {
     @Binding var selection: Int?
-    /// « Pas évalué » a été choisi : la pastille s'allume, la valeur reste `nil`.
+    /// « Pas évalué » was chosen: the pill lights up, the value stays `nil`.
     @State private var choseUnset = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Une case de l'échelle : une note de 1 à 10, ou « Pas évalué ».
+    /// A cell of the scale: a rating from 1 to 10, or « Pas évalué ».
     enum Choice: Hashable {
         case value(Int)
         case unset
@@ -34,7 +34,7 @@ struct RunEffortPicker: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// La case allumée : la note choisie, « Pas évalué » s'il a été touché, sinon aucune.
+    /// The lit cell: the chosen rating, « Pas évalué » if it was touched, otherwise none.
     private var choice: Binding<Choice?> {
         Binding(get: {
             if let selection { return .value(selection) }
@@ -53,7 +53,7 @@ struct RunEffortPicker: View {
         })
     }
 
-    /// « Évalue ton effort : sinon, Pulse l'estime ». « Note » désigne seulement le texte libre du récap.
+    /// « Évalue ton effort : sinon, Pulse l'estime ». « Note » only refers to the free text of the recap.
     static var prompt: String {
         String(localized: "Évalue ton effort : sinon, Pulse l'estime", bundle: .module)
     }
@@ -63,7 +63,7 @@ struct RunEffortPicker: View {
         PulseSpoken.outOf(value, RunRecapModel.rpeRange.upperBound)
     }
 
-    /// Les dix notes, chacune avec l'identifiant que les tests d'interface touchent (`run.recap.rpe.7`).
+    /// The ten ratings, each with the identifier that the UI tests touch (`run.recap.rpe.7`).
     static var valueOptions: [ScalePills<Choice>.Option] {
         RunRecapModel.rpeRange.map { value in
             ScalePills.Option(value: .value(value), label: "\(value)", spokenLabel: Self.spoken(value),
@@ -71,7 +71,7 @@ struct RunEffortPicker: View {
         }
     }
 
-    /// « Pas évalué », seul sur sa ligne : son texte ne tiendrait pas dans une case de note.
+    /// « Pas évalué », alone on its line: its text would not fit in a rating cell.
     static var unsetOption: ScalePills<Choice>.Option {
         let label = String(localized: "Pas évalué", bundle: .module)
         return ScalePills.Option(value: .unset, label: label, spokenLabel: label, identifier: RunIdentifiers.effortUnset)

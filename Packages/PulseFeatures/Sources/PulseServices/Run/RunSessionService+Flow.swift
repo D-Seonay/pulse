@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Les flux de la course en cours (points, FC, tops de maintien) et les effets qu'ils déclenchent hors de l'acteur.
+/// The flows of the run in progress (points, heart rate, keep-alive ticks) and the effects they trigger outside the actor.
 extension RunSessionService {
-    // MARK: Flux
+    // MARK: Flows
 
     func consume(points: AsyncStream<RunLocationEvent>?, heartRates: AsyncStream<Double>?) {
         if let points { consume(points, for: run?.sessionID) }
@@ -12,23 +12,23 @@ extension RunSessionService {
                 for await bpm in heartRates { await self?.handle(heartRate: bpm) }
             }
         }
-        // Sans point ni FC (localisation refusée, pas de signal), le brouillon reste daté au fil du temps : une course
-        // interrompue garde ainsi sa durée.
+        // With no point or heart rate (location denied, no signal), the draft stays dated as time passes: an
+        // interrupted run thus keeps its duration.
         keepAliveInterval = nil
         refreshKeepAlive()
     }
 
-    /// Suit le flux de localisation de la course `sessionID`, au départ comme après une relance.
+    /// Follows the location flow of run `sessionID`, at the start as after a restart.
     func consume(_ points: AsyncStream<RunLocationEvent>, for sessionID: UUID?) {
         pointTask = Task { [weak self] in
             for await event in points { await self?.handle(event) }
-            // Un arrêt demandé (fin, abandon) annule la tâche avant de fermer le flux ; sinon, c'est le système.
+            // A requested stop (finish, abandon) cancels the task before closing the flow; otherwise, it is the system.
             if !Task.isCancelled { await self?.handlePointsEnded(for: sessionID) }
         }
     }
 
-    /// Un top par seconde tant qu'un fractionné guidé n'est pas terminé, pour changer de bloc à l'heure ; toutes les 10 s sinon.
-    /// La tâche de maintien ne repart que si la cadence change.
+    /// One tick per second while a guided intervals workout is not finished, to change block on time; every 10 s otherwise.
+    /// The keep-alive task only restarts if the cadence changes.
     func refreshKeepAlive() {
         guard let active = run else { return }
         let interval = active.isRunningIntervals ? Self.intervalTick : Self.draftInterval
@@ -57,7 +57,7 @@ extension RunSessionService {
         switch event {
         case .point(let point): await handle(point)
         case .stationary, .unavailable:
-            // Compté traité une fois la Live Activity remise à jour.
+            // Counted as processed once the Live Activity is updated.
             defer {
                 handledPointCount += 1
                 resumeWaiters()
@@ -66,9 +66,9 @@ extension RunSessionService {
         }
     }
 
-    /// Un état sans point. « Immobile » suspend le compte du silence jusqu'au prochain point, et l'entrée dans cet état remet la
-    /// Live Activity à jour, avec sa péremption éloignée, avant que le système ne suspende l'app (#291). « Indisponible » est une
-    /// perte de signal dite par le système : l'état repasse en recherche tout de suite.
+    /// A state with no point. « Immobile » suspends the silence count until the next point, and entering this state updates
+    /// the Live Activity, with its stale date pushed back, before the system suspends the app (#291). « Indisponible » is a
+    /// signal loss reported by the system: the state goes back to searching right away.
     private func handleLocationState(_ event: RunLocationEvent) -> RunEffects? {
         guard var active = run else { return nil }
         let becomesStationary = event == .stationary && !active.isStationary
@@ -93,7 +93,7 @@ extension RunSessionService {
             handledPointCount += 1
             resumeWaiters()
         }
-        // La course sort de `run` le temps des calculs : le tableau des points n'est pas recopié à chaque point.
+        // The run leaves `run` for the computations: the points array is not copied at each point.
         guard var active = run else { return }
         run = nil
         let date = now()
@@ -109,15 +109,15 @@ extension RunSessionService {
         active.refreshSamples()
         var effects = RunEffects(generation: active.generation)
         if !active.isPaused {
-            // Le changement de bloc passe avant le km : c'est lui qui dit quoi faire maintenant.
+            // The block change comes before the km: it says what to do now.
             let blocks = active.intervalEvents(at: date)
             var events = blocks + active.announcementEvents(kilometer: kilometer, at: point.timestamp)
-            // L'allure hors cible ne se dit que quand rien d'autre n'est à dire, et seulement avec les annonces vocales.
+            // An off-target pace is only said when there is nothing else to say, and only with voice announcements.
             if events.isEmpty, preferences.announcesKilometres { events = active.paceEvents(at: date) }
             if preferences.announcesKilometres { effects.texts = events.map(spokenText) }
             if !blocks.isEmpty { effects.updatesActivity = true }
             let reference = active.movementReference
-            // Le premier point retenu ouvre la surveillance de l'oubli ; ensuite, chaque déplacement assez neuf la repousse.
+            // The first point kept opens the forgotten-run watch; after that, each movement new enough pushes it back.
             if active.watchesForgetting,
                !wasWatching || reference.timeIntervalSince(active.reminderReference) > Self.reminderStep {
                 active.reminderReference = reference
@@ -155,10 +155,10 @@ extension RunSessionService {
         publish()
     }
 
-    /// Le flux de localisation s'est terminé sans qu'un arrêt ait été demandé (localisation coupée dans les réglages, erreur du
-    /// système) : c'est journalisé, la course encore en cours repasse en recherche du signal, et le suivi est relancé après une
-    /// attente (`locationRestartDelays`). Les relances épuisées, la course continue au temps et l'écran le dit, sans promettre
-    /// le retour de la distance. Un point reçu remet le compte des relances à zéro.
+    /// The location flow ended with no stop requested (location turned off in settings, system error):
+    /// it is logged, the run still in progress goes back to searching for the signal, and tracking is restarted after a
+    /// wait (`locationRestartDelays`). Once the restarts are used up, the run continues on time and the screen says so,
+    /// without promising the distance will come back. A point received resets the restart count to zero.
     func handlePointsEnded(for sessionID: UUID?) {
         guard var active = run, active.sessionID == sessionID else { return }
         logger.error("Course : flux de localisation terminé avant la fin de la course")
@@ -181,8 +181,8 @@ extension RunSessionService {
         }
     }
 
-    /// Relance le suivi de la course `sessionID` si elle est toujours en cours. Une course terminée pendant le démarrage a
-    /// déjà arrêté la localisation avant lui : elle est arrêtée de nouveau, sauf si une autre course l'a prise.
+    /// Restarts tracking of run `sessionID` if it is still in progress. A run finished during startup has
+    /// already stopped location before it: it is stopped again, unless another run took it.
     private func restartLocation(for sessionID: UUID?) async {
         guard isCurrentRun(sessionID) else { return }
         let points = await location.start(keepsRunningInBackground: true)
@@ -198,11 +198,11 @@ extension RunSessionService {
         return isCurrent(sessionID)
     }
 
-    /// Le top de maintien, sans effet en pause. Sans point depuis `signalLostAfter`, et si le système ne dit pas l'appareil
-    /// immobile, le signal repasse en recherche et l'écran le dit. Le brouillon est réécrit si 10 s ont passé depuis la
-    /// dernière écriture (en pause, il est figé depuis la pause), et la Live Activity est remise à jour si 15 s ont passé sans
-    /// point : sa péremption glisse tant que la course tourne, immobile ou non. Un fractionné guidé qui change de bloc
-    /// l'annonce, met à jour la Live Activity et l'écran.
+    /// The keep-alive tick, with no effect while paused. With no point since `signalLostAfter`, and if the system does not say the device
+    /// is stationary, the signal goes back to searching and the screen says so. The draft is rewritten if 10 s have passed since the
+    /// last write (while paused, it is frozen since the pause), and the Live Activity is updated if 15 s have passed with no
+    /// point: its stale date slides while the run goes on, stationary or not. A guided intervals workout that changes block
+    /// announces it, updates the Live Activity and the screen.
     func handleTick() async {
         defer {
             handledTickCount += 1
@@ -230,12 +230,12 @@ extension RunSessionService {
         if !events.isEmpty || lostSignal { publish() }
     }
 
-    /// Les effets d'un changement, joués seulement si la course est toujours celle en cours : une fin pendant l'attente ne doit
-    /// pas voir un brouillon réécrit après coup. Le brouillon passe en premier, pour la reprise après un crash ; c'est le plus
-    /// récent qui est écrit, pas celui d'avant une attente pendant laquelle d'autres points sont arrivés.
+    /// The effects of a change, played only if the run is still the one in progress: a finish during the wait must not
+    /// see a draft rewritten afterwards. The draft goes first, for resuming after a crash; the most recent one is
+    /// written, not the one from before a wait during which other points arrived.
     ///
-    /// La Live Activity et le rappel dépendent de la pause : une pause ou une reprise terminée pendant l'attente a joué ses propres
-    /// effets, et ceux calculés avant elle ne s'appliquent plus. La Live Activity est construite au moment de l'envoi.
+    /// The Live Activity and the reminder depend on the pause: a pause or a resume finished during the wait played its own
+    /// effects, and those computed before it no longer apply. The Live Activity is built at the time of sending.
     func apply(_ effects: RunEffects, for sessionID: UUID) async {
         if effects.savesDraft, let draft = run?.draft, draft.sessionID == sessionID { try? await drafts.save(draft) }
         if effects.updatesActivity, let active = unchanged(sessionID, effects.generation) {
@@ -257,7 +257,7 @@ extension RunSessionService {
         run?.sessionID == sessionID
     }
 
-    /// La course en cours si c'est toujours la même, sans pause ni reprise depuis `generation`.
+    /// The run in progress if it is still the same, with no pause or resume since `generation`.
     func unchanged(_ sessionID: UUID, _ generation: Int) -> ActiveRun? {
         guard let active = run, active.sessionID == sessionID, active.generation == generation else { return nil }
         return active

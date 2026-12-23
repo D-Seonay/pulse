@@ -1,6 +1,6 @@
 import PulseDomain
 
-/// Score de check-in pondéré sommeil 40 / douleur 35 / motivation 25, arrondi à l'entier (`RecoveryScore`).
+/// Check-in score weighted sleep 40 / pain 35 / motivation 25, rounded to an integer (`RecoveryScore`).
 public enum CheckInScorer {
     public static func score(_ answers: CheckInAnswers) -> Double {
         RecoveryScore.rounded(normalized(answers.sleep) * 0.40 + normalized(answers.pain) * 0.35

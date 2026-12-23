@@ -1,18 +1,18 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Un bouton « Retirer … » qui demande d'abord confirmation (issue #330) : « Retirer le bloc », « Retirer l'objectif ». La
-/// boîte redit l'action en titre, et son message dit ce qui disparaît et que ça ne se défait pas. Le libellé s'écrit dans le
-/// signal de la palette plutôt que dans le rouge système, trop clair sur le papier (3,4:1), comme « Archiver » d'un complément.
+/// A « Retirer … » button that asks for confirmation first (issue #330): « Retirer le bloc », « Retirer l'objectif ». The
+/// dialog repeats the action as its title, and its message says what disappears and that it cannot be undone. The label is
+/// drawn in the palette signal rather than the system red, too light on paper (3.4:1), like « Archiver » of a supplement.
 struct ConfirmedRemoveButton: View {
     private let title: String
     private let question: String
     private let message: String
     private let action: () -> Void
-    /// Le message de la confirmation ouverte, figé au toucher ; `nil` sans demande.
+    /// The message of the open confirmation, frozen at the tap; `nil` when nothing is pending.
     @State private var pending: String?
 
-    /// `title` sert au bouton et à celui de la confirmation, `question` au titre de la boîte. `action` part à la confirmation.
+    /// `title` is for the button and for the confirmation's, `question` for the dialog title. `action` runs on confirmation.
     init(_ title: String, question: String, message: String, action: @escaping () -> Void) {
         self.title = title
         self.question = question

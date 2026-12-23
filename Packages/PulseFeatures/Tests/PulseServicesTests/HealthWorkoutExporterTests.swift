@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// L'écriture des séances dans Apple Santé (spec M4 §19.5).
+/// Writing sessions to Apple Health (spec M4 §19.5).
 struct HealthWorkoutExporterTests {
     private let workouts = InMemoryWorkoutRepository()
     private let profiles = InMemoryProfileRepository()
@@ -45,7 +45,7 @@ struct HealthWorkoutExporterTests {
         let saved = session()
         try await workouts.save(saved)
         _ = await exporter(writer).export(saved)
-        // 5 MET × 80 kg (la tendance Apple Santé, le profil n'a pas de poids) × 1 h.
+        // 5 MET × 80 kg (the Apple Health trend, the profile has no weight) × 1 h.
         #expect(await writer.saved.values.first?.energyKcal == 400)
     }
 
@@ -57,7 +57,7 @@ struct HealthWorkoutExporterTests {
         let saved = session()
         try await workouts.save(saved)
         _ = await exporter(writer).export(saved)
-        // 5 MET × 76 kg (dernière pesée Apple Santé, vieille de 40 jours ; le profil n'a pas de poids) × 1 h.
+        // 5 MET × 76 kg (last Apple Health weigh-in, 40 days old; the profile has no weight) × 1 h.
         #expect(await writer.saved.values.first?.energyKcal == 380)
     }
 

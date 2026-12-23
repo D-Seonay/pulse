@@ -2,8 +2,8 @@ import Foundation
 
 @testable import PulseDesignSystem
 
-/// Contraste WCAG partagé par les tests de palette : luminance relative, composition d'une couleur translucide sur un fond,
-/// rapport de contraste.
+/// WCAG contrast shared by the palette tests: relative luminance, compositing a translucent color over a background,
+/// contrast ratio.
 enum Contrast {
     private struct Channels {
         let red: Double
@@ -18,7 +18,7 @@ enum Contrast {
         return 0.2126 * channel(color.red) + 0.7152 * channel(color.green) + 0.0722 * channel(color.blue)
     }
 
-    /// `color` posée sur `backdrop` : l'opacité de `color` mélange les deux, le résultat est opaque.
+    /// `color` placed over `backdrop`: the opacity of `color` blends the two, the result is opaque.
     private static func composite(_ color: PulseRGBA, over backdrop: Channels) -> Channels {
         let alpha = color.opacity
         return Channels(
@@ -28,8 +28,8 @@ enum Contrast {
         )
     }
 
-    /// Le rapport de contraste de `foreground` sur `background`. Une couleur translucide est d'abord posée sur `backdrop`
-    /// (par défaut du noir pour un fond, le fond lui-même pour le texte) : par exemple un badge `opal` à 0,85 sur la page.
+    /// The contrast ratio of `foreground` on `background`. A translucent color is first placed over `backdrop` (by default
+    /// black for a background, the background itself for text): for example an `opal` badge at 0.85 on the page.
     static func ratio(_ foreground: PulseRGBA, on background: PulseRGBA, backdrop: PulseRGBA? = nil) -> Double {
         let base = backdrop.map { Channels(red: $0.red, green: $0.green, blue: $0.blue) } ?? Channels(red: 0, green: 0, blue: 0)
         let flatBackground = composite(background, over: base)

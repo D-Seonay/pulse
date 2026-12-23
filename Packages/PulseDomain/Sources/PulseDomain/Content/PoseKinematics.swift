@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les longueurs des segments, en unités de toile (une silhouette debout mesure environ 59).
+/// The segment lengths, in canvas units (a standing figure is about 59 tall).
 public enum PoseProportions {
     public static let torso = 17.0
     public static let neck = 2.6
@@ -11,13 +11,12 @@ public enum PoseProportions {
     public static let thigh = 15.5
     public static let shin = 14.5
     public static let foot = 6.0
-    /// De face : demi-largeur des épaules et des hanches.
+    /// From the front: half width of the shoulders and the hips.
     public static let shoulderHalfWidth = 6.3
     public static let hipHalfWidth = 3.8
 }
 
-/// Une chaîne de quatre articulations : épaule, coude, poignet, main pour un bras ; hanche, genou, cheville, orteils pour une
-/// jambe.
+/// A chain of four joints: shoulder, elbow, wrist, hand for an arm; hip, knee, ankle, toes for a leg.
 public struct PoseChain: Sendable, Equatable {
     public let root: PoseJoint
     public let middle: PoseJoint
@@ -30,7 +29,7 @@ public struct PoseChain: Sendable, Equatable {
     public static let farLeg = PoseChain(root: .hipFar, middle: .kneeFar, end: .ankleFar, tip: .toeFar)
 }
 
-/// La position de chaque articulation pour une pose, et le segment qui y mène (pour les points décalés).
+/// The position of each joint for a pose, and the segment that leads to it (for offset points).
 public struct PoseJoints: Sendable, Equatable {
     public private(set) var points: [PoseJoint: PosePoint]
 
@@ -38,7 +37,7 @@ public struct PoseJoints: Sendable, Equatable {
         points[joint] ?? PosePoint(x: 0, y: 0)
     }
 
-    /// Pour chaque articulation, celle d'où part le segment qui y finit ; la hanche, le cou et les épaules suivent le tronc.
+    /// For each joint, the one its ending segment starts from; the hip, the neck and the shoulders follow the torso.
     private static let parents: [PoseJoint: (from: PoseJoint, to: PoseJoint)] = {
         var parents: [PoseJoint: (from: PoseJoint, to: PoseJoint)] = [.head: (.neck, .head)]
         for joint in [PoseJoint.hip, .hipNear, .hipFar, .neck, .shoulderNear, .shoulderFar] {
@@ -52,7 +51,7 @@ public struct PoseJoints: Sendable, Equatable {
         return parents
     }()
 
-    /// Le point décrit par `spec` dans cette pose.
+    /// The point described by `spec` in this pose.
     public func point(_ spec: PosePointSpec) -> PosePoint {
         switch spec {
         case .fixed(let point):
@@ -74,8 +73,7 @@ public struct PoseJoints: Sendable, Equatable {
     }
 }
 
-/// La cinématique directe : de la hanche, segment par segment, puis tout glisse pour que l'articulation d'ancrage tombe sur
-/// `at`.
+/// Forward kinematics: from the hip, segment by segment, then everything slides so the anchor joint lands on `at`.
 public enum PoseKinematics {
     public static func joints(for frame: PoseKeyframe, view: PoseView, anchor: PoseJoint) -> PoseJoints {
         let pose = frame.resolved(view: view)
@@ -104,7 +102,7 @@ public enum PoseKinematics {
         return unplaced.translated(by: PosePoint(x: frame.at.x - anchored.x, y: frame.at.y - anchored.y))
     }
 
-    /// Les articulations de l'illustration à `progress` (0 : départ, 1 : arrivée).
+    /// The illustration's joints at `progress` (0: start, 1: end).
     public static func joints(for illustration: ExerciseIllustration, progress: Double) -> PoseJoints {
         let frame = PoseKeyframe.interpolate(illustration.start, illustration.end, progress: progress, view: illustration.view)
         return joints(for: frame, view: illustration.view, anchor: illustration.anchor)

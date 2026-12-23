@@ -2,8 +2,8 @@ import PulseContent
 import PulseDesignSystem
 import SwiftUI
 
-/// Une barre des muscles travaillés du récap : le groupe, la barre et le nombre de séries. À une taille d'accessibilité, le nom
-/// et la valeur passent au-dessus de la barre : le nom ne se tronque jamais.
+/// A bar of the recap's worked muscles: the group, the bar and the number of sets. At an accessibility size, the name and
+/// the value move above the bar: the name is never truncated.
 struct RecapGroupBar: View {
     let group: MuscleGroup
     let count: Int

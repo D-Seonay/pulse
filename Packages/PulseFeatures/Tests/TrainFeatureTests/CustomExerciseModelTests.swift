@@ -82,7 +82,7 @@ import Testing
     let saved = try await model.save()
     #expect(saved.id == original.id)
     #expect(saved.createdAt == original.createdAt)
-    // Les muscles secondaires s'enregistrent dans l'ordre du catalogue, quel que soit l'ordre des touches.
+    // The secondary muscles are saved in the catalog's order, whatever the order of the taps.
     #expect(saved.secondaryMuscles == [.lowerBack, .glutes])
     let stored = try await fixture.environment.userExercises.all(includeArchived: true)
     #expect(stored == [saved])
@@ -113,8 +113,8 @@ import Testing
     #expect(saved.loadKind == .bodyweight)
 }
 
-/// Le repos suit les bornes d'une routine (0 à 5 min) : un ancien repos de 10 min s'ouvre ramené à 5 min, sans compter comme
-/// une modification, et ne s'écrit ainsi qu'à l'enregistrement.
+/// The rest follows the bounds of a routine (0 to 5 min): an old rest of 10 min opens brought back to 5 min, without counting as
+/// an edit, and so is written only on save.
 @MainActor @Test func customExerciseKeepsTheRestWithinTheRoutineBounds() async throws {
     let fixture = TrainFixture()
     var original = userExercise(name: "Zercher squat")

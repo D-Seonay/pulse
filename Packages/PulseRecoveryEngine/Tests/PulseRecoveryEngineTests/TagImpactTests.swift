@@ -25,7 +25,7 @@ private func entry(_ offset: Int, _ tags: [JournalTag]) -> JournalEntry {
     JournalEntry(day: day(offset), tags: tags, createdAt: start, updatedAt: start)
 }
 
-/// 60 matins ; les soirées 0, 4, 8… (tous les 4 jours) sont taguées alcool, et leur lendemain a une VFC basse et une FC haute.
+/// 60 mornings; evenings 0, 4, 8… (every 4 days) are tagged alcohol, and the next day has a low HRV and a high resting heart rate.
 private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntry], recoveries: [DailyRecovery]) {
     let evenings = (0..<taggedEvenings).map { $0 * 4 }
     let mornings = Set(evenings.map { $0 + 1 })
@@ -47,7 +47,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(hrv.relativeChange < -0.15 && hrv.isNotable && hrv.isUnfavorable)
     let rhr = try #require(alcohol.effects.first { $0.metric == .restingHeartRate })
     #expect(rhr.relativeChange > 0 && rhr.isNotable && rhr.isUnfavorable)
-    // Le sommeil et le score ne bougent pas : « peu d'effet ».
+    // Sleep and score do not move: « peu d'effet ».
     let sleep = try #require(alcohol.effects.first { $0.metric == .sleep })
     #expect(!sleep.isNotable && sleep.effectSize == 0)
     #expect(alcohol.notableEffects.first?.metric == .hrv || alcohol.notableEffects.first?.metric == .restingHeartRate)
@@ -60,7 +60,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(impact.taggedCount == 9 && !impact.hasEnoughData && impact.effects.isEmpty)
 }
 
-/// Un tag porté tous les soirs n'a pas de groupe témoin.
+/// A tag worn every evening has no control group.
 @Test func aTagEveryEveningHasNoComparison() throws {
     let recoveries = (1...20).map { recovery($0, hrv: 50) }
     let entries = (0..<20).map { entry($0, [.stress]) }
@@ -68,7 +68,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(impact.taggedCount == 20 && impact.otherCount == 0 && !impact.hasEnoughData)
 }
 
-/// Les matins sans mesure (journal rempli, montre oubliée) et les matins estimés ne comptent pas.
+/// Mornings without a measurement (journal filled in, watch forgotten) and estimated mornings do not count.
 @Test func missingAndEstimatedMorningsAreSkipped() throws {
     var scenario = alcoholScenario(taggedEvenings: 12)
     scenario.recoveries.removeAll { $0.day == day(1) }
@@ -78,7 +78,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(impact.taggedCount == 10 && impact.hasEnoughData)
 }
 
-/// Un écart de mesure qui manque d'un côté (pas de VFC les matins tagués) n'est pas comparé, les autres le sont.
+/// A measurement gap missing on one side (no HRV on the tagged mornings) is not compared, the others are.
 @Test func aMetricMissingOnOneSideIsLeftOut() throws {
     var scenario = alcoholScenario()
     let mornings = Set(scenario.entries.map { calendar.date(byAdding: .day, value: 1, to: $0.day)! })
@@ -94,7 +94,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(impact.effects.contains { $0.metric == .restingHeartRate })
 }
 
-/// Les tags comparables passent avant ceux qui manquent de données, le plus marqué d'abord.
+/// Comparable tags come before those that lack data, the most marked first.
 @Test func comparableTagsComeFirst() {
     var scenario = alcoholScenario()
     scenario.entries += [entry(2, [.nap]), entry(6, [.nap])]
@@ -114,7 +114,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
 
 // MARK: - Effectif et erreur type (#200)
 
-/// 5 lendemains ne suffisent plus : le hasard seul y franchit trop souvent le seuil. Rien n'est comparé avant 10.
+/// 5 next days are no longer enough: chance alone crosses the threshold too often. Nothing is compared before 10.
 @Test func fiveMorningsAreNotEnoughToCompare() throws {
     #expect(TagImpactAnalyzer.minimumCount == 10)
     let scenario = alcoholScenario(taggedEvenings: 5)
@@ -123,8 +123,8 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(impact.taggedCount == 5 && !impact.hasEnoughData && impact.effects.isEmpty && impact.notableEffects.isEmpty)
 }
 
-/// 10 lendemains très dispersés, sans effet réel : la moyenne s'écarte de plus d'une demi-variabilité habituelle (l'ancien
-/// seuil), mais de bien moins de deux erreurs types. L'écart n'est pas dit net.
+/// 10 very scattered next days, with no real effect: the mean departs by more than half the usual variability (the old
+/// threshold), but by much less than two standard errors. The gap is not called clear.
 @Test func aNoisySmallSampleIsNotAClearEffect() throws {
     let noisy: [Double] = [30, 70, 35, 65, 40, 60, 45, 62, 38, 85]
     let recoveries = (0..<40).map { offset in
@@ -139,7 +139,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(!hrv.isNotable && impact.notableEffects.isEmpty)
 }
 
-/// Un grand échantillon avec un effet réel : l'écart dépasse largement deux erreurs types, il est net.
+/// A large sample with a real effect: the gap is well beyond two standard errors, it is clear.
 @Test func aLargeSampleWithARealEffectIsClear() throws {
     let recoveries = (0..<88).map { offset in
         offset % 4 == 1 ? recovery(offset, hrv: 43 + Double(offset % 5)) : recovery(offset, hrv: 49 + Double(offset % 7))
@@ -152,20 +152,20 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(hrv.isNotable && hrv.isUnfavorable)
 }
 
-/// Une nuit incomplète (moins de 3 h enregistrées, #197) n'est pas une mesure de sommeil pour le journal.
+/// An incomplete night (under 3 h recorded, #197) is not a sleep measure for the journal.
 @Test func anIncompleteNightIsNotASleepMeasure() {
     #expect(TagImpactMetric.sleep.value(of: recovery(0, hrv: 50, sleep: 20)) == nil)
     #expect(TagImpactMetric.sleep.value(of: recovery(0, hrv: 50, sleep: 180)) == 180)
     #expect(TagImpactMetric.hrv.value(of: recovery(0, hrv: 50, sleep: 20)) == 50)
 }
 
-// MARK: - Soirées notées (#143)
+// MARK: - Logged evenings (#143)
 
-/// Dès 10 soirées notées sans le tag (« Rien de particulier » compris), elles seules servent de comparaison : une soirée
-/// alcool oubliée, non notée, ne dilue plus l'écart.
+/// From 10 logged evenings without the tag (« Rien de particulier » included), only they serve as comparison: a forgotten
+/// alcohol evening, not logged, no longer dilutes the gap.
 @Test func loggedEveningsBecomeTheComparisonGroup() throws {
     var scenario = alcoholScenario()
-    // Les matins non tagués non notés ont une VFC aussi basse que les lendemains d'alcool : ils dilueraient l'écart.
+    // Untagged, unlogged mornings have an HRV as low as the days after alcohol: they would dilute the gap.
     let calm = Array(stride(from: 2, to: 44, by: 4))
     let taggedMornings = Set(scenario.entries.map { calendar.dateComponents([.day], from: start, to: $0.day).day! + 1 })
     scenario.recoveries = scenario.recoveries.map { morning in
@@ -187,7 +187,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     #expect(TagImpactAnalyzer.impacts(entries: entries, recoveries: recoveries, calendar: calendar).isEmpty)
 }
 
-// MARK: - Tags détectés (#144)
+// MARK: - Detected tags (#144)
 
 private func session(_ offset: Int, hour: Int, minutes: Double = 60, kind: SessionKind = .strength, rpe: Double? = nil,
                      meters: Double? = nil, status: SessionStatus = .completed) -> WorkoutSession {
@@ -226,7 +226,7 @@ private func session(_ offset: Int, hour: Int, minutes: Double = 60, kind: Sessi
     #expect(impact.effects.first { $0.metric == .hrv }?.isUnfavorable == true)
 }
 
-// MARK: - Soirée d'hier (#145)
+// MARK: - Last evening (#145)
 
 @Test func notableKeepsOnlyLastEveningFactorsWithAClearEffect() {
     let scenario = alcoholScenario()

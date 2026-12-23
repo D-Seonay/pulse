@@ -2,18 +2,18 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Ce que Siri et l'app Raccourcis répondent sur l'entraînement (issue #153), sans ouvrir l'app : le 1RM estimé d'un exercice,
-/// les records du mois et les séances de la semaine. Pur : les records et les séances sont lus avant l'appel. Le 1RM est celui
-/// de l'app, estimé par Brzycki.
+/// What Siri and the Shortcuts app answer about training (issue #153), without opening the app: the estimated 1RM of an
+/// exercise, the records of the month and the sessions of the week. Pure: records and sessions are read before the call.
+/// The 1RM is the app's, estimated with Brzycki.
 public enum TrainingShortcut {
     private static var appLocale: Locale { PulseLocale.current }
-    /// Les records du mois nommés un à un, les plus récents d'abord.
+    /// The records of the month named one by one, most recent first.
     static let namedRecords = 3
 
-    // MARK: - Exercice désigné
+    // MARK: - Designated exercise
 
-    /// Les exercices proposés pour une question : ceux qui ont un 1RM estimé, du plus récent au plus ancien, puis les autres
-    /// exercices actifs par nom.
+    /// The exercises offered for a question: those with an estimated 1RM, from most to least recent, then the other active
+    /// exercises by name.
     public static func suggestions(records: [PersonalRecord], directory: ExerciseDirectory) -> [ExerciseInfo] {
         var latest: [ExerciseReference: Date] = [:]
         for record in records where record.kind == .estimatedOneRepMax {
@@ -26,8 +26,7 @@ public enum TrainingShortcut {
         return withEstimate + others
     }
 
-    /// Les exercices proposés dont le nom contient la recherche, sans tenir compte des majuscules ni des accents. Une
-    /// recherche vide rend tout.
+    /// The offered exercises whose name contains the search, ignoring case and accents. An empty search returns everything.
     public static func matching(_ query: String, records: [PersonalRecord], directory: ExerciseDirectory) -> [ExerciseInfo] {
         let needle = fold(query)
         let all = suggestions(records: records, directory: directory)
@@ -35,10 +34,10 @@ public enum TrainingShortcut {
         return all.filter { fold($0.name).contains(needle) }
     }
 
-    // MARK: - Réponses
+    // MARK: - Answers
 
-    /// « Développé couché à la barre : ton 1RM estimé est de 92,5 kg, le 20 novembre (formule de Brzycki). » : le meilleur
-    /// 1RM estimé des records de l'exercice, et sa date.
+    /// « Développé couché à la barre : ton 1RM estimé est de 92,5 kg, le 20 novembre (formule de Brzycki). »: the best
+    /// estimated 1RM among the exercise's records, and its date.
     public static func oneRepMax(of exercise: ExerciseReference, name: String, records: [PersonalRecord],
                                  calendar: Calendar) -> String {
         guard let best = records.filter({ $0.exercise == exercise && $0.kind == .estimatedOneRepMax })
@@ -52,11 +51,11 @@ public enum TrainingShortcut {
         return String(localized: "\(name) : ton 1RM estimé est de \(weight), le \(date) (formule de Brzycki).", bundle: .module)
     }
 
-    /// Les séances que lisent les records du mois de `now`, sans charger tout l'historique (#214) : celles du mois donnent les
-    /// exercices, et les records d'un exercice ne dépendent que des séances qui le contiennent. Un exercice absent du mois n'y
-    /// a aucun record : `monthRecords(sessions:…)` rend la même phrase sur ces séances que sur l'historique entier. Les deux
-    /// lectures s'arrêtent avant `now`, comme la lecture de tout l'historique qu'elles remplacent (`[…, now)`) : une séance
-    /// commencée à l'instant même n'était pas lue non plus, le `<= now` de `monthRecords` ne la voit donc jamais.
+    /// The sessions read by the records of the month of `now`, without loading the whole history (#214): those of the month give
+    /// the exercises, and the records of an exercise depend only on the sessions that contain it. An exercise absent from the
+    /// month has no record there: `monthRecords(sessions:…)` returns the same sentence on these sessions as on the whole history.
+    /// Both reads stop before `now`, like the read of the whole history they replace (`[…, now)`): a session started at that
+    /// very instant was not read either, so the `<= now` of `monthRecords` never sees it.
     public static func monthRecordSessions(in workouts: any WorkoutRepository, now: Date,
                                            calendar: Calendar) async throws -> [WorkoutSession] {
         guard let month = calendar.dateInterval(of: .month, for: now) else { return [] }
@@ -65,19 +64,19 @@ public enum TrainingShortcut {
         return try await workouts.sessions(containing: exercises, from: .distantPast, to: now)
     }
 
-    /// Les records du mois de `now`, recalculés sur `sessions` (tout l'historique, ou `monthRecordSessions`) comme le récap de
-    /// fin de séance : voir `monthRecords(_:now:calendar:)`.
+    /// The records of the month of `now`, recomputed on `sessions` (the whole history, or `monthRecordSessions`) like the
+    /// recap at the end of a session: see `monthRecords(_:now:calendar:)`.
     public static func monthRecords(sessions: [WorkoutSession], loadKind: (ExerciseReference) -> LoadKind, now: Date,
                                     calendar: Calendar) -> String {
         let book = RecordBook.compute(sessions: sessions.filter { $0.startedAt <= now }, loadKind: loadKind, now: now)
         return monthRecords(book, now: now, calendar: calendar)
     }
 
-    /// « 3 records ce mois-ci : Développé couché, 1RM estimé 92,5 kg ; Squat, charge max 120 kg. » : les records battus
-    /// pendant le mois de `now`, les trois plus récents nommés. Comme le récap de fin de séance, seules comptent les séries qui
-    /// battent un record déjà établi (`RecordBook.Result.recordSetIDs`) : la première séance d'un exercice fonde ses records
-    /// (charge max, 1RM estimé) sans en battre aucun. Une série qui bat la charge max et le 1RM compte deux records, comme
-    /// dans le récap.
+    /// « 3 records ce mois-ci : Développé couché, 1RM estimé 92,5 kg ; Squat, charge max 120 kg. »: the records broken during
+    /// the month of `now`, the three most recent named. Like the recap at the end of a session, only sets that beat an already
+    /// established record count (`RecordBook.Result.recordSetIDs`): the first session of an exercise sets its records (max
+    /// load, estimated 1RM) without beating any. A set that beats both the max load and the 1RM counts as two records, as in
+    /// the recap.
     public static func monthRecords(_ book: RecordBook.Result, now: Date, calendar: Calendar) -> String {
         guard let month = calendar.dateInterval(of: .month, for: now) else { return noRecord }
         let recent = book.records
@@ -93,15 +92,15 @@ public enum TrainingShortcut {
         return String(localized: "\(recent.count) records ce mois-ci, dont \(named).", bundle: .module)
     }
 
-    /// La semaine de `now`, du lundi minuit au lundi suivant, comme le Planning, la série et le bilan de la semaine, quel que
-    /// soit le premier jour de la semaine de la région (#281).
+    /// The week of `now`, from Monday midnight to the next Monday, like Planning, the streak and the weekly summary, whatever
+    /// the first day of the week in the region (#281).
     public static func week(of now: Date, calendar: Calendar) -> DateInterval? {
         let start = WeekSchedule.weekStart(of: now, calendar: calendar)
         guard let end = calendar.date(byAdding: .day, value: 7, to: start) else { return nil }
         return DateInterval(start: start, end: end)
     }
 
-    /// « 3 séances cette semaine : 2 de musculation et 1 course. » : les séances terminées de la semaine de `now` (`week`).
+    /// « 3 séances cette semaine : 2 de musculation et 1 course. »: the finished sessions of the week of `now` (`week`).
     public static func weekSessions(_ sessions: [WorkoutSession], now: Date, calendar: Calendar) -> String {
         guard let week = week(of: now, calendar: calendar) else { return noSession }
         let done = sessions.filter { $0.status == .completed && week.contains($0.startedAt) && $0.startedAt <= now }
@@ -115,12 +114,12 @@ public enum TrainingShortcut {
         return String(localized: "\(done.count) séances cette semaine : \(list).", bundle: .module)
     }
 
-    /// La réponse quand l'exercice d'un raccourci n'existe plus : supprimé, ou un identifiant illisible.
+    /// The answer when a shortcut's exercise no longer exists: deleted, or an unreadable identifier.
     public static var unknownExercise: String {
         String(localized: "Cet exercice n'est plus dans Pulse.", bundle: .module)
     }
 
-    // MARK: - Morceaux
+    // MARK: - Pieces
 
     private static var noRecord: String { String(localized: "Pas encore de record ce mois-ci.", bundle: .module) }
     private static var noSession: String { String(localized: "Pas encore de séance cette semaine.", bundle: .module) }
@@ -144,7 +143,7 @@ public enum TrainingShortcut {
         }
     }
 
-    /// Une sorte de séance dans une liste : « 2 de musculation », « 1 course », « 2 sorties vélo ».
+    /// One kind of session in a list: « 2 de musculation », « 1 course », « 2 sorties vélo ».
     private static func part(_ kind: SessionKind, count: Int) -> String {
         switch (kind, count) {
         case (.strength, _): String(localized: "\(count) de musculation", bundle: .module)
@@ -155,7 +154,7 @@ public enum TrainingShortcut {
         }
     }
 
-    /// Une seule sorte de séance : « 1 séance de musculation », « 2 courses ».
+    /// A single kind of session: « 1 séance de musculation », « 2 courses ».
     private static func alone(_ kind: SessionKind, count: Int) -> String {
         switch (kind, count) {
         case (.strength, 1): String(localized: "1 séance de musculation", bundle: .module)
@@ -177,7 +176,7 @@ public enum TrainingShortcut {
 }
 
 public extension ExerciseReference {
-    /// L'identifiant d'un exercice pour Siri et Raccourcis : « content:bench-press-barbell », « user:<UUID> ».
+    /// The identifier of an exercise for Siri and Shortcuts: « content:bench-press-barbell », « user:<UUID> ».
     var shortcutID: String {
         switch self {
         case .content(let id): "content:\(id)"
@@ -185,7 +184,7 @@ public extension ExerciseReference {
         }
     }
 
-    /// L'exercice d'un identifiant `shortcutID` ; `nil` s'il n'en est pas un.
+    /// The exercise of an identifier `shortcutID`; `nil` if it is not one.
     init?(shortcutID: String) {
         if shortcutID.hasPrefix("content:") {
             self = .content(id: String(shortcutID.dropFirst("content:".count)))

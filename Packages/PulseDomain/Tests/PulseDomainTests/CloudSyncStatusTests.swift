@@ -13,7 +13,7 @@ private let t0 = Date(timeIntervalSince1970: 1_794_700_000)
     #expect(status.lastError == nil && status.lastErrorAt == nil && status.failingSince == nil)
 }
 
-/// Une série d'échecs garde la date du premier : l'erreur devient durable après 24 h sans succès.
+/// A run of failures keeps the date of the first: the error becomes durable after 24 h without success.
 @Test func anErrorBecomesDurableAfterADayWithoutSuccess() {
     var status = CloudSyncStatus(lastSuccess: t0.addingTimeInterval(-3_600))
     status.record(CloudSyncEvent(endDate: t0, problem: .quotaExceeded))
@@ -24,7 +24,7 @@ private let t0 = Date(timeIntervalSince1970: 1_794_700_000)
     #expect(!CloudSyncStatus(lastSuccess: t0).isDurableError(at: t0.addingTimeInterval(100 * 3_600)))
 }
 
-/// Un événement plus ancien que le dernier connu (notifications reçues dans le désordre) ne fait pas reculer l'état.
+/// An event older than the last known one (notifications received out of order) does not rewind the state.
 @Test func anOlderEventDoesNotRewindTheStatus() {
     var status = CloudSyncStatus()
     status.record(CloudSyncEvent(endDate: t0, problem: nil))

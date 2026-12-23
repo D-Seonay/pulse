@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Le journal : une entrée par jour civil, comme les check-ins (`SwiftDataRecoveryRepository`). Deux appareils hors ligne
-/// peuvent écrire le même jour : la plus récente se lit, et le prochain `save` du jour marque les autres supprimées.
+/// The journal: one entry per civil day, like the check-ins (`SwiftDataRecoveryRepository`). Two offline devices may write
+/// the same day: the most recent is read, and the next `save` of the day marks the others deleted.
 public actor SwiftDataJournalRepository: ModelActor, JournalRepository {
     public nonisolated let modelContainer: ModelContainer
     public nonisolated let modelExecutor: any ModelExecutor

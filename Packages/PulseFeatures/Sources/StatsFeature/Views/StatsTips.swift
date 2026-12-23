@@ -3,20 +3,20 @@ import PulseServices
 import SwiftUI
 import TipKit
 
-/// Les astuces des Stats (issue #100) : le doigt sur un graphique, puis les records qui se touchent et se partagent.
+/// The Stats tips (issue #100): a finger on a chart, then the records that can be touched and shared.
 public enum StatsTips {
-    /// Un geste que montre une astuce des Stats.
+    /// A gesture that a Stats tip shows.
     enum Gesture {
-        /// Toucher ou glisser sur un graphique.
+        /// Touch or drag on a chart.
         case selectChart
-        /// Toucher un record, qui ouvre la progression de l'exercice.
+        /// Touch a record, which opens the progression of the exercise.
         case openRecord
     }
 
-    /// Les astuces que « Revoir les astuces » remet en jeu.
+    /// The tips that « Revoir les astuces » puts back in play.
     public static var all: [any Tip] { [ChartSelectionTip(), RecordsTip()] }
 
-    /// L'astuce qui explique `gesture`.
+    /// The tip that explains `gesture`.
     static func tip(for gesture: Gesture) -> any Tip {
         switch gesture {
         case .selectChart: ChartSelectionTip()
@@ -24,21 +24,21 @@ public enum StatsTips {
         }
     }
 
-    /// Le geste vient d'être fait : son astuce ne se montre plus.
+    /// The gesture was just made: its tip no longer shows.
     @MainActor
     static func performed(_ gesture: Gesture) {
         PulseTips.actionPerformed(tip(for: gesture))
     }
 }
 
-/// Quand les astuces des Stats deviennent éligibles. L'écran en montre une au plus par ouverture.
+/// When the Stats tips become eligible. The screen shows at most one per opening.
 enum StatsTipRules {
-    /// Le doigt sur un graphique : sur Charge ou Biométrie, dès qu'une courbe a deux points à choisir.
+    /// A finger on a chart: on Load or Biometrics, as soon as a curve has two points to choose from.
     static func chartSelection(view: StatsView, longestSeries: Int) -> Bool {
         (view == .load || view == .biometry) && longestSeries >= 2
     }
 
-    /// Le nombre de points de la plus longue courbe de la vue, ceux que le doigt peut choisir ; 0 hors Charge et Biométrie.
+    /// The number of points of the longest curve of the view, those the finger can choose; 0 outside Load and Biometrics.
     static func longestSeries(_ snapshot: StatsSnapshot, view: StatsView) -> Int {
         switch view {
         case .load:
@@ -50,26 +50,26 @@ enum StatsTipRules {
         }
     }
 
-    /// Toucher ou garder le doigt sur un record : sur la vue Records, dès qu'une ligne de force ou un record récent existe.
+    /// Touch or hold a record: on the Records view, as soon as a strength row or a recent record exists.
     static func records(view: StatsView, rows: Int) -> Bool {
         view == .records && rows > 0
     }
 
-    /// Les lignes de records qui s'ouvrent d'une touche : les records de force et les records récents.
+    /// The record rows that open with a touch: strength records and recent records.
     static func recordRows(_ records: RecordStats) -> Int {
         records.strength.count + records.recent.reduce(0) { $0 + $1.lines.count }
     }
 }
 
-/// Ce que la vue affichée rend éligible.
+/// What the displayed view makes eligible.
 struct StatsTipEligibility: Equatable {
     var chart: Bool
     var records: Bool
 }
 
-/// Toucher ou glisser sur un graphique écrit la date et les valeurs du point le plus proche.
+/// Touching or dragging on a chart writes the date and values of the nearest point.
 struct ChartSelectionTip: Tip {
-    /// Tenu par l'écran Stats d'après `StatsTipRules.chartSelection` ; en mémoire seulement.
+    /// Set by the Stats screen from `StatsTipRules.chartSelection`; in memory only.
     @Parameter(.transient) static var isEligible: Bool = false
 
     var id: String { "pulse.tip.chartSelection" }
@@ -93,9 +93,9 @@ struct ChartSelectionTip: Tip {
     }
 }
 
-/// Toucher un record ouvre la progression de l'exercice ; un appui long sur un record de force ou de course le partage.
+/// Touching a record opens the progression of the exercise; a long press on a strength or run record shares it.
 struct RecordsTip: Tip {
-    /// Tenu par l'écran Stats d'après `StatsTipRules.records` ; en mémoire seulement.
+    /// Set by the Stats screen from `StatsTipRules.records`; in memory only.
     @Parameter(.transient) static var isEligible: Bool = false
 
     var id: String { "pulse.tip.records" }

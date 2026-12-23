@@ -1,11 +1,11 @@
 import Foundation
 
-/// Les douleurs signalées en cours d'année (#245), synchronisées.
+/// Pains reported during the year (#245), synced.
 public protocol PainEpisodeRepository: Sendable {
-    /// Tous les épisodes non supprimés, du plus récent au plus ancien (début de la douleur).
+    /// All non-deleted episodes, from the most recent to the oldest (start of the pain).
     func episodes() async throws -> [PainEpisode]
-    /// Ajoute l'épisode, ou remplace celui du même identifiant.
+    /// Adds the episode, or replaces the one with the same identifier.
     func save(_ episode: PainEpisode) async throws
-    /// Supprime l'épisode ; un identifiant inconnu ne fait rien.
+    /// Deletes the episode; an unknown identifier does nothing.
     func delete(id: UUID) async throws
 }

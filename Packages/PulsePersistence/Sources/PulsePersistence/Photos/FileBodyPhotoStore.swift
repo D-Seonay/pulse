@@ -1,28 +1,28 @@
 import Foundation
 import PulseDomain
 
-/// Les photos de corps : la donnée la plus sensible de l'app, donc ni SwiftData, ni iCloud, ni export général (spec V2b §6).
-/// Tout vit dans un dossier dédié, illisible quand l'iPhone est verrouillé (protection `complete`, chaque fichier écrit
-/// avec `.completeFileProtection`) et exclu des sauvegardes. Disposition : `index.json` (`[BodyPhoto]`, dates ISO 8601),
-/// `<id>.jpg` et `<id>-thumb.jpg`. L'index porte les dates ; celles des fichiers ne sont lues que pour reconstruire un index
-/// abîmé (raison `C617.1` déclarée dans le `PrivacyInfo.xcprivacy` de l'app).
-/// À n'appeler qu'au premier plan : un fichier protégé ne se lit pas en arrière-plan, iPhone verrouillé.
+/// Body photos: the most sensitive data in the app, so no SwiftData, no iCloud, no general export (spec V2b §6).
+/// Everything lives in a dedicated folder, unreadable while the iPhone is locked (`complete` protection, each file written
+/// with `.completeFileProtection`) and excluded from backups. Layout: `index.json` (`[BodyPhoto]`, ISO 8601 dates),
+/// `<id>.jpg` and `<id>-thumb.jpg`. The index holds the dates; file dates are only read to rebuild a damaged index (reason
+/// `C617.1` declared in the app's `PrivacyInfo.xcprivacy`).
+/// Call only in the foreground: a protected file cannot be read in the background while the iPhone is locked.
 ///
-/// Deux index illisibles ne se traitent pas pareil. Un index dont les octets ne se lisent pas (iPhone verrouillé, protection
-/// `complete`) est passager : rien n'est écrit ni balayé, et tout revient au déverrouillage. Un index dont les octets se lisent
-/// mais ne se décodent pas est abîmé : il est reconstruit à partir des images présentes, sans jamais en supprimer une.
+/// Two unreadable indexes are not handled the same way. An index whose bytes cannot be read (iPhone locked, `complete`
+/// protection) is transient: nothing is written or swept, and everything comes back on unlock. An index whose bytes can be
+/// read but not decoded is damaged: it is rebuilt from the images present, without ever deleting one.
 public actor FileBodyPhotoStore: BodyPhotoStore {
-    /// L'index existe mais ses octets ne se lisent pas (iPhone verrouillé) : aucune écriture, sinon l'index réécrit sans les
-    /// photos existantes les ferait balayer comme orphelines. « Tout supprimer » reste possible.
+    /// The index exists but its bytes cannot be read (iPhone locked): no write, otherwise the index rewritten without the
+    /// existing photos would get them swept as orphans. « Tout supprimer » stays possible.
     public struct UnreadableIndexError: Error {}
 
-    /// Préfixe des dossiers de travail de l'export. Celui d'un export interrompu (app tuée pendant la copie) est supprimé par le
-    /// balayage (#288) : un export en cours ne peut pas en souffrir, il balaie avant de créer le sien et ne rend pas la main
-    /// à l'acteur avant de l'avoir supprimé.
+    /// Prefix of the export working folders. One left by an interrupted export (app killed during the copy) is deleted by the
+    /// sweep (#288): an export in progress cannot suffer from it, since it sweeps before creating its own and does not yield to
+    /// the actor before having deleted it.
     private static let stagingPrefix = ".export-"
     private static let writeOptions: Data.WritingOptions = [.atomic, .completeFileProtection]
-    /// Le début du nom des copies de l'index abîmé, gardées à côté de l'index reconstruit (les dates qu'on n'a pas su relire n'y
-    /// sont pas perdues). Suivi de l'heure et d'un identifiant : chaque corruption garde sa propre copie.
+    /// The start of the name of the damaged index copies, kept next to the rebuilt index (the dates that could not be read again
+    /// are not lost there). Followed by the time and an identifier: each corruption keeps its own copy.
     static let damagedIndexPrefix = "index-abime-"
 
     private let directory: URL
@@ -30,7 +30,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
     private let now: @Sendable () -> Date
     private let fileDate: @Sendable (URL) -> Date?
 
-    /// `calendar`, `now` et `fileDate` ne servent qu'à dater les images retrouvées par la reconstruction d'un index abîmé
+    /// `calendar`, `now` and `fileDate` are only used to date the images found by the rebuild of a damaged index
     /// (`BodyPhotoIndexRepair`).
     public init(directory: URL, calendar: Calendar = .current, now: @escaping @Sendable () -> Date = { Date() },
                 fileDate: @escaping @Sendable (URL) -> Date? = FileBodyPhotoStore.fileDate) {
@@ -40,8 +40,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         self.fileDate = fileDate
     }
 
-    /// La date de création du fichier, sinon celle de sa dernière modification (API à raison requise `C617.1` : fichiers du
-    /// conteneur de l'app).
+    /// The file's creation date, else its last modification date (required-reason API `C617.1`: files in the app container).
     public static func fileDate(_ url: URL) -> Date? {
         // swiftlint:disable:next silent_try - sans date lisible, la reconstruction en pose une
         let values = try? url.resourceValues(forKeys: [.creationDateKey, .contentModificationDateKey])
@@ -50,12 +49,12 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
 
     public func photos() async throws -> [BodyPhoto] {
         let state = try readIndex()
-        // Index illisible (iPhone verrouillé) : rien n'est ni rendu ni nettoyé, sinon un échec de lecture passager viderait le
-        // dossier.
+        // Unreadable index (iPhone locked): nothing is returned or cleaned, otherwise a transient read failure would empty the
+        // folder.
         if case .unreadable = state { return [] }
         let entries = state.entries
         let present = entries.filter { FileManager.default.fileExists(atPath: imageURL($0.id).path) }
-        // Un fichier disparu (effacé à la main, restauration partielle) emporte son entrée : l'index reste le miroir du dossier.
+        // A missing file (deleted by hand, partial restore) takes its entry with it: the index stays a mirror of the folder.
         if present.count != entries.count {
             try writeIndex(present)
             let kept = Set(present.map(\.id))
@@ -73,8 +72,8 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         return PhotoImage(image: image, thumbnail: thumbnail)
     }
 
-    /// Le seul fichier de la vignette (quelques dizaines de Ko), pas l'image entière (environ 600 Ko) : la liste des photos en
-    /// lit une par photo. Même dossier protégé, même lecture au premier plan ; `nil` si la vignette ne se lit pas.
+    /// Only the thumbnail file (a few tens of KB), not the whole image (about 600 KB): the photo list reads one per photo. Same
+    /// protected folder, same foreground read; `nil` if the thumbnail cannot be read.
     public func thumbnail(of photoID: UUID) async throws -> Data? {
         logger.attempt("Vignette illisible", { try Data(contentsOf: thumbnailURL(photoID)) })
     }
@@ -90,7 +89,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
             entries.append(photo)
             try writeIndex(entries)
         } catch {
-            // Une photo neuve qui n'a pas pu entrer dans l'index ne laisse pas de fichiers sans entrée.
+            // A new photo that could not enter the index leaves no files without an entry.
             if isNew {
                 discard(imageURL(photo.id))
                 discard(thumbnailURL(photo.id))
@@ -100,7 +99,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
     }
 
     public func delete(photoID: UUID) async throws {
-        // L'index d'abord : si une suppression de fichier échoue, il reste un fichier sans entrée, que `photos()` balaie.
+        // Index first: if a file deletion fails, a file without an entry remains, which `photos()` sweeps.
         let entries = try writableEntries()
         let remaining = entries.filter { $0.id != photoID }
         if remaining.count != entries.count {
@@ -116,9 +115,9 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         try removeIfPresent(directory)
     }
 
-    /// `Pulse-photos-de-corps-AAAA-MM-JJ.zip` dans `destination` : les images nommées `AAAA-MM-JJ-face|profil|dos.jpg`
-    /// (jour de prise de vue, fuseau de l'appareil). Le dossier de travail est dans le dossier protégé, supprimé ensuite ;
-    /// l'archive reçoit la protection complète, et une archive d'un export précédent est supprimée avant d'écrire.
+    /// `Pulse-photos-de-corps-AAAA-MM-JJ.zip` in `destination`: the images are named `AAAA-MM-JJ-face|profil|dos.jpg`
+    /// (day the photo was taken, device time zone). The working folder is inside the protected folder, deleted afterwards;
+    /// the archive gets full protection, and an archive from a previous export is deleted before writing.
     public func exportArchive(to destination: URL) async throws -> URL {
         let ordered = try await photos().sorted {
             ($0.takenAt, $0.createdAt, $0.id.uuidString) < ($1.takenAt, $1.createdAt, $1.id.uuidString)
@@ -132,7 +131,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
 
         var taken = Set<String>()
         for photo in ordered {
-            // L'archive est la seule copie des photos de corps : une image illisible fait échouer l'export, jamais une archive partielle.
+            // The archive is the only copy of the body photos: an unreadable image makes the export fail, never a partial archive.
             let data = try Data(contentsOf: imageURL(photo.id))
             let name = Self.uniqueName(for: photo, taken: taken)
             taken.insert(name)
@@ -146,9 +145,9 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         return archive
     }
 
-    /// L'archive reçoit la protection complète. Sur l'iPhone, un échec fait échouer l'export : une archive sans protection ne
-    /// sort pas. Sur le Mac, où seuls les tests tournent, le volume d'une machine de CI ne connaît pas la protection des
-    /// fichiers et refuse l'attribut : il est posé au mieux.
+    /// The archive gets full protection. On the iPhone, a failure makes the export fail: an unprotected archive does not leave.
+    /// On the Mac, where only the tests run, a CI machine's volume does not know file protection and refuses the attribute: it is
+    /// set on a best-effort basis.
     private func protect(_ archive: URL) throws {
         let attributes: [FileAttributeKey: Any] = [.protectionKey: FileProtectionType.complete]
         #if os(iOS)
@@ -167,9 +166,9 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         }
     }
 
-    // MARK: - Noms d'export
+    // MARK: - Export names
 
-    /// `AAAA-MM-JJ-face.jpg` ; une deuxième photo du même jour et de la même pose reçoit `-2`, puis `-3`…
+    /// `AAAA-MM-JJ-face.jpg`; a second photo of the same day and the same pose gets `-2`, then `-3`...
     private static func uniqueName(for photo: BodyPhoto, taken: Set<String>) -> String {
         let stem = "\(ExportNaming.dayStamp(photo.takenAt, timeZone: .current))-\(poseWord(photo.pose))"
         var name = "\(stem).jpg"
@@ -189,14 +188,14 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         }
     }
 
-    // MARK: - Fichiers
+    // MARK: - Files
 
     private var indexURL: URL { directory.appendingPathComponent("index.json") }
     private func imageURL(_ id: UUID) -> URL { directory.appendingPathComponent("\(id.uuidString).jpg") }
     private func thumbnailURL(_ id: UUID) -> URL { directory.appendingPathComponent("\(id.uuidString)-thumb.jpg") }
 
-    /// Crée le dossier protégé s'il manque, et pose l'exclusion des sauvegardes à chaque appel : un dossier créé par un autre
-    /// chemin (restauration, ancienne version) la reçoit aussi.
+    /// Creates the protected folder if it is missing, and sets the backup exclusion on every call: a folder created by another
+    /// path (restore, old version) gets it too.
     private func prepareDirectory() throws {
         if !FileManager.default.fileExists(atPath: directory.path) {
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true,
@@ -213,20 +212,20 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         case decoded([BodyPhoto])
         case unreadable
 
-        /// Un index absent ou illisible n'a aucune entrée ; les écritures refusent l'index illisible (`writableEntries`).
+        /// A missing or unreadable index has no entries; writes refuse the unreadable index (`writableEntries`).
         var entries: [BodyPhoto] {
             if case .decoded(let entries) = self { entries } else { [] }
         }
     }
 
-    /// Les entrées de l'index avant une écriture ; jette `UnreadableIndexError` si l'index existe sans se lire.
+    /// The index entries before a write; throws `UnreadableIndexError` if the index exists but cannot be read.
     private func writableEntries() throws -> [BodyPhoto] {
         let state = try readIndex()
         if case .unreadable = state { throw UnreadableIndexError() }
         return state.entries
     }
 
-    /// Octets illisibles : `unreadable` (passager). Octets lus mais non décodables : l'index est reconstruit et réécrit.
+    /// Unreadable bytes: `unreadable` (transient). Bytes read but not decodable: the index is rebuilt and rewritten.
     private func readIndex() throws -> IndexState {
         guard FileManager.default.fileExists(atPath: indexURL.path) else { return .absent }
         guard let data = logger.attempt("Index des photos illisible", { try Data(contentsOf: indexURL) }) else { return .unreadable }
@@ -236,9 +235,9 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         return .decoded(try rebuildIndex(from: data))
     }
 
-    // MARK: - Reconstruction d'un index abîmé
+    // MARK: - Rebuilding a damaged index
 
-    /// Un élément de l'index lu seul : une entrée abîmée n'emporte pas les autres.
+    /// One index element read alone: a damaged entry does not take the others with it.
     private struct SalvagedEntry: Decodable {
         let photo: BodyPhoto?
 
@@ -248,11 +247,11 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         }
     }
 
-    /// Garde une copie de l'index abîmé, reprend les entrées encore lisibles, puis ajoute une entrée pour chaque image qui n'en a
-    /// plus, datée et posée par `BodyPhotoIndexRepair` pour rester visible, supprimable et exportée. Aucune image n'est
-    /// supprimée ; une vignette manquante est remplacée par une copie de l'image.
-    /// Si la copie ne s'écrit pas, la reconstruction est abandonnée et l'erreur remonte : l'index abîmé n'est jamais écrasé
-    /// sans copie.
+    /// Keeps a copy of the damaged index, takes back the entries still readable, then adds an entry for each image that has none
+    /// left, dated and posed by `BodyPhotoIndexRepair` so it stays visible, deletable and exported. No image is deleted; a
+    /// missing thumbnail is replaced by a copy of the image.
+    /// If the copy cannot be written, the rebuild is abandoned and the error propagates: the damaged index is never overwritten
+    /// without a copy.
     private func rebuildIndex(from damaged: Data) throws -> [BodyPhoto] {
         let name = "\(Self.damagedIndexPrefix)\(Int(now().timeIntervalSince1970))-\(UUID().uuidString.prefix(8)).json"
         try damaged.write(to: directory.appendingPathComponent(name), options: [.withoutOverwriting, .completeFileProtection])
@@ -283,9 +282,9 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         return entries
     }
 
-    /// Supprime les `<id>.jpg` et `<id>-thumb.jpg` dont l'identifiant n'est pas dans l'index, et les dossiers de travail
-    /// `.export-*` d'un export interrompu (#288). Seulement quand l'index a été lu (ou n'existe pas) : jamais après un échec de
-    /// lecture. Les autres fichiers et dossiers sont laissés.
+    /// Deletes the `<id>.jpg` and `<id>-thumb.jpg` whose identifier is not in the index, and the `.export-*` working folders of
+    /// an interrupted export (#288). Only when the index was read (or does not exist): never after a read failure. Other files
+    /// and folders are left alone.
     private func sweepOrphans(keeping kept: Set<UUID>) {
         // swiftlint:disable:next silent_try - dossier absent avant la première photo
         let names = (try? FileManager.default.contentsOfDirectory(atPath: directory.path)) ?? []
@@ -305,7 +304,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         try Self.encoder.encode(entries).write(to: indexURL, options: Self.writeOptions)
     }
 
-    /// Un nettoyage au mieux : l'échec est journalisé, rien d'autre (un fichier resté est balayé au passage suivant).
+    /// A best-effort cleanup: the failure is logged, nothing else (a file left behind is swept on the next pass).
     private func discard(_ url: URL) {
         do {
             try removeIfPresent(url)

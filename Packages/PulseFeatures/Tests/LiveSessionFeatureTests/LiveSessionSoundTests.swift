@@ -4,10 +4,10 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// Le son de fin de repos (#186) : il s'ajoute à la vibration quand l'écran voit le repos finir, suit le réglage, ne part ni
-// pour un repos passé, ni au retour au premier plan après la fin (la notification a déjà sonné), ni par-dessus VoiceOver.
+// The rest end sound (#186): it adds to the haptic when the screen sees the rest end, follows the setting, and does not
+// play for a past rest, nor on return to the foreground after the end (the notification already rang), nor over VoiceOver.
 
-/// Une séance démarrée et un repos lancé à 08:00:00 par la première série du bench (120 s : fin à 08:02:00).
+/// A session started and a rest launched at 08:00:00 by the first bench set (120 s: ends at 08:02:00).
 @MainActor
 private func modelResting(_ fixture: LiveFixture) async throws -> (LiveSessionModel, LiveRest) {
     try await fixture.seedBenchHistory()
@@ -17,7 +17,7 @@ private func modelResting(_ fixture: LiveFixture) async throws -> (LiveSessionMo
     return (model, rest)
 }
 
-/// L'écran voit passer la dernière seconde du repos, puis sa fin.
+/// The screen sees the last second of the rest go by, then its end.
 @MainActor
 private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: MutableClock) {
     clock.set(rest.endsAt.addingTimeInterval(-1))
@@ -55,7 +55,7 @@ private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: M
     #expect(fixture.sounds.restEnded == 0)
 }
 
-/// L'app revient au premier plan juste après la fin : l'écran n'a pas vu la dernière seconde, la notification a sonné.
+/// The app returns to the foreground just after the end: the screen did not see the last second, the notification rang.
 @MainActor @Test func comingBackRightAfterTheEndPlaysNoSecondSound() async throws {
     let fixture = LiveFixture()
     let (model, rest) = try await modelResting(fixture)
@@ -64,12 +64,12 @@ private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: M
     fixture.clock.set(rest.endsAt.addingTimeInterval(0.3))
     model.didReachRestEnd()
     #expect(fixture.sounds.restEnded == 0)
-    // La vibration et l'annonce VoiceOver restent.
+    // The haptic and the VoiceOver announcement remain.
     #expect(fixture.haptics.restEnded == 1)
     #expect(model.reachedRestEnd == rest.startedAt)
 }
 
-/// L'écran a vu la dernière seconde, puis l'iPhone s'est verrouillé : au retour, longtemps après, pas de son en retard.
+/// The screen saw the last second, then the iPhone locked: on return, long after, no late sound.
 @MainActor @Test func comingBackLongAfterTheEndPlaysNoLateSound() async throws {
     let fixture = LiveFixture()
     let (model, rest) = try await modelResting(fixture)
@@ -80,7 +80,7 @@ private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: M
     #expect(fixture.sounds.restEnded == 0)
 }
 
-/// VoiceOver dit « Repos terminé » au même instant : le son attend la fin de l'annonce au lieu de la couvrir.
+/// VoiceOver says « Repos terminé » at the same moment: the sound waits for the announcement to end instead of covering it.
 @MainActor @Test func restEndSoundWaitsForTheVoiceOverAnnouncement() async throws {
     let fixture = LiveFixture()
     fixture.sounds.voiceOverRunning = true
@@ -91,7 +91,7 @@ private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: M
     #expect(fixture.haptics.restEnded == 1)
 }
 
-/// Le réglage coupé vaut aussi avec VoiceOver.
+/// The setting turned off holds with VoiceOver too.
 @MainActor @Test func restEndSoundStaysOffWithVoiceOverWhenTheSettingIsOff() async throws {
     let fixture = LiveFixture()
     fixture.sounds.voiceOverRunning = true
@@ -101,31 +101,31 @@ private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: M
     #expect(fixture.sounds.restEnded == 0 && fixture.sounds.restEndedAfterAnnouncement == 0)
 }
 
-// MARK: Notification au premier plan
+// MARK: Notification in the foreground
 
-/// L'écran voit la fin en direct : la notification, qui arrive au même moment ou un peu après, se tait (pas de son en double).
+/// The screen sees the end live: the notification, arriving at the same time or just after, stays quiet (no double sound).
 @MainActor @Test func theScreenWatchingTheEndSilencesTheNotification() async throws {
     let fixture = LiveFixture()
     let (model, rest) = try await modelResting(fixture)
     #expect(!model.isWatchingRestEnd(at: rest.endsAt))
     fixture.clock.set(rest.endsAt.addingTimeInterval(-1))
     model.restCountdown(secondsLeft: 1)
-    // La notification avant que l'écran ne voie la fin : il la verra dans l'instant.
+    // The notification before the screen sees the end: it will see it in an instant.
     #expect(model.isWatchingRestEnd(at: rest.endsAt))
     fixture.clock.set(rest.endsAt)
     model.didReachRestEnd()
-    // Une notification en retard : l'écran a déjà joué le son.
+    // A late notification: the screen has already played the sound.
     #expect(model.isWatchingRestEnd(at: rest.endsAt.addingTimeInterval(3)))
 }
 
-/// L'écran n'affichait plus le repos (séance réduite, recouverte) : la notification sonne.
+/// The screen no longer showed the rest (minimized session, covered): the notification rings.
 @MainActor @Test func aScreenThatStoppedWatchingLetsTheNotificationSound() async throws {
     let fixture = LiveFixture()
     let (model, rest) = try await modelResting(fixture)
     fixture.clock.set(rest.endsAt.addingTimeInterval(-40))
     model.restCountdown(secondsLeft: 40)
     #expect(!model.isWatchingRestEnd(at: rest.endsAt))
-    // L'écran a vu la dernière seconde, puis ne s'est plus redessiné : la fin n'a pas été vue.
+    // The screen saw the last second, then was not redrawn: the end was not seen.
     model.restCountdown(secondsLeft: 1)
     #expect(!model.isWatchingRestEnd(at: rest.endsAt))
 }
@@ -162,7 +162,7 @@ private func watchTheEnd(of rest: LiveRest, on model: LiveSessionModel, clock: M
     #expect(fixture.sounds.tick == 3)
 }
 
-/// Le son respecte le bouton silencieux (catégorie `.ambient`, jamais `.playback`) et baisse la musique le temps de sonner.
+/// The sound respects the silent switch (category `.ambient`, never `.playback`) and lowers the music while it rings.
 @Test func restSoundSessionFollowsTheSilentSwitchAndDucksMusic() {
     #expect(RestSoundSession.rest.followsSilentSwitch)
     #expect(RestSoundSession.rest.ducksOthers)

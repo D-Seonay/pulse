@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Une case de la matrice d'assiduité : un jour et son niveau d'intensité, de 0 (aucune séance ni sortie à vélo) à 4.
+/// A cell of the attendance matrix: a day and its intensity level, from 0 (no session or bike ride) to 4.
 public struct AttendanceDay: Sendable, Equatable, Identifiable {
     public var date: Date
     public var level: Int
     public var isFuture: Bool
-    /// Un autre entraînement d'Apple Santé ce jour-là (natation, HIIT, sport…, `HealthActivities`) : montré d'une marque neutre
-    /// quand aucune séance n'en fait déjà un jour entraîné. Il ne compte ni dans le niveau ni dans la série.
+    /// Another Apple Health workout that day (swimming, HIIT, sport…, `HealthActivities`): shown with a neutral mark when no session
+    /// already makes it a trained day. It counts neither in the level nor in the streak.
     public var hasActivity: Bool
 
     public var id: Date { date }
@@ -20,30 +20,30 @@ public struct AttendanceDay: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La vue Assiduité : matrice des 16 dernières semaines, série, meilleure série et tuiles de la période (spec M7 §9).
+/// The Attendance view: matrix of the last 16 weeks, streak, best streak and tiles for the period (spec M7 §9).
 public struct AttendanceStats: Sendable, Equatable {
     public static let matrixWeeks = 16
 
-    /// 16 colonnes de 7 jours (lundi → dimanche), la semaine en cours en dernier.
+    /// 16 columns of 7 days (Monday → Sunday), the current week last.
     public var weeks: [[AttendanceDay]]
     public var streak: StreakSummary
     public var best: BestStreak?
     public var sessionsInPeriod: Int
     public var sessionsTotal: Int
     public var firstSession: Date?
-    /// La durée moyenne des séances de la période ; `nil` sans séance qui ait une durée.
+    /// The mean duration of the sessions in the period; `nil` without a session that has a duration.
     public var averageMinutes: Double?
-    /// L'heure de début la plus fréquente sur la période (0…23) ; `nil` sans séance.
+    /// The most frequent start hour over the period (0…23); `nil` without sessions.
     public var usualHour: Int?
-    /// Les semaines réussies sur celles de la période, de 0 à 1 ; `nil` sans semaine jugeable.
+    /// The successful weeks over those of the period, from 0 to 1; `nil` without a judgeable week.
     public var regularity: Double?
 
     // swiftlint:disable function_parameter_count
-    /// `activities` : les débuts des autres entraînements d'Apple Santé, montrés dans la matrice seulement.
+    /// `activities`: the start times of the other Apple Health workouts, shown in the matrix only.
     public static func make(sessions: [WorkoutSession], activities: [Date] = [], target: Int, historyStart: Date?, period: StatsPeriod,
                             now: Date, calendar: Calendar, breaks: [TrainingBreak] = []) -> AttendanceStats {
-        // Les tuiles comptent les mêmes séances que la série. La matrice montre en plus les vélos terminés : le vélo ne compte
-        // pas pour la série (spec M6 §5), mais une sortie reste un jour d'activité.
+        // The tiles count the same sessions as the streak. The matrix also shows finished bike rides: biking does not count for the
+        // streak (spec M6 §5), but a ride is still an active day.
         let counted = sessions.filter(WeekStreak.counts)
         let interval = period.interval(now: now, calendar: calendar)
         let inPeriod = counted.filter { interval.start <= $0.startedAt && $0.startedAt < interval.end }
@@ -65,13 +65,13 @@ public struct AttendanceStats: Sendable, Equatable {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Une case de la matrice : une séance qui compte pour la série, ou un vélo terminé (lu d'Apple Santé). Les abandons restent
-    /// hors de la matrice.
+    /// A matrix cell: a session that counts for the streak, or a finished bike ride (read from Apple Health). Abandoned sessions stay
+    /// out of the matrix.
     public static func showsInMatrix(_ session: WorkoutSession) -> Bool {
         WeekStreak.counts(session) || (session.status == .completed && session.kind == .ride)
     }
 
-    /// L'heure de début la plus fréquente, la plus tôt à égalité.
+    /// The most frequent start hour, the earliest on a tie.
     private static func usualHour(of sessions: [WorkoutSession], calendar: Calendar) -> Int? {
         var perHour = [Int: Int]()
         for session in sessions {
@@ -81,8 +81,8 @@ public struct AttendanceStats: Sendable, Equatable {
     }
 
     // swiftlint:disable function_parameter_count
-    /// Les semaines (lundi) qui chevauchent la période, sans remonter avant la semaine de `historyStart` ; la semaine en cours
-    /// n'est jugée que si elle est déjà réussie. A week touched by a training break is judged only if it succeeded.
+    /// The weeks (Monday) that overlap the period, without going back before the week of `historyStart`; the current week is only
+    /// judged if it is already successful. A week touched by a training break is judged only if it succeeded.
     private static func regularity(sessions: [WorkoutSession], target: Int, historyStart: Date?, interval: DateInterval,
                                    now: Date, calendar: Calendar, breaks: [TrainingBreak]) -> Double? {
         guard let historyStart else { return nil }
@@ -106,8 +106,8 @@ public struct AttendanceStats: Sendable, Equatable {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Les 16 semaines qui finissent par la semaine en cours, de la plus ancienne à la plus récente, sur les séances `shown` et
-    /// les autres entraînements `activities`.
+    /// The 16 weeks ending with the current week, from the oldest to the most recent, over the `shown` sessions and the other
+    /// workouts `activities`.
     private static func matrix(_ shown: [WorkoutSession], activities: [Date], now: Date, calendar: Calendar) -> [[AttendanceDay]] {
         let today = calendar.startOfDay(for: now)
         let current = WeekSchedule.weekStart(of: now, calendar: calendar)
@@ -135,14 +135,14 @@ public struct AttendanceStats: Sendable, Equatable {
         }
     }
 
-    /// Les seuils q1, q2, q3 au rang le plus proche (25 %, 50 %, 75 %) ; vides sans charge.
+    /// The thresholds q1, q2, q3 at the nearest rank (25%, 50%, 75%); empty without a load.
     static func quartiles(of loads: [Double]) -> [Double] {
         let sorted = loads.sorted()
         guard !sorted.isEmpty else { return [] }
         return [0.25, 0.5, 0.75].map { sorted[max(0, Int((Double(sorted.count) * $0).rounded(.up)) - 1)] }
     }
 
-    /// 0 sans séance ; 1 pour un jour entraîné sans charge calculable ; sinon 1 à 4 selon les seuils.
+    /// 0 without a session; 1 for a trained day without a computable load; otherwise 1 to 4 by the thresholds.
     static func level(trained: Bool, load: Double, thresholds: [Double]) -> Int {
         guard trained else { return 0 }
         guard load > 0, thresholds.count == 3 else { return 1 }

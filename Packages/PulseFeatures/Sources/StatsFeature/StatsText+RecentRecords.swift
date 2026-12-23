@@ -4,13 +4,13 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Les textes des records récents (Stats › Records) : en-tête de jour, critère, valeur, gain et pastilles, écrits et dits par
-/// VoiceOver. Des fonctions pures, testées.
+/// The texts of recent records (Stats › Records): day header, criterion, value, gain and pills, written and spoken by
+/// VoiceOver. Pure functions, tested.
 extension StatsText {
-    // MARK: Jour
+    // MARK: Day
 
-    /// « Aujourd'hui · 20 nov. », « Hier · 19 nov. », « Il y a 3 j · 17 nov. » jusqu'à 6 jours, puis la date seule (avec
-    /// l'année hors de l'année en cours).
+    /// « Aujourd'hui · 20 nov. », « Hier · 19 nov. », « Il y a 3 j · 17 nov. » up to 6 days, then the date alone (with the year
+    /// when it is not the current year).
     static func recentDayTitle(_ day: Date, calendar: Calendar, today: Date) -> String {
         let date = shortDate(day, calendar: calendar, today: today)
         guard let ago = daysAgo(day, calendar: calendar, today: today) else { return date }
@@ -43,7 +43,7 @@ extension StatsText {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: day), to: calendar.startOfDay(for: today)).day ?? -1
     }
 
-    // MARK: Critère
+    // MARK: Criterion
 
     /// « Charge max », « 1RM estimé », « Meilleure charge à 5 reps », « Reps à 70 kg », « Reps au poids du corps ».
     static func criterionTitle(_ criterion: RecordCriterion, loadKind: LoadKind) -> String {
@@ -71,11 +71,11 @@ extension StatsText {
         return PulseUnits.current.weight(beaten.value, maxFractionDigits: 1)
     }
 
-    /// « premier » : un critère sans résultat d'avant. Pas « nouveau », qui marque en pied de la vue Records ce qui a été battu
-    /// dans la période.
+    /// « premier »: a criterion with no earlier result. Not « nouveau », which marks at the foot of the Records view what was beaten
+    /// in the period.
     static var firstRecordMark: String { String(localized: "premier", bundle: .module) }
 
-    /// « +2,5 kg », « +2 reps » ; `nil` sans résultat d'avant (« premier »).
+    /// « +2,5 kg », « +2 reps »; `nil` with no earlier result (« premier »).
     static func gainText(_ beaten: BeatenCriterion) -> String? {
         guard let gain = beaten.gain, gain > 0 else { return nil }
         if case .repsAtWeight = beaten.criterion {
@@ -144,7 +144,7 @@ extension StatsText {
         }
     }
 
-    /// « plus 10 kilos », « plus 2 répétitions » ; `nil` sans résultat d'avant.
+    /// « plus 10 kilos », « plus 2 répétitions »; `nil` with no earlier result.
     private static func gainSpoken(_ beaten: BeatenCriterion) -> String? {
         guard let gain = beaten.gain, gain > 0 else { return nil }
         if case .repsAtWeight = beaten.criterion {
@@ -164,8 +164,8 @@ extension StatsText {
         }
     }
 
-    /// La charge d'un record de répétitions écrite comme dans la colonne de séance : « 70 kg », « +10 kg », « −20 kg » ;
-    /// `nil` au poids du corps seul.
+    /// The load of a rep record written as in the session column: « 70 kg », « +10 kg », « −20 kg »;
+    /// `nil` for bodyweight alone.
     private static func loadText(_ weight: Double, loadKind: LoadKind) -> String? {
         guard weight > 0 else { return loadKind == .external ? PulseUnits.current.weight(0, maxFractionDigits: 1) : nil }
         let load = PulseUnits.current.weight(weight, maxFractionDigits: 1)

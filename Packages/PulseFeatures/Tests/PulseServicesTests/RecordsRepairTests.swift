@@ -3,12 +3,12 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// Le recalcul complet des records une fois par version de l'app (#214) : la fin de séance ne refait plus que ses exercices,
-/// ce recalcul répare les autres (charges au centième de #196, recalcul raté, records venus d'un autre appareil).
+/// The full recompute of the records once per app version (#214): the end of a session redoes only its exercises, this
+/// recompute repairs the others (loads to the hundredth from #196, failed recompute, records coming from another device).
 struct RecordsRepairTests {
     private struct Failure: Error {}
 
-    /// Compte les recalculs, et peut les faire échouer.
+    /// Counts the recomputes, and can make them fail.
     private final class Recompute: Sendable {
         private let state = Mutex((count: 0, fails: false))
         var count: Int { state.withLock { $0.count } }
@@ -36,7 +36,7 @@ struct RecordsRepairTests {
         let first = repair(version: "1.0.7 (8)")
         #expect(await first.runIfNeeded())
         #expect(await first.runIfNeeded() == false)
-        // Une relance de la même version ne recalcule pas non plus.
+        // A relaunch of the same version does not recompute either.
         #expect(await repair(version: "1.0.7 (8)").runIfNeeded() == false)
         #expect(recompute.count == 1 && store.repairedVersion == "1.0.7 (8)")
     }
@@ -52,7 +52,7 @@ struct RecordsRepairTests {
         recompute.setFails(true)
         #expect(await repair.runIfNeeded() == false)
         #expect(store.repairedVersion == nil)
-        // Le passage suivant réessaie, et retient la version quand il réussit.
+        // The next run tries again, and remembers the version when it succeeds.
         recompute.setFails(false)
         #expect(await repair.runIfNeeded())
         #expect(recompute.count == 2 && store.repairedVersion == "1.0.7 (8)")
@@ -61,13 +61,13 @@ struct RecordsRepairTests {
     @Test func anExternalChangeAsksForOneMoreRecompute() async {
         let repair = repair(version: "1.0.7 (8)")
         #expect(await repair.runIfNeeded())
-        // Un import iCloud a pu apporter des séances : un recalcul au passage suivant, un seul.
+        // An iCloud import may have brought sessions: a recompute at the next run, just one.
         await repair.noteExternalChange()
         await repair.noteExternalChange()
         #expect(await repair.runIfNeeded())
         #expect(await repair.runIfNeeded() == false)
         #expect(recompute.count == 2)
-        // Un échec garde la demande.
+        // A failure keeps the request.
         await repair.noteExternalChange()
         recompute.setFails(true)
         #expect(await repair.runIfNeeded() == false)

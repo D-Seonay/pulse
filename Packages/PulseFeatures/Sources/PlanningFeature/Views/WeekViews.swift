@@ -4,10 +4,10 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// La bande des 7 jours (maquette `planning`) : aujourd'hui en plein, un point plein pour un jour validé, creux pour un jour
-/// prévu, un petit trait pour un jour manqué (rien pour un repos).
-/// Two short bars for a paused day. Elle double la liste « Cette semaine » : l'appelant la
-/// plafonne à `...xxxLarge`, sept colonnes ne tiennent pas plus.
+/// The 7-day strip (mockup `planning`): today filled, a filled dot for a completed day, hollow for a planned day, a small dash
+/// for a missed day (nothing for a rest day).
+/// Two short bars for a paused day. It duplicates the « Cette semaine » list: the caller
+/// caps it at `...xxxLarge`, seven columns do not fit beyond that.
 struct WeekStrip: View {
     let model: PlanningModel
     let onSelect: (PlanningDay) -> Void
@@ -32,7 +32,7 @@ struct WeekStrip: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressableButtonStyle())
-                // « Aujourd'hui » est dit dans l'étiquette : le jour n'est pas une sélection, pas de trait `.isSelected`.
+                // « Aujourd'hui » is said in the label: the day is not a selection, so no `.isSelected` trait.
                 .accessibilityLabel(model.accessibilityText(of: day))
                 .accessibilityIdentifier(PlanningIdentifiers.stripPrefix + model.dayNumber(day))
             }
@@ -48,7 +48,7 @@ struct WeekStrip: View {
         case .planned:
             Circle().strokeBorder(color, lineWidth: 1).frame(width: 6, height: 6)
         case .missed:
-            // Un trait, pas un point : manqué ne se confond ni avec fait ni avec prévu, ni avec un repos (rien).
+            // A dash, not a dot: missed is confused neither with done nor with planned, nor with a rest day (nothing).
             Capsule().fill(color).frame(width: 8, height: 2).frame(height: 6)
         case .paused:
             // Two short bars, like a pause sign: neither done, planned, missed nor a plain rest.
@@ -63,15 +63,15 @@ struct WeekStrip: View {
     }
 }
 
-/// La carte du jour : la séance et son lancement (« Courir » un jour de course), « Séance faite » une fois validée, « Reprendre »
-/// pendant une séance.
+/// The day card: the session and its launch (« Courir » on a run day), « Séance faite » once completed, « Reprendre »
+/// during a session.
 struct TodayPlanCard: View {
     let model: PlanningModel
     let train: TrainModel
     let day: PlanningDay
     let onStart: () -> Void
     let onResume: () -> Void
-    /// Lance la course du jour ; `nil`, la carte d'un jour de course n'a pas de bouton.
+    /// Starts the day's run; `nil`, the card of a run day has no button.
     let onStartRun: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -89,9 +89,9 @@ struct TodayPlanCard: View {
                                 .font(PulseFont.title(.title2, weight: .semibold))
                                 .foregroundStyle(PulsePalette.opalInk)
                         }
-                        // L'en-tête en petites capitales ne s'imprime pas sur la trame (#169).
+                        // The small-caps header is not printed on the halftone (#169).
                         .opalClearing()
-                        // Aux tailles d'accessibilité, le badge passe sous le titre : à côté, il l'écraserait.
+                        // At accessibility sizes, the badge moves below the title: beside it, it would crush it.
                         if isLightened, dynamicTypeSize.isAccessibilitySize { adjustedBadge }
                     }
                     Spacer(minLength: 0)
@@ -134,7 +134,7 @@ struct TodayPlanCard: View {
     private var subtitle: String {
         if day.state == .done || day.scheduled.map(AntiInterference.isRule) == true { return model.detail(of: day) }
         if let routine = day.routine, routine.kind == .run { return PlanningText.run(routine) }
-        // Sous le titre « Repos », la ligne ne le répète pas : « Prochaine séance : Push, demain ».
+        // Under the title « Repos », the line does not repeat it: « Prochaine séance : Push, demain ».
         if day.routine == nil, let rest = train.restSubtitle { return rest }
         return train.strengthSubtitle
     }
@@ -162,16 +162,16 @@ struct TodayPlanCard: View {
     }
 }
 
-/// Un jour de la semaine, une ligne de la carte « Cette semaine » : la date (« lun. 16 »), la séance et, à droite, son état :
-/// « ✓ 11 240 kg » et un chevron pour une séance faite, « Rattraper » en lien sur un jour manqué (aussi dans le menu contextuel et en
-/// action VoiceOver), « Aujourd'hui » sur le jour courant, dont la ligne est teintée. Un jour de repos tient sur une ligne, en
-/// retrait. « Déplacer à… » à l'appui long sur un jour à venir. Aux tailles d'accessibilité, l'état passe sous le nom.
+/// A day of the week, a row of the « Cette semaine » card: the date (« lun. 16 »), the session and, on the right, its state:
+/// « ✓ 11 240 kg » and a chevron for a session done, « Rattraper » as a link on a missed day (also in the context menu and as a
+/// VoiceOver action), « Aujourd'hui » on the current day, whose row is tinted. A rest day fits on one line, indented.
+/// « Déplacer à… » on long press on an upcoming day. At accessibility sizes, the state moves below the name.
 struct WeekDayRow: View {
     let model: PlanningModel
     let day: PlanningDay
-    /// Ouvre la séance faite ; `nil` sans séance faite.
+    /// Opens the session done; `nil` without a session done.
     let onOpen: (() -> Void)?
-    /// « Garder le jour prévu » : l'appelant rend le jour à la semaine type et relit la séance du jour.
+    /// « Garder le jour prévu »: the caller gives the day back to the template week and reloads the day's session.
     let onKeepPlanned: () -> Void
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .subheadline) private var dateWidth: CGFloat = 58
@@ -204,7 +204,7 @@ struct WeekDayRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(model.accessibilityText(of: day))
-        // Seules les actions possibles ce jour-là, comme le menu de l'appui long.
+        // Only the actions possible that day, like the long-press menu.
         .accessibilityActions {
             if !model.targets(for: day).isEmpty {
                 Button(String(localized: "Déplacer", bundle: .module)) { model.moving = day }
@@ -223,12 +223,12 @@ struct WeekDayRow: View {
         day.state == .rest || day.state == .mandatoryRest
     }
 
-    /// Le nom d'un jour de repos, manqué ou rattrapé s'efface devant les séances à faire et faites.
+    /// The name of a rest, missed or caught-up day fades next to the sessions to do and done.
     private var isDimmed: Bool {
         isRest || day.state == .missed || day.state == .caughtUp || day.state == .paused
     }
 
-    /// La date, la séance et l'état côte à côte ; aux tailles d'accessibilité, la date au-dessus et l'état sous le nom.
+    /// The date, the session and the state side by side; at accessibility sizes, the date above and the state below the name.
     private var row: some View {
         let isLarge = dynamicTypeSize.isAccessibilitySize
         let layout = isLarge
@@ -255,7 +255,7 @@ struct WeekDayRow: View {
         .pulseListRow(tinted: day.isToday)
     }
 
-    /// « lun. 16 » sur une ligne.
+    /// « lun. 16 » on one line.
     private var date: some View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             Text(model.weekdayText(day))
@@ -268,8 +268,8 @@ struct WeekDayRow: View {
         .lineLimit(1)
     }
 
-    /// « Rattraper » à vue, en lien souligné : sans lui, le rattrapage n'existait qu'à l'appui long. VoiceOver a déjà l'action
-    /// « Rattraper » sur la ligne, le bouton ne s'y ajoute pas une seconde fois.
+    /// « Rattraper » in plain sight, as an underlined link: without it, the catch-up only existed on long press. VoiceOver already
+    /// has the « Rattraper » action on the row, so the button is not added a second time.
     private var catchUpButton: some View {
         Button { model.catchingUp = day } label: {
             Text(String(localized: "Rattraper", bundle: .module))
@@ -283,7 +283,7 @@ struct WeekDayRow: View {
         .accessibilityHidden(true)
     }
 
-    /// L'état du jour, à droite de la ligne.
+    /// The day's state, on the right of the row.
     @ViewBuilder
     private var trailing: some View {
         if let result = model.resultText(of: day) {
@@ -311,7 +311,7 @@ struct WeekDayRow: View {
         }
     }
 
-    /// Le pictogramme d'un jour manqué sans rattrapage possible, rattrapé, déplacé ou réglé par l'anti-interférence.
+    /// The pictogram of a missed day with no catch-up possible, caught up, moved or settled by the anti-interference rule.
     private var stateIcon: String? {
         if day.state == .missed { return "minus.circle" }
         if day.state == .paused { return "pause.circle" }

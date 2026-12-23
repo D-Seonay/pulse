@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 @testable import PulseServices
 import Testing
 
-/// Un entraînement écrit dans Apple Santé par deux apps ne compte qu'une fois (#198).
+/// A workout written to Apple Health by two apps counts only once (#198).
 struct HealthWorkoutDuplicatesTests {
     private let garmin = "com.garmin.connect.mobile"
     private let strava = "com.strava.stravaride"
@@ -21,7 +21,7 @@ struct HealthWorkoutDuplicatesTests {
         HealthWorkoutDuplicates.resolve(samples) { protected.contains($0.healthKitUUID ?? "") }.compactMap(\.healthKitUUID)
     }
 
-    /// La même sortie écrite par Garmin Connect et par Strava : celle qui porte la distance et la fréquence cardiaque reste.
+    /// The same outing written by Garmin Connect and by Strava: the one that carries the distance and the heart rate stays.
     @Test func theSameRunFromTwoAppsIsKeptOnce() {
         let bare = run("garmin", at: "2026-11-18T07:30", bundle: garmin)
         let rich = run("strava", at: "2026-11-18T07:31", minutes: 44, bundle: strava, distance: 8_200, heartRate: 152)
@@ -29,7 +29,7 @@ struct HealthWorkoutDuplicatesTests {
         #expect(kept([rich, bare]) == ["strava"])
     }
 
-    /// À richesse égale, la plus longue reste, puis la plus tôt commencée : le choix ne dépend pas de l'ordre de lecture.
+    /// On equal richness, the longest stays, then the one that started earliest: the choice does not depend on the reading order.
     @Test func equalDuplicatesKeepTheLongestThenTheEarliest() {
         let long = run("long", at: "2026-11-18T07:30", minutes: 46, bundle: garmin, distance: 8_200, heartRate: 150)
         let short = run("short", at: "2026-11-18T07:30", minutes: 45, bundle: strava, distance: 8_200, heartRate: 150)
@@ -39,7 +39,7 @@ struct HealthWorkoutDuplicatesTests {
         #expect(kept([late, early]) == ["early"])
     }
 
-    /// Le seuil est celui de `RunDuplicates` : la moitié de la plus courte. 30 min communes sur 60 fusionnent, 15 non.
+    /// The threshold is the one of `RunDuplicates`: half of the shortest. 30 min shared out of 60 merge, 15 do not.
     @Test func aPartialOverlapMergesFromHalfOfTheShortest() {
         let first = run("a", at: "2026-11-18T07:00", minutes: 60, bundle: garmin, heartRate: 150)
         #expect(kept([first, run("b", at: "2026-11-18T07:30", minutes: 60, bundle: strava)]) == ["a"])
@@ -47,7 +47,7 @@ struct HealthWorkoutDuplicatesTests {
         #expect(HealthWorkoutDuplicates.minimumOverlap == RunDuplicates.minimumOverlap)
     }
 
-    /// Deux vraies séances proches, d'apps différentes : un échauffement puis la sortie, une minute après. Rien ne fusionne.
+    /// Two real sessions close to each other, from different apps: a warmup then the outing, a minute later. Nothing merges.
     @Test func twoRealSessionsCloseToEachOtherAreBothKept() {
         let warmup = run("warmup", at: "2026-11-18T07:00", minutes: 15, bundle: garmin)
         let main = run("main", at: "2026-11-18T07:16", minutes: 45, bundle: strava, distance: 9_000, heartRate: 160)
@@ -55,21 +55,21 @@ struct HealthWorkoutDuplicatesTests {
         #expect(kept([warmup, main, evening]) == ["warmup", "main", "evening"])
     }
 
-    /// La même app n'écrit pas deux fois la même séance : deux entraînements d'une même source restent (fractionné découpé).
+    /// The same app does not write the same session twice: two workouts from the same source stay (intervals split up).
     @Test func workoutsFromTheSameSourceNeverMerge() {
         let whole = run("whole", at: "2026-11-18T07:00", minutes: 60, bundle: garmin)
         let part = run("part", at: "2026-11-18T07:10", minutes: 20, bundle: garmin)
         #expect(kept([whole, part]) == ["whole", "part"])
     }
 
-    /// Sans source connue (échantillon mis en cache avant qu'elle soit lue), on ne sait pas : rien ne fusionne.
+    /// With no known source (a sample cached before it was read), we cannot tell: nothing merges.
     @Test func anUnknownSourceNeverMerges() {
         let known = run("known", at: "2026-11-18T07:30", bundle: garmin)
         let unknown = run("unknown", at: "2026-11-18T07:30", bundle: nil)
         #expect(kept([known, unknown]) == ["known", "unknown"])
     }
 
-    /// Le type doit être le même : une course et un vélo, ou un HIIT et une marche, ne fusionnent pas.
+    /// The type must be the same: a run and a bike ride, or a HIIT and a walk, do not merge.
     @Test func differentTypesNeverMerge() {
         let running = run("run", at: "2026-11-18T07:30", bundle: garmin)
         let riding = run("ride", at: "2026-11-18T07:30", bundle: strava, kind: .ride)
@@ -81,7 +81,7 @@ struct HealthWorkoutDuplicatesTests {
         #expect(kept([hiit, sameHiit]) == ["hiit2"])
     }
 
-    /// Trois apps pour la même sortie : une seule reste. Une chaîne A–B–C où A et C ne se touchent pas ne fusionne pas tout.
+    /// Three apps for the same outing: only one stays. A chain A–B–C where A and C do not touch does not merge everything.
     @Test func mergingIsNotTransitive() {
         let first = run("a", at: "2026-11-18T07:00", minutes: 40, bundle: garmin, heartRate: 150)
         let middle = run("b", at: "2026-11-18T07:20", minutes: 40, bundle: strava)
@@ -91,7 +91,7 @@ struct HealthWorkoutDuplicatesTests {
         #expect(kept([first, run("b2", at: "2026-11-18T07:00", minutes: 40, bundle: strava), third]) == ["a"])
     }
 
-    /// Une séance qui porte un RPE ou une note saisis dans Pulse n'est jamais retirée, même plus pauvre que son double.
+    /// A session that carries an RPE or a note entered in Pulse is never removed, even if poorer than its duplicate.
     @Test func aProtectedDuplicateIsNeverDropped() {
         let bare = run("garmin", at: "2026-11-18T07:30", bundle: garmin)
         let rich = run("strava", at: "2026-11-18T07:31", minutes: 44, bundle: strava, distance: 8_200, heartRate: 152)
@@ -99,7 +99,7 @@ struct HealthWorkoutDuplicatesTests {
         #expect(kept([bare, rich], protected: ["garmin", "strava"]) == ["garmin", "strava"])
     }
 
-    // MARK: - Charge
+    // MARK: - Load
 
     @Test func anActivityWrittenByTwoAppsCountsOnceInTheLoad() {
         let garminSwim = run("g", at: "2026-11-18T12:00", minutes: 60, bundle: garmin, kind: .otherWorkout, family: .endurance)

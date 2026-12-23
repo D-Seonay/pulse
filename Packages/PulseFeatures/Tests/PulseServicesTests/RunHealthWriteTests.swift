@@ -4,15 +4,15 @@ import Testing
 
 @testable import PulseServices
 
-/// L'entraînement de la course n'est jamais écrit deux fois dans Apple Santé, même quand HealthKit le garde pour l'écrire au
-/// déverrouillage de l'iPhone.
+/// The run's workout is never written twice to Apple Health, even when HealthKit holds it to write it when the iPhone is
+/// unlocked.
 @Suite(.timeLimit(.minutes(1)))
 struct RunHealthWriteTests {
     private func trace(meters: Double) -> [RunTrackPoint] {
         RunTraceFactory.clean(meters: meters, speed: 3, start: RunSessionFixture.start)
     }
 
-    /// iPhone verrouillé à la fin : HealthKit garde l'entraînement de la séance, le repli ne l'écrit pas une seconde fois.
+    /// iPhone locked at the end: HealthKit holds the session's workout, the fallback does not write it a second time.
     @Test func deferredFinishIsNotWrittenAgainByTheFallback() async throws {
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(defersWrite: true))
         let snapshot = try await fixture.service.start(.free())
@@ -26,8 +26,8 @@ struct RunHealthWriteTests {
         #expect(try await fixture.drafts.load() == nil)
     }
 
-    /// La course dont l'entraînement a été écrit au déverrouillage, sans identifiant connu : la supprimer le cherche par
-    /// l'identifiant de la course pour le supprimer aussi.
+    /// The run whose workout was written on unlock, with no known identifier: deleting it looks it up by
+    /// the run's identifier to delete it as well.
     @Test func deletingADeferredRunRemovesItsWorkoutByRunID() async throws {
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(defersWrite: true))
         let snapshot = try await fixture.service.start(.free())
@@ -39,7 +39,7 @@ struct RunHealthWriteTests {
         #expect(await fixture.recorder.deletedWorkouts.isEmpty)
     }
 
-    /// Fin laissée à HealthKit, puis l'enregistrement dans Pulse échoue : « Enregistrer » de la reprise n'écrit rien dans Santé.
+    /// End left to HealthKit, then saving in Pulse fails: the recovery's « Enregistrer » writes nothing to Health.
     @Test func deferredFinishIsRememberedForTheRecovery() async throws {
         let workouts = CountingWorkoutRepository(failingAtSave: 1)
         let fixture = RunSessionFixture(recorder: StubRunWorkoutRecorder(defersWrite: true), workouts: workouts)
@@ -57,7 +57,7 @@ struct RunHealthWriteTests {
         #expect(recap.session.healthKitUUID == nil)
     }
 
-    /// Un brouillon d'une course dont l'entraînement attend déjà le déverrouillage : rien n'est écrit à nouveau.
+    /// A draft of a run whose workout is already waiting for unlock: nothing is written again.
     @Test func interruptedRunWithADeferredWriteIsNotWrittenAgain() async throws {
         var draft = RunSessionFixture.interruptedDraft(meters: 1_000)
         draft.healthWriteDeferred = true
@@ -68,7 +68,7 @@ struct RunHealthWriteTests {
         #expect(try await fixture.drafts.load() == nil)
     }
 
-    /// L'entraînement d'une course interrompue écrit, puis l'enregistrement dans Pulse échoue : le nouvel essai le réutilise.
+    /// The workout of an interrupted run is written, then saving in Pulse fails: the new attempt reuses it.
     @Test func interruptedRunKeepsItsWorkoutAcrossAFailedSave() async throws {
         let draft = RunSessionFixture.interruptedDraft(meters: 1_000)
         let workouts = CountingWorkoutRepository(failingAtSave: 1)
@@ -81,8 +81,8 @@ struct RunHealthWriteTests {
         #expect(recap.session.healthKitUUID == kept.uuidString)
     }
 
-    /// Une fin en pause dont l'enregistrement échoue : le brouillon gardé pour la reprise est celui d'origine, avec sa pause
-    /// encore ouverte, et ne porte en plus que l'entraînement écrit.
+    /// An end during a pause whose saving fails: the draft kept for recovery is the original one, with its pause
+    /// still open, and carries only the written workout in addition.
     @Test func failedFinishKeepsTheOriginalDraft() async throws {
         let workouts = CountingWorkoutRepository(failingAtSave: 1)
         let fixture = RunSessionFixture(workouts: workouts)
@@ -99,8 +99,8 @@ struct RunHealthWriteTests {
         #expect(stored.healthKitUUID != nil)
     }
 
-    /// Une pause ouverte après le dernier déplacement : le nouvel essai garde le brouillon d'origine, pas ses pauses bornées à
-    /// la fin, et retrouve la fin et la distance de l'entraînement écrit dans Santé.
+    /// A pause left open after the last movement: the new attempt keeps the original draft, not its pauses bounded to
+    /// the end, and finds the end and distance of the workout written in Health.
     @Test func retriedInterruptedSaveKeepsTheOriginalDraft() async throws {
         var draft = RunSessionFixture.interruptedDraft(meters: 1_000)
         let last = try #require(draft.points.last?.timestamp)

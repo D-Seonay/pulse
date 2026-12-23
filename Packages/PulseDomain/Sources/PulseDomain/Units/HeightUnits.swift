@@ -1,13 +1,13 @@
 import Foundation
 
-/// L'unité de la taille saisie : centimètres, ou pieds et pouces dans une région au système de mesure américain ou britannique
-/// (issue #195). La taille reste stockée en centimètres (`UserProfile.heightCm`).
+/// The unit of the entered height: centimeters, or feet and inches in a region with the US or UK measurement system
+/// (issue #195). The height stays stored in centimeters (`UserProfile.heightCm`).
 public enum HeightUnit: String, Sendable, CaseIterable {
     case centimeters
     case feetAndInches
 }
 
-/// Une taille en pieds et pouces entiers : 5 pieds 11 pouces. Toujours normalisée : jamais négative, des pouces de 0 à 11.
+/// A height in whole feet and inches: 5 feet 11 inches. Always normalized: never negative, inches from 0 to 11.
 public struct ImperialHeight: Sendable, Equatable {
     static let centimetersPerInch = 2.54
     static let inchesPerFoot = 12
@@ -15,14 +15,14 @@ public struct ImperialHeight: Sendable, Equatable {
     public let feet: Int
     public let inches: Int
 
-    /// Des pouces au-delà de 11 sont reportés sur les pieds (0 pied 71 pouces : 5 pieds 11) ; un total négatif donne zéro.
+    /// Inches beyond 11 carry over to feet (0 feet 71 inches: 5 feet 11); a negative total gives zero.
     public init(feet: Int, inches: Int) {
         let total = max(0, feet * Self.inchesPerFoot + inches)
         self.feet = total / Self.inchesPerFoot
         self.inches = total % Self.inchesPerFoot
     }
 
-    /// Des centimètres, au pouce le plus proche ; zéro pour une valeur négative ou non finie.
+    /// Centimeters, to the nearest inch; zero for a negative or non-finite value.
     public init(centimeters: Double) {
         let total = (centimeters / Self.centimetersPerInch).rounded()
         guard total.isFinite, total > 0, total < 10_000 else {
@@ -36,10 +36,10 @@ public struct ImperialHeight: Sendable, Equatable {
         Double(feet * Self.inchesPerFoot + inches) * Self.centimetersPerInch
     }
 
-    /// La taille à stocker après un choix de pieds et de pouces. Sans pieds, pas de taille. Les mêmes pieds et pouces que la
-    /// taille déjà stockée la gardent telle quelle (178 cm lus dans Apple Santé restent 178, pas 177,8) ; sinon, le pouce entier,
-    /// ramené dans la plage acceptée (`HeightLimits`) : « 3 pi » donne 3 pi 4 po, « 8 pi » au plus 8 pi 2 po. Sans cela, le
-    /// premier choix de pieds serait refusé et les pouces resteraient inaccessibles.
+    /// The height to store after a choice of feet and inches. No feet, no height. The same feet and inches as the stored
+    /// height keep it as is (178 cm read from Apple Health stay 178, not 177.8); otherwise, the whole inch, clamped into the
+    /// accepted range (`HeightLimits`): « 3 pi » gives 3 ft 4 in, « 8 pi » at most 8 ft 2 in. Without this, the first choice
+    /// of feet would be refused and the inches would stay unreachable.
     public static func centimeters(feet: Int?, inches: Int?, replacing stored: Double?) -> Double? {
         guard let feet else { return nil }
         let chosen = ImperialHeight(feet: feet, inches: inches ?? 0)
@@ -50,10 +50,10 @@ public struct ImperialHeight: Sendable, Equatable {
     }
 }
 
-/// Les tailles acceptées : de 100 à 250 cm, soit de 40 à 98 pouces entiers (3 pi 4 po à 8 pi 2 po).
+/// The accepted heights: 100 to 250 cm, that is 40 to 98 whole inches (3 ft 4 in to 8 ft 2 in).
 public enum HeightLimits {
     public static let centimeters = 100.0...250.0
-    /// Les pouces entiers dont la taille tombe dans `centimeters`.
+    /// The whole inches whose height falls within `centimeters`.
     public static let inches: ClosedRange<Int> = {
         let low = Int((centimeters.lowerBound / ImperialHeight.centimetersPerInch).rounded(.up))
         let high = Int((centimeters.upperBound / ImperialHeight.centimetersPerInch).rounded(.down))
@@ -62,8 +62,8 @@ public enum HeightLimits {
 }
 
 extension WeightUnit {
-    /// L'unité de poids d'un nouveau profil d'après le système de mesure de la région : des livres aux États-Unis, des kilos
-    /// ailleurs. Au Royaume-Uni aussi : les salles y chargent en kilos, même si les distances sont en miles et la taille en pieds.
+    /// The weight unit of a new profile from the region's measurement system: pounds in the United States, kilograms
+    /// elsewhere. In the United Kingdom too: gyms there load in kilograms, even if distances are in miles and height in feet.
     public static func regionDefault(for measurementSystem: Locale.MeasurementSystem) -> WeightUnit {
         measurementSystem == .us ? .lb : .kg
     }

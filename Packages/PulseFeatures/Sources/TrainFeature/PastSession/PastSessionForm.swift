@@ -2,13 +2,13 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// Le formulaire de « Saisir une séance passée » (spec M4 §19.4) : date, heure de début, durée, routine ou séance vide. À
-/// présenter dans une `NavigationStack` : il fournit « Annuler » et « Saisir les séries », rend la séance à saisir à `onStart`,
-/// puis se ferme. Modifié, il demande confirmation avant d'être fermé sans saisir, et un balayage ne le ferme plus.
+/// The « Saisir une séance passée » form (spec M4 §19.4): date, start time, duration, routine or empty session. To
+/// present in a `NavigationStack`: it provides « Annuler » and « Saisir les séries », hands the session to enter to `onStart`,
+/// then closes. When edited, it asks for confirmation before being closed without entering, and a swipe no longer closes it.
 public struct PastSessionForm: View {
     private let model: TrainModel
     private let onStart: (SessionLaunch) -> Void
-    /// Gardé comme `draft` : une vue recréée plus tard (l'heure ronde a changé) ne doit pas croire le formulaire modifié.
+    /// Kept like `draft`: a view recreated later (the round hour has changed) must not think the form was edited.
     @State private var initialDraft: PastSessionDraft
     @State private var draft: PastSessionDraft
     @State private var confirmsDiscard = false
@@ -108,7 +108,7 @@ public struct PastSessionForm: View {
 }
 
 #if DEBUG
-/// Prépare l'onglet de l'aperçu (programme PPL), puis ouvre le formulaire sur ses routines.
+/// Sets up the preview tab (PPL program), then opens the form on its routines.
 private struct PastSessionFormPreview: View {
     @State private var model: TrainModel?
 

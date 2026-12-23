@@ -4,8 +4,8 @@ import PulseHealth
 import PulseRecoveryEngine
 import SwiftUI
 
-/// Écran de diagnostic M1, ouvert depuis le profil : sources Apple Santé, 14 dernières nuits et score provisoire, puis les
-/// rapports de plantage et de lenteur gardés sur l'iPhone. Sans style.
+/// M1 diagnostics screen, opened from the profile: Apple Health sources, last 14 nights and provisional score, then the crash and
+/// slowness reports kept on the iPhone. Unstyled.
 struct HealthDiagnosticsView: View {
     @State private var model: HealthDiagnosticsModel
     @State private var reports: DiagnosticReportsModel

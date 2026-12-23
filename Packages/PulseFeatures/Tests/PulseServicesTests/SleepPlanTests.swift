@@ -45,10 +45,10 @@ struct SleepPlanTests {
 
     @Test func reminderBoundsAreInclusive() {
         let wednesday = TestClock.date("2026-11-18T12:00")
-        // Coucher 18:30, rappel 18:00 pile.
+        // Bedtime 18:30, reminder at exactly 18:00.
         let early = plan(profile(goal: 600, weekday: 285)).reminderDate(onEvening: wednesday, calendar: calendar)
         #expect(early == TestClock.date("2026-11-18T18:00"))
-        // Coucher 03:30, rappel 03:00 pile.
+        // Bedtime 03:30, reminder at exactly 03:00.
         let late = plan(profile(goal: 360, weekday: 585)).reminderDate(onEvening: wednesday, calendar: calendar)
         #expect(late == TestClock.date("2026-11-19T03:00"))
     }

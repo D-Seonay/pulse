@@ -4,22 +4,22 @@ import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
-/// La carte « Âge de forme », en haut de la vue Biométrie : le chiffre en grand et l'écart à l'âge civil, une rangée de points
-/// de 20 à 80 ans (pleins jusqu'à l'âge de forme, l'âge réel en anneau), sa légende, puis les réserves qui changent la lecture
-/// du chiffre. L'évolution et le nombre de mesures sont dans le détail, que toute la carte ouvre ; VoiceOver les dit ici.
-/// Sans mesure, ce qu'il faut faire pour en avoir une.
+/// The « Âge de forme » card, at the top of the Biometry view: the big number and the gap to the actual age, a row of dots
+/// from 20 to 80 years (filled up to the fitness age, the real age as a ring), its legend, then the caveats that change how
+/// the number reads. The trend and the number of measurements are in the detail, which the whole card opens; VoiceOver says them here.
+/// With no measurement, what to do to get one.
 struct FitnessAgeCard: View {
-    /// `nil` avant la première lecture.
+    /// `nil` before the first reading.
     let reading: FitnessAgeReading?
-    /// La dernière lecture (ou la demande d'accès) a échoué : la carte garde son dernier état et le dit.
+    /// The last reading (or the access request) failed: the card keeps its last state and says so.
     let failed: Bool
     let isAuthorizing: Bool
-    /// Pour dater la dernière mesure (« 6 mesures, la dernière le 2 déc. »).
+    /// To date the last measurement (« 6 mesures, la dernière le 2 déc. »).
     let calendar: Calendar
     let today: Date
     let onAuthorize: () -> Void
     let onOpen: () -> Void
-    /// « Réessayer » sous l'échec d'une carte sans chiffre à montrer (#291).
+    /// « Réessayer » under the failure of a card with no number to show (#291).
     var onRetry: () -> Void = {}
 
     var body: some View {
@@ -28,7 +28,7 @@ struct FitnessAgeCard: View {
                 StatsChartCard(title: FitnessAgeText.title, showsChevron: true) {
                     FitnessAgeScaleSummary(estimate: estimate, calendar: calendar, today: today)
                     failureNote
-                    // Sous les puces de période de Stats, que le chiffre ne suit pas.
+                    // Under the Stats period chips, which the number does not follow.
                     StatsNote(text: FitnessAgeText.periodNote)
                     FitnessAgeDisclaimer()
                 }
@@ -58,7 +58,7 @@ struct FitnessAgeCard: View {
     @ViewBuilder private var emptyState: some View {
         switch reading {
         case .needsHealthAccess:
-            // Apple Santé jamais demandé : la feuille d'iOS montrera tous les types lus, le bouton le dit.
+            // Apple Health never requested: the iOS sheet will show all the types read, the button says so.
             accessRequest(reason: FitnessAgeText.healthAccessReason, button: FitnessAgeText.connectHealth)
         case .needsAuthorization:
             accessRequest(reason: FitnessAgeText.authorizationReason, button: FitnessAgeText.authorize)
@@ -98,7 +98,7 @@ struct FitnessAgeCard: View {
     }
 }
 
-/// « Repère d'entraînement, pas un avis médical. », en petit, au bas de la carte comme au bas du détail.
+/// « Repère d'entraînement, pas un avis médical. », small, at the bottom of the card as at the bottom of the detail screen.
 struct FitnessAgeDisclaimer: View {
     var body: some View {
         Text(FitnessAgeText.disclaimer)
@@ -108,7 +108,7 @@ struct FitnessAgeDisclaimer: View {
     }
 }
 
-/// Le cœur de la carte : le chiffre et l'écart, la rangée de points et ses repères, la légende, les réserves.
+/// The core of the card: the number and the gap, the row of dots and its markers, the legend, the caveats.
 struct FitnessAgeScaleSummary: View {
     let estimate: FitnessAgeEstimate
     let calendar: Calendar
@@ -135,8 +135,8 @@ struct FitnessAgeScaleSummary: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Le chiffre, son unité en petit et, à leur droite, l'écart sur deux lignes ; l'écart passe sous le chiffre aux très
-    /// grandes tailles. Sans date de naissance, l'invitation à la renseigner prend la place de l'écart, sous le chiffre.
+    /// The number, its unit in small type and, to their right, the gap on two lines; the gap goes under the number at very
+    /// large sizes. With no birth date, the invitation to enter it takes the place of the gap, under the number.
     @ViewBuilder private var headline: some View {
         let lines = FitnessAgeText.gapLines(estimate)
         let layout = dynamicTypeSize.isAccessibilitySize
@@ -164,14 +164,14 @@ struct FitnessAgeScaleSummary: View {
         }
     }
 
-    /// « 32 » en grand chiffre fin et « ans » en petit, sur la même ligne de base (`ValueUnitText`, comme les tuiles de Stats).
+    /// « 32 » in a large thin figure and « ans » in small type, on the same baseline (`ValueUnitText`, like the Stats tiles).
     private var ageText: Text {
         let parts = FitnessAgeText.ageParts(estimate.age)
         return ValueUnitText.text(number: parts.number, unit: parts.unit, size: valueSize)
     }
 
-    /// « ● Âge de forme » et « ○ Ton âge, 36 ans », sur une ligne tant qu'elles tiennent. Sans anneau sur l'échelle (pas de date
-    /// de naissance, âge hors de 20 à 80 ans), seule la première.
+    /// « ● Âge de forme » and « ○ Ton âge, 36 ans », on one line as long as they fit. With no ring on the scale (no birth date,
+    /// age outside 20 to 80), only the first.
     private var legend: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 16) { legendEntries }
@@ -197,9 +197,9 @@ struct FitnessAgeScaleSummary: View {
     }
 }
 
-/// Le chiffre en grand et ses lignes, pour le détail : l'écart à l'âge civil (ou l'invitation à renseigner la date de
-/// naissance), l'évolution, les mesures retenues et la réserve sur le sexe. Le chiffre ne se coupe jamais : il passe à la ligne
-/// aux très grandes tailles.
+/// The big number and its lines, for the detail: the gap to the actual age (or the invitation to enter the birth date),
+/// the trend, the measurements used and the caveat about sex. The number is never cut: it wraps to the next line
+/// at very large sizes.
 struct FitnessAgeSummary: View {
     let estimate: FitnessAgeEstimate
     let calendar: Calendar

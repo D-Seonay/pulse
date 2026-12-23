@@ -7,23 +7,23 @@ import PulseServices
 import SwiftUI
 import TipKit
 
-/// Les astuces de la séance en direct (issue #100) : le balayage d'une série, puis la validation depuis la Live Activity.
+/// The live session tips (issue #100): swiping a set, then validating from the Live Activity.
 public enum LiveSessionTips {
-    /// Un geste que montre une astuce de la séance.
+    /// A gesture that a session tip shows.
     public enum Gesture: Sendable {
-        /// Balayer une série, vers la droite ou vers la gauche.
+        /// Swipe a set, to the right or to the left.
         case swipeSet
-        /// « Valider » sur la Live Activity.
+        /// « Valider » on the Live Activity.
         case validateFromActivity
     }
 
-    /// Une vraie séance enregistrée : l'astuce de la Live Activity attend la séance suivante.
+    /// A real saved session: the Live Activity tip waits for the next session.
     static let sessionFinished = Tips.Event(id: "pulse.session.finished")
 
-    /// Les astuces que « Revoir les astuces » remet en jeu.
+    /// The tips that « Revoir les astuces » puts back in play.
     public static var all: [any Tip] { [SwipeSetTip(), LiveActivityTip()] }
 
-    /// L'astuce qui explique `gesture`.
+    /// The tip that explains `gesture`.
     static func tip(for gesture: Gesture) -> any Tip {
         switch gesture {
         case .swipeSet: SwipeSetTip()
@@ -31,15 +31,15 @@ public enum LiveSessionTips {
         }
     }
 
-    /// Le geste vient d'être fait : son astuce ne se montre plus. L'app l'appelle aussi pour « Valider » sur la Live Activity,
-    /// dont l'intention s'exécute dans son processus.
+    /// The gesture was just done: its tip is no longer shown. The app also calls it for « Valider » on the Live Activity,
+    /// whose intent runs in its own process.
     @MainActor
     public static func performed(_ gesture: Gesture) {
         PulseTips.actionPerformed(tip(for: gesture))
     }
 
-    /// La séance vient d'être écrite, terminée depuis le récap ou abandonnée avec ses séries : l'événement que l'astuce de la
-    /// Live Activity attend. Appelée une fois par fin de séance, là où le service rend la séance écrite.
+    /// The session was just written, finished from the recap or abandoned with its sets: the event the Live Activity tip
+    /// waits for. Called once per end of session, where the service returns the written session.
     @MainActor
     static func sessionSaved(_ saved: WorkoutSession, isPastEntry: Bool) {
         guard LiveSessionTipRules.countsAsSavedSession(setCount: saved.sets.count, isPastEntry: isPastEntry) else { return }
@@ -47,28 +47,28 @@ public enum LiveSessionTips {
     }
 }
 
-/// Quand les astuces de la séance deviennent éligibles. TipKit ne fait que les montrer une fois.
+/// When the session tips become eligible. TipKit only shows them once.
 enum LiveSessionTipRules {
-    /// Le balayage, à la deuxième série : une série déjà validée, une autre encore à faire. À la première séance, c'est la
-    /// deuxième série de la première séance.
+    /// The swipe, at the second set: one set already validated, another still to do. On the first session, it is the
+    /// second set of the first session.
     static func swipeSet(in session: LiveSession) -> Bool {
         let sets = session.exercises.flatMap(\.sets)
         return sets.contains { $0.completedAt != nil } && sets.contains { $0.completedAt == nil }
     }
 
-    /// « Valider » sur la Live Activity : pendant une vraie séance (pas une saisie après coup, qui n'a pas d'activité), Live
-    /// Activities permises, dès qu'une série est validée et qu'une autre reste à faire.
+    /// « Valider » on the Live Activity: during a real session (not an after-the-fact entry, which has no activity), Live
+    /// Activities allowed, as soon as one set is validated and another remains to do.
     static func liveActivity(in session: LiveSession, activitiesEnabled: Bool) -> Bool {
         activitiesEnabled && !session.isPastEntry && swipeSet(in: session)
     }
 
-    /// Une séance compte pour l'astuce de la Live Activity quand elle est écrite avec des séries pendant une vraie séance : une
-    /// saisie après coup n'a pas de Live Activity, et un abandon sans série n'écrit rien.
+    /// A session counts for the Live Activity tip when it is written with sets during a real session: an after-the-fact
+    /// entry has no Live Activity, and an abandon without sets writes nothing.
     static func countsAsSavedSession(setCount: Int, isPastEntry: Bool) -> Bool {
         setCount > 0 && !isPastEntry
     }
 
-    /// Vrai quand l'iPhone permet les Live Activities à Pulse.
+    /// True when the iPhone allows Live Activities for Pulse.
     static var activitiesEnabled: Bool {
         #if os(iOS)
         ActivityAuthorizationInfo().areActivitiesEnabled
@@ -78,9 +78,9 @@ enum LiveSessionTipRules {
     }
 }
 
-/// Balayer une série vers la droite la valide, vers la gauche la supprime. Montrée une fois, même à la première séance.
+/// Swiping a set to the right validates it, to the left deletes it. Shown once, even on the first session.
 struct SwipeSetTip: Tip {
-    /// Tenu par l'écran de la séance d'après `LiveSessionTipRules.swipeSet` ; en mémoire seulement, relu à chaque ouverture.
+    /// Held by the session screen from `LiveSessionTipRules.swipeSet`; in memory only, read again at each opening.
     @Parameter(.transient) static var isEligible: Bool = false
 
     var id: String { "pulse.tip.swipeSet" }
@@ -99,17 +99,17 @@ struct SwipeSetTip: Tip {
         #Rule(Self.$isEligible) { $0 }
     }
 
-    /// Le moment compte plus que le rythme d'une astuce par jour : le balayage se montre à la deuxième série, quoi qu'il arrive.
+    /// The moment matters more than the rhythm of one tip a day: the swipe shows at the second set, whatever happens.
     var options: [any TipOption] {
         Tips.IgnoresDisplayFrequency(true)
         Tips.MaxDisplayCount(1)
     }
 }
 
-/// « Valider » sur la Live Activity coche la série suivante sans ouvrir Pulse. À partir de la deuxième séance enregistrée,
-/// après l'astuce du balayage.
+/// « Valider » on the Live Activity checks the next set without opening Pulse. From the second saved session on,
+/// after the swipe tip.
 struct LiveActivityTip: Tip {
-    /// Tenu par l'écran de la séance d'après `LiveSessionTipRules.liveActivity` ; en mémoire seulement.
+    /// Held by the session screen from `LiveSessionTipRules.liveActivity`; in memory only.
     @Parameter(.transient) static var isEligible: Bool = false
 
     var id: String { "pulse.tip.liveActivity" }

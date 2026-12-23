@@ -1,25 +1,25 @@
 import Foundation
 
-/// Planifie la notification du score du matin. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules the morning score notification. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol NotificationScheduling: Sendable {
-    /// Remplace la notification du score du matin, envoyée ou en attente, par celle-ci : tout de suite quand `fireDate` est nul
-    /// ou passé, sinon à cette heure-là. Un seul identifiant : une notification en attente remplacée ne sonne jamais.
+    /// Replaces the morning score notification, delivered or pending, with this one: right away when `fireDate` is nil
+    /// or past, otherwise at that time. A single identifier: a replaced pending notification never rings.
     func scheduleMorningScore(_ message: MorningScoreMessage, at fireDate: Date?) async
-    /// Retire la notification du score du matin, envoyée ou en attente.
+    /// Removes the morning score notification, delivered or pending.
     func cancelMorningScore() async
 }
 
 public extension NotificationScheduling {
-    /// La notification du score du matin, envoyée tout de suite.
+    /// The morning score notification, delivered right away.
     func scheduleMorningScore(_ message: MorningScoreMessage) async {
         await scheduleMorningScore(message, at: nil)
     }
 }
 
-/// Doublure qui garde les messages planifiés et leur heure (`nil` : tout de suite), dans l'ordre, et compte les annulations.
+/// Fake that keeps the scheduled messages and their time (`nil`: right away), in order, and counts cancellations.
 public actor StubNotificationScheduler: NotificationScheduling {
     public private(set) var scheduled: [MorningScoreMessage] = []
-    /// L'heure de chaque message de `scheduled`, au même rang ; `nil` pour un envoi immédiat.
+    /// The time of each message of `scheduled`, at the same index; `nil` for an immediate send.
     public private(set) var fireDates: [Date?] = []
     public private(set) var cancelCount = 0
 

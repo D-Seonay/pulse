@@ -13,22 +13,22 @@ private func calendar(_ identifier: String) -> Calendar {
 private let paris = calendar("Europe/Paris")
 private let newYork = calendar("America/New_York")
 
-/// Minuit du 27 novembre 2026 (ou d'un jour voisin) dans `calendar`.
+/// Midnight on November 27, 2026 (or a neighboring day) in `calendar`.
 private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     calendar.date(from: DateComponents(year: 2026, month: 11, day: day)) ?? .distantPast
 }
 
 @Test func theKeyIsTheCivilDateOfTheCalendar() {
     #expect(DayKey.key(for: midnight(in: paris), calendar: paris) == "2026-11-27")
-    // Minuit à Paris, c'est encore le 26 à New York.
+    // Midnight in Paris is still the 26th in New York.
     #expect(DayKey.key(for: midnight(in: paris), calendar: newYork) == "2026-11-26")
     #expect(DayKey.date(for: "2026-11-27", calendar: newYork) == midnight(in: newYork))
     #expect(DayKey.date(for: "2026-02-03", calendar: paris) == paris.date(from: DateComponents(year: 2026, month: 2, day: 3)))
     #expect(DayKey.date(for: "pas une date", calendar: paris) == nil)
 }
 
-/// Un score et un check-in écrits à Paris se relisent à New York pour le même jour civil ; le score du jour réécrit à New York
-/// remplace la ligne de Paris au lieu d'en créer une seconde.
+/// A score and a check-in written in Paris read back in New York for the same civil day; the day's score rewritten in New York
+/// replaces the Paris row instead of creating a second one.
 @Test func aDayWrittenInParisIsTheSameDayInNewYork() async throws {
     let container = try TestContainer.make()
     let inParis = SwiftDataRecoveryRepository(modelContainer: container, calendar: paris)
@@ -47,13 +47,13 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     let rows = try context.fetch(FetchDescriptor<StoredDailyRecovery>())
     #expect(rows.count == 1 && rows.first?.score == 70 && rows.first?.dayKey == "2026-11-27")
     #expect(try context.fetchCount(FetchDescriptor<StoredRecoveryReading>()) == 1)
-    // Le jour d'avant et le jour d'après, à New York, restent vides.
+    // The day before and the day after, in New York, stay empty.
     #expect(try await inNewYork.dailyRecoveries(from: midnight(26, in: newYork), to: midnight(in: newYork)).isEmpty)
     #expect(try await inNewYork.dailyRecoveries(from: midnight(28, in: newYork), to: midnight(29, in: newYork)).isEmpty)
 }
 
-/// Deux appareils hors ligne ont chacun écrit le même jour : iCloud ramène deux lignes. La plus récente se lit seule, et le
-/// prochain enregistrement du jour marque l'autre supprimée (la marque part dans iCloud).
+/// Two offline devices each wrote the same day: iCloud brings back two rows. The most recent one is read alone, and the
+/// next save of the day marks the other deleted (the mark goes to iCloud).
 @Test func twoDevicesWritingTheSameDayReadAsOne() async throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)
@@ -87,8 +87,8 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     #expect(try after.fetchCount(FetchDescriptor<StoredCheckIn>(predicate: #Predicate { $0.deletedAt == nil })) == 1)
 }
 
-/// La réparation donne une clé aux lignes d'avant la V9 et ne garde que la plus récente de chaque jour ; repassée, elle ne
-/// change plus rien.
+/// The repair gives a key to rows from before V9 and keeps only the most recent of each day; run again, it
+/// changes nothing more.
 @Test func theRepairKeysOldRowsAndKeepsTheNewestOfEachDay() throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)
@@ -102,7 +102,7 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     context.insert(older)
     context.insert(newer)
     context.insert(otherDay)
-    // `day` est unique dans le magasin local : deux lectures d'un même jour ont deux minuits, ici New York (avec sa clé) et Paris.
+    // `day` is unique in the local store: two readings of the same day have two midnights, here New York (with its key) and Paris.
     context.insert(StoredRecoveryReading(day: midnight(in: newYork), dayKey: "2026-11-27", from: Sample.recovery(), at: Fixed.t1))
     context.insert(StoredRecoveryReading(day: midnight(in: paris), from: Sample.recovery(), at: Fixed.t2))
     try context.save()
@@ -117,7 +117,7 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     #expect(try !DayKeyRepair.run(in: context, calendar: paris, now: Fixed.t2.addingTimeInterval(120)))
 }
 
-/// Une ligne d'avant la V9, sans clé, écrite à minuit de Paris : relue et réparée à New York, elle reste le 27, pas le 26.
+/// A row from before V9, without a key, written at Paris midnight: read and repaired in New York, it stays the 27th, not the 26th.
 @Test func anOldRowWithoutKeyKeepsItsDayInAnotherTimeZone() async throws {
     #expect(DayKey.effective(nil, day: midnight(in: paris), calendar: paris) == "2026-11-27")
     #expect(DayKey.effective(nil, day: midnight(in: paris), calendar: newYork) == "2026-11-27")
@@ -132,15 +132,15 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     let inNewYork = SwiftDataRecoveryRepository(modelContainer: container, calendar: newYork)
     let read = try await inNewYork.dailyRecoveries(from: midnight(in: newYork), to: midnight(28, in: newYork))
     #expect(read.map(\.score) == [61])
-    // À New York, le jour de la ligne n'est qu'une estimation : la réparation n'enregistre pas de clé, Paris le fera.
+    // In New York, the row's day is only an estimate: the repair does not save a key, Paris will.
     #expect(try !DayKeyRepair.run(in: context, calendar: newYork, now: Fixed.t2))
     #expect(try context.fetch(FetchDescriptor<StoredDailyRecovery>()).map(\.dayKey) == [nil])
     #expect(try DayKeyRepair.run(in: context, calendar: paris, now: Fixed.t2))
     #expect(try context.fetch(FetchDescriptor<StoredDailyRecovery>()).map(\.dayKey) == ["2026-11-27"])
 }
 
-/// Une ligne d'avant la V9 écrite à minuit d'Auckland (UTC+13 en été), le 28 : vue de Paris, l'estimation la place le 27. Ni la
-/// réparation ni l'enregistrement du 27 à Paris ne lui donnent cette clé ou ne la marquent supprimée.
+/// A row from before V9 written at Auckland midnight (UTC+13 in summer), on the 28th: seen from Paris, the estimate puts it on the 27th.
+/// Neither the repair nor the save of the 27th in Paris gives it that key or marks it deleted.
 @Test func aGuessedDayIsNeitherSavedNorDeduplicated() async throws {
     let auckland = calendar("Pacific/Auckland")
     let container = try TestContainer.make()
@@ -167,7 +167,7 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     #expect(live.first { $0.score == 44 }?.dayKey == nil)
 }
 
-/// Un iPhone réglé sur le calendrier bouddhiste ou japonais écrit la même clé qu'un iPad grégorien, et la relit au bon minuit.
+/// An iPhone set to the Buddhist or Japanese calendar writes the same key as a Gregorian iPad, and reads it back at the right midnight.
 @Test func theKeyIgnoresTheDeviceCalendar() throws {
     for identifier in [Calendar.Identifier.buddhist, .japanese, .islamicUmmAlQura] {
         var device = Calendar(identifier: identifier)
@@ -179,7 +179,7 @@ private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     }
 }
 
-/// Un score enregistré sur un appareil au calendrier bouddhiste se relit et se remplace depuis un appareil grégorien.
+/// A score saved on a device with the Buddhist calendar reads back and is replaced from a Gregorian device.
 @Test func aBuddhistDeviceAndAGregorianDeviceShareTheirRows() async throws {
     var buddhist = Calendar(identifier: .buddhist)
     buddhist.timeZone = paris.timeZone

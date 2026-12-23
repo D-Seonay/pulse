@@ -16,7 +16,7 @@ public final class StoredWorkoutSet {
     public var actualWeightKg: Double?
     public var actualReps: Int?
     public var durationSeconds: Int?
-    /// La distance d'une série de cardio, en mètres (V20) ; `nil` pour les autres séries et celles d'avant.
+    /// The distance of a cardio set, in meters (V20); `nil` for other sets and earlier ones.
     public var distanceMeters: Double?
     public var rpe: Double?
     public var restSeconds: Int?
@@ -30,7 +30,7 @@ public final class StoredWorkoutSet {
     public var updatedAt: Date = Date()
     public var deletedAt: Date?
 
-    /// `updatedAt` : celui de la séance, seule source des dates d'une série.
+    /// `updatedAt`: the session's, the only source of the dates of a set.
     public init(_ set: WorkoutSet, updatedAt: Date) {
         id = set.id
         createdAt = updatedAt

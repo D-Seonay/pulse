@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Les six grands groupes musculaires de la bibliothèque et de la fiche d'exercice.
+/// The six main muscle groups of the library and of the exercise detail screen.
 public enum MuscleGroup: String, Sendable, CaseIterable {
     case chest, back, shoulders, arms, legs, core
 

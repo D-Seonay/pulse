@@ -1,21 +1,21 @@
 import Foundation
 
-/// La phase d'une semaine de bloc (#247) : accumulation, puis une semaine d'intensification, puis une semaine de décharge prévue.
+/// The phase of a block week (#247): accumulation, then one intensification week, then one planned deload week.
 public enum BlockPhase: String, Sendable, Codable, CaseIterable {
     case accumulation
     case intensification
     case deload
 }
 
-/// Un programme organisé en bloc (#247) : de 4 à 8 semaines à partir d'un lundi. Les semaines 1 à N−2 accumulent, la semaine
-/// N−1 intensifie, la semaine N décharge. Après la dernière semaine, le bloc est fini : il ne recommence pas tout seul.
+/// A program organized in a block (#247): 4 to 8 weeks starting on a Monday. Weeks 1 to N−2 accumulate, week N−1
+/// intensifies, week N is a deload. After the last week the block is finished: it does not restart on its own.
 public struct TrainingBlock: Sendable, Equatable, Codable {
-    /// Les durées possibles, en semaines.
+    /// The possible durations, in weeks.
     public static let weekRange = 4...8
 
-    /// La durée en semaines, ramenée dans `weekRange`.
+    /// The duration in weeks, clamped into `weekRange`.
     public var weeks: Int
-    /// Le lundi de la première semaine, en jour civil « 2026-12-14 » : le même dans tous les fuseaux, comme la semaine datée.
+    /// The Monday of the first week, as the civil day « 2026-12-14 »: the same in every time zone, like the dated week.
     public var startDayKey: String
 
     public init(weeks: Int, startDayKey: String) {
@@ -23,7 +23,7 @@ public struct TrainingBlock: Sendable, Equatable, Codable {
         self.startDayKey = startDayKey
     }
 
-    /// Un bloc de `weeks` semaines qui commence le lundi de la semaine de `date`.
+    /// A block of `weeks` weeks that starts on the Monday of the week of `date`.
     public init(weeks: Int, startingWeekOf date: Date, calendar: Calendar) {
         self.init(weeks: weeks, startDayKey: CivilDay.key(for: Self.monday(of: date, calendar: calendar), calendar: calendar))
     }
@@ -32,7 +32,7 @@ public struct TrainingBlock: Sendable, Equatable, Codable {
         min(max(weeks, weekRange.lowerBound), weekRange.upperBound)
     }
 
-    /// La phase de la semaine `number` (à partir de 1) d'un bloc de `weeks` semaines.
+    /// The phase of week `number` (starting at 1) in a block of `weeks` weeks.
     public static func phase(ofWeek number: Int, weeks: Int) -> BlockPhase {
         if number >= weeks { return .deload }
         if number == weeks - 1 { return .intensification }
@@ -41,17 +41,17 @@ public struct TrainingBlock: Sendable, Equatable, Codable {
 
     // MARK: - Dates
 
-    /// Minuit du premier lundi ; `nil` pour une clé illisible.
+    /// Midnight of the first Monday; `nil` for an unreadable key.
     public func start(calendar: Calendar) -> Date? {
         CivilDay.date(for: startDayKey, calendar: calendar)
     }
 
-    /// Minuit du lundi qui suit la dernière semaine (exclu).
+    /// Midnight of the Monday after the last week (exclusive).
     public func end(calendar: Calendar) -> Date? {
         start(calendar: calendar).flatMap { calendar.date(byAdding: .day, value: 7 * weeks, to: $0) }
     }
 
-    /// La semaine `number` (à partir de 1) ; `nil` hors du bloc ou pour une clé illisible.
+    /// Week `number` (starting at 1); `nil` outside the block or for an unreadable key.
     public func week(_ number: Int, calendar: Calendar) -> BlockWeek? {
         guard (1...weeks).contains(number), let start = start(calendar: calendar),
               let weekStart = calendar.date(byAdding: .day, value: 7 * (number - 1), to: start),
@@ -60,12 +60,12 @@ public struct TrainingBlock: Sendable, Equatable, Codable {
                          end: weekEnd)
     }
 
-    /// La semaine de décharge prévue, la dernière.
+    /// The planned deload week, the last one.
     public func deloadWeek(calendar: Calendar) -> BlockWeek? {
         week(weeks, calendar: calendar)
     }
 
-    /// Où en est le bloc le jour de `date` : à venir, en cours (sa semaine) ou fini ; `nil` pour une clé illisible.
+    /// Where the block stands on the day of `date`: upcoming, in progress (its week) or finished; `nil` for an unreadable key.
     public func position(on date: Date, calendar: Calendar) -> BlockPosition? {
         guard let start = start(calendar: calendar), let end = end(calendar: calendar) else { return nil }
         let day = calendar.startOfDay(for: date)
@@ -75,35 +75,35 @@ public struct TrainingBlock: Sendable, Equatable, Codable {
         return week(days / 7 + 1, calendar: calendar).map(BlockPosition.running) ?? .finished(end: end)
     }
 
-    /// Le même bloc relancé : même durée, à partir du lundi de `date` si c'est un lundi, sinon du lundi suivant.
+    /// The same block relaunched: same duration, starting on the Monday of `date` if it is a Monday, else the next Monday.
     public func relaunched(on date: Date, calendar: Calendar) -> TrainingBlock {
         TrainingBlock(weeks: weeks, startingWeekOf: Self.monday(onOrAfter: date, calendar: calendar), calendar: calendar)
     }
 
-    // MARK: - Lundis
+    // MARK: - Mondays
 
-    /// Minuit du lundi de la semaine de `date`.
+    /// Midnight of the Monday of the week of `date`.
     public static func monday(of date: Date, calendar: Calendar) -> Date {
         let day = calendar.startOfDay(for: date)
-        // `.weekday` : dimanche = 1, lundi = 2… ; l'écart au lundi va de 0 (lundi) à 6 (dimanche).
+        // `.weekday`: Sunday = 1, Monday = 2…; the gap to Monday goes from 0 (Monday) to 6 (Sunday).
         let offset = (calendar.component(.weekday, from: day) + 5) % 7
         return calendar.date(byAdding: .day, value: -offset, to: day) ?? day
     }
 
-    /// Minuit du lundi qui suit `date`, strictement : un lundi donne le lundi d'après.
+    /// Midnight of the Monday after `date`, strictly: a Monday gives the next Monday.
     public static func nextMonday(after date: Date, calendar: Calendar) -> Date {
         let monday = monday(of: date, calendar: calendar)
         return calendar.date(byAdding: .day, value: 7, to: monday) ?? monday
     }
 
-    /// Minuit de `date` si c'est un lundi, sinon du lundi suivant.
+    /// Midnight of `date` if it is a Monday, else of the next Monday.
     public static func monday(onOrAfter date: Date, calendar: Calendar) -> Date {
         let day = calendar.startOfDay(for: date)
         return monday(of: day, calendar: calendar) == day ? day : nextMonday(after: day, calendar: calendar)
     }
 }
 
-/// Une semaine d'un bloc : son rang (à partir de 1) sur le total, sa phase et ses bornes (lundi minuit, lundi suivant exclu).
+/// A week of a block: its rank (from 1) out of the total, its phase and bounds (Monday midnight, next Monday excluded).
 public struct BlockWeek: Sendable, Equatable {
     public var number: Int
     public var total: Int
@@ -120,11 +120,11 @@ public struct BlockWeek: Sendable, Equatable {
     }
 }
 
-/// Où en est un bloc un jour donné.
+/// Where a block stands on a given day.
 public enum BlockPosition: Sendable, Equatable {
-    /// Le bloc commence le lundi `start`.
+    /// The block starts on Monday `start`.
     case upcoming(start: Date)
     case running(BlockWeek)
-    /// La dernière semaine s'est terminée ; `end` est le lundi qui la suit.
+    /// The last week has ended; `end` is the Monday after it.
     case finished(end: Date)
 }

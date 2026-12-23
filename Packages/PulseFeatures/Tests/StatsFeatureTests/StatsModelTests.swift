@@ -7,7 +7,7 @@ import PulseServices
 import Testing
 import TrainFeature
 
-/// Un dépôt de séances en mémoire qui compte les lectures, échoue sur demande et peut suspendre la prochaine lecture.
+/// An in-memory session repository that counts reads, fails on demand and can suspend the next read.
 actor ScriptedWorkouts: WorkoutRepository {
     struct Failure: Error {}
 
@@ -19,7 +19,7 @@ actor ScriptedWorkouts: WorkoutRepository {
 
     func setFailing(_ failing: Bool) { self.failing = failing }
 
-    /// La prochaine lecture attend `releaseGate()`.
+    /// The next read waits for `releaseGate()`.
     func armGate() { gateArmed = true }
     var isSuspended: Bool { gate != nil }
     func releaseGate() {
@@ -114,7 +114,7 @@ struct StatsModelTests {
         #expect(await workouts.reads == 2)
     }
 
-    /// Une séance supprimée ou importée pendant que les stats se lisent : la demande de relecture n'est pas perdue (#207).
+    /// A session deleted or imported while the stats are being read: the reload request is not lost (#207).
     @Test func loadDuringALoadRereadsOnceAfterIt() async {
         let model = StatsModel(environment: environment)
         await workouts.armGate()
@@ -145,7 +145,7 @@ struct StatsModelTests {
         let model = StatsModel(environment: environment)
         await workouts.armGate()
         let first = Task { await model.load() }
-        // Borné : une régression qui ne suspend jamais la lecture doit échouer, pas bloquer la suite.
+        // Bounded: a regression that never suspends the read must fail, not block the suite.
         var polls = 0
         while !(await workouts.isSuspended) {
             polls += 1
@@ -158,7 +158,7 @@ struct StatsModelTests {
             await Task.yield()
         }
 
-        // La relecture lancée par ce changement est ignorée par la garde : la lecture en cours doit la reprendre.
+        // The reload started by this change is ignored by the guard: the read in progress must pick it up.
         model.period = .year
         await workouts.releaseGate()
         await first.value
@@ -169,7 +169,7 @@ struct StatsModelTests {
         #expect(model.errorMessage == nil && model.hasLoaded)
     }
 
-    /// L'environnement de décembre, avec un bilan de l'année qui lit ses propres séances.
+    /// The December environment, with a year summary that reads its own sessions.
     private func decemberEnvironment(yearWorkouts: ScriptedWorkouts) throws -> StatsEnvironment {
         let calendar = environment.calendar
         let december = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 10, hour: 12)))
@@ -181,8 +181,8 @@ struct StatsModelTests {
         return environment
     }
 
-    /// Changer de période ne relit que les chiffres de la période : l'âge de forme et le bilan de l'année n'en dépendent pas.
-    /// Une relecture demandée (données changées) relit tout.
+    /// Changing the period only rereads the period figures: the fitness age and the year summary do not depend on it.
+    /// A requested reload (changed data) rereads everything.
     @Test func changingPeriodOnlyRereadsThePeriod() async throws {
         let yearWorkouts = ScriptedWorkouts()
         let model = StatsModel(environment: try decemberEnvironment(yearWorkouts: yearWorkouts))
@@ -199,8 +199,8 @@ struct StatsModelTests {
         #expect(await yearWorkouts.reads > yearReads)
     }
 
-    /// En décembre, « Année » choisie pendant la lecture du bilan de l'année, après celle de la période : les cartes suivent la
-    /// pastille (#276).
+    /// In December, « Année » chosen while the year summary is being read, after the period read: the cards follow the
+    /// pill (#276).
     @Test func changingPeriodDuringTheYearSummaryReloadsAfterIt() async throws {
         let yearWorkouts = ScriptedWorkouts()
         let model = StatsModel(environment: try decemberEnvironment(yearWorkouts: yearWorkouts), period: .quarter)

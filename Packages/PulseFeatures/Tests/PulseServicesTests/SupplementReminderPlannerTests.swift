@@ -11,7 +11,7 @@ struct SupplementReminderPlannerTests {
         let vitamin = Fixture.supplement("Vitamine D3", minutes: 8 * 60)
         let magnesium = Fixture.supplement("Magnésium", timing: .bedtime, minutes: 22 * 60 + 30, order: 1)
         let reminders = SupplementReminderPlanner.reminders(schedule: Fixture.schedule([vitamin, magnesium]), now: now, enabled: true)
-        // Ce matin 8:00 est passé : la vitamine D commence demain ; le magnésium ce soir.
+        // This morning's 8:00 has passed: vitamin D starts tomorrow; magnesium tonight.
         #expect(reminders.first?.fireDate == TestClock.date("2026-11-20T22:30"))
         #expect(reminders.first?.title == "Magnésium")
         #expect(reminders.filter { $0.supplementID == vitamin.id }.count == 13)
@@ -33,7 +33,7 @@ struct SupplementReminderPlannerTests {
     @Test func beforeWorkoutOnTrainingDaysOnly() {
         let caffeine = Fixture.supplement("Caféine", timing: .beforeWorkout, minutes: nil, days: .everyDay)
         let reminders = SupplementReminderPlanner.reminders(schedule: Fixture.schedule([caffeine]), now: now, enabled: true)
-        // Vendredi, puis lundi à vendredi suivants, puis lundi et mardi : 10 jours d'entraînement sur 14.
+        // Friday, then the following Monday to Friday, then Monday and Tuesday: 10 training days out of 14.
         #expect(reminders.count == 10)
         #expect(reminders.first?.fireDate == TestClock.date("2026-11-20T17:30"))
         #expect(!reminders.contains { TestClock.calendar.isDate($0.day, inSameDayAs: TestClock.date("2026-11-21T00:00")) })

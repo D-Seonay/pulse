@@ -8,7 +8,7 @@ struct NightHistoryTests {
     private struct Boom: Error {}
 
     private let now = TestClock.date("2026-11-02T08:00")
-    /// Aujourd'hui moins 60 jours : le début de la lecture.
+    /// Today minus 60 days: the start of the read.
     private let historyStart = TestClock.date("2026-09-03T00:00")
     private var calendar: Calendar { TestClock.calendar }
 
@@ -20,7 +20,7 @@ struct NightHistoryTests {
         NightHistory(source: scenarioSource(scenario), cache: cache, calendar: calendar)
     }
 
-    /// La première lecture complète du scénario, signal par signal.
+    /// The first complete read of the scenario, signal by signal.
     private func fullReads(_ source: ScenarioHealthSource) async throws -> [NightSignal: HealthSampleChanges] {
         var reads: [NightSignal: HealthSampleChanges] = [:]
         for signal in NightSignal.allCases {

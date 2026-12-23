@@ -4,10 +4,10 @@ import PulseLiveActivity
 import SwiftUI
 import WidgetFeature
 
-/// Les couleurs de la Live Activity. Les widgets suivent l'ambiance du profil (`WidgetThemeStore`), pas la Live Activity : elle
-/// prend l'accent par défaut (Ivoire), dont le tirage sombre se distingue à peine de celui d'Acier.
-/// La séance est toujours sombre (fond noir) : l'accent, son encre et le texte sont fixés à leurs tirages sombres. Avec le tirage
-/// dynamique, l'apparence claire du système rendrait l'accent en encre noire sur le noir de l'activité (1,1:1).
+/// The Live Activity's colors. The widgets follow the profile's theme (`WidgetThemeStore`), not the Live Activity: it
+/// takes the default accent (Ivory), whose dark variant is barely distinguishable from Steel's.
+/// The session is always dark (black background): the accent, its ink and the text are fixed to their dark variants. With the
+/// dynamic variant, the system's light appearance would render the accent as black ink on the activity's black (1.1:1).
 enum SessionActivityStyle {
     static let accent = Color(PulsePalette.accent(for: .amber).accent.dark)
     static let accentInk = Color(PulsePalette.accent(for: .amber).accentInk.dark)
@@ -17,14 +17,14 @@ enum SessionActivityStyle {
 }
 
 extension View {
-    /// La Live Activity pose un fond noir quelle que soit l'apparence du système : ses vues se composent toujours en sombre.
+    /// The Live Activity sets a black background whatever the system appearance: its views always compose in dark.
     func sessionActivityDark() -> some View {
         environment(\.colorScheme, .dark)
     }
 }
 
-/// L'état affiché de l'activité. Une activité périmée (`staleDate` = fin du repos) compte comme hors repos : l'écran verrouillé et
-/// la Dynamic Island n'attendent pas une mise à jour de l'app pour cacher le repos fini et ses boutons.
+/// The displayed state of the activity. A stale activity (`staleDate` = rest end) counts as out of rest: the Lock Screen and
+/// the Dynamic Island do not wait for an app update to hide the finished rest and its buttons.
 struct SessionActivityModel {
     let content: PulseSessionAttributes.ContentState
     let isStale: Bool
@@ -35,23 +35,23 @@ struct SessionActivityModel {
     var plannedSets: Int { max(content.plannedSets ?? 0, 0) }
     var doneSets: Int { min(max(content.doneSets ?? 0, 0), plannedSets) }
 
-    /// Une séance sans série prévue (séance libre vide) n'affiche pas de progression.
+    /// A session with no planned set (empty free session) shows no progress.
     var showsProgress: Bool { plannedSets > 0 }
 
-    /// L'intervalle du repos en cours ; `nil` hors repos. Les comptes à rebours partent des dates, jamais d'un compteur.
+    /// The interval of the current rest; `nil` outside rest. Countdowns start from dates, never from a counter.
     var restInterval: ClosedRange<Date>? {
         guard !isStale, let restEndsAt = content.restEndsAt else { return nil }
         return min(content.restStartedAt ?? restEndsAt, restEndsAt)...restEndsAt
     }
 
-    /// Ce que VoiceOver lit pour le titre, la progression et la série suivante ; le minuteur système lit lui-même le temps.
+    /// What VoiceOver reads for the title, the progress and the next set; the system timer reads the time itself.
     var spokenLabel: String {
         SessionActivityText.accessibilityLabel(title: title, isResting: restInterval != nil, nextSet: nextSet,
                                                doneSets: doneSets, plannedSets: plannedSets)
     }
 }
 
-/// L'anneau du repos : un minuteur système qui se vide jusqu'à `restEndsAt`.
+/// The rest ring: a system timer that empties until `restEndsAt`.
 struct SessionRestRing: View {
     let interval: ClosedRange<Date>
 
@@ -67,7 +67,7 @@ struct SessionRestRing: View {
     }
 }
 
-/// L'anneau des séries de travail validées, comme la barre en haut de l'écran de séance. Un haltère au centre quand il y a la place.
+/// The ring of validated work sets, like the bar at the top of the session screen. A dumbbell in the center when there is room.
 struct SessionSetsRing: View {
     let state: SessionActivityModel
     var showsIcon = true
@@ -92,7 +92,7 @@ struct SessionSetsRing: View {
     }
 }
 
-/// La barre des séries de travail validées, sous l'en-tête de l'écran verrouillé.
+/// The bar of validated work sets, under the Lock Screen header.
 struct SessionProgressBar: View {
     let state: SessionActivityModel
 
@@ -104,7 +104,7 @@ struct SessionProgressBar: View {
     }
 }
 
-/// À gauche de l'en-tête : l'anneau du repos pendant un repos, sinon l'anneau des séries, ou l'haltère sans série prévue.
+/// Leading the header: the rest ring during a rest, otherwise the sets ring, or the dumbbell with no planned set.
 struct SessionLeadingGlyph: View {
     let state: SessionActivityModel
     let iconFont: Font
@@ -123,7 +123,7 @@ struct SessionLeadingGlyph: View {
     }
 }
 
-/// Le temps restant du repos, ou la durée écoulée depuis le début de la séance, en minuteur système.
+/// The remaining rest time, or the time elapsed since the session started, as a system timer.
 struct SessionClockText: View {
     let state: SessionActivityModel
 
@@ -140,7 +140,7 @@ struct SessionClockText: View {
     }
 }
 
-/// Un bouton du repos : −30 s, +30 s ou Passer.
+/// A rest button: −30 s, +30 s or Skip.
 struct SessionRestButton<Intent: AppIntent>: View {
     let intent: Intent
     let title: String
@@ -163,7 +163,7 @@ struct SessionRestButton<Intent: AppIntent>: View {
     }
 }
 
-/// Les trois boutons du repos. Plus bas dans la Dynamic Island, qui plafonne à 160 pt de haut.
+/// The three rest buttons. Lower in the Dynamic Island, which caps at 160 pt of height.
 struct SessionRestButtons: View {
     var height: CGFloat = 44
 
@@ -179,8 +179,8 @@ struct SessionRestButtons: View {
     }
 }
 
-/// La série suivante (« Développé couché à la barre · série 3 · 12 kg × 6 »), sans intitulé : elle se lit d'elle-même, et
-/// VoiceOver la dit avec le titre.
+/// The next set (« Développé couché à la barre · série 3 · 12 kg × 6 »), without a caption: it reads fine on its own, and
+/// VoiceOver says it with the title.
 struct SessionNextSetText: View {
     let nextSet: String
     let lineLimit: Int
@@ -195,7 +195,7 @@ struct SessionNextSetText: View {
     }
 }
 
-/// Le titre (« Repos » pendant un repos, celui de la séance sinon), suivi de « 2 / 18 » sur la même ligne.
+/// The title (« Repos » during a rest, the session's otherwise), followed by « 2 / 18 » on the same line.
 struct SessionTitleLine: View {
     let state: SessionActivityModel
 
@@ -220,9 +220,9 @@ struct SessionTitleLine: View {
     }
 }
 
-/// L'écran verrouillé, sur 160 pt au plus, rangé comme la Dynamic Island étendue : anneau, titre et « 2 / 18 », temps restant ;
-/// la série suivante sur toute la largeur ; puis les boutons pendant un repos, ou la barre des séries hors repos. Hors repos, la
-/// série suivante partage sa ligne avec « Valider » (44 pt) : 16 + 44 + 8 + 44 + 8 + 4 + 16, la hauteur du repos tient encore.
+/// The Lock Screen, at most 160 pt tall, laid out like the expanded Dynamic Island: ring, title and « 2 / 18 », remaining time;
+/// the next set across the full width; then the buttons during a rest, or the sets bar outside rest. Outside rest, the
+/// next set shares its line with « Valider » (44 pt): 16 + 44 + 8 + 44 + 8 + 4 + 16, the rest height still fits.
 struct SessionLockScreenView: View {
     let state: SessionActivityModel
 
@@ -241,7 +241,7 @@ struct SessionLockScreenView: View {
             }
         }
         .padding(16)
-        // L'écran verrouillé de la Live Activity plafonne à 160 pt de haut : au-delà, les boutons du repos seraient rognés.
+        // The Live Activity's Lock Screen caps at 160 pt of height: beyond that, the rest buttons would be clipped.
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .sessionActivityDark()
     }
@@ -252,8 +252,8 @@ struct SessionLockScreenView: View {
                 .frame(width: 44, height: 44)
             SessionTitleLine(state: state)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            // Un minuteur système ne rétrécit pas : il se coupe (« 1:… »). Sa taille est plafonnée pour que « 1:15:12 » tienne
-            // dans les 124 pt réservés, calé à droite.
+            // A system timer does not shrink: it gets cut off (« 1:… »). Its size is capped so that « 1:15:12 » fits
+            // in the 124 pt reserved, right-aligned.
             SessionClockText(state: state)
                 .font(PulseFont.value(.title))
                 .foregroundStyle(SessionActivityStyle.accent)
@@ -264,7 +264,7 @@ struct SessionLockScreenView: View {
     }
 }
 
-/// À gauche de la Dynamic Island étendue : l'anneau du repos, l'anneau des séries hors repos, ou l'haltère sans série prévue.
+/// Leading side of the expanded Dynamic Island: the rest ring, the sets ring outside rest, or the dumbbell with no planned set.
 struct SessionIslandLeading: View {
     let state: SessionActivityModel
 
@@ -276,8 +276,8 @@ struct SessionIslandLeading: View {
     }
 }
 
-/// À droite de la Dynamic Island étendue : le temps restant, ou la durée écoulée. Un minuteur système ne rétrécit pas, il se
-/// coupe (« 1:… ») : la région a la priorité sur le titre, une largeur fixe et une taille plafonnée où « 1:15:12 » tient.
+/// Trailing side of the expanded Dynamic Island: the remaining time, or the elapsed time. A system timer does not shrink, it
+/// gets cut off (« 1:… »): the region has priority over the title, a fixed width and a capped size where « 1:15:12 » fits.
 struct SessionIslandTrailing: View {
     let state: SessionActivityModel
 
@@ -293,7 +293,7 @@ struct SessionIslandTrailing: View {
     }
 }
 
-/// Au centre de la Dynamic Island étendue, entre l'anneau et le temps : le titre et « 2 / 18 ».
+/// Center of the expanded Dynamic Island, between the ring and the time: the title and « 2 / 18 ».
 struct SessionIslandCenter: View {
     let state: SessionActivityModel
 
@@ -305,8 +305,8 @@ struct SessionIslandCenter: View {
     }
 }
 
-/// Sous la Dynamic Island étendue, qui plafonne à 160 pt de haut : la série suivante sur une ligne, puis les boutons du repos ;
-/// hors repos, la série suivante et « Valider » (36 pt, comme les boutons du repos) sur une seule ligne.
+/// Bottom of the expanded Dynamic Island, which caps at 160 pt of height: the next set on one line, then the rest buttons;
+/// outside rest, the next set and « Valider » (36 pt, like the rest buttons) on a single line.
 struct SessionIslandBottom: View {
     let state: SessionActivityModel
 
@@ -328,7 +328,7 @@ struct SessionIslandBottom: View {
     }
 }
 
-/// À gauche de la Dynamic Island compacte : l'anneau des séries et « 4/15 », ou l'haltère sans série prévue.
+/// Leading side of the compact Dynamic Island: the sets ring and « 4/15 », or the dumbbell with no planned set.
 struct SessionCompactLeading: View {
     let state: SessionActivityModel
 
@@ -359,7 +359,7 @@ struct SessionCompactLeading: View {
     }
 }
 
-/// À droite de la Dynamic Island compacte : le temps restant du repos, ou la durée écoulée.
+/// Trailing side of the compact Dynamic Island: the remaining rest time, or the elapsed time.
 struct SessionCompactTime: View {
     let state: SessionActivityModel
 
@@ -373,7 +373,7 @@ struct SessionCompactTime: View {
     }
 }
 
-/// La Dynamic Island minimale : l'anneau du repos, l'anneau des séries hors repos, ou l'icône sans série prévue.
+/// The minimal Dynamic Island: the rest ring, the sets ring outside rest, or the icon with no planned set.
 struct SessionMinimalView: View {
     let state: SessionActivityModel
 

@@ -1,4 +1,4 @@
-/// Les identifiants d'accessibilité des éléments que les tests d'interface lisent.
+/// The accessibility identifiers of the elements the UI tests read.
 public enum LiveSessionIdentifiers {
     public static let resumeBanner = "live.resumeBanner"
     public static let resumeButton = "live.resume"
@@ -15,7 +15,7 @@ public enum LiveSessionIdentifiers {
     public static let restMinus30 = "live.rest.minus30"
     public static let restPlus30 = "live.rest.plus30"
     public static let restSkip = "live.rest.skip"
-    /// L'anneau du bandeau, qui ouvre le minuteur en plein écran, et le bouton « agrandir » à côté.
+    /// The banner ring, which opens the full-screen timer, and the « agrandir » button next to it.
     public static let restRing = "live.rest.ring"
     public static let restExpand = "live.rest.expand"
     public static let restFullScreen = "live.restFull"
@@ -31,7 +31,7 @@ public enum LiveSessionIdentifiers {
     public static let recapHealthContinue = "recap.health.continue"
     public static let recapRPE = "recap.rpe"
 
-    /// « live.exercise.0.set.1.check » : la coche de la deuxième série du premier exercice.
+    /// « live.exercise.0.set.1.check »: the checkmark of the second set of the first exercise.
     public static func check(exercise: Int, set: Int) -> String { setField(exercise, set, "check") }
     public static func weight(exercise: Int, set: Int) -> String { setField(exercise, set, "weight") }
     public static func reps(exercise: Int, set: Int) -> String { setField(exercise, set, "reps") }

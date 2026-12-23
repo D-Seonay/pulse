@@ -2,7 +2,7 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Les temps par kilomètre d'une course, le dernier kilomètre partiel compris (spec V2a §4.5). Chaque ligne est dite en entier :
+/// The splits per kilometer of a run, the last partial kilometer included (spec V2a §4.5). Each row is read in full:
 /// « Kilomètre 3, 5 minutes 32 secondes ».
 public struct RunSplitsList: View {
     private let splits: [RunSplit]
@@ -23,7 +23,7 @@ public struct RunSplitsList: View {
         }
     }
 
-    /// Côte à côte, l'un sous l'autre aux tailles de texte d'accessibilité.
+    /// Side by side, one under the other at accessibility text sizes.
     private func row(_ split: RunSplit) -> some View {
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))

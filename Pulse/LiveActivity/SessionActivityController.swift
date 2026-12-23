@@ -3,9 +3,9 @@ import Foundation
 import PulseDomain
 import PulseLiveActivity
 
-/// La Live Activity de la séance au-dessus d'ActivityKit (spec M4 §15.3). Elle ne garde rien : les activités en cours sont relues
-/// dans `Activity.activities`, qui survit à un arrêt forcé de l'app. Un refus du système (Live Activities désactivées) laisse la
-/// séance sans activité.
+/// The session's Live Activity on top of ActivityKit (spec M4 §15.3). It keeps nothing: the activities in progress are reread from
+/// `Activity.activities`, which survives a force quit of the app. A system refusal (Live Activities disabled) leaves the session
+/// without an activity.
 struct SessionActivityController: SessionActivityControlling {
     func start(_ state: SessionActivityState) async {
         do {
@@ -15,7 +15,7 @@ struct SessionActivityController: SessionActivityControlling {
         }
     }
 
-    /// Met à jour l'activité de la séance ; sans elle (fermée par l'utilisateur ou par le système), rien.
+    /// Updates the session's activity; without one (closed by the user or the system), nothing.
     func update(_ state: SessionActivityState) async {
         let content = Self.content(for: state)
         for activity in Activity<PulseSessionAttributes>.activities where activity.attributes.sessionID == state.sessionID {
@@ -23,7 +23,7 @@ struct SessionActivityController: SessionActivityControlling {
         }
     }
 
-    /// Il n'y a qu'une séance en cours : terminer son activité, c'est les terminer toutes.
+    /// There is only one session in progress: ending its activity means ending them all.
     func end() async {
         await endAll(except: nil)
     }
@@ -45,7 +45,7 @@ struct SessionActivityController: SessionActivityControlling {
     }
 
     private static func content(for state: SessionActivityState) -> ActivityContent<PulseSessionAttributes.ContentState> {
-        // À la fin du repos, l'activité devient périmée : l'écran verrouillé repasse hors repos sans attendre l'app.
+        // When the rest ends, the activity becomes stale: the Lock Screen goes back to non-rest without waiting for the app.
         ActivityContent(state: contentState(for: state), staleDate: state.restEndsAt)
     }
 }

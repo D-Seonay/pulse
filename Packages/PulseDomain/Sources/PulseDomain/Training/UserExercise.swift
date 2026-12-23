@@ -1,6 +1,6 @@
 import Foundation
 
-/// Exercice créé par l'utilisateur, champs minimaux de la spec V1 §5.4. Stocké et synchronisé.
+/// An exercise created by the user, minimal fields of the V1 spec §5.4. Stored and synced.
 public struct UserExercise: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var name: String

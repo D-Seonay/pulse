@@ -1,31 +1,31 @@
 import Foundation
 
-/// L'illustration d'un exercice (#183) : une silhouette de profil (ou de face) dessinée en code, qui va d'une pose de départ à
-/// une pose d'arrivée, et un peu de matériel. Plusieurs exercices partagent une illustration : le matériel tenu en main se
-/// déduit de l'`Equipment` de l'exercice, la pose ne dit que où il se tient (`load`).
+/// An exercise's illustration (#183): a figure in profile (or from the front) drawn in code, going from a start pose to an end
+/// pose, with a bit of equipment. Several exercises share an illustration: the equipment held in the hand is derived from the
+/// exercise's `Equipment`, the pose only says where it is held (`load`).
 ///
-/// Les coordonnées vivent dans une toile de `PoseCanvas.width` × `PoseCanvas.height`, y vers le bas ; les angles sont en
-/// degrés, absolus : 0 vers la droite, 90 vers le bas. La silhouette regarde à droite ; allongée sur le dos, elle a la tête
-/// à gauche, sur le ventre la tête à droite (jamais en miroir, pour que les articulations plient du bon côté).
+/// Coordinates live in a canvas of `PoseCanvas.width` × `PoseCanvas.height`, y pointing down; angles are in degrees, absolute:
+/// 0 to the right, 90 downward. The figure faces right; lying on the back it has its head on the left, lying on the front its
+/// head on the right (never mirrored, so the joints bend the right way).
 public struct ExerciseIllustration: Sendable, Equatable, Codable, Identifiable {
     public var id: String
     public var view: PoseView
-    /// L'articulation posée en `at` à chaque image : le pied au sol pour un squat, la main sur la barre pour une traction.
+    /// The joint placed at `at` in every frame: the foot on the floor for a squat, the hand on the bar for a pull-up.
     public var anchor: PoseJoint
-    /// La ligne du sol, en y.
+    /// The floor line, in y.
     public var floor: Double
     public var start: PoseKeyframe
     public var end: PoseKeyframe
-    /// Où se tient la charge de l'exercice (barre, haltère, poignée de poulie ou de machine) ; vide pour le poids du corps.
+    /// Where the exercise's load is held (bar, dumbbell, cable or machine handle); empty for bodyweight.
     public var load: [PosePointSpec]
-    /// Les poulies (ou accroches d'élastique) d'où partent les câbles : la charge n relie la poulie n, ou la dernière.
+    /// The pulleys (or band anchors) the cables start from: load n connects to pulley n, or to the last one.
     public var cables: [PosePoint]
-    /// L'axe du bras de levier d'une machine, relié à la charge.
+    /// The axis of a machine's lever arm, connected to the load.
     public var pivot: PosePoint?
     public var props: [IllustrationProp]
-    /// Faux pour une vue où les jambes ne se voient pas (allongé vu depuis les pieds).
+    /// False for a view where the legs are not visible (lying, seen from the feet).
     public var showsLegs: Bool
-    /// Ce que fait le mouvement, lu par VoiceOver.
+    /// What the movement does, read by VoiceOver.
     public var description: LocalizedText
 
     public init(id: String, view: PoseView = .side, anchor: PoseJoint = .hip, floor: Double = PoseCanvas.defaultFloor,
@@ -62,7 +62,7 @@ public struct ExerciseIllustration: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
-/// Le fichier `exercise-illustrations.json` entier.
+/// The whole `exercise-illustrations.json` file.
 public struct IllustrationCatalog: Sendable, Equatable, Codable {
     public var schemaVersion: Int
     public var illustrations: [ExerciseIllustration]
@@ -73,21 +73,21 @@ public struct IllustrationCatalog: Sendable, Equatable, Codable {
     }
 }
 
-/// La toile des illustrations : 100 × 80, sol à 78 par défaut.
+/// The illustration canvas: 100 × 80, floor at 78 by default.
 public enum PoseCanvas {
     public static let width = 100.0
     public static let height = 80.0
     public static let defaultFloor = 78.0
 }
 
-/// De profil (le cas courant) ou de face (élévations latérales, abductions, planche latérale).
+/// In profile (the usual case) or from the front (lateral raises, abductions, side plank).
 public enum PoseView: String, Sendable, Codable, CaseIterable {
     case side
     case front
 }
 
-/// Les articulations nommées. De profil, `…Near` est le membre côté spectateur, `…Far` celui de derrière ; de face, `…Near`
-/// est à gauche de l'écran.
+/// The named joints. In profile, `…Near` is the limb on the viewer's side, `…Far` the one behind; from the front, `…Near` is on
+/// the left of the screen.
 public enum PoseJoint: String, Sendable, Codable, CaseIterable {
     case hip
     case hipNear
@@ -110,7 +110,7 @@ public enum PoseJoint: String, Sendable, Codable, CaseIterable {
     case toeFar
 }
 
-/// Un point de la toile, écrit `[x, y]` dans le JSON.
+/// A point of the canvas, written `[x, y]` in the JSON.
 public struct PosePoint: Sendable, Equatable, Codable {
     public var x: Double
     public var y: Double
@@ -133,10 +133,10 @@ public struct PosePoint: Sendable, Equatable, Codable {
     }
 }
 
-/// Un point fixe de la toile (`[x, y]`), une articulation (`"handNear"`), ou une articulation décalée
-/// (`{"joint": "hip", "along": 2, "across": -4, "dx": 0, "dy": 1}`) : `along` suit le segment qui finit à l'articulation (le tronc
-/// pour la hanche, le cou et les épaules), `across` part à sa droite quand on le suit (l'avant du tronc), `dx` et `dy` suivent
-/// les axes de la toile.
+/// A fixed point of the canvas (`[x, y]`), a joint (`"handNear"`), or an offset joint
+/// (`{"joint": "hip", "along": 2, "across": -4, "dx": 0, "dy": 1}`): `along` follows the segment that ends at the joint (the torso
+/// for the hip, the neck and the shoulders), `across` goes to its right when following it (the front of the torso), `dx` and `dy`
+/// follow the canvas axes.
 public enum PosePointSpec: Sendable, Equatable, Codable {
     case fixed(PosePoint)
     case joint(PoseJoint, PoseOffset = PoseOffset())
@@ -180,7 +180,7 @@ public enum PosePointSpec: Sendable, Equatable, Codable {
     }
 }
 
-/// Le décalage d'un point accroché à une articulation : le long du segment, en travers, puis sur les axes de la toile.
+/// The offset of a point attached to a joint: along the segment, across it, then along the canvas axes.
 public struct PoseOffset: Sendable, Equatable {
     public var along: Double
     public var across: Double
@@ -195,8 +195,8 @@ public struct PoseOffset: Sendable, Equatable {
     }
 }
 
-/// Un élément du décor : un coussin (banc, siège, dossier, boudin), un trait (cadre de machine, pieds de banc, barre),
-/// un cercle (rouleau, ballon) ou un disque plein (barre de traction vue de bout). Derrière la silhouette, sauf `front`.
+/// A scenery element: a pad (bench, seat, backrest, bolster), a line (machine frame, bench legs, bar), a circle (roller, ball)
+/// or a filled disc (pull-up bar seen end-on). Behind the figure, except `front`.
 public struct IllustrationProp: Sendable, Equatable, Codable {
     public enum Kind: String, Sendable, Codable, CaseIterable {
         case pad
@@ -208,7 +208,7 @@ public struct IllustrationProp: Sendable, Equatable, Codable {
     public var kind: Kind
     public var from: PosePointSpec
     public var to: PosePointSpec?
-    /// L'épaisseur d'un coussin ou le rayon d'un cercle.
+    /// The thickness of a pad or the radius of a circle.
     public var size: Double?
     public var front: Bool
 

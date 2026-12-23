@@ -1,7 +1,7 @@
 import PulseDomain
 
 extension TrainingLevel {
-    /// Incréments de charge par défaut, en kg, pour le haut et le bas du corps.
+    /// Default load increments, in kg, for the upper and lower body.
     public var defaultIncrementsKg: (upper: Double, lower: Double) {
         switch self {
         case .beginner, .intermediate: (upper: 2.5, lower: 5)
@@ -9,8 +9,8 @@ extension TrainingLevel {
         }
     }
 
-    /// Les mêmes incréments dans l'unité du profil, en kilos : en livres, 5 et 10 lb (2,5 et 5 lb pour un niveau avancé), pour
-    /// que la progression ajoute des livres rondes.
+    /// The same increments in the profile's unit, in kilos: in pounds, 5 and 10 lb (2.5 and 5 lb for an advanced level), so
+    /// that progression adds round pounds.
     public func defaultIncrementsKg(in unit: WeightUnit) -> (upper: Double, lower: Double) {
         WeightUnitDefaults.incrementsKg(advanced: self == .advanced, in: unit)
     }

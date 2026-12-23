@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le rappel de check-in dans les notifications des Paramètres.
+/// The check-in reminder in the Settings notifications.
 extension SettingsModelTests {
     private func checkInService(store: InMemoryCheckInReminderStore,
                                 scheduler: StubCheckInReminderScheduler) -> CheckInReminderService {

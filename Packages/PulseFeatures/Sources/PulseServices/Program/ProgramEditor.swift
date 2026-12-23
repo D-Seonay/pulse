@@ -1,15 +1,15 @@
 import Foundation
 import PulseDomain
 
-/// Modifie un programme sans l'enregistrer : chaque fonction rend une copie dont `updatedAt` vaut `now`.
-/// `sessionsPerWeek` est toujours recalculé depuis la semaine type.
+/// Edits a program without saving it: each function returns a copy whose `updatedAt` is `now`.
+/// `sessionsPerWeek` is always recomputed from the template week.
 public enum ProgramEditor {
     public static func emptyProgram(name: String, now: Date) -> Program {
         Program(name: name, sessionsPerWeek: 0, weekLayout: [UUID?](repeating: nil, count: Weekday.allCases.count),
                 days: [], createdAt: now, updatedAt: now)
     }
 
-    /// Place `dayID` (ou un repos, si `nil`) sur `weekday`. Un jour inconnu du programme laisse tout inchangé.
+    /// Puts `dayID` (or a rest day, if `nil`) on `weekday`. A day the program does not know leaves everything unchanged.
     public static func assign(_ dayID: UUID?, to weekday: Weekday, in program: Program, now: Date) -> Program {
         if let dayID, !program.days.contains(where: { $0.id == dayID }) { return program }
         var result = program
@@ -18,7 +18,7 @@ public enum ProgramEditor {
         return finished(result, now: now)
     }
 
-    /// Ajoute un jour de musculation en fin de programme.
+    /// Adds a strength day at the end of the program.
     public static func addDay(named name: String, exercises: [RoutineExercise], to program: Program,
                               now: Date) -> (program: Program, dayID: UUID) {
         var result = program
@@ -27,7 +27,7 @@ public enum ProgramEditor {
         return (finished(result, now: now), day.id)
     }
 
-    /// Ajoute un jour de course en fin de programme : sans autre précision, une sortie facile de 30 min, prête à courir.
+    /// Adds a run day at the end of the program: with no other detail, an easy 30 min run, ready to go.
     public static func addRunDay(type: RunType = RunDayRules.defaultType, goal: RunGoal? = nil, to program: Program,
                                  now: Date) -> (program: Program, dayID: UUID) {
         var result = program
@@ -36,7 +36,7 @@ public enum ProgramEditor {
         return (finished(result, now: now), day.id)
     }
 
-    /// Remplace le jour de même identifiant, à sa place. Un jour inconnu laisse tout inchangé.
+    /// Replaces the day with the same identifier, in place. An unknown day leaves everything unchanged.
     public static func replaceDay(_ day: RoutineDay, in program: Program, now: Date) -> Program {
         guard let index = program.days.firstIndex(where: { $0.id == day.id }) else { return program }
         var result = program
@@ -44,7 +44,7 @@ public enum ProgramEditor {
         return finished(result, now: now)
     }
 
-    /// Retire le jour du programme et de la semaine type, puis renumérote les autres.
+    /// Removes the day from the program and from the template week, then renumbers the others.
     public static func removeDay(id: UUID, from program: Program, now: Date) -> Program {
         var result = program
         result.days.removeAll { $0.id == id }
@@ -52,7 +52,7 @@ public enum ProgramEditor {
         return finished(result, now: now)
     }
 
-    /// Copie le jour en fin de programme, nommé « … (copie) » et avec de nouveaux identifiants.
+    /// Copies the day to the end of the program, named « … (copie) » and with new identifiers.
     public static func duplicateDay(id: UUID, in program: Program, now: Date) -> Program {
         guard let source = program.days.first(where: { $0.id == id }) else { return program }
         var copy = source
@@ -68,7 +68,7 @@ public enum ProgramEditor {
         return finished(result, now: now)
     }
 
-    /// Renomme le programme ; un nom vide laisse l'ancien.
+    /// Renames the program; an empty name keeps the old one.
     public static func rename(_ program: Program, to name: String, now: Date) -> Program {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         var result = program
@@ -76,14 +76,14 @@ public enum ProgramEditor {
         return finished(result, now: now)
     }
 
-    /// Organise le programme en bloc (#247), ou le retire avec `nil`. La durée est ramenée de 4 à 8 semaines.
+    /// Organizes the program into a block (#247), or removes it with `nil`. The duration is clamped to 4 to 8 weeks.
     public static func setBlock(_ block: TrainingBlock?, in program: Program, now: Date) -> Program {
         var result = program
         result.block = block.map { TrainingBlock(weeks: $0.weeks, startDayKey: $0.startDayKey) }
         return finished(result, now: now)
     }
 
-    /// La semaine type ramenée à 7 entrées, lundi à dimanche.
+    /// The template week reduced to 7 entries, Monday to Sunday.
     private static func week(of program: Program) -> [UUID?] {
         let count = Weekday.allCases.count
         return Array((program.weekLayout + [UUID?](repeating: nil, count: count)).prefix(count))

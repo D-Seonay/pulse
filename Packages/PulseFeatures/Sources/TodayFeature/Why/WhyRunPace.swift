@@ -2,10 +2,10 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// La ligne de l'écran « Pourquoi » qui dit l'allure cible de la course du jour et d'où elle vient : « Allure cible 6:10–6:40
-/// /km », « D'après ton 5 km en 24:30 du 12 nov. ». Une fonction pure.
+/// The line of the « Pourquoi » screen that gives the target pace of today's run and where it comes from:
+/// « Allure cible 6:10–6:40 /km », « D'après ton 5 km en 24:30 du 12 nov. ». A pure function.
 enum WhyRunPace {
-    /// La ligne de la cible ; en fatigue modérée, le détail dit aussi le glissement de 10 s/km.
+    /// The target line; with moderate fatigue, the detail also says the shift of 10 s/km.
     static func change(_ target: RunPaceTarget, calendar: Calendar) -> WhyContent.Change {
         var detail = source(target.source, calendar: calendar, spoken: false)
         var spoken = source(target.source, calendar: calendar, spoken: true)
@@ -19,8 +19,8 @@ enum WhyRunPace {
                                  spokenTitle: SessionCardState.paceText(target, spoken: true))
     }
 
-    /// « D'après ton 5 km en 24:30 du 12 nov. », « D'après ta sortie de 7,2 km en 41:10 du 3 déc. » ; `spoken` : le temps et la
-    /// date en toutes lettres (« 24 minutes 30 », « 12 novembre »).
+    /// « D'après ton 5 km en 24:30 du 12 nov. », « D'après ta sortie de 7,2 km en 41:10 du 3 déc. »; `spoken`: the time and the
+    /// date spelled out (« 24 minutes 30 », « 12 novembre »).
     static func source(_ effort: RunPaceEffort, calendar: Calendar, spoken: Bool) -> String {
         let seconds = Int(effort.seconds.rounded())
         let time = spoken ? PulseSpoken.duration(seconds: seconds) : clock(seconds)
@@ -36,11 +36,11 @@ enum WhyRunPace {
             String(localized: "D'après ta sortie de \(distanceText(effort.meters, spoken: spoken)) en \(time) du \(date)",
                    bundle: .module)
         }
-        // « 12 nov. » finit déjà par un point : la phrase n'en prend pas un second.
+        // « 12 nov. » already ends with a period: the sentence does not take a second one.
         return sentence.hasSuffix(".") ? sentence : sentence + "."
     }
 
-    /// « 7,2 km », ou « 7,2 kilomètres » à l'oral ; en miles dans une région en miles.
+    /// « 7,2 km », or « 7,2 kilomètres » when spoken; in miles in a region that uses miles.
     private static func distanceText(_ meters: Double, spoken: Bool) -> String {
         spoken ? PulseSpoken.kilometres(meters / 1_000) : PulseUnits.current.distance(meters: meters, maxFractionDigits: 1)
     }

@@ -2,7 +2,7 @@
 import PulseDomain
 import Testing
 
-/// L'exemple de l'écran de bienvenue : un score de fatigue modérée, la catégorie où le moteur allège vraiment une séance.
+/// The welcome screen example: a moderate fatigue score, the category where the engine really lightens a session.
 struct OnboardingWelcomeExampleTests {
     @Test func theExampleIsADayTheEngineLightens() {
         #expect(WelcomeExample.category == .moderateFatigue)

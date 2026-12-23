@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V13 avec un complément d'avant la dose selon le poids (#182) : à l'ouverture en V14, le complément reste, se relit
-/// en dose fixe avec sa dose, puis accepte un ratio par kilo.
+/// A V13 store with a supplement from before dose by weight (#182): on opening in V14, the supplement stays, reads back
+/// as a fixed dose with its dose, then accepts a per-kilo ratio.
 @Test func v13StoreOpensAsV14WithAFixedDoseSupplement() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -44,7 +44,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

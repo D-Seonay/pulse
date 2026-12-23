@@ -1,11 +1,11 @@
 import Foundation
 
-/// Une ligne « une par jour civil » : score, check-in, journal ou lecture de nuit.
+/// A « une par jour civil » row: score, check-in, journal or night reading.
 protocol DayKeyedRow: AnyObject {
     var day: Date { get }
     var dayKey: String? { get set }
     var updatedAt: Date { get }
-    /// Départage deux lignes écrites au même instant, de la même façon sur tous les appareils.
+    /// Breaks a tie between two rows written at the same instant, the same way on every device.
     var tieBreaker: String { get }
 }
 
@@ -25,10 +25,10 @@ extension StoredRecoveryReading: DayKeyedRow {
     var tieBreaker: String { String(day.timeIntervalSinceReferenceDate) }
 }
 
-/// Deux appareils, ou un voyage, peuvent laisser plusieurs lignes pour un même jour civil : la plus récente fait foi.
+/// Two devices, or a trip, can leave several rows for the same civil day: the most recent one is authoritative.
 enum DayRows {
-    /// Les lignes par jour civil, la plus récente d'abord (`updatedAt`, puis `tieBreaker`). `guesses` faux : sans les lignes
-    /// dont le jour n'est qu'estimé (`DayKey.exact` nul), pour enregistrer une clé ou retirer un doublon sans se tromper de jour.
+    /// The rows by civil day, most recent first (`updatedAt`, then `tieBreaker`). `guesses` false: without the rows whose day is
+    /// only a guess (`DayKey.exact` nil), to record a key or remove a duplicate without getting the day wrong.
     static func byDay<Row: DayKeyedRow>(_ rows: [Row], calendar: Calendar, guesses: Bool = true) -> [String: [Row]] {
         var groups: [String: [Row]] = [:]
         for row in rows {
@@ -43,7 +43,7 @@ enum DayRows {
         return groups
     }
 
-    /// La plus récente de chaque jour civil, triées par jour (une clé « 2026-11-27 » se trie comme sa date).
+    /// The most recent row of each civil day, sorted by day (a key « 2026-11-27 » sorts like its date).
     static func latest<Row: DayKeyedRow>(_ rows: [Row], calendar: Calendar) -> [(key: String, row: Row)] {
         byDay(rows, calendar: calendar).compactMap { key, group in group.first.map { (key: key, row: $0) } }
             .sorted { $0.key < $1.key }

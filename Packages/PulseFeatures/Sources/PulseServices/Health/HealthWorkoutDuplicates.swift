@@ -1,23 +1,23 @@
 import Foundation
 import PulseDomain
 
-/// Un entraînement écrit dans Apple Santé par deux apps (#198) : une sortie Garmin que Garmin Connect et Strava y écrivent
-/// chacune a deux identifiants Apple Santé, et l'import par identifiant en faisait deux séances (charge, compte de la semaine et
-/// règles anti-interférence doublés). Un seul des deux est gardé.
+/// A workout written in Apple Health by two apps (#198): a Garmin outing that Garmin Connect and Strava each write there
+/// has two Apple Health identifiers, and the import by identifier made two sessions of it (load, week count and
+/// anti-interference rules doubled). Only one of the two is kept.
 ///
-/// Deux entraînements sont le même quand ils sont de sources différentes, de même type (course, vélo, ou même famille pour les
-/// autres), et que leur temps commun couvre au moins la moitié du plus court : la règle de `RunDuplicates`. Le choix est prudent :
-/// - deux vraies séances, même rapprochées, ne se chevauchent pas : un échauffement puis la sortie restent deux séances ;
-/// - une même source n'écrit pas deux fois la même séance : ses entraînements ne fusionnent jamais entre eux ;
-/// - une source inconnue ne fusionne avec rien ;
-/// - un entraînement dont la séance porte une saisie de l'utilisateur (`isProtected`) n'est jamais retiré.
+/// Two workouts are the same when they come from different sources, of the same type (run, ride, or same family for the
+/// others), and their common time covers at least half of the shorter one: the rule of `RunDuplicates`. The choice is careful:
+/// - two real sessions, even close together, do not overlap: a warm-up then the outing stay two sessions;
+/// - one source does not write the same session twice: its workouts never merge with each other;
+/// - an unknown source merges with nothing;
+/// - a workout whose session carries user input (`isProtected`) is never removed.
 enum HealthWorkoutDuplicates {
-    /// Part de la durée du plus court des deux entraînements que le temps commun doit couvrir.
+    /// Share of the shorter workout's duration that the common time must cover.
     static let minimumOverlap = RunDuplicates.minimumOverlap
 
-    /// Les entraînements à garder, dans l'ordre reçu. Parmi des doubles reste celui qui porte la distance et la fréquence
-    /// cardiaque, puis le plus long, puis le plus tôt commencé : le choix ne dépend pas de l'ordre de lecture. Un entraînement
-    /// n'est retiré que face à un entraînement gardé : une chaîne A–B–C où A et C ne se chevauchent pas garde A et C.
+    /// The workouts to keep, in the order received. Among duplicates, the one that carries distance and heart rate
+    /// stays, then the longest, then the earliest started: the choice does not depend on read order. A workout
+    /// is only removed against a kept workout: a chain A-B-C where A and C do not overlap keeps A and C.
     static func resolve(_ samples: [CachedHealthSample],
                         isProtected: (CachedHealthSample) -> Bool = { _ in false }) -> [CachedHealthSample] {
         guard samples.count > 1 else { return samples }
@@ -51,7 +51,7 @@ enum HealthWorkoutDuplicates {
         return (lhs.healthKitUUID ?? lhs.id.uuidString) < (rhs.healthKitUUID ?? rhs.id.uuidString)
     }
 
-    /// Ce que l'entraînement porte : la distance et la fréquence cardiaque moyenne, un point chacune.
+    /// What the workout carries: the distance and the average heart rate, one point each.
     private static func richness(_ sample: CachedHealthSample) -> Int {
         ((sample.distanceMeters ?? 0) > 0 ? 1 : 0) + (sample.averageHeartRate != nil ? 1 : 0)
     }

@@ -3,11 +3,11 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Ce que VoiceOver dit du graphique de sommeil de Stats : le résumé de la période et chaque barre.
+/// What VoiceOver says about the Stats sleep chart: the period summary and each bar.
 extension StatsText {
     /// « Sommeil, 30 jours : 7 heures 12 minutes en moyenne, profond 19 %, léger 58 %, paradoxal 23 %, nuit la plus courte
-    /// 5 heures 30 minutes le 3 novembre, nuit la plus longue 9 heures le 5 novembre. » Sans phases connues sur la période,
-    /// seule la part de profond est dite, comme la tuile « Sommeil moyen ».
+    /// 5 heures 30 minutes le 3 novembre, nuit la plus longue 9 heures le 5 novembre. » With no known stages in the period,
+    /// only the deep share is spoken, like the « Sommeil moyen » tile.
     static func sleepSummary(points: [SleepPoint], deepShare: Double?, stageShares: StageShares?, period: StatsPeriod,
                              calendar: Calendar) -> String {
         let title = period.title
@@ -26,16 +26,16 @@ extension StatsText {
         return text + "."
     }
 
-    /// « profond 19 %, léger 58 %, paradoxal 23 % » (plus « sans phase 2 % » s'il y en a), dans l'ordre d'empilement des
-    /// barres ; « profond 19 % » sans phases connues ; rien sans part à dire.
+    /// « profond 19 %, léger 58 %, paradoxal 23 % » (plus « sans phase 2 % » if there is one), in the stacking order of the
+    /// bars; « profond 19 % » with no known stages; nothing with no share to say.
     static func sleepSharesSpoken(deepShare: Double?, stageShares: StageShares?) -> String? {
         let parts = sleepShareParts(deepShare: deepShare, stageShares: stageShares, order: [.deep, .core, .rem, .asleepUnspecified])
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
-    /// Les parts de sommeil à dire ou écrire, dans `order` : « profond 19 % », « léger 58 % »… Une part n'y figure que si elle
-    /// s'arrondit au-dessus de 0 %, le seuil de la légende du graphique qui ne nomme que les tranches dessinées : une source
-    /// sans paradoxal ne fait pas dire « paradoxal 0 % ». Sans phases connues, seule la part de profond.
+    /// The sleep shares to speak or write, in `order`: « profond 19 % », « léger 58 % »… A share is included only if it rounds
+    /// above 0%, the threshold of the chart legend, which names only the slices drawn: a source with no REM does not make it
+    /// say « paradoxal 0 % ». With no known stages, only the deep share.
     static func sleepShareParts(deepShare: Double?, stageShares: StageShares?, order: [SleepStage]) -> [String] {
         let values: [(SleepStage, Double)] = if let shares = stageShares {
             order.compactMap { stage in share(of: stage, in: shares).map { (stage, $0) } }
@@ -78,7 +78,7 @@ extension StatsText {
         }
     }
 
-    /// « Nuit du 12 novembre » et « 7 heures 12 minutes, dont 1 heure 20 minutes de sommeil profond ».
+    /// « Nuit du 12 novembre » and « 7 heures 12 minutes, dont 1 heure 20 minutes de sommeil profond ».
     static func sleepPointSpoken(point: SleepPoint, bucket: StatsBucket, calendar: Calendar) -> (label: String, value: String) {
         var value = durationSpoken(minutes: point.asleepMinutes)
         if point.hasStages {

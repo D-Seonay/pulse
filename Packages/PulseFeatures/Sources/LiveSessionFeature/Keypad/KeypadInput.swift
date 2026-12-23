@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// La saisie du clavier numérique intégré (spec M4 §14.4) : un tampon texte à la française, sans clavier système. Une machine
-/// pure : chaque touche rend la valeur du tampon, `nil` quand il est vide.
+/// The input of the built-in numeric keypad (spec M4 §14.4): a text buffer in the French style, with no system keyboard. A pure
+/// machine: each key returns the buffer value, `nil` when it is empty.
 ///
-/// Une durée se tape comme sur un minuteur (issue #153) : les chiffres entrent par la droite et le « : » se place tout seul,
-/// 1, 3 puis 0 donnent « 1:30 », soit 90 secondes. Les deux derniers chiffres sont les secondes : « 0:90 » vaut 90 secondes.
+/// A duration is typed like on a timer (issue #153): digits enter from the right and the « : » places itself, 1, 3 then 0 give
+/// « 1:30 », that is 90 seconds. The last two digits are the seconds: « 0:90 » is 90 seconds.
 ///
-/// Une charge se tape dans l'unité affichée (kilos ou livres, `units`) : le tampon, le pas −/+ et l'arrondi sont dans cette
-/// unité, la valeur rendue est en kilos, comme elle est stockée.
+/// A load is typed in the displayed unit (kilograms or pounds, `units`): the buffer, the −/+ step and the rounding are in that unit,
+/// the returned value is in kilograms, as it is stored.
 public struct KeypadInput: Sendable, Equatable {
     public enum Key: Sendable, Equatable {
         case digit(Int)
@@ -17,26 +17,26 @@ public struct KeypadInput: Sendable, Equatable {
         case delete
         case minus
         case plus
-        /// « Suivant » ne change pas le tampon : le modèle de séance déplace le champ.
+        /// « Suivant » does not change the buffer: the session model moves the field.
         case next
     }
 
-    /// Le pas de la charge est arrondi au quart de l'unité affichée (quart de kilo, quart de livre).
+    /// The load step is rounded to a quarter of the displayed unit (quarter kilo, quarter pound).
     static let weightGranularity = 0.25
     static let repsStep = 1.0
     static let secondsStep = 5.0
-    /// Le pas −/+ d'une distance : un dixième de kilomètre (ou de mile).
+    /// The −/+ step of a distance: a tenth of a kilometer (or of a mile).
     static let distanceStep = 0.1
-    /// Une durée tient en quatre chiffres : 99:59 au plus.
+    /// A duration fits in four digits: 99:59 at most.
     static let durationDigits = 4
 
     public let field: KeypadField.Kind
-    /// L'incrément de l'exercice, en kilos.
+    /// The exercise increment, in kilograms.
     public let increment: Double
-    /// Les unités de la saisie : la charge se tape en kilos ou en livres.
+    /// The input units: the load is typed in kilograms or pounds.
     public let units: PulseUnits
     public private(set) var text = ""
-    /// Vrai juste après `start(with:)` et un pas −/+ : le chiffre suivant remplace la valeur au lieu de s'y ajouter.
+    /// True right after `start(with:)` and a −/+ step: the next digit replaces the value instead of being appended.
     private var replacesOnNextKey = false
 
     public init(field: KeypadField.Kind, increment: Double, units: PulseUnits = .current) {
@@ -45,8 +45,8 @@ public struct KeypadInput: Sendable, Equatable {
         self.units = units
     }
 
-    /// Ouvre le champ sur sa valeur actuelle (en kilos pour une charge), qui s'efface au premier chiffre. Une charge s'affiche
-    /// dans l'unité de la saisie, arrondie comme à l'écran : 61,23 kg s'ouvrent sur « 135 » en livres.
+    /// Opens the field on its current value (in kilograms for a load), which is cleared at the first digit. A load is displayed in the
+    /// input unit, rounded as on screen: 61.23 kg opens on « 135 » in pounds.
     public mutating func start(with value: Double?) {
         let shown: Double? = switch field {
         case .weight: value.map { units.editableWeight(kilograms: $0) }
@@ -57,13 +57,12 @@ public struct KeypadInput: Sendable, Equatable {
         replacesOnNextKey = value != nil
     }
 
-    /// Le pas −/+ dans l'unité affichée : l'incrément de l'exercice converti (`PulseUnits.displayedIncrement`), une répétition,
-    /// cinq secondes.
+    /// The −/+ step in the displayed unit: the exercise increment converted (`PulseUnits.displayedIncrement`), one rep, five seconds.
     public var displayedStep: Double {
         stepSize
     }
 
-    /// Applique la touche et rend la valeur du tampon, en kilos pour une charge.
+    /// Applies the key and returns the buffer value, in kilograms for a load.
     @discardableResult
     public mutating func apply(_ key: Key) -> Double? {
         switch key {
@@ -84,8 +83,7 @@ public struct KeypadInput: Sendable, Equatable {
         return value
     }
 
-    /// La valeur du tampon ; `nil` s'il est vide. Pour une durée, en secondes ; pour une charge, en kilos ; pour une distance, en
-    /// mètres.
+    /// The buffer value; `nil` if empty. For a duration, in seconds; for a load, in kilograms; for a distance, in meters.
     public var value: Double? {
         guard let displayed = displayedValue else { return nil }
         switch field {
@@ -95,19 +93,19 @@ public struct KeypadInput: Sendable, Equatable {
         }
     }
 
-    /// La valeur du tampon telle qu'elle est tapée : une charge dans l'unité affichée.
+    /// The buffer value as typed: a load in the displayed unit.
     public var displayedValue: Double? {
         if field == .duration { return Self.durationSeconds(text).map(Double.init) }
         return text.isEmpty ? nil : Double(text.replacingOccurrences(of: ",", with: "."))
     }
 
-    /// « 1:30 » pour 90 secondes, « 0:05 » pour 5 : minutes, puis secondes sur deux chiffres, comme « Précédent » et
-    /// « Dernière fois » (`SetDurationText`).
+    /// « 1:30 » for 90 seconds, « 0:05 » for 5: minutes, then seconds on two digits, like « Précédent » and « Dernière fois »
+    /// (`SetDurationText`).
     public static func durationText(seconds: Int) -> String {
         SetDurationText.clock(seconds: seconds)
     }
 
-    /// Les secondes d'une durée tapée : « 1:30 » et « 0:90 » font 90, « 45 » fait 45 ; `nil` vide ou illisible.
+    /// The seconds of a typed duration: « 1:30 » and « 0:90 » give 90, « 45 » gives 45; `nil` if empty or unreadable.
     public static func durationSeconds(_ text: String) -> Int? {
         let parts = text.split(separator: ":", omittingEmptySubsequences: false)
         switch parts.count {
@@ -119,12 +117,12 @@ public struct KeypadInput: Sendable, Equatable {
         }
     }
 
-    /// Les chiffres d'une durée tapée, sans le « : » ni les zéros de tête : « 1:30 » → « 130 ».
+    /// The digits of a typed duration, without the « : » or leading zeros: « 1:30 » → « 130 ».
     private static func digits(of text: String) -> String {
         String(text.filter(\.isNumber).drop { $0 == "0" })
     }
 
-    /// Les chiffres d'une durée, mis en forme de minuteur : « 130 » → « 1:30 », « 5 » → « 0:05 », rien → vide.
+    /// The digits of a duration, formatted as a timer: « 130 » → « 1:30 », « 5 » → « 0:05 », nothing → empty.
     private static func masked(_ digits: String) -> String {
         guard let number = Int(digits) else { return "" }
         return "\(number / 100):" + String(format: "%02d", number % 100)
@@ -150,7 +148,7 @@ public struct KeypadInput: Sendable, Equatable {
     private var maxDecimals: Int { field == .weight || field == .distance ? 2 : 0 }
 
     private mutating func append(_ character: String) {
-        // Une virgule refusée ne touche pas au tampon : elle n'efface pas la valeur qui attend d'être remplacée.
+        // A refused comma does not touch the buffer: it does not erase the value waiting to be replaced.
         if character == ",", maxDecimals == 0 { return }
         if replacesOnNextKey {
             text = ""
@@ -185,23 +183,23 @@ public struct KeypadInput: Sendable, Equatable {
         replacesOnNextKey = true
     }
 
-    /// Une valeur telle que le champ l'affiche : « 1:30 » pour une durée, « 67,5 » sinon.
+    /// A value as the field displays it: « 1:30 » for a duration, « 67,5 » otherwise.
     private func display(_ value: Double) -> String {
         field == .duration ? Self.durationText(seconds: Int(value.rounded())) : Self.format(value)
     }
 
-    /// Le tampon tel qu'il s'affiche : la virgule du tampon devient le séparateur décimal de la langue de l'app (« 67.5 » en
-    /// anglais). Le tampon garde la virgule, quelle que soit la langue.
+    /// The buffer as displayed: the buffer's comma becomes the decimal separator of the app language (« 67.5 » in English). The buffer
+    /// keeps the comma, whatever the language.
     public static func displayed(_ text: String) -> String {
         text.replacingOccurrences(of: ",", with: decimalSeparator)
     }
 
-    /// Le séparateur décimal de la langue de l'app : « , » en français, « . » en anglais.
+    /// The decimal separator of the app language: « , » in French, « . » in English.
     public static var decimalSeparator: String {
         PulseLocale.current.decimalSeparator ?? ","
     }
 
-    /// « 67,5 », « 70 » : au plus deux décimales, sans zéros inutiles.
+    /// « 67,5 », « 70 »: at most two decimals, no useless zeros.
     private static func format(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100
         let text = rounded == rounded.rounded() ? String(Int(rounded)) : String(rounded)

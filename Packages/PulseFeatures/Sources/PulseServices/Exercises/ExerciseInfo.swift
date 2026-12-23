@@ -2,7 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Ce que la bibliothèque et les écrans savent d'un exercice, qu'il vienne du contenu embarqué ou de l'utilisateur.
+/// What the library and the screens know about an exercise, whether it comes from the bundled content or from the user.
 public struct ExerciseInfo: Sendable, Equatable, Identifiable {
     public var reference: ExerciseReference
     public var name: String
@@ -18,17 +18,17 @@ public struct ExerciseInfo: Sendable, Equatable, Identifiable {
     public var defaultIncrementKg: Double
     public var defaultRestSeconds: Int
     public var tracksDuration: Bool
-    /// Vrai pour un exercice ni retiré du contenu ni archivé par l'utilisateur.
+    /// True for an exercise neither removed from the content nor archived by the user.
     public var isActive: Bool
-    /// L'entrée du catalogue (consignes, erreurs, alternatives, zones à risque) ; nul pour un exercice de l'utilisateur.
+    /// The catalog entry (instructions, mistakes, alternatives, risk areas); nil for a user exercise.
     public var content: Exercise?
-    /// La silhouette qui montre le mouvement (#183) ; nulle pour un exercice de l'utilisateur ou sans illustration, l'écran se
-    /// replie alors sur le symbole du mouvement.
+    /// The figure that shows the movement (#183); nil for a user exercise or one without an illustration, the screen then
+    /// falls back on the movement symbol.
     public var illustration: ExerciseIllustration?
 
     public var id: ExerciseReference { reference }
 
-    /// Le groupe du premier muscle principal.
+    /// The group of the first primary muscle.
     public var group: MuscleGroup {
         primaryMuscles.first.map(MuscleGroup.init) ?? .core
     }

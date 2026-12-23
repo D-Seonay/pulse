@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// L'historique des douleurs en cours d'année (#245) : celles en cours (zone, intensité, durée, conseil de consulter), puis les
-/// passées (durée, jour de la guérison). Toucher une douleur ouvre sa correction, qui permet aussi de la supprimer.
+/// The history of pains during the year (#245): current ones (area, intensity, duration, advice to see a doctor), then past
+/// ones (duration, day of recovery). Tapping a pain opens its correction, which also allows deleting it.
 struct PainsScreen: View {
     @State private var model: PainsModel
 
@@ -76,7 +76,7 @@ struct PainsScreen: View {
         }
     }
 
-    /// « Épaules · Douleur », la durée, et le conseil de consulter quand il y a lieu.
+    /// « Épaules · Douleur », the duration, and the advice to see a doctor when relevant.
     private func row(_ episode: PainEpisode) -> some View {
         ObsidianCard {
             VStack(alignment: .leading, spacing: 6) {

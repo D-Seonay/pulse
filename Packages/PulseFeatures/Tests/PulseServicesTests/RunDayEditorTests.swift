@@ -5,7 +5,7 @@ import PulseServices
 import Testing
 
 struct RunDayEditorTests {
-    // MARK: Jour de course
+    // MARK: Run day
 
     @Test func aNewRunDayIsAnEasyThirtyMinuteRun() {
         let day = RunDayEditor.make(order: 2)
@@ -47,7 +47,7 @@ struct RunDayEditorTests {
         let long = RunDayEditor.setType(.long, in: day)
         #expect(long.runType == .long && long.name == "Sortie longue")
         #expect(long.runTargetKm == 12 && long.id == day.id)
-        // Le type déjà en place ne renomme rien : le nom d'un modèle (« Course facile ») reste.
+        // The type already in place renames nothing: the name of a template (« Course facile ») stays.
         let template = RoutineDay(order: 0, name: "Course facile", kind: .run, runType: .easy, runTargetMinutes: 40)
         #expect(RunDayEditor.setType(.easy, in: template) == template)
     }
@@ -57,7 +57,7 @@ struct RunDayEditorTests {
         #expect(RunDayEditor.goal(of: both) == .minutes(40))
     }
 
-    // MARK: Dans le programme
+    // MARK: In the program
 
     private func program() -> (program: Program, push: UUID) {
         let empty = ProgramEditor.emptyProgram(name: "Hybride", now: .t0)
@@ -92,7 +92,7 @@ struct RunDayEditorTests {
         let intervals = RunDayEditor.setType(.intervals, in: easy)
         #expect(intervals.runIntervals == .standard)
         #expect(intervals.runTargetMinutes == nil && intervals.runTargetKm == nil)
-        // Revenir à une sortie facile retire les blocs et rend l'objectif du type.
+        // Going back to an easy run removes the blocks and restores the type's target.
         let back = RunDayEditor.setType(.easy, in: intervals)
         #expect(back.runIntervals == nil && back.runTargetMinutes == RunDayRules.defaultMinutes)
     }
@@ -142,14 +142,14 @@ struct RunDayEditorTests {
         #expect(run.runTargetMinutes == 240 && run.runTargetKm == nil && run.exercises.isEmpty)
     }
 
-    /// Une course créée dans l'éditeur se lit comme celle d'un modèle : prévue le jour où elle est placée, titrée par son type,
-    /// lancée avec son objectif, et jamais « jambes lourdes ».
+    /// A run created in the editor reads like one from a template: planned on the day it is placed, titled by its type,
+    /// launched with its target, and never « jambes lourdes ».
     @Test func aCreatedRunDayIsPlannedAndLaunchedLikeATemplateRun() throws {
         let (base, push) = program()
         var (result, runID) = ProgramEditor.addRunDay(type: .intervals, goal: .kilometres(8), to: base, now: .t1)
         result = ProgramEditor.assign(push, to: .monday, in: result, now: .t1)
         result = ProgramEditor.assign(runID, to: .tuesday, in: result, now: .t1)
-        // Le mardi 17 novembre 2026.
+        // Tuesday, November 17, 2026.
         let tuesday = TestClock.date("2026-11-17T09:00")
         guard case .run(let planned) = TodayPlanner.plan(program: result, on: tuesday, calendar: TestClock.calendar) else {
             Issue.record("expected a run on Tuesday")

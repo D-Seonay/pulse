@@ -83,16 +83,16 @@ struct MorningNotificationRuleTests {
         #expect(try message(recovery(), lastNotifiedDay: TestClock.date("2026-11-01T00:00")) != nil)
     }
 
-    // MARK: - Score partiel (#199)
+    // MARK: - Partial score (#199)
 
-    /// Avec le sommeil, l'annonce part tout de suite.
+    /// With sleep, the announcement goes out right away.
     @Test func aCompleteScoreIsAnnouncedNow() throws {
         let result = try #require(try announcement(recovery()))
         #expect(result.fireDate == nil)
     }
 
-    /// Sans aucun sommeil, le score est partiel : la notification est planifiée pour une heure avant l'heure plafond (9 h pour
-    /// un plafond à 10 h), où elle sonnera même sans autre livraison Apple Santé. Passé cette heure, elle part tout de suite.
+    /// With no sleep at all, the score is partial: the notification is planned for one hour before the ceiling time (09:00 for
+    /// a ceiling at 10:00), where it rings even without another Apple Health delivery. After that hour, it goes out right away.
     @Test func aScoreWithoutSleepIsPlannedForTheLastHour() throws {
         let partial = recovery(missing: [.sleep])
         #expect(try announcement(partial, now: "2026-11-02T04:10")?.fireDate == TestClock.date("2026-11-02T09:00"))
@@ -103,27 +103,27 @@ struct MorningNotificationRuleTests {
         #expect(MorningNotificationRule.partialScoreLeadMinutes == 60)
     }
 
-    /// Une fois l'heure planifiée passée, la notification a sonné : plus rien ne part, ni score partiel ni score complet.
+    /// Once the planned time has passed, the notification has rung: nothing else goes out, neither a partial nor a complete score.
     @Test func afterThePlannedTimeNothingElseRings() throws {
         let partial = recovery(missing: [.sleep])
         #expect(try announcement(partial, pendingAt: "2026-11-02T09:00", now: "2026-11-02T09:05") == nil)
         #expect(try announcement(recovery(), pendingAt: "2026-11-02T09:00", now: "2026-11-02T09:05") == nil)
-        // Avant l'heure planifiée, le score complet la remplace tout de suite ; un score encore partiel la replanifie.
+        // Before the planned time, the complete score replaces it right away; a score that is still partial plans it again.
         #expect(try announcement(recovery(), pendingAt: "2026-11-02T09:00", now: "2026-11-02T08:00")?.fireDate == .some(nil))
         #expect(try announcement(partial, pendingAt: "2026-11-02T09:00", now: "2026-11-02T08:00")?.fireDate
             == TestClock.date("2026-11-02T09:00"))
-        // Une heure planifiée la veille ne retient rien aujourd'hui.
+        // A time planned the day before holds nothing back today.
         #expect(try announcement(recovery(), pendingAt: "2026-11-01T09:00") != nil)
     }
 
-    /// Nuit incomplète (#197) : du sommeil est enregistré, mais trop peu pour compter. Il ne viendra pas : on annonce tout de suite.
+    /// Incomplete night (#197): some sleep is recorded, but too little to count. More will not come: we announce right away.
     @Test func anIncompleteNightIsAnnouncedNow() throws {
         let incomplete = recovery(missing: [.sleep], asleep: 20)
         let result = try #require(try announcement(incomplete, now: "2026-11-02T06:45"))
         #expect(result.fireDate == nil)
     }
 
-    /// Les autres facteurs absents ne retiennent rien : seul le sommeil arrive tard, au réveil.
+    /// The other missing factors hold nothing back: only sleep arrives late, at wake-up.
     @Test func otherMissingFactorsDoNotDelayTheMessage() throws {
         #expect(try announcement(recovery(missing: [.hrv]))?.fireDate == .some(nil))
         #expect(try announcement(recovery(missing: [.restingHeartRate]))?.fireDate == .some(nil))
@@ -141,7 +141,7 @@ struct MorningNotificationRuleTests {
         #expect(try message(recovery(day: "2026-11-01T00:00")) == nil)
     }
 
-    /// Les bornes sont des heures de l'horloge locale : 10 h reste 10 h le jour du passage à l'heure d'hiver ou d'été.
+    /// The bounds are local wall-clock times: 10:00 stays 10:00 on the day of the switch to winter or summer time.
     @Test func deadlineFollowsTheWallClockOnDSTDays() throws {
         let autumn = recovery(day: "2026-10-25T00:00")
         #expect(try message(autumn, now: "2026-10-25T09:30") != nil)

@@ -4,7 +4,7 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Ce que l'écran de calibration montre : rien encore, la lecture en cours, le score du jour ou le check-in à faire.
+/// What the calibration screen shows: nothing yet, the read in progress, the score of the day or the check-in to do.
 public enum CalibrationPhase: Equatable {
     case idle
     case reading(progress: Double)
@@ -12,60 +12,60 @@ public enum CalibrationPhase: Equatable {
     case needsCheckIn(missing: [Factor], baseline: BaselineSummary)
 }
 
-/// Le parcours de premier lancement, reprenable : chaque transition enregistre le brouillon du profil et l'étape atteinte.
+/// The first-launch flow, resumable: each transition saves the profile draft and the step reached.
 @MainActor
 @Observable
 public final class OnboardingModel {
     public internal(set) var step: OnboardingStep = .welcome
-    /// Le brouillon du profil, enregistré à chaque étape ; il devient le profil définitif à `finish()`.
+    /// The profile draft, saved at each step; it becomes the final profile at `finish()`.
     public var profile: UserProfile
     public private(set) var recommendedTemplateID: String?
     public var selectedTemplateID: String?
-    /// « Je construis le mien » : aucun programme n'est adopté.
+    /// « Je construis le mien »: no program is adopted.
     public var choseCustomProgram = false
     public var notifyWhenScoreReady = true
-    /// Vrai quand iOS a refusé les notifications à `finish()` : l'écran le dit au lieu de passer le refus sous silence, et la
-    /// touche suivante termine sans redemander.
+    /// True when iOS refused notifications at `finish()`: the screen says so instead of passing the refusal over in silence, and the
+    /// next tap finishes without asking again.
     public internal(set) var notificationsDeclined = false
     public internal(set) var calibration: CalibrationPhase = .idle
-    /// Ce que le programme adopté prévoit aujourd'hui, connu une fois le score calculé ; `nil` avant, et après un retour.
+    /// What the adopted program plans today, known once the score is computed; `nil` before, and after a return.
     public internal(set) var todayPlan: PlannedDay?
     public let checkIn = CheckInForm()
     public private(set) var isFinished = false
     public internal(set) var errorMessage: String?
-    /// Faux tant que `start()` n'a pas restauré le brouillon et l'étape : avant, aucune action ne doit écrire le profil.
+    /// False until `start()` has restored the draft and the step: before, no action must write the profile.
     public private(set) var hasStarted = false
 
     @ObservationIgnored let environment: OnboardingEnvironment
-    /// Copie les modèles en programmes ; gardé parce que la proposition se recalcule à chaque geste sur le curseur.
+    /// Copies templates into programs; kept because the proposal is recomputed at every gesture on the slider.
     @ObservationIgnored let adopter: ProgramAdopter
-    /// Apple Santé ignoré : la calibration passe directement par le check-in.
+    /// Apple Health skipped: the calibration goes straight through the check-in.
     @ObservationIgnored var healthSkipped = false
-    /// Numéro de la calibration en cours : une lecture périmée (retour arrière, nouvelle lecture) n'écrit plus rien.
+    /// Number of the current calibration: a stale read (going back, new read) writes nothing anymore.
     @ObservationIgnored var calibrationGeneration = 0
-    /// Vrai pendant l'enregistrement du check-in : observé, le bouton du check-in reste inactif.
+    /// True while the check-in is being saved: observed, the check-in button stays inactive.
     var isSubmittingCheckIn = false
-    /// Valeurs d'Apple Santé placées dans le brouillon et pas encore validées à l'étape du profil : le formulaire les montre,
-    /// mais elles ne sont ni enregistrées ni synchronisées avant `continueFromProfile()`.
+    /// Values from Apple Health placed in the draft and not yet validated at the profile step: the form shows them,
+    /// but they are neither saved nor synced before `continueFromProfile()`.
     @ObservationIgnored var unvalidatedHints: HealthProfileHints?
 
     public init(environment: OnboardingEnvironment) {
         self.environment = environment
         adopter = ProgramAdopter(library: environment.library)
-        // Un brouillon neuf prend l'unité de poids de la région et son matériel (issue #195) ; `start()` le remplace par le
-        // brouillon déjà enregistré, qui garde la sienne.
+        // A new draft takes the weight unit of the region and its equipment (issue #195); `start()` replaces it with the
+        // draft already saved, which keeps its own.
         var draft = UserProfile(createdAt: environment.now())
         WeightUnitDefaults.applyRegionDefaults(to: &draft, measurementSystem: environment.measurementSystem)
         profile = draft
     }
 
-    // MARK: - Reprise
+    // MARK: - Resume
 
     public func start() async {
         defer { hasStarted = true }
         let stored = try? await environment.profiles.load()
         if let stored, stored.onboardingCompletedAt != nil {
-            // Le profil retenu remplace le brouillon neuf : la racine lit son unité de poids, pas celle de la région.
+            // The retained profile replaces the new draft: the root reads its weight unit, not that of the region.
             profile = stored
             isFinished = true
             return
@@ -76,7 +76,7 @@ public final class OnboardingModel {
         step = environment.stepStore.load() ?? .welcome
         environment.analytics.track(.onboardingScreen(step.analyticsName))
         if step == .profile, let hints = try? await environment.health.profileHints() {
-            // Les propositions d'Apple Santé n'ont pas été enregistrées : on les relit à la reprise.
+            // The Apple Health proposals were not saved: they are read again on resume.
             prefill(from: hints)
         }
         if step.rawValue >= OnboardingStep.program.rawValue {
@@ -84,8 +84,8 @@ public final class OnboardingModel {
         }
     }
 
-    /// Vrai si un profil terminé est apparu depuis iCloud : le brouillon et son programme sont alors écartés, et `profile`
-    /// devient le profil restauré (son unité de poids est celle que l'app applique, pas celle du brouillon).
+    /// True if a completed profile appeared from iCloud: the draft and its program are then discarded, and `profile`
+    /// becomes the restored profile (its weight unit is the one the app applies, not that of the draft).
     public func checkForRestoredProfile() async -> Bool {
         guard let restored = try? await environment.profiles.load(),
               restored.onboardingCompletedAt != nil, restored.id != profile.id else { return false }
@@ -100,7 +100,7 @@ public final class OnboardingModel {
         return true
     }
 
-    // MARK: - Étapes
+    // MARK: - Steps
 
     public func begin() async {
         guard hasStarted else { return }
@@ -115,7 +115,7 @@ public final class OnboardingModel {
         var hints: HealthProfileHints?
         do {
             try await environment.health.requestAuthorization()
-            // La demande est faite : iOS liste désormais Pulse dans Réglages › Santé, quoi que la personne ait répondu.
+            // The request is made: iOS now lists Pulse in Settings › Health, whatever the person answered.
             environment.once.record(.healthAccessRequest)
             environment.analytics.track(.healthPermission(.requested, source: .onboarding))
             hints = try? await environment.health.profileHints()
@@ -123,7 +123,7 @@ public final class OnboardingModel {
             environment.analytics.track(.healthPermission(.failed, source: .onboarding))
             errorMessage = String(localized: "Pulse n'a pas pu accéder à Apple Santé. Tu peux continuer sans.", bundle: .module)
         }
-        // Le brouillon est enregistré avant de recevoir les propositions : elles restent en mémoire jusqu'à la validation.
+        // The draft is saved before receiving the proposals: they stay in memory until validation.
         guard await advance(to: .profile) else { return }
         if let hints {
             prefill(from: hints)
@@ -137,20 +137,20 @@ public final class OnboardingModel {
         await advance(to: .profile)
     }
 
-    /// Choisit l'ancienneté en musculation, facultative, datée de maintenant : la tendance projetée compte depuis elle, et le
-    /// niveau en musculation (donc les incréments proposés) s'en déduit. Sans elle, le niveau du profil reste celui qu'il était.
+    /// Chooses the optional strength training age, dated now: the projected trend counts from it, and the
+    /// strength level (so the proposed increments) is derived from it. Without it, the profile level stays what it was.
     public func setTrainingAge(_ age: TrainingAge?) {
         profile.setTrainingAge(age, at: environment.now())
     }
 
-    /// Sans effet tant que la taille ou le poids sort des bornes (`canContinueFromProfile`) : le champ dit lesquelles.
+    /// No effect while the height or the weight is out of bounds (`canContinueFromProfile`): the field says which.
     public func continueFromProfile() async {
         errorMessage = nil
         guard canContinueFromProfile else { return }
         let increments = profile.strengthLevel.defaultIncrementsKg(in: profile.weightUnit)
         profile.upperIncrementKg = increments.upper
         profile.lowerIncrementKg = increments.lower
-        // Valider l'étape vaut accord pour les valeurs proposées par Apple Santé : elles partent avec le brouillon.
+        // Validating the step counts as agreement for the values proposed by Apple Health: they go with the draft.
         unvalidatedHints = nil
         await advance(to: .goals)
     }
@@ -160,7 +160,7 @@ public final class OnboardingModel {
         await advance(to: .constraints)
     }
 
-    /// Repos, matériel et douleurs validés : la recommandation se calcule, le modèle recommandé est choisi d'avance.
+    /// Rests, equipment and pains validated: the recommendation is computed, the recommended template is chosen in advance.
     public func continueFromConstraints() async {
         errorMessage = nil
         recommendedTemplateID = recommendation()
@@ -169,8 +169,8 @@ public final class OnboardingModel {
         await advance(to: .program)
     }
 
-    /// Adopte le modèle choisi (ou aucun) à la place du programme adopté plus tôt dans ce parcours, puis lance la calibration.
-    /// Si le brouillon ne s'enregistre pas, rien ne change : on reste sur l'étape, le programme précédent est conservé.
+    /// Adopts the chosen template (or none) in place of the program adopted earlier in this flow, then starts the calibration.
+    /// If the draft does not save, nothing changes: we stay on the step, the previous program is kept.
     public func adoptProgram() async {
         errorMessage = nil
         let previous = profile.activeProgramID
@@ -182,7 +182,7 @@ public final class OnboardingModel {
             return
         }
         profile.activeProgramID = adopted
-        // L'étape change avant la fin de l'enregistrement qui suit : la lecture est déjà « en cours » pour que la vue ne la relance pas.
+        // The step changes before the end of the save that follows: the read is already « en cours » so the view does not restart it.
         calibration = .reading(progress: 0)
         guard await advance(to: .calibration) else {
             calibration = .idle
@@ -202,8 +202,8 @@ public final class OnboardingModel {
         await calibrate()
     }
 
-    /// Termine le parcours. Notification demandée mais refusée par iOS : l'interrupteur s'éteint et l'écran reste, pour dire
-    /// qu'elle s'active plus tard dans les Paramètres ; la touche suivante termine sans la demander.
+    /// Ends the flow. Notification requested but refused by iOS: the switch turns off and the screen stays, to say
+    /// it can be enabled later in Settings; the next tap finishes without asking for it.
     public func finish() async {
         errorMessage = nil
         if notifyWhenScoreReady {
@@ -238,9 +238,9 @@ public final class OnboardingModel {
         environment.analytics.track(.onboardingScreen(previous.analyticsName))
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Enregistre le brouillon puis l'étape. Si le brouillon ne s'enregistre pas, on reste sur l'étape courante.
+    /// Saves the draft then the step. If the draft does not save, we stay on the current step.
     @discardableResult
     func advance(to next: OnboardingStep) async -> Bool {
         guard await saveDraft() else { return false }
@@ -251,8 +251,8 @@ public final class OnboardingModel {
         return true
     }
 
-    /// Le brouillon est le profil entier, à l'onboarding seul jusqu'à `finish()` : il reste écrit par son `id` avec `save`, et non
-    /// avec `update`, qui s'appliquerait au profil de `load()`, c'est-à-dire à un profil terminé restauré depuis iCloud entre-temps.
+    /// The draft is the whole profile, alone during onboarding until `finish()`: it is still written by its `id` with `save`, not
+    /// with `update`, which would apply to the profile of `load()`, that is a completed profile restored from iCloud in the meantime.
     func saveDraft() async -> Bool {
         profile.updatedAt = environment.now()
         do {
@@ -273,8 +273,8 @@ public final class OnboardingModel {
             focus: profile.focus, daysPerWeek: profile.trainingDaysPerWeek, templates: environment.library.programTemplates)
     }
 
-    /// Reprise à `.program` ou après : la recommandation vient du brouillon, la sélection du programme déjà adopté (sinon de la
-    /// recommandation). « Je construis le mien » n'est retenu qu'une fois la calibration atteinte sans programme.
+    /// Resume at `.program` or after: the recommendation comes from the draft, the selection from the program already adopted
+    /// (otherwise from the recommendation). « Je construis le mien » is kept only once the calibration is reached with no program.
     private func restoreProgramSelection() async {
         recommendedTemplateID = recommendation()
         var adoptedTemplateID: String?
@@ -285,8 +285,8 @@ public final class OnboardingModel {
         choseCustomProgram = step == .calibration && profile.activeProgramID == nil
     }
 
-    /// Ne remplit que les champs encore vides ; le sexe seulement s'il vaut `.unspecified`. Retient ce qui a été rempli,
-    /// pour ne pas l'enregistrer avant la validation de l'étape du profil.
+    /// Fills only the fields still empty; the sex only if it is `.unspecified`. Remembers what was filled,
+    /// so as not to save it before the profile step is validated.
     private func prefill(from hints: HealthProfileHints) {
         var applied = unvalidatedHints ?? HealthProfileHints()
         if profile.sex == .unspecified, let sex = hints.sex {
@@ -308,8 +308,8 @@ public final class OnboardingModel {
         unvalidatedHints = applied
     }
 
-    /// Le brouillon tel qu'il peut être enregistré : un champ qui porte encore la valeur proposée par Apple Santé, non validée,
-    /// repart vide. Une valeur modifiée à la main est gardée.
+    /// The draft as it can be saved: a field that still carries the value proposed by Apple Health, not validated,
+    /// goes back to empty. A value changed by hand is kept.
     private func withoutUnvalidatedHints(_ draft: UserProfile) -> UserProfile {
         guard let hints = unvalidatedHints else { return draft }
         var saved = draft
@@ -320,7 +320,7 @@ public final class OnboardingModel {
         return saved
     }
 
-    /// Enregistre le programme adopté et renvoie son id ; `nil` pour « Je construis le mien » ou un modèle introuvable.
+    /// Saves the adopted program and returns its id; `nil` for « Je construis le mien » or a template not found.
     private func adoptSelectedTemplate() async throws -> UUID? {
         guard !choseCustomProgram,
               let template = environment.library.programTemplates.first(where: { $0.id == selectedTemplateID }) else { return nil }

@@ -4,9 +4,8 @@ import PulseDomain
 import PulseLiveActivity
 import WidgetFeature
 
-/// La Live Activity de la course au-dessus d'ActivityKit. Elle ne garde rien : les activités en cours sont relues dans
-/// `Activity.activities`, qui survit à un arrêt forcé de l'app. Un refus du système (Live Activities désactivées) laisse la course
-/// sans activité.
+/// The run's Live Activity on top of ActivityKit. It keeps nothing: the activities in progress are reread from `Activity.activities`,
+/// which survives a force quit of the app. A system refusal (Live Activities disabled) leaves the run without an activity.
 struct RunActivityController: RunActivityControlling {
     func start(_ state: RunActivityState) async {
         do {
@@ -16,7 +15,7 @@ struct RunActivityController: RunActivityControlling {
         }
     }
 
-    /// Met à jour l'activité de la course ; sans elle (fermée par l'utilisateur ou par le système), rien.
+    /// Updates the run's activity; without one (closed by the user or the system), nothing.
     func update(_ state: RunActivityState) async {
         let content = Self.content(for: state)
         for activity in Activity<PulseRunAttributes>.activities where activity.attributes.sessionID == state.sessionID {
@@ -24,7 +23,7 @@ struct RunActivityController: RunActivityControlling {
         }
     }
 
-    /// Il n'y a qu'une course en cours : terminer son activité, c'est les terminer toutes.
+    /// There is only one run in progress: ending its activity means ending them all.
     func end() async {
         await endAll()
     }
@@ -39,7 +38,7 @@ struct RunActivityController: RunActivityControlling {
         PulseRunAttributes(sessionID: state.sessionID)
     }
 
-    /// Le bloc en cours passe à plat par `RunActivityIntervalFields`, que le widget relit de la même façon.
+    /// The current block is passed flat through `RunActivityIntervalFields`, which the widget rereads the same way.
     static func contentState(for state: RunActivityState) -> PulseRunAttributes.ContentState {
         let interval = RunActivityIntervalFields(state.interval)
         return PulseRunAttributes.ContentState(
@@ -49,8 +48,8 @@ struct RunActivityController: RunActivityControlling {
             intervalSeconds: interval.seconds, intervalMeters: interval.meters, intervalEndsAt: interval.endsAt)
     }
 
-    /// La péremption vient de l'état : chaque mise à jour la repousse, et sans mise à jour (app arrêtée de force) le widget
-    /// montre l'activité « interrompue » au lieu d'un chrono qui tourne encore.
+    /// The staleness comes from the state: each update pushes it back, and with no update (app force-quit) the widget shows the
+    /// activity as « interrompue » instead of a timer still running.
     static func content(for state: RunActivityState) -> ActivityContent<PulseRunAttributes.ContentState> {
         ActivityContent(state: contentState(for: state), staleDate: state.staleDate)
     }

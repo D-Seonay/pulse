@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La semaine datée suit le jour civil (#210) : après un vol vers l'ouest, une séance déplacée ou validée reste sur son jour.
-/// La doublure en mémoire se comporte comme le dépôt SwiftData.
+/// The dated week follows the civil day (#210): after a flight west, a swapped or validated session stays on its day.
+/// The in-memory fake behaves like the SwiftData repository.
 struct ScheduledDayTimeZoneTests {
     private typealias Fixture = PlanningFixtures
     private let profiles = InMemoryProfileRepository()
@@ -33,7 +33,7 @@ struct ScheduledDayTimeZoneTests {
                      moveReason: movedFrom == nil ? nil : .user, createdAt: .t0, updatedAt: .t0)
     }
 
-    /// Jeudi et samedi échangés à Paris ; à New York, la course est toujours samedi, déplacée depuis jeudi, et jeudi est en repos.
+    /// Thursday and Saturday swapped in Paris; in New York, the run is still Saturday, moved from Thursday, and Thursday is rest.
     @Test func aSwapMadeInParisStaysOnItsDaysInNewYork() async throws {
         let (paris, newYork) = (TestClock.calendar, Self.newYork)
         try await programs.save(Fixture.program())
@@ -52,7 +52,7 @@ struct ScheduledDayTimeZoneTests {
         #expect(TodayPlanner.plan(program: Fixture.program(), on: midnight(21, in: newYork), calendar: newYork, overrides: saturday)
             .routineDay?.name == "Endurance")
 
-        // Défaire l'échange depuis New York rend la semaine type : aucune ligne ne reste, à New York comme à Paris.
+        // Undoing the swap from New York gives back the default week: no row remains, in New York as in Paris.
         try await service(in: newYork, now: landed).swap(midnight(21, in: newYork), midnight(19, in: newYork))
         #expect(try await scheduled.days(from: .distantPast, to: .distantFuture).isEmpty)
     }
@@ -68,7 +68,7 @@ struct ScheduledDayTimeZoneTests {
         #expect(try await scheduled.days(from: midnight(26, in: newYork), to: midnight(27, in: newYork)).isEmpty)
     }
 
-    /// Une seule ligne par jour civil et par programme : la dernière enregistrée fait foi ; un autre programme garde la sienne.
+    /// One row per civil day and per program: the last one saved wins; another program keeps its own.
     @Test func theDoubleKeepsTheLatestLineOfADayAndProgram() async throws {
         let paris = TestClock.calendar
         let other = UUID()
@@ -80,7 +80,7 @@ struct ScheduledDayTimeZoneTests {
         #expect(read.allSatisfy { $0.date == midnight(27, in: paris) })
     }
 
-    /// Une ligne de l'utilisateur, ou validée, passe avant une ligne de règle enregistrée après elle, comme dans le dépôt SwiftData.
+    /// A user row, or a validated one, comes before a rule row saved after it, as in the SwiftData repository.
     @Test func theDoubleRanksUserAndValidatedLinesBeforeRuleLines() async throws {
         let paris = TestClock.calendar
         var rule = line(on: midnight(27, in: paris), title: "Règle")

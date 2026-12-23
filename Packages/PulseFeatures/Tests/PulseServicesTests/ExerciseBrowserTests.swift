@@ -41,7 +41,7 @@ struct ExerciseBrowserTests {
         let recent: [ExerciseReference] = [.content(id: "plank"), .content(id: "pec-deck-machine")]
         let favorites: Set<ExerciseReference> = [.content(id: "pec-deck-machine"), .content(id: "barbell-curl")]
         let found = ExerciseBrowser.results(all, query: "", recent: recent, favorites: favorites)
-        // Le favori récent d'abord, puis l'autre favori, puis le récent qui n'est pas favori.
+        // The recent favorite first, then the other favorite, then the recent one that is not a favorite.
         #expect(found.prefix(3).map(\.reference)
             == [.content(id: "pec-deck-machine"), .content(id: "barbell-curl"), .content(id: "plank")])
         #expect(found.count == all.count)
@@ -60,7 +60,7 @@ struct ExerciseBrowserTests {
         #expect(!narrowed.contains { $0.reference == .content(id: "triceps-pushdown-cable") })
     }
 
-    // MARK: - Recherche élargie
+    // MARK: - Broader search
 
     private func ids(_ query: String, filter: ExerciseFilter = ExerciseFilter()) -> [String] {
         ExerciseBrowser.results(all, query: query, filter: filter).compactMap {
@@ -70,7 +70,7 @@ struct ExerciseBrowserTests {
 
     @Test func nameMatchesComeBeforeMuscleMatches() throws {
         let found = ids("triceps")
-        // Le développé serré a le triceps en muscle principal sans le nommer : il vient, mais après les exercices qui le nomment.
+        // The close-grip bench has the triceps as a primary muscle without naming it: it comes up, but after the exercises that name it.
         let closeGrip = try #require(found.firstIndex(of: "close-grip-bench-press"))
         let pushdown = try #require(found.firstIndex(of: "triceps-pushdown-cable"))
         #expect(pushdown < closeGrip)
@@ -119,7 +119,7 @@ struct ExerciseBrowserTests {
     }
 
     @Test func groupFilterUsesEveryPrimaryMuscle() {
-        // Dips assistés : triceps puis pectoraux en muscles principaux.
+        // Assisted dips: triceps then chest as primary muscles.
         #expect(ids("", filter: ExerciseFilter(group: .chest)).contains("assisted-dips-machine"))
         #expect(ids("", filter: ExerciseFilter(group: .arms)).contains("assisted-dips-machine"))
     }
@@ -149,8 +149,8 @@ struct ExerciseBrowserTests {
         #expect(ExerciseFilter().isEmpty && !ExerciseFilter(group: .core).isEmpty)
     }
 
-    /// « Tous » (ou le groupe choisi touché une seconde fois) retire aussi le muscle : sinon « Tous » paraît choisi alors que la
-    /// liste reste filtrée sur ce muscle.
+    /// « Tous » (or the chosen group tapped a second time) also clears the muscle: otherwise « Tous » looks selected while the
+    /// list stays filtered on that muscle.
     @Test func allGroupsAlsoDropsTheMuscle() {
         var filter = ExerciseFilter(group: .legs, muscle: .glutes, equipment: [.cable], favoritesOnly: true)
         filter.select(group: nil)
@@ -161,7 +161,7 @@ struct ExerciseBrowserTests {
         #expect(filter.muscle == nil && filter.isEmpty)
     }
 
-    /// « Tous » n'est allumé que sans groupe ni muscle : un muscle choisi dans la feuille, sans groupe, filtre déjà la liste.
+    /// « Tous » is lit only with no group and no muscle: a muscle chosen in the sheet, with no group, already filters the list.
     @Test func allMusclesChipNeedsNeitherGroupNorMuscle() {
         #expect(ExerciseFilter().coversAllMuscles)
         #expect(ExerciseFilter(equipment: [.cable], favoritesOnly: true).coversAllMuscles)

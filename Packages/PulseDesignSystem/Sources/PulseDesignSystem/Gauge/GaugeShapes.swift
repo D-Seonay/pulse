@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Les graduations de `from` à `to` (parts de l'arc, 0…1), tracées vers le centre depuis le bord du cadran.
-/// Animable : la lunette s'allume graduation par graduation quand `to` change. Partagée par la jauge de récupération et le cadran
-/// de charge.
+/// The ticks from `from` to `to` (shares of the arc, 0…1), drawn toward the center from the edge of the dial.
+/// Animatable: the bezel lights up tick by tick when `to` changes. Shared by the recovery gauge and the load dial.
 struct TickRing: Shape {
     var from: Double
     var to: Double
@@ -33,7 +32,7 @@ struct TickRing: Shape {
     }
 }
 
-/// L'aiguille : une graduation plus longue, à `fraction` de l'arc. Animable, elle suit l'arc.
+/// The needle: a longer tick, at `fraction` of the arc. Animatable, it follows the arc.
 struct Needle: Shape {
     var fraction: Double
     let length: CGFloat

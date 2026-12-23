@@ -4,11 +4,11 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La saisie d'une séance passée (spec M4 §19.4) : le même écran et le même récap, sur le service des séances passées.
+/// Entering a past session (spec M4 §19.4): the same screen and the same recap, on the past sessions service.
 @MainActor
 struct PastSessionCoordinatorTests {
     private let fixture = LiveFixture()
-    /// Le mercredi 28 octobre 2026 de 18 h à 19 h 05.
+    /// Wednesday, October 28, 2026 from 18:00 to 19:05.
     private let interval = DateInterval(start: LiveClock.date("2026-10-28T18:00"), end: LiveClock.date("2026-10-28T19:05"))
 
     private var pastLaunch: SessionLaunch {
@@ -48,7 +48,7 @@ struct PastSessionCoordinatorTests {
 
         let saved = try await fixture.workouts.sessions(from: interval.start, to: interval.end)
         #expect(saved.count == 1 && saved.first?.endedAt == interval.end && saved.first?.status == .completed)
-        // La séance en direct n'a rien vu : ni snapshot, ni notification, ni Live Activity.
+        // The live session saw nothing: no snapshot, no notification, no Live Activity.
         #expect(await fixture.service.current() == nil)
         #expect(await fixture.activity.states.isEmpty)
         #expect(await fixture.notifier.scheduled.isEmpty)

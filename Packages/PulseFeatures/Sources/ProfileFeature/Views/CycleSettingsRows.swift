@@ -1,12 +1,12 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// « Tenir compte de mon cycle » (#243) : l'interrupteur, une ligne d'explication et, sur la page Apple Santé, ce que disent les
-/// règles lues. Rien sans le service du cycle. Gardé sur cet iPhone.
+/// « Tenir compte de mon cycle » (#243): the switch, an explanation row and, on the Apple Health page, what the periods
+/// read say. Nothing without the cycle service. Kept on this iPhone.
 struct CycleSettingsRows: View {
     let model: SettingsModel
     let explanation: String
-    /// Vrai sur la page Apple Santé : la ligne des règles lues suit l'interrupteur allumé.
+    /// True on the Apple Health page: the row of periods read follows the switch being on.
     var showsReading = true
 
     var body: some View {

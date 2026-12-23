@@ -3,15 +3,15 @@ import SwiftUI
 import WidgetFeature
 
 extension SessionActivityModel {
-    /// La série que « Valider » coche : hors repos seulement, et quand l'app en a fourni une (une séance passée n'a pas d'activité,
-    /// une série sans charge ou sans répétitions se saisit dans l'app).
+    /// The set that « Valider » checks off: outside rest only, and when the app supplied one (a past session has no Live Activity,
+    /// a set without load or reps is entered in the app).
     var validateSetID: UUID? {
         restInterval == nil ? content.nextSetID : nil
     }
 }
 
-/// « Valider » : coche la série suivante affichée sans ouvrir l'app, puis l'app lance le repos et met l'activité à jour. Il garde sa
-/// largeur à côté de la série suivante, qui se coupe avant lui.
+/// « Valider »: checks the next displayed set without opening the app; the app then starts rest and updates the Live Activity. It keeps
+/// its width next to the next set, which is truncated before it.
 struct SessionValidateButton: View {
     let setID: UUID
     let nextSet: String?
@@ -33,8 +33,8 @@ struct SessionValidateButton: View {
     }
 }
 
-/// Hors repos, la série suivante et « Valider » sur une même ligne, à la hauteur du bouton : l'activité garde la place qu'elle
-/// avait avec la série suivante seule.
+/// Outside rest, the next set and « Valider » on one line, at the button's height: the Live Activity keeps the room it had with
+/// the next set alone.
 struct SessionValidateRow: View {
     let setID: UUID
     let nextSet: String?

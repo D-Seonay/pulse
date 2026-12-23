@@ -4,20 +4,20 @@ import PulseServices
 import Synchronization
 import Testing
 
-/// La notification du matin n'annonce pas tout de suite un score partiel (#199) : elle est planifiée pour plus tard, remplacée
-/// quand le sommeil arrive, et ne sonne qu'une fois.
+/// The morning notification does not announce a partial score right away (#199): it is planned for later, replaced when
+/// sleep arrives, and rings only once.
 struct MorningNotificationRefreshTests {
     private let nineOClock = TestClock.date("2026-11-02T09:00")
 
-    /// `sleep` : ce que la montre livre de la dernière nuit, `.withheld` tant qu'elle n'a rien livré.
+    /// `sleep`: what the watch delivers of the last night, `.withheld` as long as it has delivered nothing.
     private func fixture(at start: String, sleep: WithheldSleepSource.Delivery = .withheld) -> (RefresherFixture, WithheldSleepSource) {
         let scenario = ScenarioHealthSource(scenario: .badNight, now: TestClock.date(start), calendar: TestClock.calendar)
         let source = WithheldSleepSource(inner: scenario, night: TestClock.date("2026-11-01T18:00"), delivery: sleep)
         return (RefresherFixture(scenario: .badNight, at: start, nightSource: source), source)
     }
 
-    /// D'abord la VFC et la FC de repos seules, puis la nuit complète : le score partiel est planifié pour 9 h sans sonner, le
-    /// score complet le remplace par une notification immédiate, et les passes suivantes se taisent.
+    /// First HRV and resting heart rate alone, then the complete night: the partial score is planned for 09:00 without ringing,
+    /// the complete score replaces it with an immediate notification, and later passes stay silent.
     @Test func aPartialScoreIsPlannedThenReplacedByTheCompleteOne() async throws {
         let (fixture, source) = fixture(at: "2026-11-02T06:40")
         try await fixture.adopt()
@@ -46,8 +46,8 @@ struct MorningNotificationRefreshTests {
         #expect(await fixture.notifications.scheduled == announced, "Jamais deux fois le même jour")
     }
 
-    /// Scénario A : montre non portée la nuit, mesures livrées à 7 h 30, plus rien ensuite. La notification planifiée sonne à
-    /// 9 h sans autre passe ; une passe après 9 h, même avec un sommeil arrivé tard, ne fait rien sonner de plus.
+    /// Scenario A: watch not worn at night, measurements delivered at 07:30, nothing after that. The planned notification rings
+    /// at 09:00 with no other pass; a pass after 09:00, even with sleep arriving late, rings nothing more.
     @Test func withoutSleepThePlannedNotificationRingsOnce() async throws {
         let (fixture, source) = fixture(at: "2026-11-02T07:30")
         try await fixture.adopt()
@@ -61,7 +61,7 @@ struct MorningNotificationRefreshTests {
         #expect(await fixture.notifications.fireDates == [nineOClock], "Elle a sonné à 9 h : rien de plus")
     }
 
-    /// Aucune passe avant 9 h : la première, entre 9 h et le plafond, annonce le score partiel tout de suite.
+    /// No pass before 09:00: the first one, between 09:00 and the ceiling, announces the partial score right away.
     @Test func aFirstPassInTheLastHourAnnouncesNow() async throws {
         let (fixture, _) = fixture(at: "2026-11-02T09:05")
         try await fixture.adopt()
@@ -71,8 +71,8 @@ struct MorningNotificationRefreshTests {
         #expect(await fixture.notifications.fireDates == [nil])
     }
 
-    /// Scénario B : montre remise au poignet en fin de nuit, 2 h 40 de sommeil enregistrées (de quoi lire une VFC). La nuit est
-    /// incomplète (#197), le sommeil ne viendra pas : le score part tout de suite, une seule fois.
+    /// Scenario B: watch put back on the wrist at the end of the night, 2h40 of sleep recorded (enough to read an HRV). The night
+    /// is incomplete (#197), sleep will not come: the score goes out right away, once.
     @Test func anIncompleteNightIsAnnouncedAtOnce() async throws {
         let (fixture, _) = fixture(at: "2026-11-02T07:00", sleep: .minutes(160))
         try await fixture.adopt()
@@ -88,7 +88,7 @@ struct MorningNotificationRefreshTests {
         #expect(await fixture.notifications.scheduled.count == 1)
     }
 
-    /// L'app ouverte avant l'heure planifiée : la notification en attente est retirée, et plus rien ne part ce matin-là.
+    /// App opened before the planned time: the pending notification is removed, and nothing else goes out that morning.
     @Test func openingTheAppCancelsThePlannedNotification() async throws {
         let (fixture, source) = fixture(at: "2026-11-02T07:00")
         try await fixture.adopt()
@@ -107,12 +107,12 @@ struct MorningNotificationRefreshTests {
     }
 }
 
-/// Une source Apple Santé qui retient le sommeil de la dernière nuit (les plages qui commencent à `night` ou après) tant que la
-/// montre ne l'a pas livré, ou n'en livre que les premières minutes. Chaque lecture est complète : les ancres ne comptent pas ici.
+/// An Apple Health source that withholds the last night's sleep (ranges that start at `night` or after) until the watch has
+/// delivered it, or delivers only its first minutes. Each read is complete: anchors do not matter here.
 final class WithheldSleepSource: HealthSampleSource {
     enum Delivery: Sendable {
         case withheld, complete
-        /// Une seule plage endormie de cette durée, finie à 7 h : la montre remise au poignet à l'aube.
+        /// A single asleep range of this duration, ending at 07:00: the watch put back on the wrist at dawn.
         case minutes(Int)
     }
 

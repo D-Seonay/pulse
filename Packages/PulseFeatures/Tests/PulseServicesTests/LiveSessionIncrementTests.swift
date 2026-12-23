@@ -3,7 +3,7 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// L'incrément choisi pendant la séance vaut aussi pour les séances suivantes (#49), comme le nombre de séries d'échauffement.
+/// The increment chosen during the session also applies to the following sessions (#49), like the number of warmup sets.
 @Suite struct LiveSessionIncrementTests {
     private typealias Fix = LiveFixtures
 

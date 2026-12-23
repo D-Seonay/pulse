@@ -4,7 +4,7 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Un dépôt de séances qui compte toutes ses lectures.
+/// A session repository that counts all its reads.
 private actor CountingReads: WorkoutRepository {
     let inner = InMemoryWorkoutRepository()
     private(set) var reads = 0
@@ -49,8 +49,7 @@ private actor CountingReads: WorkoutRepository {
     }
 }
 
-/// « Réessayer » sur les bilans (#291) : pendant une lecture, le bouton est désactivé, et plusieurs appuis rapprochés n'en
-/// lancent qu'une.
+/// « Réessayer » on the reviews (#291): during a read, the button is disabled, and several quick taps start only one.
 @MainActor
 struct ReviewReloadTests {
     private let calendar = YearReviewPreviewSupport.calendar

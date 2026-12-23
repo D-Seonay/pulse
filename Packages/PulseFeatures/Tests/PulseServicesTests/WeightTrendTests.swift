@@ -32,7 +32,7 @@ struct WeightTrendTests {
         #expect(result.trendPoints.map(\.value) == [80, 79.5, 79])
         #expect(result.trendPoints.map(\.date) == result.days.map(\.date))
 
-        // Une mesure sept jours avant le dernier point (J-7) sort de sa fenêtre ; J-6 y entre.
+        // A measurement seven days before the last point (D-7) falls out of its window; D-6 is in.
         let wide = trend([measurement(90, daysAgo: 8), measurement(80, daysAgo: 7), measurement(70, daysAgo: 6),
                           measurement(78, daysAgo: 0)])
         #expect(wide.current == 74.0)
@@ -63,7 +63,7 @@ struct WeightTrendTests {
     }
 
     @Test func changeNeedsAMeasurementThirtyDaysBefore() throws {
-        // 40 jours de pesées qui baissent de 0,1 kg par jour.
+        // 40 days of weigh-ins dropping by 0.1 kg per day.
         let long = (0...40).map { measurement(76 + 0.1 * Double($0), daysAgo: $0) }
         let change = try #require(trend(long).change30Days)
         #expect(abs(change + 3.0) < 0.001)
@@ -73,7 +73,7 @@ struct WeightTrendTests {
     }
 
     @Test func changeUsesTheLatestMeasuredDayAtLeastThirtyDaysBefore() throws {
-        // Pas de pesée exactement 30 jours avant : on prend la dernière avant.
+        // No weigh-in exactly 30 days before: we take the last one before.
         let result = trend([measurement(82, daysAgo: 40), measurement(81, daysAgo: 33), measurement(79, daysAgo: 0)])
 
         let change = try #require(result.change30Days)
@@ -81,13 +81,13 @@ struct WeightTrendTests {
     }
 
     @Test func changeIgnoresAReferenceOlderThanThirtySevenDays() throws {
-        // Une pesée vieille de 300 jours ne dit rien d'un écart « en 30 j ».
+        // A weigh-in 300 days old says nothing about a change « en 30 j ».
         let old = trend([measurement(85, daysAgo: 300), measurement(79, daysAgo: 3), measurement(78.6, daysAgo: 0)])
         #expect(old.change30Days == nil)
-        // La borne : 37 jours avant le dernier jour mesuré compte encore, 38 non.
+        // The bound: 37 days before the last measured day still counts, 38 does not.
         #expect(trend([measurement(81, daysAgo: 37), measurement(79, daysAgo: 0)]).change30Days != nil)
         #expect(trend([measurement(81, daysAgo: 38), measurement(79, daysAgo: 0)]).change30Days == nil)
-        // 33 jours avant : l'écart est calculé.
+        // 33 days before: the change is computed.
         let change = try #require(trend([measurement(81, daysAgo: 33), measurement(79, daysAgo: 0)]).change30Days)
         #expect(abs(change + 2.0) < 0.001)
     }
@@ -108,7 +108,7 @@ struct WeightTrendTests {
         #expect(result.latestBodyFat?.percent == 18)
     }
 
-    // MARK: - Poids du profil (spec M8 §5.3)
+    // MARK: - Profile weight (spec M8 §5.3)
 
     private func sync(_ measurements: [BodyMeasurement], profileWeight: Double?) async throws -> (UserProfile?, Double?) {
         let profiles = InMemoryProfileRepository()
@@ -144,8 +144,8 @@ struct WeightTrendTests {
         #expect(current == 77)
     }
 
-    /// Sans tendance sur 30 jours, la dernière pesée l'emporte, quelle que soit sa source : le profil n'a plus de poids dès que
-    /// des pesées Apple Santé existent.
+    /// With no 30-day trend, the latest weigh-in wins, whatever its source: the profile has no weight as soon as
+    /// Apple Health weigh-ins exist.
     @Test func currentWeightFallsBackOnTheLatestWeighInOfAnySource() async throws {
         let (profile, current) = try await sync([measurement(77, daysAgo: 45), measurement(76, daysAgo: 40)], profileWeight: 80)
 

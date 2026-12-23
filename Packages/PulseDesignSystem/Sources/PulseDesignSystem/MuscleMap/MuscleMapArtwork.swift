@@ -8,13 +8,13 @@ public enum MuscleMapSide: Sendable {
     case back
 }
 
-/// Un groupe `<g>` du SVG : `region == nil` pour le corps. Les calques sont rangés dans l'ordre de dessin du document.
+/// A `<g>` group of the SVG: `region == nil` for the body. Layers are stored in the drawing order of the document.
 public struct MuscleMapLayer: Sendable {
     public let region: MuscleMapRegion?
     public let paths: [Path]
 }
 
-/// Les silhouettes MuscleMap de femme et d'homme (MIT, Melih Colpan), lues dans `musclemap.json` et parsées une seule fois.
+/// The female and male MuscleMap figures (MIT, Melih Colpan), read from `musclemap.json` and parsed only once.
 public struct MuscleMapArtwork: Sendable {
     fileprivate struct Silhouette: Sendable {
         let viewBox: CGRect
@@ -35,7 +35,7 @@ public struct MuscleMapArtwork: Sendable {
         silhouette(side, figure).regions
     }
 
-    /// Les groupes du SVG dans l'ordre du document : c'est l'ordre dans lequel il faut les dessiner.
+    /// The SVG groups in document order: this is the order in which they must be drawn.
     public func layers(_ side: MuscleMapSide, figure: MuscleMapFigure) -> [MuscleMapLayer] { silhouette(side, figure).layers }
 
     public func viewBox(_ side: MuscleMapSide, figure: MuscleMapFigure) -> CGRect { silhouette(side, figure).viewBox }
@@ -76,7 +76,7 @@ private extension MuscleMapArtwork {
         let male: FigureFile
     }
 
-    /// Une ressource illisible donne une carte vide plutôt qu'un crash ; les tests de couverture la signalent.
+    /// An unreadable resource gives an empty map rather than a crash; the coverage tests report it.
     static func load() -> MuscleMapArtwork {
         guard
             let url = Bundle.module.url(forResource: "musclemap", withExtension: "json"),

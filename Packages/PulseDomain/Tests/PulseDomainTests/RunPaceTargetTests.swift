@@ -2,7 +2,7 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-@Suite("Allure cible d'une course")
+@Suite("Target pace of a run")
 struct RunPaceTargetTests {
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -15,10 +15,10 @@ struct RunPaceTargetTests {
         now.addingTimeInterval(-Double(days) * 86_400)
     }
 
-    /// Un 5 km en 25:00 : allure 5 km de 5:00/km.
+    /// A 5 km in 25:00: 5 km pace of 5:00/km.
     private var fiveK: RunPaceEffort { RunPaceEffort(meters: 5_000, seconds: 1_500, date: daysAgo(10)) }
 
-    @Test("Riegel : un 5 km reste lui-même, un 10 km se ramène à 5 km avec l'exposant 1,06")
+    @Test("Riegel: a 5 km stays itself, a 10 km is brought back to 5 km with the exponent 1.06")
     func riegelEquivalent() {
         #expect(fiveK.fiveKSeconds == 1_500)
         #expect(fiveK.fiveKPace == 300)
@@ -28,7 +28,7 @@ struct RunPaceTargetTests {
         #expect(Int(tenK.fiveKSeconds.rounded()) == 1_439)
     }
 
-    @Test("le meilleur effort : le plus rapide ramené à 5 km, dans les 180 derniers jours, plausible et d'au moins 3 km")
+    @Test("the best effort: the fastest one brought back to 5 km, within the last 180 days, plausible and at least 3 km")
     func bestEffortInWindow() {
         let recentTenK = RunPaceEffort(meters: 10_000, seconds: 3_000, date: daysAgo(30))
         let oldFast = RunPaceEffort(meters: 5_000, seconds: 1_200, date: daysAgo(181))
@@ -41,13 +41,13 @@ struct RunPaceTargetTests {
         #expect(RunPaceEffort.best(of: [], now: now, calendar: calendar) == nil)
     }
 
-    @Test("à temps équivalent égal, l'effort le plus récent l'emporte")
+    @Test("at equal equivalent time, the most recent effort wins")
     func tieKeepsMostRecent() {
         let older = RunPaceEffort(meters: 5_000, seconds: 1_500, date: daysAgo(40))
         #expect(RunPaceEffort.best(of: [older, fiveK], now: now, calendar: calendar) == fiveK)
     }
 
-    @Test("sortie facile ou longue : allure 5 km + 60 à + 90 s/km, base arrondie à 5 s")
+    @Test("easy or long outing: 5 km pace + 60 to + 90 s/km, base rounded to 5 s")
     func easyAndLongRange() throws {
         let easy = try #require(RunPaceTarget.make(runType: .easy, intervals: nil, source: fiveK, eased: false))
         #expect(easy.kind == .steady)
@@ -56,20 +56,20 @@ struct RunPaceTargetTests {
         #expect(easy.source == fiveK)
         let long = try #require(RunPaceTarget.make(runType: .long, intervals: nil, source: fiveK, eased: false))
         #expect(long.range == easy.range)
-        // 24:32 sur 5 km : 294,4 s/km, base 295.
+        // 24:32 over 5 km: 294.4 s/km, base 295.
         let odd = RunPaceEffort(meters: 5_000, seconds: 1_472, date: daysAgo(1))
         #expect(RunPaceTarget.make(runType: .easy, intervals: nil, source: odd, eased: false)?.range
             == RunPaceRange(fastest: 355, slowest: 385))
     }
 
-    @Test("en fatigue modérée, la fourchette facile glisse de 10 s/km")
+    @Test("under moderate fatigue, the easy range shifts by 10 s/km")
     func fatigueShiftsEasyRange() throws {
         let eased = try #require(RunPaceTarget.make(runType: .long, intervals: nil, source: fiveK, eased: true))
         #expect(eased.range == RunPaceRange(fastest: 370, slowest: 400))
         #expect(eased.isEased)
     }
 
-    @Test("efforts courts à l'allure 5 km, efforts longs à l'allure 10 km, ± 5 s/km")
+    @Test("short efforts at 5 km pace, long efforts at 10 km pace, ± 5 s/km")
     func intervalRanges() throws {
         let short = IntervalWorkout(warmupMinutes: 10, repetitions: 6, effort: .meters(400), recoverySeconds: 90, cooldownMinutes: 10)
         let target = try #require(RunPaceTarget.make(runType: .intervals, intervals: short, source: fiveK, eased: true))
@@ -89,7 +89,7 @@ struct RunPaceTargetTests {
         #expect(RunPaceTarget.make(runType: .intervals, intervals: timed, source: fiveK, eased: false)?.range.fastest == 307)
     }
 
-    @Test("sans effort exploitable, sans type ou sans fractionné guidé : pas de cible")
+    @Test("without a usable effort, without a type or without guided intervals: no target")
     func noTarget() {
         #expect(RunPaceTarget.make(runType: .easy, intervals: nil, source: nil, eased: false) == nil)
         #expect(RunPaceTarget.make(runType: nil, intervals: nil, source: fiveK, eased: false) == nil)
@@ -98,7 +98,7 @@ struct RunPaceTargetTests {
         #expect(RunPaceTarget.make(runType: .easy, intervals: nil, source: walk, eased: false) == nil)
     }
 
-    @Test("la fourchette s'écrit en chrono, par km ou par mile")
+    @Test("the range is written as a time, per km or per mile")
     func rangeText() {
         let metric = PulseUnits(weightUnit: .kg, measurementSystem: .metric, locale: Locale(identifier: "fr_FR"))
         #expect(metric.paceRange(fastest: 370, slowest: 400) == "6:10\u{2013}6:40 /km")
@@ -108,7 +108,7 @@ struct RunPaceTargetTests {
         #expect(imperial.paceRange(fastest: 370, slowest: 400) == "9:55\u{2013}10:44 /mi")
     }
 
-    @Test("le départ garde sa cible en JSON ; un brouillon d'avant la cible se relit sans elle")
+    @Test("the start keeps its target in JSON; a draft from before the target decodes without it")
     func launchCarriesTargetAndOldDraftsDecode() throws {
         let target = RunPaceTarget(kind: .steady, range: RunPaceRange(fastest: 360, slowest: 390), source: fiveK, isEased: true)
         let launch = RunLaunch(title: "Sortie longue", runType: .long, targetMinutes: 50, paceTarget: target)

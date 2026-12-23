@@ -8,7 +8,7 @@ import Testing
     #expect(CheckInQuestion.motivation.options.map(\.value) == [0, 1, 2, 3, 4])
 }
 
-/// Les douleurs s'affichent de la pire à la meilleure, comme le sommeil et la motivation ; chaque libellé garde sa valeur.
+/// Pain levels are displayed from worst to best, like sleep and motivation; each label keeps its value.
 @Test func painScaleReadsWorstToBestWithUnchangedValues() {
     let pain = CheckInQuestion.pain.options
     #expect(pain.first?.label == "Douleur aiguë" && pain.first?.value == 0)

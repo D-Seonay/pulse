@@ -1,18 +1,18 @@
 import Foundation
 import PulseDomain
 
-/// Doublure de `HealthReading` pilotée par des valeurs fixes. Si `error` est fourni, chaque méthode le lance.
+/// Fake `HealthReading` driven by fixed values. If `error` is provided, each method throws it.
 public struct StubHealthReader: HealthReading, HealthFitnessSource, HealthCycleSource {
     public var latest: [HealthDataType: HealthSamplePoint]
     public var counts: [HealthDataType: Int]
     public var sdnn: [TimedSample]
     public var restingHeartRate: [TimedSample]
     public var sleep: [SleepInterval]
-    /// Les mesures de VO2 max, en mL/kg/min.
+    /// The VO2 max measurements, in mL/kg/min.
     public var vo2Max: [TimedSample]
-    /// Vrai : la lecture de la VO2 max n'a pas encore été demandée.
+    /// True: reading VO2 max has not been requested yet.
     public var needsVO2MaxRequest: Bool
-    /// Les jours de règles notés.
+    /// The logged period days.
     public var menstrualFlow: [Date]
     public var error: (any Error)?
 
@@ -47,7 +47,7 @@ public struct StubHealthReader: HealthReading, HealthFitnessSource, HealthCycleS
         return latest[type]
     }
 
-    /// Ignore les bornes : retourne `counts[type] ?? 0`.
+    /// Ignores the bounds: returns `counts[type] ?? 0`.
     public func sampleCount(of type: HealthDataType, from: Date, to: Date) async throws -> Int {
         try failIfConfigured()
         return counts[type] ?? 0
@@ -63,7 +63,7 @@ public struct StubHealthReader: HealthReading, HealthFitnessSource, HealthCycleS
         return restingHeartRate.filter { (from...to).contains($0.date) }
     }
 
-    /// Retient les intervalles dont la fin est dans `[from, to]`.
+    /// Keeps the intervals whose end is in `[from, to]`.
     public func sleepIntervals(from: Date, to: Date) async throws -> [SleepInterval] {
         try failIfConfigured()
         return sleep.filter { (from...to).contains($0.end) }

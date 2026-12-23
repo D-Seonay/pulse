@@ -1,9 +1,9 @@
 import Foundation
 import PulseDomain
 
-/// Le bloc en cours d'un fractionné guidé, à plat comme dans `PulseRunAttributes.ContentState`, dont le paquet ne dépend pas du
-/// domaine : sa nature (`IntervalBlockKind.rawValue`), son rang, le nombre d'efforts, sa longueur en secondes ou en mètres et sa
-/// fin prévue. L'app l'écrit dans l'état de la Live Activity, le widget le relit : les deux passent par ici.
+/// The current block of a guided intervals run, flat as in `PulseRunAttributes.ContentState`, whose package does not depend on
+/// the domain: its kind (`IntervalBlockKind.rawValue`), its rank, the number of efforts, its length in seconds or meters and its
+/// planned end. The app writes it into the Live Activity state, the widget reads it back: both go through here.
 public struct RunActivityIntervalFields: Sendable, Equatable {
     public var kind: String?
     public var repetition: Int?
@@ -21,7 +21,7 @@ public struct RunActivityIntervalFields: Sendable, Equatable {
         self.endsAt = endsAt
     }
 
-    /// Tous les champs à `nil` pour une course libre ou un fractionné terminé.
+    /// All fields `nil` for a free run or a finished intervals run.
     public init(_ interval: RunActivityInterval?) {
         var seconds: Int?
         var meters: Int?
@@ -34,7 +34,7 @@ public struct RunActivityIntervalFields: Sendable, Equatable {
                   seconds: seconds, meters: meters, endsAt: interval?.endsAt)
     }
 
-    /// Le bloc relu ; `nil` pour une course libre ou une nature inconnue. En pause, la fin prévue ne compte pas.
+    /// The block read back; `nil` for a free run or an unknown kind. When paused, the planned end does not count.
     public func interval(isPaused: Bool) -> RunActivityInterval? {
         guard let kind = kind.flatMap(IntervalBlockKind.init(rawValue:)), let repetitions else { return nil }
         let length: IntervalLength

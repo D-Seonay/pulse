@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le rappel du bilan de la semaine dans les notifications des Paramètres.
+/// The week recap reminder in the Settings notifications.
 extension SettingsModelTests {
     @Test func weekReviewReminderIsReadAndChanged() async throws {
         _ = try await storeProfile()

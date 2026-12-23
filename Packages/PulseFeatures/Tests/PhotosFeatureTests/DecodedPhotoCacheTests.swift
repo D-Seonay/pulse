@@ -33,7 +33,7 @@ struct BoundedCacheTests {
     }
 }
 
-/// Les vignettes décodées suivent celles que le modèle détient : rien ne reste après un reverrouillage (#208).
+/// The decoded thumbnails follow those the model holds: nothing remains after a relock (#208).
 @MainActor
 struct DecodedPhotoCacheTests: BodyPhotosModelTesting {
     let service = Self.makeService()

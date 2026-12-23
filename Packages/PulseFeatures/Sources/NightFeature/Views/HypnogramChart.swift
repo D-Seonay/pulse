@@ -3,9 +3,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'hypnogramme : une rangée libellée par phase, un bloc par segment au motif de sa phase (`SleepStage.inkPattern` :
-/// plein, trame, hachures, contour), de l'endormissement au réveil. Aucune couleur. Un trou sans donnée reste vide.
-/// Les autres blocs comptés dans la nuit (une sieste) sont listés dessous.
+/// The hypnogram: one labeled row per stage, one block per segment in the pattern of its stage (`SleepStage.inkPattern`:
+/// solid, halftone, hatching, outline), from falling asleep to waking. No color. A gap with no data stays empty.
+/// The other blocks counted in the night (a nap) are listed below.
 struct HypnogramCard: View {
     let night: NightSleep
     let calendar: Calendar
@@ -33,7 +33,7 @@ struct HypnogramChart: View {
     let calendar: Calendar
     @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 40
 
-    /// Les rangées de haut en bas (voir `NightText.hypnogramRows`) : chaque segment va dans la rangée de sa phase.
+    /// The rows from top to bottom (see `NightText.hypnogramRows`): each segment goes in the row of its stage.
     private var rows: [SleepStage] {
         NightText.hypnogramRows(night)
     }
@@ -43,8 +43,8 @@ struct HypnogramChart: View {
     }
 
     var body: some View {
-        // Les noms des rangées sont une colonne à part, centrée sur chaque bande : l'axe Y de Swift Charts les posait sur
-        // la limite haute de la bande et par-dessus les blocs.
+        // The row names are a separate column, centered on each band: the Swift Charts Y axis put them on
+        // the top edge of the band and over the blocks.
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows, id: \.self) { stage in
@@ -56,8 +56,8 @@ struct HypnogramChart: View {
                 }
             }
             .fixedSize(horizontal: true, vertical: false)
-            // Plafonnée : aux tailles d'accessibilité, la colonne des noms mangerait la largeur du graphique. VoiceOver lit le
-            // graphique, pas cette colonne.
+            // Capped: at accessibility sizes, the name column would eat the width of the chart. VoiceOver reads the
+            // chart, not this column.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityHidden(true)
             chart
@@ -67,12 +67,12 @@ struct HypnogramChart: View {
     private var chart: some View {
         let stageLabel = String(localized: "Phase", bundle: .module)
         let timeLabel = String(localized: "Heure", bundle: .module)
-        // Un segment dont la rangée n'est pas affichée (quelques secondes sans phase) n'est pas dessiné.
+        // A segment whose row is not shown (a few seconds with no stage) is not drawn.
         let segments = night.segments.filter { rows.contains($0.stage) }
         return Chart(segments.indices, id: \.self) { index in
             RectangleMark(xStart: .value(timeLabel, segments[index].start), xEnd: .value(timeLabel, segments[index].end),
                           y: .value(stageLabel, name(of: segments[index].stage)))
-                // La marque ne se voit pas : elle pose les axes et l'échelle. Le motif est dessiné par-dessus, d'un seul tracé.
+                // The mark is not visible: it sets the axes and the scale. The pattern is drawn on top, in a single pass.
                 .foregroundStyle(.clear)
                 .accessibilityHidden(true)
         }
@@ -92,7 +92,7 @@ struct HypnogramChart: View {
             }
         }
         .chartYAxis(.hidden)
-        // La zone de tracé fait exactement une rangée par phase, pour tomber en face de la colonne des noms.
+        // The plot area is exactly one row per stage, to line up with the name column.
         .chartPlotStyle { plot in plot.frame(height: CGFloat(rows.count) * rowHeight) }
         .environment(\.locale, PulseLocale.current)
         .environment(\.calendar, calendar)
@@ -103,13 +103,13 @@ struct HypnogramChart: View {
     }
 }
 
-/// Les blocs de l'hypnogramme, dessinés d'un seul `Canvas` sur la zone de tracé : chaque segment dans la bande de sa phase,
-/// rempli de son motif à l'encre.
+/// The hypnogram blocks, drawn in a single `Canvas` over the plot area: each segment in the band of its stage,
+/// filled with its ink pattern.
 private struct HypnogramBlocks: View {
     let segments: [SleepSegment]
     let rows: [SleepStage]
     let plot: CGRect
-    /// L'abscisse d'une date dans la zone de tracé.
+    /// The x position of a date in the plot area.
     let position: (Date) -> CGFloat?
 
     var body: some View {

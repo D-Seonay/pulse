@@ -54,7 +54,7 @@ struct TodaySessionWidgetContentTests {
         #expect(content.actionText == "Ouvrir Pulse")
     }
 
-    /// Sans instantané du jour, le widget ne montre pas la séance d'exemple comme si elle était prévue.
+    /// With no snapshot for the day, the widget does not show the example session as if it were planned.
     @Test func missingOrStaleSnapshotIsNotReady() {
         let stale = WidgetSample.snapshot(sessionTitle: "Push", isLightened: true)
         let yesterday = TodaySessionWidgetContent.make(snapshot: stale, at: WidgetClock.date("2026-11-03T09:00"), calendar: calendar)

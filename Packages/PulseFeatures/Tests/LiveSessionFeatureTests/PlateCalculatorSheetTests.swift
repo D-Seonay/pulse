@@ -11,7 +11,7 @@ struct PlateCalculatorSheetTests {
         #expect(PlateCalculatorSheet.perSideText(PlateLoading(totalKg: 20, perSide: [])) == "Barre seule")
     }
 
-    /// Ouvrir le calculateur ne réécrit pas la barre : seule une barre différente de celle lue s'enregistre (issue #153).
+    /// Opening the calculator does not rewrite the bar: only a bar different from the one read is saved (issue #153).
     @Test func onlyAChangedBarIsSaved() {
         let setup = BarSetup(bar: .women, barWeightsKg: [:], platesKg: [])
         #expect(PlateCalculatorSheet.barToSave(.women, setup: setup) == nil)

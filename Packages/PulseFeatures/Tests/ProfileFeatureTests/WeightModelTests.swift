@@ -26,7 +26,7 @@ struct WeightModelTests {
             refreshHealth: {}, appVersion: "1.0.2 (14)", privacyPolicyURL: nil, calendar: calendar, now: clock)
     }
 
-    /// Le modèle et le nombre d'appels à `onChanged`.
+    /// The model and the number of calls to `onChanged`.
     private func model() -> (WeightModel, ChangeCounter) {
         let counter = ChangeCounter()
         let model = WeightModel(environment: environment) { counter.value += 1 }
@@ -48,7 +48,7 @@ struct WeightModelTests {
         #expect(try await profiles.load()?.targetWeightKg == 74.5)
         #expect(changes.value == 1, "La page Profil se recharge après l'écriture")
 
-        // Le même texte relu : rien n'est écrit.
+        // The same text read again: nothing is written.
         #expect(await model.commitTarget("74,5") == "74,5")
         #expect(changes.value == 1)
 
@@ -253,7 +253,7 @@ struct WeightTextTests {
     }
 }
 
-/// Un dépôt de mesures dont chaque écriture échoue.
+/// A measurements repository where every write fails.
 actor FailingSaveMeasurements: BodyMeasurementRepository {
     struct Failure: Error {}
 
@@ -262,7 +262,7 @@ actor FailingSaveMeasurements: BodyMeasurementRepository {
     func delete(id: UUID) async throws { throw Failure() }
 }
 
-/// Compte les appels à `onChanged`.
+/// Counts the calls to `onChanged`.
 @MainActor
 final class ChangeCounter {
     var value = 0

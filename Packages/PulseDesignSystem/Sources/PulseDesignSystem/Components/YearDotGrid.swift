@@ -1,13 +1,12 @@
 import SwiftUI
 
-/// La grille d'une année, dans le langage de la matrice d'assiduité : une colonne de sept points par semaine (lundi en haut),
-/// le rayon d'un point dit le niveau d'un jour, de 0 (un point pâle, jour sans séance) à 4. Un jour encore à venir (niveau
-/// négatif) n'est qu'une trace ; un jour `nil` (hors de la période) n'est pas dessiné. Les colonnes de `highlighted` (la
-/// meilleure série) prennent la couleur `highlight`. `reveal` (0…1) balaie la grille de gauche à droite : les points d'une
-/// colonne grossissent jusqu'à leur taille quand la vague passe (1 : tout est dessiné). Décorative : la vue qui la pose dit
-/// les chiffres.
+/// The grid of a year, in the language of the attendance matrix: a column of seven dots per week (Monday at the top), the
+/// radius of a dot gives the level of a day, from 0 (a faint dot, a day without a session) to 4. A day still to come
+/// (negative level) is only a trace; a `nil` day (outside the period) is not drawn. The columns of `highlighted` (the
+/// best streak) take the `highlight` color. `reveal` (0…1) sweeps the grid from left to right: the dots of a column grow
+/// to their size as the wave passes (1: everything is drawn). Decorative: the view that places it says the numbers.
 public struct YearDotGrid: View {
-    /// Le pas d'une colonne ne dépasse pas cette taille : une année courte ne s'étire pas en gros points.
+    /// The pitch of a column does not exceed this size: a short year does not stretch into big dots.
     nonisolated public static let maxPitch: CGFloat = 12
 
     private let weeks: [[Int?]]
@@ -53,7 +52,7 @@ public struct YearDotGrid: View {
                 }
             }
             context.fill(upcoming, with: .color(ink.opacity(0.16)))
-            // Un jour sans séance reste à 3:1 sur la surface et la page, dans les deux apparences.
+            // A day without a session stays at 3:1 on the surface and the page, in both appearances.
             context.fill(faint, with: .color(ink.opacity(0.5)))
             context.fill(filled, with: .color(ink))
             context.fill(accent, with: .color(highlight))
@@ -64,14 +63,14 @@ public struct YearDotGrid: View {
         .accessibilityHidden(true)
     }
 
-    /// Le pas d'une colonne (et d'une rangée) : la largeur partagée entre les colonnes, au plus `maxPitch`.
+    /// The pitch of a column (and of a row): the width shared between the columns, at most `maxPitch`.
     nonisolated static func pitch(width: CGFloat, columns: Int) -> CGFloat {
         guard width.isFinite, width > 0, columns > 0 else { return 0 }
         return min(width / CGFloat(columns), maxPitch)
     }
 
-    /// La taille d'une colonne (0…1) quand le balayage en est à `reveal` : une vague large de quelques colonnes traverse la
-    /// grille, chaque colonne grandit pendant qu'elle passe ; tout est à 1 quand `reveal` vaut 1.
+    /// The size of a column (0…1) when the sweep is at `reveal`: a wave a few columns wide crosses the grid, each column
+    /// grows while it passes; everything is at 1 when `reveal` is 1.
     nonisolated static func revealScale(column: Int, columns: Int, reveal: Double) -> CGFloat {
         guard reveal < 1 else { return 1 }
         let width = 8.0
@@ -79,7 +78,7 @@ public struct YearDotGrid: View {
         return CGFloat(min(max((front - Double(column)) / width, 0), 1))
     }
 
-    /// Le rayon d'un point : un point pâle à 0, puis de plus en plus gros jusqu'au niveau 4, qui touche presque ses voisins.
+    /// The radius of a dot: a faint dot at 0, then bigger and bigger up to level 4, which almost touches its neighbors.
     nonisolated static func radius(level: Int, pitch: CGFloat) -> CGFloat {
         let shares: [CGFloat] = [0.16, 0.24, 0.31, 0.38, 0.45]
         return pitch * shares[min(max(level, 0), shares.count - 1)]

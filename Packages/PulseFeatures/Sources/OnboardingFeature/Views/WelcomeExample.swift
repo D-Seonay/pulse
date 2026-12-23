@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'exemple de l'écran de bienvenue : un matin de fatigue modérée, la catégorie où le moteur allège vraiment la séance
-/// (moins de séries, repos allongés). Des valeurs fixes, dites « Exemple » : ce n'est pas le score de la personne.
+/// The welcome screen example: a morning of moderate fatigue, the category where the engine really lightens the session
+/// (fewer sets, longer rests). Fixed values, called « Exemple »: it is not the person's score.
 enum WelcomeExample {
     static let score: Double = 58
 
@@ -26,7 +26,7 @@ enum WelcomeExample {
     }
 }
 
-/// La carte d'exemple : la jauge, la catégorie et la séance qu'elle change. Un seul élément pour VoiceOver.
+/// The example card: the gauge, the category and the session it changes. A single element for VoiceOver.
 struct WelcomeExampleCard: View {
     var body: some View {
         ObsidianCard {

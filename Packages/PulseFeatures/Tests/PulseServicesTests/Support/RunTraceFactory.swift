@@ -1,15 +1,15 @@
 import Foundation
 import PulseDomain
 
-/// Traces GPS déterministes pour les tests de course : départ à (48.8566, 2.3522), cap au nord, 1 point par seconde.
-/// L'écart latéral vaut `3 * sin(t / 10)` m, un bruit lent comme celui de Core Location.
+/// Deterministic GPS traces for the run tests: start at (48.8566, 2.3522), heading north, 1 point per second.
+/// The lateral offset is `3 * sin(t / 10)` m, a slow noise like Core Location's.
 enum RunTraceFactory {
     static let originLatitude = 48.8566
     static let originLongitude = 2.3522
-    /// 1° de latitude, en mètres.
+    /// 1° of latitude, in meters.
     static let metersPerDegree = 111_320.0
 
-    /// Un point à `northMeters` au nord du départ, à la seconde `second` de la trace.
+    /// A point `northMeters` north of the start, at second `second` of the trace.
     static func point(northMeters: Double, second: Int, start: Date, lateralOffset: Double = 0, accuracy: Double = 5,
                       verticalAccuracy: Double = 4) -> RunTrackPoint {
         let lateral = 3 * sin(Double(second) / 10) + lateralOffset
@@ -20,12 +20,12 @@ enum RunTraceFactory {
             altitude: 0.02 * Double(second), horizontalAccuracy: accuracy, verticalAccuracy: verticalAccuracy)
     }
 
-    /// Trace propre : précision 5 m, altitude montant de 0,02 m/s, `verticalAccuracy` 4.
+    /// Clean trace: accuracy 5 m, altitude rising by 0.02 m/s, `verticalAccuracy` 4.
     static func clean(meters: Double, speed: Double, start: Date, verticalAccuracy: Double = 4) -> [RunTrackPoint] {
         legs([(meters, speed)], start: start, verticalAccuracy: verticalAccuracy)
     }
 
-    /// Une trace propre faite de tronçons `(mètres, vitesse en m/s)` bout à bout.
+    /// A clean trace made of `(mètres, vitesse en m/s)` legs end to end.
     static func legs(_ legs: [(meters: Double, speed: Double)], start: Date, verticalAccuracy: Double = 4) -> [RunTrackPoint] {
         var points = [point(northMeters: 0, second: 0, start: start, verticalAccuracy: verticalAccuracy)]
         var north = 0.0
@@ -39,7 +39,7 @@ enum RunTraceFactory {
         return points
     }
 
-    /// `count` points à l'arrêt, un toutes les `every` secondes après `after`, qui ne bougent que de quelques mètres.
+    /// `count` standing points, one every `every` seconds after `after`, that move only by a few meters.
     static func standing(after point: RunTrackPoint, count: Int, every seconds: Double) -> [RunTrackPoint] {
         (1...count).map { step in
             var still = point
@@ -49,8 +49,8 @@ enum RunTraceFactory {
         }
     }
 
-    /// La trace propre, avec 20 points consécutifs à 65 m de précision (et très décalés) puis un point isolé
-    /// déplacé de 300 m vers l'avant au milieu ; la trace reprend ensuite son chemin normal.
+    /// The clean trace, with 20 consecutive points at 65 m accuracy (and far off) then one isolated point
+    /// moved 300 m forward in the middle; the trace then resumes its normal path.
     static func tunnel(meters: Double, speed: Double, start: Date) -> [RunTrackPoint] {
         var points = clean(meters: meters, speed: speed, start: start)
         let degradedStart = points.count / 4
@@ -64,7 +64,7 @@ enum RunTraceFactory {
         return points
     }
 
-    /// 2 000 m, puis 20 minutes où les points piétinent sur place (en pause), puis 1 000 m, à 3 m/s.
+    /// 2 000 m, then 20 minutes where the points mill about in place (paused), then 1 000 m, at 3 m/s.
     static func withPause(start: Date) -> (points: [RunTrackPoint], pause: RunPause) {
         let speed = 3.0
         var points = clean(meters: 2_000, speed: speed, start: start)

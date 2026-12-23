@@ -19,7 +19,7 @@ struct LaunchDestinationTests {
         #expect(LaunchDestination.resolve(storeOpened: true, profile: .success(Self.done)) == .main)
     }
 
-    /// Le magasin de secours en mémoire est vide : sans ce cas, l'app montrerait l'onboarding à quelqu'un qui a des données.
+    /// The in-memory fallback store is empty: without this case, the app would show onboarding to someone who has data.
     @Test func aStoreThatDidNotOpenNeverShowsOnboarding() {
         #expect(LaunchDestination.resolve(storeOpened: false, profile: .success(nil)) == .storageUnavailable)
         #expect(LaunchDestination.resolve(storeOpened: false, profile: .success(Self.done)) == .storageUnavailable)

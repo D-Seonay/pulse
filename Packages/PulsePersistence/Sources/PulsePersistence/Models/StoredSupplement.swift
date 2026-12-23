@@ -9,7 +9,7 @@ public final class StoredSupplement {
     public var form: String = SupplementForm.powder.rawValue
     public var dose: Double = 0
     public var unit: String = DoseUnit.gram.rawValue
-    /// Ajouté en V14 (#182) : le ratio par kilo d'une dose selon le poids ; un complément d'avant se relit en dose fixe.
+    /// Added in V14 (#182): the per-kilo ratio of a dose by weight; an earlier supplement reads back as a fixed dose.
     public var dosePerKg: Double?
     public var timing: String = SupplementTiming.fixedTime.rawValue
     public var timeOfDayMinutes: Int?

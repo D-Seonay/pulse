@@ -2,9 +2,9 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-@Suite("Fractionné guidé : structure et blocs")
+@Suite("Guided intervals: structure and blocks")
 struct IntervalWorkoutTests {
-    @Test("échauffement, N × (effort puis récup) et retour au calme, sans récup après le dernier effort")
+    @Test("warm-up, N × (effort then recovery) and cool-down, with no recovery after the last effort")
     func blocksFollowTheWorkout() {
         let workout = IntervalWorkout(warmupMinutes: 10, repetitions: 3, effort: .meters(400), recoverySeconds: 90,
                                       cooldownMinutes: 5)
@@ -19,7 +19,7 @@ struct IntervalWorkoutTests {
         ])
     }
 
-    @Test("un échauffement, une récup ou un retour au calme à zéro disparaissent")
+    @Test("a warm-up, recovery or cool-down of zero disappears")
     func zeroLengthBlocksAreDropped() {
         let workout = IntervalWorkout(warmupMinutes: 0, repetitions: 2, effort: .seconds(60), recoverySeconds: 0, cooldownMinutes: 0)
         #expect(workout.blocks == [
@@ -28,7 +28,7 @@ struct IntervalWorkoutTests {
         ])
     }
 
-    @Test("les valeurs hors bornes sont ramenées dans les règles")
+    @Test("out-of-range values are brought back within the rules")
     func valuesAreClamped() {
         let workout = IntervalWorkout(warmupMinutes: -5, repetitions: 0, effort: .meters(5), recoverySeconds: -10,
                                       cooldownMinutes: 500).clamped
@@ -41,13 +41,13 @@ struct IntervalWorkoutTests {
                                 cooldownMinutes: 10).clamped.effort == .seconds(IntervalWorkout.effortSecondsRange.upperBound))
     }
 
-    @Test("le fractionné proposé par défaut : 10 min, 6 × 400 m récup 1 min 30, 10 min")
+    @Test("the default suggested intervals workout: 10 min, 6 × 400 m recovery 1 min 30, 10 min")
     func standardWorkout() {
         #expect(IntervalWorkout.standard == IntervalWorkout(warmupMinutes: 10, repetitions: 6, effort: .meters(400),
                                                             recoverySeconds: 90, cooldownMinutes: 10))
     }
 
-    @Test("la longueur d'un effort s'écrit en JSON lisible et se relit")
+    @Test("the length of an effort is written as readable JSON and decodes back")
     func lengthRoundTripsThroughReadableJSON() throws {
         let workout = IntervalWorkout.standard
         let data = try JSONEncoder().encode(workout)
@@ -60,14 +60,14 @@ struct IntervalWorkoutTests {
         #expect(throws: DecodingError.self) { try JSONDecoder().decode(IntervalLength.self, from: Data("{}".utf8)) }
     }
 
-    @Test("l'allure d'un effort se calcule sur sa distance, à partir de 50 m")
+    @Test("the pace of an effort is computed over its distance, from 50 m")
     func effortPace() {
         #expect(RunIntervalEffort(repetition: 1, seconds: 92, distanceMeters: 400).paceSecondsPerKm == 230)
         #expect(RunIntervalEffort(repetition: 2, seconds: 30, distanceMeters: 40).paceSecondsPerKm == nil)
         #expect(RunIntervalEffort(repetition: 3, seconds: 60, distanceMeters: nil).paceSecondsPerKm == nil)
     }
 
-    @Test("le jour de course, le départ, le brouillon et le tracé portent le fractionné")
+    @Test("on run day, the start, the draft and the track carry the intervals")
     func runTypesCarryIntervals() throws {
         let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard)
         #expect(day.runIntervals == .standard)
@@ -81,7 +81,7 @@ struct IntervalWorkoutTests {
         #expect(try JSONDecoder().decode(RunTrack.self, from: JSONEncoder().encode(track)) == track)
     }
 
-    @Test("un brouillon d'avant le fractionné se relit sans blocs passés")
+    @Test("a draft from before the intervals decodes without past blocks")
     func draftWithoutSkipsStillDecodes() throws {
         let draft = RunDraft(sessionID: UUID(), launch: RunLaunch(title: "Footing"), startedAt: Date(timeIntervalSince1970: 1_000),
                              updatedAt: Date(timeIntervalSince1970: 1_010))
@@ -95,7 +95,7 @@ struct IntervalWorkoutTests {
         #expect(decoded.intervalSkips.isEmpty && decoded.launch.intervals == nil)
     }
 
-    @Test("un geste « Bloc suivant » s'écrit avec son bloc ; ceux des premiers brouillons, sans bloc, se relisent")
+    @Test("a « Bloc suivant » gesture is written with its block; those from the first drafts, without a block, decode")
     func skipsKeepTheirBlock() throws {
         let skip = RunIntervalSkip(blockIndex: 3, seconds: 95.5)
         let encoder = JSONEncoder()
@@ -110,9 +110,9 @@ struct IntervalWorkoutTests {
         #expect(decoded.intervalSkips == [RunIntervalSkip(blockIndex: nil, seconds: 20), RunIntervalSkip(blockIndex: nil, seconds: 75.5)])
     }
 
-    @Test("la durée estimée : échauffement, efforts, récupérations et retour au calme ; un effort en distance à 6 min/km")
+    @Test("the estimated duration: warm-up, efforts, recoveries and cool-down; a distance effort at 6 min/km")
     func estimatedDuration() {
-        // 600 + 6 × 144 (400 m à 6 min/km) + 5 × 90 + 600 = 2 514 s, soit 42 min.
+        // 600 + 6 × 144 (400 m at 6 min/km) + 5 × 90 + 600 = 2,514 s, that is 42 min.
         #expect(IntervalWorkout.standard.estimatedSeconds() == 2_514)
         #expect(IntervalWorkout.standard.estimatedMinutes() == 42)
         #expect(IntervalWorkout.standard.estimatedSeconds(paceSecondsPerKm: 300) == 2_514 - 6 * 24)

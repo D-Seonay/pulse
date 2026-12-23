@@ -3,10 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La feuille du bilan de la semaine : la carte du bilan, la semaine suivante et « Partager » (image ou sticker, par les cartes
-/// de partage de l'app). Ouverte par la notification du dimanche, l'entrée de l'accueil ou la liste des bilans des Stats.
+/// The week review sheet: the review card, the next week and « Partager » (image or sticker, through the app's share
+/// cards). Opened by the Sunday notification, the Today entry or the Stats list of reviews.
 public struct WeekReviewScreen: View {
-    /// Gardé par la feuille : une relecture de la vue qui la présente ne recrée pas le bilan.
+    /// Kept by the sheet: a re-evaluation of the view that presents it does not recreate the review.
     @State private var model: WeekReviewModel
     @Environment(\.dismiss) private var dismiss
 
@@ -59,7 +59,7 @@ public struct WeekReviewScreen: View {
     }
 }
 
-/// La carte du bilan : la dalle tramée avec les dates et la phrase d'ouverture, puis une ligne par chiffre de la semaine.
+/// The review card: the halftone slab with the dates and the opening sentence, then one row per figure of the week.
 struct WeekReviewCard: View {
     let review: WeekReview
     let calendar: Calendar
@@ -97,7 +97,7 @@ struct WeekReviewCard: View {
         }
     }
 
-    /// Musculation et course, faites sur prévues ; « 0 » quand rien n'était prévu ni fait.
+    /// Strength and run, done out of planned; « 0 » when nothing was planned or done.
     private var sessionsRow: some View {
         let tallies = [(WeekReviewText.strengthTitle, review.strength), (WeekReviewText.runTitle, review.run)]
             .filter { !$0.1.isEmpty }
@@ -151,7 +151,7 @@ struct WeekReviewCard: View {
     }
 }
 
-/// La semaine suivante : ses séances prévues, jour par jour, et la décharge éventuelle.
+/// The next week: its planned sessions, day by day, and the deload if any.
 struct WeekReviewNextWeekCard: View {
     let next: WeekReviewNextWeek
     let calendar: Calendar
@@ -192,7 +192,7 @@ struct WeekReviewNextWeekCard: View {
                         Image(systemName: "arrow.down.right").accessibilityHidden(true)
                     }
                     .font(.subheadline)
-                    // Une décharge prévue n'est pas une alerte : gris, comme dans la section Charge (issue #331).
+                    // A planned deload is not an alert: gray, as in the Load section (issue #331).
                     .foregroundStyle(PulsePalette.text2)
                     .pulseListRow()
                 }
@@ -201,7 +201,7 @@ struct WeekReviewNextWeekCard: View {
     }
 }
 
-/// Une ligne de la carte : le titre à gauche, la valeur à droite, puis ses précisions ; VoiceOver lit la ligne d'un trait.
+/// A card row: the title on the left, the value on the right, then its details; VoiceOver reads the row in one go.
 struct WeekReviewRow: View {
     let title: String
     let value: String?
@@ -246,7 +246,7 @@ struct WeekReviewRow: View {
         .accessibilityValue(spoken)
     }
 
-    /// `spokenValue` remplace la valeur et les précisions quand il est donné ; sinon tout ce qui est écrit, dans l'ordre.
+    /// `spokenValue` replaces the value and the details when it is given; otherwise everything written, in order.
     private var spoken: String {
         if let spokenValue { return spokenValue }
         return ([value].compactMap { $0 } + pairs.map { "\($0.0) \($0.1)" } + details).joined(separator: ". ")

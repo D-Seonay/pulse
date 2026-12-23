@@ -1,24 +1,24 @@
 import Foundation
 import PulseDomain
 
-/// Dit si une séance est « jambes lourdes » (spec M6 §9) : plus de la moitié de ses séries de travail visent les quadriceps,
-/// les ischios ou les fessiers, par un de leurs muscles principaux.
+/// Says whether a session is « jambes lourdes » (heavy legs, spec M6 §9): more than half of its working sets target the
+/// quadriceps, hamstrings or glutes, through one of their main muscles.
 public enum HeavyLegs {
     static let legMuscles: Set<Muscle> = [.quads, .hamstrings, .glutes]
 
-    /// Les séries de la routine : un jour de course n'est jamais « jambes lourdes ».
+    /// The routine's sets: a run day is never « jambes lourdes ».
     public static func isHeavy(_ day: RoutineDay, directory: ExerciseDirectory) -> Bool {
         guard day.kind == .strength else { return false }
         return isHeavy(day.exercises.map { ($0.exercise, max(0, $0.sets)) }, directory: directory)
     }
 
-    /// Les séries enregistrées hors échauffement d'une séance de musculation.
+    /// The recorded non-warm-up sets of a strength session.
     public static func isHeavy(_ session: WorkoutSession, directory: ExerciseDirectory) -> Bool {
         guard session.kind == .strength else { return false }
         return isHeavy(session.sets.filter { $0.setType != .warmup }.map { ($0.exercise, 1) }, directory: directory)
     }
 
-    /// Les séries de la routine qui visent les jambes ; 0 pour un jour de course. Départage deux séances de jambes lourdes.
+    /// The routine's sets that target the legs; 0 for a run day. Breaks the tie between two heavy legs sessions.
     public static func legSets(_ day: RoutineDay, directory: ExerciseDirectory) -> Int {
         guard day.kind == .strength else { return 0 }
         return legSets(day.exercises.map { ($0.exercise, max(0, $0.sets)) }, directory: directory)

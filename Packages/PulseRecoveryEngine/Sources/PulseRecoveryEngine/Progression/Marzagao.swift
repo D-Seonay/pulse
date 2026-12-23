@@ -1,30 +1,29 @@
 import Foundation
 
-/// L'équivalence charge ↔ répétitions de Marzagao (2026, préprint arXiv:2603.17495), reprise d'Overload (`SPEC.md` §7.10) :
-/// M(w, r) = w × (1 + (r − 1)^0,85 / k(w)), avec k(w) = max(0,5 ; −2,55 + 4,58 × ln w), w en kilos.
+/// The load ↔ reps equivalence of Marzagao (2026, preprint arXiv:2603.17495), taken from Overload (`SPEC.md` §7.10):
+/// M(w, r) = w × (1 + (r − 1)^0.85 / k(w)), with k(w) = max(0.5; −2.55 + 4.58 × ln w), w in kilos.
 ///
-/// Elle a été ajustée pour que deux séries d'une même personne (80 kg × 8 et 90 kg × 5) donnent le même résultat, et elle
-/// rend compte d'un fait que Brzycki ou Epley ignorent : sur une charge légère, chaque répétition pèse plus. Elle ne sert
-/// **qu'à comparer deux séries entre elles** (combien de répétitions après une hausse de charge) : elle n'a pas été validée sur
-/// de vrais 1RM, et le 1RM affiché reste celui de Brzycki (`OneRepMax`).
+/// It was fitted so that two sets of the same person (80 kg × 8 and 90 kg × 5) give the same result, and it
+/// accounts for a fact Brzycki or Epley ignore: on a light load, each rep weighs more. It is used
+/// **only to compare two sets with each other** (how many reps after a load increase): it has not been validated on
+/// real 1RMs, and the displayed 1RM stays Brzycki's (`OneRepMax`).
 public enum Marzagao {
-    /// Au-delà de 30 répétitions, on sort du domaine où la formule a été ajustée.
+    /// Beyond 30 reps, we leave the domain the formula was fitted on.
     public static let maximumReps = 30
     private static let exponent = 0.85
 
-    /// Le coefficient de la charge : jamais sous 0,5, pour que les très petites charges restent dans le domaine.
+    /// The load coefficient: never below 0.5, so very small loads stay in the domain.
     static func coefficient(_ weightKg: Double) -> Double {
         max(0.5, -2.55 + 4.58 * log(weightKg))
     }
 
-    /// La charge maximale équivalente à `weightKg` × `reps`.
+    /// The max load equivalent to `weightKg` × `reps`.
     static func equivalentMax(weightKg: Double, reps: Int) -> Double {
         weightKg * (1 + pow(Double(reps - 1), exponent) / coefficient(weightKg))
     }
 
-    /// Les répétitions à `newWeightKg` équivalentes à `weightKg` × `reps`, arrondies vers le bas : 80 kg × 12 → 10 à 82,5 kg ;
-    /// 10 kg × 12 → 8 à 12 kg (Epley en donnerait 5). Au moins 1. `nil` sans charge, sans répétitions ou au-delà de
-    /// `maximumReps`.
+    /// The reps at `newWeightKg` equivalent to `weightKg` × `reps`, rounded down: 80 kg × 12 → 10 at 82.5 kg;
+    /// 10 kg × 12 → 8 at 12 kg (Epley would give 5). At least 1. `nil` without load, without reps or beyond `maximumReps`.
     public static func equivalentReps(from weightKg: Double, reps: Int, to newWeightKg: Double) -> Int? {
         guard weightKg > 0, newWeightKg > 0, (1...maximumReps).contains(reps) else { return nil }
         let excess = coefficient(newWeightKg) * (equivalentMax(weightKg: weightKg, reps: reps) / newWeightKg - 1)

@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Recolle sur chaque score l'endormissement et le réveil de sa nuit, au moment de l'export. Une nuit est rattachée au jour
-/// de son réveil (`NightSleep.day`), comme le score. Un score sans nuit (cache vidé, nuit plus vieille que le cache) garde
-/// ses heures vides.
+/// Glues back onto each score the fall-asleep and wake-up times of its night, at export time. A night is attached to the day
+/// of its wake-up (`NightSleep.day`), like the score. A score without a night (cleared cache, night older than the cache) keeps
+/// its times empty.
 enum NightTimesJoin {
-    /// `keys` : la clé de jour civile de chaque score (#291), par identifiant. Un score écrit dans un autre fuseau porte minuit de
-    /// ce fuseau, qui tombe un autre jour dans celui de l'export : sa clé dit son vrai jour. Sans clé, le jour de `day` dans le
-    /// fuseau de l'export.
+    /// `keys`: the civil day key of each score (#291), by identifier. A score written in another time zone carries midnight of
+    /// that zone, which falls on another day in the export one: its key says its real day. Without a key, the day of `day` in the
+    /// export time zone.
     static func fill(_ recoveries: [DailyRecovery], keys: [UUID: String] = [:], with nights: [NightSleep],
                      calendar: Calendar) -> [DailyRecovery] {
         guard !nights.isEmpty else { return recoveries }

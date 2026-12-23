@@ -7,7 +7,7 @@ struct NightDetailServiceTests {
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-20T09:00")
 
-    /// Une nuit qui finit le matin du jour `wake` : 23 h → 7 h, avec `deep` minutes de profond à partir de 1 h.
+    /// A night that ends on the morning of day `wake`: 23:00 to 07:00, with `deep` minutes of deep sleep starting at 01:00.
     private func night(wakingOn wake: String, deep: Int = 90, staged: Bool = true) -> [CachedHealthSample] {
         let wakeDay = TestClock.date("\(wake)T00:00")
         let bedtime = calendar.date(byAdding: .hour, value: -1, to: wakeDay) ?? wakeDay
@@ -63,7 +63,7 @@ struct NightDetailServiceTests {
         #expect(try await service([]).nights().isEmpty)
     }
 
-    /// Une nuit endormie sans phase, de `bedtime` (HH:mm, la veille avant minuit, ou le jour même après) jusqu'à 07:00 le jour `wake`.
+    /// A night asleep with no stage, from `bedtime` (HH:mm, the day before midnight or the same day after) to 07:00 on `wake`.
     private func night(wakingOn wake: String, fellAsleep bedtime: Date) -> CachedHealthSample {
         let wakeUp = TestClock.date("\(wake)T07:00")
         return CachedHealthSample(kind: .sleep, start: bedtime, end: wakeUp, sleepStage: .asleepUnspecified, fetchedAt: now)
@@ -87,7 +87,7 @@ struct NightDetailServiceTests {
     }
 
     @Test func regularityIgnoresNightsOlderThanFourteenDays() async throws {
-        // Quatre nuits à 23:00 puis, quinze jours plus tard, une à 23:00 : la fenêtre de la dernière n'a plus que cette nuit.
+        // Four nights at 23:00 then, fifteen days later, one at 23:00: the last one's window has only that night.
         let samples = (2...5).flatMap { night(wakingOn: String(format: "2026-11-%02d", $0)) }
             + night(wakingOn: "2026-11-19")
         let nights = try await service(samples).nights()
@@ -109,7 +109,7 @@ struct NightDetailServiceTests {
     }
 }
 
-/// Un dépôt de profils dont la lecture lève toujours.
+/// A profile repository whose read always throws.
 private struct UnreadableProfiles: ProfileRepository {
     private struct Failure: Error {}
 

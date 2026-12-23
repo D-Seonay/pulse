@@ -6,7 +6,7 @@ import PulseServices
 @testable import SupplementsFeature
 import Testing
 
-/// « Dose selon mon poids » dans le formulaire (#182) : le ratio vient de l'utilisateur, Pulse ne fait que le calcul.
+/// « Dose selon mon poids » in the form (#182): the ratio comes from the user, Pulse only does the calculation.
 struct SupplementDraftPerKgTests {
     private func creatine() -> SupplementDraft {
         var draft = SupplementDraft()
@@ -38,7 +38,7 @@ struct SupplementDraftPerKgTests {
         draft.setPerKg(false, weightKg: 75)
         let supplement = draft.supplement(existing: nil, order: 0, now: .now, weightKg: 75)
         #expect(supplement.doseMode == .fixed && supplement.dosePerKg == nil)
-        // La dose calculée remplit le champ vide de la dose fixe.
+        // The computed dose fills the empty fixed dose field.
         #expect(supplement.dose == 7.5)
     }
 
@@ -50,7 +50,7 @@ struct SupplementDraftPerKgTests {
         #expect(draft.problem(weightKg: 75) == "Indique ton ratio par kilo.")
         draft.ratio = 0.1
         #expect(draft.problem(weightKg: nil) == "Ajoute ton poids pour calculer ta dose.")
-        // Une dose tapée avant n'est pas une dose calculée : sans poids, rien ne s'enregistre.
+        // A dose typed beforehand is not a computed dose: without a weight, nothing is saved.
         draft.dose = 7.5
         #expect(draft.problem(weightKg: nil) == "Ajoute ton poids pour calculer ta dose.")
         #expect(draft.effectiveDose(weightKg: nil) == nil)
@@ -66,7 +66,7 @@ struct SupplementDraftPerKgTests {
         #expect(draft.unit == .gram && !draft.availableUnits.contains(.serving))
     }
 
-    /// Les doses passent au gramme le temps de la dose selon le poids, et reviennent en doses en dose fixe.
+    /// Servings switch to grams for the per-kg dose, and come back to servings with a fixed dose.
     @Test func servingsComeBackWhenThePerKgDoseIsTurnedOff() {
         var draft = SupplementDraft()
         draft.unit = .serving
@@ -75,14 +75,14 @@ struct SupplementDraftPerKgTests {
         #expect(draft.unit == .gram)
         draft.setPerKg(false, weightKg: 75)
         #expect(draft.unit == .serving && draft.dose == 2)
-        // Une unité choisie entre-temps reste.
+        // A unit chosen in the meantime stays.
         draft.setPerKg(true, weightKg: 75)
         draft.unit = .mg
         draft.setPerKg(false, weightKg: 75)
         #expect(draft.unit == .mg)
     }
 
-    /// Une suggestion choisie sous un ratio déjà saisi garde l'unité du ratio : 3 mg/kg ne devient pas 3 g/kg.
+    /// A suggestion chosen under a ratio already entered keeps the ratio's unit: 3 mg/kg does not become 3 g/kg.
     @Test func aSuggestionKeepsTheUnitOfARatio() throws {
         var draft = SupplementDraft()
         draft.unit = .mg
@@ -94,8 +94,8 @@ struct SupplementDraftPerKgTests {
         #expect(draft.availableUnits.contains(draft.unit))
     }
 
-    /// Une suggestion en doses sous la dose selon le poids : le sélecteur ne reçoit jamais une unité absente de sa liste, et
-    /// la dose fixe reprend les doses de la suggestion.
+    /// A suggestion in servings under a per-kg dose: the picker never receives a unit absent from its list, and the
+    /// fixed dose takes the suggestion's servings back.
     @Test func aServingSuggestionUnderAPerKgDoseStaysInTheList() throws {
         let serving = try #require(SupplementCatalog.suggestions.first { $0.unit == .serving })
         var draft = SupplementDraft()
@@ -107,7 +107,7 @@ struct SupplementDraftPerKgTests {
         #expect(draft.unit == .serving)
     }
 
-    /// Sans poids, la dernière dose calculée ne vaut que pour le ratio et l'unité qui l'ont donnée.
+    /// Without a weight, the last computed dose is only valid for the ratio and unit that produced it.
     @Test func withoutWeightAChangedRatioOrUnitCannotBeSaved() {
         let saved = creatine().supplement(existing: nil, order: 0, now: .now, weightKg: 75)
         var draft = SupplementDraft(saved)
@@ -124,7 +124,7 @@ struct SupplementDraftPerKgTests {
         #expect(draft.problem(weightKg: nil) == "Sans poids, Pulse ne peut pas recalculer ta dose : ajoute ton poids.")
     }
 
-    /// Une dose trop petite pour être affichée bloque l'enregistrement et propose une unité plus petite.
+    /// A dose too small to be displayed blocks saving and suggests a smaller unit.
     @Test func aDoseTooSmallAsksForASmallerUnit() {
         var draft = creatine()
         draft.ratio = 0.002
@@ -135,7 +135,7 @@ struct SupplementDraftPerKgTests {
         #expect(draft.problem(weightKg: 70) == "Dose trop petite pour être arrondie : vérifie ton ratio.")
     }
 
-    /// Aucune suggestion du catalogue ne remplit un ratio ni n'allume la dose selon le poids.
+    /// No catalog suggestion fills a ratio or turns on the per-kg dose.
     @Test func suggestionsNeverFillARatio() {
         for suggestion in SupplementCatalog.suggestions {
             var draft = SupplementDraft()
@@ -166,7 +166,7 @@ struct SupplementDraftPerKgTests {
         #expect(SupplementLabels.disclaimer.hasPrefix("Pulse ne propose pas de dose."))
     }
 
-    /// L'invite de la pesée : un poids type, au séparateur décimal de la langue et dans l'unité de l'app.
+    /// The weigh-in prompt: a typical weight, with the decimal separator of the language and in the app's unit.
     @Test func theWeighInPromptFollowsTheLocaleAndTheUnit() {
         #expect(SupplementLabels.weighInPrompt(units: PulseUnits(weightUnit: .kg)) == "78,4")
         #expect(SupplementLabels.weighInPrompt(units: PulseUnits(weightUnit: .lb)) == "172,8")
@@ -187,7 +187,7 @@ struct SupplementDraftPerKgTests {
     }
 }
 
-/// Le modèle : le poids du jour, l'enregistrement d'une dose selon le poids et la pesée ajoutée depuis le formulaire.
+/// The model: the weight of the day, saving a per-kg dose and the weigh-in added from the form.
 @MainActor
 struct SupplementsModelPerKgTests {
     private static let calendar: Calendar = {

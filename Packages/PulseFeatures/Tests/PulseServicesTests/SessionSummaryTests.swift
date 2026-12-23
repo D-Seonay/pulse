@@ -37,13 +37,13 @@ struct SessionSummaryTests {
     }
 
     @Test func lastRestIsDropped() {
-        // 3 séries de 45 s + 2 repos de 60 s = 255 s, soit 4,25 min : 5 minutes.
+        // 3 sets of 45 s + 2 rests of 60 s = 255 s, which is 4.25 min: 5 minutes.
         let summary = SessionSummary.make(day: day([exercise("bench-press-barbell", sets: 3, rest: 60)]), directory: directory)
         #expect(summary.estimatedMinutes == 5)
     }
 
     @Test func supersetRoundCountsTwoEffortsAndOneLongerRest() {
-        // 4 tours : 4 × (90 + 120) − 120 = 720 s = 12 min → 10 min.
+        // 4 rounds: 4 × (90 + 120) − 120 = 720 s = 12 min → 10 min.
         let pair = [exercise("bench-press-barbell", sets: 4, rest: 60, group: 1),
                     exercise("dips", sets: 4, rest: 120, group: 1, order: 1)]
         let summary = SessionSummary.make(day: day(pair), directory: directory)

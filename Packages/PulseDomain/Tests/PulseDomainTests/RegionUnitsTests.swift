@@ -2,9 +2,9 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-/// Les unités d'un nouveau profil d'après la région (issue #195) : livres, pieds et pouces aux États-Unis ; kilos, pieds et
-/// pouces au Royaume-Uni ; kilos et centimètres ailleurs.
-@Suite("Unités par défaut de la région")
+/// The units of a new profile based on the region (issue #195): pounds, feet and inches in the United States; kilograms, feet and
+/// inches in the United Kingdom; kilograms and centimeters elsewhere.
+@Suite("Default units of the region")
 struct RegionUnitsTests {
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
 
@@ -12,21 +12,21 @@ struct RegionUnitsTests {
         (pounds.displayedWeight(kilograms: kilograms) * 1_000).rounded() / 1_000
     }
 
-    @Test("l'unité de poids : livres aux États-Unis, kilos au Royaume-Uni et en région métrique")
+    @Test("the weight unit: pounds in the United States, kilos in the United Kingdom and in metric regions")
     func weightUnitFollowsTheRegion() {
         #expect(WeightUnit.regionDefault(for: .us) == .lb)
         #expect(WeightUnit.regionDefault(for: .uk) == .kg)
         #expect(WeightUnit.regionDefault(for: .metric) == .kg)
     }
 
-    @Test("la taille : pieds et pouces aux États-Unis et au Royaume-Uni, centimètres ailleurs")
+    @Test("the height: feet and inches in the United States and the United Kingdom, centimeters elsewhere")
     func heightUnitFollowsTheRegion() {
         #expect(PulseUnits(measurementSystem: .us).heightUnit == .feetAndInches)
         #expect(PulseUnits(measurementSystem: .uk).heightUnit == .feetAndInches)
         #expect(PulseUnits(measurementSystem: .metric).heightUnit == .centimeters)
     }
 
-    @Test("un nouveau profil américain : livres, barre de 45 lb, disques et incréments en livres")
+    @Test("a new US profile: pounds, 45 lb bar, plates and increments in pounds")
     func aNewProfileInTheUSIsInPounds() {
         var profile = UserProfile()
         WeightUnitDefaults.applyRegionDefaults(to: &profile, measurementSystem: .us)
@@ -36,7 +36,7 @@ struct RegionUnitsTests {
         #expect(lb(profile.upperIncrementKg) == 5 && lb(profile.lowerIncrementKg) == 10)
     }
 
-    @Test("un nouveau profil britannique ou métrique reste en kilos, matériel inchangé")
+    @Test("a new British or metric profile stays in kilos, equipment unchanged")
     func aNewProfileElsewhereStaysInKilograms() {
         for system in [Locale.MeasurementSystem.uk, .metric] {
             var profile = UserProfile()
@@ -45,7 +45,7 @@ struct RegionUnitsTests {
         }
     }
 
-    @Test("les incréments d'un niveau, dans l'unité du profil")
+    @Test("the increments of a level, in the unit of the profile")
     func levelIncrementsFollowTheUnit() {
         let kilos = WeightUnitDefaults.incrementsKg(advanced: false, in: .kg)
         #expect(kilos.upper == 2.5 && kilos.lower == 5)
@@ -57,20 +57,20 @@ struct RegionUnitsTests {
         #expect(lb(fineInPounds.upper) == 2.5 && lb(fineInPounds.lower) == 5)
     }
 
-    // MARK: - Pieds et pouces
+    // MARK: - Feet and inches
 
-    @Test("des centimètres en pieds et pouces, au pouce le plus proche")
+    @Test("centimeters to feet and inches, to the nearest inch")
     func centimetersToFeetAndInches() {
         #expect(ImperialHeight(centimeters: 180) == ImperialHeight(feet: 5, inches: 11))
         #expect(ImperialHeight(centimeters: 178) == ImperialHeight(feet: 5, inches: 10))
         #expect(ImperialHeight(centimeters: 152.4) == ImperialHeight(feet: 5, inches: 0))
-        // 182,4 cm font 71,8 pouces : 6 pieds 0, jamais « 5 pieds 12 ».
+        // 182.4 cm is 71.8 inches: 6 feet 0, never « 5 pieds 12 ».
         #expect(ImperialHeight(centimeters: 182.4) == ImperialHeight(feet: 6, inches: 0))
         #expect(ImperialHeight(centimeters: .nan) == ImperialHeight(feet: 0, inches: 0))
         #expect(ImperialHeight(centimeters: -20) == ImperialHeight(feet: 0, inches: 0))
     }
 
-    @Test("des pieds et pouces en centimètres ; des pouces au-delà de 11 reportés sur les pieds")
+    @Test("feet and inches to centimeters; inches beyond 11 carried over to the feet")
     func feetAndInchesToCentimeters() {
         #expect(abs(ImperialHeight(feet: 5, inches: 11).centimeters - 180.34) < 0.000_1)
         #expect(ImperialHeight(feet: 6, inches: 0).centimeters == 182.88)
@@ -78,18 +78,18 @@ struct RegionUnitsTests {
         #expect(ImperialHeight(feet: -2, inches: 3) == ImperialHeight(feet: 0, inches: 0))
     }
 
-    @Test("une taille non modifiée garde sa valeur en centimètres ; modifiée, elle tombe sur un pouce entier")
+    @Test("an unedited height keeps its value in centimeters; once edited, it lands on a whole inch")
     func editingKeepsOrSnaps() {
-        // Même pieds et pouces qu'avant : la valeur stockée (celle d'Apple Santé, par exemple) reste.
+        // Same feet and inches as before: the stored value (Apple Health's, for example) stays.
         #expect(ImperialHeight.centimeters(feet: 5, inches: 10, replacing: 178) == 178)
         #expect(ImperialHeight.centimeters(feet: 5, inches: 11, replacing: 178).map { abs($0 - 180.34) < 0.000_1 } == true)
         #expect(ImperialHeight.centimeters(feet: 5, inches: nil, replacing: nil) == 152.4)
         #expect(ImperialHeight.centimeters(feet: nil, inches: 4, replacing: 178) == nil)
     }
 
-    /// Le choix reste dans la plage acceptée (100 à 250 cm, soit 3 pi 4 po à 8 pi 2 po) : choisir « 3 pi » sans taille donne
-    /// 3 pi 4 po, pas 3 pi 0 po que les Paramètres refuseraient en laissant les pouces inaccessibles.
-    @Test("au changement de pieds, les pouces reviennent dans la plage acceptée")
+    /// The choice stays within the accepted range (100 to 250 cm, or 3 ft 4 in to 8 ft 2 in): choosing « 3 pi » with no height gives
+    /// 3 ft 4 in, not 3 ft 0 in, which Settings would refuse, leaving the inches unreachable.
+    @Test("when the feet change, the inches come back into the accepted range")
     func theChoiceIsClampedToTheAcceptedRange() {
         let low = ImperialHeight(feet: 3, inches: 4).centimeters
         let high = ImperialHeight(feet: 8, inches: 2).centimeters

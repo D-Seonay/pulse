@@ -158,7 +158,7 @@ struct SupplementServiceTests {
         #expect(await reminders.replaceCount == replacements + 1)
     }
 
-    /// Le Push du vendredi déplacé au samedi dans le Planning : la caféine d'avant la séance suit la semaine réelle.
+    /// Friday's Push moved to Saturday in the Planning: the pre-session caffeine follows the actual week.
     @Test func trainingDayRemindersFollowThePlanningMoves() async throws {
         let program = Fixture.program()
         try await programs.save(program)

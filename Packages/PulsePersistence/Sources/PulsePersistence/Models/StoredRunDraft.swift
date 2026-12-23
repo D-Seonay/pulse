@@ -2,32 +2,32 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Le brouillon de la course en cours, local seulement : il porte les FC lues dans Apple Santé (frontière M8).
-/// `id` est celui de la séance, clé unique (le magasin local n'est pas soumis aux règles de CloudKit).
-/// Depuis la V9, la ligne n'est plus que l'en-tête : les points et les FC vont, par ajout, dans des `StoredRunDraftChunk`, et
-/// chaque sauvegarde ne réécrit que l'en-tête et un petit paquet. Un brouillon d'avant (`isChunked` faux) garde tout dans
-/// `payload` et se relit tel quel.
+/// The draft of the run in progress, local only: it carries the heart rates read from Apple Health (M8 boundary).
+/// `id` is the session's, a unique key (the local store is not subject to the CloudKit rules).
+/// Since V9, the row is only the header: the points and heart rates go, by appending, into `StoredRunDraftChunk`, and
+/// each save only rewrites the header and a small chunk. A draft from before (`isChunked` false) keeps everything in
+/// `payload` and is read back as is.
 @Model
 public final class StoredRunDraft {
     @Attribute(.unique) public var id: UUID = UUID()
-    /// Le `RunDraft` en JSON : entier avant la V9 ; sans ses points ni ses FC dans le format en paquets.
+    /// The `RunDraft` as JSON: whole before V9; without its points or heart rates in the chunked format.
     public var payload: Data?
     public var updatedAt: Date = Date()
-    /// Vrai pour le format en paquets (V9).
+    /// True for the chunked format (V9).
     public var isChunked: Bool = false
-    /// Les points et les FC déjà écrits dans les paquets.
+    /// The points and heart rates already written in the chunks.
     public var storedPointCount: Int = 0
     public var storedHeartRateCount: Int = 0
-    /// L'horodatage du dernier point écrit : un tracé qui ne le prolonge plus est réécrit en entier.
+    /// The timestamp of the last written point: a track that no longer extends it is rewritten in full.
     public var lastPointAt: Date?
-    /// Le prochain numéro de paquet.
+    /// The next chunk number.
     public var chunkCount: Int = 0
 
     public init(id: UUID) {
         self.id = id
     }
 
-    /// Réécrit l'en-tête : le brouillon sans ses points ni ses FC.
+    /// Rewrites the header: the draft without its points or heart rates.
     func writeHeader(_ draft: RunDraft) throws {
         var header = draft
         header.points = []
@@ -37,13 +37,13 @@ public final class StoredRunDraft {
         isChunked = true
     }
 
-    /// L'en-tête (format en paquets) ou le brouillon entier (format d'avant la V9) ; `nil` s'il ne se relit plus.
+    /// The header (chunked format) or the whole draft (format from before V9); `nil` if it can no longer be read.
     func decodedPayload() -> RunDraft? {
         payload.flatMap { data in logger.attempt("Brouillon de course illisible") { try JSONDecoder().decode(RunDraft.self, from: data) } }
     }
 }
 
-/// Un paquet de points et de FC ajoutés au brouillon `draftID` par une sauvegarde : jamais réécrit, relu dans l'ordre `order`.
+/// A chunk of points and heart rates added to draft `draftID` by a save: never rewritten, read back in `order`.
 @Model
 public final class StoredRunDraftChunk {
     public var draftID: UUID = UUID()

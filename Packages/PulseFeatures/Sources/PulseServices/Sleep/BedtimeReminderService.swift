@@ -2,9 +2,9 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Lit le profil, les nuits du cache d'Apple Santé et le planning, et remet les rappels de coucher au planificateur. Les réveils
-/// habituels sont recalculés à chaque fois et ne sont jamais écrits. Les recalculs passent l'un après l'autre : chacun lit le profil
-/// et remplace les rappels d'un seul tenant, un rappel désactivé entre-temps n'est pas recouvert par un recalcul plus ancien.
+/// Reads the profile, the nights in the Apple Health cache and the planning, and hands the bedtime reminders back to the planner.
+/// The habitual wake times are recomputed each time and never written. Recomputations run one after the other: each one reads the
+/// profile and replaces the reminders in one go, so a reminder disabled meanwhile is not overwritten by an older recomputation.
 public struct BedtimeReminderService: Sendable {
     private let profiles: any ProfileRepository
     private let programs: any ProgramRepository
@@ -27,22 +27,22 @@ public struct BedtimeReminderService: Sendable {
         self.now = now
     }
 
-    /// Recalcule les rappels des sept prochains soirs, et celui de la veille tant qu'il n'a pas sonné. Un profil illisible laisse
-    /// les rappels en attente en place ; un rappel désactivé ou sans coucher conseillé les retire (remplacement par une liste vide).
+    /// Recomputes the reminders of the next seven evenings, and the previous evening's while it has not rung. An unreadable profile
+    /// leaves the pending reminders in place; a disabled reminder or one without a recommended bedtime removes them (empty list).
     public func reschedule() async {
         try? await queue.run { await self.replaceReminders() }
     }
 
-    /// Le plan du sommeil d'aujourd'hui ; `nil` si le profil est illisible.
+    /// Today's sleep plan; `nil` if the profile is unreadable.
     public func plan() async -> SleepPlan? {
         guard let (profile, nights) = await load(now: now()) else { return nil }
         return SleepPlan(profile: profile, wokeUp: nights.map(\.wokeUp), calendar: calendar)
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
-    /// Une course est annoncée par son type (une course rendue facile par la règle des jambes lourdes, en sortie facile), la
-    /// musculation par le nom du jour.
+    /// A run is announced by its type (a run made easy by the heavy legs rule, as an easy outing), strength training by the name of
+    /// the day.
     private func replaceReminders() async {
         let now = now()
         guard let (profile, nights) = await load(now: now) else { return }
@@ -63,7 +63,7 @@ public struct BedtimeReminderService: Sendable {
         await reminders.replaceBedtimeReminders(with: planned)
     }
 
-    /// Le profil (peut-être absent) et les 14 dernières nuits ; `nil` si le profil est illisible.
+    /// The profile (possibly absent) and the last 14 nights; `nil` if the profile is unreadable.
     private func load(now: Date) async -> (UserProfile?, [NightSleep])? {
         let profile: UserProfile?
         do {
@@ -74,8 +74,8 @@ public struct BedtimeReminderService: Sendable {
         return (profile, await bedtime.nights(now: now))
     }
 
-    /// Le programme actif et les lignes de la semaine datée d'aujourd'hui à J+8 (les lendemains des soirs planifiés). Un programme ou
-    /// des lignes illisibles donnent des rappels sans séance.
+    /// The active program and the rows of the week dated from today to D+8 (the days after the scheduled evenings). An unreadable
+    /// program or rows give reminders without a session.
     private func routine(of profile: UserProfile?, today: Date) async -> (program: Program, overrides: [ScheduledDay])? {
         guard let id = profile?.activeProgramID, let program = try? await programs.program(id: id) else { return nil }
         guard let scheduledDays else { return (program, []) }

@@ -118,8 +118,7 @@ private func benchSession(day offset: Int, status: SessionStatus, sets: [Workout
     #expect(try await repo.lastSets(for: .content(id: "bench-press-barbell")).map(\.actualReps) == [9, 7])
 }
 
-/// Une séance faite en décharge appliquée n'est pas « la dernière fois » ; refusée, elle a été faite aux charges habituelles
-/// et compte.
+/// A session done in an applied deload is not « la dernière fois »; when declined, it was done at the usual loads and counts.
 @Test func lastSetsSkipASessionDoneUnderAnAppliedDeload() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     let deload = SessionAdjustment(kind: .deload, reason: "Semaine de décharge", value: 0.4)
@@ -139,7 +138,7 @@ private func benchSession(day offset: Int, status: SessionStatus, sets: [Workout
     #expect(try await repo.lastSets(for: bench).isEmpty, "Sans séance hors décharge, pas de référence")
 }
 
-// MARK: - Séances importées d'Apple Health : magasin local
+// MARK: - Sessions imported from Apple Health: local store
 
 private func counts(_ container: ModelContainer) throws -> (synced: Int, local: Int) {
     let context = ModelContext(container)
@@ -210,7 +209,7 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     #expect(try await repo.sessions(from: .distantPast, to: .distantFuture).map(\.id) == [session.id])
 }
 
-/// Avec la clé unique, réimporter une course supprimée réécrit la même ligne au lieu d'en créer une seconde.
+/// With the unique key, reimporting a deleted run rewrites the same row instead of creating a second one.
 @Test func reimportingADeletedRunReusesItsRow() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     let run = Sample.importedRun()
@@ -221,7 +220,7 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     #expect(try await repo.session(id: run.id)?.distanceMeters == 8_000)
 }
 
-/// Frontière M8 : la FC et le RPE estimé d'une course Pulse vivent dans le résumé local, jamais dans la ligne synchronisée.
+/// M8 boundary: the heart rate and the estimated RPE of a Pulse run live in the local summary, never in the synced row.
 @Test func pulseRunHeartRateStaysLocal() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     let run = Sample.pulseRun()
@@ -250,7 +249,7 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     #expect(loaded.averageHeartRate == 155 && loaded.estimatedRPE == nil)
 }
 
-/// Seules les courses Pulse passent par le résumé : une séance de musculation garde ses champs tels quels.
+/// Only Pulse runs go through the summary: a strength session keeps its fields as they are.
 @Test func strengthSessionWritesNoRunSummary() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     try await repo.save(Sample.session(sets: 1))
@@ -307,8 +306,7 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     #expect(try await repo.completedPulseSessionCount(kind: .run) == 1)
 }
 
-/// Le début de l'historique d'entraînement : la plus ancienne séance enregistrée, sans les imports d'Apple Santé ni les
-/// séances supprimées.
+/// The start of the training history: the oldest recorded session, without Apple Health imports or deleted sessions.
 @Test func oldestRecordedStartIgnoresAppleHealthImportsAndDeletedSessions() async throws {
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     #expect(try await repo.oldestRecordedStart() == nil)
@@ -322,7 +320,7 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     for session in [importedRun, deleted, hevy, recent] { try await repo.save(session) }
     try await repo.delete(id: deleted.id)
     #expect(try await repo.oldestRecordedStart() == hevy.startedAt)
-    // La lecture par défaut du protocole, celle des doublures, donne le même jour.
+    // The protocol's default read, the one fakes use, gives the same day.
     let all = try await repo.sessions(from: .distantPast, to: .distantFuture)
     #expect(all.filter { $0.source != .appleHealth }.map(\.startedAt).min() == hevy.startedAt)
 }
@@ -331,7 +329,7 @@ private func counts(_ container: ModelContainer) throws -> (synced: Int, local: 
     let repo = SwiftDataWorkoutRepository(modelContainer: try TestContainer.make())
     let bench = ExerciseReference.content(id: "bench-press-barbell")
     var old = benchSession(day: 1, status: .completed, sets: [benchSet(order: 1, reps: 10, type: .warmup), benchSet(order: 2, reps: 8)])
-    // Le bench deux fois dans la séance : les deux notes sont reprises.
+    // The bench twice in the session: both notes are carried over.
     old.exerciseNotes = [ExerciseNote(exercise: bench, text: "Banc cran 3"), ExerciseNote(exercise: bench, text: "Pause en bas")]
     var deloaded = benchSession(day: 5, status: .abandoned, sets: [benchSet(order: 2, reps: 7), benchSet(order: 1, reps: 9)])
     deloaded.appliedAdjustments = [SessionAdjustment(kind: .deload, reason: "Décharge")]

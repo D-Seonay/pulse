@@ -2,9 +2,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Les routines et les courses du programme actif : chacune ouvre son éditeur au toucher, se duplique et se supprime de la
-/// même façon. Dessous, « Ajouter une routine », « Ajouter une course » (créée d'un geste, prête à courir) et l'entrée vers
-/// l'historique.
+/// The routines and runs of the active program: each one opens its editor on tap, and is duplicated and deleted the
+/// same way. Below, « Ajouter une routine », « Ajouter une course » (created in one gesture, ready to run) and the link to
+/// the history.
 struct ProgramDaysSection: View {
     let program: Program
     let onAddRoutine: () -> Void
@@ -52,7 +52,7 @@ struct ProgramDaysSection: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Une routine ouvre l'éditeur de routine ; une course, l'éditeur de course, et porte un coureur pour se distinguer.
+    /// A routine opens the routine editor; a run, the run editor, and carries a runner to stand out.
     @ViewBuilder
     private func row(_ day: RoutineDay) -> some View {
         if day.kind == .run {
@@ -70,7 +70,7 @@ struct ProgramDaysSection: View {
     }
 }
 
-/// Une ligne de liste : titre, détail et une icône facultative à droite.
+/// A list row: title, detail and an optional icon on the right.
 struct LabeledRow: View {
     let title: String
     let detail: String

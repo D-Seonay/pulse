@@ -4,10 +4,10 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// L'allure cible de la course du jour sur l'accueil (#244), tirée des sorties enregistrées.
+/// The target pace of today's run on Today (#244), drawn from the recorded outings.
 @MainActor
 struct TodayModelRunPaceTests {
-    /// La carte de course et « Pourquoi » disent l'allure cible tirée des sorties récentes ; sans sortie, pas de cible.
+    /// The run card and « Pourquoi » show the target pace drawn from recent outings; without outings, no target.
     @Test func runCardAndWhyShowThePaceTargetOfRecentRuns() async throws {
         let fixture = TodayFixture(at: "2026-11-02T08:00")
         try await fixture.adopt("runner-strength")
@@ -28,7 +28,7 @@ struct TodayModelRunPaceTests {
             Issue.record("Une carte de course était attendue, obtenu \(model.card)")
             return
         }
-        // Un 5 km en 30:00 : allure 6:00/km, la sortie facile vise 7:00 à 7:30/km.
+        // A 5 km in 30:00: pace 6:00/km, the easy outing aims for 7:00 to 7:30/km.
         #expect(card.pace == "Allure cible 7:00\u{2013}7:30 /km")
         #expect(card.launch.paceTarget?.source == RunPaceEffort(meters: 5_000, seconds: 1_800, date: start))
         let pace = try #require(model.why?.changes.last)

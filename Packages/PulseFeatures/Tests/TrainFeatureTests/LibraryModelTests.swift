@@ -93,7 +93,7 @@ import Testing
     #expect(single.confirm() == [plank])
 }
 
-/// Un exercice perso de poussée, prêt à enregistrer.
+/// A custom push exercise, ready to save.
 @MainActor @Test func aCreatedExerciseIsPickedInPickModes() async throws {
     let fixture = TrainFixture()
     let created = userExercise(name: "Squat landmine")
@@ -105,7 +105,7 @@ import Testing
     #expect(await multiple.didCreate(created) == false)
     #expect(multiple.confirm() == [.content(id: "plank"), reference])
     #expect(multiple.results.map(\.reference).contains(reference))
-    // Déjà choisi, il le reste.
+    // Already picked, it stays so.
     _ = await multiple.didCreate(created)
     #expect(multiple.confirm() == [.content(id: "plank"), reference])
 
@@ -151,8 +151,8 @@ func userExercise(name: String, isArchived: Bool = false) -> UserExercise {
     #expect(MuscleDetailView.weekComment(0).contains("7"))
 }
 
-/// La recherche n'est calculée qu'une fois par changement de texte, de filtre ou d'exercices : la liste, la feuille de filtres et
-/// le compte sans filtres relisent le même résultat au lieu de la relancer à chaque rendu.
+/// The search is computed only once per change of text, filter or exercises: the list, the filter sheet and
+/// the count without filters read the same result instead of rerunning it at each render.
 @MainActor @Test func theSearchRunsOncePerChange() async {
     let model = LibraryModel(environment: TrainFixture().environment, mode: .browse)
     await model.load()

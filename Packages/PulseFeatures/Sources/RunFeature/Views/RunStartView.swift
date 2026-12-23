@@ -6,8 +6,8 @@ import SwiftUI
 import UIKit
 #endif
 
-/// L'écran de départ (spec V2a §4.2) : l'objectif ou « Course libre », l'état du GPS, l'interrupteur des annonces vocales et un
-/// gros bouton « Partir ». On peut partir sans signal prêt. Le suivi du signal démarre à l'apparition et s'arrête à la sortie.
+/// The start screen (spec V2a §4.2): the goal or « Course libre », the GPS state, the voice announcements switch and a
+/// big « Partir » button. You can start without a ready signal. Signal tracking starts on appear and stops on exit.
 struct RunStartView: View {
     let model: RunModel
     let launch: RunLaunch
@@ -41,7 +41,7 @@ struct RunStartView: View {
         .onDisappear { Task { await model.cancelPreview() } }
     }
 
-    // MARK: Objectif
+    // MARK: Goal
 
     private var goalCard: some View {
         ObsidianCard {
@@ -84,7 +84,7 @@ struct RunStartView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                // Sans position exacte, le signal ne deviendra jamais prêt : pas d'attente affichée.
+                // Without an exact position, the signal will never be ready: no wait shown.
                 if !model.locationDenied, model.approximateNotice == nil, quality != .ready, !typeSize.isAccessibilitySize {
                     ProgressView().accessibilityHidden(true)
                 }
@@ -96,7 +96,7 @@ struct RunStartView: View {
         }
     }
 
-    /// « Indisponible » sans localisation, « Position approximative » sans position exacte, sinon l'état du signal.
+    /// « Indisponible » without location, « Position approximative » without an exact position, otherwise the signal state.
     private func gpsStatus(_ quality: RunGPSQuality) -> String {
         if model.locationDenied { return String(localized: "Indisponible", bundle: .module) }
         if model.approximateNotice != nil, quality != .ready { return RunText.approximateStatus }
@@ -107,7 +107,7 @@ struct RunStartView: View {
         String(localized: "Signal GPS prêt", bundle: .module)
     }
 
-    // MARK: Partir
+    // MARK: Start
 
     private var startButton: some View {
         Button {
@@ -125,7 +125,7 @@ struct RunStartView: View {
     }
 }
 
-/// Une ligne d'avertissement, en une phrase, avec son icône : la localisation refusée, la distance comptée en retard.
+/// A warning line, in one sentence, with its icon: location denied, distance counted late.
 struct RunNoticeLine: View {
     let text: String
     let systemImage: String
@@ -142,7 +142,7 @@ struct RunNoticeLine: View {
     }
 }
 
-/// La position exacte est coupée pour Pulse : la phrase qui l'explique, et un bouton vers les réglages de Pulse dans iOS.
+/// The exact position is turned off for Pulse: the sentence that explains it, and a button to the Pulse settings in iOS.
 struct RunApproximateLocationNotice: View {
     let text: String
     @Environment(\.openURL) private var openURL
@@ -164,7 +164,7 @@ struct RunApproximateLocationNotice: View {
     }
 }
 
-/// L'interrupteur des annonces vocales à chaque kilomètre, mémorisé par appareil.
+/// The switch for voice announcements at each kilometer, remembered per device.
 struct RunAnnouncesToggle: View {
     @Bindable var model: RunModel
 

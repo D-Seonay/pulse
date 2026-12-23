@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// La question en tête de la carte « Séance du jour » le lendemain d'une séance manquée : faire celle d'hier, ou garder celle
-/// du jour. Une erreur de rattrapage s'affiche dessous.
+/// The question at the top of the « Séance du jour » card the day after a missed session: do yesterday's, or keep today's.
+/// A catch-up error is shown below.
 struct CatchUpPrompt: View {
     let content: CatchUpPromptContent
     let error: String?
@@ -13,7 +13,7 @@ struct CatchUpPrompt: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            // Une question qui se lit comme une phrase, pas une étiquette d'instrument.
+            // A question that reads as a sentence, not an instrument label.
             Text(content.message)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(PulsePalette.text)
@@ -27,11 +27,11 @@ struct CatchUpPrompt: View {
             }
             Divider()
         }
-        // Le message apparaît sous les boutons, sur la carte qui reste là : l'annonce suit son changement.
+        // The message appears under the buttons, on the card that stays there: the announcement follows its change.
         .pulseAnnounceError(error)
     }
 
-    /// Côte à côte, empilés aux tailles d'accessibilité.
+    /// Side by side, stacked at accessibility sizes.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: PulseSpacing.sm))

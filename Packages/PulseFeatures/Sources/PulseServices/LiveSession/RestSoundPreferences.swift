@@ -1,35 +1,35 @@
 import Foundation
 import Synchronization
 
-/// Les sons de Pulse (#186), rangés à la racine du paquet de l'app (dossier `Pulse/Sounds`, recréé par
-/// `scripts/generate-rest-sounds.py`) : la notification de fin de repos ne lit un son que là, et l'écran de séance joue le même.
+/// Pulse sounds (#186), stored at the root of the app package (folder `Pulse/Sounds`, recreated by
+/// `scripts/generate-rest-sounds.py`): the rest-end notification only plays a sound from there, and the live session screen plays it.
 public enum PulseSound: String, Sendable, CaseIterable {
-    /// Deux notes montantes, un peu plus d'une seconde : la fin du repos, dans l'app et dans sa notification.
+    /// Two rising notes, a little over a second: the end of the rest, in the app and in its notification.
     case restEnd = "pulse-rest-end.caf"
-    /// Un tic bref, pour chacune des trois dernières secondes du repos (« Bips 3-2-1 »).
+    /// A short tick for each of the last three seconds of the rest (« Bips 3-2-1 »).
     case restTick = "pulse-rest-tick.caf"
-    /// Trois notes claires qui montent, sous la seconde : une série validée qui bat un record (« Son des records »).
+    /// Three clear rising notes, under a second: a validated set that beats a record (« Son des records »).
     case record = "pulse-record.caf"
 
     public var fileName: String { rawValue }
 }
 
-/// Les réglages des sons de la séance (fin de repos, bips 3-2-1, records), gardés par appareil (comme les annonces vocales de
-/// la course) : le son ne concerne que l'iPhone qui sonne. Ils ne touchent qu'au son joué dans l'app ; celui de la notification
-/// se règle dans les réglages d'iOS.
+/// The live session sound settings (rest end, 3-2-1 beeps, records), kept per device (like the run voice announcements):
+/// the sound only matters to the iPhone that rings. They only affect the sound played in the app; the notification sound is
+/// set in the iOS settings.
 public protocol RestSoundPreferencesStore: Sendable {
-    /// « Son de fin de repos » : vrai par défaut.
+    /// « Son de fin de repos »: true by default.
     var restEndSound: Bool { get }
-    /// « Bips 3-2-1 » : faux par défaut.
+    /// « Bips 3-2-1 »: false by default.
     var countdownBeeps: Bool { get }
-    /// « Son des records » : vrai par défaut.
+    /// « Son des records »: true by default.
     var recordSound: Bool { get }
     func setRestEndSound(_ on: Bool)
     func setCountdownBeeps(_ on: Bool)
     func setRecordSound(_ on: Bool)
 }
 
-/// Réglages gardés dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
+/// Settings kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
 public final class UserDefaultsRestSoundPreferencesStore: RestSoundPreferencesStore {
     static let restEndSoundKey = "pulse.rest.endSound"
     static let countdownBeepsKey = "pulse.rest.countdownBeeps"
@@ -70,7 +70,7 @@ public final class UserDefaultsRestSoundPreferencesStore: RestSoundPreferencesSt
     }
 }
 
-/// Réglages en mémoire, pour les tests et les aperçus.
+/// In-memory settings, for tests and previews.
 public final class InMemoryRestSoundPreferencesStore: RestSoundPreferencesStore {
     private struct Values {
         var restEndSound: Bool

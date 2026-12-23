@@ -5,7 +5,7 @@ import PulseServices
 @testable import StatsFeature
 import Testing
 
-/// Les tranches des barres de sommeil et la légende : elle ne nomme que ce qui est dessiné sur la période.
+/// The slices of the sleep bars and the legend: it names only what is drawn over the period.
 struct SleepChartLayersTests {
     private static let day = Date(timeIntervalSinceReferenceDate: 800_000_000)
 
@@ -36,8 +36,8 @@ struct SleepChartLayersTests {
         #expect(labels([point(0, asleep: 480, deep: 60, core: 300, rem: 120)]) == ["Profond", "Léger", "Paradoxal"])
     }
 
-    /// Une seule barre à phases parmi des barres sans phases : la légende nomme ses phases, puis le reste des barres sans
-    /// phases. Leur profond, plein comme celui des barres à phases, n'a pas d'entrée à lui.
+    /// A single bar with stages among bars without stages: the legend names its stages, then the rest of the bars without
+    /// stages. Their deep sleep, solid like that of the bars with stages, has no entry of its own.
     @Test func mixedPeriodNamesEachPatternOnce() {
         let points = [point(0, asleep: 480, deep: 60, core: 300, rem: 120), point(1, asleep: 420, deep: 70)]
         #expect(labels(points) == ["Profond", "Léger", "Paradoxal", "Autres phases"])
@@ -45,7 +45,7 @@ struct SleepChartLayersTests {
         #expect(labels(withUnstaged) == ["Profond", "Léger", "Paradoxal", "Sans phase"])
     }
 
-    /// Chaque tranche a le motif de sa phase, le même que sur l'écran Nuit ; aucune entrée de légende ne partage son motif.
+    /// Each slice has the pattern of its stage, the same as on the Night screen; no legend entry shares its pattern.
     @Test func layersCarryTheStagePatterns() {
         #expect(SleepLayerKind.stage(.deep).pattern == .solid)
         #expect(SleepLayerKind.stage(.core).pattern == .dots)
@@ -69,7 +69,7 @@ struct SleepChartLayersTests {
             == ["Profond", "Léger", "Paradoxal"])
     }
 
-    /// 20 secondes sans phase en moyenne s'arrondissent à 0 min : ni tranche ni entrée de légende, comme la phrase de la barre.
+    /// 20 seconds without a stage on average round to 0 min: no slice and no legend entry, like the bar sentence.
     @Test func aFewUnstagedSecondsAreNeitherDrawnNorNamed() {
         let barely = point(0, asleep: 480, deep: 60, core: 299.67, rem: 120, unspecified: 0.33)
         #expect(SleepChartLayers.layers(of: barely).map(\.kind) == [.stage(.deep), .stage(.core), .stage(.rem)])
@@ -81,7 +81,7 @@ struct SleepChartLayersTests {
         #expect(labels([point(0, asleep: 420, deep: 60)]) == ["Profond", "Autres phases"])
     }
 
-    /// Une nuit à 0 min ne dessine rien et n'entre pas dans la légende, mais garde une marque vide pour VoiceOver.
+    /// A night at 0 min draws nothing and is not in the legend, but keeps an empty mark for VoiceOver.
     @Test func emptyBarKeepsOneAccessibleMarkOutOfTheLegend() {
         let empty = point(0, asleep: 0, deep: nil)
         #expect(SleepChartLayers.layers(of: empty).isEmpty)

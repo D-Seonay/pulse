@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Une barre de charge : minutes × RPE de la période (jour ou semaine qui commence à `start`), par discipline.
+/// A load bar: minutes × RPE of the period (day or week starting at `start`), per discipline.
 public struct LoadBar: Sendable, Equatable, Identifiable {
     public var start: Date
     public var strength: Double
@@ -25,9 +25,9 @@ public struct LoadTotals: Sendable, Equatable {
     public var rideMeters: Double
     public var minutes: Double
     public var sessions: Int
-    /// La part de la musculation dans la charge, de 0 à 1 ; `nil` sans charge.
+    /// The share of strength training in the load, from 0 to 1; `nil` without a load.
     public var strengthShare: Double?
-    /// La charge (minutes × RPE) de la période seule, par discipline : les barres, elles, couvrent des semaines entières.
+    /// The load (minutes × RPE) of the period alone, per discipline: the bars, on the other hand, cover whole weeks.
     public var strengthLoad: Double
     public var runLoad: Double
     public var rideLoad: Double
@@ -48,7 +48,7 @@ public struct LoadTotals: Sendable, Equatable {
     }
 }
 
-/// La phrase de bilan sous la courbe, choisie par règle (spec M7 §6).
+/// The recap sentence under the curve, chosen by rule (spec M7 §6).
 public enum LoadVerdict: Sendable, Equatable {
     case deload(until: Date)
     case optimal(weeks: Int)
@@ -57,24 +57,24 @@ public enum LoadVerdict: Sendable, Equatable {
     case steady
 }
 
-/// La vue Charge : ratio du jour, courbe, barres par discipline, totaux et bilan (spec M7 §6).
+/// The Load view: the day's ratio, curve, bars per discipline, totals and recap (spec M7 §6).
 public struct LoadStats: Sendable, Equatable {
     public var today: ACWRResult?
-    /// La charge aiguë (7 jours) au même jour de la semaine d'avant, pour la comparaison de la tuile ; `nil` sans ratio ce jour-là.
+    /// The acute load (7 days) on the same weekday of the week before, for the tile comparison; `nil` without a ratio that day.
     public var acuteWeekBefore: Double?
     public var ratioPoints: [StatsPoint]
-    /// Les jours qui manquent avant le premier ratio ; `nil` dès 28 jours d'historique.
+    /// The days missing before the first ratio; `nil` from 28 days of history.
     public var daysUntilRatio: Int?
     public var verdict: LoadVerdict?
     public var bars: [LoadBar]
     public var totals: LoadTotals
 
     // swiftlint:disable function_parameter_count
-    /// `extra` : la charge des autres entraînements d'Apple Santé (`HealthActivities`). Elle compte dans le ratio, sa courbe et
-    /// son bilan, comme à l'accueil ; les barres et les totaux restent ceux des séances, par discipline.
+    /// `extra`: the load of the other Apple Health workouts (`HealthActivities`). It counts in the ratio, its curve and its recap,
+    /// as on Today; the bars and totals stay those of the sessions, per discipline.
     public static func make(sessions: [WorkoutSession], extra: [LoadSession] = [], onboardingCompletedAt: Date?, deloadUntil: Date?,
                             period: StatsPeriod, now: Date, calendar: Calendar) -> LoadStats {
-        // Mêmes séances et même début d'historique que l'accueil : `sessions` est tout l'historique.
+        // Same sessions and same history start as Today: `sessions` is the whole history.
         let start = TrainingLoad.historyStart(sessions: sessions, onboardingCompletedAt: onboardingCompletedAt)
         let historyStart = start ?? now
         let counted = sessions
@@ -100,9 +100,9 @@ public struct LoadStats: Sendable, Equatable {
     }
     // swiftlint:enable function_parameter_count
 
-    // MARK: - Courbe
+    // MARK: - Curve
 
-    /// Un point par jour (un par dimanche sur un an), pour les seuls jours où le ratio existe.
+    /// One point per day (one per Sunday over a year), only for the days where the ratio exists.
     private static func ratioPoints(ratios: DailyRatios, interval: DateInterval, bucket: StatsBucket, calendar: Calendar) -> [StatsPoint] {
         days(in: interval, calendar: calendar).compactMap { day in
             if bucket == .week, calendar.component(.weekday, from: day) != 1 { return nil }
@@ -117,9 +117,9 @@ public struct LoadStats: Sendable, Equatable {
         return missing > 0 ? missing : nil
     }
 
-    // MARK: - Bilan
+    // MARK: - Recap
 
-    /// La décharge en cours l'emporte ; sinon le bilan suit le ratio du jour, avec la durée de la série en cours.
+    /// The ongoing deload wins; otherwise the recap follows the day's ratio, with the length of the current streak.
     private static func verdict(ratios: DailyRatios, deloadUntil: Date?, now: Date, calendar: Calendar) -> LoadVerdict? {
         if let deloadUntil, deloadUntil >= calendar.startOfDay(for: now) { return .deload(until: deloadUntil) }
         guard let ratio = ratios.result(on: now)?.ratio else { return nil }
@@ -135,8 +135,8 @@ public struct LoadStats: Sendable, Equatable {
         return weeks >= 1 ? .optimal(weeks: weeks) : .steady
     }
 
-    /// Le nombre de jours d'affilée, jusqu'à aujourd'hui, dont le ratio vérifie `matches` ; la série s'arrête au premier jour
-    /// sans ratio.
+    /// The number of consecutive days, up to today, whose ratio satisfies `matches`; the streak stops at the first day without a
+    /// ratio.
     private static func streak(of ratios: DailyRatios, endingOn now: Date, calendar: Calendar, matches: (ACWRZone) -> Bool) -> Int {
         var count = 0
         var day = calendar.startOfDay(for: now)
@@ -148,16 +148,16 @@ public struct LoadStats: Sendable, Equatable {
         return count
     }
 
-    // MARK: - Barres et totaux
+    // MARK: - Bars and totals
 
-    /// Le début du jour, ou du lundi de la semaine, qui contient `date`.
+    /// The start of the day, or of the Monday of the week, that contains `date`.
     private static func bucketStart(of date: Date, bucket: StatsBucket, calendar: Calendar) -> Date {
         bucket == .day ? calendar.startOfDay(for: date) : WeekSchedule.weekStart(of: date, calendar: calendar)
     }
 
-    /// Une barre par grain sur toute la période, les grains vides compris. Chaque barre couvre son grain entier, du lundi au
-    /// dimanche pour une semaine : la première, quand la période commence en milieu de semaine, compte donc aussi les séances
-    /// d'avant la période, pour ne pas afficher un creux qui n'existe pas. Les totaux, eux, restent sur la période seule.
+    /// One bar per bucket over the whole period, empty buckets included. Each bar covers its whole bucket, Monday to Sunday for a
+    /// week: the first one, when the period starts mid-week, therefore also counts the sessions from before the period, to avoid
+    /// showing a dip that does not exist. The totals, on the other hand, stay on the period alone.
     private static func bars(of sessions: [CountedSession], interval: DateInterval, bucket: StatsBucket, calendar: Calendar) -> [LoadBar] {
         func start(of date: Date) -> Date { bucketStart(of: date, bucket: bucket, calendar: calendar) }
         var bars: [Date: LoadBar] = [:]
@@ -180,8 +180,8 @@ public struct LoadStats: Sendable, Equatable {
         return bars.values.sorted { $0.start < $1.start }
     }
 
-    /// Le nombre de séances, le tonnage et les distances viennent de toutes les séances comptées, même sans durée ; les minutes,
-    /// et la part de musculation de la charge, des seules séances dont la durée est connue.
+    /// The number of sessions, the tonnage and the distances come from all counted sessions, even without a duration; the minutes,
+    /// and the strength share of the load, only from the sessions whose duration is known.
     private static func totals(of sessions: [CountedSession]) -> LoadTotals {
         let loads = sessions.compactMap { counted in counted.load.map { (kind: counted.session.kind, load: $0) } }
         let totalLoad = loads.reduce(0) { $0 + $1.load.load }
@@ -212,14 +212,14 @@ public struct LoadStats: Sendable, Equatable {
     }
 }
 
-/// Une séance comptée (terminée ou abandonnée) et sa charge, `nil` quand sa durée est inconnue.
+/// A counted session (finished or abandoned) and its load, `nil` when its duration is unknown.
 private struct CountedSession {
     let session: WorkoutSession
     let load: LoadSession?
 }
 
-/// Le ratio aigu / chronique d'un jour donné, calculé par `LoadCalculator` sur les seules séances de ses 28 jours : un
-/// calcul par jour de la période ne relit pas tout l'historique.
+/// The acute / chronic ratio of a given day, computed by `LoadCalculator` over only the sessions of its 28 days: one computation
+/// per day of the period does not reread the whole history.
 private struct DailyRatios {
     let loads: [LoadSession]
     let historyStart: Date

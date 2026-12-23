@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 
 extension RecapModel {
-    /// La carte de partage du bilan : durée, tonnage (s'il y en a), séries et records, la carte musculaire et un record par
-    /// exercice ; `nil` tant que le bilan n'est pas lu.
+    /// The recap share card: duration, tonnage (if any), sets and records, the muscle map and one record per exercise; `nil`
+    /// until the recap is read.
     public func shareContent(calendar: Calendar) -> ShareCardContent? {
         recap.map { Self.shareContent(of: $0, calendar: calendar) }
     }
@@ -35,7 +35,7 @@ extension RecapModel {
             metrics: metrics, highlights: recordHeadlines(recap.beatenRecords), visual: levels.isEmpty ? .none : .muscles(levels))
     }
 
-    /// Un record par exercice, le premier battu, sans « nouveau record » : le trophée le dit.
+    /// One record per exercise, the first one beaten, without « nouveau record »: the trophy says it.
     nonisolated static func recordHeadlines(_ records: [BeatenRecord]) -> [String] {
         var seen = Set<String>()
         return records.compactMap { record in seen.insert(record.exerciseName).inserted ? record.headline : nil }

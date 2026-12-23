@@ -4,8 +4,8 @@ import PulseRecoveryEngine
 import PulseServices
 import SwiftUI
 
-/// Le carnet (issue #140), poussé depuis la carte « Hier soir » : ce qui pèse sur la récupération, puis un jour par carte, du plus
-/// récent au plus ancien. Toucher un jour ouvre sa fiche, où le journal du soir se corrige.
+/// The log (issue #140), pushed from the « Hier soir » card: what weighs on recovery, then one day per card, from newest to
+/// oldest. Tapping a day opens its detail screen, where the evening journal can be corrected.
 struct CarnetView: View {
     let model: CarnetModel
     @State private var openedDay: Date?
@@ -74,7 +74,7 @@ struct CarnetView: View {
     }
 }
 
-/// Un jour du carnet : la date, le score, les valeurs de la nuit, les séances, les tags et la note du soir.
+/// A log day: the date, the score, the night's values, the sessions, the tags and the evening note.
 struct CarnetDayRow: View {
     let day: CarnetDay
     let calendar: Calendar
@@ -135,8 +135,8 @@ struct CarnetDayRow: View {
     }
 }
 
-/// « Ce qui pèse sur ta récupération » (issue #141) : par tag, les écarts nets du lendemain avec leur nombre de soirées, ou ce qu'il
-/// manque pour comparer.
+/// « Ce qui pèse sur ta récupération » (issue #141): per tag, the net gaps of the next day with their number of evenings,
+/// or what is missing to compare.
 struct TagImpactSection: View {
     let impacts: [TagImpact]
     let hasLoaded: Bool
@@ -223,7 +223,7 @@ private struct ImpactRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Vrai quand le plus fort écart net va dans le mauvais sens : la seule couleur de la section.
+    /// True when the strongest net gap goes the wrong way: the section's only color.
     private var isUnfavorable: Bool {
         impact.notableEffects.first?.isUnfavorable ?? false
     }

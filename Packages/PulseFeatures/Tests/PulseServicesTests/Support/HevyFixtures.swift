@@ -1,6 +1,6 @@
 // swiftlint:disable line_length
-/// Extrait inventé au format réel de l'export CSV de Hevy : champs entre guillemets, guillemets doublés, virgules et retours à
-/// la ligne dans les notes, émoji, champs vides, dates françaises et anglaises.
+/// Invented excerpt in the real format of Hevy's CSV export: quoted fields, doubled quotes, commas and line breaks in
+/// the notes, emoji, empty fields, French and English dates.
 enum HevyFixtures {
     static let csv = """
 "title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
@@ -19,14 +19,14 @@ et retour","Tapis de Course",,"",0,"normal",,,1.4,600,
 // swiftlint:enable line_length
 
 extension HevyFixtures {
-    /// L'en-tête Hevy suivi des lignes données (voir `row`).
+    /// The Hevy header followed by the given lines (see `row`).
     static func csv(_ lines: String...) -> String {
         (["\"title\",\"start_time\",\"end_time\",\"description\",\"exercise_title\",\"superset_id\",\"exercise_notes\","
           + "\"set_index\",\"set_type\",\"weight_kg\",\"reps\",\"distance_km\",\"duration_seconds\",\"rpe\""] + lines)
             .joined(separator: "\n")
     }
 
-    /// Une ligne de série ; par défaut, la séance « Test » du 3 nov. 2026 (10:00 – 11:00) et tous les champs de la série vides.
+    /// A set row; by default, the session « Test » of Nov 3, 2026 (10:00 – 11:00) and all set fields empty.
     static func row(_ exercise: String, title: String = "Test", start: String = "3 nov. 2026, 10:00",
                     end: String = "3 nov. 2026, 11:00", superset: String = "", notes: String = "", type: String = "normal",
                     weight: String = "", reps: String = "", distance: String = "", seconds: String = "") -> String {

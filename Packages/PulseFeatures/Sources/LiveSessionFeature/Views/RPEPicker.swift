@@ -6,17 +6,17 @@ import SwiftUI
 /// RPE choice by pills, 6 to 10 in steps of 0.5 (spec M4 §14.4), and « — » to clear it. Choosing closes the panel. Under the
 /// title, a line says what the chosen value means in reps kept in reserve, or the whole scale with no choice; nothing for a
 /// timed hold.
-/// À l'ouverture, VoiceOver se place sur le titre. L'appelant plafonne sa taille de texte.
+/// On open, VoiceOver lands on the title. The caller caps its text size.
 ///
-/// La même échelle que l'effort d'une séance et d'une course (`ScalePills` à 56 pt). Neuf valeurs et « — » font dix cases :
-/// sur une ligne, elles tomberaient sous 44 pt de large. Elles passent donc sur deux lignes de cinq, de 6 à 8 puis de 8,5 à
-/// « — », chaque case assez large pour « 7,5 » ; trois colonnes aux tailles d'accessibilité.
+/// The same scale as the effort of a session and of a run (`ScalePills` at 56 pt). Nine values and « — » make ten cells: on
+/// one row they would fall under 44 pt wide. So they go on two rows of five, 6 to 8 then 8.5 to « — », each cell wide
+/// enough for « 7,5 »; three columns at accessibility sizes.
 struct RPEPicker: View {
-    /// Les valeurs que le modèle accepte : celles des routines et de la correction d'une séance.
+    /// The values the model accepts: those of routines and of the correction of a session.
     static let values: [Double] = stride(from: RoutineRules.rpe.lowerBound, through: RoutineRules.rpe.upperBound,
                                          by: RoutineRules.rpeStep).map { $0 }
 
-    /// Une case : une valeur de RPE, ou « — » qui l'efface. « — » ne s'allume jamais : il n'est pas un état.
+    /// One cell: an RPE value, or « — » which clears it. « — » never lights up: it is not a state.
     enum Choice: Hashable {
         case value(Double)
         case clear
@@ -62,7 +62,7 @@ struct RPEPicker: View {
                     .padding(.top, -8)
                     .padding(.bottom, PulseSpacing.xxs)
             }
-            // Toucher la valeur déjà choisie la confirme et ferme le panneau, comme avant.
+            // Tapping the value already chosen confirms it and closes the panel, as before.
             ScalePills(options: Self.options, selection: choice, height: PulseMetrics.minButtonHeight,
                        columns: typeSize.isAccessibilitySize ? 3 : 5, confirmsReselection: true)
         }
@@ -74,13 +74,13 @@ struct RPEPicker: View {
         .accessibilityLabel(spokenTitle)
         .pulseAnnounce(spokenTitle)
         .task {
-            // Le panneau monte du bas : le focus attend la fin de son arrivée.
+            // The panel rises from the bottom: focus waits for the end of its arrival.
             guard (try? await Task.sleep(for: .milliseconds(300))) != nil else { return }
             isTitleFocused = true
         }
     }
 
-    /// La case allumée : la valeur de la série. Choisir une case, ou « — », passe le choix à `onSelect`.
+    /// The lit cell: the value of the set. Choosing a cell, or « — », passes the choice to `onSelect`.
     private var choice: Binding<Choice?> {
         Binding(get: { selection.map(Choice.value) }, set: { newValue in
             switch newValue {
@@ -91,7 +91,7 @@ struct RPEPicker: View {
         })
     }
 
-    /// Les neuf valeurs puis « — », chacune avec l'identifiant que les tests d'interface touchent (`live.rpe.7,5`,
+    /// The nine values then « — », each with the identifier the UI tests tap (`live.rpe.7,5`,
     /// `live.rpe.clear`).
     static var options: [ScalePills<Choice>.Option] {
         var options = values.map { value in
@@ -123,7 +123,7 @@ struct RPEPicker: View {
             : String(localized: "\(label) : encore \(low) répétitions en réserve", bundle: .module)
     }
 
-    /// « 7,5 », « 8 » : une pilule.
+    /// « 7,5 », « 8 »: one pill.
     nonisolated static func label(for value: Double) -> String {
         PulseFormat.decimal(value, maxFractionDigits: 1)
     }
@@ -137,7 +137,7 @@ struct RPEPicker: View {
         String(localized: "\(exercise) · Série \(setIndex + 1) · RPE", bundle: .module)
     }
 
-    /// « Développé couché, série 2, RPE » : le titre dit sans symbole.
+    /// « Développé couché, série 2, RPE »: the title spoken without a symbol.
     nonisolated static func spokenTitle(exercise: String, setIndex: Int) -> String {
         String(localized: "\(exercise), série \(setIndex + 1), RPE", bundle: .module)
     }

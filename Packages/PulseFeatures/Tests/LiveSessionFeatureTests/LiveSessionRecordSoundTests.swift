@@ -4,10 +4,10 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// Le son des records : une série validée qui bat un record du bench (historique : 60 kg × 12, 70 kg × 5, 70 kg × 5) sonne une
-// fois, avec « Son des records » activé ; une série en dessous de l'historique reste muette.
+// The record sound: a validated set that beats a bench record (history: 60 kg × 12, 70 kg × 5, 70 kg × 5) rings once, with
+// « Son des records » on; a set below the history stays silent.
 
-/// La première série de travail du bench, réglée à `weightKg` × `reps`, puis validée.
+/// The first working set of the bench, set to `weightKg` × `reps`, then validated.
 @MainActor
 private func validateBench(_ model: LiveSessionModel, weightKg: Double, reps: Int) async throws -> UUID {
     let exercise = model.session.exercises[0]
@@ -41,7 +41,7 @@ private func validateBench(_ model: LiveSessionModel, weightKg: Double, reps: In
     #expect(fixture.sounds.record == 0)
 }
 
-/// Le premier passage d'un exercice fonde ses records sans en battre.
+/// The first run of an exercise establishes its records without beating any.
 @MainActor @Test func aFirstEverSessionPlaysNoRecordSound() async throws {
     let fixture = LiveFixture()
     let model = try await fixture.startedModel()

@@ -1,6 +1,6 @@
 import PulseDomain
 
-/// Un chargement de barre : la charge totale et les disques d'un côté, du plus lourd au plus léger.
+/// A bar loading: the total load and the plates on one side, from heaviest to lightest.
 public struct PlateLoading: Sendable, Equatable {
     public let totalKg: Double
     public let perSide: [Double]
@@ -11,24 +11,24 @@ public struct PlateLoading: Sendable, Equatable {
     }
 }
 
-/// Ce que le calculateur rend : le chargement exact, ou les deux charges faisables qui encadrent la cible.
+/// What the calculator returns: the exact loading, or the two feasible loads that bracket the target.
 public enum PlateResult: Sendable, Equatable {
     case exact(PlateLoading)
-    /// `lower` manque sous la barre seule, `upper` quand aucun disque ne permet de dépasser la cible.
+    /// `lower` is missing below the bar alone, `upper` when no plate lets you go past the target.
     case approximate(lower: PlateLoading?, upper: PlateLoading?)
 }
 
-/// Le calculateur de disques (spec M4 §8.3) : les disques par côté pour une charge, avec le moins de disques possible. Chaque
-/// disque disponible est supposé exister en autant de paires qu'il faut.
+/// The plate calculator (spec M4 §8.3): the plates per side for a load, with as few plates as possible. Each available
+/// plate is assumed to exist in as many pairs as needed.
 public enum PlateCalculator {
     public static func load(targetKg: Double, barKg: Double, availablePlatesKg: [Double]) -> PlateResult {
         load(targetKg: targetKg, barKg: barKg, availablePlatesKg: availablePlatesKg,
              units: PulseUnits(weightUnit: .kg, measurementSystem: .metric))
     }
 
-    /// Le même calcul dans l'unité affichée : en livres, la cible, la barre et les disques sont convertis (et arrondis comme
-    /// à l'écran) avant le calcul, pour que des disques en livres tombent juste (45 + 2 × 45 = 135 lb). Le résultat revient en
-    /// kilos, conversion exacte des livres : 135 lb font 61,234 9 kg, qui se relisent « 135 ».
+    /// The same calculation in the displayed unit: in pounds, the target, the bar and the plates are converted (and rounded as
+    /// on screen) before the calculation, so that plates in pounds come out right (45 + 2 × 45 = 135 lb). The result comes back in
+    /// kilos, exact conversion of pounds: 135 lb make 61.234 9 kg, which read back as « 135 ».
     public static func load(targetKg: Double, barKg: Double, availablePlatesKg: [Double], units: PulseUnits) -> PlateResult {
         let target = units.editableWeight(kilograms: targetKg)
         let barWeight = units.editableWeight(kilograms: barKg)
@@ -42,11 +42,11 @@ public enum PlateCalculator {
         }
     }
 
-    /// Le calcul, dans une seule unité (kilos ou livres) : `PlateLoading.totalKg` y vaut la charge dans cette unité.
+    /// The calculation, in a single unit (kilos or pounds): `PlateLoading.totalKg` is the load in that unit there.
     private static func load(target: Double, bar barWeight: Double, plates available: [Double]) -> PlateResult {
         let bar = PlateLoading(totalKg: PlateRounding.cents(barWeight), perSide: [])
         guard target > barWeight - 0.001 else { return .approximate(lower: nil, upper: bar) }
-        // En centièmes d'unité, pour compter juste avec 1,25 ou 0,5.
+        // In hundredths of a unit, to count right with 1.25 or 0.5.
         let plates = Array(Set(available.filter { $0 > 0 }.map(hundredths))).sorted(by: >)
         let side = hundredths((target - barWeight) / 2)
         let limit = side + (plates.first ?? 0)
@@ -63,8 +63,8 @@ public enum PlateCalculator {
         return .approximate(lower: lower, upper: upper)
     }
 
-    /// Pour chaque somme par côté jusqu'à `limit`, les disques les moins nombreux qui la font (les plus lourds d'abord en cas
-    /// d'égalité), ou `nil` si elle est infaisable. Rendu de monnaie classique : le glouton se trompe avec 25, 15 et 10.
+    /// For each per-side sum up to `limit`, the fewest plates that make it (the heaviest first on a tie), or `nil` if it is
+    /// infeasible. Classic change-making: the greedy approach fails with 25, 15 and 10.
     private static func fewestPlates(upTo limit: Int, plates: [Int]) -> [[Int]?] {
         var best: [[Int]?] = Array(repeating: nil, count: limit + 1)
         best[0] = []

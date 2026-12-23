@@ -5,7 +5,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Une ligne par ajustement, les boutons et le jour sans rien à ajuster de l'écran « Pourquoi ».
+/// One line per adjustment, the buttons and the day with nothing to adjust of the « Pourquoi » screen.
 struct WhyChangesTests {
     private typealias Change = WhyContent.Change
 
@@ -13,7 +13,7 @@ struct WhyChangesTests {
         content.changes.map(\.pill)
     }
 
-    // MARK: - Musculation
+    // MARK: - Strength training
 
     @Test func fatigueChangesOnPush() throws {
         let content = try WhyFixture.content(WhyFixture.recovery())
@@ -36,7 +36,7 @@ struct WhyChangesTests {
         #expect(content.changes[2].spokenDetail == "2 minutes 45 au lieu de 2 minutes sur \(bench).")
         #expect(content.changes[2].accessibilityLabel
             == "Repos rallongés de 45 secondes, 2 minutes 45 au lieu de 2 minutes sur \(bench).")
-        // Sans détail parlé propre, la rangée lit le détail écrit ; sans détail, le titre seul.
+        // Without its own spoken detail, the row reads the written detail; without a detail, the title alone.
         #expect(content.changes[3].spokenDetail == nil)
         #expect(content.changes[3].accessibilityLabel
             == "Charges inchangées, Celles de ta dernière séance, sans surcharge progressive aujourd'hui.")
@@ -60,12 +60,12 @@ struct WhyChangesTests {
         #expect(content.changes[0].detail == "2 min 15 au lieu de 2 min sur \(bench).")
     }
 
-    // MARK: - Charges
+    // MARK: - Loads
 
     private let benchIncrease = SessionAdjustment(
         kind: .load, reason: "Développé couché : +2,5 kg sur 4 séries, 10 répétitions atteintes la dernière fois", value: 2.5)
 
-    /// Un jour normal : les hausses de charge du jour prennent la place de « Charges inchangées ».
+    /// A normal day: the day's load increases take the place of « Charges inchangées ».
     @Test func normalDayWhyListsTheLoadIncreases() throws {
         let assisted = SessionAdjustment(kind: .load, reason: "Tractions assistées : assistance −5 kg sur 3 séries", value: -5)
         let content = try WhyFixture.content(WhyFixture.recovery(score: 75), loadAdjustments: [benchIncrease, assisted])
@@ -92,7 +92,7 @@ struct WhyChangesTests {
     }
 
     @Test func fatigueDaySaysTheDropsOfTheDay() throws {
-        // Une reprise baisse le développé couché même un jour de fatigue : la ligne le dit, « Charges inchangées » serait faux.
+        // A comeback lowers the bench press even on a fatigue day: the line says it, « Charges inchangées » would be wrong.
         let drop = SessionAdjustment(kind: .load, reason: "Développé couché — Reprise après 9 semaines : −10 %", value: -7.5)
         let content = try WhyFixture.content(WhyFixture.recovery(), loadAdjustments: [benchIncrease, drop])
         #expect(content.changes.last == Change(pill: "\u{2212}7,5", title: "Développé couché — Reprise après 9 semaines : −10 %",
@@ -101,7 +101,7 @@ struct WhyChangesTests {
         #expect(!pills(content).contains("+2,5"))
     }
 
-    /// Sans calcul des charges (score estimé, calibration en cours : la hausse est bloquée), la ligne d'origine reste.
+    /// Without a load computation (estimated score, calibration in progress: the increase is blocked), the original line stays.
     @Test func normalDayWithoutLoadsKeepsTheUnchangedLine() throws {
         let content = try WhyFixture.content(WhyFixture.recovery(score: 75))
         #expect(content.changes.last?.title == "Charges inchangées")
@@ -117,7 +117,7 @@ struct WhyChangesTests {
         #expect(content.changes[0].detail == "Des séries en moins sur : \(bench).")
     }
 
-    /// Un exercice de l'utilisateur est nommé dans les séries perdues et les repos rallongés.
+    /// A user's exercise is named in the lost sets and the lengthened rests.
     @Test func customExercisesAreNamed() throws {
         let now = TodayClock.date("2026-11-02T08:00")
         let shrug = UserExercise(
@@ -152,7 +152,7 @@ struct WhyChangesTests {
         #expect(WhyContent.Action.startMobility.title == "Démarrer 20 min de mobilité")
     }
 
-    // MARK: - Séance d'origine
+    // MARK: - Original session
 
     @Test func adjustedOffersToRestoreTheOriginal() throws {
         let content = try WhyFixture.content(WhyFixture.recovery())
@@ -172,7 +172,7 @@ struct WhyChangesTests {
         #expect(content.restoreTitle == "Revenir à l'ajustée")
     }
 
-    // MARK: - Course, repos, sans programme
+    // MARK: - Run, rest, no program
 
     @Test func intervalsSwapForEasyOnFatigue() throws {
         let run = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00")
@@ -216,7 +216,7 @@ struct WhyChangesTests {
         #expect(content.restoreTitle == "Rétablir la séance d'origine")
     }
 
-    // MARK: - Allure cible
+    // MARK: - Target pace
 
     private static let fiveK = RunPaceEffort(meters: 5_000, seconds: 1_470, date: TodayClock.date("2026-11-12T08:00"))
 
@@ -230,7 +230,7 @@ struct WhyChangesTests {
                    spokenDetail: "D'après ton 5 km en 24 minutes 30 du 12 novembre.",
                    spokenTitle: "Allure cible : 5 minutes 55 à 6 minutes 25 par kilomètre")
         ])
-        // La séance faite, la cible n'est plus dite.
+        // Once the session is done, the target is no longer said.
         let done = try WhyFixture.content(WhyFixture.recovery(score: 95), plannedDay: .run(day), runPace: target, progress: .done)
         #expect(done.changes.count == 1)
     }

@@ -5,14 +5,14 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Biométrie (spec M7 §7) : l'âge de forme, VFC, FC repos, sommeil et score moyens contre la période précédente, puis
-/// la VFC face à sa ligne de base, la FC repos, le sommeil par nuit et les journées par état de forme.
+/// The Biometry view (spec M7 §7): fitness age, HRV, resting heart rate, sleep and average score against the previous period,
+/// then HRV against its baseline, resting heart rate, sleep per night and days by fitness state.
 struct BiometrySection: View {
     let biometry: BiometryStats
     let window: StatsWindow
-    /// Ouvre l'écran Nuit ; sans lui, la carte Sommeil n'a pas de lien.
+    /// Opens the Night screen; without it, the Sleep card has no link.
     var onOpenNights: (() -> Void)?
-    /// La carte « Âge de forme », en haut de la vue : elle ne dépend pas de la période. Sans elle (aperçus), rien.
+    /// The « Âge de forme » card, at the top of the view: it does not depend on the period. Without it (previews), nothing.
     var fitnessAge: FitnessAgeCard?
 
     var body: some View {
@@ -33,8 +33,8 @@ struct BiometrySection: View {
         let noNight = String(localized: "aucune nuit mesurée sur la période", bundle: .module)
         var sleepDetails = details(biometry.sleepMinutes)
         var sleepSpoken = spokenDetails(biometry.sleepMinutes)
-        // « profond 18 % · paradoxal 22 % · léger 60 % » sur les nuits qui ont leurs phases, sinon « profond 19 % » ; une part
-        // arrondie à 0 % n'est ni écrite ni dite, comme dans le résumé du graphique.
+        // « profond 18 % · paradoxal 22 % · léger 60 % » on nights that have their stages, otherwise « profond 19 % »; a share
+        // rounded to 0% is neither written nor spoken, as in the chart summary.
         let shares = StatsText.sleepShareParts(deepShare: biometry.deepShare, stageShares: biometry.stageShares,
                                                order: [.deep, .rem, .core])
         if !shares.isEmpty {
@@ -76,10 +76,10 @@ struct BiometrySection: View {
     }
 }
 
-// MARK: - VFC et FC repos
+// MARK: - HRV and resting heart rate
 
-/// Une valeur par nuit (par semaine sur un an) et sa ligne de base en pointillés, que la phrase sous la légende explique. La VFC
-/// se lit en points, la FC repos en ligne.
+/// One value per night (per week over a year) and its dashed baseline, which the sentence under the legend explains. HRV is
+/// read as points, resting heart rate as a line.
 private struct BaselineChartCard: View {
     enum Style {
         case points
@@ -87,7 +87,7 @@ private struct BaselineChartCard: View {
     }
 
     let title: String
-    /// L'unité écrite sur l'axe des valeurs.
+    /// The unit written on the value axis.
     let unit: String
     let measure: BiometricMeasure
     let points: [BaselinePoint]
@@ -101,14 +101,14 @@ private struct BaselineChartCard: View {
                 StatsEmptyNote(reason: String(localized: "aucune nuit mesurée sur la période", bundle: .module))
             } else {
                 chart
-                // L'échantillon de chaque série est son tracé : des points ou une courbe, la ligne de base en pointillés.
+                // Each series sample is its drawing: points or a curve, the baseline dashed.
                 StatsLegend(samples: [
                     StatsLegendEntry(label: String(localized: "Mesure", bundle: .module),
                                      sample: style == .points ? .point : .line, style: StatsInk.full),
                     StatsLegendEntry(label: String(localized: "Ligne de base", bundle: .module), sample: .dashedLine,
                                      style: StatsInk.medium)
                 ])
-                // La légende est tue à VoiceOver ; cette phrase, elle, est lue.
+                // The legend is silent for VoiceOver; this sentence, though, is read.
                 StatsNote(text: measure.baselineNote)
             }
         }
@@ -138,7 +138,7 @@ private struct BaselineChartCard: View {
                         .accessibilityLabel(spoken.label)
                         .accessibilityValue(spoken.value)
                 case .line:
-                    // La FC au repos est une courbe : seule la ligne se dessine, le descripteur donne chaque valeur.
+                    // Resting heart rate is a curve: only the line is drawn, the descriptor gives each value.
                     LineMark(x: .value(dateLabel, point.date, unit: dateUnit), y: .value(valueLabel, point.value),
                              series: .value(String(localized: "Série", bundle: .module), "value"))
                         .foregroundStyle(StatsInk.full)
@@ -146,7 +146,7 @@ private struct BaselineChartCard: View {
                         .accessibilityHidden(true)
                 }
             }
-            // La courbe n'a pas de point par nuit : son dernier point est lu, avec sa date ; le descripteur donne le reste.
+            // The curve has no point per night: its last point is read, with its date; the descriptor gives the rest.
             if style == .line, let last = points.last {
                 let spoken = StatsText.baselinePointSpoken(measure: measure, point: last, bucket: bucket, calendar: window.calendar)
                 PointMark(x: .value(dateLabel, last.date, unit: dateUnit), y: .value(valueLabel, last.value))
@@ -167,11 +167,11 @@ private struct BaselineChartCard: View {
     }
 }
 
-// MARK: - Sommeil
+// MARK: - Sleep
 
-/// Les heures dormies par nuit. Une barre à phases s'empile de bas en haut : profond, léger, paradoxal, sans phase, chacun à
-/// son motif à l'encre, celui de l'écran Nuit. Une barre d'avant les phases garde l'ancien découpage : le profond plein en
-/// bas, le reste à l'encre pâle au-dessus.
+/// The hours slept per night. A bar with stages stacks bottom to top: deep, light, REM, no stage, each with its own ink
+/// pattern, the one from the Night screen. A bar from before the stages keeps the old split: solid deep at the bottom, the
+/// rest in pale ink above.
 private struct SleepChartCard: View {
     let points: [SleepPoint]
     let deepShare: Double?
@@ -202,7 +202,7 @@ private struct SleepChartCard: View {
         }
     }
 
-    /// Seules les tranches réellement dessinées sur la période (voir `SleepChartLayers.legend`).
+    /// Only the slices really drawn over the period (see `SleepChartLayers.legend`).
     private var legend: [(label: String, pattern: InkPattern)] {
         SleepChartLayers.legend(of: points)
     }
@@ -215,10 +215,10 @@ private struct SleepChartCard: View {
         return Chart(points) { point in
             let spoken = StatsText.sleepPointSpoken(point: point, bucket: bucket, calendar: window.calendar)
             let layers = SleepChartLayers.marks(of: point)
-            // La barre entière est lue une fois, sur sa première tranche, avec le total et les phases ; les autres sont tues.
+            // The whole bar is read once, on its first slice, with the total and the stages; the others are silent.
             ForEach(layers) { layer in
-                // La marque ne se voit pas : elle porte l'échelle, la lecture au doigt et VoiceOver. Les motifs sont dessinés
-                // par-dessus, d'un seul tracé (`SleepBarPatterns`).
+                // The mark is not visible: it carries the scale, touch reading and VoiceOver. The patterns are drawn
+                // on top, in a single pass (`SleepBarPatterns`).
                 BarMark(x: .value(dateLabel, point.date, unit: unit), yStart: .value(hoursLabel, layer.start),
                         yEnd: .value(hoursLabel, layer.end), width: .ratio(SleepBarPatterns.widthRatio))
                     .foregroundStyle(.clear)
@@ -246,10 +246,10 @@ private struct SleepChartCard: View {
     }
 }
 
-/// Les barres de sommeil, dessinées d'un seul `Canvas` sur la zone de tracé : chaque tranche au motif de sa phase, à la place
-/// exacte de sa marque (même unité de date, même part de la largeur).
+/// The sleep bars, drawn in a single `Canvas` over the plot area: each slice with the pattern of its stage, at the exact place
+/// of its mark (same date unit, same share of the width).
 private struct SleepBarPatterns: View {
-    /// La part de l'unité de date que la barre occupe ; la marque invisible prend la même.
+    /// The share of the date unit that the bar occupies; the invisible mark takes the same.
     static let widthRatio = 0.8
 
     let points: [SleepPoint]
@@ -260,7 +260,7 @@ private struct SleepBarPatterns: View {
 
     var body: some View {
         Canvas { context, _ in
-            // Une barre de semaine datée du lundi d'avant la période ne déborde pas sur l'axe.
+            // A week bar dated on the Monday before the period does not spill over the axis.
             context.clip(to: Path(plot))
             for point in points {
                 guard let interval = calendar.dateInterval(of: unit, for: point.date),
@@ -279,12 +279,12 @@ private struct SleepBarPatterns: View {
     }
 }
 
-// MARK: - Journées par état de forme
+// MARK: - Days by fitness state
 
-/// Le nombre de jours par catégorie de forme, en barres horizontales d'encre : le nom est toujours écrit.
+/// The number of days per fitness category, as horizontal ink bars: the name is always written.
 ///
-/// Des rangées SwiftUI plutôt qu'un `Chart` : l'axe Y de Swift Charts posait chaque nom sur la limite haute de sa bande,
-/// sous la barre de la rangée précédente. Ici le nom et le nombre de jours tiennent une ligne, la barre est en dessous.
+/// SwiftUI rows rather than a `Chart`: the Swift Charts Y axis put each name on the upper edge of its band, under the bar of
+/// the previous row. Here the name and the number of days share one line, the bar is below.
 private struct CategoriesCard: View {
     let categories: [CategoryCount]
     let window: StatsWindow
@@ -327,7 +327,7 @@ private struct CategoriesCard: View {
                     .monospacedDigit()
                     .foregroundStyle(PulsePalette.text)
             }
-            // Le fond reste visible à zéro jour : la catégorie existe, elle est simplement vide sur la période.
+            // The background stays visible at zero days: the category exists, it is simply empty over the period.
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 2).fill(StatsInk.zone)

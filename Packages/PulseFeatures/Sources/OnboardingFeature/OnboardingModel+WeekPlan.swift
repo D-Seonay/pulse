@@ -2,18 +2,18 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// La semaine proposée : ce que l'étape des objectifs annonce, ce que les cartes de l'étape du programme dessinent et ce que
-/// l'adoption enregistre viennent du même calcul, `plannedProgram(for:)`. Ils ne peuvent donc pas se contredire.
+/// The proposed week: what the goals step announces, what the cards of the program step draw and what
+/// adoption saves come from the same computation, `plannedProgram(for:)`. So they cannot contradict each other.
 extension OnboardingModel {
-    /// Les sorties que le curseur demande : les jours que la musculation, `round(jours × (1 − focus))`, ne prend pas.
+    /// The runs the slider asks for: the days that strength training, `round(jours × (1 − focus))`, does not take.
     public var requestedRuns: Int {
         RunDayPlanner.requestedRuns(focus: profile.focus, daysPerWeek: profile.trainingDaysPerWeek)
     }
 
-    /// Les séances de la semaine qu'adopter le modèle recommandé donnera, jamais plus que les séances par semaine choisies
-    /// (sauf si le modèle seul en compte plus) : les séances de musculation que le modèle garde, et les sorties du curseur
-    /// qui trouvent un jour libre (celles du modèle comptent). Une sortie sans place n'est pas annoncée. Suit le curseur, les
-    /// séances par semaine et les jours de repos. Sans modèle, le partage que demande le curseur.
+    /// The sessions of the week that adopting the recommended template will give, never more than the chosen sessions per week
+    /// (unless the template alone has more): the strength sessions the template keeps, and the slider's runs
+    /// that find a free day (those of the template count). A run with no place is not announced. Follows the slider, the
+    /// sessions per week and the rest days. With no template, the split the slider asks for.
     public var weekProposal: (strength: Int, runs: Int) {
         let recommendedID = recommendation()
         guard let template = environment.library.programTemplates.first(where: { $0.id == recommendedID }) else {
@@ -23,15 +23,15 @@ extension OnboardingModel {
         return (week.filter { $0.kind == .strength }.count, week.filter { $0.kind == .run }.count)
     }
 
-    /// Le programme que l'adoption de `template` enregistre : adapté au matériel, aux douleurs et aux repos du brouillon, et
-    /// au partage de la semaine que demande le curseur (`WeekSplit`, appliqué par `ProgramAdopter`).
+    /// The program that adopting `template` saves: adapted to the equipment, pains and rests of the draft, and
+    /// to the week split the slider asks for (`WeekSplit`, applied by `ProgramAdopter`).
     func plannedProgram(for template: ProgramTemplate) -> Program {
         adopter.adopt(template, equipment: profile.equipmentAccess, painAreas: profile.painAreas,
                       restWeekdays: profile.restWeekdays,
                       split: WeekSplit(focus: profile.focus, daysPerWeek: profile.trainingDaysPerWeek), now: environment.now())
     }
 
-    /// Ce que la carte de `template` montre : la semaine de `plannedProgram(for:)` et les routines qu'elle laisse de côté.
+    /// What the card of `template` shows: the week of `plannedProgram(for:)` and the routines it leaves out.
     func weekPlan(for template: ProgramTemplate) -> TemplateWeekPlan {
         let program = plannedProgram(for: template)
         let placed = Set(program.weekLayout.compactMap { $0 })
@@ -39,29 +39,29 @@ extension OnboardingModel {
                                 unplacedRoutines: program.days.filter { $0.kind == .strength && !placed.contains($0.id) }.count)
     }
 
-    /// L'aperçu L à D de la carte de `template`.
+    /// The M to S preview of the card of `template`.
     func weekPreview(for template: ProgramTemplate) -> [WeekPreviewDay] {
         weekPlan(for: template).week
     }
 }
 
-/// La semaine que l'adoption d'un modèle donnera, pour sa carte.
+/// The week that adopting a template will give, for its card.
 struct TemplateWeekPlan: Equatable {
     let week: [WeekPreviewDay]
-    /// Les routines de musculation du programme qui ne tombent sur aucun jour : celles qu'un modèle raccourci garde de côté,
-    /// ou celles que les repos obligatoires n'ont pas laissé placer.
+    /// The strength routines of the program that fall on no day: those a shortened template sets aside,
+    /// or those the mandatory rests did not let be placed.
     let unplacedRoutines: Int
 }
 
 extension TemplateWeekPlan {
-    /// Les séances de musculation réellement placées dans la semaine.
+    /// The strength sessions actually placed in the week.
     var strength: Int { week.filter { $0.kind == .strength }.count }
-    /// Les sorties réellement placées dans la semaine.
+    /// The runs actually placed in the week.
     var runs: Int { week.filter { $0.kind == .run }.count }
     var sessions: Int { strength + runs }
 }
 
-/// Un modèle de l'écran du programme, avec la semaine que son adoption donnera.
+/// One template of the program screen, with the week its adoption will give.
 struct ProgramChoice: Identifiable, Equatable {
     let template: ProgramTemplate
     let plan: TemplateWeekPlan
@@ -69,8 +69,8 @@ struct ProgramChoice: Identifiable, Equatable {
     var id: String { template.id }
 }
 
-/// L'écran du programme : le recommandé seul en tête, puis les modèles qui tiennent dans les séances par semaine demandées,
-/// puis ceux qui en demandent plus.
+/// The program screen: the recommended one alone at the top, then the templates that fit in the sessions per week asked for,
+/// then those that ask for more.
 struct ProgramChoices: Equatable {
     var recommended: ProgramChoice?
     var fitting: [ProgramChoice] = []
@@ -78,8 +78,8 @@ struct ProgramChoices: Equatable {
 }
 
 extension OnboardingModel {
-    /// Les modèles dans l'ordre de `templates`, rangés d'après les séances que leur semaine place vraiment : un modèle qui en
-    /// garde plus que les séances par semaine demandées (il les compte seul) passe dans le dernier groupe.
+    /// The templates in the order of `templates`, ranked by the sessions their week really places: a template that keeps
+    /// more than the sessions per week asked for (it counts them alone) goes in the last group.
     var programChoices: ProgramChoices {
         let requested = profile.trainingDaysPerWeek
         var choices = ProgramChoices()

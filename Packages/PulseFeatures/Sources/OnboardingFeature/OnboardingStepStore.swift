@@ -1,14 +1,14 @@
 import Foundation
 import Synchronization
 
-/// Retient l'étape atteinte pour reprendre l'onboarding là où l'utilisateur l'a laissé.
+/// Remembers the step reached so onboarding resumes where the user left it.
 public protocol OnboardingStepStore: Sendable {
     func load() -> OnboardingStep?
     func save(_ step: OnboardingStep)
     func clear()
 }
 
-/// Étape conservée dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
+/// Step kept in `UserDefaults`. Only the suite name is stored: `UserDefaults` is not `Sendable`.
 public struct UserDefaultsOnboardingStepStore: OnboardingStepStore {
     private let suiteName: String?
     private let key: String
@@ -37,7 +37,7 @@ public struct UserDefaultsOnboardingStepStore: OnboardingStepStore {
     }
 }
 
-/// Étape conservée en mémoire, pour les tests et les aperçus.
+/// Step kept in memory, for tests and previews.
 public final class InMemoryOnboardingStepStore: OnboardingStepStore {
     private let stored = Mutex<OnboardingStep?>(nil)
 

@@ -2,7 +2,7 @@ import Foundation
 import HealthKit
 import PulseDomain
 
-/// Lecture réelle d'Apple Santé. `HKHealthStore` est thread-safe, d'où `@unchecked Sendable`.
+/// Real Apple Health reading. `HKHealthStore` is thread-safe, hence `@unchecked Sendable`.
 public final class HealthKitReader: HealthReading, @unchecked Sendable {
     public static var isAvailable: Bool { HKHealthStore.isHealthDataAvailable() }
 
@@ -34,7 +34,7 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
         )
     }
 
-    /// Plafond du comptage : au-delà, l'écran affiche « 10 000 » et la requête ne charge pas des années d'échantillons.
+    /// Count cap: beyond it, the screen shows « 10 000 » and the query does not load years of samples.
     public static let sampleCountLimit = 10_000
 
     public func sampleCount(of type: HealthDataType, from: Date, to: Date) async throws -> Int {
@@ -65,7 +65,7 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
         }
     }
 
-    // MARK: - Requêtes
+    // MARK: - Queries
 
     func quantitySamples(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit, from: Date, to: Date) async throws -> [TimedSample] {
         let descriptor = HKSampleQueryDescriptor(
@@ -78,7 +78,7 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
     }
 
     static let beatsPerMinute = HKUnit.count().unitDivided(by: .minute())
-    /// L'unité de la VO2 max : mL/(kg·min).
+    /// The VO2 max unit: mL/(kg·min).
     static let millilitersPerKilogramMinute = HKUnit.literUnit(with: .milli)
         .unitDivided(by: HKUnit.gramUnit(with: .kilo).unitMultiplied(by: .minute()))
 
@@ -147,7 +147,7 @@ public final class HealthKitReader: HealthReading, @unchecked Sendable {
         }
     }
 
-    /// « 52 ms », « 78,4 kg » : la quantité dans son unité, puis son symbole ; vide si l'échantillon n'est pas une quantité.
+    /// « 52 ms », « 78,4 kg »: the quantity in its unit, then its symbol; empty if the sample is not a quantity.
     private static func quantityText(_ sample: HKSample, unit: HKUnit, fractionDigits: Int, symbol: String) -> String {
         guard let quantity = (sample as? HKQuantitySample)?.quantity else { return "" }
         return "\(quantity.doubleValue(for: unit).formatted(.number.precision(.fractionLength(fractionDigits)))) \(symbol)"

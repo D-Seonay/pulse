@@ -10,7 +10,7 @@ extension TodayModel {
         return String(localized: "Bonjour \(name)", bundle: .module)
     }
 
-    /// « lundi 2 novembre », dans le fuseau du calendrier injecté.
+    /// « lundi 2 novembre », in the time zone of the injected calendar.
     static func dateText(_ date: Date, calendar: Calendar) -> String {
         let formatter = DateFormatter()
         formatter.locale = PulseLocale.current

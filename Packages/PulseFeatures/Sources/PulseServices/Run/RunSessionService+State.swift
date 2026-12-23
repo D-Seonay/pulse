@@ -1,45 +1,45 @@
 import Foundation
 import PulseDomain
 
-/// La course en cours dans ce processus : le brouillon (source de vérité, écrit pour la reprise), le calcul de la distance et les
-/// repères des cadences.
+/// The run in progress in this process: the draft (source of truth, written for resuming), the distance computation and the
+/// markers for the update rates.
 struct ActiveRun {
     var draft: RunDraft
     var builder: RunTrackBuilder
-    /// Vrai si une séance HealthKit tourne : refus de Santé ou échec du départ la laissent de côté.
+    /// True if a HealthKit workout is running: Health denial or a failed start leave it out.
     var recordsHealth: Bool
     var gps = RunGPSQuality.searching
-    /// Vrai dès qu'un point est arrivé pendant cette course : avant, elle cherche encore son signal, elle ne l'a pas perdu.
+    /// True as soon as a point has arrived during this run: before that, it is still looking for its signal, it has not lost it.
     var hadFix = false
-    /// Le dernier signe de vie de la localisation, à l'horloge du service : un point, ou la reprise après une pause. Le silence
-    /// se compte depuis là ; `nil` tant qu'aucun point n'est arrivé.
+    /// The last sign of life from location, on the service clock: a point, or the resume after a pause. Silence is counted from
+    /// there; `nil` until a point has arrived.
     var lastSignalAt: Date?
-    /// Le système dit l'appareil immobile et suspend ses points : le silence n'est pas une perte de signal. Un point l'efface.
+    /// The system says the device is still and suspends its points: silence is not a signal loss. A point clears it.
     var isStationary = false
-    /// Les relances du flux de localisation depuis le dernier point reçu.
+    /// The restarts of the location stream since the last point received.
     var locationRestarts = 0
-    /// Vrai quand le flux de localisation s'est fermé et que les relances sont épuisées : la course continue au temps.
+    /// True when the location stream closed and the restarts are used up: the run continues on time.
     var positionUnavailable = false
     var heartRate: Double?
     var lastDraftWrite: Date
     var lastActivityUpdate: Date
     var lastResumeAt: Date?
-    /// Le déplacement à partir duquel le dernier rappel d'oubli a été programmé.
+    /// The movement from which the last forgotten-run reminder was scheduled.
     var reminderReference: Date
-    /// Progression vers l'objectif au dernier point en mouvement, pour n'annoncer chaque palier qu'une fois.
+    /// Progress toward the target at the last moving point, so each tier is announced only once.
     var progress: Double?
-    /// Avance à chaque pause et reprise : les effets calculés avant ne s'appliquent plus.
+    /// Advances at each pause and resume: effects computed before no longer apply.
     var generation = 0
-    /// Le rang du bloc de fractionné déjà annoncé (le nombre de blocs une fois terminé) ; `nil` pour une course libre. Calculé
-    /// à la création, à la dernière écriture du brouillon : une course reprise après un crash ne répète pas le bloc en cours,
-    /// mais annonce celui où elle est entrée pendant que l'app était morte.
+    /// The index of the intervals block already announced (the number of blocks once finished); `nil` for a free run. Computed
+    /// at creation, at the last write of the draft: a run resumed after a crash does not repeat the current block, but
+    /// announces the one it entered while the app was dead.
     var intervalIndex: Int?
-    /// Les annonces d'allure hors cible, gardées le temps de la course : une course reprise après un crash repart de zéro.
+    /// The off-target pace announcements, kept for the duration of the run: a run resumed after a crash starts from zero.
     var paceCoach = RunPaceCoach()
-    /// Les points retenus en temps en mouvement, convertis au fil des points : un top ne reconvertit pas toute la course. Tout
-    /// est reconverti seulement quand les pauses changent.
+    /// The points retained, in moving time, converted as points arrive: a tick does not reconvert the whole run. Everything is
+    /// reconverted only when the pauses change.
     private(set) var samples: [RunSegmentSample] = []
-    /// Les pauses avec lesquelles `samples` a été converti.
+    /// The pauses with which `samples` was converted.
     private var samplesPauses: [RunPause] = []
 
     init(draft: RunDraft, builder: RunTrackBuilder? = nil, recordsHealth: Bool, at date: Date) {
@@ -61,31 +61,31 @@ struct ActiveRun {
 
     var isPaused: Bool { draft.pauses.last.map { $0.end == nil } ?? false }
 
-    /// `nil` sans localisation : la course n'a que son temps.
+    /// `nil` without location: the run has only its time.
     var distance: Double? { draft.locationDenied ? nil : builder.distanceMeters }
 
-    /// Le dernier déplacement, la dernière reprise ou le premier point retenu (à défaut le départ) : le builder ne compte pas le
-    /// point qui ouvre un segment.
+    /// The last movement, the last resume or the first retained point (the start otherwise): the builder does not count the
+    /// point that opens a segment.
     var movementReference: Date {
         let firstFix = builder.accepted.first?.timestamp ?? draft.startedAt
         return max(builder.lastMovementAt ?? firstFix, lastResumeAt ?? draft.startedAt, draft.startedAt)
     }
 
-    /// L'oubli n'est surveillé (rappel, alerte « Terminer ») qu'avec la localisation et au moins un point retenu : sans point assez
-    /// précis (position approximative, pas de signal), rien ne dit que le coureur ne bouge plus, et la course ne s'arrêterait
-    /// qu'à son départ.
+    /// Forgetting is watched (reminder, « Terminer » alert) only with location and at least one retained point: without a
+    /// sufficiently accurate point (approximate position, no signal), nothing says the runner has stopped moving, and the run
+    /// would only stop at its start.
     var watchesForgetting: Bool {
         !draft.locationDenied && !builder.accepted.isEmpty
     }
 
-    /// Vrai quand le signal déjà reçu ne donne plus de point : l'état est repassé en recherche.
+    /// True when the signal already received no longer gives a point: the state went back to searching.
     var signalLost: Bool {
         gps == .searching && hadFix
     }
 
-    /// Repasse en recherche du signal si aucun point n'est arrivé depuis `RunSessionService.signalLostAfter` ; vrai si l'état
-    /// vient de changer. Une course qui attend encore son premier point cherche déjà. Rien n'est déduit du silence en pause
-    /// ni quand le système dit l'appareil immobile : il suspend alors ses points sans que le signal soit perdu.
+    /// Goes back to searching for the signal if no point has arrived since `RunSessionService.signalLostAfter`; true if the
+    /// state has just changed. A run still waiting for its first point is already searching. Nothing is inferred from silence
+    /// during a pause or when the system says the device is still: it then suspends its points without the signal being lost.
     mutating func dropSignalIfSilent(at date: Date) -> Bool {
         guard gps != .searching, !isPaused, !isStationary, let lastSignalAt,
               date.timeIntervalSince(lastSignalAt) >= RunSessionService.signalLostAfter else { return false }
@@ -93,14 +93,14 @@ struct ActiveRun {
         return true
     }
 
-    /// Vrai tant qu'un fractionné guidé n'est pas terminé, d'après le dernier bloc annoncé.
+    /// True as long as a guided intervals session is not finished, based on the last announced block.
     var isRunningIntervals: Bool {
         guard let index = intervalIndex, let workout = draft.launch.intervals else { return false }
         return index < workout.blocks.count
     }
 
-    /// Convertit en temps en mouvement les points retenus depuis la dernière fois ; tous, si les pauses ont changé. À appeler
-    /// après chaque point, pause ou reprise.
+    /// Converts to moving time the points retained since the last time; all of them, if the pauses changed. Call after each
+    /// point, pause or resume.
     mutating func refreshSamples() {
         let accepted = builder.accepted.count
         if samplesPauses != draft.pauses || samples.count > accepted {
@@ -111,7 +111,7 @@ struct ActiveRun {
         samples += builder.segmentSamples(pauses: draft.pauses, from: samples.count)
     }
 
-    /// Les points en temps en mouvement : ceux déjà convertis s'ils sont à jour, sinon convertis à nouveau.
+    /// The points in moving time: those already converted if they are up to date, otherwise converted again.
     private var currentSamples: [RunSegmentSample] {
         guard samplesPauses == draft.pauses, samples.count == builder.accepted.count else {
             return builder.segmentSamples(pauses: draft.pauses)
@@ -119,7 +119,7 @@ struct ActiveRun {
         return samples
     }
 
-    /// Où en est le fractionné à `date` ; `nil` pour une course libre. Sans localisation, les blocs en distance attendent
+    /// Where the intervals session is at `date`; `nil` for a free run. Without location, distance blocks wait for
     /// « Bloc suivant ».
     func intervalProgress(at date: Date) -> IntervalProgress? {
         guard let workout = draft.launch.intervals else { return nil }
@@ -128,8 +128,8 @@ struct ActiveRun {
         return IntervalTimeline.progress(of: workout, samples: samples, skips: draft.intervalSkips, movingSeconds: moving)
     }
 
-    /// L'annonce due si le fractionné a changé de bloc depuis la dernière fois ; vide sinon. Quand plusieurs blocs ont passé
-    /// d'un coup, seul le dernier est dit.
+    /// The announcement due if the intervals session changed block since the last time; empty otherwise. When several blocks
+    /// passed at once, only the last one is announced.
     mutating func intervalEvents(at date: Date) -> [RunAnnouncementEvent] {
         guard let progress = intervalProgress(at: date) else { return [] }
         let index = Self.index(of: progress)
@@ -142,8 +142,8 @@ struct ActiveRun {
         progress.current?.index ?? progress.blockCount
     }
 
-    /// L'annonce d'allure due à `date`, s'il y a une cible et une distance ; vide sinon. À n'appeler que quand rien d'autre n'est
-    /// à dire : elle ne couvre ni un km ni un bloc.
+    /// The pace announcement due at `date`, if there is a target and a distance; empty otherwise. Call only when nothing else
+    /// needs to be said: it covers neither a km nor a block.
     mutating func paceEvents(at date: Date) -> [RunAnnouncementEvent] {
         guard let target = draft.launch.paceTarget, distance != nil else { return [] }
         let moving = RunClock.movingSeconds(from: draft.startedAt, pauses: draft.pauses, at: date)
@@ -151,7 +151,7 @@ struct ActiveRun {
         return alert.map { [.pace($0)] } ?? []
     }
 
-    /// L'allure du km en cours pour une sortie régulière ; pour un fractionné, celle de l'effort en cours depuis son début.
+    /// The pace of the current km for a steady run; for intervals, that of the current effort since its start.
     private func paceReading(_ target: RunPaceTarget, at date: Date, moving: Double) -> RunPaceReading {
         switch target.kind {
         case .steady:
@@ -166,18 +166,18 @@ struct ActiveRun {
         }
     }
 
-    /// Le brouillon est écrit maintenant : il est daté et le repère de la cadence revient à `date`.
+    /// The draft is written now: it is dated and the rate marker goes back to `date`.
     mutating func markDraftWritten(at date: Date) {
         draft.updatedAt = date
         lastDraftWrite = date
     }
 
-    /// Les annonces dues au point d'horodatage `date` : km passé, mi-objectif, objectif atteint.
+    /// The announcements due at the point with timestamp `date`: km passed, half target, target reached.
     mutating func announcementEvents(kilometer: Int?, at date: Date) -> [RunAnnouncementEvent] {
         let moving = RunClock.movingSeconds(from: draft.startedAt, pauses: draft.pauses, at: date)
         let progress = draft.launch.targetProgress(movingSeconds: moving, distanceMeters: distance)
         let splits = kilometer == nil ? [] : builder.splits(pauses: draft.pauses, end: date)
-        // Le temps annoncé est celui du passage au km, somme des temps par km, pas celui du point qui l'a franchi.
+        // The announced time is that of the km crossing, the sum of the per-km times, not that of the point that crossed it.
         let crossing = kilometer.map { passed in splits.prefix(passed).reduce(0) { $0 + $1.seconds } } ?? moving
         let events = RunAnnouncementEvent.events(
             kilometer: kilometer, splits: splits, movingSeconds: crossing, previousProgress: self.progress, progress: progress)
@@ -202,12 +202,12 @@ extension RunSessionService {
             signalLost: active.signalLost, positionUnavailable: active.positionUnavailable)
     }
 
-    /// En mouvement, le chronomètre système part de `date − temps en mouvement` ; en pause, le temps est figé.
+    /// While moving, the system timer starts at `date − temps en mouvement`; during a pause, the time is frozen.
     ///
-    /// La péremption glisse : `activityStaleAfter` après cette mise à jour. Tant que la course tourne, les points ou le top de
-    /// maintien la repoussent ; après un arrêt forcé de l'app, l'activité se dit interrompue au lieu de laisser tourner le
-    /// chrono. Pas de péremption en pause (rien ne tourne). Immobile ou sans localisation, l'app peut être suspendue sans que
-    /// la course s'arrête : la péremption s'éloigne (`stationaryActivityStaleAfter`, `unlocatedActivityStaleAfter`, #291).
+    /// Staleness slides: `activityStaleAfter` after this update. While the run goes on, points or the keep-alive tick push it
+    /// back; after a forced stop of the app, the activity shows as interrupted instead of letting the timer run. No staleness
+    /// during a pause (nothing runs). Still or without location, the app can be suspended without the run stopping: staleness
+    /// is pushed back (`stationaryActivityStaleAfter`, `unlocatedActivityStaleAfter`, #291).
     func activityState(of active: ActiveRun, at date: Date) -> RunActivityState {
         let pauses = active.draft.pauses
         let moving = RunClock.movingSeconds(from: active.draft.startedAt, pauses: pauses, at: date)
@@ -229,8 +229,8 @@ extension RunSessionService {
             staleDate: staleAfter.map { date.addingTimeInterval($0) })
     }
 
-    /// Le bloc en cours pour la Live Activity, avec sa fin prévue hors pause s'il se mesure en temps ; `nil` pour une course libre
-    /// ou un fractionné terminé.
+    /// The current block for the Live Activity, with its expected end excluding pauses if it is measured in time; `nil` for a
+    /// free run or a finished intervals session.
     private func activityInterval(of active: ActiveRun, moving: Double, at date: Date) -> RunActivityInterval? {
         guard let progress = active.intervalProgress(at: date), let current = progress.current else { return nil }
         let endsAt = active.isPaused ? nil : progress.remainingSeconds(at: moving).map { date.addingTimeInterval($0) }
@@ -238,9 +238,9 @@ extension RunSessionService {
     }
 }
 
-/// Ce qu'un changement de la course doit faire hors de l'acteur.
+/// What a change of the run must do outside the actor.
 struct RunEffects {
-    /// La génération de pause de la course quand les effets ont été calculés.
+    /// The pause generation of the run when the effects were computed.
     var generation: Int
     var texts: [String] = []
     var savesDraft = false

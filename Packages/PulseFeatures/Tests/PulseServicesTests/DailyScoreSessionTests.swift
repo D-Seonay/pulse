@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Le score du jour et la séance prévue : ajustements enregistrés, choix « Séance d'origine », ressenti ajouté au score mesuré,
-/// opérations sérialisées.
+/// The score of the day and the planned session: recorded adjustments, « Séance d'origine » choice, how the user feels added
+/// to the measured score, serialized operations.
 struct DailyScoreSessionTests: DailyScoreTesting {
     @Test func measuredScoreStoresTheDaysAdjustments() async throws {
         let fixture = fixture()
@@ -39,7 +39,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(try await records(fixture, on: "2026-11-02T00:00").first?.originalSessionChosen == true)
     }
 
-    /// Le ressenti du matin compte aussi quand le score est mesuré (#119) : enregistré à côté, il retire au plus 5 points.
+    /// The morning how the user feels also counts when the score is measured (#119): recorded alongside, it removes at most 5 points.
     @Test func checkInAddsTheFeelingToAMeasuredScore() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -56,7 +56,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(checkIns.map(\.answers) == [feelingBad])
     }
 
-    /// Un recalcul avant midi garde le ressenti enregistré : le score ne revient pas à la mesure seule.
+    /// A recompute before noon keeps the recorded how the user feels: the score does not go back to the measure alone.
     @Test func aRecomputeKeepsTheFeeling() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -69,7 +69,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(recomputed.category == adjusted.category)
     }
 
-    /// À 12 h 30, avant qu'une passe ait figé le jour, le ressenti ne se glisse plus dans le score mesuré : midi est passé.
+    /// At 12:30, before a run froze the day, how the user feels no longer slips into the measured score: noon has passed.
     @Test func aFeelingAfterNoonIsRefusedOnAMeasuredScore() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")
@@ -84,7 +84,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
                 "Le ressenti refusé n'est pas enregistré : la passe de midi ne le reprend pas")
     }
 
-    /// Le ressenti peut alléger la séance (catégorie plus basse), jamais la durcir.
+    /// How the user feels can lighten the session (lower category), never make it harder.
     @Test func feelingWorseCanLightenTheSession() async throws {
         let fixture = fixture()
         let now = TestClock.date("2026-11-02T08:00")

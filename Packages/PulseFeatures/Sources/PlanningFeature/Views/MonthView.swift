@@ -3,10 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le mois et la série (spec M6 §5, §6) : la série et ses 12 dernières semaines, puis le calendrier du mois et sa légende.
+/// The month and the streak (spec M6 §5, §6): the streak and its last 12 weeks, then the month calendar and its legend.
 struct MonthView: View {
     @State private var model: MonthModel
-    /// Une case touchée : l'appelant pousse le détail ou revient au jour dans la semaine.
+    /// A tapped cell: the caller pushes the detail or goes back to the day in the week.
     private let onSelect: (MonthDayAction) -> Void
 
     init(model: MonthModel, onSelect: @escaping (MonthDayAction) -> Void = { _ in }) {
@@ -38,7 +38,7 @@ struct MonthView: View {
         .task { await model.load() }
         .onAppear { MonthDayTip.isEligible = model.hasSelectableDay }
         .onChange(of: model.hasSelectableDay) { MonthDayTip.isEligible = model.hasSelectableDay }
-        // Le paramètre garde sa valeur tout le lancement : l'écran quitté, l'astuce n'est plus éligible.
+        // The parameter keeps its value for the whole launch: once the screen is left, the tip is no longer eligible.
         .onDisappear { MonthDayTip.isEligible = false }
     }
 
@@ -66,7 +66,7 @@ struct MonthView: View {
                     .accessibilityIdentifier(PlanningIdentifiers.monthNext)
                 }
                 .foregroundStyle(PulsePalette.text)
-                // Sans espace entre les colonnes, chaque case fait au moins 44 pt de large, même sur l'iPhone le plus étroit.
+                // With no space between columns, each cell is at least 44 pt wide, even on the narrowest iPhone.
                 Grid(horizontalSpacing: 0, verticalSpacing: 6) {
                     GridRow {
                         ForEach(Array(model.weekdaySymbols.enumerated()), id: \.offset) { _, symbol in
@@ -85,20 +85,19 @@ struct MonthView: View {
                         }
                     }
                 }
-                // Sept colonnes : au-delà de `accessibility1`, les numéros ne tiendraient plus dans leur case. VoiceOver dit
-                // chaque jour en entier.
+                // Seven columns: beyond `accessibility1`, the numbers would no longer fit in their cell. VoiceOver says each day in full.
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
     }
 
-    /// Une case : un bouton quand le jour a quelque chose à ouvrir, sinon une simple étiquette lue par VoiceOver.
+    /// A cell: a button when the day has something to open, otherwise a plain label read by VoiceOver.
     @ViewBuilder
     private func dayCell(_ day: MonthDay) -> some View {
         let cell = MonthDayCell(day: day, number: model.number(of: day))
         if let action = model.action(for: day) {
             Button {
-                // Une case touchée : le geste est connu, l'astuce ne se montre plus (issue #100).
+                // A tapped cell: the gesture is known, so the tip is no longer shown (issue #100).
                 PlanningTips.dayOpened()
                 onSelect(action)
             } label: { cell.contentShape(Rectangle()) }
@@ -113,7 +112,7 @@ struct MonthView: View {
         }
     }
 
-    /// Les trois marques sur une ligne ; l'une sous l'autre quand elles ne tiennent pas.
+    /// The three marks on one line; stacked when they do not fit.
     private var legend: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: PulseSpacing.lg) { legendItems }
@@ -145,12 +144,12 @@ struct MonthView: View {
     }
 }
 
-/// Un jour du calendrier : le numéro toujours lisible, sur une pastille pleine quand une séance est faite, creuse quand une est
-/// prévue, cercle pour aujourd'hui. Dessous, la petite icône de la discipline et le point doré de deux séances ou d'un record.
+/// A calendar day: the number is always readable, on a filled disc when a session is done, hollow when one is planned, a circle
+/// for today. Below it, the small discipline icon and the gold dot for two sessions or a record.
 private struct MonthDayCell: View {
     let day: MonthDay
     let number: String
-    /// La pastille grandit avec le numéro, jusqu'à 38 pt : 44 avec le cercle d'aujourd'hui, la largeur d'une colonne.
+    /// The disc grows with the number, up to 38 pt: 44 with today's circle, the width of a column.
     @ScaledMetric(relativeTo: .footnote) private var disc: CGFloat = 34
 
     var body: some View {
@@ -192,8 +191,8 @@ private struct MonthDayCell: View {
         return day.isInMonth ? PulsePalette.text : PulsePalette.muted
     }
 
-    /// La discipline faite, sinon l'icône neutre d'un autre entraînement d'Apple Santé, sinon la discipline prévue ; `nil` un
-    /// jour sans rien.
+    /// The discipline done, otherwise the neutral icon of another Apple Health workout, otherwise the planned discipline; `nil` for
+    /// a day with nothing.
     private var icon: String? {
         if let kind = day.done.first { return PlanningText.icon(of: kind) }
         if day.hasActivity { return PlanningText.activityIcon }
@@ -201,14 +200,14 @@ private struct MonthDayCell: View {
     }
 }
 
-/// La série : la flamme et son compteur, la semaine en cours, et les 12 dernières semaines (coche réussie, cercle vide ratée,
-/// anneau de progression pour la semaine en cours).
+/// The streak: the flame and its counter, the current week, and the last 12 weeks (checkmark for a successful week, empty circle
+/// for a missed one, progress ring for the current week).
 struct StreakCard: View {
     let streak: StreakSummary
     let weekText: String
-    /// Le grand chiffre suit Dynamic Type, comme les tuiles des statistiques.
+    /// The big number follows Dynamic Type, like the statistics tiles.
     @ScaledMetric(relativeTo: .largeTitle) private var scoreSize: CGFloat = 52
-    /// La marque d'une semaine suit Dynamic Type, plafonnée à 24 pt : les douze marques tiennent encore sur une ligne.
+    /// A week's mark follows Dynamic Type, capped at 24 pt: the twelve marks still fit on one line.
     @ScaledMetric(relativeTo: .title3) private var scaledMarkSize: CGFloat = 20
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -241,7 +240,7 @@ struct StreakCard: View {
         }
     }
 
-    /// La flamme, le compteur et « semaines d'affilée » sur une ligne ; en colonne aux tailles d'accessibilité.
+    /// The flame, the counter and « semaines d'affilée » on one line; in a column at accessibility sizes.
     private var counter: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))

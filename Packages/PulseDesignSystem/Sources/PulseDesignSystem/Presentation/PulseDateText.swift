@@ -1,15 +1,15 @@
 import Foundation
 import PulseDomain
 
-/// Les dates et les heures écrites dans la langue de l'app (#95). En français, les formats de toujours, à l'octet près ; dans
-/// une autre langue, le gabarit localisé de la région (« Nov 24 », « 11:10 PM »).
+/// Dates and times written in the app language (#95). In French, the usual formats, to the byte; in another language,
+/// the localized template of the region (« Nov 24 », « 11:10 PM »).
 public enum PulseDateText {
-    /// « 23:10 » en français ; l'heure de la région ailleurs (« 11:10 PM » aux États-Unis, « 23:10 » au Royaume-Uni).
+    /// « 23:10 » in French; the time of the region elsewhere (« 11:10 PM » in the United States, « 23:10 » in the United Kingdom).
     public static func time(_ date: Date, calendar: Calendar, locale: Locale = PulseLocale.current) -> String {
         formatted(date, calendar: calendar, french: "HH:mm", template: "jmm", locale: locale)
     }
 
-    /// `date` au format français exact (`french`) quand l'app est en français, au gabarit localisé (`template`) sinon.
+    /// `date` in the exact French format (`french`) when the app is in French, in the localized template (`template`) otherwise.
     public static func formatted(_ date: Date, calendar: Calendar, french: String, template: String,
                                  locale: Locale = PulseLocale.current) -> String {
         let formatter = DateFormatter()

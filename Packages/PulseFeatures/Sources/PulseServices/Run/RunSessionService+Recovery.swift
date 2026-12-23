@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 
 extension RunSessionService {
-    /// Au lancement et au retour au premier plan : le brouillon d'une course que ce processus ne mène pas. La séance HealthKit est
-    /// rattachée au passage si le système l'a gardée.
+    /// On launch and when returning to the foreground: the draft of a run that this process is not driving. The HealthKit workout
+    /// is reattached to the run if the system kept it.
     public func recoveryOffer() async -> RunRecoveryOffer? {
         guard run == nil, !isTransitioning, let draft = try? await drafts.load() else { return nil }
         guard await !clearIfAlreadySaved(draft) else { return nil }
@@ -14,16 +14,16 @@ extension RunSessionService {
             isStillRecording: isStillRecording)
     }
 
-    /// Reprend la course du brouillon quand sa séance HealthKit tourne encore : la distance est rejouée, la localisation et la
-    /// Live Activity repartent. La FC ne revient pas : le flux est perdu avec le processus. Un fractionné guidé entré dans un
-    /// autre bloc pendant que l'app était morte l'annonce ; resté dans le même bloc, il ne le répète pas.
+    /// Resumes the draft's run when its HealthKit workout is still running: the distance is replayed, location and the Live
+    /// Activity restart. Heart rate does not come back: the stream was lost with the process. A guided intervals session that
+    /// entered another block while the app was dead announces it; if it stayed in the same block, it does not repeat it.
     public func reattach() async -> RunSnapshot? {
         if run != nil { return current() }
         guard !isTransitioning else { return nil }
         isTransitioning = true
         defer { isTransitioning = false }
         guard let draft = try? await drafts.load(), await recorder.recoverActiveSession() else { return nil }
-        // Un aperçu encore ouvert lâche la localisation, que la course reprend : sa fermeture ne l'arrêtera plus.
+        // A preview still open releases location, which the run takes over: closing it will no longer stop it.
         await stopPreview()
         let date = now()
         let builder = RunTrackBuilder.replay(startedAt: draft.startedAt, points: draft.points, pauses: draft.pauses)
@@ -33,7 +33,7 @@ extension RunSessionService {
         if !draft.locationDenied { points = await location.start(keepsRunningInBackground: true) }
         run = active
         consume(points: points, heartRates: nil)
-        // La Live Activity a survécu au processus : elle est retrouvée par l'identifiant de la séance.
+        // The Live Activity survived the process: it is found again by the session identifier.
         await activity.update(activityState(of: active, at: date))
         if !active.isPaused, active.watchesForgetting {
             await reminders.scheduleForgotten(at: active.reminderReference.addingTimeInterval(Self.forgottenAfter))
@@ -45,13 +45,12 @@ extension RunSessionService {
         return current() ?? snapshot(of: active, at: date)
     }
 
-    // MARK: Internes
+    // MARK: Internals
 
-    /// La fin d'une course interrompue, même règle que l'oubli : son dernier déplacement, sa dernière reprise ou son départ, s'il
-    /// précède le dernier point, car les points à l'arrêt ne prolongent pas la course. Sans point retenu (localisation refusée,
-    /// pas de signal, positions toutes trop imprécises), le GPS ne dit rien du déplacement : la course va jusqu'à sa dernière
-    /// activité connue, la dernière écriture du brouillon, tenue à jour au fil du temps. Rend aussi la course rejouée avec tous
-    /// ses points.
+    /// The end of an interrupted run, same rule as for a forgotten one: its last movement, its last resume or its start, if it
+    /// comes before the last point, because points while stopped do not extend the run. With no retained point (location
+    /// denied, no signal, all positions too inaccurate), GPS says nothing about movement: the run lasts until its last known
+    /// activity, the last write of the draft, kept up to date over time. Also returns the run replayed with all its points.
     static func interruptedEnd(of draft: RunDraft) -> (end: Date, builder: RunTrackBuilder) {
         let builder = RunTrackBuilder.replay(startedAt: draft.startedAt, points: draft.points, pauses: draft.pauses)
         guard let last = draft.points.last?.timestamp, !builder.accepted.isEmpty else {
@@ -62,8 +61,8 @@ extension RunSessionService {
         return (min(movement, max(last, draft.startedAt)), builder)
     }
 
-    /// Un brouillon dont la course est déjà enregistrée (revenu après coup) est vidé : rien n'est proposé ni écrit une seconde fois,
-    /// et une séance HealthKit rattachée pour lui est terminée. Appelé sans course en cours.
+    /// A draft whose run is already saved (came back after the fact) is cleared: nothing is offered or written a second time,
+    /// and a HealthKit workout attached for it is ended. Called with no run in progress.
     func clearIfAlreadySaved(_ draft: RunDraft) async -> Bool {
         guard (try? await workouts.session(id: draft.sessionID)) != nil else { return false }
         try? await drafts.clear()

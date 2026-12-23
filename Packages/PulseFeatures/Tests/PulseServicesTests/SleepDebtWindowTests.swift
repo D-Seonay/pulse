@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La dette de sommeil des 7 nuits (#117), lue sur les nuits de l'écran Nuit et du rappel du coucher.
+/// The 7-night sleep debt (#117), read from the nights of the Night screen and the bedtime reminder.
 struct SleepDebtWindowTests {
     private let calendar = TestClock.calendar
 
@@ -14,7 +14,7 @@ struct SleepDebtWindowTests {
                           unspecifiedMinutes: asleep, awakeMinutes: 0, awakenings: 0, hasStages: false)
     }
 
-    /// Trois nuits de 5 h 30, puis une de 8 h : 150 min × (6 + 5 + 4) / 7 de dette.
+    /// Three nights of 5 h 30, then one of 8 h: 150 min × (6 + 5 + 4) / 7 of debt.
     @Test func threeShortNightsThenAGoodOne() {
         let nights = [night("2026-11-20", asleep: 480), night("2026-11-19", asleep: 330), night("2026-11-18", asleep: 330),
                       night("2026-11-17", asleep: 330)]
@@ -29,8 +29,8 @@ struct SleepDebtWindowTests {
                                         calendar: calendar) == 0)
     }
 
-    /// Une nuit incomplète (moins de 3 h enregistrées, #197) vaut une nuit inconnue : hors dette dans la semaine, et pas de dette
-    /// du tout quand c'est la dernière.
+    /// An incomplete night (under 3 h recorded, #197) counts as an unknown night: left out of the debt within the week, and no debt
+    /// at all when it is the last one.
     @Test func anIncompleteNightIsLeftOut() {
         let week = [night("2026-11-20", asleep: 480), night("2026-11-19", asleep: 20)]
         #expect(SleepDebtWindow.minutes(endingAt: TestClock.date("2026-11-20T00:00"), nights: week, goalMinutes: 480,

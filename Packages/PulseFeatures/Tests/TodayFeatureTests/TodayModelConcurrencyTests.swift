@@ -4,14 +4,14 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Un drapeau que les tâches de test lèvent quand elles ont fini.
+/// A flag that the test tasks raise when they are done.
 @MainActor
 private final class Flag {
     var isSet = false
 }
 
-/// Les gardes de concurrence du modèle, vérifiées par leur effet : des doublures comptent les appels et suspendent les lectures
-/// ou les enregistrements, pour que le chevauchement soit certain et non dû à un hasard d'ordonnancement.
+/// The model's concurrency guards, checked by their effect: fakes count the calls and suspend the reads or the writes,
+/// so that the overlap is certain and not down to a scheduling accident.
 @MainActor
 struct TodayModelConcurrencyTests {
     private static func scenarioSource(_ scenario: HealthScenario) -> ScenarioHealthSource {
@@ -22,15 +22,15 @@ struct TodayModelConcurrencyTests {
         CountingRecoveryRepository(InMemoryRecoveryRepository(calendar: TodayClock.calendar))
     }
 
-    /// Laisse la tâche `second` se dérouler jusqu'à ce qu'elle ait fini, ou qu'elle ait atteint la doublure (`reached`).
+    /// Lets the `second` task run until it has finished, or until it has reached the fake (`reached`).
     private func letSecondCallRun(done: Flag, reached: () async -> Bool) async {
         while !done.isSet, !(await reached()) {
             await Task.yield()
         }
     }
 
-    /// Deux actualisations ne lisent jamais en même temps ; la seconde, arrivée pendant la première (une séance supprimée
-    /// pendant une lecture d'Apple Santé), n'est pas perdue : une relecture la suit, une seule (#207).
+    /// Two refreshes never read at the same time; the second one, which arrived during the first (a session deleted during an
+    /// Apple Health read), is not lost: a re-read follows it, only one (#207).
     @Test func overlappingRefreshesNeverReadTogetherAndRereadOnce() async {
         let source = CountingHealthSource(Self.scenarioSource(.goodNight))
         let gate = Gate()
@@ -91,10 +91,10 @@ struct TodayModelConcurrencyTests {
         #expect(estimated.isEstimated)
     }
 
-    /// Un check-in envoyé pendant une actualisation attend qu'elle finisse, et l'accueil finit sur le score estimé.
-    /// Le rafraîchisseur sérialise ses opérations : l'actualisation rend son « check-in à faire » avant que le check-in
-    /// ne commence. Ce test ne couvre donc pas la garde du modèle (`scoreEpoch`) : elle ne peut plus écarter une lecture
-    /// périmée, et reste en défense (elle peut écarter sans dommage un résultat plus récent que le score écrit).
+    /// A check-in sent during a refresh waits for it to finish, and Today ends on the estimated score.
+    /// The refresher serializes its operations: the refresh returns its « check-in à faire » before the check-in
+    /// starts. So this test does not cover the model's guard (`scoreEpoch`): it can no longer discard a stale read,
+    /// and stays as a defense (it can harmlessly discard a result newer than the score written).
     @Test func checkInSubmittedDuringARefreshEndsOnTheEstimate() async {
         let recovery = Self.recoveries()
         let fixture = TodayFixture(scenario: .threeNights, recovery: recovery)
@@ -105,8 +105,8 @@ struct TodayModelConcurrencyTests {
             return
         }
 
-        // L'actualisation est suspendue dans le rafraîchisseur, sur la lecture du score du jour. Le check-in lancé pendant
-        // ce temps passe derrière elle dans la file, puis enregistre l'estimation.
+        // The refresh is suspended in the refresher, on the read of today's score. The check-in started during that
+        // time goes behind it in the queue, then records the estimate.
         let gate = Gate()
         await recovery.holdNextRead(at: gate)
         let staleRefresh = Task { await model.refresh() }

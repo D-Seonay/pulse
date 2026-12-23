@@ -6,7 +6,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Les textes de l'écran de séance, construits par des fonctions pures : colonnes, étiquettes VoiceOver, en-tête et repos.
+/// The texts of the session screen, built by pure functions: columns, VoiceOver labels, header and rest.
 @Suite struct LiveSessionTextTests {
     private func set(weight: Double? = nil, reps: Int? = nil, seconds: Int? = nil, type: SetType = .working) -> LiveSet {
         var set = LiveSet(proposed: ProposedSet(weightKg: weight, reps: reps, durationSeconds: seconds), previous: nil)
@@ -14,7 +14,7 @@ import Testing
         return set
     }
 
-    // MARK: Colonne de charge
+    // MARK: Load column
 
     @Test func weightColumnFollowsTheLoadKind() {
         #expect(LiveSetRow.weightColumnTitle(for: .external) == "kg")
@@ -37,7 +37,7 @@ import Testing
         #expect(LiveSetRow.badge(for: .failure, index: 3) == "X")
     }
 
-    /// Issue #267 : en anglais, la pastille d'échauffement est « W » (warm-up), l'échec « F » (failure).
+    /// Issue #267: in English, the warm-up pill is « W » (warm-up), failure is « F » (failure).
     @Test func setBadgeFollowsTheAppLanguage() {
         AppLanguage.inEnglish {
             #expect(LiveSetRow.badge(for: .working, index: 2) == "3")
@@ -117,20 +117,20 @@ import Testing
         #expect(text == "Série 1, charge à saisir, répétitions à saisir, non validée")
     }
 
-    // MARK: En-tête
+    // MARK: Header
 
     @Test func headerShowsTheProgressAndTheTonnage() {
         #expect(LiveHeader.progressText(done: 4, planned: 14) == "4 / 14")
         #expect(LiveHeader.progressAccessibilityText(done: 4, planned: 14) == "4 séries faites sur 14")
         #expect(LiveHeader.progressAccessibilityText(done: 1, planned: 1) == "1 série faite sur 1")
-        // Les milliers sont séparés comme ailleurs dans l'app (espace fine insécable en français).
+        // Thousands are separated as elsewhere in the app (narrow no-break space in French).
         #expect(LiveHeader.tonnageText(kg: 1_240).replacingOccurrences(of: "\u{202F}", with: " ")
             .replacingOccurrences(of: "\u{00A0}", with: " ") == "1 240 kg")
         #expect(LiveHeader.tonnageText(kg: 62.5) == "62,5 kg")
         #expect(LiveHeader.tonnageText(kg: 0) == "0 kg")
     }
 
-    // MARK: Carte d'exercice
+    // MARK: Exercise card
 
     @Test func exerciseCardTexts() {
         #expect(LiveExerciseCard.rpeCapText(7.5) == "RPE 7,5 max")
@@ -157,7 +157,7 @@ import Testing
         #expect(LiveExerciseDetails.restoreText(ramp) == "Remettre les charges")
     }
 
-    // MARK: Repos
+    // MARK: Rest
 
     private func session() -> LiveSession {
         let bench = LiveExercise(
@@ -183,8 +183,8 @@ import Testing
         #expect(RestBanner.nextSetText(in: live) == nil)
     }
 
-    /// Issue #203 : dans un super set, l'échauffement d'un exercice passe avant le premier tour. Le bandeau et la surbrillance
-    /// restent sur cet exercice, puis le tour alterne sur les séries de travail.
+    /// Issue #203: in a superset, one exercise's warm-up comes before the first round. The banner and the highlight stay on
+    /// that exercise, then the round alternates over the working sets.
     @Test func aSupersetWarmupKeepsTheBannerOnItsExercise() {
         var live = session()
         live.exercises[0].supersetGroup = 1
@@ -202,7 +202,7 @@ import Testing
     @Test func nextSetStartsFromTheLastSetChecked() {
         var live = session()
         live.exercises[1].sets.append(LiveSet(proposed: ProposedSet(durationSeconds: 60), previous: nil))
-        // Bench 2 sauté, gainage 1 validé : la suite est le gainage 2, puis le bench 2 laissé de côté.
+        // Bench 2 skipped, plank 1 validated: next is plank 2, then bench 2 set aside.
         live.exercises[0].sets[0].completedAt = LiveClock.date("2026-11-02T08:10")
         live.exercises[1].sets[0].completedAt = LiveClock.date("2026-11-02T08:15")
         #expect(RestBanner.nextSetText(in: live) == "Gainage, série 2 : 1:00")
@@ -220,13 +220,13 @@ import Testing
     }
 
     @Test func restPlus30StillHasAFractionBelowOne() {
-        // +30 s repousse la fin sans toucher au début : l'anneau garde la durée de départ comme référence.
+        // +30 s pushes back the end without touching the start: the ring keeps the starting duration as its reference.
         let start = LiveClock.date("2026-11-02T08:10")
         let rest = LiveRest(startedAt: start, endsAt: start.addingTimeInterval(150), exerciseID: UUID())
         #expect(RestBanner.remainingFraction(of: rest, at: start.addingTimeInterval(75)) == 0.5)
     }
 
-    // MARK: Valeurs proposées, clavier, RPE
+    // MARK: Proposed values, keypad, RPE
 
     @Test func onlyTheChangedValueLosesTheAccent() {
         var edited = set(weight: 70, reps: 5)
@@ -240,7 +240,7 @@ import Testing
     @Test func keypadTitleAndStepsFollowTheField() {
         #expect(NumericKeypad.title(exercise: "Dips", setIndex: 1, field: .weight, loadKind: .bodyweight) == "Dips · Série 2 · +kg")
         #expect(NumericKeypad.title(exercise: "Dips", setIndex: 0, field: .reps, loadKind: .bodyweight) == "Dips · Série 1 · Répétitions")
-        // Une durée se tape en minutes et secondes : le clavier dit « Durée », comme la colonne.
+        // A duration is typed in minutes and seconds: the keypad says « Durée », like the column.
         #expect(NumericKeypad.title(exercise: "Gainage", setIndex: 2, field: .duration, loadKind: .bodyweight)
                 == "Gainage · Série 3 · Durée")
         #expect(LiveSetRow.valueLabel(tracksDuration: true) == "Durée")
@@ -276,7 +276,7 @@ import Testing
         #expect(LiveHeader.titleText("Push") == "Push")
     }
 
-    // MARK: Livres
+    // MARK: Pounds
 
     @Test func inPoundsTheLiveTextsUsePounds() {
         let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
@@ -291,7 +291,7 @@ import Testing
         #expect(NumericKeypad.stepSpokenText(for: .weight, increment: fivePounds, sign: -1, units: pounds) == "Retirer 5 livres")
         #expect(LiveExerciseCard.incrementText(fivePounds, units: pounds) == "5 lb")
         #expect(LiveExerciseCard.selectedIncrement(fivePounds, units: pounds) == fivePounds)
-        // Un pas resté en kilos se lit tel que le moteur l'ajoute : 2,5 kg font 5,5 lb, pas 5.
+        // A step left in kilograms reads as the engine adds it: 2.5 kg makes 5.5 lb, not 5.
         #expect(NumericKeypad.stepText(for: .weight, increment: 2.5, sign: 1, units: pounds) == "+5,5")
         #expect(LiveExerciseCard.incrementText(2.5, units: pounds) == "5,5 lb")
         let same = LiveLoadDrop(text: "", originalSets: [ProposedSet(weightKg: pounds.kilograms(displayed: 175), reps: 8)])
@@ -303,7 +303,7 @@ import Testing
         #expect(abs(PlateCalculatorSheet.stepped(61.23, sign: 1, units: pounds) - pounds.kilograms(displayed: 140)) < 0.000_001)
         #expect(PlateCalculatorSheet.stepped(70, sign: -1) == 67.5)
         PulseUnits.$scoped.withValue(pounds) {
-            // Le tampon est déjà en livres : il se dit tel quel, sans seconde conversion.
+            // The buffer is already in pounds: it is said as is, without a second conversion.
             #expect(NumericKeypad.valueAnnouncement(field: .weight, text: "135") == "135 livres")
             #expect(NumericKeypad.spokenTitle(exercise: "Squat", setIndex: 0, field: .weight, loadKind: .external)
                     == "Squat, série 1, charge en livres")

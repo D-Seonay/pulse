@@ -10,7 +10,7 @@ private let calendar: Calendar = {
     calendar.timeZone = TimeZone(identifier: "Europe/Paris")!
     return calendar
 }()
-/// Le 20 novembre 2026, 8 h.
+/// November 20, 2026, 08:00.
 private let now = calendar.date(from: DateComponents(year: 2026, month: 11, day: 20, hour: 8))!
 private let today = calendar.startOfDay(for: now)
 
@@ -80,7 +80,7 @@ private struct Fixture {
     #expect(second.to == first.from && second.days.map(\.day) == [day(-40)])
 }
 
-/// Les soirées taguées des 90 derniers jours sont reliées au matin suivant, y compris le matin d'aujourd'hui.
+/// Tagged evenings of the last 90 days are linked to the following morning, including this morning.
 @Test func impactsReadTheLastNinetyDays() async throws {
     let fixture = Fixture()
     for offset in -44...0 {
@@ -94,7 +94,7 @@ private struct Fixture {
     #expect(impact.effects.first { $0.metric == .hrv }?.isUnfavorable == true)
 }
 
-/// Hier soir : alcool (écart net connu) et sieste (pas assez de soirées) ; seul l'alcool remonte dans « Pourquoi ».
+/// Last night: alcohol (known net gap) and nap (not enough evenings); only alcohol goes up into « Pourquoi ».
 @Test func lastEveningImpactsKeepTheNotableFactorsOfYesterday() async throws {
     let fixture = Fixture()
     for offset in -44...0 {
@@ -107,7 +107,7 @@ private struct Fixture {
     #expect(last.map(\.factor) == [.journal(.alcohol)])
 }
 
-/// Une séance finie tard compte comme tag détecté, sans rien saisir.
+/// A session finished late counts as a detected tag, with nothing entered.
 @Test func lateSessionsCountAsDetectedTags() async throws {
     let fixture = Fixture()
     for offset in -44...0 {

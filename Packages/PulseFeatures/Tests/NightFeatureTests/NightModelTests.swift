@@ -8,7 +8,7 @@ import Testing
 struct NightModelTests {
     private let now = NightFixtures.date(2026, 11, 20, 9, 0)
 
-    /// Un modèle sur les nuits qui se réveillent les jours donnés de novembre 2026.
+    /// A model on the nights that end on the given days of November 2026.
     private func model(wakingOn days: [Int], initialDay: Date?) async throws -> NightModel {
         let cache = InMemoryHealthSampleCache()
         try await cache.insert(days.flatMap { NightFixtures.samples(wakingOn: 2026, 11, $0, now: now) })
@@ -41,8 +41,8 @@ struct NightModelTests {
         #expect(model.current?.night.day == NightFixtures.date(2026, 11, 18))
     }
 
-    /// Au retour au premier plan l'écran se relit (#208) : la nuit qu'on regardait reste affichée, et la nuit arrivée entre-temps
-    /// prend la place quand on regardait la plus récente.
+    /// When the app returns to the foreground the screen reloads (#208): the night being viewed stays shown, and the night that
+    /// arrived meanwhile takes its place when the latest one was being viewed.
     @Test func reloadKeepsTheShownNightAndFollowsTheLatest() async throws {
         let cache = InMemoryHealthSampleCache()
         try await cache.insert([16, 17, 18].flatMap { NightFixtures.samples(wakingOn: 2026, 11, $0, now: now) })

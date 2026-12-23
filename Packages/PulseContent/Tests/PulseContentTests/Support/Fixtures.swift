@@ -15,7 +15,7 @@ enum Fixtures {
                  alternatives: alternatives, riskAreas: riskAreas, tracksDuration: tracksDuration, retired: retired)
     }
 
-    /// Quatre exercices `<prefix>-1…4` d'un même plan qui se citent mutuellement.
+    /// Four exercises `<prefix>-1…4` of the same pattern that reference each other.
     static func fourExercises(pattern: MovementPattern, prefix: String = "p") -> [Exercise] {
         let ids = (1...4).map { "\(prefix)-\($0)" }
         return ids.map { id in exercise(id: id, pattern: pattern, alternatives: ids.filter { $0 != id }) }

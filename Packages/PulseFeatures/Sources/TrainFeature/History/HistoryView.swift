@@ -1,16 +1,16 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// L'historique (spec M4 §12) : les séances terminées et abandonnées par mois, séances Pulse et séances importées de Hevy mêlées ;
-/// toucher une ligne ouvre son détail. En bas, « Supprimer toutes les séances importées de Hevy » annule un import raté.
-/// À présenter dans la pile de l'onglet « Séance », qui ouvre le détail d'une séance.
+/// The history (spec M4 §12): finished and abandoned sessions by month, Pulse sessions and sessions imported from Hevy mixed together;
+/// tapping a row opens its detail. At the bottom, « Supprimer toutes les séances importées de Hevy » undoes a failed import.
+/// To present in the stack of the « Séance » tab, which opens a session detail screen.
 public struct HistoryView: View {
     @State private var model: HistoryModel
     @State private var confirmsRemoval = false
     @State private var isRemoving = false
     @State private var errorMessage: String?
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The screen keeps the model: the first one received wins, as `@State` works.
     public init(model: HistoryModel) {
         _model = State(initialValue: model)
     }
@@ -39,9 +39,9 @@ public struct HistoryView: View {
         .task { await model.load() }
     }
 
-    /// Une liste qu'on parcourt, pas qu'on édite : une carte de lignes par mois, comme les autres listes de l'onglet. Aucun
-    /// geste propre à `List` n'y servait (ni glissement, ni menu, ni réordonnancement) ; le tirer pour rafraîchir reste. La
-    /// pile reste paresseuse mois par mois : un long import Hevy ne charge pas toutes ses lignes d'un coup.
+    /// A list to browse, not to edit: one card of rows per month, like the other lists of the tab. No gesture specific to `List` was used
+    /// here (no swipe, no menu, no reordering); pull to refresh stays. The stack stays lazy month by month: a long Hevy import does not
+    /// load all its rows at once.
     private var list: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: PulseMetrics.spacing) {
@@ -69,7 +69,7 @@ public struct HistoryView: View {
 
     private func monthSection(_ month: HistoryMonth) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            // « octobre 2026 » devient « Octobre 2026 » : l'en-tête de `List` passait en capitales, un titre de section non.
+            // « octobre 2026 » becomes « Octobre 2026 »: the `List` header was set in capitals, a section title is not.
             PulseSectionHeader(month.title.localizedCapitalized)
             PulseListCard {
                 ForEach(month.sessions) { line in

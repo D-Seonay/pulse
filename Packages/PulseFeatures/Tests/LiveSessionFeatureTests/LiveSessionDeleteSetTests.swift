@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-// Issue #330 : une série validée ne se supprime plus d'un seul geste, une série à faire si.
+// Issue #330: a validated set is no longer deleted in a single gesture, an upcoming set is.
 
 @MainActor @Test func anUpcomingSetIsDeletedAtOnce() async throws {
     let fixture = LiveFixture()

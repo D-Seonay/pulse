@@ -4,13 +4,13 @@ import PulseRecoveryEngine
 @testable import PulseServices
 import Testing
 
-/// La baisse des charges après une pause ou deux séances sous la fourchette (`LoadDropRule`), « Remettre », et la note de la
-/// dernière fois reprise sur la carte.
+/// The load drop after a break or two sessions under the range (`LoadDropRule`), « Remettre », and the note of the last time
+/// carried over onto the card.
 struct LiveSessionLoadDropTests {
     private typealias Fix = LiveFixtures
     private let flat = [Fix.done(Fix.bench, 100, 10), Fix.done(Fix.bench, 100, 10), Fix.done(Fix.bench, 100, 10)]
 
-    /// Trois séries de bench à 100 kg, `reps` faites sur `planned` proposées.
+    /// Three bench sets at 100 kg, `reps` done out of `planned` proposed.
     private func bench(_ reps: [Int], planned: Int = 8, weightKg: Double = 100) -> [WorkoutSet] {
         reps.map { Fix.done(Fix.bench, weightKg, $0, planned: planned) }
     }
@@ -41,8 +41,8 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func thePauseIsCountedInCalendarDaysLikeThePlateau() {
-        // Lundi 19 h, puis 29 jours plus tard à 18 h 30 : plus de quatre semaines de calendrier, une reprise, comme pour le
-        // plateau ; la veille, non.
+        // Monday 19:00, then 29 days later at 18:30: more than four calendar weeks, a comeback, as for the
+        // plateau; the day before, no.
         let last = RecentExerciseSession(startedAt: TestClock.date("2026-10-05T19:00"), sets: flat)
         let launch = Fix.launch(Fix.day([Fix.exercise(Fix.bench)]), nil)
         func drop(on day: String) -> String? {
@@ -55,7 +55,7 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func aShortBreakNoLongerLowersTheLoads() {
-        // Trois semaines sans l'exercice : la force se garde, la progression reprend où elle était.
+        // Three weeks without the exercise: strength is kept, progression resumes where it was.
         let bench = benchSession(recent: [recent(21)]).exercises[0]
         #expect(bench.loadDrop == nil)
         #expect(bench.sets.map(\.proposed.weightKg) == [100, 100, 100])
@@ -121,16 +121,16 @@ struct LiveSessionLoadDropTests {
         #expect(added.loadDrop?.text == "Reprise après ta pause maladie : −10 %")
     }
 
-    // MARK: - Effort ressenti
+    // MARK: - Perceived effort
 
     @Test func aMaximumAtRPETenIsConfirmedAgainstTheSessionBefore() {
-        // La dernière fois, 100 × 12 à RPE 10 ; la fois d'avant, 100 × 10 : on garde 100 kg pour confirmer.
+        // Last time, 100 × 12 at RPE 10; the time before, 100 × 10: we keep 100 kg to confirm.
         let hard = [Fix.done(Fix.bench, 100, 12), Fix.done(Fix.bench, 100, 12), rpe(Fix.done(Fix.bench, 100, 12), 10)]
         let before = bench([10, 10, 10], planned: 10)
         let confirming = benchSession(history: hard, recent: [recent(3, sets: hard), recent(6, sets: before)]).exercises[0]
         #expect(confirming.sets.map(\.proposed.weightKg) == [100, 100, 100])
         #expect(confirming.dayNote?.contains("même charge pour confirmer") == true)
-        // La fois d'avant déjà à 100 × 12 : la charge monte.
+        // The time before already at 100 × 12: the load goes up.
         let topped = bench([12, 12, 12], planned: 12)
         let confirmed = benchSession(history: hard, recent: [recent(3, sets: hard), recent(6, sets: topped)]).exercises[0]
         #expect(confirmed.sets.map(\.proposed.weightKg) == [102.5, 102.5, 102.5])
@@ -148,7 +148,7 @@ struct LiveSessionLoadDropTests {
         let bench = session.exercises[0]
         #expect(bench.sets.map(\.proposed.weightKg) == [80, 80, 80])
         #expect(bench.sets.allSatisfy { !$0.proposed.isIncrease })
-        // « Remettre » reprend la charge de la dernière fois (100 kg), pas la hausse qu'elle aurait valu (102,5 kg).
+        // « Remettre » restores the load of the last time (100 kg), not the increase it would have earned (102.5 kg).
         #expect(bench.loadDrop?.originalSets.map(\.weightKg) == [100, 100, 100])
         #expect(bench.loadDrop?.originalWeightKg == 100)
         #expect(!session.appliedAdjustments.contains { $0.kind == .load })
@@ -170,7 +170,7 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func anExerciseAddedWithTheDefaultRangeIsJudgedOnItsOwnPastTargets() {
-        // Un bench fait en 5 × 5, ajouté en séance : la fourchette par défaut (8–12) ne transforme pas 5 sur 5 en échecs.
+        // A bench done as 5 × 5, added in session: the default range (8–12) does not turn 5 out of 5 into failures.
         let fives = bench([5, 5, 5], planned: 5)
         let added = LiveSessionPlanner.exercise(Fix.bench, directory: Fix.directory, history: fives, settings: nil,
                                                 profile: Fix.profile(), policy: ProgressionPolicy(allowsIncrease: true),
@@ -194,8 +194,8 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func duringADeloadWeekRestoringGivesLastTimesLoadsDeloaded() {
-        // Une reprise après dix-sept semaines (−20 %) baisse plus que la décharge (−10 %, deux séries) : « Remettre » rend la charge
-        // de la dernière fois décharge comprise, 100 × 0,9, pas la hausse déchargée (102,5 × 0,9 ≈ 92,5).
+        // A comeback after seventeen weeks (−20%) drops more than the deload (−10%, two sets): « Remettre » gives back the load
+        // of the last time with the deload included, 100 × 0.9, not the deloaded increase (102.5 × 0.9 ≈ 92.5).
         let topped = bench([12, 12, 12], planned: 10)
         let bench = benchSession(history: topped, recent: [recent(120, sets: topped)],
                                  deload: .active(since: .distantPast, until: .distantFuture)).exercises[0]
@@ -220,8 +220,8 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func restoringMatchesEachSetByIdentityAfterADeletion() {
-        // 100, 95 puis 90 kg la dernière fois ; la première série supprimée avant « Remettre » : les deux autres reprennent 95
-        // et 90 kg, pas 100 et 95.
+        // 100, 95 then 90 kg last time; the first set deleted before « Remettre »: the other two take back 95
+        // and 90 kg, not 100 and 95.
         let ramp = [Fix.done(Fix.bench, 100, 10), Fix.done(Fix.bench, 95, 10), Fix.done(Fix.bench, 90, 10)]
         var session = benchSession(history: ramp, recent: [recent(36, sets: ramp)])
         let bench = session.exercises[0]
@@ -231,7 +231,7 @@ struct LiveSessionLoadDropTests {
     }
 
     @Test func restoringAHigherLoadAddsBackTheWarmupsItNeeds() {
-        // 40 kg la dernière fois, −20 % après dix-sept semaines : 32,5 kg s'échauffe en deux séries, 40 kg en trois.
+        // 40 kg last time, −20% after seventeen weeks: a 32.5 kg load warms up in two sets, 40 kg in three.
         let light = [Fix.done(Fix.bench, 40, 10), Fix.done(Fix.bench, 40, 10), Fix.done(Fix.bench, 40, 10)]
         var session = benchSession(history: light, recent: [recent(120, sets: light)], warmups: true)
         let bench = session.exercises[0]

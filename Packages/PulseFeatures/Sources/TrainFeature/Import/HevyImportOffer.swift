@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// « Tu viens d'une autre app ? » : l'offre d'importer l'historique Hevy, là où elle compte le plus (historique vide,
-/// onboarding). Le contenu de la ligne ; l'action (lien de navigation, feuille) est celle de l'écran qui l'affiche.
+/// « Tu viens d'une autre app ? »: the offer to import the Hevy history, where it matters most (empty history,
+/// onboarding). The content of the row; the action (navigation link, sheet) is that of the screen that shows it.
 public struct HevyImportOfferLabel: View {
     public init() {}
 

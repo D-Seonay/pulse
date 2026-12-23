@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Une série proposée pour aujourd'hui : charge et répétitions, ou durée pour un exercice tenu.
+/// A set suggested for today: load and reps, or duration for a held exercise.
 public struct ProposedSet: Sendable, Equatable, Codable {
     public var weightKg: Double?
     public var reps: Int?
@@ -26,29 +26,29 @@ public struct ExerciseProposal: Sendable, Equatable {
     }
 }
 
-/// Double progression série par série (spec M4 §8.1) : la série *n* d'aujourd'hui se compare à la série *n* de la dernière fois.
+/// Double progression set by set (spec M4 §8.1): set *n* of today is compared to set *n* of last time.
 ///
-/// Reprise d'Overload (`SPEC.md` §7.10, issue #149) :
-/// - après une hausse, les répétitions sont celles qui équivalent, à la nouvelle charge, au haut de la fourchette à l'ancienne
-///   (`Marzagao`), bornées à la fourchette : 80 kg × 12 → 82,5 kg × 10. Seulement pour une charge externe comptée en
-///   répétitions : le poids du corps n'est pas connu, et une durée ne s'échange pas contre une charge ;
-/// - un effort facile (RPE 7 ou moins sur la dernière série de travail) accélère : deux incréments au lieu d'un pour une série
-///   qui monte, deux répétitions de plus pour une autre série dans la fourchette ;
-/// - un effort dur (RPE au-dessus de 8) au haut de la fourchette garde la charge **une fois**, pour confirmer : si la série de
-///   même rang avait déjà atteint le haut de la fourchette à la même charge la séance d'avant, elle monte normalement.
+/// Taken from Overload (`SPEC.md` §7.10, issue #149):
+/// - after an increase, the reps are those equivalent, at the new load, to the top of the range at the old one
+///   (`Marzagao`), bounded to the range: 80 kg × 12 → 82.5 kg × 10. Only for an external load counted in
+///   reps: bodyweight is not known, and a duration cannot be traded for a load;
+/// - an easy effort (RPE 7 or less on the last working set) speeds up: two increments instead of one for a set
+///   that goes up, two more reps for another set within the range;
+/// - a hard effort (RPE above 8) at the top of the range keeps the load **once**, to confirm: if the set of
+///   the same rank had already reached the top of the range at the same load the session before, it goes up normally.
 public enum LoadProgression {
     public static let maxRPEForIncrease = 8.0
-    /// À ce RPE ou en dessous, sur la dernière série de travail, l'effort est facile.
+    /// At this RPE or below, on the last working set, the effort is easy.
     public static let easyRPE = 7.0
-    /// Les incréments d'une hausse après un effort facile.
+    /// The increments of an increase after an easy effort.
     static let easyLoadSteps = 2.0
-    /// Les répétitions ajoutées après un effort facile, dans la fourchette.
+    /// The reps added after an easy effort, within the range.
     static let easyRepsStep = 2
 
     // swiftlint:disable function_parameter_count
-    /// `lastSets` ne contient ni échauffement ni série hors ordre : la série *n* est la *n*-ième. Pour un exercice tenu, la fourchette
-    /// de la routine se lit en secondes. `previousSets` : les séries de la séance d'avant `lastSets`, lues de la même façon ;
-    /// elles disent si un maximum fait à un RPE dur a déjà été confirmé.
+    /// `lastSets` contains no warmup and no out-of-order set: set *n* is the *n*-th. For a held exercise, the routine's range
+    /// is read in seconds. `previousSets`: the sets of the session before `lastSets`, read the same way; they say
+    /// whether a max done at a hard RPE has already been confirmed.
     public static func propose(exercise: RoutineExercise, name: String, loadKind: LoadKind, tracksDuration: Bool,
                                lastSets: [WorkoutSet], incrementKg: Double, rounding: WeightRounding,
                                policy: ProgressionPolicy, previousSets: [WorkoutSet] = []) -> ExerciseProposal {
@@ -74,9 +74,9 @@ public enum LoadProgression {
         var incrementKg: Double
         var rounding: WeightRounding
         var policy: ProgressionPolicy
-        /// Le RPE de la dernière série de travail quand l'effort était facile et que la hausse est permise ; sinon `nil`.
+        /// The RPE of the last working set when the effort was easy and the increase is allowed; otherwise `nil`.
         var easyRPE: Double?
-        /// Le RPE de la dernière série de travail : l'effort d'une série qui n'a pas le sien.
+        /// The RPE of the last working set: the effort of a set that has none of its own.
         var lastRPE: Double?
     }
 
@@ -84,10 +84,10 @@ public enum LoadProgression {
         case kept
         case increased(deltaKg: Double, reached: Int)
         case assistanceAtZero(reached: Int)
-        /// Le haut de la fourchette atteint à un RPE dur : même charge une fois. `weightKg` : la charge gardée (le lest pour le
-        /// poids du corps), qui dit ce que la série garde.
+        /// The top of the range reached at a hard RPE: same load once. `weightKg`: the load kept (the added weight for
+        /// bodyweight), which says what the set keeps.
         case confirming(reached: Int, rpe: Double, weightKg: Double?)
-        /// Deux répétitions de plus après un effort facile.
+        /// Two more reps after an easy effort.
         case easyReps
     }
 
@@ -99,7 +99,7 @@ public enum LoadProgression {
         let previousWeight = reference.actualWeightKg
         let keptWeight = context.loadKind == .assisted ? (previousWeight ?? 0) : previousWeight
         let atTop = context.policy.allowsIncrease && reached >= range.upperBound
-        // L'effort d'une série : son RPE, sinon celui de la dernière série de travail.
+        // The effort of a set: its RPE, otherwise that of the last working set.
         let effort = reference.rpe ?? context.lastRPE
         let isHard = (effort ?? 0) > maxRPEForIncrease
         if atTop, isHard, let effort, !isConfirmed(before, weightKg: previousWeight, range: range, context: context) {
@@ -123,15 +123,15 @@ public enum LoadProgression {
         return (proposed(weightKg: keptWeight, value: value, context: context), accelerates ? .easyReps : .kept)
     }
 
-    /// Vrai quand la série de même rang de la séance d'avant avait déjà atteint le haut de la fourchette à la même charge.
+    /// True when the set of the same rank in the session before had already reached the top of the range at the same load.
     private static func isConfirmed(_ before: WorkoutSet?, weightKg: Double?, range: ClosedRange<Int>, context: Context) -> Bool {
         guard let before, let reached = reachedValue(before, tracksDuration: context.tracksDuration) else { return false }
         return abs((before.actualWeightKg ?? 0) - (weightKg ?? 0)) < 0.01 && reached >= range.upperBound
     }
 
-    /// Les répétitions après une hausse : l'équivalent du haut de la fourchette à l'ancienne charge (`Marzagao`), borné à la
-    /// fourchette. Le bas de la fourchette pour une durée, un poids du corps, une assistance, une charge inconnue ou un haut de
-    /// fourchette au-delà de 30.
+    /// The reps after an increase: the equivalent of the top of the range at the old load (`Marzagao`), bounded to the
+    /// range. The bottom of the range for a duration, a bodyweight, an assistance, an unknown load or a top of
+    /// range beyond 30.
     private static func equivalentReps(from weightKg: Double?, to next: Double, range: ClosedRange<Int>,
                                        context: Context) -> Int {
         guard context.loadKind == .external, !context.tracksDuration, let weightKg,
@@ -139,7 +139,7 @@ public enum LoadProgression {
         return min(max(reps, range.lowerBound), range.upperBound)
     }
 
-    /// Charge de la hausse selon la nature, de `steps` incréments ; `nil` quand elle n'existe pas (charge externe jamais saisie).
+    /// Load of the increase by kind, of `steps` increments; `nil` when it does not exist (external load never entered).
     private static func nextWeight(after weightKg: Double?, steps: Double, context: Context) -> Double? {
         let increment = context.incrementKg * steps
         switch context.loadKind {

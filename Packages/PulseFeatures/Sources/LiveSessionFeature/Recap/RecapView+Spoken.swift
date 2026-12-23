@@ -4,7 +4,7 @@ import PulseRecoveryEngine
 import PulseServices
 
 extension RecapView {
-    /// Une tuile du bilan, avec le nom et la valeur que VoiceOver en dit.
+    /// A recap tile, with the name and the value VoiceOver says for it.
     enum Stat {
         case duration(minutes: Int)
         case tonnage(kg: Double)
@@ -12,8 +12,8 @@ extension RecapView {
         case records(Int)
     }
 
-    /// « Nouveau record ! Développé couché : 72,5 kilos, nouveau record de charge », « 3 nouveaux records ! … » (le premier
-    /// seulement : les autres sont dans la carte) ; `nil` sans record.
+    /// « Nouveau record ! Développé couché : 72,5 kilos, nouveau record de charge », « 3 nouveaux records ! … » (the first
+    /// only: the others are in the card); `nil` without a record.
     nonisolated static func recordsAnnouncement(_ records: [BeatenRecord]) -> String? {
         guard let first = records.first else { return nil }
         let lead = records.count == 1
@@ -22,7 +22,7 @@ extension RecapView {
         return String(localized: "\(lead) \(first.spokenText)", bundle: .module)
     }
 
-    /// Le nom et la valeur dits d'une tuile : « Durée, 55 minutes », « Tonnage, 12 450 kilos », « Séries, 14 séries »,
+    /// The name and the value spoken for a tile: « Durée, 55 minutes », « Tonnage, 12 450 kilos », « Séries, 14 séries »,
     /// « Records, 2 ».
     nonisolated static func statSpoken(_ stat: Stat) -> (name: String, value: String) {
         switch stat {
@@ -39,7 +39,7 @@ extension RecapView {
         }
     }
 
-    /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice » ; `nil` sans exercice qui ait un objectif.
+    /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice »; `nil` without an exercise that has a goal.
     nonisolated static func goalsText(_ tally: GoalTally) -> String? {
         guard !tally.isEmpty else { return nil }
         return PulseLocale.takesSingular(Double(tally.total))
@@ -47,7 +47,7 @@ extension RecapView {
             : String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercices", bundle: .module)
     }
 
-    /// « Objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 » : le singulier va jusqu'à 1.
+    /// « Objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 »: the singular goes up to 1.
     nonisolated static func goalsSpoken(_ tally: GoalTally) -> String? {
         guard !tally.isEmpty else { return nil }
         return PulseLocale.takesSingular(Double(tally.reached))

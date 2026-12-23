@@ -1,35 +1,35 @@
-/// L'état d'un point d'une `DotScale`.
+/// The state of a dot of a `DotScale`.
 public enum DotScaleDot: Sendable, Equatable {
-    /// Plein, à l'encre : la valeur est allée jusque-là.
+    /// Filled, in ink: the value went up to here.
     case filled
-    /// Pâle : au-delà de la valeur.
+    /// Faint: beyond the value.
     case faint
-    /// Le repère, en anneau, dans la partie pâle.
+    /// The marker, as a ring, in the faint part.
     case ring
-    /// Le repère dans la partie pleine, ou sur le point même de la valeur : le point plein garde son anneau autour de lui.
+    /// The marker in the filled part, or on the very dot of the value: the filled dot keeps its ring around it.
     case filledRing
 }
 
-/// La géométrie d'une échelle en rangée de points (`DotScale`) : un point tous les `step` de `range`, pleins jusqu'à la valeur
-/// comprise, pâles ensuite, et un repère en anneau. L'âge de forme s'y lit de 20 à 80 ans, un point tous les deux ans.
+/// The geometry of a row-of-dots scale (`DotScale`): a dot every `step` of `range`, filled up to the value included,
+/// faint after, and a marker as a ring. The fitness age reads on it from 20 to 80 years, a dot every two years.
 public enum DotScaleGeometry {
-    /// Le nombre de points : les deux bornes comprises.
+    /// The number of dots: both bounds included.
     public static func count(range: ClosedRange<Int>, step: Int) -> Int {
         (range.upperBound - range.lowerBound) / max(step, 1) + 1
     }
 
-    /// Le point d'une valeur : le plus proche, l'égalité vers le haut (33 ans va au point de 34 ans). Une valeur hors de l'échelle
-    /// va à sa borne.
+    /// The dot of a value: the nearest one, a tie going up (33 years goes to the 34 dot). A value outside the scale
+    /// goes to its bound.
     public static func index(of value: Int, range: ClosedRange<Int>, step: Int) -> Int {
         let step = max(step, 1)
         let offset = min(max(value, range.lowerBound), range.upperBound) - range.lowerBound
         return min((2 * offset + step) / (2 * step), count(range: range, step: step) - 1)
     }
 
-    /// L'état de chaque point. Les points sont pleins du premier jusqu'à celui de `value` compris (le premier seul à la borne
-    /// basse, toute la rangée à la borne haute). Le repère `marker` est un anneau, qu'il tombe dans la partie pleine ou dans la
-    /// partie pâle ; hors de l'échelle ou absent, il n'y a pas d'anneau. Si la valeur et le repère tombent sur le même point, ce
-    /// point est plein avec son anneau autour de lui : les deux se lisent.
+    /// The state of each dot. Dots are filled from the first one up to that of `value` included (only the first at the low
+    /// bound, the whole row at the high bound). The `marker` is a ring, whether it falls in the filled or the faint part;
+    /// outside the scale or absent, there is no ring. If the value and the marker fall on the same dot, that dot is filled
+    /// with its ring around it: both can be read.
     public static func dots(filledThrough value: Int, marker: Int?, range: ClosedRange<Int>, step: Int) -> [DotScaleDot] {
         let last = index(of: value, range: range, step: step)
         let ring = marker.flatMap { range.contains($0) ? index(of: $0, range: range, step: step) : nil }

@@ -1,10 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Le résumé lu par VoiceOver pour la carte musculaire : les muscles travaillés avec leur intensité, du plus fort au plus
-/// faible, puis par nom. Une fonction pure.
+/// The summary read by VoiceOver for the muscle map: the worked muscles with their intensity, from strongest to
+/// weakest, then by name. A pure function.
 public enum MuscleMapSummary {
-    /// « Pectoraux, intensité forte. Triceps, intensité moyenne. » ; « Aucun muscle travaillé » sans muscle.
+    /// « Pectoraux, intensité forte. Triceps, intensité moyenne. »; « Aucun muscle travaillé » without a muscle.
     public static func text(levels: [Muscle: MuscleIntensity]) -> String {
         guard !levels.isEmpty else { return String(localized: "Aucun muscle travaillé", bundle: .module) }
         let locale = PulseLocale.current
@@ -31,7 +31,7 @@ public enum MuscleMapSummary {
 }
 
 private extension Muscle {
-    /// Les noms du catalogue du contenu, repris ici : le design system ne dépend pas de `PulseContent`.
+    /// The names of the content catalog, repeated here: the design system does not depend on `PulseContent`.
     var spokenName: String {
         switch self {
         case .chest: String(localized: "Pectoraux", bundle: .module)

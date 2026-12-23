@@ -1,19 +1,19 @@
-/// Les identifiants d'accessibilité de l'onglet Stats, pour les tests d'interface.
+/// The accessibility identifiers of the Stats tab, for the UI tests.
 public enum StatsIdentifiers {
-    /// Le titre « Statistiques » : présent dès que l'onglet est affiché, il dit qu'on n'est plus sur l'onglet précédent.
+    /// The « Statistiques » title: present as soon as the tab is shown, it says we are no longer on the previous tab.
     public static let screen = "stats.screen"
-    /// La carte « Âge de forme » de la vue Biométrie, son bouton « Autoriser la VO2 max » et son écran de détail.
+    /// The « Âge de forme » card of the Biometrics view, its « Autoriser la VO2 max » button and its detail screen.
     public static let fitnessAgeCard = "stats.fitnessAge.card"
     public static let fitnessAgeAuthorize = "stats.fitnessAge.authorize"
     public static let fitnessAgeDetail = "stats.fitnessAge.detail"
-    /// La feuille d'un bilan de la semaine, la ligne « Bilans de la semaine » et la liste qu'elle ouvre.
+    /// The sheet of a week recap, the « Bilans de la semaine » row and the list it opens.
     public static let weekReview = "stats.weekReview"
     public static let weekReviewsRow = "stats.weekReviews.row"
     public static let weekReviewsList = "stats.weekReviews.list"
-    /// La carte « Ton année » en tête de Stats, une page du bilan de l'année et sa fermeture.
+    /// The « Ton année » card at the top of Stats, a page of the year recap and its close button.
     public static let yearReviewCard = "stats.yearReview.card"
     public static let yearReviewPage = "stats.yearReview.page"
     public static let yearReviewClose = "stats.yearReview.close"
-    /// La ligne « Ton année » du Profil.
+    /// The « Ton année » row of the Profile.
     public static let yearReviewRow = "profile.yearReview.row"
 }

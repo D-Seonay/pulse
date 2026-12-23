@@ -3,14 +3,14 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le bandeau de repos (spec M4 §15.1) : un anneau et le temps restant, la série suivante, −30 s, +30 s et Passer. Il disparaît
-/// à la fin du repos, qui fait vibrer une fois. Le temps est affiché par `Text(timerInterval:)`, l'anneau par une `TimelineView`.
-/// Le début et la fin du repos sont annoncés par l'écran (`announcement(for:endReached:in:)`), le bandeau étant lu après la
-/// liste. Toucher l'anneau, ou le bouton « agrandir », ouvre le minuteur en plein écran (`RestFullScreen`, issue #184).
+/// The rest banner (spec M4 §15.1): a ring and the time left, the next set, −30 s, +30 s and Skip. It disappears
+/// when the rest ends, which vibrates once. The time is shown by `Text(timerInterval:)`, the ring by a `TimelineView`.
+/// The start and end of the rest are announced by the screen (`announcement(for:endReached:in:)`), as the banner is read
+/// after the list. Tapping the ring, or the « agrandir » button, opens the full-screen timer (`RestFullScreen`, issue #184).
 struct RestBanner: View {
     let model: LiveSessionModel
     let rest: LiveRest
-    /// Assez grand pour un temps en `.title` : le chrono se lit téléphone posé au sol, plein écran coupé (le réglage par défaut).
+    /// Big enough for a time in `.title`: the timer reads with the phone on the floor, full screen off (the default setting).
     @ScaledMetric(relativeTo: .title) private var ringSize: CGFloat = 80
     @Environment(\.pulseTheme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -21,14 +21,14 @@ struct RestBanner: View {
             let secondsLeft = Self.secondsLeft(of: rest, at: context.date)
             ZStack {
                 if !isOver { banner(at: context.date) }
-                // Hors du `if` : la vue qui voit passer la fin du repos ne disparaît pas avec le bandeau.
+                // Outside the `if`: the view that sees the end of the rest go by does not disappear with the banner.
                 Color.clear
                     .frame(width: 0, height: 0)
                     .accessibilityHidden(true)
                     .onChange(of: isOver) { _, over in
                         if over { model.didReachRestEnd() }
                     }
-                    // 3, 2, 1 : un tic par seconde avant la vibration longue.
+                    // 3, 2, 1: one tick per second before the long vibration.
                     .onChange(of: secondsLeft) { _, seconds in
                         model.restCountdown(secondsLeft: seconds)
                     }
@@ -77,7 +77,7 @@ struct RestBanner: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.restBar)
     }
 
-    /// Le filet du haut du bandeau, qui se vide avec le repos : on voit d'un coup d'œil ce qui reste, même de loin.
+    /// The line at the top of the banner, which empties with the rest: you see at a glance what is left, even from afar.
     private func elapsedLine(at now: Date) -> some View {
         let fraction = Self.remainingFraction(of: rest, at: now)
         let isEnding = Self.isEnding(rest, at: now)
@@ -91,7 +91,7 @@ struct RestBanner: View {
         .accessibilityHidden(true)
     }
 
-    /// L'anneau ouvre le plein écran : VoiceOver le lit comme un bouton, avec le temps restant.
+    /// The ring opens the full screen: VoiceOver reads it as a button, with the time left.
     private func ring(at now: Date) -> some View {
         Button {
             model.openRestFullScreen()
@@ -107,8 +107,8 @@ struct RestBanner: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.restRing)
     }
 
-    /// « Agrandir » : la même ouverture que l'anneau, pour qui ne devine pas qu'il se touche. Le toucher couvre 44 pt, sans
-    /// grandir la ligne de la série suivante.
+    /// « Agrandir »: the same opening as the ring, for those who do not guess it can be tapped. The touch area covers 44 pt,
+    /// without enlarging the next set row.
     private var expandButton: some View {
         Button {
             model.openRestFullScreen()
@@ -126,7 +126,7 @@ struct RestBanner: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.restExpand)
     }
 
-    /// Les trois boutons, en colonne aux tailles d'accessibilité pour que chacun garde la largeur de son texte.
+    /// The three buttons, in a column at accessibility sizes so that each keeps the width of its text.
     private var buttons: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
         return layout {
@@ -163,18 +163,18 @@ struct RestBanner: View {
     }
 }
 
-// MARK: - −30 s, Passer
+// MARK: - −30 s, Skip
 
-/// Les gestes du bandeau et du plein écran passent par ici : une seule annonce, quelle que soit la vue touchée.
+/// The gestures of the banner and of the full screen go through here: a single announcement, whichever view is touched.
 extension RestBanner {
-    /// Retire 30 s ; si le repos s'arrête, le bandeau (ou le plein écran) disparaît et l'on dit que c'est fini.
+    /// Removes 30 s; if the rest stops, the banner (or the full screen) disappears and it says that the rest is over.
     static func restMinus30(on model: LiveSessionModel) async {
         await model.restMinus30()
         guard model.session.rest == nil else { return }
         PulseAnnouncement.post(restEndedText(next: nextSetSpokenText(in: model.session)))
     }
 
-    /// Passe le repos et le dit : le bandeau (ou le plein écran), qui avait le focus, disparaît.
+    /// Skips the rest and says so: the banner (or the full screen), which had focus, disappears.
     static func skipRest(on model: LiveSessionModel) async {
         await model.skipRest()
         guard model.session.rest == nil else { return }
@@ -187,16 +187,16 @@ extension RestBanner {
     static var plus30Spoken: String { String(localized: "Ajouter 30 secondes", bundle: .module) }
     static var skipTitle: String { String(localized: "Passer", bundle: .module) }
     static var skipSpoken: String { String(localized: "Passer le repos", bundle: .module) }
-    /// Le bouton « agrandir » du bandeau.
+    /// The « agrandir » button of the banner.
     nonisolated static var expandLabel: String { String(localized: "Minuteur en plein écran", bundle: .module) }
-    /// L'indice de l'anneau du bandeau, qui ouvre le plein écran.
+    /// The hint of the banner ring, which opens the full screen.
     nonisolated static var expandHint: String { String(localized: "Ouvre le minuteur en plein écran.", bundle: .module) }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
-/// Une annonce de repos et ce qui l'identifie : un même repos ne s'annonce qu'une fois quand il commence (même après +30 s ou
-/// −30 s, qui ne touchent qu'à la fin) et une fois quand il finit.
+/// A rest announcement and what identifies it: the same rest is announced only once when it starts (even after +30 s or
+/// −30 s, which only touch the end) and once when it ends.
 struct RestAnnouncement: Equatable {
     enum Event: Hashable {
         case started(Date)
@@ -210,8 +210,8 @@ struct RestAnnouncement: Equatable {
 extension RestBanner {
     typealias Announcement = RestAnnouncement
 
-    /// L'annonce du repos en cours : « Repos de 1 minute 30 » tant qu'il court, « Repos terminé. Série suivante : … » une fois
-    /// sa fin atteinte (`endReached`, le début du repos dont la fin a sonné) ; `nil` sans repos.
+    /// The announcement of the current rest: « Repos de 1 minute 30 » while it runs, « Repos terminé. Série suivante : … » once
+    /// its end is reached (`endReached`, the start of the rest whose end has rung); `nil` with no rest.
     nonisolated static func announcement(for rest: LiveRest?, endReached: Date?, in session: LiveSession) -> Announcement? {
         guard let rest else { return nil }
         if endReached == rest.startedAt {
@@ -226,26 +226,26 @@ extension RestBanner {
         String(localized: "Repos de \(PulseSpoken.duration(seconds: seconds))", bundle: .module)
     }
 
-    /// « Repos terminé. Série suivante : Développé couché, série 3 : 70 kilos, 5 répétitions » ; « Repos terminé » quand tout
-    /// est validé.
+    /// « Repos terminé. Série suivante : Développé couché, série 3 : 70 kilos, 5 répétitions »; « Repos terminé » when everything
+    /// is validated.
     nonisolated static func restEndedText(next: String?) -> String {
         guard let next else { return String(localized: "Repos terminé", bundle: .module) }
         return String(localized: "Repos terminé. Série suivante : \(next)", bundle: .module)
     }
 
-    /// « Repos passé. Série suivante : … » ; « Repos passé » quand tout est validé.
+    /// « Repos passé. Série suivante : … »; « Repos passé » when everything is validated.
     nonisolated static func restSkippedText(next: String?) -> String {
         guard let next else { return String(localized: "Repos passé", bundle: .module) }
         return String(localized: "Repos passé. Série suivante : \(next)", bundle: .module)
     }
 
-    /// « 1 minute 30 » : le temps restant, arrondi à la seconde du dessus comme le chrono affiché.
+    /// « 1 minute 30 »: the time left, rounded up to the next second like the displayed timer.
     nonisolated static func remainingSpokenText(of rest: LiveRest, at now: Date) -> String {
         let seconds = Int(max(0, rest.endsAt.timeIntervalSince(now)).rounded(.up))
         return PulseSpoken.duration(seconds: seconds)
     }
 
-    /// « Développé couché, série 3 : 70 kilos, 5 répétitions » : la série suivante dite en mots ; `nil` quand tout est validé.
+    /// « Développé couché, série 3 : 70 kilos, 5 répétitions »: the next set said in words; `nil` when everything is validated.
     nonisolated static func nextSetSpokenText(in session: LiveSession) -> String? {
         guard let next = session.nextSet(after: session.lastCheckedSet) else { return nil }
         let exercise = session.exercises[next.exerciseIndex]
@@ -261,8 +261,8 @@ extension RestBanner {
         nextSetSpokenText(in: session).map { String(localized: "Série suivante : \($0)", bundle: .module) }
     }
 
-    /// « Développé couché, série 3 : 70 kg × 5 » : la série non validée qui suit la dernière validée ; `nil` quand tout est
-    /// validé.
+    /// « Développé couché, série 3 : 70 kg × 5 »: the unvalidated set after the last validated one; `nil` when everything is
+    /// validated.
     nonisolated static func nextSetText(in session: LiveSession) -> String? {
         guard let next = session.nextSet(after: session.lastCheckedSet), let title = nextSetTitle(in: session) else { return nil }
         let exercise = session.exercises[next.exerciseIndex]
@@ -279,25 +279,25 @@ extension RestBanner {
         return exercise.plannedText(for: exercise.sets[next.setIndex])
     }
 
-    /// « Développé couché, série 3 » : la même série suivante, sans ses valeurs prévues, pour le bandeau « Reprendre la
-    /// séance » où la place manque ; `nil` quand tout est validé.
+    /// « Développé couché, série 3 »: the same next set, without its planned values, for the « Reprendre la
+    /// séance » banner where space is short; `nil` when everything is validated.
     nonisolated static func nextSetTitle(in session: LiveSession) -> String? {
         guard let next = session.nextSet(after: session.lastCheckedSet) else { return nil }
         return String(localized: "\(session.exercises[next.exerciseIndex].name), série \(next.setIndex + 1)", bundle: .module)
     }
 
-    /// Les secondes qui restent, arrondies au-dessus comme le chrono affiché.
+    /// The seconds left, rounded up like the displayed timer.
     nonisolated static func secondsLeft(of rest: LiveRest, at now: Date) -> Int {
         Int(max(0, rest.endsAt.timeIntervalSince(now)).rounded(.up))
     }
 
-    /// Vrai dans les 5 dernières secondes du repos.
+    /// True in the last 5 seconds of the rest.
     nonisolated static func isEnding(_ rest: LiveRest, at now: Date) -> Bool {
         let seconds = secondsLeft(of: rest, at: now)
         return seconds > 0 && seconds <= 5
     }
 
-    /// La part du repos qui reste, de 1 à 0. +30 s allonge la durée de référence, la fin seule bougeant.
+    /// The share of the rest that is left, from 1 to 0. +30 s lengthens the reference duration, only the end moving.
     nonisolated static func remainingFraction(of rest: LiveRest, at now: Date) -> Double {
         let total = rest.endsAt.timeIntervalSince(rest.startedAt)
         guard total > 0 else { return 0 }

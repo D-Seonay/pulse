@@ -4,8 +4,8 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Les douleurs en cours d'année dans la séance (#245) : la séance du jour sans les exercices écartés, le remplacement en séance
-/// qui évite la zone, et la reprise allégée après la guérison.
+/// Pains during the year in the session (#245): the day's session without the excluded exercises, the in-session
+/// replacement that avoids the area, and the lighter resumption after healing.
 struct PainSessionTests {
     private typealias Fix = LiveFixtures
     private let fly = ExerciseReference.content(id: "dumbbell-fly")
@@ -33,7 +33,7 @@ struct PainSessionTests {
         let exercises = try #require(refresh.session.originalDay?.exercises.map(\.exercise))
         #expect(!exercises.contains(fly) && !exercises.contains(overheadPress) && exercises.contains(.content(id: "pec-deck-machine")))
         #expect(refresh.session.painChanges.map(\.exercise) == [fly, overheadPress])
-        // Le programme enregistré garde ses exercices.
+        // The saved program keeps its exercises.
         let stored = try #require(try await fixture.programs.program(id: program.id))
         #expect(stored.days[pushIndex].exercises.contains { $0.exercise == overheadPress })
     }
@@ -57,7 +57,7 @@ struct PainSessionTests {
 
     @Test func theFirstSessionAfterTheHealingStartsLighter() async throws {
         let fixture = ActiveSessionFixture()
-        // Le développé militaire, fait le 26 octobre à 50 kg ; l'épaule a guéri le 30.
+        // The overhead press, done on October 26 at 50 kg; the shoulder healed on the 30th.
         try await fixture.seedHistory([Fix.done(overheadPress, 50, 8), Fix.done(overheadPress, 50, 8), Fix.done(overheadPress, 50, 8)])
         try await fixture.pains.save(episode(.shoulders, started: "2026-10-25T09:00", healed: "2026-10-30T09:00"))
         let launch = Fix.launch(Fix.day([Fix.exercise(overheadPress)]), nil)
@@ -72,7 +72,7 @@ struct PainSessionTests {
     @Test func noLighterReturnWhileThePainLastsOrOnceTheExerciseIsBack() async throws {
         let fixture = ActiveSessionFixture()
         try await fixture.seedHistory([Fix.done(overheadPress, 50, 8)])
-        // Guérie avant la dernière séance : l'exercice est déjà revenu.
+        // Healed before the last session: the exercise is already back.
         try await fixture.pains.save(episode(.shoulders, started: "2026-10-20T09:00", healed: "2026-10-24T09:00"))
         let session = try await fixture.makeService().start(Fix.launch(Fix.day([Fix.exercise(overheadPress)]), nil))
         #expect(session.exercises.first?.loadDrop == nil)

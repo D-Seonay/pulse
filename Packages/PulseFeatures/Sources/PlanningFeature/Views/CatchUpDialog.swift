@@ -1,8 +1,8 @@
 import PulseServices
 import SwiftUI
 
-/// Le choix du jour de rattrapage d'une séance manquée (« Rattraper… ») : les jours de repos à venir d'abord, puis les jours
-/// déjà chargés, dont la séance serait remplacée.
+/// The choice of the catch-up day of a missed session (« Rattraper… »): the upcoming rest days first, then the days
+/// already loaded, whose session would be replaced.
 private struct CatchUpDialog: ViewModifier {
     let model: PlanningModel
     let onDone: () async -> Void

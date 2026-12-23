@@ -11,7 +11,7 @@ struct RunDayPlannerTests {
     private let push = Fixture.push
     private let pull = Fixture.pull
     private let legs = Fixture.legs
-    /// Une séance de jambes lourde, mais moins que `legs` : 5 séries de jambes contre 10.
+    /// A heavy legs session, but less than `legs`: 5 sets of legs against 10.
     private let lightLegs = RoutineDay(order: 4, name: "Jambes légères", kind: .strength, exercises: [
         Fixture.exercise("back-squat-barbell", sets: 3), Fixture.exercise("leg-press-machine", sets: 2)
     ])
@@ -21,7 +21,7 @@ struct RunDayPlannerTests {
         RunDayPlanner.placements(adding: count, to: week, restWeekdays: rest, directory: Fixture.directory)
     }
 
-    // MARK: Ce que le curseur demande
+    // MARK: What the slider asks for
 
     @Test func theSliderAsksForTheDaysThatStrengthLeaves() {
         #expect(RunDayPlanner.requestedRuns(focus: 0.5, daysPerWeek: 3) == 1)
@@ -39,7 +39,7 @@ struct RunDayPlannerTests {
         #expect(WeekSplit(sessions: 3, runs: 9).strength == 0)
     }
 
-    // MARK: Jours libres
+    // MARK: Free days
 
     @Test func aSingleRunIsEasyOnTheFirstFreeDay() {
         let week = [push, nil, pull, nil, push, nil, nil]
@@ -66,16 +66,16 @@ struct RunDayPlannerTests {
     }
 
     @Test func aShortWeekIsReadAsSevenDays() {
-        // Le plus loin de la séance du lundi : le jeudi (le vendredi est aussi loin, le plus tôt l'emporte).
+        // The furthest from the Monday session: Thursday (Friday is as far, the earlier one wins).
         #expect(place(1, in: [push]) == [Placement(weekdayIndex: 3, type: .easy)])
     }
 
-    // MARK: Jambes lourdes
+    // MARK: Heavy legs
 
     @Test func aRunAvoidsTheDayAfterHeavyLegsWhenAnotherDayIsFree() {
-        // Pas le mardi, lendemain des jambes ; parmi les autres, le vendredi est le plus loin des deux séances.
+        // Not Tuesday, the day after legs; among the others, Friday is the furthest from both sessions.
         #expect(place(1, in: [legs, nil, push, nil, nil, nil, nil]).map(\.weekdayIndex) == [4])
-        // La semaine se répète : le lundi suit les jambes du dimanche.
+        // The week repeats: Monday follows Sunday's legs.
         #expect(place(1, in: [nil, push, nil, pull, nil, nil, legs]).map(\.weekdayIndex) == [2])
     }
 
@@ -92,7 +92,7 @@ struct RunDayPlannerTests {
         #expect(both.map(\.type) == [.easy, .easy], "Pas de sortie longue le lendemain d'une séance de jambes lourde")
     }
 
-    // MARK: Semaine pleine
+    // MARK: Full week
 
     @Test func withoutAFreeDayNoRunIsPlaced() {
         let rest: [Weekday] = [.tuesday, .thursday, .saturday, .sunday]
@@ -108,7 +108,7 @@ struct RunDayPlannerTests {
         #expect(two.map(\.weekdayIndex) == [3, 1] && two.map(\.type) == [.long, .easy])
     }
 
-    // MARK: Dans le programme
+    // MARK: In the program
 
     private func program(_ week: [RoutineDay?]) -> Program {
         var days: [RoutineDay] = []
@@ -150,7 +150,7 @@ struct RunDayPlannerTests {
         #expect(RunDayPlanner.adding(runs: 2, upTo: 9, to: base, restWeekdays: [], directory: Fixture.directory) == base)
     }
 
-    // MARK: À l'adoption
+    // MARK: On adoption
 
     private let library = ContentLibrary.bundled
     private var adopter: ProgramAdopter { ProgramAdopter(library: library) }
@@ -181,7 +181,7 @@ struct RunDayPlannerTests {
 
     @Test func aBalancedTemplateKeepsItsFirstRoutinesAndGetsTheRuns() throws {
         let adopted = try adopt("full-body", split: WeekSplit(sessions: 3, runs: 1), rest: [.tuesday])
-        // Les deux routines gardées s'étalent sur les jours du modèle (lundi, vendredi), la sortie se pose entre elles.
+        // The two kept routines spread over the template's days (Monday, Friday), the run goes between them.
         #expect(names(adopted) == ["Full Body A", nil, "Sortie facile", nil, "Full Body B", nil, nil])
         #expect(adopted.sessionsPerWeek == 3 && adopted.templateID == "full-body")
         #expect(adopted.days.map(\.name) == ["Full Body A", "Full Body B", "Full Body C", "Sortie facile"],

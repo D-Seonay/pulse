@@ -1,7 +1,7 @@
 import PulseDomain
 
 public extension MovementPattern {
-    /// Le symbole SF d'un exercice, choisi d'après son mouvement : un rowing ne ressemble plus à un curl.
+    /// The SF symbol of an exercise, chosen from its movement: a row no longer looks like a curl.
     var symbolName: String {
         switch self {
         case .horizontalPush: "figure.strengthtraining.traditional"

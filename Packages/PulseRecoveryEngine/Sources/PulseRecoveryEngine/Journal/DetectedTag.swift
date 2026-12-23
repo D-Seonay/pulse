@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Un tag de soirée déduit des séances, jamais enregistré : recalculé à chaque lecture (issue #144).
+/// An evening tag deduced from sessions, never stored: recomputed on every read (issue #144).
 public enum DetectedTag: String, Sendable, CaseIterable, Identifiable {
-    /// Une séance terminée à 20 h ou plus tard.
+    /// A session finished at 20:00 or later.
     case lateWorkout
-    /// Une musculation à RPE global de 9 ou plus, ou de plus de 90 minutes.
+    /// A strength session with an overall RPE of 9 or more, or longer than 90 minutes.
     case hardSession
-    /// Une course de 15 km ou plus, ou de plus de 90 minutes.
+    /// A run of 15 km or more, or longer than 90 minutes.
     case longRun
 
     public var id: String { rawValue }
@@ -17,7 +17,7 @@ public enum DetectedTag: String, Sendable, CaseIterable, Identifiable {
     static let hardRPE = 9.0
     static let longRunMeters = 15_000.0
 
-    /// Les tags détectés par soirée (minuit du jour où la séance a commencé), à partir des séances terminées.
+    /// The tags detected per evening (midnight of the day the session started), from finished sessions.
     public static func evenings(of sessions: [WorkoutSession], calendar: Calendar) -> [Date: Set<DetectedTag>] {
         var result: [Date: Set<DetectedTag>] = [:]
         for session in sessions where session.status == .completed {
@@ -49,7 +49,7 @@ public enum DetectedTag: String, Sendable, CaseIterable, Identifiable {
     }
 }
 
-/// Ce qui marque une soirée : un tag saisi dans le journal, ou détecté à partir des séances.
+/// What marks an evening: a tag entered in the journal, or detected from sessions.
 public enum ImpactFactor: Hashable, Sendable, Identifiable {
     case journal(JournalTag)
     case detected(DetectedTag)
@@ -61,12 +61,12 @@ public enum ImpactFactor: Hashable, Sendable, Identifiable {
         }
     }
 
-    /// Les tags saisis dans l'ordre du catalogue (sans « Rien de particulier »), puis les tags détectés.
+    /// The entered tags in catalog order (without « Rien de particulier »), then the detected tags.
     public static var all: [ImpactFactor] {
         JournalTag.notable.map(ImpactFactor.journal) + DetectedTag.allCases.map(ImpactFactor.detected)
     }
 
-    /// Ce qui marque chaque soirée : les tags du journal (sans « Rien de particulier ») et les tags détectés.
+    /// What marks each evening: the journal tags (without « Rien de particulier ») and the detected tags.
     public static func evenings(entries: [JournalEntry], sessions: [WorkoutSession],
                                 calendar: Calendar) -> [Date: Set<ImpactFactor>] {
         var result: [Date: Set<ImpactFactor>] = [:]

@@ -42,8 +42,8 @@ struct OnboardingModelTests {
         #expect(try await fixture.profiles.load()?.firstName == "Noé")
     }
 
-    /// L'ancienneté est facultative : elle part avec le brouillon, datée du moment où elle est choisie (issue #150). C'est la
-    /// seule question de niveau : « 2 à 5 ans » donne le niveau confirmé et ses incréments fins.
+    /// Training age is optional: it goes with the draft, dated from when it is chosen (issue #150). It is the only level
+    /// question: « 2 à 5 ans » gives the confirmed level and its fine increments.
     @Test func trainingAgeIsOptionalAndDated() async throws {
         let fixture = OnboardingFixture()
         let model = fixture.makeModel()
@@ -69,8 +69,8 @@ struct OnboardingModelTests {
         #expect(model.profile.birthDate != nil)
     }
 
-    /// Les valeurs proposées par Apple Santé restent dans le formulaire : rien n'est enregistré (ni synchronisé) avant que
-    /// l'étape du profil soit validée.
+    /// The values proposed by Apple Health stay in the form: nothing is saved (or synced) until the profile step is
+    /// validated.
     @Test func healthHintsAreSavedOnlyOnceTheProfileIsValidated() async throws {
         let fixture = OnboardingFixture()
         let model = fixture.makeModel()
@@ -149,7 +149,7 @@ struct OnboardingModelTests {
         #expect(baseline.nightsAnalyzed == 0)
     }
 
-    /// Sans ancienneté, le niveau déjà enregistré décide des incréments, comme avant.
+    /// Without training age, the level already saved decides the increments, as before.
     @Test func profileLevelSetsIncrements() async {
         let model = OnboardingFixture().makeModel()
         await model.start()
@@ -247,7 +247,7 @@ struct OnboardingModelTests {
         }
     }
 
-    /// 5 séances, curseur à 0,4 : 3 de musculation (Full Body, le modèle le plus proche) et les 2 sorties demandées.
+    /// 5 sessions, slider at 0.4: 3 strength sessions (Full Body, the closest template) and the 2 runs asked for.
     @Test func weekProposalSplitsDays() async {
         let model = OnboardingFixture().makeModel()
         await model.start()
@@ -258,7 +258,7 @@ struct OnboardingModelTests {
         #expect(model.weekProposal.runs == 2)
     }
 
-    /// Cinq séances avec trois jours de repos obligatoires ne tiennent pas dans la semaine : l'écran le signale.
+    /// Five sessions with three mandatory rest days do not fit in the week: the screen flags it.
     @Test func sessionsBeyondTheFreeDaysAreFlagged() async {
         let model = OnboardingFixture().makeModel()
         await model.start()

@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Un dépôt de séances qui délègue à `inner`, compte les sauvegardes et peut lever à la `failingAtSave`-ième.
+/// A session repository that delegates to `inner`, counts saves and can throw on the `failingAtSave`-th one.
 actor CountingWorkoutRepository: WorkoutRepository {
     enum Failure: Error { case interrupted }
 

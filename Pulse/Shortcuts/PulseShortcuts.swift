@@ -1,8 +1,8 @@
 import AppIntents
 
-/// Les raccourcis de Pulse, proposés par Siri, Spotlight et l'app Raccourcis. Les phrases sont en français, la langue de l'app
-/// (`CFBundleDevelopmentRegion` à `fr`) ; `AppShortcuts.xcstrings`, en français lui aussi, les reprend telles quelles pour que
-/// la table française existe quel que soit le réglage de langue du projet. Elles portent toutes le nom de l'app.
+/// Pulse's shortcuts, offered by Siri, Spotlight and the Shortcuts app. The phrases are in French, the app's language
+/// (`CFBundleDevelopmentRegion` set to `fr`); `AppShortcuts.xcstrings`, also in French, repeats them as they are so that
+/// the French table exists whatever the project's language setting. They all carry the app name.
 struct PulseShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(

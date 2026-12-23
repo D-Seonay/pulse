@@ -2,11 +2,11 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// La fin d'un bloc (#247) : son bilan (séances faites, records battus) et deux choix, relancer un bloc de même durée à partir
-/// du lundi suivant, ou plus tard.
+/// The end of a block (#247): its recap (sessions done, records beaten) and two choices, restart a block of the same length
+/// from the next Monday, or later.
 struct BlockEndCard: View {
     let review: BlockReview
-    /// L'échec de la relance, juste au-dessus des boutons.
+    /// The restart failure, right above the buttons.
     var errorMessage: String?
     var isRelaunching = false
     let onRelaunch: () -> Void
@@ -40,8 +40,8 @@ struct BlockEndCard: View {
         .pulseAnnounceError(errorMessage)
     }
 
-    /// Côte à côte, empilés aux tailles d'accessibilité. Relancer est ce que la carte propose (#247) : le bouton plein ; « Plus
-    /// tard » reste secondaire, le bloc se relance aussi depuis l'éditeur de programme.
+    /// Side by side, stacked at accessibility sizes. Restarting is what the card offers (#247): the filled button; « Plus
+    /// tard » stays secondary, the block can also be restarted from the program editor.
     private var buttons: some View {
         let layout = dynamicTypeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: PulseSpacing.sm))

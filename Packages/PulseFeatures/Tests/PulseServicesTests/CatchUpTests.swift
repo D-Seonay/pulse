@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La semaine des fixtures : lun. Push, mar. Pull, mer. Legs (aujourd'hui), jeu. Endurance, ven. Push, sam. repos, dim. repos
-/// imposé.
+/// The fixtures week: Mon. Push, Tue. Pull, Wed. Legs (today), Thu. Endurance, Fri. Push, Sat. rest, Sun. forced
+/// rest.
 struct CatchUpTests {
     private typealias Fixture = PlanningFixtures
     private let calendar = TestClock.calendar

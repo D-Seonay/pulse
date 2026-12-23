@@ -1,14 +1,14 @@
 import Foundation
 import PulseDomain
 
-/// Les choix de correspondance retenus aux imports Hevy précédents, par nom d'exercice de l'export.
+/// The mapping choices kept at the previous Hevy imports, by export exercise name.
 public protocol HevyMappingStore: Sendable {
     func load() -> [String: HevyMappingChoice]
     func save(_ choices: [String: HevyMappingChoice])
 }
 
-/// Choix gardés dans `UserDefaults`, en JSON. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
-/// La clé vit dans le domaine de la suite, que la suppression totale vide en entier.
+/// Choices kept in `UserDefaults`, as JSON. Only the suite name is kept: `UserDefaults` is not `Sendable`.
+/// The key lives in the suite's domain, which the full erase empties entirely.
 public final class UserDefaultsHevyMappingStore: HevyMappingStore {
     static let key = "pulse.hevyMappings"
 
@@ -22,7 +22,7 @@ public final class UserDefaultsHevyMappingStore: HevyMappingStore {
         suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
     }
 
-    /// Des choix illisibles valent une table vide : l'import repropose alors ses correspondances.
+    /// Unreadable choices count as an empty table: the import then proposes its matches again.
     public func load() -> [String: HevyMappingChoice] {
         guard let data = defaults.data(forKey: Self.key) else { return [:] }
         let choices = logger.attempt("Correspondances Hevy illisibles") {

@@ -1,15 +1,15 @@
 import Foundation
 
-/// Le tracé des courses terminées, un par séance.
+/// The track of finished runs, one per session.
 public protocol RunTrackRepository: Sendable {
     func track(for sessionID: UUID) async throws -> RunTrack?
-    /// Crée ou remplace le tracé de la séance.
+    /// Creates or replaces the track of the session.
     func save(_ track: RunTrack) async throws
-    /// Supprime le tracé ; sans effet s'il n'existe pas.
+    /// Deletes the track; does nothing if it does not exist.
     func delete(sessionID: UUID) async throws
 }
 
-/// Le brouillon de la course en cours, un seul à la fois, gardé hors du magasin synchronisé.
+/// The draft of the run in progress, only one at a time, kept outside the synced store.
 public protocol RunDraftStore: Sendable {
     func load() async throws -> RunDraft?
     func save(_ draft: RunDraft) async throws

@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// Le widget circulaire de l'écran verrouillé (maquette `ios-verrouille`) : la jauge et le score, sans autre texte.
-/// L'écran verrouillé le rend en monochrome : la forme de l'arc et le chiffre portent l'information.
+/// The circular Lock Screen widget (mock-up `ios-verrouille`): the gauge and the score, with no other text.
+/// The Lock Screen renders it in monochrome: the shape of the arc and the digit carry the information.
 public struct RecoveryWidgetCircularView: View {
     private let content: RecoveryWidgetContent
 

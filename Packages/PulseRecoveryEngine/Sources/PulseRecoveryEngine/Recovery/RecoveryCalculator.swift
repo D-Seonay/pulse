@@ -1,18 +1,18 @@
 import Foundation
 import PulseDomain
 
-/// Calcule le score de récupération d'un jour à partir de la nuit du jour et des nuits précédentes (spec §6.2, §6.3).
+/// Computes a day's recovery score from that day's night and the previous nights (spec §6.2, §6.3).
 public struct RecoveryCalculator: Sendable {
-    /// La fenêtre de la ligne de base VFC (médiane et MAD), en jours avant le jour calculé.
+    /// The window of the HRV baseline (median and MAD), in days before the computed day.
     public static let hrvWindowDays = 14
-    /// La fenêtre où se compte la calibration : plus large que la ligne de base, pour qu'une nuit sans montre dans la
-    /// quinzaine ne fasse pas repartir la calibration.
+    /// The window in which calibration is counted: wider than the baseline, so that a night without a watch in the
+    /// past two weeks does not restart calibration.
     public static let calibrationWindowDays = 28
-    /// Le nombre de nuits valides qu'il faut dans la fenêtre de calibration pour que la ligne de base soit dite prête.
+    /// The number of valid nights the calibration window needs for the baseline to be called ready.
     public static let calibrationNights = 14
     public static let restingHeartRateWindowDays = 7
     public static let restingHeartRateMinimumValues = 3
-    /// Poids nominaux VFC 0,50 / FC repos 0,25 / sommeil 0,25 (spec §6.2).
+    /// Nominal weights: HRV 0.50 / resting heart rate 0.25 / sleep 0.25 (spec §6.2).
     public static func nominalWeight(for factor: Factor) -> Double {
         switch factor {
         case .hrv: 0.50
@@ -20,13 +20,13 @@ public struct RecoveryCalculator: Sendable {
         case .sleep: 0.25
         }
     }
-    /// En dessous de ce nombre de facteurs présents, le score laisse place au check-in, sauf le sommeil seul
+    /// Below this number of present factors, the score gives way to the check-in, except sleep alone
     /// (`isEnoughForScore`).
     public static let minimumFactors = 2
 
-    /// Vrai quand les facteurs présents suffisent à un score mesuré : deux au moins, ou le sommeil seul. Une nuit enregistrée
-    /// sans VFC ni FC de repos (iPhone sans montre, app de sommeil, montre neuve) donne un score sur le sommeil plutôt qu'un
-    /// check-in : la nuit est là, l'écran Sommeil la montre. La VFC ou la FC de repos seules ne suffisent pas.
+    /// True when the present factors are enough for a measured score: at least two, or sleep alone. A night recorded
+    /// without HRV or resting heart rate (iPhone without a watch, sleep app, new watch) gives a score from sleep rather than a
+    /// check-in: the night is there, the Sleep screen shows it. HRV or resting heart rate alone are not enough.
     public static func isEnoughForScore(_ present: [Factor]) -> Bool {
         present.count >= minimumFactors || present == [.sleep]
     }
@@ -37,9 +37,9 @@ public struct RecoveryCalculator: Sendable {
         self.calendar = calendar
     }
 
-    /// `sleepGoalMinutes` : l'objectif de sommeil du profil, contre lequel le facteur sommeil mesure la durée et la dette.
-    /// `checkIn` : le ressenti du matin, qui ajoute au score mesuré un léger modificateur (`FeelingAdjustment`).
-    /// `cycle` : la phase du cycle et les phases lutéales précédentes (#243), quand le réglage est allumé ; `nil` sinon.
+    /// `sleepGoalMinutes`: the profile's sleep goal, against which the sleep factor measures duration and debt.
+    /// `checkIn`: how the user feels in the morning, which adds a slight modifier to the measured score (`FeelingAdjustment`).
+    /// `cycle`: the cycle phase and the previous luteal phases (#243), when the setting is on; `nil` otherwise.
     public func compute(day: Date, today: NightSample, history: [NightSample],
                         sleepGoalMinutes: Int = SleepGoal.defaultMinutes, checkIn: CheckInAnswers? = nil,
                         cycle: CycleContext? = nil) -> RecoveryOutcome {
@@ -61,7 +61,7 @@ public struct RecoveryCalculator: Sendable {
         }
         let measured = Self.weightedScore(present.map { ($0.factor, $0.score) })
         let feeling = checkIn.map { FeelingAdjustment.apply(measured: measured, checkInScore: CheckInScorer.score($0)) }
-        // `measured` et le ressenti sont déjà en points entiers (`RecoveryScore`) : la catégorie se lit sur le nombre affiché.
+        // `measured` and the feeling are already whole points (`RecoveryScore`): the category is read from the displayed number.
         let score = feeling?.score ?? measured
         let insight = RecoveryInsight(hrvBaselineNights: hrv.nights.used, hrvSetAsideNights: hrv.nights.setAside,
                                       restingHeartRateSource: restingHeartRate?.source,
@@ -72,8 +72,8 @@ public struct RecoveryCalculator: Sendable {
                                         insight: insight, feeling: feeling))
     }
 
-    /// Ce que l'écran « Pourquoi » dit du calcul (nuits de la ligne de base, origine de la FC de repos, dette de sommeil), même
-    /// quand le score lui-même est figé ou enregistré.
+    /// What the « Pourquoi » screen says about the calculation (baseline nights, source of the resting heart rate, sleep debt),
+    /// even when the score itself is frozen or saved.
     public func insight(day: Date, today: NightSample, history: [NightSample],
                         sleepGoalMinutes: Int = SleepGoal.defaultMinutes, cycle: CycleContext? = nil) -> RecoveryInsight {
         let nights = hrvSelection(day: day, history: history, cycle: cycle)
@@ -85,36 +85,36 @@ public struct RecoveryCalculator: Sendable {
                                cycle: Self.cycleInsight(cycle, hrv: nights, restingHeartRate: restingHeartRate))
     }
 
-    /// Le score pondéré des sous-scores présents : poids nominaux renormalisés sur eux, arrondi à l'entier (`RecoveryScore`) :
-    /// c'est ici, et seulement ici, que le score mesuré est arrondi. Le même calcul relit un score enregistré.
+    /// The weighted score of the present sub-scores: nominal weights renormalized over them, rounded to an integer (`RecoveryScore`):
+    /// this is where, and only where, the measured score is rounded. The same calculation rereads a saved score.
     public static func weightedScore(_ scores: [(factor: Factor, score: Double)]) -> Double {
         let total = scores.reduce(0) { $0 + nominalWeight(for: $1.factor) }
         guard total > 0 else { return 0 }
         return RecoveryScore.rounded(scores.reduce(0) { $0 + $1.score * nominalWeight(for: $1.factor) / total })
     }
 
-    /// Nombre de jours calendaires entre la nuit et le jour calculé.
+    /// Number of calendar days between the night and the computed day.
     func offset(from night: NightSample, to day: Date) -> Int? {
         calendar.dateComponents([.day], from: night.day, to: day).day
     }
 
-    /// Les nuits des `days` jours calendaires d'avant `day`, le jour lui-même exclu.
+    /// The nights of the `days` calendar days before `day`, the day itself excluded.
     func nights(of history: [NightSample], before day: Date, days: Int) -> [NightSample] {
         history.filter { offset(from: $0, to: day).map { (1...days).contains($0) } ?? false }
     }
 }
 
-/// Ce que le calcul dit de lui-même, pour l'écran « Pourquoi ». Recalculé à la volée, jamais enregistré.
+/// What the calculation says about itself, for the « Pourquoi » screen. Recomputed on the fly, never saved.
 public struct RecoveryInsight: Sendable, Equatable {
-    /// Les nuits sur lesquelles repose la ligne de base VFC (0 sans ligne de base).
+    /// The nights the HRV baseline rests on (0 without a baseline).
     public var hrvBaselineNights: Int
-    /// Les nuits de la fenêtre écartées faute d'assez de mesures SDNN (`HRVBaseline.minimumSamplesPerNight`).
+    /// The nights in the window set aside for lack of enough SDNN samples (`HRVBaseline.minimumSamplesPerNight`).
     public var hrvSetAsideNights: Int
-    /// D'où vient la FC de repos du jour ; `nil` quand elle ne compte pas, ou que sa source n'est pas connue.
+    /// Where the day's resting heart rate comes from; `nil` when it does not count, or when its source is unknown.
     public var restingHeartRateSource: RestingHeartRateSource?
-    /// La dette de sommeil des 7 nuits, en minutes ; `nil` sans sommeil la dernière nuit.
+    /// The 7-night sleep debt, in minutes; `nil` without sleep last night.
     public var sleepDebtMinutes: Int?
-    /// La phase du cycle et ce qu'elle a changé au calcul (#243) ; `nil` quand le cycle n'est pas pris en compte.
+    /// The cycle phase and what it changed in the calculation (#243); `nil` when the cycle is not taken into account.
     public var cycle: CycleInsight?
 
     public init(hrvBaselineNights: Int, hrvSetAsideNights: Int, restingHeartRateSource: RestingHeartRateSource?,

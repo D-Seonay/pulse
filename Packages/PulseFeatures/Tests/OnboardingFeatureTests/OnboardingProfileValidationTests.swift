@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// L'étape du profil refuse une taille ou un poids hors des bornes des Paramètres (100 à 250 cm) et des pesées (20 à 400 kg) :
-/// « 1780 » cm ne passe plus. Le message suit l'unité du champ ; un champ vide reste permis.
+/// The profile step refuses a height or weight outside the Settings bounds (100 to 250 cm) and the weigh-in bounds (20 to
+/// 400 kg): « 1780 » cm no longer passes. The message follows the field's unit; an empty field stays allowed.
 @MainActor
 struct OnboardingProfileValidationTests {
     private func modelAtProfileStep(measurementSystem: Locale.MeasurementSystem = .metric) async -> OnboardingModel {
@@ -59,7 +59,7 @@ struct OnboardingProfileValidationTests {
         #expect(model.step == .profile)
     }
 
-    /// En livres, le poids est comparé en kilos, et les bornes du message sont arrondies vers l'intérieur : 45 et 881 livres.
+    /// In pounds, the weight is compared in kilograms, and the message bounds are rounded inward: 45 and 881 pounds.
     @Test func inPoundsTheWeightIsCheckedInKilogramsAndTheMessageSpeaksPounds() async {
         let model = await modelAtProfileStep(measurementSystem: .us)
         #expect(model.units.weightUnit == .lb)

@@ -2,17 +2,17 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Ce qu'une douleur en cours a changé à la séance du jour (#245) : un exercice remplacé, ou retiré faute de remplaçant.
+/// What an ongoing pain changed in the day's session (#245): an exercise replaced, or removed for lack of a replacement.
 public struct PainChange: Sendable, Equatable {
     public enum Kind: Sendable, Equatable {
         case replaced(by: ExerciseReference)
         case removed
     }
 
-    /// L'exercice prévu par le programme.
+    /// The exercise planned by the program.
     public var exercise: ExerciseReference
     public var kind: Kind
-    /// La zone douloureuse qu'il sollicite.
+    /// The painful area it loads.
     public var area: PainArea
 
     public init(exercise: ExerciseReference, kind: Kind, area: PainArea) {
@@ -22,12 +22,12 @@ public struct PainChange: Sendable, Equatable {
     }
 }
 
-/// Retire ou remplace, dans un jour de routine, les exercices qui sollicitent une zone d'un épisode actif (#245), sans toucher au
-/// programme enregistré. Pur : le contenu et les zones sont lus avant l'appel.
+/// Removes or replaces, in a routine day, the exercises that load an area of an active episode (#245), without touching
+/// the saved program. Pure: the content and the areas are read before the call.
 ///
-/// Seules les zones des épisodes actifs écartent un exercice : celles du profil ont déjà réglé l'adoption du programme, et un
-/// exercice que l'utilisateur y a gardé malgré elles reste (la fiche de l'exercice le lui rappelle). Le remplaçant, lui, évite
-/// toutes les zones à ménager (`avoiding`, profil compris) et reste faisable avec le matériel du profil (`ProgramAdopter`).
+/// Only the areas of active episodes rule out an exercise: those of the profile already settled the program adoption, and
+/// an exercise the user kept there despite them stays (the exercise detail screen reminds them). The replacement avoids
+/// all areas to spare (`avoiding`, profile included) and stays doable with the profile's equipment (`ProgramAdopter`).
 public enum PainAdjuster {
     public static func adjust(_ day: RoutineDay, activeAreas: Set<PainArea>, avoiding: Set<PainArea>, equipment: EquipmentAccess,
                               library: ContentLibrary) -> (day: RoutineDay, changes: [PainChange]) {
@@ -57,7 +57,7 @@ public enum PainAdjuster {
         guard !changes.isEmpty else { return (day, []) }
         var adjusted = day
         adjusted.exercises = kept
-        // Un exercice retiré d'un super set : les numéros et les super sets restants sont remis d'aplomb.
+        // An exercise removed from a superset: the numbers and the remaining supersets are set straight again.
         return (RoutineEditor.normalized(adjusted), changes)
     }
 }

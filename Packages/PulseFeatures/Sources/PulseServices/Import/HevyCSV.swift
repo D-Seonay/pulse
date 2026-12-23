@@ -1,28 +1,27 @@
 import Foundation
 
 public enum HevyImportError: Error, Equatable {
-    /// Le fichier n'a pas l'en-tête d'un export Hevy.
+    /// The file does not have the header of a Hevy export.
     case notHevyExport
-    /// Une date de la ligne `line` du fichier n'a pas pu être lue.
+    /// A date on line `line` of the file could not be read.
     case invalidDate(line: Int)
-    /// La ligne `line` du fichier est mal formée : nombre de champs différent de l'en-tête, nombre illisible ou négatif, guillemet
-    /// jamais refermé (la ligne où commence l'enregistrement).
+    /// Line `line` of the file is malformed: number of fields different from the header, unreadable or negative number, quote
+    /// never closed (the line where the record starts).
     case invalidRow(line: Int)
-    /// Le fichier ne contient aucune série.
+    /// The file contains no set.
     case empty
 }
 
-/// Lit l'export CSV des séances de l'app Hevy.
+/// Reads the CSV export of the Hevy app sessions.
 public enum HevyCSV {
     public static let header = [
         "title", "start_time", "end_time", "description", "exercise_title", "superset_id", "exercise_notes", "set_index",
         "set_type", "weight_kg", "reps", "distance_km", "duration_seconds", "rpe"
     ]
 
-    /// L'en-tête doit contenir toutes les colonnes de `header`, dans n'importe quel ordre ; les colonnes en plus sont ignorées.
-    /// Un champ numérique vide vaut `nil` ; un champ illisible ou négatif, comme une ligne de longueur différente de l'en-tête,
-    /// fait échouer la lecture. Les décimaux s'écrivent avec un point ou une virgule ; `reps`, `set_index`, `superset_id` et
-    /// `duration_seconds` sont des entiers.
+    /// The header must contain all the columns of `header`, in any order; extra columns are ignored. An empty numeric field is
+    /// `nil`; an unreadable or negative field, like a line of a different length than the header, makes the read fail.
+    /// Decimals are written with a point or a comma; `reps`, `set_index`, `superset_id` and `duration_seconds` are integers.
     public static func rows(from data: Data, calendar: Calendar) throws -> [HevyRow] {
         guard let text = String(data: data, encoding: .utf8) else { throw HevyImportError.notHevyExport }
         let parsed = CSVReader.parse(text)
@@ -51,7 +50,7 @@ public enum HevyCSV {
             rpe: try fields.decimal("rpe"))
     }
 
-    /// Les champs d'un enregistrement, lus par nom de colonne.
+    /// The fields of a record, read by column name.
     private struct RecordFields {
         let record: CSVReader.Record
         let columns: Columns
@@ -65,7 +64,7 @@ public enum HevyCSV {
             return value.isEmpty ? nil : value
         }
 
-        /// Un entier positif ou nul ; `nil` si le champ est vide.
+        /// A positive or zero integer; `nil` if the field is empty.
         func integer(_ name: String) throws -> Int? {
             let value = text(name).trimmingCharacters(in: .whitespaces)
             if value.isEmpty { return nil }
@@ -75,7 +74,7 @@ public enum HevyCSV {
             return number
         }
 
-        /// Un décimal positif ou nul, avec un point ou une virgule ; `nil` si le champ est vide.
+        /// A positive or zero decimal, with a point or a comma; `nil` if the field is empty.
         func decimal(_ name: String) throws -> Double? {
             let value = text(name).trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
             if value.isEmpty { return nil }
@@ -98,7 +97,7 @@ public enum HevyCSV {
             HevyCSV.header.allSatisfy { indices[$0] != nil }
         }
 
-        /// Le champ de la colonne `name`, tel quel ; vide si la colonne n'existe pas.
+        /// The field of column `name`, as is; empty if the column does not exist.
         func value(_ name: String, in fields: [String]) -> String {
             guard let index = indices[name], fields.indices.contains(index) else { return "" }
             return fields[index]

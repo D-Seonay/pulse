@@ -3,13 +3,13 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// Le score est arrondi une seule fois, dans le moteur, avant la catégorie (#202) : ce qui s'affiche et ce qui décide de la
-/// séance sont le même nombre.
+/// The score is rounded only once, in the engine, before the category (#202): what is displayed and what decides the
+/// session are the same number.
 @Suite struct RecoveryScoreRoundingTests {
     let calculator = RecoveryCalculator(calendar: TestCalendar.paris)
     let day = TestCalendar.day(2026, 11, 20)
 
-    /// Les bornes de chaque catégorie : 89,5 s'affiche « 90 » et vaut donc optimal, 89,49 s'affiche « 89 » et reste normal.
+    /// The bounds of each category: 89.5 is displayed as « 90 » and so is optimal, 89.49 is displayed as « 89 » and stays normal.
     @Test(arguments: [
         (89.5, 90.0, RecoveryCategory.optimal), (89.49, 89.0, .normal),
         (64.6, 65.0, .normal), (64.5, 65.0, .normal), (64.49, 64.0, .moderateFatigue),
@@ -28,7 +28,7 @@ import Testing
         #expect(RecoveryScore.rounded(64.5) == 65)
     }
 
-    /// Quel que soit le matin, le score rendu est entier et sa catégorie est celle de ce nombre, avec ou sans ressenti.
+    /// Whatever the morning, the returned score is a whole number and its category is that of this number, with or without feeling.
     @Test func everyComputedScoreIsWholeAndMatchesItsCategory() throws {
         let history = (1...14).map { offset in
             NightSample(day: TestCalendar.shift(day, by: -offset), sdnnMs: offset.isMultiple(of: 2) ? 47 : 53, restingHeartRate: 52,
@@ -55,7 +55,7 @@ import Testing
         }
     }
 
-    /// Le score estimé du check-in est entier lui aussi.
+    /// The check-in's estimated score is a whole number too.
     @Test func theCheckInScoreIsWhole() {
         #expect(CheckInScorer.score(.init(sleep: 4, pain: 2, motivation: 1)) == 64) // 63,75
         #expect(CheckInScorer.score(.init(sleep: 2, pain: 3, motivation: 1)) == 53) // 52,5

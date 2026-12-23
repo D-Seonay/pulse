@@ -5,8 +5,8 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Les réponses de Siri et Raccourcis sur l'entraînement (issue #153) : 1RM estimé d'un exercice, records du mois, séances de
-/// la semaine.
+/// Siri and Shortcuts answers about training (issue #153): estimated 1RM of an exercise, records of the month, sessions of
+/// the week.
 struct TrainingShortcutTests {
     private let now = TestClock.date("2026-11-26T19:00")   // un jeudi
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -20,12 +20,12 @@ struct TrainingShortcutTests {
                               setID: UUID(), createdAt: date, updatedAt: date)
     }
 
-    /// Des records tous battus (aucun premier essai), comme les rend `RecordBook`.
+    /// Records all beaten (no first attempt), as `RecordBook` returns them.
     private func beaten(_ records: [PersonalRecord]) -> RecordBook.Result {
         RecordBook.Result(records: records, recordSetIDs: Set(records.compactMap(\.setID)))
     }
 
-    /// Une séance de musculation terminée avec une série de travail de `exercise`, `weightKg` × `reps`.
+    /// A finished strength session with one working set of `exercise`, `weightKg` × `reps`.
     private func lifting(_ day: String, _ exercise: ExerciseReference, _ name: String, _ weightKg: Double,
                          _ reps: Int) -> WorkoutSession {
         let date = TestClock.date(day)
@@ -41,7 +41,7 @@ struct TrainingShortcutTests {
                               updatedAt: date)
     }
 
-    // MARK: - Exercice désigné
+    // MARK: - Designated exercise
 
     @Test func anExerciseReferenceSurvivesItsShortcutIdentifier() {
         let user = ExerciseReference.user(id: UUID())
@@ -66,7 +66,7 @@ struct TrainingShortcutTests {
         #expect(found.allSatisfy { $0.name.folding(options: .diacriticInsensitive, locale: nil).lowercased().contains("developpe") })
     }
 
-    // MARK: - 1RM estimé
+    // MARK: - Estimated 1RM
 
     @Test func theEstimatedOneRepMaxIsTheBestOneWithItsDate() {
         let records = [record(bench, "Bench", .estimatedOneRepMax, 90, on: "2026-10-02T18:00"),
@@ -87,7 +87,7 @@ struct TrainingShortcutTests {
                 """)
     }
 
-    // MARK: - Records du mois
+    // MARK: - Records of the month
 
     @Test func theRecordsOfTheMonthAreCountedAndNamed() {
         let records = [record(bench, "Développé couché", .estimatedOneRepMax, 92.5, on: "2026-11-20T18:00"),
@@ -115,16 +115,16 @@ struct TrainingShortcutTests {
     }
 
     @Test func firstTimesAreNotRecordsOfTheMonth() {
-        // Cinq exercices faits pour la première fois ce mois-ci : leurs premières valeurs fondent les records (charge max, 1RM)
-        // sans en battre aucun. Le récap de fin de séance n'en annonce pas, Siri non plus.
+        // Five exercises done for the first time this month: their first values set the records (max load, 1RM)
+        // without beating any. The end-of-session recap announces none, nor does Siri.
         let firsts = (1...5).map { index in
             lifting("2026-11-0\(index)T18:00", .content(id: "exercise-\(index)"), "Exercice \(index)", 50, 8)
         }
         let external: (ExerciseReference) -> LoadKind = { _ in .external }
         #expect(TrainingShortcut.monthRecords(sessions: firsts, loadKind: external, now: now, calendar: TestClock.calendar)
                 == "Pas encore de record ce mois-ci.")
-        // Le développé couché, déjà fait en octobre, monte à 85 kg : la série bat la charge max et le 1RM estimé, deux records
-        // comme dans le récap.
+        // The bench press, already done in October, goes up to 85 kg: the set beats the max load and the estimated 1RM, two records
+        // as in the recap.
         let bench = [lifting("2026-10-20T18:00", self.bench, "Développé couché", 80, 5),
                      lifting("2026-11-20T18:00", self.bench, "Développé couché", 85, 5)]
         let reply = TrainingShortcut.monthRecords(sessions: firsts + bench, loadKind: external, now: now,
@@ -134,9 +134,9 @@ struct TrainingShortcutTests {
         #expect(!reply.contains("Exercice"))
     }
 
-    // MARK: - Exercice inconnu
+    // MARK: - Unknown exercise
 
-    /// Le raccourci ne lit plus tout l'historique (#214) : les séances des exercices du mois donnent la même phrase.
+    /// The shortcut no longer reads the whole history (#214): the sessions of the month's exercises give the same sentence.
     @Test func theSessionsOfTheMonthsExercisesGiveTheSameRecords() async throws {
         let memory = InMemoryWorkoutRepository()
         let reads = ReadCountingWorkoutRepository(inner: memory)
@@ -144,7 +144,7 @@ struct TrainingShortcutTests {
             lifting("2026-08-03T18:00", bench, "Développé couché", 60, 5), lifting("2026-08-05T18:00", squat, "Squat", 100, 5),
             lifting("2026-09-10T18:00", pullUp, "Tractions", 0, 8), lifting("2026-10-12T18:00", squat, "Squat", 140, 5),
             lifting("2026-11-03T18:00", bench, "Développé couché", 62.5, 5), lifting("2026-11-10T18:00", pullUp, "Tractions", 0, 10),
-            // Égalé, puis battu ; une séance du mois d'un exercice jamais fait avant ; une séance d'après « maintenant ».
+            // Equaled, then beaten; a session of the month for an exercise never done before; a session after « maintenant ».
             lifting("2026-11-17T18:00", bench, "Développé couché", 62.5, 5), lifting("2026-11-24T18:00", bench, "Développé couché", 65, 5),
             lifting("2026-11-25T18:00", .content(id: "pec-deck-machine"), "Écarté", 40, 10),
             lifting("2026-11-27T18:00", bench, "Développé couché", 80, 5)
@@ -163,7 +163,7 @@ struct TrainingShortcutTests {
                                                  calendar: TestClock.calendar), "\(moment)")
         }
         let november = try await TrainingShortcut.monthRecordSessions(in: reads, now: now, calendar: TestClock.calendar)
-        // Le squat, absent de novembre, n'est pas lu.
+        // The squat, absent from November, is not read.
         #expect(november.count == 7 && !november.contains { $0.sets.contains { $0.exercise == squat } })
         #expect(TrainingShortcut.monthRecords(sessions: november, loadKind: directory.loadKind(of:), now: now,
                                               calendar: TestClock.calendar).hasPrefix("5 records ce mois-ci"))
@@ -173,10 +173,10 @@ struct TrainingShortcutTests {
         #expect(TrainingShortcut.unknownExercise == "Cet exercice n'est plus dans Pulse.")
     }
 
-    // MARK: - Séances de la semaine
+    // MARK: - Sessions of the week
 
     @Test func theWeekCountsFinishedSessionsByKind() {
-        // Lundi 23 au dimanche 29 novembre : la séance du dimanche 22 et celle abandonnée ne comptent pas.
+        // Monday the 23rd to Sunday the 29th of November: the session of Sunday the 22nd and the abandoned one do not count.
         let sessions = [session("2026-11-22T10:00"), session("2026-11-23T18:00"), session("2026-11-24T07:00", .run),
                         session("2026-11-25T18:00"), session("2026-11-26T12:00", status: .abandoned)]
         #expect(TrainingShortcut.weekSessions(sessions, now: now, calendar: TestClock.calendar)
@@ -191,7 +191,7 @@ struct TrainingShortcutTests {
         #expect(TrainingShortcut.weekSessions([], now: now, calendar: TestClock.calendar) == "Pas encore de séance cette semaine.")
     }
 
-    /// Sur un iPhone américain (semaine du dimanche), la semaine reste celle du Planning : du lundi au dimanche (#281).
+    /// On a US iPhone (week starting Sunday), the week stays the Planning's: Monday to Sunday (#281).
     @Test func theWeekRunsFromMondayToSundayWhateverTheLocale() throws {
         var sundayFirst = TestClock.calendar
         sundayFirst.firstWeekday = 1

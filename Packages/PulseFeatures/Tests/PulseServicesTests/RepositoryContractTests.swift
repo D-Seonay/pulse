@@ -3,7 +3,7 @@ import PulseRepositoryContracts
 import PulseServices
 import Testing
 
-/// Les doublures en mémoire suivent le contrat que les vrais dépôts SwiftData suivent aussi (#216, `RepositoryContract`).
+/// The in-memory fakes follow the contract that the real SwiftData repositories also follow (#216, `RepositoryContract`).
 struct RepositoryContractTests {
     @Test func theInMemoryDoublesFollowTheSharedContract() async throws {
         #expect(try await RepositoryContract.userExercises(InMemoryUserExerciseRepository()) == [])

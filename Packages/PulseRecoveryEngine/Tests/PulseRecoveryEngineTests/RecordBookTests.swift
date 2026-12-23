@@ -36,7 +36,7 @@ struct RecordBookTests {
         #expect(result.recordSetIDs.isEmpty)
         #expect(Set(result.records.map(\.kind)) == [.maxWeight, .estimatedOneRepMax])
         #expect(result.records.first { $0.kind == .maxWeight }?.value == 70)
-        // 60 × 12 (86,4) estime plus haut que 70 × 5 (78,75).
+        // 60 × 12 (86.4) estimates higher than 70 × 5 (78.75).
         #expect(result.records.first { $0.kind == .estimatedOneRepMax }?.value == OneRepMax.brzycki(weightKg: 60, reps: 12))
         #expect(result.records.first { $0.kind == .estimatedOneRepMax }?.weightKg == 60)
     }
@@ -127,8 +127,8 @@ struct RecordBookTests {
         #expect(result.recordSetIDs.isEmpty)
     }
 
-    /// 150 lb saisies au clavier (68,0389 kg) et 150 lb proposées par le moteur (68,04 kg, au centième) sont la même charge
-    /// (issue #196) : ni record de charge, ni record de 1RM d'un gramme, et les répétitions se comparent entre elles.
+    /// 150 lb typed on the keyboard (68.0389 kg) and 150 lb proposed by the engine (68.04 kg, to the hundredth) are the same
+    /// load (issue #196): no load record, no one-gram 1RM record, and the reps compare with each other.
     @Test func aLoadStoredToTheCentIsTheSameLoadAsTheTypedOne() {
         let typed = 150 / 2.204_622_621_848_776
         let rounded = 68.04

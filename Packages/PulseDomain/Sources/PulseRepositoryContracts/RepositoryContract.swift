@@ -1,10 +1,10 @@
 import Foundation
 import PulseDomain
 
-/// Tests seulement (#216). Les mêmes vérifications pour un vrai dépôt SwiftData et pour sa doublure en mémoire : chaque
-/// fonction part d'un dépôt vide et rend les écarts constatés, aucun quand le dépôt suit le contrat. Elles ne lisent pas
-/// `updatedAt` : le vrai dépôt y pose l'heure de l'écriture, la doublure garde celui qu'on lui donne, pour que les tests des
-/// services le comparent à leur horloge.
+/// Tests only (#216). The same checks for a real SwiftData repository and its in-memory fake: each function starts from
+/// an empty repository and returns the differences found, none when the repository follows the contract. They do not
+/// read `updatedAt`: the real repository sets the write time there, the fake keeps the one it is given, so that the
+/// service tests compare it to their clock.
 public enum RepositoryContract {
     private static let t0 = Date(timeIntervalSince1970: 1_794_700_000)
     private static let day: TimeInterval = 86_400
@@ -21,8 +21,8 @@ public enum RepositoryContract {
         }
     }
 
-    /// Exercices perso : tri par nom (comme le Finder, sans casse ni accents) puis par date de création, archives filtrées,
-    /// suppression qui retire l'exercice, réécriture qui le remet.
+    /// Custom exercises: sort by name (like Finder, ignoring case and accents) then by creation date, archived ones
+    /// filtered, deletion that removes the exercise, rewrite that brings it back.
     public static func userExercises(_ repository: any UserExerciseRepository) async throws -> [String] {
         var report = Report()
         func exercise(_ name: String, created: Double, archived: Bool = false) -> UserExercise {
@@ -30,7 +30,7 @@ public enum RepositoryContract {
                          region: .upper, isUnilateral: false, defaultIncrementKg: 2.5, defaultRestSeconds: 90, isArchived: archived,
                          createdAt: t0.addingTimeInterval(created), updatedAt: t0)
         }
-        // Créés dans l'ordre inverse des noms : un tri par date d'abord les rendrait à l'envers.
+        // Created in the reverse order of the names: a sort by date first would return them backwards.
         let zercher = exercise("Zercher", created: 0)
         let bench10 = exercise("Banc 10", created: 1)
         let bench2 = exercise("Banc 2", created: 2)
@@ -58,8 +58,8 @@ public enum RepositoryContract {
         return report.violations
     }
 
-    /// Séances : tri par début puis création, bornes `[from, to)`, suppression, réécriture, lecture par exercice et début de
-    /// l'historique.
+    /// Sessions: sort by start then creation, `[from, to)` bounds, deletion, rewrite, read by exercise and start of the
+    /// history.
     public static func workouts(_ repository: any WorkoutRepository) async throws -> [String] {
         var report = Report()
         let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -107,7 +107,7 @@ public enum RepositoryContract {
         return report.violations
     }
 
-    /// Compléments et prises : tris, archives, fenêtre des prises, suppressions.
+    /// Supplements and intakes: sorts, archives, intake window, deletions.
     public static func supplements(_ repository: any SupplementRepository) async throws -> [String] {
         var report = Report()
         func supplement(_ name: String, order: Int, created: Double, archived: Bool = false) -> Supplement {
@@ -144,8 +144,8 @@ public enum RepositoryContract {
         return report.violations
     }
 
-    /// Records : du plus récent au plus ancien, filtre par exercice, suppression, remplacement entier ou limité à des exercices
-    /// (un record de même série, type et charge garde son identifiant).
+    /// Records: newest to oldest, filter by exercise, deletion, full replacement or limited to some exercises (a record with
+    /// the same set, type and load keeps its identifier).
     public static func personalRecords(_ repository: any PersonalRecordRepository) async throws -> [String] {
         var report = Report()
         let bench = ExerciseReference.content(id: "bench-press-barbell")
@@ -179,14 +179,14 @@ public enum RepositoryContract {
         return report.violations
     }
 
-    /// Douleurs (#245) : de la plus récente à la plus ancienne (début), réécriture qui remplace l'épisode du même identifiant,
-    /// suppression qui le retire, identifiant inconnu sans effet.
+    /// Pains (#245): newest to oldest (start), rewrite that replaces the episode with the same identifier, deletion that
+    /// removes it, unknown identifier with no effect.
     public static func painEpisodes(_ repository: any PainEpisodeRepository) async throws -> [String] {
         var report = Report()
         func episode(_ area: PainArea, started offset: Double) -> PainEpisode {
             PainEpisode(area: area, intensity: .pain, startedAt: t0.addingTimeInterval(offset * day), createdAt: t0, updatedAt: t0)
         }
-        // Enregistrés dans le désordre : seul le tri par début les rend dans l'ordre.
+        // Saved out of order: only the sort by start returns them in order.
         let knee = episode(.knees, started: 1)
         let shoulder = episode(.shoulders, started: 5)
         let back = episode(.lowerBack, started: 3)

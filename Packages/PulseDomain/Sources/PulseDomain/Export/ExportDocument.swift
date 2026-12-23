@@ -1,6 +1,6 @@
 import Foundation
 
-/// Unités de l'export, rappelées en tête de fichier.
+/// Export units, repeated at the top of the file.
 public struct ExportUnits: Sendable, Equatable, Codable {
     public var weight = "kg"
     public var distance = "m"
@@ -10,7 +10,7 @@ public struct ExportUnits: Sendable, Equatable, Codable {
     public init() {}
 }
 
-/// Le fichier JSON d'export entier (spec M2 §6.1). Les champs reprennent exactement ceux des entités.
+/// The whole JSON export file (spec M2 §6.1). The fields match those of the entities exactly.
 public struct ExportDocument: Sendable, Equatable, Codable {
     public var format = "pulse-export"
     public var formatVersion = 1
@@ -25,22 +25,22 @@ public struct ExportDocument: Sendable, Equatable, Codable {
     public var userExercises: [UserExercise]
     public var exerciseSettings: [ExerciseSettings]
     public var workoutSessions: [WorkoutSession]
-    /// Tracé simplifié, temps par km et dénivelé des courses enregistrées par Pulse.
+    /// Simplified track, time per km and elevation of the runs recorded by Pulse.
     public var runTracks: [RunTrack]
-    /// Les photos vivantes des séances, sans leurs octets : les images ne partent que dans l'archive CSV.
+    /// The live photos of sessions, without their bytes: images only go in the CSV archive.
     public var sessionPhotos: [SessionPhoto]
     public var scheduledDays: [ScheduledDay]
     public var dailyRecoveries: [DailyRecovery]
     public var checkIns: [CheckIn]
-    /// Les tags et la note du soir, une entrée par jour civil (issue #139).
+    /// The tags and the evening note, one entry per civil day (issue #139).
     public var journalEntries: [JournalEntry]
-    /// Les douleurs signalées en cours d'année, actives et guéries (#245).
+    /// The pains reported during the year, active and healed (#245).
     public var painEpisodes: [PainEpisode]
     public var supplements: [Supplement]
     public var supplementIntakes: [SupplementIntake]
     public var bodyMeasurements: [BodyMeasurement]
     public var personalRecords: [PersonalRecord]
-    /// Nom français de chaque exercice du contenu référencé, pour lire le fichier sans le bundle.
+    /// French name of each referenced content exercise, to read the file without the bundle.
     public var contentExercises: [String: String]
 
     public init(schemaVersion: Int, contentVersion: String, appVersion: String, exportedAt: Date, locale: String,
@@ -75,7 +75,7 @@ public struct ExportDocument: Sendable, Equatable, Codable {
         self.contentExercises = contentExercises
     }
 
-    /// Un document sans aucune donnée.
+    /// A document with no data.
     public static func empty(exportedAt: Date, appVersion: String, schemaVersion: Int, contentVersion: String,
                              locale: String) -> ExportDocument {
         ExportDocument(schemaVersion: schemaVersion, contentVersion: contentVersion, appVersion: appVersion, exportedAt: exportedAt,
@@ -86,7 +86,7 @@ public struct ExportDocument: Sendable, Equatable, Codable {
     }
 }
 
-/// Enveloppe un formateur ISO 8601 que l'init configure puis ne modifie plus, d'où `@unchecked Sendable`.
+/// Wraps an ISO 8601 formatter that the init configures and then never modifies, hence `@unchecked Sendable`.
 private struct ISODateFormatter: @unchecked Sendable {
     private let formatter: ISO8601DateFormatter
 
@@ -100,7 +100,7 @@ private struct ISODateFormatter: @unchecked Sendable {
     func date(from text: String) -> Date? { formatter.date(from: text) }
 }
 
-/// Encodage et décodage de l'export : clés triées, indenté, dates ISO 8601 avec décalage horaire.
+/// Export encoding and decoding: sorted keys, indented, ISO 8601 dates with time zone offset.
 public enum ExportCoding {
     public static func encoder(timeZone: TimeZone = .current) -> JSONEncoder {
         let formatter = ISODateFormatter(timeZone: timeZone)

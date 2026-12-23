@@ -1,14 +1,14 @@
 import SwiftData
 
-/// Troisième version (M4) : réglages par exercice, cibles par série, notes d'exercice, séries chronométrées,
-/// type de charge des exercices perso, dates des enfants ; tout optionnel ou avec valeur par défaut (migration légère).
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Third version (M4): per-exercise settings, per-set targets, exercise notes, timed sets,
+/// load type of custom exercises, children's dates; all optional or with a default value (lightweight migration).
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV3: VersionedSchema {
     public static let versionIdentifier = Schema.Version(3, 0, 0)
 
-    /// Les modèles synchronisés figés de la V4 (inchangés depuis la V3) et la liste locale figée en M8a : les trois modèles locaux
-    /// ajoutés en V4 n'en font pas partie.
+    /// The frozen synced models of V4 (unchanged since V3) and the local list frozen in M8a: the three local models
+    /// added in V4 are not part of it.
     public static var models: [any PersistentModel.Type] {
         PulseSchemaV4.syncedModels + [StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self]
     }

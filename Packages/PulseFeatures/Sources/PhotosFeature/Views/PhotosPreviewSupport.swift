@@ -7,16 +7,16 @@ import PulseServices
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// Des photos de séance pour les aperçus : un dépôt en mémoire garni d'images unies fabriquées à la volée.
+/// Session photos for the previews: an in-memory repository filled with plain images made on the fly.
 @MainActor
 enum PhotosPreviewSupport {
-    /// Un modèle vide, sur un dépôt en mémoire.
+    /// An empty model, on an in-memory repository.
     static func emptyModel() -> SessionPhotosModel {
         let service = SessionPhotoService(repository: InMemorySessionPhotoRepository(), timeZone: .current, now: { Date() })
         return SessionPhotosModel(service: service, sessionID: UUID(), calendar: .current)
     }
 
-    /// Un modèle qui se garnit de `count` photos dès qu'il existe.
+    /// A model that fills itself with `count` photos as soon as it exists.
     static func model(count: Int) -> SessionPhotosModel {
         let model = emptyModel()
         Task { await seed(model, count: count) }
@@ -27,7 +27,7 @@ enum PhotosPreviewSupport {
         await model.add((0..<count).map { jpeg(hue: Double($0) / 6) })
     }
 
-    /// Un JPEG uni de `width` × `height` pixels (120 × 90 par défaut).
+    /// A plain JPEG of `width` × `height` pixels (120 × 90 by default).
     static func jpeg(hue: Double, width: Int = 120, height: Int = 90) -> Data {
         guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
                                       space: CGColorSpaceCreateDeviceRGB(),
@@ -45,7 +45,7 @@ enum PhotosPreviewSupport {
     }
 }
 
-/// Garde le modèle de l'aperçu en `@State` : il ne survit pas à un corps recalculé.
+/// Keeps the preview model in `@State`: it does not survive a recomputed body.
 struct PhotosPreviewHost<Content: View>: View {
     @State private var model: SessionPhotosModel
     private let content: (SessionPhotosModel) -> Content

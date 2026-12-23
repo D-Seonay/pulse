@@ -22,7 +22,7 @@ struct ShortcutTextTests {
             == "Ton score de récupération est estimé à 58 sur 100 : fatigue modérée.")
     }
 
-    /// Le marqueur de calibration de l'accueil suit l'état ; un score estimé ne le dit pas.
+    /// The home screen's calibration marker follows the state; an estimated score does not say it.
     @Test func calibrationIsSaidWhenTheHomeScreenShowsIt() {
         #expect(ShortcutText.recoveryScore(recovery(64, .normal), calibration: "en calibration, 9 nuits")
             == "Ton score de récupération est de 64 sur 100 : forme normale, en calibration, 9 nuits.")
@@ -45,7 +45,7 @@ struct ShortcutTextTests {
         #expect(ShortcutText.todaysRecovery([yesterday, latest, early], now: morning, calendar: TestClock.calendar) == latest)
     }
 
-    // MARK: - Compléments
+    // MARK: - Supplements
 
     @Test func supplementRepliesSayWhatHappened() {
         #expect(ShortcutText.supplement(.taken, name: "Créatine") == "C'est noté : prise de Créatine cochée pour aujourd'hui.")
@@ -80,7 +80,7 @@ struct ShortcutTextTests {
         #expect(SupplementShortcut.matching("  ", in: supplements).count == 3)
     }
 
-    /// Un nom très court n'est pas cherché dans la phrase entière : « D » ne répond pas à « magnésium ».
+    /// A very short name is not searched for in the whole sentence: « D » does not answer to « magnésium ».
     @Test func aVeryShortNameIsOnlyMatchedByItsOwnLetters() {
         let supplements = [Fixture.supplement("D"), Fixture.supplement("B6"), Fixture.supplement("Magnésium")]
 
@@ -89,7 +89,7 @@ struct ShortcutTextTests {
         #expect(SupplementShortcut.matching("b6", in: supplements).map(\.name) == ["B6"])
     }
 
-    /// Un raccourci enregistré avant l'archivage se résout encore, puis refuse la prise.
+    /// A shortcut saved before archiving still resolves, then refuses the intake.
     @Test func anArchivedSupplementResolvesButIsRefused() {
         let creatine = Fixture.supplement("Créatine")
         var zinc = Fixture.supplement("Zinc")

@@ -2,35 +2,35 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Un nom d'exercice de l'export, avec ce qu'il devient à l'import.
+/// An exercise name from the export, with what it becomes at import.
 public struct HevyNameSummary: Sendable, Equatable, Identifiable {
     public let name: String
-    /// Le nombre de séances à importer qui le contiennent.
+    /// The number of sessions to import that contain it.
     public let sessionCount: Int
-    /// Le nombre de séries à importer qui le portent.
+    /// The number of sets to import that carry it.
     public let setCount: Int
-    /// Toutes ses séries n'ont ni charge ni répétitions mais une durée ou une distance.
+    /// All its sets have neither load nor reps but a duration or a distance.
     public let isCardio: Bool
-    /// Le nom figure dans la table de correspondance du contenu (indépendamment du choix retenu).
+    /// The name is in the content mapping table (regardless of the choice kept).
     public let isSure: Bool
     public let choice: HevyMappingChoice
 
     public var id: String { name }
 }
 
-/// Ce que l'import va faire : séances nouvelles, doublons écartés, cardio, et le choix proposé pour chaque nom d'exercice.
+/// What the import will do: new sessions, duplicates discarded, cardio, and the proposed choice for each exercise name.
 public struct HevyImportPreview: Sendable, Equatable {
     public let newWorkouts: [HevyWorkout]
     public let duplicateCount: Int
-    /// Les séances nouvelles de cardio seul (aucune ligne chargée ni répétée) : elles ne sont pas importées (spec M4 §13.2).
+    /// The new cardio-only sessions (no row with a load or reps): they are not imported (spec M4 §13.2).
     public let cardioOnlyWorkoutCount: Int
-    /// Les lignes de cardio des séances nouvelles.
+    /// The cardio rows of the new sessions.
     public let cardioSetCount: Int
-    /// Du début de la première séance nouvelle au début de la dernière ; `nil` sans séance nouvelle.
+    /// From the start of the first new session to the start of the last; `nil` without a new session.
     public let period: ClosedRange<Date>?
     public let names: [HevyNameSummary]
-    /// Les séances en base reconnues comme l'import d'une séance de l'export : l'import ne les compte pas une seconde fois
-    /// quand il revérifie les doublons (`HevyDuplicates`).
+    /// The sessions in the database recognized as the import of an export session: the import does not count them a second time
+    /// when it rechecks duplicates (`HevyDuplicates`).
     let matchedSessionIDs: Set<UUID>
 }
 
@@ -55,13 +55,13 @@ public enum HevyImportPlanner {
             matchedSessionIDs: Set(matches.compactMap { $0 }))
     }
 
-    /// Une ligne de cardio : ni charge ni répétitions, mais une durée ou une distance.
+    /// A cardio row: neither load nor reps, but a duration or a distance.
     private static func isCardioRow(_ row: HevyRow) -> Bool {
         (row.weightKg ?? 0) <= 0 && (row.reps ?? 0) <= 0 && ((row.durationSeconds ?? 0) > 0 || (row.distanceKm ?? 0) > 0)
     }
 
-    /// Une séance de cardio seul : aucune ligne chargée ni répétée, et au moins une ligne de cardio. Une séance aux lignes toutes
-    /// vides n'en est pas une : elle reste à importer, et l'import la compte parmi les séances sans exercice retenu.
+    /// A cardio-only session: no row with a load or reps, and at least one cardio row. A session whose rows are all empty is
+    /// not one: it stays to import, and the import counts it among the sessions without a kept exercise.
     private static func isCardioOnly(_ workout: HevyWorkout) -> Bool {
         let rows = workout.exercises.flatMap(\.sets)
         return rows.allSatisfy { (row: HevyRow) in (row.weightKg ?? 0) <= 0 && (row.reps ?? 0) <= 0 } && rows.contains(where: isCardioRow)
@@ -93,13 +93,13 @@ public enum HevyImportPlanner {
         let userExercises: [UserExercise]
         let remembered: [String: HevyMappingChoice]
 
-        /// L'exercice du contenu que la table associe au nom, s'il existe et n'est pas retiré.
+        /// The content exercise that the table maps to the name, if it exists and is not removed.
         func sureContentID(forHevyName name: String) -> String? {
             library.exerciseID(forHevyName: name).flatMap { isLive(contentID: $0) ? $0 : nil }
         }
 
-        /// Dans l'ordre : le choix mémorisé s'il désigne encore un exercice, la correspondance sûre, l'exercice perso de même nom
-        /// replié, `.ignore` pour le cardio, sinon la création d'un exercice deviné.
+        /// In order: the remembered choice if it still designates an exercise, the sure match, the custom exercise of the same
+        /// folded name, `.ignore` for cardio, otherwise the creation of a guessed exercise.
         func choice(for name: String, sureContentID: String?, isCardio: Bool) -> HevyMappingChoice {
             if let choice = remembered[name], stands(choice) { return choice }
             if let sureContentID { return .content(id: sureContentID) }
@@ -114,7 +114,7 @@ public enum HevyImportPlanner {
             library.exercise(id: contentID).map { !$0.retired } ?? false
         }
 
-        /// Un exercice perso archivé compte : il existe encore.
+        /// An archived custom exercise counts: it still exists.
         private func stands(_ choice: HevyMappingChoice) -> Bool {
             switch choice {
             case .content(let id): isLive(contentID: id)

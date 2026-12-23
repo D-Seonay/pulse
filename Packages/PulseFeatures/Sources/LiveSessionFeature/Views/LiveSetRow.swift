@@ -3,20 +3,20 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Une série : le numéro (son menu change le type), le précédent, la charge, les répétitions (ou secondes), le RPE et la coche.
-/// Une machine de cardio n'a pas de charge : la durée, puis la distance.
-/// Les cibles font 56 pt de haut et au moins 44 de large. Dès `xLarge`, la ligne passe sur deux lignes et chaque cellule
-/// porte son titre.
+/// A set: the number (its menu changes the type), the previous, the load, the reps (or seconds), the RPE and the checkmark.
+/// A cardio machine has no load: the duration, then the distance.
+/// The targets are 56 pt high and at least 44 wide. From `xLarge`, the row goes onto two lines and each cell
+/// carries its title.
 struct LiveSetRow: View {
-    /// La hauteur d'un bouton plein : une ligne de série se touche aussi sûrement qu'un bouton.
+    /// The height of a filled button: a set row is touched as surely as a button.
     static let targetHeight: CGFloat = PulseMetrics.minButtonHeight
-    /// Les largeurs des colonnes à la taille de texte par défaut, que l'en-tête des colonnes reprend ; elles suivent la taille
-    /// du texte. Le précédent prend le reste.
+    /// The column widths at the default text size, which the column header reuses; they follow the text size.
+    /// The previous one takes the rest.
     static let badgeWidth: CGFloat = 44
     static let weightWidth: CGFloat = 64
     static let valueWidth: CGFloat = 56
     static let rpeWidth: CGFloat = 48
-    /// La marge de la ligne : 8 et non 12, pour que la pastille du type garde 44 pt de large.
+    /// The row's margin: 8 and not 12, so that the type badge keeps 44 pt of width.
     static let horizontalPadding: CGFloat = 8
 
     let model: LiveSessionModel
@@ -24,10 +24,10 @@ struct LiveSetRow: View {
     let exerciseIndex: Int
     let set: LiveSet
     let index: Int
-    /// La série à faire maintenant (la suivante de la séance) : sa ligne est éclairée et son numéro passe en pastille.
+    /// The set to do now (the session's next one): its row is lit and its number becomes a badge.
     var isUpcoming = false
     @Binding var rpeSet: UUID?
-    /// Compte les validations de la série : chacune fait jaillir l'anneau de la coche et passer un voile sur la ligne.
+    /// Counts the set's validations: each one makes the checkmark's ring burst out and a veil pass over the row.
     @State private var validations = 0
     @ScaledMetric(relativeTo: .title2) private var weightWidth = LiveSetRow.weightWidth
     @ScaledMetric(relativeTo: .title2) private var valueWidth = LiveSetRow.valueWidth
@@ -76,7 +76,7 @@ struct LiveSetRow: View {
         .onChange(of: isDone) { _, done in
             if done { validations += 1 }
         }
-        // Le rotor « Conteneurs » annonce la série en entier ; à l'intérieur, chaque cellule dit sa valeur.
+        // The « Conteneurs » rotor announces the whole set; inside, each cell says its value.
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Self.accessibilityText(for: set, index: index, loadKind: exercise.loadKind,
                                                    tracksDuration: exercise.tracksDuration,
@@ -84,12 +84,12 @@ struct LiveSetRow: View {
                                                    reachesLongTermGoal: reachesLongTermGoal))
     }
 
-    /// Vrai pour la série qui atteint pour la première fois l'objectif à long terme de l'exercice (issue #150).
+    /// True for the set that reaches the exercise's long-term goal for the first time (issue #150).
     private var reachesLongTermGoal: Bool {
         exercise.longTermGoal != nil && model.session.longTermGoalSetIDs.contains(set.id)
     }
 
-    /// Une cellule et son titre visible, au-dessus, quand la ligne passe sur deux lignes. Le titre est muet : la cellule le dit.
+    /// A cell and its visible title, above it, when the row goes onto two lines. The title is mute: the cell says it.
     private func titled(_ title: String, @ViewBuilder cell: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: PulseSpacing.xxs) {
             Text(title)
@@ -106,8 +106,8 @@ struct LiveSetRow: View {
         self.set.completedAt != nil
     }
 
-    /// Le fond de la ligne, en retrait de la carte : un lavis d'encre une fois validée, un peu plus marqué et cerné pour la
-    /// série à faire ; le voile de la validation passe par-dessus.
+    /// The row background, inset from the card: an ink wash once validated, a bit stronger and outlined for the set to
+    /// do; the validation veil passes over it.
     private var rowBackground: some View {
         let shape = RoundedRectangle(cornerRadius: PulseMetrics.radiusTiny, style: .continuous)
         return shape
@@ -123,7 +123,7 @@ struct LiveSetRow: View {
         exercise.tracksDuration ? .duration : .reps
     }
 
-    // MARK: Numéro et précédent
+    // MARK: Number and previous
 
     private var typeMenu: some View {
         Menu {
@@ -145,12 +145,12 @@ struct LiveSetRow: View {
                 .frame(minWidth: 30, minHeight: 30)
                 .background(PulsePalette.text.opacity(isUpcoming ? 1 : 0), in: Capsule())
                 .frame(width: Self.badgeWidth, height: Self.targetHeight)
-                // L'objectif du jour atteint : une pastille en coin, posée par-dessus, qui ne change pas la hauteur de la ligne.
+                // The day's goal reached: a badge in the corner, laid on top, that does not change the row height.
                 .overlay(alignment: .topTrailing) {
                     if exercise.reachesGoal(set) { goalMark }
                 }
-                // L'objectif à long terme atteint pour la première fois : un drapeau d'arrivée dans l'autre coin, lui aussi
-                // posé par-dessus.
+                // The long-term goal reached for the first time: a finish flag in the other corner, also
+                // laid on top.
                 .overlay(alignment: .bottomTrailing) {
                     if reachesLongTermGoal { longTermGoalMark }
                 }
@@ -158,15 +158,15 @@ struct LiveSetRow: View {
         }
         .accessibilityLabel(String(localized: "Type de la série \(index + 1)", bundle: .module))
         .accessibilityValue(Self.typeName(set.setType) ?? String(localized: "normale", bundle: .module))
-        // Le menu est aussi l'équivalent VoiceOver du balayage vers la gauche (issue #100) : l'indice le dit.
+        // The menu is also the VoiceOver equivalent of the swipe to the left (issue #100): the hint says so.
         .accessibilityHint(Self.typeMenuHint)
     }
 
-    /// 🎯 : la série validée atteint son objectif du jour. Dite par l'étiquette de la ligne, pas ici.
+    /// 🎯: the validated set reaches its day's goal. Said by the row's label, not here.
     private var goalMark: some View {
         Image(systemName: "target")
             .font(.caption2.weight(.bold))
-            // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
+            // Capped: the two marks fit in the 44 × 56 cell without overlapping at large text sizes.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(PulsePalette.ok)
             .padding(PulseSpacing.xxs)
@@ -176,12 +176,12 @@ struct LiveSetRow: View {
             .accessibilityHidden(true)
     }
 
-    /// 🏁 : la série atteint l'objectif à long terme de la fiche, pour la première fois. Un drapeau d'arrivée doré, en bas, pour
-    /// ne pas le confondre avec la cible de l'objectif du jour, en haut. Dit par l'étiquette de la ligne, pas ici.
+    /// 🏁: the set reaches the long-term goal of the detail screen, for the first time. A golden finish flag, at the bottom, so
+    /// as not to confuse it with the day's goal target, at the top. Said by the row's label, not here.
     private var longTermGoalMark: some View {
         Image(systemName: "flag.checkered")
             .font(.caption2.weight(.bold))
-            // Plafonnée : les deux marques tiennent dans la case de 44 × 56 sans se recouvrir aux grandes tailles de texte.
+            // Capped: the two marks fit in the 44 × 56 cell without overlapping at large text sizes.
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .foregroundStyle(PulsePalette.gold)
             .padding(PulseSpacing.xxs)
@@ -199,7 +199,7 @@ struct LiveSetRow: View {
         switch set.setType {
         case .working: PulsePalette.text2
         case .warmup: PulsePalette.warn
-        // Dégressive et à l'échec sont des techniques voulues, pas des alertes : l'encre pleine, la lettre les distingue (#331).
+        // Drop sets and failure sets are intended techniques, not alerts: full ink, the letter tells them apart (#331).
         case .drop, .failure: PulsePalette.text
         }
     }
@@ -215,7 +215,7 @@ struct LiveSetRow: View {
             .accessibilityLabel(Self.previousSpokenText(for: set))
     }
 
-    // MARK: Valeurs
+    // MARK: Values
 
     private var weightCell: some View {
         let kind = KeypadField.Kind.weight
@@ -231,7 +231,7 @@ struct LiveSetRow: View {
     private var valueCell: some View {
         let kind = valueKind
         let saved = exercise.tracksDuration ? set.durationSeconds : set.reps
-        // Une durée s'affiche en minutes et secondes, comme elle se tape : « 1:30 ».
+        // A duration is shown in minutes and seconds, as it is typed: « 1:30 ».
         let savedText = exercise.tracksDuration ? saved.map(KeypadInput.durationText(seconds:)) : saved.map(String.init)
         let shown = text(for: kind, saved: savedText ?? "\u{2013}")
         return ValueCell(
@@ -255,13 +255,13 @@ struct LiveSetRow: View {
         }
     }
 
-    /// Vrai tant que le repos court : sa fin atteinte (`reachedRestEnd`, observé) retire l'action « Passer le repos ».
+    /// True while the rest runs: reaching its end (`reachedRestEnd`, observed) removes the « Passer le repos » action.
     private var isRestRunning: Bool {
         guard let rest = model.session.rest, model.reachedRestEnd != rest.startedAt else { return false }
         return model.restRemaining(at: .now) != nil
     }
 
-    /// Une largeur qui suit le texte sur la ligne unique ; les cellules se partagent la ligne quand elle passe sur deux lignes.
+    /// A width that follows the text on a single line; the cells share the row when it goes onto two lines.
     private func width(_ scaled: CGFloat) -> CGFloat? {
         Self.usesStackedLayout(typeSize) ? nil : scaled
     }
@@ -270,19 +270,19 @@ struct LiveSetRow: View {
         KeypadField(exercise: exercise.id, set: set.id, kind: kind)
     }
 
-    /// Le champ que le clavier édite montre son tampon, virgule en attente comprise.
+    /// The field the keypad is editing shows its buffer, including a pending comma.
     private func text(for kind: KeypadField.Kind, saved: String) -> String {
         model.focus == field(kind) && !model.keypad.text.isEmpty ? KeypadInput.displayed(model.keypad.text) : saved
     }
 
-    // MARK: Coche
+    // MARK: Checkmark
 
     private var checkButton: some View {
         Button {
             Task { await model.tap(set: set.id) }
         } label: {
-            // Validée : une coche pleine sur un disque d'encre ; à faire : un cercle cerclé, estompé. Le glyphe change, pas que
-            // la couleur. La série à faire a une coche plus nette que les autres : c'est là que le pouce va.
+            // Validated: a solid checkmark on an ink disc; to do: a circled outline, faded. The glyph changes, not only
+            // the color. The set to do has a sharper checkmark than the others: that is where the thumb goes.
             Image(systemName: isDone ? "checkmark" : "checkmark.circle")
                 .font(isDone ? .title3.weight(.black) : .title2.weight(.regular))
                 .foregroundStyle(isDone ? PulsePalette.liveBackground : (isUpcoming ? PulsePalette.text : PulsePalette.muted))
@@ -290,7 +290,7 @@ struct LiveSetRow: View {
                 .frame(width: Self.targetHeight, height: Self.targetHeight)
                 .background(isDone ? PulsePalette.ok : PulsePalette.surface2, in: Circle())
                 .overlay(Circle().strokeBorder(PulsePalette.ink.opacity(isUpcoming && !isDone ? 0.35 : 0), lineWidth: 1.5))
-                // Une série validée s'allume : la lueur dit « fait » d'un coup d'œil, entre deux séries.
+                // A validated set lights up: the glow says « fait » at a glance, between two sets.
                 .shadow(color: isDone ? PulsePalette.ok.opacity(0.45) : .clear, radius: 10)
                 .validationRing(trigger: validations, color: PulsePalette.ok)
                 .scaleEffect(isDone ? 1 : 0.92)
@@ -302,7 +302,7 @@ struct LiveSetRow: View {
         .accessibilityHint(isDone ? String(localized: "Annule la validation de la série", bundle: .module)
                             : String(localized: "Valide la série", bundle: .module))
         .accessibilityIdentifier(LiveSessionIdentifiers.check(exercise: exerciseIndex, set: index))
-        // Le bandeau de repos est lu après toute la liste : on peut passer le repos depuis n'importe quelle coche.
+        // The rest banner is read after the whole list: the rest can be skipped from any checkmark.
         .accessibilityActions {
             if isRestRunning {
                 Button(String(localized: "Passer le repos", bundle: .module)) {
@@ -315,13 +315,13 @@ struct LiveSetRow: View {
 
 // MARK: - Distance
 
-// Hors du corps de la structure, qui touche la limite de longueur de SwiftLint.
+// Outside the structure body, which hits SwiftLint's length limit.
 extension LiveSetRow {
     var keypadHint: String {
         String(localized: "Ouvre le clavier", bundle: .module)
     }
 
-    /// La distance d'une série de cardio, à la place de la charge : jamais proposée, elle reste facultative.
+    /// The distance of a cardio set, in place of the load: never proposed, it stays optional.
     var distanceCell: some View {
         let kind = KeypadField.Kind.distance
         let saved = set.distanceMeters.map { PulseUnits.current.distanceNumber(meters: $0, maxFractionDigits: 2) }
@@ -334,7 +334,7 @@ extension LiveSetRow {
         ) { model.focus(field(kind)); rpeSet = nil }
     }
 
-    /// Le geste « ajuster » de VoiceOver sur un champ : le pas −/+ du clavier, sans l'ouvrir.
+    /// VoiceOver's « ajuster » gesture on a field: the keypad's −/+ step, without opening it.
     func adjuster(_ kind: KeypadField.Kind) -> (Bool) -> Void {
         let target = field(kind)
         return { up in Task { await model.adjust(target, up: up) } }

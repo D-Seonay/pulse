@@ -2,10 +2,10 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Convertit une séance de l'export Hevy en séance Pulse (spec M4 §13.2).
+/// Converts a session of the Hevy export into a Pulse session (spec M4 §13.2).
 public enum HevySessionBuilder {
-    /// `references` associe un nom d'exercice Hevy à l'exercice Pulse ; les noms absents sont ignorés, tout comme les lignes sans
-    /// charge, sans répétitions et sans durée. `nil` quand il ne reste aucune série.
+    /// `references` maps a Hevy exercise name to the Pulse exercise; absent names are ignored, as are rows without a load,
+    /// without reps and without a duration. `nil` when no set remains.
     public static func session(from workout: HevyWorkout, references: [String: ExerciseReference], directory: ExerciseDirectory,
                                now: Date) -> WorkoutSession? {
         var sets: [WorkoutSet] = []
@@ -24,8 +24,8 @@ public enum HevySessionBuilder {
             if let text = block.notes { notes.append(ExerciseNote(exercise: reference, text: text)) }
         }
         guard !sets.isEmpty else { return nil }
-        // L'export n'a pas de décalage horaire : autour du passage à l'heure d'hiver, la fin peut précéder le début. Elle est
-        // ramenée au début, pour que l'intervalle de la séance ne soit jamais inversé.
+        // The export has no time zone offset: around the change to winter time, the end can precede the start. It is brought
+        // back to the start, so that the session's interval is never inverted.
         let endedAt = max(workout.endedAt, workout.startedAt)
         return WorkoutSession(
             startedAt: workout.startedAt, endedAt: endedAt, kind: .strength, source: .hevy, status: .completed,
@@ -35,7 +35,7 @@ public enum HevySessionBuilder {
             createdAt: now, updatedAt: now)
     }
 
-    /// Une ligne que l'import garde : une charge, des répétitions ou une durée.
+    /// A row the import keeps: a load, reps or a duration.
     static func hasValues(_ row: HevyRow) -> Bool {
         (row.weightKg ?? 0) > 0 || (row.reps ?? 0) > 0 || (row.durationSeconds ?? 0) > 0
     }

@@ -3,9 +3,9 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// L'appareil photo du système (`UIImagePickerController`). Rend l'image prise, ou `nil` si on annule : l'encodage JPEG de
-/// l'original (12 Mpx) se fait plus tard, hors de l'acteur principal. La photo n'est pas enregistrée dans Photos : Pulse en garde
-/// seul une copie réduite.
+/// The system camera (`UIImagePickerController`). Returns the taken image, or `nil` on cancel: the JPEG encoding of
+/// the original (12 Mpx) happens later, off the main actor. The photo is not saved to Photos: Pulse only keeps
+/// a reduced copy.
 struct CameraPicker: UIViewControllerRepresentable {
     let onFinish: (UIImage?) -> Void
 
@@ -42,9 +42,9 @@ struct CameraPicker: UIViewControllerRepresentable {
     }
 }
 
-/// L'encodage d'une photo prise, hors de l'acteur principal.
+/// The encoding of a taken photo, off the main actor.
 enum CameraEncoding {
-    /// Le JPEG de l'image ; il garde l'orientation, que le service corrige à la lecture.
+    /// The JPEG of the image; it keeps the orientation, which the service corrects on read.
     @concurrent
     static func jpeg(_ image: UIImage) async -> Data? {
         image.jpegData(compressionQuality: 0.9)
@@ -53,10 +53,10 @@ enum CameraEncoding {
 #endif
 
 extension View {
-    /// Présente l'appareil photo en plein écran. `onCapture` reçoit un chargeur qui encode la photo prise hors de l'acteur
-    /// principal (pour `SessionPhotosModel.add(loading:)`). `onAppear` et `onDisappear` suivent l'appareil photo à l'écran : la
-    /// section Photos de corps le compte parmi ses écrans, sinon le plein écran, qui fait disparaître la liste en dessous, la
-    /// reverrouillerait. Sur Mac (les tests), l'appareil photo n'existe pas : rien ne s'affiche.
+    /// Presents the camera full screen. `onCapture` receives a loader that encodes the taken photo off the main
+    /// actor (for `SessionPhotosModel.add(loading:)`). `onAppear` and `onDisappear` track the camera on screen: the
+    /// Body photos section counts it among its screens, otherwise the full screen, which makes the list underneath disappear, would
+    /// relock it. On Mac (the tests), the camera does not exist: nothing is shown.
     @ViewBuilder
     func cameraCover(isPresented: Binding<Bool>, onAppear: @escaping () -> Void = {}, onDisappear: @escaping () -> Void = {},
                      onCapture: @escaping (@escaping @Sendable () async -> Data?) -> Void) -> some View {

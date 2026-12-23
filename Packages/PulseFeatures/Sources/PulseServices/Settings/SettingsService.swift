@@ -13,29 +13,29 @@ public enum SettingsError: Error, Equatable {
     case invalidBedtimeLead
 }
 
-/// Le seul point d'écriture des réglages du profil (spec M7 §15) : normalise, valide, n'écrit que si le profil a changé, puis prévient
-/// l'app pour qu'elle replanifie ce qui en dépend (notifications du matin, rappels de compléments, widgets).
+/// The single write point for the profile settings (spec M7 §15): normalizes, validates, writes only if the profile
+/// changed, then notifies the app so it reschedules what depends on it (morning notifications, supplement reminders, widgets).
 public struct SettingsService: Sendable {
     public static let restChoices = [60, 90, 120, 180]
     public static let heightRange = HeightLimits.centimeters
-    /// Minutes après minuit : de 6 h à 12 h.
+    /// Minutes after midnight: from 06:00 to 12:00.
     public static let deadlineRange = 360...720
-    /// Heure de réveil habituelle, en minutes après minuit : de 4 h à 12 h, par pas de 5 min.
+    /// Usual wake-up time, in minutes after midnight: from 04:00 to 12:00, in 5 min steps.
     public static let wakeRange = 240...720
     public static let wakeStepMinutes = 5
-    /// Avance du rappel de coucher sur l'heure de coucher visée, en minutes.
+    /// How far ahead of the target bedtime the bedtime reminder fires, in minutes.
     public static let bedtimeLeadChoices = [15, 30, 45, 60]
-    /// Durées d'objectif de sommeil proposées : de 6 h à 10 h par quarts d'heure.
+    /// Sleep goal durations offered: from 6 h to 10 h in quarter-hour steps.
     public static let sleepGoalChoices = Array(stride(from: SleepGoal.range.lowerBound, through: SleepGoal.range.upperBound,
                                                       by: SleepGoal.stepMinutes))
 
     private let profiles: any ProfileRepository
     private let now: @Sendable () -> Date
     private let onChange: @Sendable (UserProfile, UserProfile) async -> Void
-    /// Les mises à jour rapides de l'écran Réglages préviennent l'app dans l'ordre de leurs écritures.
+    /// Quick updates from the Settings screen notify the app in the order of their writes.
     private let queue = SerialTaskQueue()
 
-    /// `onChange(ancien, nouveau)` part après chaque écriture réussie ; c'est là que l'app replanifie.
+    /// `onChange(ancien, nouveau)` fires after each successful write; this is where the app reschedules.
     public init(profiles: any ProfileRepository, now: @escaping @Sendable () -> Date,
                 onChange: @escaping @Sendable (UserProfile, UserProfile) async -> Void) {
         self.profiles = profiles
@@ -48,11 +48,11 @@ public struct SettingsService: Sendable {
         return profile
     }
 
-    /// Applique `change` à une copie du profil, normalise, valide, et n'enregistre (avec `updatedAt = now()`) que si quelque chose a
-    /// changé. Une erreur de validation n'écrit rien et n'appelle rien ; un profil inchangé est rendu tel quel. Seuls les champs
-    /// modifiés sont validés : une valeur déjà stockée hors limites (une taille lue dans Santé) ne bloque pas un autre réglage.
-    /// Chaque appel s'exécute en entier (écriture, `onChange`) avant le suivant ; l'écriture passe par `ProfileRepository.update`,
-    /// donc une écriture d'ailleurs (poids, disques, programme actif) n'est ni écrasée ni perdue.
+    /// Applies `change` to a copy of the profile, normalizes, validates, and saves (with `updatedAt = now()`) only if something
+    /// changed. A validation error writes nothing and calls nothing; an unchanged profile is returned as is. Only the modified
+    /// fields are validated: a value already stored out of bounds (a height read from Health) does not block another setting.
+    /// Each call runs in full (write, `onChange`) before the next; the write goes through `ProfileRepository.update`,
+    /// so a write from elsewhere (weight, plates, active program) is neither overwritten nor lost.
     @discardableResult
     public func update(_ change: @escaping @Sendable (inout UserProfile) -> Void) async throws -> UserProfile {
         try await queue.run {
@@ -73,7 +73,7 @@ public struct SettingsService: Sendable {
         }
     }
 
-    /// Prénom rogné (vide : absent), disques positifs triés du plus lourd au plus léger, comme `ActiveSessionService.savePlates`.
+    /// First name trimmed (empty: absent), positive plates sorted from heaviest to lightest, like `ActiveSessionService.savePlates`.
     private static func normalize(_ profile: inout UserProfile) {
         if let name = profile.firstName?.trimmingCharacters(in: .whitespacesAndNewlines) {
             profile.firstName = name.isEmpty ? nil : name

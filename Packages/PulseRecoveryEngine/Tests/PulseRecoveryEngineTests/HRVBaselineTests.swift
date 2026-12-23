@@ -8,7 +8,7 @@ import Testing
 }
 
 @Test func baselineUsesMedianAndScaledMADOnLogValues() throws {
-    // ln des valeurs = 1, 2, 3, 4, 5 → médiane 3, écarts 2, 1, 0, 1, 2 → MAD 1, × 1,4826
+    // ln of the values = 1, 2, 3, 4, 5 → median 3, deviations 2, 1, 0, 1, 2 → MAD 1, × 1.4826
     let values = [1.0, 2.0, 3.0, 4.0, 5.0].map { exp($0) }
     let baseline = try #require(HRVBaseline(sdnnValuesMs: values))
     #expect(abs(baseline.center - 3.0) < 1e-9)
@@ -34,7 +34,7 @@ import Testing
     #expect(HRVBaseline(sdnnValuesMs: [0, 400, 50, 50, 50, 50, 50])?.nights == 5)
 }
 
-/// Une nuit aberrante parmi six : la médiane et le MAD ne bougent presque pas, là où une moyenne aurait glissé de 20 %.
+/// One outlier night among six: the median and the MAD barely move, where a mean would have shifted by 20%.
 @Test func oneOutlierNightBarelyMovesTheBaseline() throws {
     let steady: [Double] = [48, 50, 52, 49, 51, 50]
     let withOutlier = steady + [15]

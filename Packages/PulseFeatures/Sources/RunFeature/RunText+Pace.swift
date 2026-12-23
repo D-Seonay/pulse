@@ -3,11 +3,11 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-// L'allure cible (#244) : les annonces quand l'allure sort de la cible, et la fourchette sous les allures de l'écran de course.
-// Hors du corps de `RunText`, qui touche la limite de longueur de SwiftLint.
+// The target pace (#244): the announcements when the pace leaves the target, and the range under the paces of the run screen.
+// Outside the body of `RunText`, which hits SwiftLint's length limit.
 extension RunText {
-    /// « Ralentis, allure cible 6 minutes 10 à 6 minutes 40 par kilomètre. » sur une sortie facile ou longue ; « Trop rapide,
-    /// vise 4 minutes 50 à 5 minutes par kilomètre. » ou « Trop lent, … » pendant un effort de fractionné.
+    /// « Ralentis, allure cible 6 minutes 10 à 6 minutes 40 par kilomètre. » on an easy or long run; « Trop rapide,
+    /// vise 4 minutes 50 à 5 minutes par kilomètre. » or « Trop lent, … » during an intervals effort.
     static func paceAlertSpoken(_ alert: RunPaceAlert) -> String {
         switch alert {
         case .slowDown(let range):
@@ -24,14 +24,14 @@ extension RunText {
         PulseSpoken.paceRange(fastest: range.fastest, slowest: range.slowest)
     }
 
-    /// « cible 6:10–6:40 /km » sous les allures de l'écran de course ; « efforts 4:45–4:55 /km » pour un fractionné.
+    /// « cible 6:10–6:40 /km » under the paces of the run screen; « efforts 4:45–4:55 /km » for intervals.
     static func paceTargetLine(_ target: RunPaceTarget) -> String {
         let range = PulseUnits.current.paceRange(fastest: target.range.fastest, slowest: target.range.slowest)
         return target.kind == .effort ? String(localized: "efforts \(range)", bundle: .module)
             : String(localized: "cible \(range)", bundle: .module)
     }
 
-    /// « Allure cible, 6 minutes 10 à 6 minutes 40 par kilomètre » ; « Allure des efforts, … » pour un fractionné.
+    /// « Allure cible, 6 minutes 10 à 6 minutes 40 par kilomètre »; « Allure des efforts, … » for intervals.
     static func paceTargetSpoken(_ target: RunPaceTarget) -> String {
         let range = paceRangeSpoken(target.range)
         return target.kind == .effort ? String(localized: "Allure des efforts, \(range)", bundle: .module)

@@ -15,7 +15,7 @@ public final class StoredExerciseSettings {
     public var goalWeightKg: Double?
     public var goalReps: Int?
     public var goalSetAt: Date?
-    /// L'exercice est en favori : la bibliothèque le montre en tête (V19).
+    /// The exercise is a favorite: the library shows it first (V19).
     public var isFavorite: Bool = false
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
@@ -49,7 +49,7 @@ public final class StoredExerciseSettings {
                          isFavorite: isFavorite, createdAt: createdAt, updatedAt: updatedAt)
     }
 
-    /// L'objectif à long terme, s'il a ses trois champs (un appareil plus ancien les ignore).
+    /// The long-term goal, if it has its three fields (an older device ignores them).
     private var longTermGoal: LongTermGoal? {
         guard let goalWeightKg, let goalReps, let goalSetAt else { return nil }
         return LongTermGoal(weightKg: goalWeightKg, reps: goalReps, setAt: goalSetAt)

@@ -1,9 +1,9 @@
 import Foundation
 
-/// Le rappel du bilan de la semaine : une notification répétée chaque semaine, le même jour à la même heure locale, avec un
-/// titre et un corps déjà écrits.
+/// The weekly review reminder: a notification repeated every week, the same day at the same local time, with a
+/// title and a body already written.
 public struct WeekReviewReminder: Sendable, Equatable {
-    /// Le jour de la semaine au sens de `Calendar` : 1 pour dimanche.
+    /// The day of the week as `Calendar` defines it: 1 for Sunday.
     public var weekday: Int
     public var hour: Int
     public var minute: Int
@@ -19,13 +19,13 @@ public struct WeekReviewReminder: Sendable, Equatable {
     }
 }
 
-/// Planifie le rappel du bilan de la semaine. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules the weekly review reminder. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol WeekReviewReminderScheduling: Sendable {
-    /// Remplace le rappel en attente par celui-ci ; `nil` le retire.
+    /// Replaces the pending reminder with this one; `nil` removes it.
     func replaceWeekReviewReminder(with reminder: WeekReviewReminder?) async
 }
 
-/// Doublure qui garde le dernier rappel planifié et compte les remplacements.
+/// Fake that keeps the last scheduled reminder and counts replacements.
 public actor StubWeekReviewReminderScheduler: WeekReviewReminderScheduling {
     public private(set) var reminder: WeekReviewReminder?
     public private(set) var replaceCount = 0

@@ -2,19 +2,19 @@ import Foundation
 import PulseDomain
 
 extension ExerciseInfo {
-    /// La barre de l'exercice s'il se charge en disques (barre, barre EZ, trap bar reconnue) : `chosen`, sinon celle que son
-    /// matériel ou son nom laisse deviner, sinon l'olympique ; `nil` pour un exercice sans barre.
+    /// The exercise's bar if it is loaded with plates (barbell, EZ bar, recognized trap bar): `chosen`, otherwise the one its
+    /// equipment or name suggests, otherwise the Olympic bar; `nil` for an exercise without a bar.
     public func barType(chosen: BarType?) -> BarType? {
         guard BarType.usesBar(equipment: equipment, name: barText) else { return nil }
         return BarType.resolved(chosen: chosen, equipment: equipment, name: barText)
     }
 
-    /// La barre que l'exercice laisse deviner, sans choix retenu ; `nil` sans barre.
+    /// The bar the exercise suggests, with no choice kept; `nil` without a bar.
     public var guessedBarType: BarType? {
         barType(chosen: nil)
     }
 
-    /// Le nom français, le nom anglais et l'identifiant du contenu : « Curl pupitre barre EZ », « EZ-Bar Preacher Curl ».
+    /// The French name, the English name and the content identifier: « Curl pupitre barre EZ », « EZ-Bar Preacher Curl ».
     private var barText: String {
         [name, englishName, reference.contentID].compactMap(\.self).joined(separator: " ")
     }

@@ -5,8 +5,8 @@ import PulseServices
 @testable import SupplementsFeature
 import Testing
 
-/// Les textes dits des compléments : dose en toutes lettres, heure parlée, annonce d'une prise. Jamais « UI », « mg », « µg »
-/// ni « 8:00 ».
+/// The spoken supplement texts: dose spelled out, spoken time, intake announcement. Never « UI », « mg », « µg » or
+/// « 8:00 ».
 @MainActor
 struct SupplementsSpokenTests {
     private static let calendar: Calendar = {
@@ -176,7 +176,7 @@ struct SupplementsAnnouncementTests {
     }
 }
 
-/// Un dépôt en mémoire dont les prises échouent sur demande.
+/// An in-memory repository whose intakes fail on demand.
 actor FailingIntakeRepository: SupplementRepository {
     struct Failure: Error {}
 

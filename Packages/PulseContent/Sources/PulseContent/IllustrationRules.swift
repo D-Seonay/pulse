@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// Les règles des illustrations (#183) : chaque référence d'un exercice existe, chaque illustration sert, a un identifiant
-/// unique, une description en français et en anglais, et des poses plausibles (`PosePlausibility`).
+/// The illustration rules (#183): every reference of an exercise exists, every illustration is used, has a unique
+/// identifier, a description in French and in English, and plausible poses (`PosePlausibility`).
 enum IllustrationRules {
     static func issues(in library: ContentLibrary) -> [ContentIssue] {
         var issues: [ContentIssue] = []

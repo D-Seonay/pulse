@@ -4,7 +4,7 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Les textes du journal, du carnet et des écarts tags ↔ biométrie. Des fonctions pures.
+/// The texts of the journal, the log and the tag vs. biometrics gaps. Pure functions.
 enum JournalText {
     static func title(_ tag: JournalTag) -> String {
         habitTitle(tag) ?? stateTitle(tag)
@@ -31,7 +31,7 @@ enum JournalText {
         return parts.isEmpty ? String(localized: "Rien de noté", bundle: .module) : parts.joined(separator: " · ")
     }
 
-    /// Les habitudes du soir : alcool, stress, repas, caféine, écrans.
+    /// The evening habits: alcohol, stress, meal, caffeine, screens.
     private static func habitTitle(_ tag: JournalTag) -> String? {
         switch tag {
         case .alcohol: String(localized: "Alcool", bundle: .module)
@@ -43,7 +43,7 @@ enum JournalText {
         }
     }
 
-    /// L'état et le contexte : malade, voyage, sieste, courbatures, nuit dérangée, rien de particulier.
+    /// State and context: sick, travel, nap, soreness, disturbed night, nothing in particular.
     private static func stateTitle(_ tag: JournalTag) -> String {
         switch tag {
         case .sick: String(localized: "Malade", bundle: .module)
@@ -52,7 +52,7 @@ enum JournalText {
         case .soreness: String(localized: "Courbatures", bundle: .module)
         case .disturbedNight: String(localized: "Nuit dérangée", bundle: .module)
         case .nothing: String(localized: "Rien de particulier", bundle: .module)
-        // Jamais atteint : déjà nommés par `habitTitle`.
+        // Never reached: already named by `habitTitle`.
         case .alcohol, .stress, .lateMeal, .lateCaffeine, .lateScreen: habitTitle(tag) ?? ""
         }
     }
@@ -72,13 +72,13 @@ enum JournalText {
         }
     }
 
-    /// « 8 soirées », suivi de « détecté » pour un tag déduit des séances.
+    /// « 8 soirées », followed by « détecté » for a tag inferred from sessions.
     static func count(_ impact: TagImpact) -> String {
         guard case .detected = impact.factor else { return evenings(impact.taggedCount) }
         return String(localized: "\(evenings(impact.taggedCount)), détecté", bundle: .module)
     }
 
-    /// « Alcool, Stress » ; `nil` sans tag.
+    /// « Alcool, Stress »; `nil` without tags.
     static func list(_ tags: [JournalTag]) -> String? {
         tags.isEmpty ? nil : tags.map(title).joined(separator: ", ")
     }
@@ -89,14 +89,14 @@ enum JournalText {
             : String(localized: "\(String(count)) soirées", bundle: .module)
     }
 
-    /// « 14 % » : la valeur absolue de l'écart relatif, arrondie au pour cent (espace fine insécable en français, « 14% » en
-    /// anglais).
+    /// « 14 % »: the absolute value of the relative gap, rounded to the percent (narrow no-break space in French, « 14% » in
+    /// English).
     static func percent(_ relativeChange: Double) -> String {
         let value = Int((abs(relativeChange) * 100).rounded())
         return PulseLocale.isFrench() ? "\(value)\u{202F}%" : "\(value)%"
     }
 
-    /// « VFC 14 % plus basse », « Sommeil 6 % plus long » ; « VFC à peu près égale » sous 1 %.
+    /// « VFC 14 % plus basse », « Sommeil 6 % plus long »; « VFC à peu près égale » under 1%.
     static func effect(_ effect: TagImpactEffect) -> String {
         let value = percent(effect.relativeChange)
         guard Int((abs(effect.relativeChange) * 100).rounded()) != 0 else { return roughlyEqual(effect.metric) }
@@ -160,7 +160,7 @@ enum JournalText {
             """, bundle: .module)
     }
 
-    /// La phrase d'un tag : ses écarts nets (deux au plus), « peu d'effet », ou ce qu'il manque.
+    /// The sentence for a tag: its clear gaps (two at most), « peu d'effet », or what is missing.
     static func summary(_ impact: TagImpact) -> String {
         guard impact.hasEnoughData else {
             if impact.taggedCount >= TagImpactAnalyzer.minimumCount {
@@ -181,7 +181,7 @@ enum JournalText {
         }
     }
 
-    /// « Hier soir : alcool. En moyenne le lendemain : VFC 14 % plus basse (8 soirées). » : la ligne de l'écran « Pourquoi ».
+    /// « Hier soir : alcool. En moyenne le lendemain : VFC 14 % plus basse (8 soirées). »: the line of the « Pourquoi » screen.
     static func lastEvening(_ impact: TagImpact) -> String {
         let name = title(impact.factor).lowercasedFirst
         let effects = impact.notableEffects.prefix(2).map(effect).joined(separator: ", ")
@@ -198,7 +198,7 @@ enum JournalText {
         return day.formatted(style).capitalizedFirst
     }
 
-    /// « VFC 52 ms · FC 54 · Sommeil 7 h 30 » ; `nil` sans aucune valeur brute.
+    /// « VFC 52 ms · FC 54 · Sommeil 7 h 30 »; `nil` without any raw value.
     static func biometry(_ recovery: DailyRecovery) -> String? {
         var parts: [String] = []
         if let hrv = recovery.sdnnMs { parts.append(String(localized: "VFC \(String(Int(hrv.rounded()))) ms", bundle: .module)) }
@@ -211,14 +211,14 @@ enum JournalText {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// « Score 72, normal » pour la récupération du matin ; « estimé » quand il vient du check-in.
+    /// « Score 72, normal » for the morning recovery; « estimé » when it comes from the check-in.
     static func score(_ recovery: DailyRecovery) -> String {
         let value = String(Int(recovery.score.rounded()))
         return recovery.isEstimated ? String(localized: "Score \(value), estimé", bundle: .module)
             : String(localized: "Score \(value)", bundle: .module)
     }
 
-    /// « Push · 8 000 kg · RPE 8 », « Course · 8,2 km · 45 min » ; en livres et en miles selon les unités de l'app.
+    /// « Push · 8 000 kg · RPE 8 », « Course · 8,2 km · 45 min »; in pounds and miles depending on the app units.
     static func session(_ session: WorkoutSession) -> String {
         var parts = [session.title]
         if let meters = session.distanceMeters, meters > 0 {
@@ -235,7 +235,7 @@ enum JournalText {
         return parts.joined(separator: " · ")
     }
 
-    /// « Sommeil 3/4, douleur 4/4, motivation 2/4 » : les réponses du check-in, 4 étant le meilleur état.
+    /// « Sommeil 3/4, douleur 4/4, motivation 2/4 »: the check-in answers, 4 being the best state.
     static func checkIn(_ checkIn: CheckIn) -> String {
         let sleep = "\(checkIn.answers.sleep)/4"
         let pain = "\(checkIn.answers.pain)/4"
@@ -243,7 +243,7 @@ enum JournalText {
         return String(localized: "Ressenti : sommeil \(sleep), douleur \(pain), motivation \(motivation)", bundle: .module)
     }
 
-    /// La ligne du carnet dite par VoiceOver, en une phrase.
+    /// The log row as VoiceOver speaks it, in one sentence.
     static func spokenRow(_ day: CarnetDay, calendar: Calendar) -> String {
         var parts = [dayTitle(day.day, calendar: calendar)]
         if let recovery = day.recovery {
@@ -262,12 +262,12 @@ enum JournalText {
 }
 
 extension String {
-    /// La première lettre en capitale : « Jeudi 19 novembre ».
+    /// The first letter in uppercase: « Jeudi 19 novembre ».
     var capitalizedFirst: String {
         prefix(1).uppercased() + dropFirst()
     }
 
-    /// La première lettre en minuscule : « alcool » dans une phrase.
+    /// The first letter in lowercase: « alcool » inside a sentence.
     var lowercasedFirst: String {
         prefix(1).lowercased() + dropFirst()
     }

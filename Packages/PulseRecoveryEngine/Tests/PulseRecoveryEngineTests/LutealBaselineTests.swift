@@ -3,13 +3,13 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// La ligne de base lutéale (#243) : en phase lutéale, la VFC et la FC au repos du jour se comparent aux nuits lutéales des cycles
-/// précédents quand il y en a assez, sinon le calcul habituel reste.
+/// The luteal baseline (#243): in the luteal phase, the day's HRV and resting heart rate are compared with the luteal nights
+/// of the previous cycles when there are enough, otherwise the usual calculation stays.
 @Suite struct LutealBaselineTests {
     let calculator = RecoveryCalculator(calendar: TestCalendar.paris)
     let day = TestCalendar.day(2026, 12, 8)
 
-    /// Les phases lutéales de deux cycles de 28 jours commencés 76 et 48 jours avant le jour : jours −61 à −49 et −33 à −21.
+    /// The luteal phases of two 28-day cycles started 76 and 48 days before the day: days −61 to −49 and −33 to −21.
     var lutealPhases: [ClosedRange<Date>] {
         [TestCalendar.shift(day, by: -61)...TestCalendar.shift(day, by: -49),
          TestCalendar.shift(day, by: -33)...TestCalendar.shift(day, by: -21)]
@@ -19,7 +19,7 @@ import Testing
         (49...61).contains(age) || (21...33).contains(age)
     }
 
-    /// 60 nuits : SDNN 45 ms et FC au repos 56 dans les phases lutéales précédentes, 60 ms et 50 ailleurs ; 8 h de sommeil.
+    /// 60 nights: SDNN 45 ms and resting heart rate 56 in the previous luteal phases, 60 ms and 50 elsewhere; 8 h of sleep.
     func history(luteal: (Int) -> Bool = { _ in true }) -> [NightSample] {
         (1...60).map { age in
             let inLuteal = isLuteal(age) && luteal(age)
@@ -72,7 +72,7 @@ import Testing
         }
     }
 
-    /// Un seul cycle précédent, même avec 13 nuits : la ligne de base lutéale attend deux cycles.
+    /// A single previous cycle, even with 13 nights: the luteal baseline waits for two cycles.
     @Test func oneCycleIsNotEnough() throws {
         let plain = try measured(calculator.compute(day: day, today: today, history: history()))
         let cycle = CycleContext(phase: .luteal, previousLutealPhases: [lutealPhases[1]])
@@ -83,7 +83,7 @@ import Testing
         #expect(result.insight?.hrvBaselineNights == plain.insight?.hrvBaselineNights)
     }
 
-    /// Deux cycles mais 5 nuits mesurées en tout : moins de 6, le calcul habituel reste.
+    /// Two cycles but 5 measured nights in all: fewer than 6, the usual calculation stays.
     @Test func fewerThanSixNightsIsNotEnough() throws {
         let sparse = history().map { night -> NightSample in
             let age = TestCalendar.paris.dateComponents([.day], from: night.day, to: day).day ?? 0
@@ -102,7 +102,7 @@ import Testing
         #expect(result.insight?.cycle == nil)
     }
 
-    /// La lecture de l'écran « Pourquoi » suit le même choix que le score.
+    /// The reading of the « Pourquoi » screen follows the same choice as the score.
     @Test func insightFollowsTheSameChoice() {
         let cycle = CycleContext(phase: .luteal, previousLutealPhases: lutealPhases)
         let insight = calculator.insight(day: day, today: today, history: history(), cycle: cycle)
@@ -111,8 +111,8 @@ import Testing
         #expect(insight.cycle?.restingHeartRateComparedToCycles == true)
     }
 
-    /// Une nuit d'aujourd'hui lue au minimum nocturne se compare par son échantillon Apple aux nuits lutéales, qui n'ont plus de
-    /// minimum nocturne (gardé 10 jours).
+    /// Today's night read at the overnight lowest is compared by its Apple sample with the luteal nights, which no longer have
+    /// an overnight lowest (kept 10 days).
     @Test func overnightLowestFallsBackToAppleSamplesOfLutealNights() throws {
         var night = today
         night.restingHeartRateSource = .overnightLowest

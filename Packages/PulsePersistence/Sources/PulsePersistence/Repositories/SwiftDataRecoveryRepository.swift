@@ -2,10 +2,10 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Scores et check-ins : un enregistrement par jour civil (« 2026-11-27 »), remplacé à chaque `save`. Le jour se lit dans
-/// `calendar` ; une ligne écrite dans un autre fuseau (voyage, autre appareil) se retrouve par sa clé et se relit à minuit de
-/// `calendar`. Des doublons d'un même jour (deux appareils hors ligne) se relisent comme une seule ligne, la plus récente, et
-/// le prochain `save` du jour marque les autres supprimées.
+/// Scores and check-ins: one record per civil day (« 2026-11-27 »), replaced on each `save`. The day is read in `calendar`; a
+/// row written in another time zone (travel, another device) is found by its key and read back at midnight of `calendar`.
+/// Duplicates of the same day (two offline devices) are read back as a single row, the most recent, and the next `save` of
+/// the day marks the others deleted.
 public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
     public nonisolated let modelContainer: ModelContainer
     public nonisolated let modelExecutor: any ModelExecutor
@@ -32,8 +32,8 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
         return RecoveryReadingJoin.fill(recoveries, with: readings, calendar: calendar)
     }
 
-    /// Le score va dans le magasin synchronisé, les valeurs brutes d'Apple Health dans le magasin local, en un seul `save()`.
-    /// Une ancienne ligne synchronisée perd ses valeurs brutes : celles de `recovery` font foi et partent dans la lecture locale.
+    /// The score goes to the synced store, the raw Apple Health values to the local store, in a single `save()`.
+    /// An old synced row loses its raw values: those of `recovery` are authoritative and go to the local reading.
     public func save(_ recovery: DailyRecovery) throws {
         let (key, day) = normalized(recovery.day)
         var stamped = recovery
@@ -58,8 +58,8 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
         try modelContext.saveOrRollback()
     }
 
-    /// Crée, met à jour ou supprime la lecture locale du jour, selon qu'il reste des valeurs brutes ; supprime les lectures en
-    /// double du même jour.
+    /// Creates, updates or deletes the day's local reading, depending on whether raw values remain; deletes duplicate readings
+    /// of the same day.
     private func writeReading(of recovery: DailyRecovery, key: String) throws {
         let now = recovery.updatedAt
         let rows = try sameDay(StoredRecoveryReading.self, key: key, day: recovery.day) { lower, upper in
@@ -78,8 +78,8 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
         }
     }
 
-    /// Ne touche que les lectures locales : la ligne synchronisée (et son `updatedAt`) reste telle quelle. Une seule lecture
-    /// SwiftData pour toute la plage des nuits à phases (les lectures déjà à phases restent en base), puis un seul `save()`.
+    /// Only touches the local readings: the synced row (and its `updatedAt`) stays as it is. A single SwiftData read for the
+    /// whole range of nights with stages (readings that already have stages stay in the database), then a single `save()`.
     public func backfillSleepStages(_ nights: [NightSample]) throws {
         var sleepByDay: [String: SleepSummary] = [:]
         var days: [Date] = []
@@ -141,16 +141,16 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
         try modelContext.saveOrRollback()
     }
 
-    // MARK: Jours civils
+    // MARK: Civil days
 
-    /// La clé civile de `date` et minuit de ce jour dans `calendar`.
+    /// The civil key of `date` and midnight of that day in `calendar`.
     private func normalized(_ date: Date) -> (key: String, day: Date) {
         let key = DayKey.key(for: date, calendar: calendar)
         return (key, DayKey.date(for: key, calendar: calendar) ?? calendar.startOfDay(for: date))
     }
 
-    /// Les lignes du jour civil `key`, la plus récente d'abord, lues dans une fenêtre assez large pour tous les fuseaux. Sans les
-    /// lignes d'avant la V9 dont le jour n'est qu'estimé : elles ne sont ni réécrites ni marquées supprimées.
+    /// The rows of civil day `key`, most recent first, read in a window wide enough for all time zones. Without the rows from
+    /// before V9 whose day is only estimated: they are neither rewritten nor marked deleted.
     private func sameDay<Row: PersistentModel & DayKeyedRow>(
         _ type: Row.Type, key: String, day: Date, predicate: (Date, Date) -> Predicate<Row>
     ) throws -> [Row] {
@@ -159,8 +159,8 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
         return DayRows.byDay(rows, calendar: calendar, guesses: false)[key] ?? []
     }
 
-    /// La ligne la plus récente de chaque jour civil dont minuit, dans `calendar`, tombe dans `[from, to)`, triées par jour (une
-    /// clé « 2026-11-27 » se trie comme sa date).
+    /// The most recent row of each civil day whose midnight, in `calendar`, falls in `[from, to)`, sorted by day (a key
+    /// « 2026-11-27 » sorts like its date).
     private func latest<Row: DayKeyedRow, Value>(
         _ rows: [Row], from: Date, to: Date, _ transform: (Row, Date) -> Value
     ) -> [(key: String, recovery: Value)] {
@@ -173,7 +173,7 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
         .sorted { $0.key < $1.key }
     }
 
-    /// Marque supprimés les doublons d'un jour ; la marque part dans iCloud.
+    /// Marks the duplicates of a day deleted; the mark goes to iCloud.
     private func markDeleted<Rows: Sequence>(_ rows: Rows, at date: Date) where Rows.Element: StoredSoftDeletable {
         for row in rows {
             row.deletedAt = date
@@ -182,7 +182,7 @@ public actor SwiftDataRecoveryRepository: ModelActor, RecoveryRepository {
     }
 }
 
-/// Une ligne synchronisée qu'on supprime en la marquant.
+/// A synced row that is deleted by marking it.
 protocol StoredSoftDeletable: AnyObject {
     var deletedAt: Date? { get set }
     var updatedAt: Date { get set }

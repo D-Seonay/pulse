@@ -3,8 +3,8 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// L'état de la page Profil (spec M7 §13) : le résumé (identité, série, score, records, vitrine), le poids et l'alerte d'une
-/// synchronisation iCloud en échec durable.
+/// The state of the Profile page (spec M7 §13): the summary (identity, streak, score, records, showcase), the weight and the
+/// alert for a lasting iCloud sync failure.
 @MainActor
 @Observable
 public final class ProfileModel {
@@ -12,19 +12,19 @@ public final class ProfileModel {
     public private(set) var body: BodyOverview?
     public private(set) var errorMessage: String?
     public private(set) var hasLoaded = false
-    /// La synchronisation iCloud échoue depuis plus d'un jour : la seule fois où la page en parle, sous « Mes données ».
+    /// iCloud sync has been failing for more than a day: the only time the page mentions it, under « Mes données ».
     public private(set) var syncWarning: String?
-    /// Une lecture ratée de plus : la même erreur revue est annoncée à nouveau.
+    /// One more failed read: the same error seen again is announced again.
     public private(set) var failureCount = 0
-    /// L'annonce du bilan de l'année (l'année de Stats en décembre et en janvier, la dernière année finie sinon) ; `nil` : pas
-    /// de ligne « Ton année ».
+    /// The year recap announcement (Stats' year in December and January, the last finished year otherwise); `nil`: no
+    /// « Ton année » row.
     public private(set) var yearSummary: YearReviewSummary?
 
     @ObservationIgnored let environment: ProfileEnvironment
-    /// Prévient l'app qu'un réglage a réécrit le profil (thème, prénom) ; appelé par les écrans poussés depuis la page.
+    /// Tells the app that a setting rewrote the profile (theme, first name); called by the screens pushed from the page.
     @ObservationIgnored let onProfileSaved: @MainActor (UserProfile) -> Void
     @ObservationIgnored private var isLoading = false
-    /// Une demande arrivée pendant une lecture : la lecture en cours en refait une à la fin.
+    /// A request that arrived during a read: the read in progress runs another at the end.
     @ObservationIgnored private var needsReload = false
 
     public init(environment: ProfileEnvironment, onProfileSaved: @escaping @MainActor (UserProfile) -> Void) {
@@ -32,17 +32,17 @@ public final class ProfileModel {
         self.onProfileSaved = onProfileSaved
     }
 
-    /// Un réglage enregistré depuis Paramètres : l'app le reçoit toujours (thème, prénom). La page ne se relit que si le prénom a
-    /// changé, seul champ du résumé qu'un réglage touche.
+    /// A setting saved from Settings: the app always receives it (theme, first name). The page only reloads if the first name
+    /// changed, the only summary field a setting touches.
     public func settingsSaved(_ profile: UserProfile) async {
         onProfileSaved(profile)
         guard profile.firstName != summary?.firstName else { return }
         await load()
     }
 
-    /// Relit le résumé et le poids. Un appel pendant une lecture rend la main tout de suite, et la lecture en cours en refait une
-    /// à la fin (une pesée ou un réglage arrivé entre-temps est vu) ; si la lecture échoue, la page garde son dernier état et
-    /// affiche une erreur.
+    /// Reloads the summary and the weight. A call during a read returns immediately, and the read in progress runs another at the
+    /// end (a weigh-in or a setting that arrived meanwhile is seen); if the read fails, the page keeps its last state and
+    /// shows an error.
     public func load() async {
         guard !isLoading else {
             needsReload = true
@@ -55,7 +55,7 @@ public final class ProfileModel {
             do {
                 async let summary = environment.profile.summary()
                 async let body = environment.body.overview()
-                // Les deux ou rien : la page ne mélange pas une lecture neuve et une ancienne.
+                // Both or neither: the page does not mix a new read with an old one.
                 (self.summary, self.body) = try await (summary, body)
                 errorMessage = nil
             } catch {
@@ -64,7 +64,7 @@ public final class ProfileModel {
             }
         } while needsReload
         syncWarning = CloudSyncText.durableWarning(await environment.cloudSync.status(), now: environment.now())
-        // Une lecture qui échoue retire la ligne, sans message : le reste de la page n'en dépend pas.
+        // A read that fails removes the row, without a message: the rest of the page does not depend on it.
         yearSummary = try? await environment.yearReview?.profileSummary()
         hasLoaded = true
     }

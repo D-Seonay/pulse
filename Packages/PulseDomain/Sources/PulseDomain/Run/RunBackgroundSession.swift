@@ -1,18 +1,18 @@
 import Foundation
 
-/// Ce qu'un départ du suivi de localisation fait de la session d'arrière-plan (`CLBackgroundActivitySession`) qui garde la
-/// course écran verrouillé (#279). D'après CoreLocation, une nouvelle session ne devient active qu'au premier plan, l'app en
-/// usage direct ; une session active continue en arrière-plan, et une fois fermée elle ne revient jamais. Le GPS relancé en
-/// pleine course, souvent écran verrouillé, garde donc la session qui tient la course : il ne relance que les mises à jour de
-/// position. En créer une autre là ne l'activerait pas, et fermer l'ancienne laisserait iOS suspendre l'app.
+/// What a start of location tracking does to the background session (`CLBackgroundActivitySession`) that keeps the run going with
+/// the screen locked (#279). Per CoreLocation, a new session only becomes active in the foreground, with the app in direct use; an
+/// active session keeps running in the background, and once closed it never comes back. A GPS restart in the middle of a run, often
+/// with the screen locked, therefore keeps the session that holds the run: it only restarts the location updates. Creating another
+/// one there would not activate it, and closing the old one would let iOS suspend the app.
 public enum RunBackgroundSessionStep: Sendable, Equatable {
-    /// Garder la session déjà ouverte : une relance pendant la course.
+    /// Keep the session that is already open: a restart during the run.
     case keep
-    /// En ouvrir une : le départ de la course, au premier plan, ou sa reprise au lancement de l'app.
+    /// Open one: the start of the run, in the foreground, or its resumption at app launch.
     case create
-    /// Fermer celle qui reste : le suivi ne doit plus continuer en arrière-plan (aperçu du départ).
+    /// Close the one that remains: tracking must no longer continue in the background (start preview).
     case end
-    /// Ni session ni besoin d'en avoir une.
+    /// No session and no need for one.
     case none
 
     public static func onStart(hasSession: Bool, keepsRunningInBackground: Bool) -> Self {

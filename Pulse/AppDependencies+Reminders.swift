@@ -4,13 +4,13 @@ import PulsePersistence
 import PulseServices
 import SwiftData
 
-// MARK: - Compléments, coucher et réglages
+// MARK: - Supplements, bedtime and settings
 
 extension AppDependencies {
-    /// Le dépôt des compléments et leur service, avec les rappels et l'écriture Apple Santé du câblage. Le service lit le profil,
-    /// le programme et la semaine datée du passage du jour, les séances sans doublons, les nuits du cache local d'Apple Santé
-    /// pour les compléments « au coucher » qui les suivent (réglage gardé dans la suite de préférences que la suppression vide),
-    /// et les pesées pour les doses selon le poids (#182).
+    /// The supplements repository and their service, with the reminders and the Apple Health write from the wiring. The service
+    /// reads the profile, the program and the dated week of the day's pass, the sessions without duplicates, the nights of the
+    /// local Apple Health cache for the « au coucher » supplements that follow them (setting kept in the preferences suite
+    /// that the deletion clears), and the weigh-ins for weight-based doses (#182).
     static func makeSupplements(_ wiring: Wiring, container: ModelContainer, stores: RefresherStores,
                                 workouts: any WorkoutRepository) -> (SwiftDataSupplementRepository, SupplementService) {
         let supplements = SwiftDataSupplementRepository(modelContainer: container)
@@ -23,10 +23,10 @@ extension AppDependencies {
         return (supplements, service)
     }
 
-    /// Les réglages du profil, et les rappels de coucher qu'ils replanifient. Les rappels de compléments, ceux du coucher,
-    /// l'ambiance et l'apparence des widgets dépendent d'un réglage enregistré : le score du matin, la fin du repos et le moteur
-    /// relisent le profil à chaque fois. Le service des rappels de coucher lit le profil, le programme et la semaine datée du
-    /// passage du jour, et les nuits du cache local d'Apple Santé, avec le planificateur du câblage.
+    /// The profile settings, and the bedtime reminders they reschedule. Supplement reminders, bedtime ones, the
+    /// mood and the widgets' appearance depend on a saved setting: the morning score, the end of rest and the engine
+    /// reread the profile each time. The bedtime reminders service reads the profile, the program and the dated week of the
+    /// day's pass, and the nights from the local Apple Health cache, with the wiring's scheduler.
     static func makeSettings(_ wiring: Wiring, stores: RefresherStores,
                              supplementService: SupplementService) -> (SettingsService, BedtimeReminderService) {
         let bedtime = BedtimeReminderService(

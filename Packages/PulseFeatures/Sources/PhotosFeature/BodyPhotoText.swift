@@ -3,9 +3,9 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les textes des photos de corps, affichés et parlés : verrou, en-tête, ajout, comparaison et réglages.
+/// The texts of body photos, displayed and spoken: lock, header, add, comparison and settings.
 extension PhotoText {
-    // MARK: Verrou et en-tête
+    // MARK: Lock and header
 
     static var bodyTitle: String { String(localized: "Photos de corps", bundle: .module) }
     static var unlockReason: String { String(localized: "Déverrouille tes photos de corps.", bundle: .module) }
@@ -20,7 +20,7 @@ extension PhotoText {
         String(localized: "Sans code sur cet iPhone, ces photos ne sont ni chiffrées ni verrouillables.", bundle: .module)
     }
 
-    // MARK: Liste
+    // MARK: List
 
     /// « 1 photo », « 3 photos ».
     static func photoCount(_ count: Int) -> String {
@@ -52,7 +52,7 @@ extension PhotoText {
         String(localized: "Pour comparer, il faut deux dates d'une même pose.", bundle: .module)
     }
 
-    // MARK: Ajout
+    // MARK: Add
 
     static var addTip: String { String(localized: "Même lumière, même tenue, même distance.", bundle: .module) }
     static var pose: String { String(localized: "Pose", bundle: .module) }
@@ -77,14 +77,14 @@ extension PhotoText {
         }
     }
 
-    // MARK: Visionneuse
+    // MARK: Viewer
 
     static var bodyDeleteMessage: String {
         String(localized: "La photo est effacée de cet iPhone. Il n'en reste aucune autre copie, sauf dans un export.",
                bundle: .module)
     }
 
-    // MARK: Comparaison
+    // MARK: Comparison
 
     static var compareTitle: String { String(localized: "Comparer", bundle: .module) }
     static var sideBySide: String { String(localized: "Côte à côte", bundle: .module) }
@@ -127,7 +127,7 @@ extension PhotoText {
         return String(localized: "Avant, \(first) · Après, \(second)", bundle: .module)
     }
 
-    /// « −1,4 kg », « +1,3 kg », « 0 kg » : arrondi au dixième, signe moins U+2212.
+    /// « −1,4 kg », « +1,3 kg », « 0 kg »: rounded to the tenth, minus sign U+2212.
     static func signedKilos(_ kilograms: Double) -> String {
         let units = PulseUnits.current
         let rounded = (units.displayedWeight(kilograms: kilograms) * 10).rounded() / 10
@@ -148,9 +148,9 @@ extension PhotoText {
 
     // MARK: Options
 
-    /// « Options » et non « Réglages », le mot des réglages d'iOS.
+    /// « Options » and not « Réglages », the word of iOS settings.
     static var settingsTitle: String { String(localized: "Options", bundle: .module) }
-    /// « Verrouiller avec Face ID », « …avec Touch ID », ou « …avec le code de l'iPhone » sans biométrie.
+    /// « Verrouiller avec Face ID », « …avec Touch ID », or « …avec le code de l'iPhone » without biometry.
     static func lock(with biometry: DeviceBiometry) -> String {
         switch biometry {
         case .faceID: String(localized: "Verrouiller avec Face ID", bundle: .module)

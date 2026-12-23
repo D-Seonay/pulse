@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La question du matin sur une douleur en cours (#245) : « Ton épaule, ça va mieux ? », trois réponses, et le conseil de
-/// consulter quand la zone est inutilisable ou que la douleur dure depuis deux semaines.
+/// The morning question about an ongoing pain (#245): « Ton épaule, ça va mieux ? », three answers, and the advice to
+/// see someone when the area is unusable or the pain has lasted two weeks.
 struct PainFollowUpCard: View {
     let episode: PainEpisode
     let advisesConsulting: Bool
@@ -38,11 +38,11 @@ struct PainFollowUpCard: View {
         .pulseAnnounceError(errorMessage)
     }
 
-    /// Les trois réponses côte à côte, empilées quand elles ne tiennent pas sur une ligne.
+    /// The three answers side by side, stacked when they do not fit on one line.
     private var answers: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) { buttons(lineLimit: 1) }
-            // Empilées, les réponses passent à la ligne plutôt que d'être coupées (« Pareil ou pire » aux grandes tailles).
+            // Stacked, the answers wrap rather than get cut (« Pareil ou pire » at large sizes).
             VStack(spacing: 8) { buttons(lineLimit: nil) }
         }
         .disabled(isAnswering)
@@ -59,8 +59,8 @@ struct PainFollowUpCard: View {
     }
 }
 
-/// Sous la séance du jour : « J'ai une douleur », discret ; avec des douleurs en cours, la liste (zone, intensité, durée), le
-/// conseil de consulter s'il y a lieu, et ce que la séance en fait.
+/// Under today's session: « J'ai une douleur », discreet; with ongoing pains, the list (area, intensity, duration), the
+/// advice to see someone if needed, and what the session does about it.
 struct PainCard: View {
     let model: TodayModel
 
@@ -93,7 +93,7 @@ struct PainCard: View {
         }
     }
 
-    /// « Épaules · Douleur », puis « Depuis 4 jours ».
+    /// « Épaules · Douleur », then « Depuis 4 jours ».
     private func row(_ episode: PainEpisode) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(String(localized: "\(episode.area.painName) · \(episode.intensity.label)", bundle: .module))
@@ -121,7 +121,7 @@ struct PainCard: View {
     }
 }
 
-/// Le conseil de consulter, sobre : une icône en couleur signal et une phrase. Pulse ne pose pas de diagnostic.
+/// The advice to see someone, sober: an icon in the signal color and a sentence. Pulse makes no diagnosis.
 struct ConsultAdvice: View {
     var body: some View {
         HStack(alignment: .top, spacing: 8) {

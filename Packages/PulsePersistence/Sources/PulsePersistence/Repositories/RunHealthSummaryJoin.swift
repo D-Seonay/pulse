@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// La FC moyenne et le RPE estimé des courses Pulse : écrits dans le résumé local, réinjectés à la lecture (frontière M8).
+/// The average heart rate and estimated RPE of Pulse runs: written to the local summary, put back on read (M8 boundary).
 enum RunHealthSummaryJoin {
-    /// Seules les courses enregistrées par Pulse passent par le résumé.
+    /// Only runs recorded by Pulse go through the summary.
     static func isPulseRun(_ session: WorkoutSession) -> Bool {
         session.source == .pulse && session.kind == .run
     }
 
-    /// Recolle le résumé local sur chaque course Pulse ; une course sans résumé (enregistrée sur un autre appareil) reste
-    /// sans FC ni RPE estimé, les autres séances restent telles quelles.
+    /// Joins the local summary back onto each Pulse run; a run without a summary (recorded on another device) stays without heart
+    /// rate or estimated RPE, other sessions stay as they are.
     static func fill(_ sessions: [WorkoutSession], in context: ModelContext) throws -> [WorkoutSession] {
         let ids = sessions.filter(isPulseRun).map(\.id)
         guard !ids.isEmpty else { return sessions }
@@ -25,8 +25,8 @@ enum RunHealthSummaryJoin {
         }
     }
 
-    /// Écrit le résumé d'une course Pulse (une ligne par séance) et renvoie la séance sans ses deux valeurs, prête pour le
-    /// magasin synchronisé. Toute autre séance perd un éventuel résumé (changement de source ou de type) et revient intacte.
+    /// Writes the summary of a Pulse run (one row per session) and returns the session without its two values, ready for the
+    /// synced store. Any other session loses a possible summary (change of source or type) and comes back unchanged.
     static func store(_ session: WorkoutSession, in context: ModelContext) throws -> WorkoutSession {
         let id = session.id
         let existing = try context.first(StoredRunHealthSummary.self, where: #Predicate { $0.sessionID == id })
@@ -49,7 +49,7 @@ enum RunHealthSummaryJoin {
         return synced
     }
 
-    /// Supprime le résumé local de la séance, s'il existe.
+    /// Deletes the session's local summary, if it exists.
     static func remove(sessionID id: UUID, in context: ModelContext) throws {
         try context.delete(model: StoredRunHealthSummary.self, where: #Predicate { $0.sessionID == id })
     }

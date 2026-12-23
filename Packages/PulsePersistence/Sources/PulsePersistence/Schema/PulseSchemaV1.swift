@@ -2,19 +2,19 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Première version du schéma, figée. Tout changement ultérieur passe par une nouvelle version et une étape de migration.
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// First schema version, frozen. Any later change goes through a new version and a migration stage.
+/// Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV1: VersionedSchema {
     public static let versionIdentifier = Schema.Version(1, 0, 0)
 
-    /// Liste locale figée en M8a : les trois modèles locaux ajoutés en V4 n'en font pas partie.
+    /// Local list frozen in M8a: the three local models added in V4 are not part of it.
     private static var frozenLocalModels: [any PersistentModel.Type] {
         [StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self]
     }
 
-    /// Les modèles actuels, sauf ceux qui ont changé depuis la V1, remplacés par leur copie figée : les six modèles
-    /// d'entraînement modifiés en V3 n'avaient pas changé entre V1 et V2, d'où leurs copies figées V2.
+    /// The current models, except those that changed since V1, replaced by their frozen copy: the six training models changed
+    /// in V3 had not changed between V1 and V2, hence their frozen V2 copies.
     public static var models: [any PersistentModel.Type] {
         [StoredProfile.self, PulseSchemaV2.StoredProgram.self, PulseSchemaV2.StoredRoutineDay.self,
          PulseSchemaV2.StoredRoutineExercise.self, PulseSchemaV2.StoredUserExercise.self,
@@ -26,7 +26,7 @@ public enum PulseSchemaV1: VersionedSchema {
 }
 
 extension PulseSchemaV1 {
-    /// Copie figée de `StoredProfile` en V1 (863127d) : ne pas modifier.
+    /// Frozen copy of `StoredProfile` in V1 (863127d): do not modify.
     @Model
     public final class StoredProfile {
         public var id: UUID = UUID()
@@ -66,7 +66,7 @@ extension PulseSchemaV1 {
         public init() {}
     }
 
-    /// Copie figée de `StoredDailyRecovery` en V1 (863127d) : ne pas modifier.
+    /// Frozen copy of `StoredDailyRecovery` in V1 (863127d): do not modify.
     @Model
     public final class StoredDailyRecovery {
         public var id: UUID = UUID()

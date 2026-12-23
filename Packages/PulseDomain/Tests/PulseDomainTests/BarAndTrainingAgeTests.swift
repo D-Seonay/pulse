@@ -24,7 +24,7 @@ import Testing
     #expect(BarType.guess(equipment: .barbell, name: "Deadlift barre hexagonale") == .trap)
     #expect(BarType.guess(equipment: .barbell, name: "Hex bar deadlift") == .trap)
     #expect(BarType.guess(equipment: .barbell, name: "Squat arrière") == nil)
-    // « ez » au milieu d'un mot ne compte pas.
+    // « ez » in the middle of a word does not count.
     #expect(BarType.guess(equipment: .barbell, name: "Rowing Pendlay Ezra") == nil)
     #expect(BarType.guess(equipment: .dumbbell, name: "Développé couché") == nil)
 }
@@ -63,8 +63,8 @@ import Testing
     #expect(profile.trainingAge == nil && profile.trainingAgeSetAt == nil)
 }
 
-/// Une seule question, l'ancienneté : le niveau en musculation s'en déduit. Moins d'un an → débutant, 1 à 2 ans →
-/// intermédiaire, 2 ans et plus → confirmé (les 2 à 5 ans comptent 42 mois forfaitaires, au-delà de 3 ans).
+/// A single question, experience: the strength level is derived from it. Under a year → beginner, 1 to 2 years →
+/// intermediate, 2 years and more → advanced (2 to 5 years count as a flat 42 months, beyond 3 years).
 @Test func trainingAgeGivesTheStrengthLevel() {
     #expect(TrainingAge.allCases.map(\.strengthLevel)
             == [.beginner, .beginner, .beginner, .intermediate, .advanced, .advanced])
@@ -77,7 +77,7 @@ import Testing
     #expect(profile.strengthLevel == .advanced)
     profile.setTrainingAge(.underSixMonths, at: day)
     #expect(profile.strengthLevel == .beginner)
-    // Effacer l'ancienneté garde le niveau : un profil sans ancienneté garde celui qu'il avait.
+    // Clearing the experience keeps the level: a profile without experience keeps the one it had.
     profile.setTrainingAge(nil, at: day)
     #expect(profile.strengthLevel == .beginner)
     var existing = UserProfile(strengthLevel: .advanced)
@@ -98,7 +98,7 @@ import Testing
     #expect(decoded == full)
 }
 
-/// Un favori se garde à l'aller-retour ; un export d'avant les favoris, sans `isFavorite`, se relit sans favori.
+/// A favorite survives a round trip; an export from before favorites, without `isFavorite`, reads back without a favorite.
 @Test func exerciseSettingsDecodeWithoutTheFavorite() throws {
     let now = Date(timeIntervalSince1970: 1_800_000_000)
     let favorite = ExerciseSettings(exercise: .content(id: "back-squat"), isFavorite: true, createdAt: now, updatedAt: now)
@@ -119,8 +119,8 @@ import Testing
     #expect(!LongTermGoal(weightKg: 0, reps: 5, setAt: now).isValid)
 }
 
-/// « Atteint » suit la règle « à au moins N reps » : charge au moins visée et répétitions au moins visées, sur une série de
-/// travail normale ou à l'échec. Échauffement et dégressive ne comptent pas.
+/// « Atteint » follows the « à au moins N reps » rule: load at least the target and reps at least the target, on a normal or
+/// to-failure working set. Warm-up and drop sets do not count.
 @Test func longTermGoalIsReachedAtLeastAtItsLoadAndReps() {
     let goal = LongTermGoal(weightKg: 100, reps: 5, setAt: Date(timeIntervalSince1970: 1_800_000_000))
     #expect(goal.isReached(setType: .working, weightKg: 100, reps: 5))
@@ -133,8 +133,8 @@ import Testing
     #expect(!goal.isReached(setType: .drop, weightKg: 100, reps: 5))
 }
 
-/// Deux lignes de réglages pour un même exercice, comme après une restauration iCloud : la plus récente par `updatedAt`
-/// l'emporte partout, comme `ExerciseSettingsRepository.settings(for:)` et la fiche.
+/// Two settings rows for the same exercise, as after an iCloud restore: the most recent by `updatedAt` wins everywhere,
+/// like `ExerciseSettingsRepository.settings(for:)` and the detail screen.
 @Test func theLatestSettingsRowWinsForEachExercise() {
     let bench = ExerciseReference.content(id: "bench-press-barbell")
     let pullUp = ExerciseReference.content(id: "pull-up")

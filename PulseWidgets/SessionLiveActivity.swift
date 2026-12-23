@@ -6,10 +6,10 @@ import SwiftUI
 import WidgetFeature
 import WidgetKit
 
-/// La Live Activity de la séance (spec M4 §15.3) : le repos et la série suivante sur l'écran verrouillé et dans la Dynamic Island,
-/// le titre et la durée écoulée hors repos, et la progression des séries de travail tout du long. Elle n'affiche rien d'autre que
-/// `ContentState` (spec M4 §15.4).
-/// Touchée hors de ses boutons, elle rouvre la séance en cours (`start-session`), pas seulement l'app.
+/// The session Live Activity (M4 spec §15.3): the rest and the next set on the Lock Screen and in the Dynamic Island,
+/// the title and the elapsed time outside rest, and the progress of the work sets throughout. It shows nothing but
+/// `ContentState` (M4 spec §15.4).
+/// Tapped outside its buttons, it reopens the session in progress (`start-session`), not just the app.
 struct SessionLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: PulseSessionAttributes.self) { context in
@@ -45,8 +45,8 @@ struct SessionLiveActivity: Widget {
 }
 
 extension ActivityViewContext<PulseSessionAttributes> {
-    /// L'état affiché : une activité périmée (fin du repos passée) est hors repos.
-    /// L'unité de poids partagée est relue à chaque mise à jour : VoiceOver dit « kilos » ou « livres » comme l'app.
+    /// The displayed state: a stale activity (rest end passed) is out of rest.
+    /// The shared weight unit is read again at each update: VoiceOver says « kilos » or « livres » like the app.
     fileprivate var model: SessionActivityModel {
         WidgetUnitsStore.appGroup().apply()
         return SessionActivityModel(content: state, isStale: isStale)

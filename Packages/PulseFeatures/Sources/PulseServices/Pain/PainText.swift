@@ -1,17 +1,17 @@
 import Foundation
 import PulseDomain
 
-/// Les textes des douleurs en cours d'année (#245), partagés par l'accueil, « Pourquoi », le check-in et le Profil. Pulse ne pose
-/// pas de diagnostic : les phrases disent ce qui change et quand consulter, jamais ce qu'est la douleur.
+/// The texts for pains during the year (#245), shared by the home screen, « Pourquoi », the check-in and the Profile. Pulse
+/// does not diagnose: the sentences say what changes and when to consult, never what the pain is.
 public enum PainText {
-    /// « Si la douleur dure ou t'empêche de bouger… » : le conseil de consulter.
+    /// « Si la douleur dure ou t'empêche de bouger… »: the advice to consult.
     public static var consultAdvice: String {
         String(localized: """
             Ça dure ou ça te bloque : montre-le à un médecin ou à un kiné. Pulse adapte tes séances mais ne pose pas de diagnostic.
             """, bundle: .module)
     }
 
-    /// La ligne de « Pourquoi » : « Développé couché remplacé par Développé couché aux haltères : épaule douloureuse ».
+    /// The « Pourquoi » line: « Développé couché remplacé par Développé couché aux haltères : épaule douloureuse ».
     public static func change(_ change: PainChange, directory: ExerciseDirectory) -> String {
         let name = directory.info(change.exercise)?.name ?? String(localized: "Exercice inconnu", bundle: .module)
         let reason = change.area.soreName
@@ -24,19 +24,19 @@ public enum PainText {
         }
     }
 
-    /// « Depuis 4 jours », « Depuis aujourd'hui » : la durée d'un épisode actif.
+    /// « Depuis 4 jours », « Depuis aujourd'hui »: the duration of an active episode.
     public static func activeDuration(days: Int) -> String {
         days == 0 ? String(localized: "Depuis aujourd'hui", bundle: .module) : String(localized: "Depuis \(days) jours", bundle: .module)
     }
 
-    /// « 6 jours » : la durée d'un épisode guéri ; « Moins d'un jour » le jour même.
+    /// « 6 jours »: the duration of a healed episode; « Moins d'un jour » on the same day.
     public static func pastDuration(days: Int) -> String {
         days == 0 ? String(localized: "Moins d'un jour", bundle: .module) : String(localized: "\(days) jours", bundle: .module)
     }
 }
 
 extension PainArea {
-    /// « Épaules », « Lombaires », « Genoux », « Poignets » : les noms de l'onboarding.
+    /// « Épaules », « Lombaires », « Genoux », « Poignets »: the onboarding names.
     public var painName: String {
         switch self {
         case .shoulders: String(localized: "Épaules", bundle: .module)
@@ -46,7 +46,7 @@ extension PainArea {
         }
     }
 
-    /// « Ton épaule, ça va mieux ? » : la question de suivi du matin.
+    /// « Ton épaule, ça va mieux ? »: the morning follow-up question.
     public var followUpQuestion: String {
         switch self {
         case .shoulders: String(localized: "Ton épaule, ça va mieux ?", bundle: .module)
@@ -56,7 +56,7 @@ extension PainArea {
         }
     }
 
-    /// « épaule douloureuse » : la raison d'un exercice remplacé ou retiré.
+    /// « épaule douloureuse »: the reason an exercise is replaced or removed.
     public var soreName: String {
         switch self {
         case .shoulders: String(localized: "épaule douloureuse", bundle: .module)
@@ -79,8 +79,8 @@ extension PainIntensity {
 }
 
 extension PainFollowUpAnswer {
-    /// « Guéri », « Un peu mieux », « Pareil ou pire » : la réponse à « Ton genou, ça va mieux ? ». « Guéri » s'accorde avec la
-    /// zone de la question : « Guérie » pour l'épaule.
+    /// « Guéri », « Un peu mieux », « Pareil ou pire »: the answer to « Ton genou, ça va mieux ? ». « Guéri » agrees with the area of
+    /// the question: « Guérie » for the shoulder.
     public func label(for area: PainArea) -> String {
         switch self {
         case .healed where area == .shoulders: String(localized: "Guérie", bundle: .module)

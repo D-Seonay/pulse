@@ -1,7 +1,6 @@
-/// Ce que la personne a dit du check-in, gardé sur cet iPhone (`UserDefaults`, lu par `@AppStorage`).
+/// What the user said about the check-in, kept on this iPhone (`UserDefaults`, read by `@AppStorage`).
 public enum CheckInPreferences {
-    /// Vrai quand la personne a dit ne porter ni montre ni bracelet : la bannière du check-in de l'accueil ne lui demande plus
-    /// chaque matin si sa montre est déchargée, ni de connecter Apple Santé pour mesurer sa récupération. Réglages → Apple Santé
-    /// la remet.
+    /// True when the user said they wear neither a watch nor a band: the Today check-in banner no longer asks every morning whether
+    /// their watch is flat, nor to connect Apple Health to measure their recovery. Settings → Apple Health brings it back.
     public static let noWatchKey = "checkIn.noWatch"
 }

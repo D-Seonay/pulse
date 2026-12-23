@@ -100,7 +100,7 @@ import Testing
     #expect(stored.toDomain().exercise == settings.exercise && stored.incrementKg == nil && stored.warmupSetCount == nil)
 }
 
-/// Les dates des jours, exercices de routine et séries n'existent qu'en stockage : elles suivent le `updatedAt` du parent.
+/// The dates of days, routine exercises and sets exist only in storage: they follow the parent's `updatedAt`.
 @Test func childDatesFollowTheParentUpdatedAt() throws {
     var program = Sample.program(days: 1)
     let storedProgram = StoredProgram(program)
@@ -127,7 +127,7 @@ import Testing
     #expect(sets.filter { $0.createdAt == later }.count == 1)
 }
 
-/// Une version plus récente peut écrire un ajustement que celle-ci ne connaît pas : il est sauté, les autres restent.
+/// A newer version can write an adjustment this one does not know: it is skipped, the others stay.
 @Test func unknownAdjustmentKindsAreSkippedNotTheWholeList() throws {
     let json = Data(#"""
     [{"kind":"rest","reason":"Repos rallongés de 45 secondes","value":45},
@@ -147,8 +147,8 @@ import Testing
     #expect(CodableColumn.decodeList(SessionAdjustment.self, from: nil) == [])
 }
 
-/// Le fractionné n'est réécrit que s'il change : une version qui ne sait pas lire la colonne (un futur cas d'effort) ne l'efface
-/// pas en réenregistrant le jour.
+/// Intervals are rewritten only when they change: a version that cannot read the column (a future effort case) does not erase it
+/// when it saves the day again.
 @Test func routineDayKeepsAnIntervalColumnItCannotRead() throws {
     let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals)
     let stored = StoredRoutineDay(day, updatedAt: Fixed.t0)
@@ -157,7 +157,7 @@ import Testing
     #expect(stored.toDomain().runIntervals == nil)
     stored.apply(stored.toDomain(), updatedAt: Fixed.t1)
     #expect(stored.runIntervals == future)
-    // Un fractionné choisi ici remplace la colonne illisible.
+    // Intervals chosen here replace the unreadable column.
     stored.apply(RoutineDay(id: day.id, order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard),
                  updatedAt: Fixed.t2)
     #expect(stored.toDomain().runIntervals == .standard)
@@ -166,7 +166,7 @@ import Testing
 @Test func routineDayRewritesTheIntervalColumnOnlyWhenItChanges() throws {
     let day = RoutineDay(order: 0, name: "Fractionné", kind: .run, runType: .intervals, runIntervals: .standard)
     let stored = StoredRoutineDay(day, updatedAt: Fixed.t0)
-    // Le même fractionné, écrit avec un champ en plus par une version plus récente : la colonne reste telle quelle.
+    // The same intervals, written with one extra field by a newer version: the column stays as it is.
     let richer = Data(
         #"{"cooldownMinutes":10,"effort":{"meters":400},"recoverySeconds":90,"repetitions":6,"warmupMinutes":10,"note":"x"}"#.utf8)
     stored.runIntervals = richer
@@ -181,8 +181,8 @@ import Testing
     #expect(stored.runIntervals == nil)
 }
 
-/// Une durée de bloc écrite par une version plus récente (10 semaines) se lit ramenée à 8, mais un enregistrement du programme
-/// qui ne touche pas au bloc ne la réécrit pas (#291, même famille que #215). Un bloc changé s'enregistre.
+/// A block duration written by a newer version (10 weeks) reads back as 8, but saving the program without touching the block does
+/// not rewrite it (#291, same family as #215). A changed block is saved.
 @Test func aBlockDurationFromANewerVersionSurvivesAnUnrelatedSave() throws {
     var program = Sample.program()
     program.block = TrainingBlock(weeks: 6, startDayKey: "2026-12-14")

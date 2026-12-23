@@ -3,15 +3,15 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Les formats français de la page Profil : `PulseFormat` pour les nombres, les dates et les temps de course comme dans Stats
-/// (`StatsText` est interne à son module).
+/// The French formats of the Profile page: `PulseFormat` for numbers, dates and race times as in Stats (`StatsText` is
+/// internal to its module).
 enum ProfileText {
-    /// Une valeur impossible à afficher (non finie) donne « — », comme `PulseFormat`.
+    /// A value that cannot be displayed (not finite) gives « — », like `PulseFormat`.
     private static let dash = "\u{2014}"
     private static let minus = "\u{2212}"
     private static var appLocale: Locale { PulseLocale.current }
 
-    /// « 12 séances · depuis mars 2026 », « 1 séance · depuis mars 2026 » ; « Aucune séance pour l'instant » sans séance.
+    /// « 12 séances · depuis mars 2026 », « 1 séance · depuis mars 2026 »; « Aucune séance pour l'instant » without a session.
     static func sessionsSince(_ count: Int, firstSession: Date?, calendar: Calendar) -> String {
         guard count > 0, let firstSession else { return String(localized: "Aucune séance pour l'instant", bundle: .module) }
         let sessions = count == 1
@@ -21,20 +21,20 @@ enum ProfileText {
         return String(localized: "\(sessions) · depuis \(month)", bundle: .module)
     }
 
-    /// « 1 semaine », « 3 semaines » (et « 0 semaine »).
+    /// « 1 semaine », « 3 semaines » (and « 0 semaine »).
     static func weeks(_ weeks: Int) -> String {
         weeks < 2
             ? String(localized: "\(weeks) semaine", bundle: .module)
             : String(localized: "\(weeks) semaines", bundle: .module)
     }
 
-    /// « semaine » jusqu'à 1, « semaines » au-delà : l'unité sous le chiffre de la série.
+    /// « semaine » up to 1, « semaines » beyond: the unit under the streak number.
     static func weeksUnit(_ weeks: Int) -> String {
         PulseLocale.takesSingular(Double(weeks))
             ? String(localized: "semaine", bundle: .module) : String(localized: "semaines", bundle: .module)
     }
 
-    /// La ligne sous les exports de Mes données : les photos de séance y sont, les photos de corps jamais.
+    /// The line under the My Data exports: session photos are in them, body photos never.
     static var photosExportNote: String {
         String(localized:
             "Les photos de séance sont dans l'export CSV. Les photos de corps n'y sont jamais : exporte-les depuis leur écran.",
@@ -47,7 +47,7 @@ enum ProfileText {
         return PulseUnits.current.weight(kilograms, maxFractionDigits: 1)
     }
 
-    /// « −0,8 kg en 30 j », « +1,3 kg en 30 j », « 0 kg en 30 j » : arrondi au dixième, signe moins U+2212.
+    /// « −0,8 kg en 30 j », « +1,3 kg en 30 j », « 0 kg en 30 j »: rounded to the tenth, minus sign U+2212.
     static func weightChange(_ kilograms: Double) -> String {
         guard kilograms.isFinite else { return dash }
         let units = PulseUnits.current
@@ -64,7 +64,7 @@ enum ProfileText {
         return [percent, shortDate(reading.date, calendar: calendar, today: today)].joined(separator: " · ")
     }
 
-    /// « tendance sur 7 jours », ou « dernière mesure le 12 nov. » sans pesée depuis 14 jours (spec M7 §14).
+    /// « tendance sur 7 jours », or « dernière mesure le 12 nov. » with no weigh-in for 14 days (spec M7 §14).
     static func trendCaption(_ trend: WeightTrend, calendar: Calendar, today: Date) -> String {
         if trend.isStale, let last = trend.lastMeasured {
             let day = shortDate(last, calendar: calendar, today: today)
@@ -73,7 +73,7 @@ enum ProfileText {
         return String(localized: "tendance sur 7 jours", bundle: .module)
     }
 
-    /// « 78,4 kg », « 17,5 % de masse grasse », ou les deux séparés d'un point médian : la valeur d'une ligne de mesure.
+    /// « 78,4 kg », « 17,5 % de masse grasse », or both separated by a middle dot: the value of a measurement row.
     static func measurement(_ measurement: BodyMeasurement) -> String {
         var parts: [String] = []
         if let weight = measurement.weightKg { parts.append(self.weight(weight)) }
@@ -84,7 +84,7 @@ enum ProfileText {
         return parts.isEmpty ? dash : parts.joined(separator: " · ")
     }
 
-    /// « Apple Santé » ou « Saisie ».
+    /// « Apple Santé » or « Saisie ».
     static func source(_ source: MeasurementSource) -> String {
         switch source {
         case .appleHealth: String(localized: "Apple Santé", bundle: .module)
@@ -92,7 +92,7 @@ enum ProfileText {
         }
     }
 
-    /// « 28 oct. », ou « 28 oct. 2025 » hors de l'année de `today` : la date d'une pesée ou d'un record.
+    /// « 28 oct. », or « 28 oct. 2025 » outside the year of `today`: the date of a weigh-in or a record.
     static func shortDate(_ date: Date, calendar: Calendar, today: Date) -> String {
         guard calendar.component(.year, from: date) != calendar.component(.year, from: today) else {
             return date.formatted(style(Date.FormatStyle.dateTime.day().month(.abbreviated), calendar: calendar))
@@ -105,7 +105,7 @@ enum ProfileText {
         date.formatted(style(Date.FormatStyle.dateTime.day().month(.abbreviated).year(), calendar: calendar))
     }
 
-    /// « 24:31 », « 1:45:07 » : un temps de course.
+    /// « 24:31 », « 1:45:07 »: a race time.
     static func raceTime(seconds: Double) -> String {
         guard seconds.isFinite, seconds >= 0, seconds < 1e12 else { return dash }
         let total = Int(seconds.rounded())
@@ -125,7 +125,7 @@ enum ProfileText {
         }
     }
 
-    /// Le nom d'un levé de base (`RecordStats.mainLifts`) qui n'a pas encore de record, donc pas de ligne nommée par le répertoire.
+    /// The name of a base lift (`RecordStats.mainLifts`) that has no record yet, so no row named by the catalog.
     static func mainLiftName(_ id: String) -> String {
         switch id {
         case "back-squat-barbell": String(localized: "Squat", bundle: .module)
@@ -136,7 +136,7 @@ enum ProfileText {
         }
     }
 
-    /// « 120 kg » pour un 1RM estimé, « 14 reps » pour un record de répétitions.
+    /// « 120 kg » for an estimated 1RM, « 14 reps » for a reps record.
     static func recordValue(_ line: StrengthRecordLine) -> String {
         switch line.kind {
         case .repsAtWeight: String(localized: "\(Int(line.value.rounded())) reps", bundle: .module)
@@ -153,7 +153,7 @@ enum ProfileText {
         }
     }
 
-    /// « 9 / 12 semaines », « 37 / 50 séances » ; le premier mois compte les semaines réussies de son meilleur mois.
+    /// « 9 / 12 semaines », « 37 / 50 séances »; the first month counts the successful weeks of its best month.
     static func badgeProgress(_ badge: Badge) -> String {
         switch badge.kind {
         case .streak, .firstFullMonth: String(localized: "\(badge.current) / \(badge.goal) semaines", bundle: .module)
@@ -161,9 +161,9 @@ enum ProfileText {
         }
     }
 
-    // MARK: Paramètres
+    // MARK: Settings
 
-    /// Le nom d'un type lu dans Apple Santé.
+    /// The name of a type read from Apple Health.
     static func healthKind(_ kind: HealthSampleKind) -> String {
         switch kind {
         case .sdnn: String(localized: "VFC", bundle: .module)
@@ -178,19 +178,19 @@ enum ProfileText {
         }
     }
 
-    /// « 8 h », « 7 h 30 » : un objectif de sommeil.
+    /// « 8 h », « 7 h 30 »: a sleep goal.
     static func sleepGoal(minutes: Int) -> String {
         PulseFormat.duration(minutes: minutes)
     }
 
-    /// « Selon mes nuits (07:00) » avec le réveil habituel mesuré, « Selon mes nuits » sans lui. L'heure est affichée, jamais
-    /// écrite.
+    /// « Selon mes nuits (07:00) » with the measured usual wake-up time, « Selon mes nuits » without it. The time is displayed,
+    /// never written.
     static func followsNights(habitual: Int?) -> String {
         guard let habitual else { return String(localized: "Selon mes nuits", bundle: .module) }
         return String(localized: "Selon mes nuits (\(SleepPlan.clockText(minutes: habitual)))", bundle: .module)
     }
 
-    /// « Coucher conseillé : 22:45 en semaine, 00:45 le week-end. », avec le seul jour connu, ou l'invitation à choisir un réveil.
+    /// « Coucher conseillé : 22:45 en semaine, 00:45 le week-end. », with only the known day, or the prompt to pick a wake-up time.
     static func advisedBedtime(weekday: Int?, weekend: Int?) -> String {
         switch (weekday.map { SleepPlan.clockText(minutes: $0) }, weekend.map { SleepPlan.clockText(minutes: $0) }) {
         case let (weekday?, weekend?):
@@ -201,7 +201,7 @@ enum ProfileText {
         }
     }
 
-    /// « 30 min avant », « 1 h avant » : l'avance du rappel de coucher.
+    /// « 30 min avant », « 1 h avant »: the lead time of the bedtime reminder.
     static func bedtimeLead(minutes: Int) -> String {
         String(localized: "\(PulseFormat.duration(minutes: minutes)) avant", bundle: .module)
     }
@@ -214,12 +214,12 @@ enum ProfileText {
         }
     }
 
-    /// « 12 nov. 2026 à 07:30 » : la dernière lecture d'Apple Santé.
+    /// « 12 nov. 2026 à 07:30 »: the last Apple Health read.
     static func dateTime(_ date: Date, calendar: Calendar) -> String {
         date.formatted(style(Date.FormatStyle.dateTime.day().month(.abbreviated).year().hour().minute(), calendar: calendar))
     }
 
-    /// Le format dans la langue de l'app (`PulseLocale`), dans le calendrier et le fuseau donnés.
+    /// The format in the app's language (`PulseLocale`), in the given calendar and time zone.
     static func style(_ base: Date.FormatStyle, calendar: Calendar) -> Date.FormatStyle {
         var style = base
         style.locale = appLocale

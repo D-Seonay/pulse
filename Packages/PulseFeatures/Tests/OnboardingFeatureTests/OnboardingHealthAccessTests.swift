@@ -4,11 +4,11 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// L'étape Apple Santé de l'onboarding et la demande d'accès qu'elle retient ou non.
+/// The onboarding Apple Health step and the access request that it remembers or not.
 @MainActor
 struct OnboardingHealthAccessTests {
-    /// « Autoriser » retient que la demande d'accès a été faite ; « Plus tard » et une demande qui échoue la laissent à faire :
-    /// les Paramètres et la bannière du check-in offriront « Connecter Apple Santé ».
+    /// « Autoriser » remembers that the access request was made; « Plus tard » and a failed request leave it to do:
+    /// Settings and the check-in banner will offer « Connecter Apple Santé ».
     @Test func onlyAnAllowedHealthStepRemembersTheRequest() async {
         let allowed = OnboardingFixture()
         let allowing = allowed.makeModel()

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Une barre en trame de points : une rangée de petits points pâles sur toute la largeur, de gros points pleins jusqu'à la
-/// valeur. Elle compare des lignes d'une liste d'un coup d'œil. Décorative : la ligne écrit le nombre à côté.
+/// A halftone bar: a row of small pale dots across the whole width, big filled dots up to the value. It compares the rows
+/// of a list at a glance. Decorative: the row writes the number next to it.
 public struct DotBar: View {
     static let spacing: CGFloat = 6
     static let radius: CGFloat = 2.2
@@ -10,7 +10,7 @@ public struct DotBar: View {
     private let fraction: Double
     private let color: Color
 
-    /// `fraction` : la part de la barre remplie, de 0 à 1.
+    /// `fraction`: the filled share of the bar, from 0 to 1.
     public init(fraction: Double, color: Color = PulsePalette.ink) {
         self.fraction = fraction
         self.color = color
@@ -28,7 +28,7 @@ public struct DotBar: View {
                 let dot = CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
                 if index < filled { value.addEllipse(in: dot) } else { track.addEllipse(in: dot) }
             }
-            // Le pâle des points éteints de `DotScale`.
+            // The pale of the unlit dots of `DotScale`.
             context.fill(track, with: .color(PulsePalette.faint))
             context.fill(value, with: .color(color))
         }
@@ -37,13 +37,13 @@ public struct DotBar: View {
         .accessibilityHidden(true)
     }
 
-    /// Le nombre de points qui tiennent dans `width`.
+    /// The number of dots that fit in `width`.
     nonisolated static func dotCount(width: CGFloat) -> Int {
         guard width.isFinite, width > 0 else { return 0 }
         return Int(width / spacing)
     }
 
-    /// Le nombre de points pleins : la part arrondie, au moins un dès que la valeur n'est pas nulle.
+    /// The number of filled dots: the rounded share, at least one as soon as the value is not zero.
     nonisolated static func filledCount(fraction: Double, count: Int) -> Int {
         guard fraction.isFinite, fraction > 0, count > 0 else { return 0 }
         return min(count, max(1, Int((min(fraction, 1) * Double(count)).rounded())))

@@ -1,4 +1,4 @@
-/// Les identifiants d'accessibilité des éléments que les tests d'interface lisent.
+/// The accessibility identifiers of the elements the UI tests read.
 public enum SupplementsIdentifiers {
     public static let card = "supplements.card"
     public static let cardTake = "supplements.card.take"
@@ -17,12 +17,12 @@ public enum SupplementsIdentifiers {
     public static let detailTake = "supplements.detail.take"
     public static let detailArchive = "supplements.detail.archive"
 
-    /// La coche d'un complément, par son nom.
+    /// A supplement's checkmark, by its name.
     public static func check(_ name: String) -> String {
         "supplements.check.\(name)"
     }
 
-    /// « Désarchiver » d'un complément archivé, par son nom.
+    /// « Désarchiver » of an archived supplement, by its name.
     public static func unarchive(_ name: String) -> String {
         "supplements.unarchive.\(name)"
     }

@@ -1,32 +1,32 @@
 import Foundation
 import PulseDomain
 
-/// Ce qui ne va pas dans les paramètres d'un exercice de routine.
+/// What is wrong with the parameters of a routine exercise.
 public enum RoutineIssue: Sendable, Equatable {
     case sets
     case reps
     case rpe
     case rest
-    /// Le nombre de fourchettes par série diffère de `sets`, ou l'une d'elles est inversée.
+    /// The number of per-set ranges differs from `sets`, or one of them is inverted.
     case setTargets
 }
 
-/// Les bornes que l'éditeur de routine impose aux paramètres d'un exercice (spec M4 §12).
+/// The bounds the routine editor imposes on an exercise's parameters (spec M4 §12).
 public enum RoutineRules {
     public static let sets = 1...10
     public static let reps = 1...30
-    /// Les bornes d'un exercice tenu, en secondes : de 5 s de gainage à 90 min de cardio.
+    /// The bounds of a held exercise, in seconds: from 5 s of planking to 90 min of cardio.
     public static let seconds = 5...5_400
     public static let rpe = 6.0...10.0
     public static let rpeStep = 0.5
     public static let rest = 0...300
     public static let restStep = 15
-    /// L'effort global ressenti d'une séance, de 1 à 10 par point : le récap le demande, la correction d'une séance le reprend.
-    /// Le RPE d'une série suit `rpe` et `rpeStep`.
+    /// The overall effort felt for a session, from 1 to 10 by step: the recap asks for it, the session correction reuses it.
+    /// A set's RPE follows `rpe` and `rpeStep`.
     public static let overallRPE = 1...10
 
-    /// Les problèmes de `exercise`, dans l'ordre séries, répétitions, RPE, repos, fourchettes par série.
-    /// Une fourchette inversée est signalée sans jamais passer par `repRange(forSet:)`, qui planterait.
+    /// The problems of `exercise`, in the order sets, reps, RPE, rest, per-set ranges.
+    /// An inverted range is reported without ever going through `repRange(forSet:)`, which would crash.
     public static func issues(in exercise: RoutineExercise, tracksDuration: Bool) -> [RoutineIssue] {
         var issues: [RoutineIssue] = []
         if !sets.contains(exercise.sets) { issues.append(.sets) }
@@ -42,15 +42,15 @@ public enum RoutineRules {
         return issues
     }
 
-    /// Ce que Pulse donne à un exercice ajouté sans plan : 3 séries de 8 à 12 répétitions, 3 séries de 30 à 60 s pour un exercice
-    /// tenu, une série de 10 à 20 min pour une machine de cardio.
+    /// What Pulse gives an exercise added without a plan: 3 sets of 8 to 12 reps, 3 sets of 30 to 60 s for a held exercise,
+    /// one set of 10 to 20 min for a cardio machine.
     public static func defaultTarget(for info: ExerciseInfo?) -> (sets: Int, range: ClosedRange<Int>) {
         if info?.pattern.isCardio == true { return (1, 600...1_200) }
         return (3, RoutineEditor.defaultRange(tracksDuration: info?.tracksDuration ?? false))
     }
 
-    /// `seconds` arrondi au pas de `restStep` et ramené dans `rest` : le repos par défaut d'un exercice (jusqu'à 600 s pour un
-    /// exercice perso) devient un repos de routine qui s'enregistre tel quel.
+    /// `seconds` rounded to the `restStep` and clamped into `rest`: an exercise's default rest (up to 600 s for a custom
+    /// exercise) becomes a routine rest that saves as is.
     public static func routineRest(_ seconds: Int) -> Int {
         let stepped = Int((Double(seconds) / Double(restStep)).rounded()) * restStep
         return min(max(stepped, rest.lowerBound), rest.upperBound)

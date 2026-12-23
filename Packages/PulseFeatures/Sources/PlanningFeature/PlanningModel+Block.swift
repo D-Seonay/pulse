@@ -2,21 +2,21 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Le bloc du programme actif vu par le Planning (#247) : la semaine en cours et la décharge à venir.
+/// The block of the active program as seen by Planning (#247): the current week and the upcoming deload.
 public struct PlanningBlock: Equatable, Sendable {
     /// « Semaine 3 / 6 · Accumulation », « Bloc de 6 semaines à partir du 14 décembre », « Bloc de 6 semaines terminé ».
     public var title: String
     public var titleSpoken: String
-    /// La décharge prévue : « Décharge prévue la semaine du 12 janvier », « Décharge prévue cette semaine… » ; nul une fois
-    /// le bloc fini.
+    /// The planned deload: « Décharge prévue la semaine du 12 janvier », « Décharge prévue cette semaine… »; nil once
+    /// the block is finished.
     public var detail: String?
     public var weeks: Int
-    /// La semaine en cours (à partir de 1) ; 0 avant le début, `weeks + 1` après la fin.
+    /// The current week (starting at 1); 0 before the start, `weeks + 1` after the end.
     public var current: Int
 }
 
 extension PlanningModel {
-    /// Le bloc du programme actif, relu avec la semaine ; `nil` sans bloc ou pour un bloc illisible.
+    /// The block of the active program, read again with the week; `nil` without a block or for an unreadable block.
     public var block: PlanningBlock? {
         guard let overview, let block = overview.program?.block else { return nil }
         let calendar = environment.calendar
@@ -41,7 +41,7 @@ extension PlanningModel {
         }
     }
 
-    /// La décharge prévue, annoncée depuis la semaine en cours (`current`, nul avant le début du bloc).
+    /// The planned deload, announced from the current week (`current`, nil before the block starts).
     private func deloadText(_ deload: BlockToday, current: BlockWeek?) -> String {
         if deload.plannedDeloadSkipped {
             return String(localized: "Décharge prévue remplacée par ta décharge anticipée : la dernière semaine reste normale.",

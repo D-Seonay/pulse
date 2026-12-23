@@ -4,9 +4,9 @@ import SwiftUI
 import UIKit
 #endif
 
-// MARK: - Toucher
+// MARK: - Touch
 
-/// Les boutons de la séance s'enfoncent sous le doigt. Pas de tic haptique ici : le geste qui suit (touche, validation) a le sien.
+/// The session buttons sink under the finger. No haptic tick here: the gesture that follows (key, validation) has its own.
 struct LivePressStyle: ButtonStyle {
     var pressedScale: CGFloat = 0.93
 
@@ -17,7 +17,7 @@ struct LivePressStyle: ButtonStyle {
     }
 }
 
-// MARK: - Respiration
+// MARK: - Breathing
 
 private struct BreathingModifier: ViewModifier {
     let isOn: Bool
@@ -40,13 +40,13 @@ private struct BreathingModifier: ViewModifier {
 }
 
 extension View {
-    /// Une respiration lente (échelle et lueur) tant que `isOn` est vrai ; rien avec « Réduire les animations ».
+    /// A slow breathing (scale and glow) while `isOn` is true; nothing with « Réduire les animations ».
     func breathing(_ isOn: Bool, glow: Color) -> some View {
         modifier(BreathingModifier(isOn: isOn, glow: glow))
     }
 }
 
-// MARK: - Éclat de validation
+// MARK: - Validation burst
 
 private struct BurstValues {
     var scale: CGFloat = 1
@@ -61,9 +61,9 @@ private struct ValidationBurstModifier<S: Shape>: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Style {
-        /// Un anneau qui s'élargit et s'efface, autour de la coche.
+        /// A ring that widens and fades, around the checkmark.
         case ring
-        /// Un voile qui s'allume puis s'éteint, sur toute la ligne.
+        /// A veil that lights up then goes out, across the whole row.
         case flash
     }
 
@@ -99,21 +99,21 @@ private struct ValidationBurstModifier<S: Shape>: ViewModifier {
 }
 
 extension View {
-    /// Un anneau qui jaillit de la vue chaque fois que `trigger` change (une série validée).
+    /// A ring that bursts out of the view each time `trigger` changes (a validated set).
     func validationRing(trigger: Int, color: Color) -> some View {
         modifier(ValidationBurstModifier(trigger: trigger, shape: Circle(), color: color, style: .ring))
     }
 
-    /// Un voile bref sur la vue chaque fois que `trigger` change.
+    /// A brief veil over the view each time `trigger` changes.
     func validationFlash(trigger: Int, color: Color, in shape: some Shape) -> some View {
         modifier(ValidationBurstModifier(trigger: trigger, shape: shape, color: color, style: .flash))
     }
 }
 
-// MARK: - Progression de la séance
+// MARK: - Session progress
 
-/// Une barre de segments sous les statistiques, un par série de travail : les faits à l'encre, les autres en filet. Au-delà
-/// de 40 séries, les segments deviendraient des poils : la barre est alors continue. Muette, les statistiques disent déjà
+/// A bar of segments under the stats, one per working set: done ones in ink, the others as a hairline. Beyond
+/// 40 sets, the segments would become hairs: the bar is then continuous. Silent, the stats already say
 /// « 4 séries faites sur 14 ».
 struct SessionProgressBar: View {
     static let maxSegments = 40
@@ -128,7 +128,7 @@ struct SessionProgressBar: View {
                     ForEach(0..<max(planned, 1), id: \.self) { index in
                         Capsule()
                             .fill(index < done ? PulsePalette.text : PulsePalette.line)
-                            // Le dernier segment fait s'allume un instant plus haut que les autres.
+                            // The last segment lights up for a moment, taller than the others.
                             .scaleEffect(y: index == done - 1 ? 1.6 : 1)
                     }
                 }
@@ -155,7 +155,7 @@ struct SessionProgressBar: View {
     }
 }
 
-// MARK: - Progression d'un exercice
+// MARK: - Exercise progress
 
 /// A card's ring: the exercise's checked sets over all its sets, « 2/3 » in the middle. Filled, checked and bouncing once
 /// everything is done.
@@ -184,7 +184,7 @@ struct ExerciseProgressRing: View {
                     .pulseTransition(.scale(scale: 0.3).combined(with: .opacity))
             } else {
                 Text(Self.countText(done: done, total: total))
-                    // Un tiers du disque, au moins 12 pt : « 2/3 » reste lisible sans élargir l'en-tête.
+                    // A third of the disc, at least 12 pt: « 2/3 » stays legible without widening the header.
                     .font(.system(size: max(12, size * 0.34), weight: .bold).monospacedDigit())
                     .foregroundStyle(done > 0 ? PulsePalette.text : PulsePalette.muted)
                     .lineLimit(1)
@@ -204,11 +204,11 @@ struct ExerciseProgressRing: View {
     }
 }
 
-// MARK: - Icône de balayage
+// MARK: - Swipe icon
 
-/// L'icône d'une action de balayage, dans sa propre couleur. iOS peint en blanc les icônes des actions de balayage et ignore
-/// `foregroundStyle` : l'image est rendue d'avance en couleur d'origine (`alwaysOriginal`), résolue en sombre comme l'écran de
-/// séance. VoiceOver lit `title`.
+/// The icon of a swipe action, in its own color. iOS paints the icons of swipe actions white and ignores
+/// `foregroundStyle`: the image is rendered in advance in its original color (`alwaysOriginal`), resolved dark like the
+/// session screen. VoiceOver reads `title`.
 struct LiveSwipeIcon: View {
     let systemName: String
     let title: String

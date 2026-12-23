@@ -1,7 +1,7 @@
 import PulseDomain
 
-/// La suppression totale passée par la file du rafraîchisseur : elle attend la fin du passage en cours, pour qu'aucun
-/// score ni instantané du widget ne soit réécrit après l'effacement.
+/// The full erase run through the refresher's queue: it waits for the current pass to end, so that no
+/// score or widget snapshot is rewritten after the erase.
 public struct SerializedDataEraser: DataEraser {
     private let refresher: DayRefresher
     private let inner: any DataEraser

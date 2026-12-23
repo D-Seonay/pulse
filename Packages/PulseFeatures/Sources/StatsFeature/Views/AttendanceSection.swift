@@ -3,16 +3,16 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// La vue Assiduité (spec M7 §9) : la matrice des 16 dernières semaines, puis la série en cours, la meilleure série et la
-/// régularité sur une ligne, et l'heure habituelle d'une phrase. Le nombre de séances et leur durée moyenne sont dans la vue
-/// Séances. Comme dans toutes les vues de Stats, une tuile sans valeur reste à sa place et dit pourquoi (`StatsEmptyNote`).
+/// The Attendance view (spec M7 §9): the matrix of the last 16 weeks, then the current streak, the best streak and the
+/// consistency on one line, and the usual hour as a sentence. The session count and their average duration are in the
+/// Sessions view. As in all Stats views, a tile with no value stays in place and says why (`StatsEmptyNote`).
 struct AttendanceSection: View {
     let attendance: AttendanceStats
     let window: StatsWindow
 
     var body: some View {
         VStack(alignment: .leading, spacing: PulseMetrics.spacing) {
-            // Sous les puces de période : la plupart des chiffres de la vue ne les suivent pas. Sans séance, rien à préciser.
+            // Under the period chips: most of the view's figures do not follow them. With no session, nothing to specify.
             if attendance.sessionsTotal > 0 {
                 StatsNote(text: Self.periodNote)
             }
@@ -31,8 +31,8 @@ struct AttendanceSection: View {
 
     private static var noSessionYet: String { String(localized: "aucune séance validée pour l'instant", bundle: .module) }
 
-    /// Ce que la période choisie change dans la vue : la régularité et l'heure habituelle seulement. La grille couvre toujours
-    /// 16 semaines, la série en cours et le record d'affilée tout l'historique (`AttendanceStats.make`).
+    /// What the chosen period changes in the view: only the consistency and the usual hour. The grid always covers
+    /// 16 weeks, the current streak and the best streak the whole history (`AttendanceStats.make`).
     static var periodNote: String {
         String(localized: """
             Seules la régularité et l'heure de début la plus fréquente suivent la période choisie ; la grille montre toujours \
@@ -40,7 +40,7 @@ struct AttendanceSection: View {
             """, bundle: .module)
     }
 
-    /// « 1 semaine », « 3 semaines » (et « 0 semaine »).
+    /// « 1 semaine », « 3 semaines » (and « 0 semaine »).
     static func weeksText(_ weeks: Int) -> String {
         weeks < 2
             ? String(localized: "\(weeks) semaine", bundle: .module)
@@ -59,8 +59,8 @@ struct AttendanceSection: View {
                                 details: details, emptyReason: Self.noSessionYet, spokenDetails: spoken)
     }
 
-    /// « 6 semaines, du 7 sept. au 18 oct. » : du lundi de la première semaine au dimanche de la dernière, sans dépasser
-    /// aujourd'hui quand la série finit par la semaine en cours.
+    /// « 6 semaines, du 7 sept. au 18 oct. »: from the Monday of the first week to the Sunday of the last, without going past
+    /// today when the streak ends with the current week.
     private var bestTile: StatsTileContent {
         let calendar = window.calendar
         var details: [String] = []
@@ -87,7 +87,7 @@ struct AttendanceSection: View {
     }
 
     private var regularityTile: StatsTileContent {
-        // Écrit : l'objectif seul, la tuile est étroite. Dit : ce que le pourcentage compte, puis l'objectif.
+        // Written: the goal alone, the tile is narrow. Spoken: what the percentage counts, then the goal.
         var details: [String] = []
         var spoken = [String(localized: "semaines réussies sur la période", bundle: .module)]
         if let target = attendance.streak.currentWeek?.target {
@@ -107,10 +107,10 @@ struct AttendanceSection: View {
     }
 }
 
-// MARK: - Matrice
+// MARK: - Matrix
 
-/// Seize colonnes de sept pastilles (lundi en haut, la semaine en cours à droite), à cinq niveaux d'encre. VoiceOver la lit
-/// semaine par semaine, avec les jours entraînés en valeur.
+/// Sixteen columns of seven dots (Monday at the top, the current week on the right), with five ink levels. VoiceOver reads it
+/// week by week, with the trained days as the value.
 private struct AttendanceMatrixCard: View {
     let weeks: [[AttendanceDay]]
     let calendar: Calendar
@@ -146,14 +146,14 @@ private struct AttendanceMatrixCard: View {
         .accessibilityValue(StatsText.attendanceDays(week: week, calendar: calendar))
     }
 
-    /// Le repère de date : le mois, en court, sous la colonne de la semaine où il commence. Mêmes colonnes que la grille ; le
-    /// nom déborde de sa colonne vers la droite (vers la gauche pour la dernière) : deux débuts de mois sont à quatre colonnes
-    /// au moins l'un de l'autre. Tu à VoiceOver, qui lit déjà la date de chaque semaine.
+    /// The date marker: the month, in short form, under the column of the week where it starts. Same columns as the grid; the
+    /// name overflows its column to the right (to the left for the last one): two month starts are at least four columns
+    /// apart. Hidden from VoiceOver, which already reads the date of each week.
     private var months: some View {
         let labels = StatsText.attendanceMonthLabels(weeks: weeks, calendar: calendar)
         return HStack(alignment: .top, spacing: PulseSpacing.xs) {
             ForEach(labels.indices, id: \.self) { index in
-                // Le texte caché donne la hauteur de la ligne, à toute taille de texte.
+                // The hidden text gives the row height, at any text size.
                 Text(verbatim: "0")
                     .hidden()
                     .frame(maxWidth: .infinity)
@@ -169,8 +169,8 @@ private struct AttendanceMatrixCard: View {
         .accessibilityHidden(true)
     }
 
-    /// « Lundi en haut · Charge : moins ○ ● ● ● ● plus » : le sens de lecture et l'échelle d'encre ; sur deux lignes quand elle ne tient
-    /// pas. Puis la marque neutre des autres entraînements d'Apple Santé, quand la grille en montre.
+    /// « Lundi en haut · Charge : moins ○ ● ● ● ● plus »: the reading direction and the ink scale; on two lines when it does not
+    /// fit. Then the neutral mark of the other Apple Health workouts, when the grid shows some.
     private var legend: some View {
         VStack(alignment: .leading, spacing: 6) {
             ViewThatFits(in: .horizontal) {
@@ -210,9 +210,9 @@ private struct AttendanceMatrixCard: View {
     }
 }
 
-/// Une pastille : le papier teinté à 0, l'encre de plus en plus pleine de 1 à 4 ; un jour à venir (`nil`) n'est pas dessiné. Un
-/// jour sans séance mais avec un autre entraînement d'Apple Santé (`isActivity`) garde son fond, cerclé d'encre : une marque
-/// neutre, qui ne dit pas d'intensité.
+/// A dot: tinted paper at 0, increasingly full ink from 1 to 4; an upcoming day (`nil`) is not drawn. A day with no session
+/// but with another Apple Health workout (`isActivity`) keeps its background, ringed in ink: a neutral mark, which says no
+/// intensity.
 private struct AttendanceDot: View {
     let level: Int?
     var isActivity = false

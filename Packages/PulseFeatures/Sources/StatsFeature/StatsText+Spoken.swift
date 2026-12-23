@@ -4,12 +4,12 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// Ce que la VFC et la FC au repos disent d'elles-mêmes : leur nom et leur unité en toutes lettres.
+/// What HRV and resting heart rate say about themselves: their name and their unit written out in full.
 enum BiometricMeasure {
     case hrv
     case restingHeartRate
 
-    /// « Variabilité cardiaque et ligne de base », « Fréquence cardiaque au repos » : le nom dit, sans « FC ».
+    /// « Variabilité cardiaque et ligne de base », « Fréquence cardiaque au repos »: the spoken name, without « FC ».
     var spokenName: String {
         switch self {
         case .hrv: String(localized: "Variabilité cardiaque et ligne de base", bundle: .module)
@@ -17,7 +17,7 @@ enum BiometricMeasure {
         }
     }
 
-    /// « 56 millisecondes », « 1 battement par minute » : la valeur arrondie, l'unité au singulier jusqu'à 1.
+    /// « 56 millisecondes », « 1 battement par minute »: the rounded value, the unit in the singular up to 1.
     func spoken(_ value: Double) -> String {
         guard value.isFinite, abs(value) < 1e9 else { return "\u{2014}" }
         let rounded = Int(value.rounded())
@@ -31,7 +31,7 @@ enum BiometricMeasure {
         }
     }
 
-    /// « Variabilité cardiaque, en millisecondes » : le titre de l'axe vertical.
+    /// « Variabilité cardiaque, en millisecondes »: the title of the vertical axis.
     var axisTitle: String {
         switch self {
         case .hrv: String(localized: "Variabilité cardiaque, en millisecondes", bundle: .module)
@@ -39,8 +39,8 @@ enum BiometricMeasure {
         }
     }
 
-    /// Ce que la ligne de base en pointillés veut dire, écrit sous la légende du graphique. Elle vient du score du matin : la
-    /// médiane VFC des 14 nuits d'avant (`RecoveryCalculator.hrvWindowDays`), la moyenne de FC au repos des 7 nuits d'avant
+    /// What the dashed baseline means, written under the chart legend. It comes from the morning score: the HRV median of the
+    /// previous 14 nights (`RecoveryCalculator.hrvWindowDays`), the resting heart rate mean of the previous 7 nights
     /// (`restingHeartRateWindowDays`).
     var baselineNote: String {
         switch self {
@@ -51,12 +51,12 @@ enum BiometricMeasure {
     }
 }
 
-/// Les textes dits par VoiceOver : records, assiduité, résumés de graphiques et valeurs de chaque marque. Des fonctions pures,
-/// testées : jamais « kg », « ms », « bpm », « reps », « 1RM » ni un mois abrégé, les durées en toutes lettres.
+/// The texts spoken by VoiceOver: records, attendance, chart summaries and the value of each mark. Pure functions, tested:
+/// never « kg », « ms », « bpm », « reps », « 1RM » or an abbreviated month, durations written out in full.
 extension StatsText {
     // MARK: Dates
 
-    /// « 28 octobre », ou « 28 octobre 2025 » hors de l'année de `today` : la date en toutes lettres.
+    /// « 28 octobre », or « 28 octobre 2025 » outside the year of `today`: the date written out in full.
     static func spokenDate(_ date: Date, calendar: Calendar, today: Date) -> String {
         let day = PulseSpoken.date(date, calendar: calendar)
         let year = calendar.component(.year, from: date)
@@ -64,18 +64,18 @@ extension StatsText {
         return "\(day) \(year)"
     }
 
-    /// « 12 novembre » par jour, « Semaine du 9 novembre » par semaine : le grain d'un point ou d'une barre.
+    /// « 12 novembre » per day, « Semaine du 9 novembre » per week: the grain of a point or a bar.
     static func bucketLabel(_ date: Date, bucket: StatsBucket, calendar: Calendar) -> String {
         let day = PulseSpoken.date(date, calendar: calendar)
         return bucket == .day ? day : String(localized: "Semaine du \(day)", bundle: .module)
     }
 
-    /// « Nuit » par jour, « Semaine » par semaine : le nom de l'axe des dates des courbes de nuits.
+    /// « Nuit » per day, « Semaine » per week: the name of the date axis of the night curves.
     static func nightAxisName(_ bucket: StatsBucket) -> String {
         bucket == .day ? String(localized: "Nuit", bundle: .module) : String(localized: "Semaine", bundle: .module)
     }
 
-    /// « Nuit du 12 novembre » par jour, « Semaine du 9 novembre » par semaine.
+    /// « Nuit du 12 novembre » per day, « Semaine du 9 novembre » per week.
     static func nightLabel(_ date: Date, bucket: StatsBucket, calendar: Calendar) -> String {
         guard bucket == .day else { return bucketLabel(date, bucket: bucket, calendar: calendar) }
         return String(localized: "Nuit du \(PulseSpoken.date(date, calendar: calendar))", bundle: .module)
@@ -83,14 +83,14 @@ extension StatsText {
 
     // MARK: Records
 
-    /// « 24 minutes 31 », « 1 heure 45 minutes 7 » : un temps de course dit en durée, pas en heure.
+    /// « 24 minutes 31 », « 1 heure 45 minutes 7 »: a race time spoken as a duration, not as a time of day.
     static func raceTimeSpoken(seconds: Double) -> String {
         guard seconds.isFinite, seconds >= 0, seconds < 1e12 else { return dash }
         return PulseSpoken.duration(seconds: Int(seconds.rounded()))
     }
 
     /// « Squat : 96 kilos, maximum estimé sur une répétition, série de 85 kilos pour 5 répétitions, le 28 octobre, plus 2,5
-    /// kilos. » La valeur d'abord ; « nouveau » à la place de l'écart quand le record est le premier.
+    /// kilos. » The value first; « nouveau » in place of the gain when the record is the first.
     static func strengthRecordSpoken(_ line: StrengthRecordLine, calendar: Calendar, today: Date) -> String {
         var parts: [String] = []
         let isReps = line.kind == .repsAtWeight
@@ -115,8 +115,8 @@ extension StatsText {
         return String(localized: "\(line.name) : \(details).", bundle: .module)
     }
 
-    /// « 5 kilomètres : 24 minutes 31, nouveau, meilleur segment de la sortie du 14 septembre. » (ou « allure moyenne de la
-    /// sortie du … » sans tracé) ; « … : pas encore couru. »
+    /// « 5 kilomètres : 24 minutes 31, nouveau, meilleur segment de la sortie du 14 septembre. » (or « allure moyenne de la
+    /// sortie du … » with no track); « … : pas encore couru. »
     static func runRecordSpoken(_ run: RunBest, calendar: Calendar, today: Date) -> String {
         let title = distanceSpoken(run.distance)
         guard let seconds = run.seconds else {
@@ -142,12 +142,12 @@ extension StatsText {
         }
     }
 
-    /// Une décimale au plus : « 96,4 », comme à l'écran.
+    /// At most one decimal: « 96,4 », as on screen.
     private static func rounded(_ value: Double) -> Double { (value * 10).rounded() / 10 }
 
-    // MARK: Assiduité
+    // MARK: Attendance
 
-    /// « Semaine du 3 novembre » ; « Semaine en cours, du 3 novembre » pour la dernière colonne.
+    /// « Semaine du 3 novembre »; « Semaine en cours, du 3 novembre » for the last column.
     static func attendanceWeekLabel(week: [AttendanceDay], isCurrent: Bool, calendar: Calendar) -> String {
         let monday = week.first.map { dayMonth($0.date, calendar: calendar) } ?? ""
         return isCurrent
@@ -155,9 +155,9 @@ extension StatsText {
             : String(localized: "Semaine du \(monday)", bundle: .module)
     }
 
-    /// « 2 jours d'entraînement : lundi (charge moyenne), vendredi (charge forte) » ; « aucun jour d'entraînement ». La valeur
-    /// d'une colonne de la grille : quels jours et leur charge, ce que dit l'encre, pas seulement combien. Les jours qui n'ont
-    /// qu'un autre entraînement d'Apple Santé suivent : « · autre entraînement : mardi ».
+    /// « 2 jours d'entraînement : lundi (charge moyenne), vendredi (charge forte) »; « aucun jour d'entraînement ». The value of
+    /// a grid column: which days and their load, what the ink says, not only how many. Days that have only another Apple Health
+    /// workout follow: « · autre entraînement : mardi ».
     static func attendanceDays(week: [AttendanceDay], calendar: Calendar) -> String {
         let trained = week.filter { $0.level > 0 && !$0.isFuture }
         let summary: String
@@ -180,7 +180,7 @@ extension StatsText {
         return String(localized: "\(summary) · autre entraînement : \(days)", bundle: .module)
     }
 
-    /// « charge légère » à « charge forte » : le niveau d'encre d'un jour entraîné, par rapport aux 16 semaines de la grille.
+    /// « charge légère » to « charge forte »: the ink level of a trained day, relative to the 16 weeks of the grid.
     static func attendanceLoad(level: Int) -> String {
         switch level {
         case ...1: String(localized: "charge légère", bundle: .module)
@@ -190,42 +190,42 @@ extension StatsText {
         }
     }
 
-    // MARK: Noms
+    // MARK: Names
 
     static var strengthName: String { String(localized: "Musculation", bundle: .module) }
     static var runName: String { String(localized: "Course", bundle: .module) }
     static var rideName: String { String(localized: "Vélo", bundle: .module) }
 
-    /// « Charge par jour » sur 7 jours, « Charge par semaine » au-delà.
+    /// « Charge par jour » over 7 days, « Charge par semaine » beyond.
     static func loadTitle(_ bucket: StatsBucket) -> String {
         bucket == .day ? String(localized: "Charge par jour", bundle: .module) : String(localized: "Charge par semaine", bundle: .module)
     }
 
-    // MARK: Tuiles
+    // MARK: Tiles
 
-    /// « Fréquence cardiaque au repos, 58 battements par minute, plus 6 % par rapport aux 30 jours précédents » : le titre, la
-    /// valeur et les précisions dits ; sans valeur, « Pas assez de données » et la raison.
+    /// « Fréquence cardiaque au repos, 58 battements par minute, plus 6 % par rapport aux 30 jours précédents »: the title, the
+    /// value and the details spoken; with no value, « Pas assez de données » and the reason.
     static func tileSpoken(_ content: StatsTileContent) -> String {
         let title = content.spokenTitle ?? content.title
         guard let value = content.value else { return [title, content.emptyTitle, content.emptyReason].joined(separator: ", ") }
         return ([title, content.spokenValue ?? value] + (content.spokenDetails ?? content.details)).joined(separator: ", ")
     }
 
-    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » sur un an : la comparaison écrite dans une tuile, sur une ligne ; `nil` sans
-    /// période précédente.
+    /// « +6 % vs 30 j préc. », « +6 % vs an préc. » over a year: the comparison written in a tile, on one line; `nil` with no
+    /// previous period.
     static func comparisonShort(_ comparison: StatsComparison?, days: Int) -> String? {
         change(comparison).map { shortDelta($0, days: days) }
     }
 
-    /// « +4 min vs 30 j préc. » : un écart déjà mis en forme et sa période, en court.
+    /// « +4 min vs 30 j préc. »: an already formatted delta and its period, short.
     static func shortDelta(_ value: String, days: Int) -> String {
         days == StatsPeriod.year.days
             ? String(localized: "\(value) vs an préc.", bundle: .module)
             : String(localized: "\(value) vs \(days) j préc.", bundle: .module)
     }
 
-    /// « +6 % par rapport aux 30 jours précédents », « +6 % par rapport à l'année précédente » sur un an ; `nil` sans période
-    /// précédente. La forme longue, dite par VoiceOver.
+    /// « +6 % par rapport aux 30 jours précédents », « +6 % par rapport à l'année précédente » over a year; `nil` with no previous
+    /// period. The long form, spoken by VoiceOver.
     static func comparisonSpoken(_ comparison: StatsComparison?, days: Int) -> String? {
         change(comparison).map { change in
             days == StatsPeriod.year.days
@@ -234,7 +234,7 @@ extension StatsText {
         }
     }
 
-    // MARK: Résumés de graphique
+    // MARK: Chart summaries
 
     /// « Ratio aigu sur chronique, 30 jours : dernier 1,12, de 0,86 à 1,31. Zone optimale de 0,8 à 1,3, risque à 1,5. »
     static func ratioSummary(points: [StatsPoint], period: StatsPeriod) -> String {
@@ -258,7 +258,7 @@ extension StatsText {
     }
 
     /// « Variabilité cardiaque et ligne de base, 30 jours : moyenne 56 millisecondes, de 42 à 70 millisecondes, ligne de base 54
-    /// millisecondes. » Sans point, « Pas assez de données » se dit par le descripteur.
+    /// millisecondes. » With no point, « Pas assez de données » is spoken by the descriptor.
     static func baselineSummary(measure: BiometricMeasure, points: [BaselinePoint], period: StatsPeriod) -> String {
         let values = points.map(\.value)
         let baselines = points.compactMap(\.baseline)
@@ -275,7 +275,7 @@ extension StatsText {
         return text + "."
     }
 
-    /// « 7 heures 12 minutes » : des minutes dites en durée (sommeil, durée totale).
+    /// « 7 heures 12 minutes »: minutes spoken as a duration (sleep, total duration).
     static func durationSpoken(minutes: Double) -> String {
         guard minutes.isFinite, minutes >= 0, minutes < 1e9 else { return dash }
         return PulseSpoken.duration(seconds: Int(minutes.rounded()) * 60)
@@ -288,7 +288,7 @@ extension StatsText {
         return String(localized: "Journées par état de forme, \(title) : \(counts).", bundle: .module)
     }
 
-    /// « 64,3 kilomètres », « 1 kilomètre » : une distance dite en toutes lettres.
+    /// « 64,3 kilomètres », « 1 kilomètre »: a distance spoken in full words.
     static func kilometersSpoken(meters: Double) -> String {
         guard meters.isFinite, meters >= 0 else { return dash }
         return PulseSpoken.kilometres(meters / 1000)
@@ -310,7 +310,7 @@ extension StatsText {
 
     // MARK: Muscles
 
-    /// « 14 séries », « 1 série », « 0,5 série » : des séries pondérées, une décimale au plus.
+    /// « 14 séries », « 1 série », « 0,5 série »: weighted sets, at most one decimal.
     static func setsText(_ sets: Double) -> String {
         let rounded = (sets * 10).rounded() / 10
         let number = PulseFormat.decimal(rounded, maxFractionDigits: 1)
@@ -319,17 +319,17 @@ extension StatsText {
             : String(localized: "\(number) séries", bundle: .module)
     }
 
-    /// « abdominaux », « deltoïdes latéraux » : le nom du muscle au milieu d'une phrase.
+    /// « abdominaux », « deltoïdes latéraux »: the muscle name in the middle of a sentence.
     static func inlineName(_ muscle: Muscle) -> String {
         let name = muscle.localizedName
         return name.prefix(1).lowercased() + name.dropFirst()
     }
 
-    // MARK: Équilibre
+    // MARK: Balance
 
-    /// « ratio 2 », « ratio 0,66 », ou la face manquante (« aucune série de poussée »). Deux décimales près d'une borne de
-    /// `balanceRange`, arrondies vers l'extérieur hors des bornes (2 / 3 donne « 0,66 », pas « 0,67 ») : l'arrondi ne contredit
-    /// jamais le signal.
+    /// « ratio 2 », « ratio 0,66 », or the missing side (« aucune série de poussée »). Two decimals near a bound of
+    /// `balanceRange`, rounded outward outside the bounds (2 / 3 gives « 0,66 », not « 0,67 »): the rounding never contradicts
+    /// the signal.
     static func balanceRatioText(first: Int, second: Int, firstMissing: String, secondMissing: String) -> String {
         guard second > 0 else { return secondMissing }
         guard first > 0 else { return firstMissing }
@@ -359,21 +359,21 @@ extension StatsText {
         return String(localized: "\(title) : \(first) séries contre \(second), \(ratio), \(verdict).", bundle: .module)
     }
 
-    // MARK: Valeur de chaque marque
+    // MARK: Value of each mark
 
-    /// « 12 novembre » et « 1,12 » : un point de la courbe du ratio.
+    /// « 12 novembre » and « 1,12 »: a point of the ratio curve.
     static func ratioPointSpoken(_ point: StatsPoint, calendar: Calendar) -> (label: String, value: String) {
         (PulseSpoken.date(point.date, calendar: calendar), PulseFormat.decimal(point.value, maxFractionDigits: 2))
     }
 
-    /// « 3 novembre, Course » et « 2 650 » ; par semaine, « Semaine du 3 novembre, Vélo ».
+    /// « 3 novembre, Course » and « 2 650 »; per week, « Semaine du 3 novembre, Vélo ».
     static func loadBarSpoken(start: Date, discipline: String, value: Double, bucket: StatsBucket,
                               calendar: Calendar) -> (label: String, value: String) {
         let when = bucketLabel(start, bucket: bucket, calendar: calendar)
         return (String(localized: "\(when), \(discipline)", bundle: .module), number(value))
     }
 
-    /// « Nuit du 12 novembre » et « 56 millisecondes, ligne de base 54 millisecondes ».
+    /// « Nuit du 12 novembre » and « 56 millisecondes, ligne de base 54 millisecondes ».
     static func baselinePointSpoken(measure: BiometricMeasure, point: BaselinePoint, bucket: StatsBucket,
                                     calendar: Calendar) -> (label: String, value: String) {
         var value = measure.spoken(point.value)
@@ -383,7 +383,7 @@ extension StatsText {
         return (nightLabel(point.date, bucket: bucket, calendar: calendar), value)
     }
 
-    /// « Surmenage » et « 1 jour ».
+    /// « Surmenage » and « 1 jour ».
     static func categorySpoken(_ count: CategoryCount) -> (label: String, value: String) {
         (count.category.localizedName, daysSpoken(count.days))
     }

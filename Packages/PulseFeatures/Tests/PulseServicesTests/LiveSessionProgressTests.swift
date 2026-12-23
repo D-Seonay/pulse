@@ -56,19 +56,19 @@ struct LiveSessionProgressTests {
         #expect(next.exerciseIndex == 1 && next.setIndex == 0)
     }
 
-    /// Spec M4 §15.2 : la série suivante part de la dernière validée, pas de la première restée non validée.
+    /// Spec M4 §15.2: the next set starts from the last validated one, not from the first one left unvalidated.
     @Test func theNextSetFollowsTheLastSetCheckedAndWrapsAround() throws {
         var session = Fix.session(Fix.launch(Fix.day([Fix.exercise(Fix.bench, order: 0), Fix.exercise(Fix.pecDeck, order: 1)]), nil))
         #expect(session.lastCheckedSet == nil)
         let first = try #require(session.nextSet(after: session.lastCheckedSet))
         #expect(first.exerciseIndex == 0 && first.setIndex == 0)
-        // Bench 1 et 2 validés, bench 3 sauté, pec deck 1 validé : la suite est pec deck 2.
+        // Bench 1 and 2 validated, bench 3 skipped, pec deck 1 validated: the next one is pec deck 2.
         session.exercises[0].sets[0].completedAt = TestClock.date("2026-11-02T08:05")
         session.exercises[0].sets[1].completedAt = TestClock.date("2026-11-02T08:10")
         session.exercises[1].sets[0].completedAt = TestClock.date("2026-11-02T08:15")
         let next = try #require(session.nextSet(after: session.lastCheckedSet))
         #expect(next.exerciseIndex == 1 && next.setIndex == 1)
-        // Le pec deck fini, on revient au bench 3 sauté.
+        // With the pec deck done, we go back to the skipped bench 3.
         session.exercises[1].sets[1].completedAt = TestClock.date("2026-11-02T08:20")
         session.exercises[1].sets[2].completedAt = TestClock.date("2026-11-02T08:25")
         let wrapped = try #require(session.nextSet(after: session.lastCheckedSet))
@@ -96,18 +96,18 @@ struct LiveSessionProgressTests {
             Fix.assistedPullUp: [Fix.done(Fix.assistedPullUp, 20, 8)]
         ])
         #expect(session.plannedWorkingSets == 6 && session.doneWorkingSets == 0 && session.tonnageKg == 0)
-        // Bench 60 × 10 validée telle que proposée (reps 10 car 12 n'est pas atteint : 10 → 11 visé).
+        // Bench 60 × 10 validated as proposed (reps 10 because 12 is not reached: 10 → 11 aimed).
         session.exercises[0].sets[0].completedAt = .t1
         session.exercises[0].sets[0].weightKg = 60
         session.exercises[0].sets[0].reps = 10
-        // Tractions lestées 10 × 8, assistée : ne compte pas dans le tonnage.
+        // Weighted pull-ups 10 × 8, assisted: does not count in the tonnage.
         session.exercises[1].sets[0].completedAt = .t1
         session.exercises[1].sets[0].weightKg = 10
         session.exercises[1].sets[0].reps = 8
         session.exercises[2].sets[0].completedAt = .t1
         session.exercises[2].sets[0].weightKg = 20
         session.exercises[2].sets[0].reps = 8
-        // Non validée : ignorée.
+        // Not validated: ignored.
         session.exercises[0].sets[1].weightKg = 100
         session.exercises[0].sets[1].reps = 10
         #expect(session.doneWorkingSets == 3)
@@ -121,7 +121,7 @@ struct LiveSessionProgressTests {
         session.exercises[0].sets[0].weightKg = 40
         session.exercises[0].sets[0].reps = 10
         #expect(session.plannedWorkingSets == 1 && session.doneWorkingSets == 0 && session.tonnageKg == 0)
-        // La série d'échauffement validée n'est plus à faire.
+        // The validated warmup set is no longer to do.
         #expect(session.nextSet?.setIndex == 1)
     }
 }

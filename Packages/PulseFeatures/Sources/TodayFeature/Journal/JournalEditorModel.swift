@@ -3,15 +3,15 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Les tags et la note d'un soir, enregistrés à chaque changement : la carte « Hier soir » de l'accueil et la fiche d'un jour
-/// du carnet (issue #139). Les enregistrements rapprochés se suivent : le dernier état gagne.
+/// The tags and note of an evening, saved on every change: the « Hier soir » card on Today and the detail screen of a log day
+/// (issue #139). Saves that come close together run in order: the last state wins.
 @MainActor
 @Observable
 final class JournalEditorModel {
-    /// Minuit du soir édité.
+    /// Midnight of the evening being edited.
     private(set) var day: Date
     private(set) var tags: Set<JournalTag> = []
-    /// Le texte du champ ; enregistré par `commitNote`.
+    /// The text of the field; saved by `commitNote`.
     var note = ""
     private(set) var hasLoaded = false
     private(set) var errorMessage: String?
@@ -27,12 +27,12 @@ final class JournalEditorModel {
     }
 
     @ObservationIgnored private let service: JournalService
-    /// Appelé après chaque enregistrement réussi : le carnet relit ses jours.
+    /// Called after each successful save: the log reloads its days.
     @ObservationIgnored var onSaved: (() -> Void)?
     @ObservationIgnored private var savedNote = ""
     @ObservationIgnored private var isSaving = false
     @ObservationIgnored private var needsSave = false
-    /// La note de l'enregistrement en cours : une seconde fin de saisie pour la même note ne l'enregistre pas deux fois.
+    /// The note of the save in progress: a second end of editing for the same note does not save it twice.
     @ObservationIgnored private var savingNote: String?
 
     init(service: JournalService, day: Date) {
@@ -40,7 +40,7 @@ final class JournalEditorModel {
         self.day = day
     }
 
-    /// Relit l'entrée de `day` ; un autre soir que celui affiché repart de zéro.
+    /// Reloads the entry for `day`; an evening other than the one shown starts from scratch.
     func load(day newDay: Date? = nil) async {
         if let newDay, newDay != day {
             day = newDay
@@ -51,7 +51,7 @@ final class JournalEditorModel {
         }
         do {
             let entry = try await service.entry(for: day)
-            // Une saisie arrivée pendant la lecture garde la main, comme une note en cours d'écriture.
+            // Input that arrived during the read keeps priority, like a note being written.
             guard !isSaving, !needsSave else { return }
             tags = Set(entry?.tags ?? [])
             let isTyping = note != savedNote
@@ -65,12 +65,12 @@ final class JournalEditorModel {
         hasLoaded = true
     }
 
-    /// Les tags dans l'ordre du catalogue.
+    /// The tags in catalog order.
     var orderedTags: [JournalTag] {
         JournalTag.allCases.filter(tags.contains)
     }
 
-    /// « Rien de particulier » reste exclusif : le choisir retire les autres, en choisir un autre le retire.
+    /// « Rien de particulier » stays exclusive: choosing it removes the others, choosing another one removes it.
     func setTags(_ requested: Set<JournalTag>) async {
         let newTags = JournalTag.exclusive(requested, previous: tags)
         guard newTags != tags else { return }
@@ -78,7 +78,7 @@ final class JournalEditorModel {
         await save()
     }
 
-    /// Enregistre la note si elle a changé (fin de saisie, champ quitté).
+    /// Saves the note if it changed (end of editing, field left).
     func commitNote() async {
         guard JournalEntry.cleanedNote(note) != JournalEntry.cleanedNote(savingNote ?? savedNote) else { return }
         await save()

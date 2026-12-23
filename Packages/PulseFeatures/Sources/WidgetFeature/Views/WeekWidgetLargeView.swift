@@ -3,10 +3,10 @@ import PulseDomain
 import SwiftUI
 import WidgetKit
 
-/// Le grand widget de l'écran d'accueil pour la semaine (maquette `ios-page2`) :
-/// en-tête avec badge, rangée des 7 jours, carte séance du jour, jauge de charge et séance de demain.
-/// En monochrome (`pulseMonochrome`), les bulles des jours perdent leurs aplats : un contour plein pour aujourd'hui, un disque
-/// pâle pour un jour fait, un contour pâle pour les autres ; la barre de charge est celle de l'app (`LoadGaugeBar`).
+/// The large Home Screen widget for the week (mockup `ios-page2`): header with badge, row of the 7 days, today's session card,
+/// load gauge and tomorrow's session.
+/// In monochrome (`pulseMonochrome`), the day bubbles lose their flat fills: a solid outline for today, a pale disc for a done
+/// day, a pale outline for the others; the load bar is the app's (`LoadGaugeBar`).
 public struct WeekWidgetLargeView: View {
     private let content: WeekWidgetContent
 
@@ -20,9 +20,9 @@ public struct WeekWidgetLargeView: View {
     }
 }
 
-/// Le contenu de la vue, plafonné par `WeekWidgetLargeView` : ses `@ScaledMetric` lisent la taille déjà plafonnée.
+/// The content of the view, capped by `WeekWidgetLargeView`: its `@ScaledMetric` properties read the already capped size.
 struct WeekWidgetLargeViewBody: View {
-    /// L'ambiance choisie dans l'app, posée par l'extension.
+    /// The theme chosen in the app, set by the extension.
     @Environment(\.pulseTheme) private var theme
     @Environment(\.pulseMonochrome) private var isMonochrome
     let content: WeekWidgetContent
@@ -104,8 +104,8 @@ struct WeekWidgetLargeViewBody: View {
         }
     }
 
-    /// La bulle d'un jour. En couleur pleine : l'accent pâle cerné d'accent pour aujourd'hui, la surface 2 sinon. En monochrome,
-    /// sans aplat sous l'icône qui la noierait : contour plein pour aujourd'hui, disque pâle pour un jour fait, contour pâle sinon.
+    /// A day's bubble. In full color: the pale accent ringed with accent for today, surface 2 otherwise. In monochrome, with no
+    /// flat fill under the icon that would drown it: solid outline for today, pale disc for a done day, pale outline otherwise.
     @ViewBuilder
     private func bubbleBackground(for state: StreakWidgetContent.DayState) -> some View {
         switch (isMonochrome, state) {

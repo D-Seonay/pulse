@@ -40,7 +40,7 @@ func rejectsMalformedIDs(id: String) {
     var exercises = Fixtures.fourExercises(pattern: .squat)
     exercises[0].primaryMuscles = []
     exercises[1].primaryMuscles = [.quads, .quads]
-    exercises[2].secondaryMuscles = [.quads]      // chevauche le principal
+    exercises[2].secondaryMuscles = [.quads]      // overlaps the primary
     exercises[3].secondaryMuscles = [.glutes, .hamstrings, .calves, .abs, .obliques]
     #expect(rules(Fixtures.library(exercises: exercises)) == [.primaryMuscles, .primaryMuscles, .secondaryMuscles, .secondaryMuscles])
 }
@@ -48,10 +48,10 @@ func rejectsMalformedIDs(id: String) {
 @Test func rejectsAlternativesOfAnotherPatternOrSelfOrUnknown() {
     var exercises = Fixtures.fourExercises(pattern: .squat)
     exercises.append(Fixtures.exercise(id: "other", pattern: .hinge, alternatives: ["p-1", "p-2", "p-3"]))
-    exercises[0].alternatives = ["p-1", "p-2", "p-3"]           // se cite lui-même
-    exercises[1].alternatives = ["ghost", "p-3", "p-4"]         // inconnu
-    exercises[2].alternatives = ["p-1", "p-2"]                  // pas 3
-    exercises[3].alternatives = ["p-1", "p-1", "p-2"]           // doublon
+    exercises[0].alternatives = ["p-1", "p-2", "p-3"]           // cites itself
+    exercises[1].alternatives = ["ghost", "p-3", "p-4"]         // unknown
+    exercises[2].alternatives = ["p-1", "p-2"]                  // not 3
+    exercises[3].alternatives = ["p-1", "p-1", "p-2"]           // duplicate
     #expect(rules(Fixtures.library(exercises: exercises)).filter { $0 == .alternatives }.count == 5)
 }
 

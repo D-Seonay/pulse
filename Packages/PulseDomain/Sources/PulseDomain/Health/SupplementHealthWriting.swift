@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une prise à écrire dans Apple Santé : la quantité est déjà dans l'unité du type (µg, mg ou g, spec M5 §6).
+/// An intake to write to Apple Health: the quantity is already in the type's unit (µg, mg or g, spec M5 §6).
 public struct SupplementHealthEntry: Sendable, Equatable {
     public var intakeID: UUID
     public var type: SupplementHealthType
@@ -15,19 +15,19 @@ public struct SupplementHealthEntry: Sendable, Equatable {
     }
 }
 
-/// L'écriture des prises de compléments dans Apple Santé (spec M5 §6), derrière un protocole pour les tests.
+/// Writing supplement intakes to Apple Health (spec M5 §6), behind a protocol for tests.
 public protocol SupplementHealthWriting: Sendable {
-    /// L'accès en écriture aux quatre types : autorisé dès qu'un type l'est.
+    /// Write access to the four types: granted as soon as one type is.
     func supplementWriteAccess() async -> HealthWriteAccess
-    /// Montre la demande système si elle n'a jamais été faite, puis rend l'état.
+    /// Shows the system prompt if it was never shown, then returns the state.
     func requestSupplementWriteAccess() async -> HealthWriteAccess
-    /// Écrit la prise et rend l'identifiant Apple Santé de l'échantillon.
+    /// Writes the intake and returns the Apple Health identifier of the sample.
     func save(_ entry: SupplementHealthEntry) async throws -> UUID
-    /// Supprime l'échantillon écrit par Pulse ; sans effet s'il n'existe plus.
+    /// Deletes the sample written by Pulse; does nothing if it no longer exists.
     func deleteSupplementSample(id: UUID) async throws
 }
 
-/// Doublure en mémoire : l'accès se règle, les échantillons écrits et supprimés sont gardés.
+/// In-memory fake: access can be set, written and deleted samples are kept.
 public actor StubSupplementHealthWriter: SupplementHealthWriting {
     public private(set) var access: HealthWriteAccess
     private let grantedOnRequest: HealthWriteAccess
@@ -43,7 +43,7 @@ public actor StubSupplementHealthWriter: SupplementHealthWriting {
         self.failsOnSave = failsOnSave
     }
 
-    /// L'écriture échoue tant que `fails` est vrai, comme sur un iPhone verrouillé.
+    /// Writing fails while `fails` is true, like on a locked iPhone.
     public func setFailsOnSave(_ fails: Bool) {
         failsOnSave = fails
     }

@@ -1,12 +1,12 @@
 @testable import PulseRecoveryEngine
 import Testing
 
-/// Rien ne change en kilos (issue #196) : sur une grille de barres, de disques, de pas et de charges au centième de kilo, la
-/// tolérance d'un demi-centième rend exactement ce que rendait l'ancien calcul, écrit ici sans tolérance.
+/// Nothing changes in kilograms (issue #196): over a grid of bars, plates, steps and loads at the hundredth of a kilogram,
+/// the half-hundredth tolerance returns exactly what the old calculation returned, written here without tolerance.
 struct PlateRoundingKilogramsTests {
     private static let plates = [0.25, 0.5, 1.0, 1.25]
     private static let increments = Array(stride(from: 0.5, through: 5, by: 0.5))
-    /// De 20 à 300 kg, au centième.
+    /// From 20 to 300 kg, by hundredths.
     private static let loads = (2_000...30_000).map { Double($0) / 100 }
 
     private static func cents(_ value: Double) -> Double { (value * 100).rounded() / 100 }

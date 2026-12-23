@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Une version plus récente a écrit dans le profil des valeurs que celle-ci ne sait pas relire (#215) : un thème, une zone de
-/// douleur, une ancienneté. Enregistrer le profil sans y toucher les laisse telles quelles ; les modifier ici les remplace.
+/// A newer version wrote values in the profile that this one cannot read back (#215): a theme, a pain area, a
+/// training age. Saving the profile without touching them leaves them as they are; changing them here replaces them.
 @Test func savingTheProfileKeepsValuesItCannotRead() async throws {
     let container = try TestContainer.make()
     let repo = SwiftDataProfileRepository(modelContainer: container)
@@ -42,7 +42,7 @@ import Testing
     #expect(stored.trainingAge == "vétéran")
     #expect(stored.painAreas == unknownAreas && stored.antiInterferenceRulesDisabled == unknownRules)
 
-    // Une valeur changée ici s'écrit ; les autres colonnes illisibles restent.
+    // A value changed here is written; the other unreadable columns stay.
     try await repo.update {
         $0.theme = .amethyst
         $0.painAreas = [.wrists]
@@ -53,7 +53,7 @@ import Testing
     #expect(after.antiInterferenceRulesDisabled == unknownRules)
 }
 
-/// Un profil neuf écrit toutes ses colonnes, et chaque valeur relisible se remplace comme avant.
+/// A new profile writes all its columns, and each readable value is replaced as before.
 @Test func aNewProfileWritesEveryColumn() throws {
     var profile = UserProfile(sex: .female, restWeekdays: [.sunday], painAreas: [.knees], theme: .amethyst, appearance: .dark,
                               createdAt: Fixed.t0, updatedAt: Fixed.t0)

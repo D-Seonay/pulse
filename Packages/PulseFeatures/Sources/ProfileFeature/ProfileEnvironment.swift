@@ -4,9 +4,9 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Tout ce dont l'onglet Profil a besoin du dehors : le résumé, les pesées, les réglages, l'état d'Apple Santé, les données
-/// stockées (inspection, export, suppression), ce que seule l'app sait (autorisation des notifications, passage du jour,
-/// version, politique de confidentialité), les réglages de la course, les photos de corps et l'horloge.
+/// Everything the Profile tab needs from outside: the summary, the weigh-ins, the settings, the Apple Health state, the stored
+/// data (inspection, export, deletion), what only the app knows (notification authorization, the day's run, version, privacy
+/// policy), the run settings, the body photos and the clock.
 public struct ProfileEnvironment: Sendable {
     public var profile: ProfileService
     public var body: BodyService
@@ -15,59 +15,59 @@ public struct ProfileEnvironment: Sendable {
     public var inspector: any StoreInspector
     public var exporter: any DataExporter
     public var eraser: any DataEraser
-    /// L'autorisation des notifications de Pulse dans les réglages d'iOS.
+    /// Pulse's notification authorization in the iOS settings.
     public var notificationStatus: @Sendable () async -> NotificationAuthorizationStatus
-    /// Demande l'autorisation des notifications à iOS ; vrai si elle est accordée.
+    /// Asks iOS for notification authorization; true if granted.
     public var requestNotificationAuthorization: @Sendable () async -> Bool
-    /// « Relire maintenant » : lance le passage du jour.
+    /// « Relire maintenant »: starts the day's run.
     public var refreshHealth: @Sendable () async -> Void
     /// « 1.0.2 (14) ».
     public var appVersion: String
-    /// Lue dans l'Info.plist ; `nil` tant qu'elle est vide (spec M7 §16).
+    /// Read from the Info.plist; `nil` while it is empty (spec M7 §16).
     public var privacyPolicyURL: URL?
     public var calendar: Calendar
     public var now: @Sendable () -> Date
-    /// Les réglages de la course, par appareil : pour l'instant les annonces vocales à chaque kilomètre.
+    /// The run settings, per device: for now the voice announcements at each kilometer.
     public var runPreferences: any RunPreferencesStore
-    /// Les photos de corps ; `nil` : la ligne « Photos de corps » n'apparaît pas.
+    /// The body photos; `nil`: the « Photos de corps » row does not appear.
     public var bodyPhotos: BodyPhotoService?
-    /// Face ID ou le code de l'iPhone, qui verrouille les photos de corps. Sans lui, la ligne « Photos de corps » n'apparaît pas
-    /// et l'écran, s'il était ouvert quand même, resterait verrouillé.
+    /// Face ID or the iPhone passcode, which locks the body photos. Without it, the « Photos de corps » row does not appear and
+    /// the screen, if it were opened anyway, would stay locked.
     public var ownerAuthentication: (any DeviceOwnerAuthenticating)?
-    /// Le réglage « Verrouiller avec Face ID », par appareil.
+    /// The « Verrouiller avec Face ID » setting, per device.
     public var bodyPhotoLock: any BodyPhotoLockStore
-    /// Le rappel de reprendre des photos de corps, par appareil ; `nil` : l'écran n'offre pas de rappel.
+    /// The reminder to take body photos again, per device; `nil`: the screen offers no reminder.
     public var bodyPhotoReminders: BodyPhotoReminders?
-    /// L'environnement de l'onglet Séance, pour ouvrir la progression d'un levé depuis le mur des records, comme Stats → Records ;
-    /// `nil` : les lignes du mur ne s'ouvrent pas.
+    /// The Session tab environment, to open a lift's progression from the records wall, like Stats → Records; `nil`: the wall's
+    /// rows do not open.
     public var train: TrainEnvironment?
-    /// Le plan du sommeil d'aujourd'hui (objectif, réveils, coucher conseillé) ; `nil` : le pied de la section « Sommeil » invite à
-    /// choisir un réveil.
+    /// Today's sleep plan (goal, wake-ups, advised bedtime); `nil`: the footer of the « Sommeil » section invites the user to
+    /// choose a wake-up time.
     public var sleepPlan: @Sendable () async -> SleepPlan?
-    /// La demande d'accès à Apple Santé, pour « Connecter Apple Santé » dans la section Apple Santé ; `nil` : la section ne
-    /// l'offre pas.
+    /// The Apple Health access request, for « Connecter Apple Santé » in the Apple Health section; `nil`: the section does not
+    /// offer it.
     public var healthAccess: HealthAccess?
-    /// Le rappel de check-in pour qui n'a pas de montre, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
+    /// The check-in reminder for those without a watch, set in the notifications; `nil`: the row does not appear.
     public var checkInReminders: CheckInReminderService?
-    /// Le rappel du bilan de la semaine, le dimanche soir, réglé dans les notifications ; `nil` : la ligne n'apparaît pas.
+    /// The week recap reminder, on Sunday evening, set in the notifications; `nil`: the row does not appear.
     public var weekReviewReminders: WeekReviewReminders?
-    /// La dernière synchronisation iCloud réussie et la dernière erreur, pour « Mes données ».
+    /// The last successful iCloud sync and the last error, for « Mes données ».
     public var cloudSync: any CloudSyncMonitoring
-    /// « Son de fin de repos » et « Bips 3-2-1 », par appareil : les mêmes réglages que lit l'écran de séance.
+    /// « Son de fin de repos » and « Bips 3-2-1 », per device: the same settings the session screen reads.
     public var restSounds: any RestSoundPreferencesStore
-    /// Les douleurs en cours d'année (#245) : l'historique, les corrections et « J'ai une douleur ». `nil` : la ligne « Douleurs »
-    /// n'apparaît pas.
+    /// The pains during the year (#245): the history, the corrections and « J'ai une douleur ». `nil`: the « Douleurs » row does
+    /// not appear.
     public var pains: PainService?
-    /// « Tenir compte de mon cycle » (#243), par appareil ; `nil` : la ligne n'apparaît pas.
+    /// « Tenir compte de mon cycle » (#243), per device; `nil`: the row does not appear.
     public var cycle: CycleTracking?
-    /// Le bilan de l'année ; `nil` : la ligne « Ton année » n'apparaît pas.
+    /// The year recap; `nil`: the « Ton année » row does not appear.
     public var yearReview: YearReviewService?
     /// Anonymous usage statistics: the Settings screens viewed (docs/analytics.md). None by default.
     public var analytics: any AnalyticsTracking
     /// "Share anonymous usage statistics", per device, on the About page of Settings.
     public var analyticsPreferences: any AnalyticsPreferencesStore
 
-    /// Les photos de corps ne s'offrent qu'avec leur service et leur authentificateur : jamais d'écran ouvert sans verrou.
+    /// The body photos are only offered with their service and their authenticator: never a screen opened without a lock.
     public var offersBodyPhotos: Bool {
         bodyPhotos != nil && ownerAuthentication != nil
     }
@@ -123,16 +123,16 @@ public struct ProfileEnvironment: Sendable {
     }
 }
 
-/// Les écrans qui restent dans la cible app (spec M7 §16) : le diagnostic Apple Santé, le debug « Données » et la confirmation de
-/// suppression. L'onglet Profil les reçoit plutôt que de les déplacer dans un package.
+/// The screens that stay in the app target (spec M7 §16): the Apple Health diagnostic, the « Données » debug screen and the
+/// deletion confirmation. The Profile tab receives them rather than moving them into a package.
 public struct ProfileAppScreens {
     public var healthDiagnostics: () -> AnyView
-    /// `nil` en Release : l'écran de debug n'existe qu'en DEBUG.
+    /// `nil` in Release: the debug screen only exists in DEBUG.
     public var dataDebug: (() -> AnyView)?
-    /// `onErased` part une fois tout supprimé.
+    /// `onErased` runs once everything is deleted.
     public var eraseConfirmation: (_ onErased: @escaping () async -> Void) -> AnyView
-    /// « Revoir les astuces » des Paramètres : l'app remet en jeu les astuces de toutes les features (issue #100). Sans lui, la
-    /// ligne n'apparaît pas.
+    /// « Revoir les astuces » in Settings: the app puts the tips of all features back in play (issue #100). Without it, the row
+    /// does not appear.
     public var reviewTips: (@MainActor () async -> Void)?
 
     public init(healthDiagnostics: @escaping () -> AnyView, dataDebug: (() -> AnyView)?,

@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V17 avec un programme et ses jours : à l'ouverture en V18, tout reste, sans bloc, puis le programme accepte un
-/// bloc et le relit (#247).
+/// A V17 store with a program and its days: on opening in V18, everything stays, with no block, then the program accepts a
+/// block and reads it back (#247).
 @Test func v17StoreOpensAsV18KeepingProgramsAndAcceptsABlock() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -53,7 +53,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

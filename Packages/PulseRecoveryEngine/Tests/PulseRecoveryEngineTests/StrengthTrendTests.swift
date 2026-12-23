@@ -4,14 +4,14 @@ import PulseDomain
 import Testing
 
 struct StrengthTrendTests {
-    /// Semaines du lundi, comme l'app en français.
+    /// Weeks starting on Monday, like the app in French.
     private let calendar: Calendar = {
         var calendar = TestCalendar.paris
         calendar.firstWeekday = 2
         return calendar
     }()
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
-    /// Un lundi.
+    /// A Monday.
     private let origin = TestCalendar.day(2026, 1, 5)
     private let week: TimeInterval = 7 * 86_400
 
@@ -19,12 +19,12 @@ struct StrengthTrendTests {
         origin.addingTimeInterval(Double(weeks) * week)
     }
 
-    /// Des points qui suivent exactement `a + b × ln(t)` aux semaines données, comptées depuis l'origine.
+    /// Points that follow exactly `a + b × ln(t)` at the given weeks, counted from the origin.
     private func points(a intercept: Double, b slope: Double, weeks: [Int]) -> [StrengthTrend.Point] {
         weeks.map { StrengthTrend.Point(weekStart: monday($0), oneRepMaxKg: intercept + slope * log(Double($0) + 1)) }
     }
 
-    /// Une série faite : son type, sa charge et ses répétitions.
+    /// A set done: its type, its load and its reps.
     private struct Lift {
         let type: SetType
         let weight: Double
@@ -47,13 +47,13 @@ struct StrengthTrendTests {
                               createdAt: date, updatedAt: date)
     }
 
-    // MARK: - Données
+    // MARK: - Data
 
     @Test func weeklyPointsKeepTheBestWorkingSetOfEachWeek() {
         let sessions = [
             session(on: monday(0).addingTimeInterval(86_400), [Lift(.warmup, 100, 5), Lift(.working, 60, 10)]),
             session(on: monday(0).addingTimeInterval(3 * 86_400), [Lift(.working, 70, 5), Lift(.failure, 80, 3)]),
-            // Dégressive, plus de 12 répétitions, autre exercice, séance en cours : rien ne compte.
+            // Drop set, more than 12 reps, another exercise, session in progress: nothing counts.
             session(on: monday(1), [Lift(.drop, 90, 5), Lift(.working, 80, 15)]),
             session(on: monday(1), exercise: .content(id: "squat"), [Lift(.working, 120, 5)]),
             session(on: monday(1).addingTimeInterval(86_400), status: .inProgress, [Lift(.working, 100, 5)]),
@@ -74,7 +74,7 @@ struct StrengthTrendTests {
         #expect(StrengthTrend.firstSession(sessions: sessions, exercise: bench) == monday(2))
     }
 
-    // MARK: - Origine
+    // MARK: - Origin
 
     @Test func originWithoutTrainingAgeIsTheFirstSession() {
         #expect(StrengthTrend.origin(trainingAge: nil, declaredAt: nil, firstSession: monday(4), calendar: calendar) == monday(4))
@@ -93,7 +93,7 @@ struct StrengthTrendTests {
         #expect(StrengthTrend.origin(trainingAge: .starting, declaredAt: declared, firstSession: first, calendar: calendar) == first)
     }
 
-    // MARK: - Ajustement
+    // MARK: - Fit
 
     @Test func fitNeedsSixWeeksOfDataOverEightWeeks() {
         let five = points(a: 80, b: 10, weeks: [0, 2, 4, 6, 8])
@@ -123,7 +123,7 @@ struct StrengthTrendTests {
     // MARK: - Projection
 
     @Test func rateIsTheSlopeTodayPerMonth() throws {
-        // Un pratiquant confirmé : la pente est faible, le plafond ne joue pas.
+        // An experienced lifter: the slope is low, the ceiling does not apply.
         let fit = try #require(StrengthTrend.fit(points(a: 100, b: 5, weeks: Array(100..<112)), origin: origin))
         let now = monday(112)
         let expected = 5 / 113 * (30.44 / 7)
@@ -131,7 +131,7 @@ struct StrengthTrendTests {
     }
 
     @Test func rateAndProjectionAreCappedAtFourPercentAMonth() throws {
-        // Un débutant à la pente énorme : 40 kg × ln(t).
+        // A beginner with a huge slope: 40 kg × ln(t).
         let fit = try #require(StrengthTrend.fit(points(a: 60, b: 40, weeks: Array(0..<10)), origin: origin))
         let now = monday(10)
         let current = fit.value(at: now)
@@ -152,7 +152,7 @@ struct StrengthTrendTests {
         #expect(abs(last.oneRepMaxKg - fit.value(at: monday(124))) < 1e-9)
     }
 
-    // MARK: - Objectif à long terme
+    // MARK: - Long-term goal
 
     @Test func goalAlreadyWithinReachIsToday() throws {
         let fit = try #require(StrengthTrend.fit(points(a: 100, b: 5, weeks: Array(100..<112)), origin: origin))
@@ -187,7 +187,7 @@ struct StrengthTrendTests {
         #expect(StrengthTrend.goalReachingSet(goal, sessions: [before, close], exercise: bench) == nil)
     }
 
-    /// Seules les séries de travail et à l'échec atteignent l'objectif, comme pour la tendance : ni dégressive, ni échauffement.
+    /// Only working sets and sets to failure reach the goal, as for the trend: no drop sets, no warmup.
     @Test func aDropSetDoesNotReachTheGoal() {
         let goal = LongTermGoal(weightKg: 100, reps: 5, setAt: monday(2))
         let dropped = session(on: monday(3), [Lift(.drop, 100, 6), Lift(.warmup, 100, 5)])

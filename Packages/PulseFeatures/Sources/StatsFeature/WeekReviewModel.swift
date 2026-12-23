@@ -4,16 +4,16 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// L'état de la feuille d'un bilan de la semaine : la semaine demandée, son bilan une fois lu, et l'erreur d'une lecture ratée.
+/// The state of a week review sheet: the requested week, its review once read, and the error of a failed read.
 @MainActor
 @Observable
 public final class WeekReviewModel {
     public let weekStart: Date
     public private(set) var review: WeekReview?
     public private(set) var errorMessage: String?
-    /// Un échec de plus : la même erreur revue est annoncée à nouveau.
+    /// One more failure: the same error seen again is announced anew.
     public private(set) var failureCount = 0
-    /// Une lecture est en cours : « Réessayer » est désactivé, un second appel ne relance rien (#291).
+    /// A read is in progress: « Réessayer » is disabled, a second call restarts nothing (#291).
     public private(set) var isLoading = false
 
     @ObservationIgnored let service: WeekReviewService
@@ -25,7 +25,7 @@ public final class WeekReviewModel {
         self.calendar = calendar
     }
 
-    /// Lit le bilan ; une lecture ratée garde le dernier bilan et dit l'erreur. Sans effet pendant une lecture en cours.
+    /// Reads the review; a failed read keeps the last review and reports the error. No effect during a read in progress.
     public func load() async {
         guard !isLoading else { return }
         isLoading = true
@@ -39,13 +39,13 @@ public final class WeekReviewModel {
         }
     }
 
-    /// La carte de partage du bilan ; `nil` tant qu'il n'est pas lu.
+    /// The share card of the review; `nil` until it is read.
     public var shareContent: ShareCardContent? {
         review.map { WeekReviewShareCard.content(of: $0, calendar: calendar) }
     }
 }
 
-/// L'état de la liste des bilans passés (Stats) : les huit dernières semaines, calculées à la volée.
+/// The state of the list of past reviews (Stats): the last eight weeks, computed on the fly.
 @MainActor
 @Observable
 public final class WeekReviewListModel {
@@ -74,8 +74,8 @@ public final class WeekReviewListModel {
     }
 }
 
-/// La carte de partage d'un bilan : les dates en titre, la phrase d'ouverture, quatre chiffres au plus (séances, tonnage,
-/// kilomètres, records, puis sommeil), les records nommés et la carte musculaire de la semaine.
+/// The share card of a review: the dates as title, the opening sentence, at most four figures (sessions, tonnage,
+/// kilometers, records, then sleep), the named records and the week's muscle map.
 enum WeekReviewShareCard {
     static func content(of review: WeekReview, calendar: Calendar) -> ShareCardContent {
         let units = PulseUnits.current

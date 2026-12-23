@@ -3,12 +3,12 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-// MARK: - Affichage
+// MARK: - Display
 
-/// L'apparence Clair, Sombre ou Système (issue #185), l'ambiance Ivoire ou Acier, l'unité de poids et la langue. L'apparence
-/// s'applique tout de suite à toute l'app ; la séance en direct et son récap restent noirs.
+/// The Light, Dark or System appearance (issue #185), the Ivory or Steel mood, the weight unit and the language. The
+/// appearance applies to the whole app right away; the live session and its recap stay black.
 struct DisplaySettingsSection: View {
-    /// Les apparences dans l'ordre des pilules : Clair, Sombre, puis Système.
+    /// The appearances in pill order: Light, Dark, then System.
     static let appearanceOrder: [Appearance] = [.light, .dark, .system]
     nonisolated static let settings: [SettingID] = [.appearance, .theme, .weightUnit, .language]
 
@@ -55,7 +55,7 @@ struct DisplaySettingsSection: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Sous la section : où se change la langue, puis d'où viennent les distances.
+    /// Under the section: where the language is changed, then where the distances come from.
     static var footerText: String {
         let language = String(localized: """
             La langue se change dans les réglages d'iOS, sur la page de Pulse : l'app redémarre dans la langue choisie.
@@ -64,14 +64,14 @@ struct DisplaySettingsSection: View {
         return "\(language) \(distances)"
     }
 
-    /// La langue de l'app, écrite dans cette langue, comme dans le choix d'iOS.
+    /// The app's language, written in that language, as in the iOS picker.
     static var languageName: String {
         PulseLocale.isFrench() ? "Français" : "English"
     }
 
     #if canImport(UIKit)
-    /// « Langue » : ouvre la page de Pulse dans les réglages d'iOS, où se trouve le choix de langue propre à l'app. iOS relance
-    /// l'app après le changement ; les textes et les formats (`PulseLocale`) suivent.
+    /// « Langue »: opens the Pulse page in the iOS settings, where the app's own language choice is. iOS restarts the app after
+    /// the change; the texts and formats (`PulseLocale`) follow.
     private var languageRow: some View {
         Button {
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -104,10 +104,10 @@ struct DisplaySettingsSection: View {
     }
 }
 
-// MARK: - Astuces
+// MARK: - Tips
 
-/// « Revoir les astuces » : les astuces des gestes cachés, vues ou fermées, reviennent une à la fois, au bon moment
-/// (issue #100). Rien ne se montre ici : chaque astuce attend son écran.
+/// « Revoir les astuces »: the hidden gesture tips, seen or dismissed, come back one at a time, at the right moment
+/// (issue #100). Nothing shows here: each tip waits for its screen.
 struct TipsSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.reviewTips]
 
@@ -137,7 +137,7 @@ struct TipsSettingsSection: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Ce que la ligne fait, sous la section : quand les astuces reviennent, et pourquoi celle de la Live Activity tarde.
+    /// What the row does, under the section: when the tips come back, and why the Live Activity one is late.
     static var footerText: String {
         String(localized: """
             Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. \
@@ -146,7 +146,7 @@ struct TipsSettingsSection: View {
             """, bundle: .module)
     }
 
-    /// Dit sous la ligne et à VoiceOver une fois les astuces remises en jeu.
+    /// Said under the row and to VoiceOver once the tips are back in play.
     static var reviewedText: String {
         String(localized: """
             Les astuces reviendront une à la fois, au bon moment : tout de suite ou au prochain lancement. Celle de la Live \
@@ -155,10 +155,10 @@ struct TipsSettingsSection: View {
     }
 }
 
-// MARK: - À propos
+// MARK: - About
 
-/// La version et le build, le lien pour noter Pulse, les licences, et l'écran Diagnostic (Apple Santé, rapports de plantage
-/// et de lenteur), où l'on vient le chercher pour l'assistance.
+/// The version and build, the link to rate Pulse, the licenses, and the Diagnostic screen (Apple Health, crash and slowness
+/// reports), where users go to get it for support.
 struct AboutSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.version, .rateApp, .licences, .diagnostics, .medicalNotice]
 

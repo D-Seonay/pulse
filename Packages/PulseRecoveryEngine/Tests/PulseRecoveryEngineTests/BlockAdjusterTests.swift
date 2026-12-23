@@ -3,7 +3,7 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// La semaine d'intensification d'un bloc (#247) : RPE visé + 0,5, plafonné à 9, séries inchangées.
+/// A block's intensification week (#247): target RPE + 0.5, capped at 9, sets unchanged.
 struct BlockAdjusterTests {
     private func day(rpes: [Double], kind: RoutineDayKind = .strength) -> RoutineDay {
         let exercises = rpes.enumerated().map { index, rpe in
@@ -35,7 +35,7 @@ struct BlockAdjusterTests {
     }
 
     @Test func fatigueStillCapsTheIntensifiedRPE() {
-        // Le score du jour s'applique par-dessus : une fatigue modérée ramène le RPE relevé à 7,5.
+        // The day's score applies on top: moderate fatigue brings the raised RPE back to 7.5.
         let intensified = BlockAdjuster.intensify(day(rpes: [8, 8.5])).day
         let adjusted = SessionAdjuster.adjust(intensified, category: .moderateFatigue)
         #expect(adjusted.day.exercises.allSatisfy { $0.targetRPE == SessionAdjuster.fatigueRPECap })

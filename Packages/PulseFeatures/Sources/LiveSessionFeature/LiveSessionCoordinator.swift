@@ -3,26 +3,26 @@ import Observation
 import PulseDomain
 import PulseServices
 
-/// Démarre, reprend et présente l'unique séance en direct (spec M4 §14.1, §16), et alimente le bandeau « Reprendre la séance »
-/// de l'accueil et de l'onglet Séance. Un seul `LiveSessionModel` existe par séance.
+/// Starts, resumes and presents the single live session (spec M4 §14.1, §16), and feeds the « Reprendre la séance » banner of Today
+/// and of the Session tab. A single `LiveSessionModel` exists per session.
 @MainActor
 @Observable
 public final class LiveSessionCoordinator {
-    /// La séance enregistrée, pour le bandeau « Reprendre la séance » ; `nil` sans séance en cours.
+    /// The saved session, for the « Reprendre la séance » banner; `nil` with no session in progress.
     public private(set) var current: LiveSession?
     public var isPresented = false
 
-    /// La séance que le bandeau montre : celle du modèle ouvert, que chaque geste de l'écran de séance tient à jour (série
-    /// validée, repos lancé), sinon la séance relue du service. `refresh()` aligne les deux après un bouton de la Live Activity.
+    /// The session the banner shows: the open model's, which every gesture on the session screen keeps up to date (set completed, rest
+    /// started), otherwise the session reread from the service. `refresh()` aligns the two after a Live Activity button.
     public var bannerSession: LiveSession? {
         guard let current else { return nil }
         guard let live = liveModel?.session, live.id == current.id else { return current }
         return live
     }
     public private(set) var errorMessage: String?
-    /// Un avertissement affiché une seule fois par appareil (notifications refusées).
+    /// A warning shown only once per device (notifications denied).
     public private(set) var notice: String?
-    /// Une demande de note attend la fermeture de l'écran de séance (`takePendingReview()`).
+    /// A review request is waiting for the session screen to close (`takePendingReview()`).
     public private(set) var isReviewPending = false
 
     @ObservationIgnored private let environment: LiveSessionEnvironment
@@ -35,9 +35,9 @@ public final class LiveSessionCoordinator {
         self.environment = environment
     }
 
-    /// Relit la séance enregistrée : au lancement et au retour au premier plan. Le modèle ouvert reprend les changements faits
-    /// ailleurs (boutons de la Live Activity) ; une séance finie ailleurs ferme l'écran. Revenir sur l'écran de séance resté
-    /// ouvert est une reprise : une séance oubliée y propose d'être close (spec M4 §16).
+    /// Rereads the saved session: at launch and on return to the foreground. The open model picks up changes made elsewhere (Live
+    /// Activity buttons); a session finished elsewhere closes the screen. Returning to the session screen left open is a resume: a
+    /// forgotten session offers to be closed there (spec M4 §16).
     public func refresh() async {
         guard !isStarting else { return }
         let stored = await environment.service.current()
@@ -51,19 +51,19 @@ public final class LiveSessionCoordinator {
         }
     }
 
-    /// Présente la séance en cours si elle existe, sinon en démarre une. Un second appel pendant un démarrage est ignoré. Une
-    /// séance neuve demande l'autorisation des notifications (une fois par lancement) et signale un refus une seule fois par
-    /// appareil, tant que le réglage « Fin de repos » est allumé ; présenter une séance déjà en cours n'y touche pas.
+    /// Presents the session in progress if there is one, otherwise starts one. A second call during a start is ignored. A new session
+    /// asks for notification permission (once per launch) and reports a denial only once per device, as long as the « Fin de repos »
+    /// setting is on; presenting an already running session does not touch it.
     public func start(_ launch: SessionLaunch) async {
         guard !isStarting else { return }
         isStarting = true
         let isFresh = await begin(launch)
         isStarting = false
-        // La séance existe avant la demande système, et le garde n'est pas tenu pendant qu'elle s'affiche.
+        // The session exists before the system prompt, and the guard is not held while it is displayed.
         if isFresh { await requestNotificationsOnce() }
     }
 
-    /// Présente la séance en cours ou en démarre une ; vrai si elle vient d'être créée.
+    /// Presents the session in progress or starts one; true if it was just created.
     private func begin(_ launch: SessionLaunch) async -> Bool {
         if current != nil {
             await presentExisting()
@@ -76,7 +76,7 @@ public final class LiveSessionCoordinator {
             isPresented = true
             return true
         } catch ActiveSessionError.alreadyInProgress {
-            // Une séance enregistrée que le bandeau n'a pas encore montrée : on la reprend.
+            // A saved session the banner has not shown yet: we pick it up.
             current = await environment.service.current()
             if current != nil { await presentExisting() }
         } catch {
@@ -85,26 +85,26 @@ public final class LiveSessionCoordinator {
         return false
     }
 
-    /// « Reprendre » du bandeau, de l'accueil ou de l'onglet Séance.
+    /// « Reprendre » of the banner, of Today or of the Session tab.
     public func resume() async {
         guard current != nil else { return }
         await presentExisting()
     }
 
-    /// Rouvre la séance en cours. Laissée ouverte plus de 3 h, elle s'ouvre sur l'alerte de la séance oubliée (spec M4 §16).
+    /// Reopens the session in progress. Left open for more than 3 h, it opens on the forgotten session alert (spec M4 §16).
     private func presentExisting() async {
         await offerToCloseIfForgotten()
         isPresented = true
     }
 
-    /// L'alerte de la séance oubliée si le service propose une heure de fin, et si la séance est toujours là une fois l'heure lue.
+    /// The forgotten session alert if the service proposes an end time, and if the session is still there once the time is read.
     private func offerToCloseIfForgotten() async {
         guard let suggested = await environment.service.suggestedEnd(), current != nil else { return }
         finishFlow().offerToClose(at: suggested)
     }
 
-    /// « Abandonner » du bandeau : garde les séries validées. Une séance laissée ouverte plus de 3 h se clôt à l'heure proposée
-    /// (spec M4 §16), sinon à maintenant.
+    /// « Abandonner » of the banner: keeps the completed sets. A session left open for more than 3 h is closed at the proposed time
+    /// (spec M4 §16), otherwise now.
     public func abandonFromBanner() async {
         guard let session = current else { return }
         let endedAt = await environment.service.suggestedEnd() ?? environment.now()
@@ -119,7 +119,7 @@ public final class LiveSessionCoordinator {
         }
     }
 
-    /// Le modèle de la séance en cours, créé une fois. Sans séance, une séance vide : l'écran n'est présenté qu'avec une séance.
+    /// The model of the session in progress, created once. With no session, an empty session: the screen is only presented with a session.
     public func model() -> LiveSessionModel {
         if let liveModel { return liveModel }
         let now = environment.now()
@@ -129,7 +129,7 @@ public final class LiveSessionCoordinator {
         return model
     }
 
-    /// La suite de « Terminer » et d'« Abandonner » de la séance en cours, créée une fois avec son modèle.
+    /// The follow-up of « Terminer » and « Abandonner » for the session in progress, created once with its model.
     public func finishFlow() -> FinishFlowModel {
         if let flowModel { return flowModel }
         let flow = FinishFlowModel(live: model(), onFinished: { [weak self] in self?.didFinish() },
@@ -139,22 +139,22 @@ public final class LiveSessionCoordinator {
         return flow
     }
 
-    /// Vrai quand l'écran de séance est présenté et voit le repos finir en direct : il joue alors lui-même le son de fin, et la
-    /// notification de fin de repos se tait au premier plan. Séance réduite (autre onglet) ou bandeau de repos qui ne se
-    /// redessine plus (écran recouvert) : faux, la notification sonne.
+    /// True when the session screen is presented and sees the rest end live: it then plays the end sound itself, and the end-of-rest
+    /// notification stays silent in the foreground. Session minimized (other tab) or rest banner that no longer redraws (screen
+    /// covered): false, the notification rings.
     public func isWatchingRestEnd(at now: Date) -> Bool {
         isPresented && liveModel?.isWatchingRestEnd(at: now) == true
     }
 
-    /// Le chevron de l'écran de séance : l'écran se ferme, la séance continue (repos, Live Activity) et le bandeau « Reprendre
-    /// la séance » la rouvre sur le même modèle.
+    /// The session screen chevron: the screen closes, the session continues (rest, Live Activity) and the « Reprendre la séance » banner
+    /// reopens it on the same model.
     public func minimize() {
         guard current != nil else { return }
         liveModel?.restFullScreenDidDisappear()
         isPresented = false
     }
 
-    /// La séance est terminée ou abandonnée : plus de bandeau, plus d'écran, plus de modèle.
+    /// The session is finished or abandoned: no more banner, no more screen, no more model.
     public func didFinish() {
         current = nil
         dropModels()
@@ -162,14 +162,14 @@ public final class LiveSessionCoordinator {
     }
 
     private func dropModels() {
-        // L'écran de séance part avec son modèle, et le minuteur en plein écran avec lui : la veille revient sans attendre la
-        // disparition de la vue.
+        // The session screen leaves with its model, and the full-screen timer with it: auto-lock comes back without waiting for the view to
+        // disappear.
         liveModel?.restFullScreenDidDisappear()
         liveModel = nil
         flowModel = nil
     }
 
-    /// Vrai une fois si le récap enregistré a demandé une note : l'appelant la fait, la demande est consommée.
+    /// True once if the saved recap asked for a rating: the caller does it, the request is consumed.
     public func takePendingReview() -> Bool {
         defer { isReviewPending = false }
         return isReviewPending
@@ -179,14 +179,14 @@ public final class LiveSessionCoordinator {
         notice = nil
     }
 
-    /// L'alerte d'un démarrage ou d'un abandon raté a été fermée.
+    /// The alert of a failed start or abandon was dismissed.
     public func dismissError() {
         errorMessage = nil
     }
 
-    /// L'autorisation ne sert ici qu'à la notification de fin de repos : « Fin de repos » coupée dans Pulse, rien n'est demandé
-    /// ni signalé, et la demande reste à faire pour le jour où le réglage revient. L'avis d'un refus est retenu dans les
-    /// préférences : il ne revient pas à chaque lancement.
+    /// The permission only serves the end-of-rest notification here: with « Fin de repos » off in Pulse, nothing is requested or
+    /// reported, and the request is left for the day the setting comes back. The notice of a denial is kept in the preferences: it does
+    /// not come back on every launch.
     private func requestNotificationsOnce() async {
         guard !hasRequestedAuthorization, await environment.service.restNotificationsEnabled() else { return }
         hasRequestedAuthorization = true

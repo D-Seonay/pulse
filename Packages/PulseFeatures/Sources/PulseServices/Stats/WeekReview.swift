@@ -3,7 +3,7 @@ import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Les séances faites face à celles prévues pour une discipline de la semaine.
+/// The sessions done against those planned for one discipline of the week.
 public struct WeekReviewTally: Sendable, Equatable {
     public var done: Int
     public var planned: Int
@@ -13,12 +13,12 @@ public struct WeekReviewTally: Sendable, Equatable {
         self.planned = planned
     }
 
-    /// Ni faite ni prévue : la discipline ne s'affiche pas.
+    /// Neither done nor planned: the discipline is not shown.
     public var isEmpty: Bool { done == 0 && planned == 0 }
 }
 
-/// Un groupe musculaire et ses séries pondérées de la semaine (1 par série de travail en muscle principal, 0,5 en secondaire,
-/// comme la vue Muscles).
+/// A muscle group and its weighted sets of the week (1 per working set on a primary muscle, 0.5 on a secondary, like the
+/// Muscles view).
 public struct WeekReviewGroup: Sendable, Equatable, Identifiable {
     public var group: MuscleGroup
     public var sets: Double
@@ -31,7 +31,7 @@ public struct WeekReviewGroup: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Une séance prévue de la semaine suivante, d'après la semaine datée du Planning.
+/// A planned session of the following week, from the dated Planning week.
 public struct WeekReviewPlannedDay: Sendable, Equatable, Identifiable {
     public var date: Date
     public var name: String
@@ -46,15 +46,15 @@ public struct WeekReviewPlannedDay: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La décharge de la semaine suivante : acceptée (elle court encore lundi), ou proposée à l'accueil en ce moment.
+/// The deload of the following week: accepted (it still runs on Monday), or offered on Today right now.
 public enum WeekReviewDeload: Sendable, Equatable {
     case planned(until: Date)
     case proposed
 }
 
-/// L'aperçu de la semaine suivante : ses séances prévues et sa décharge éventuelle.
+/// The preview of the following week: its planned sessions and its deload, if any.
 public struct WeekReviewNextWeek: Sendable, Equatable {
-    /// Le lundi de la semaine suivante, à minuit.
+    /// The Monday of the following week, at midnight.
     public var weekStart: Date
     public var days: [WeekReviewPlannedDay]
     public var deload: WeekReviewDeload?
@@ -66,47 +66,47 @@ public struct WeekReviewNextWeek: Sendable, Equatable {
     }
 }
 
-/// Le ton du bilan : une semaine vide ou presque (vacances, maladie) se dit avec douceur, jamais comme un échec.
+/// The tone of the recap: an empty or almost empty week (holidays, illness) is told gently, never as a failure.
 public enum WeekReviewTone: Sendable, Equatable {
-    /// Aucune séance, ou une seule quand au moins trois étaient prévues.
+    /// No session, or only one when at least three were planned.
     case quiet
-    /// Des séances faites, pas toutes celles prévues (ou sans programme).
+    /// Some sessions done, not all the planned ones (or no program).
     case steady
-    /// Toutes les séances prévues sont faites.
+    /// All the planned sessions are done.
     case complete
 }
 
-/// Le bilan d'une semaine du lundi au dimanche, la semaine du Planning (`WeekSchedule.weekStart`). Calculé à la volée, jamais
-/// stocké : ses chiffres viennent des mêmes fonctions que les vues Stats, sur la semaine seule.
+/// The recap of a week from Monday to Sunday, the Planning week (`WeekSchedule.weekStart`). Computed on the fly, never
+/// stored: its figures come from the same functions as the Stats views, on that week alone.
 public struct WeekReview: Sendable, Equatable, Identifiable {
-    /// Le lundi de la semaine, à minuit.
+    /// The Monday of the week, at midnight.
     public var weekStart: Date
-    /// Vrai tant que la semaine n'est pas finie (le bilan lu un dimanche avant minuit).
+    /// True while the week is not over (the recap read on a Sunday before midnight).
     public var isInProgress: Bool
     public var strength: WeekReviewTally
     public var run: WeekReviewTally
-    /// Les séries hors échauffement des séances de musculation terminées (vue Séances).
+    /// The non-warm-up sets of the finished strength sessions (Sessions view).
     public var workingSets: Int
-    /// Le tonnage des séances de musculation comptées (vue Charge).
+    /// The tonnage of the counted strength sessions (Load view).
     public var tonnageKg: Double
-    /// Les trois groupes musculaires les plus travaillés, du plus au moins travaillé.
+    /// The three most trained muscle groups, from the most to the least trained.
     public var topGroups: [WeekReviewGroup]
-    /// Les séries pondérées par muscle (vue Muscles), pour la carte musculaire de l'image partagée.
+    /// The weighted sets per muscle (Muscles view), for the muscle map of the shared image.
     public var muscleWeights: [Muscle: Double]
-    /// Les mètres courus (vue Charge).
+    /// The meters run (Load view).
     public var runMeters: Double
-    /// Le sommeil moyen par nuit mesurée, en minutes (vue Biométrie) ; `nil` sans nuit mesurée.
+    /// The average sleep per measured night, in minutes (Biometrics view); `nil` with no measured night.
     public var sleepMinutes: Double?
     public var sleepGoalMinutes: Int
-    /// Le score moyen de la semaine, et celui de la semaine d'avant (vue Biométrie) ; `nil` sans score.
+    /// The average score of the week, and that of the week before (Biometrics view); `nil` with no score.
     public var score: StatsComparison?
-    /// Les records de force battus dans la semaine, du plus récent au plus ancien, `RecentRecords.maximumLines` au plus.
+    /// The strength records broken in the week, from the most recent to the oldest, at most `RecentRecords.maximumLines`.
     public var records: [RecentRecordLine]
-    /// Le nombre d'exercices qui ont battu un record dans une séance de la semaine (sans plafond).
+    /// The number of exercises that broke a record in a session of the week (no cap).
     public var recordCount: Int
-    /// Les meilleurs temps de course posés dans la semaine (5 km, 10 km, semi).
+    /// The best run times set in the week (5 km, 10 km, half marathon).
     public var runRecords: [RunBest]
-    /// `nil` quand la semaine suivante est déjà passée (un ancien bilan).
+    /// `nil` when the following week is already past (an old recap).
     public var nextWeek: WeekReviewNextWeek?
 
     public var id: Date { weekStart }
@@ -135,31 +135,31 @@ public struct WeekReview: Sendable, Equatable, Identifiable {
 
     public var sessionsDone: Int { strength.done + run.done }
     public var sessionsPlanned: Int { strength.planned + run.planned }
-    /// Les records de force et de course de la semaine.
+    /// The strength and run records of the week.
     public var totalRecords: Int { recordCount + runRecords.count }
 
     public var tone: WeekReviewTone {
         Self.tone(done: sessionsDone, planned: sessionsPlanned)
     }
 
-    /// Calme sans séance, ou avec une seule quand au moins trois étaient prévues ; complète quand tout ce qui était prévu est
-    /// fait ; régulière sinon.
+    /// Quiet with no session, or with only one when at least three were planned; complete when everything planned is done;
+    /// steady otherwise.
     public static func tone(done: Int, planned: Int) -> WeekReviewTone {
         if done == 0 || (done == 1 && planned >= 3) { return .quiet }
         if planned > 0 && done >= planned { return .complete }
         return .steady
     }
 
-    /// L'écart du score moyen avec la semaine d'avant, en points ; `nil` sans l'une des deux moyennes.
+    /// The gap between the average score and the week before, in points; `nil` without one of the two averages.
     public var scoreChange: Double? {
         guard let score, let previous = score.previous else { return nil }
         return score.value - previous
     }
 }
 
-/// Ce que lit le bilan : le profil et le programme, les séances (tout l'historique, pour les records et la décharge), les scores
-/// depuis la semaine d'avant, les lignes de la semaine datée de la semaine et de la suivante, les exercices et les meilleurs
-/// segments des courses.
+/// What the recap reads: the profile and the program, the sessions (the whole history, for the records and the deload), the
+/// scores since the week before, the dated week's rows for the week and the next one, the exercises and the best run
+/// segments.
 public struct WeekReviewInput: Sendable {
     public var profile: UserProfile?
     public var program: Program?
@@ -168,7 +168,7 @@ public struct WeekReviewInput: Sendable {
     public var overrides: [ScheduledDay]
     public var directory: ExerciseDirectory
     public var runEfforts: [UUID: RunBestEfforts]
-    /// La charge des autres entraînements d'Apple Santé, pour la décharge proposée (comme à l'accueil).
+    /// The load of the other Apple Health workouts, for the offered deload (like Today).
     public var extraLoad: [LoadSession]
 
     public init(profile: UserProfile?, program: Program?, sessions: [WorkoutSession], recoveries: [DailyRecovery],

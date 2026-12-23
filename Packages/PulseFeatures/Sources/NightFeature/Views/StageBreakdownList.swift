@@ -2,9 +2,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La répartition par phase : une seule barre partagée entre les phases (profond, léger, paradoxal, éveil, puis sans phase),
-/// chacune à son motif, et une légende d'une ligne par phase : le motif, le nom, la durée et la part de la nuit, alignées à
-/// droite ; l'écart à la moyenne des 14 nuits précédentes sous le nom. Chaque ligne se lit en une phrase.
+/// The breakdown by stage: one bar shared between the stages (deep, light, REM, awake, then no stage),
+/// each in its pattern, and a one-line legend per stage: the pattern, the name, the duration and the share of the night, right-aligned;
+/// the gap to the average of the previous 14 nights under the name. Each row reads as one sentence.
 struct StageBreakdownList: View {
     let rows: [BreakdownRow]
     @ScaledMetric(relativeTo: .body) private var barHeight: CGFloat = 14
@@ -60,7 +60,7 @@ struct StageBreakdownList: View {
         }
     }
 
-    /// La pastille au motif de la phase, posée sur la ligne de base du nom.
+    /// The swatch in the pattern of the stage, set on the baseline of the name.
     private func swatch(of row: BreakdownRow) -> some View {
         InkPatternFill(row.stage.inkPattern)
             .frame(width: swatch, height: swatch)

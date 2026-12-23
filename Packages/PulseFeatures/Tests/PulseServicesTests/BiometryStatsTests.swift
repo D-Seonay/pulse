@@ -25,7 +25,7 @@ struct BiometryStatsTests {
         BiometryStats.make(recoveries: recoveries, period: period, now: now, calendar: calendar)
     }
 
-    /// Une nuit incomplète (moins de 3 h enregistrées, #197) ne compte pas dans le sommeil moyen ; sa barre reste au graphique.
+    /// An incomplete night (under 3 h recorded, #197) does not count in the average sleep; its bar stays in the chart.
     @Test func anIncompleteNightIsLeftOutOfTheSleepAverage() {
         let result = stats([recovery(daysAgo: 1, asleep: 420), recovery(daysAgo: 2, asleep: 20), recovery(daysAgo: 3, asleep: 480)])
         #expect(result.sleepMinutes?.value == 450)
@@ -39,7 +39,7 @@ struct BiometryStatsTests {
         ])
         #expect(result.hrv?.value == 60)
         #expect(result.hrvPoints.count == 3)
-        // Le jour estimé compte dans la répartition et dans le score, pas dans la VFC.
+        // The estimated day counts in the breakdown and in the score, not in the HRV.
         #expect(result.categories.first { $0.category == .moderateFatigue }?.days == 1)
         #expect(result.categories.first { $0.category == .normal }?.days == 3)
         #expect(result.score?.value == 62.5)
@@ -100,7 +100,7 @@ struct BiometryStatsTests {
     }
 
     @Test func yearAveragesPerWeek() {
-        // Deux semaines pleines : lundi 2 novembre (il y a 18 jours) et lundi 9 novembre (il y a 11 jours) 2026.
+        // Two full weeks: Monday, November 2 (18 days ago) and Monday, November 9 (11 days ago) 2026.
         let firstWeek = (0..<7).map {
             recovery(daysAgo: 18 - $0, sdnn: 40 + Double($0), sdnnBaseline: 50 + Double($0), asleep: 400 + $0, deep: 80)
         }
@@ -112,11 +112,11 @@ struct BiometryStatsTests {
         #expect(result.hrvPoints.map(\.baseline) == [53, 70])
         #expect(result.sleepPoints.map(\.asleepMinutes) == [403, 500])
         #expect(result.sleepPoints.map(\.deepMinutes) == [80, nil])
-        // Les tuiles restent calculées sur toutes les nuits.
+        // The tiles stay computed on all the nights.
         #expect(result.hrv?.value == 53)
     }
 
-    /// Une nuit avec phases : profond, léger, paradoxal et sans phase s'additionnent à `asleep`.
+    /// A night with stages: deep, core, REM and unspecified add up to `asleep`.
     private func staged(daysAgo: Int, asleep: Int, deep: Int, core: Int, rem: Int, unspecified: Int = 0) -> DailyRecovery {
         var night = recovery(daysAgo: daysAgo, asleep: asleep, deep: deep)
         night.coreMinutes = core

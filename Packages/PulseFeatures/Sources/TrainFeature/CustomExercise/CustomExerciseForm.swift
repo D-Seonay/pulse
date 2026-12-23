@@ -4,9 +4,9 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Le formulaire d'un exercice perso (spec M4 §10.3). À présenter dans une `NavigationStack` (feuille ou pile) : il fournit
-/// « Annuler » et « Enregistrer », se ferme seul, puis prévient `onSaved` ou `onArchived`. Modifié, il demande confirmation avant
-/// d'être fermé sans enregistrer, et un balayage ne le ferme plus.
+/// The form of a custom exercise (spec M4 §10.3). To present in a `NavigationStack` (sheet or stack): it provides « Annuler » and
+/// « Enregistrer », closes itself, then calls `onSaved` or `onArchived`. When modified, it asks for confirmation before being closed
+/// without saving, and a swipe no longer closes it.
 public struct CustomExerciseForm: View {
     @State private var model: CustomExerciseModel
     private let onSaved: (UserExercise) -> Void
@@ -17,7 +17,7 @@ public struct CustomExerciseForm: View {
     @State private var confirmsDiscard = false
     @Environment(\.dismiss) private var dismiss
 
-    /// Le modèle est gardé par l'écran : le premier reçu l'emporte, comme le veut `@State`.
+    /// The model is kept by the screen: the first one received wins, as `@State` does.
     public init(model: CustomExerciseModel, onSaved: @escaping (UserExercise) -> Void = { _ in },
                 onArchived: @escaping () -> Void = {}) {
         _model = State(initialValue: model)
@@ -57,7 +57,7 @@ public struct CustomExerciseForm: View {
                     .disabled(!model.canSave || isWorking)
             }
         }
-        // Un balayage vers le bas ne jette pas un formulaire modifié : « Annuler » demande d'abord.
+        // A downward swipe does not discard a modified form: « Annuler » asks first.
         .interactiveDismissDisabled(model.hasChanges || isWorking)
         .confirmationDialog(String(localized: "Abandonner les modifications ?", bundle: .module), isPresented: $confirmsDiscard,
                             titleVisibility: .visible) {
@@ -128,7 +128,7 @@ public struct CustomExerciseForm: View {
             }
             .accessibilityLabel(String(localized: "Incrément de charge", bundle: .module))
             .accessibilityValue(TrainUnits.incrementSpoken(model.incrementKg, units: units))
-            // Les mêmes bornes qu'un exercice de routine : le repos par défaut y est repris tel quel.
+            // The same bounds as a routine exercise: the default rest is taken over as is.
             Stepper(value: $model.restSeconds, in: RoutineRules.rest, step: RoutineRules.restStep) {
                 Text(String(localized: "Repos : \(PulseFormat.restDuration(seconds: model.restSeconds))", bundle: .module))
             }
@@ -181,7 +181,7 @@ public struct CustomExerciseForm: View {
     }
 }
 
-/// Un choix dans un menu déroulant, sous son intitulé.
+/// A choice in a drop-down menu, under its label.
 private struct MenuPicker<Value: Hashable>: View {
     let title: String
     let options: [Value]

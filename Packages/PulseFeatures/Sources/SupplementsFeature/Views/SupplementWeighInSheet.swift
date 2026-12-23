@@ -2,9 +2,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La pesée ajoutée depuis le formulaire d'un complément (#182), quand Pulse n'a pas encore de poids pour une dose selon le poids :
-/// le poids dans l'unité de l'app, enregistré maintenant comme une pesée de l'écran Poids (le profil suit). À présenter dans une
-/// `NavigationStack` : elle fournit « Annuler » et « Enregistrer ». Un poids refusé laisse la feuille ouverte avec son message.
+/// The weigh-in added from a supplement's form (#182), when Pulse has no weight yet for a weight-based dose: the weight in
+/// the app's unit, saved now like a weigh-in on the Weight screen (the profile follows). To present in a `NavigationStack`:
+/// it provides « Annuler » and « Enregistrer ». A rejected weight leaves the sheet open with its message.
 struct SupplementWeighInSheet: View {
     let model: SupplementsModel
     @State private var weight: Double?

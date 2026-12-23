@@ -1,7 +1,7 @@
 import Foundation
 import SwiftData
 
-/// Suppression physique de tous les enregistrements, synchronisés puis locaux. Le miroir CloudKit propage les suppressions.
+/// Physical deletion of all records, synced then local. The CloudKit mirror propagates the deletions.
 @ModelActor
 actor StoreWiper {
     func wipeAll() throws {

@@ -2,7 +2,7 @@ import PulseDomain
 import PulseServices
 import UserNotifications
 
-/// Demande l'autorisation des notifications au système : alerte, son et pastille. Une erreur vaut un refus.
+/// Asks the system for notification authorization: alert, sound and badge. An error counts as a refusal.
 struct UserNotificationAuthorizer: NotificationAuthorizing {
     /// Anonymous usage statistics: the answer to the system prompt, only when iOS actually asked (docs/analytics.md).
     var analytics: any AnalyticsTracking = NoAnalytics()
@@ -19,8 +19,7 @@ struct UserNotificationAuthorizer: NotificationAuthorizing {
         return granted
     }
 
-    /// L'autorisation des notifications de Pulse dans les réglages d'iOS (Paramètres → Notifications) ; provisoire et
-    /// éphémère valent une autorisation.
+    /// Pulse's notification authorization in iOS settings (Settings → Notifications); provisional and ephemeral count as authorized.
     static func status() async -> NotificationAuthorizationStatus {
         switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .notDetermined: .notDetermined

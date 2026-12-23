@@ -1,4 +1,4 @@
-/// Les identifiants d'accessibilité des éléments que les tests d'interface lisent.
+/// The accessibility identifiers of the elements that the UI tests read.
 public enum TrainIdentifiers {
     public static let strengthTile = "train.tile.strength"
     public static let programBlock = "train.program.block"
@@ -27,7 +27,7 @@ public enum TrainIdentifiers {
     public static let sheetFavorite = "train.sheet.favorite"
     public static let history = "train.history"
     public static let hevyImport = "train.import"
-    /// L'offre d'import en haut de l'onglet, tant que l'historique est vide.
+    /// The import offer at the top of the tab, as long as the history is empty.
     public static let hevyImportOffer = "train.import.offer"
     public static let hevyImportPick = "hevy.pick"
     public static let hevyImportReview = "hevy.review"

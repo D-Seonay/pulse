@@ -5,7 +5,7 @@ import PulseHealth
 import PulseRecoveryEngine
 import PulseServices
 
-/// Une ligne de l'écran de diagnostic : dernier échantillon d'un type et volume sur 60 jours.
+/// A row of the diagnostics screen: last sample of a type and volume over 60 days.
 struct DiagnosticRow: Identifiable, Equatable {
     let type: HealthDataType
     var id: HealthDataType { type }
@@ -13,7 +13,7 @@ struct DiagnosticRow: Identifiable, Equatable {
     let countLast60Days: Int
 }
 
-/// Lit 60 jours d'Apple Santé, agrège les nuits et calcule le score provisoire du jour.
+/// Reads 60 days of Apple Health, aggregates the nights and computes the day's provisional score.
 @MainActor
 @Observable
 final class HealthDiagnosticsModel {
@@ -34,7 +34,7 @@ final class HealthDiagnosticsModel {
         self.rows = HealthDataType.allCases.map { DiagnosticRow(type: $0, latest: nil, countLast60Days: 0) }
     }
 
-    /// Toute erreur est rendue dans `errorMessage` ; ce qui a déjà été chargé reste affiché.
+    /// Any error is rendered in `errorMessage`; what has already been loaded stays displayed.
     func refresh() async {
         isLoading = true
         errorMessage = nil
@@ -52,7 +52,7 @@ final class HealthDiagnosticsModel {
 
         do {
             try await health.requestReadAuthorization()
-            // La demande d'accès vient d'être faite : les Paramètres n'ont plus à offrir « Connecter Apple Santé ».
+            // The access request was just made: Settings no longer has to offer « Connecter Apple Santé ».
             dependencies.once.record(.healthAccessRequest)
 
             let sdnn = try await health.sdnnSamples(from: from, to: to)

@@ -1,11 +1,11 @@
 import Foundation
 
-/// Ce que le suivi de la localisation livre : un point, ou ce que le système dit quand il n'en donne pas (issue #206).
+/// What location tracking delivers: a point, or what the system says when it gives none (issue #206).
 public enum RunLocationEvent: Sendable, Equatable {
     case point(RunTrackPoint)
-    /// L'appareil ne bouge pas : le système suspend ses points (feu rouge, pause debout, tapis de course). Le signal n'est pas
-    /// perdu, les points reprennent au premier déplacement.
+    /// The device is not moving: the system suspends its points (red light, standing break, treadmill). The signal is not lost, the
+    /// points resume at the first movement.
     case stationary
-    /// Le système ne peut pas donner de position : hors de portée, autorisation retirée ou restreinte.
+    /// The system cannot give a position: out of range, permission removed or restricted.
     case unavailable
 }

@@ -3,9 +3,9 @@ import PulseContent
 import PulseDomain
 import Testing
 
-/// Les illustrations embarquées (#183) : chaque référence existe, chaque pose est plausible, les exercices des programmes
-/// embarqués en ont tous une, et le fichier reste léger (tout est vectoriel).
-@Suite("Illustrations embarquées")
+/// The bundled illustrations (#183): every reference exists, every pose is plausible, the exercises of the bundled
+/// programs all have one, and the file stays light (everything is vector).
+@Suite("Bundled illustrations")
 struct BundledIllustrationsTests {
     private let library: ContentLibrary
 
@@ -13,7 +13,7 @@ struct BundledIllustrationsTests {
         library = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     }
 
-    @Test("chaque référence d'illustration existe et le validateur n'a rien à redire")
+    @Test("every illustration reference exists and the validator has nothing to report")
     func everyReferenceResolves() {
         for exercise in library.exercises {
             if let id = exercise.illustration {
@@ -24,7 +24,7 @@ struct BundledIllustrationsTests {
         #expect(issues.isEmpty, Comment(rawValue: issues.map(\.description).joined(separator: "\n")))
     }
 
-    @Test("chaque exercice des programmes embarqués a une illustration")
+    @Test("every exercise in the bundled programs has an illustration")
     func programExercisesAreIllustrated() {
         let ids = Set(library.programTemplates.flatMap { $0.days.flatMap { $0.exercises.map(\.exercise) } })
         #expect(ids.count >= 40)
@@ -32,13 +32,13 @@ struct BundledIllustrationsTests {
         #expect(missing.isEmpty, Comment(rawValue: missing.joined(separator: ", ")))
     }
 
-    @Test("tout le catalogue est illustré")
+    @Test("the whole catalog is illustrated")
     func wholeCatalogIsIllustrated() {
         let missing = library.activeExercises.filter { library.illustration(for: $0) == nil }.map(\.id)
         #expect(missing.isEmpty, Comment(rawValue: missing.joined(separator: ", ")))
     }
 
-    @Test("chaque illustration est plausible et sans NaN tout au long du mouvement, pas seulement au départ et à l'arrivée")
+    @Test("every illustration is plausible and free of NaN throughout the movement, not only at the start and the end")
     func posesArePlausibleAndFinite() {
         for illustration in library.illustrations {
             let issues = PosePlausibility.issues(in: illustration)
@@ -71,7 +71,7 @@ struct BundledIllustrationsTests {
         }
     }
 
-    @Test("chaque illustration se décrit en français et en anglais")
+    @Test("every illustration is described in French and in English")
     func descriptionsAreBilingual() {
         for illustration in library.illustrations {
             #expect(!illustration.description.fr.isEmpty && !(illustration.description.en ?? "").isEmpty,
@@ -80,7 +80,7 @@ struct BundledIllustrationsTests {
         }
     }
 
-    @Test("le fichier des illustrations reste sous 200 Ko et le catalogue passe au schéma 2")
+    @Test("the illustrations file stays under 200 KB and the catalog moves to schema 2")
     func budget() throws {
         let url = try #require(ContentLibrary.resourceBundle.url(forResource: "exercise-illustrations", withExtension: "json"))
         let size = try #require(try url.resourceValues(forKeys: [.fileSizeKey]).fileSize)
@@ -90,7 +90,7 @@ struct BundledIllustrationsTests {
         #expect(catalog.schemaVersion == 2)
     }
 
-    @Test("un fichier d'illustrations absent ou illisible donne zéro illustration, pas un plantage")
+    @Test("a missing or unreadable illustrations file gives zero illustrations, not a crash")
     func missingOrBrokenIllustrationsFallBackToNone() throws {
         #expect(ContentLibrary.loadIllustrations(from: Bundle.main).isEmpty)
         #expect(ContentLibrary.decodeIllustrations(Data("{ pas du json".utf8)).isEmpty)
@@ -98,14 +98,14 @@ struct BundledIllustrationsTests {
         #expect(ContentLibrary.decodeIllustrations(try Data(contentsOf: url)).count == library.illustrations.count)
     }
 
-    @Test("sans ses illustrations, le catalogue ne passe plus le validateur")
+    @Test("without its illustrations, the catalog no longer passes the validator")
     func validatorFlagsAMissingIllustrationFile() {
         let stripped = ContentLibrary(catalog: ExerciseCatalog(schemaVersion: 2, contentVersion: library.contentVersion,
                                                                exercises: library.exercises), templates: library.programTemplates)
         #expect(ContentValidator.issues(in: stripped).contains { $0.rule == .illustration })
     }
 
-    @Test("les exercices d'un même mouvement partagent leur illustration")
+    @Test("exercises of the same movement share their illustration")
     func illustrationsAreShared() {
         #expect(library.illustrations.count < library.exercises.count)
         #expect(library.exercise(id: "bench-press-barbell")?.illustration == library.exercise(id: "bench-press-dumbbell")?.illustration)

@@ -1,13 +1,13 @@
 import PulseDomain
 import SwiftUI
 
-/// Le ton d'une catégorie : la couleur ne porte jamais seule l'information, le nom est toujours écrit.
+/// The tone of a category: color never carries the information alone, the name is always written.
 public enum CategoryTone: Sendable {
     case positive
     case caution
     case critical
 
-    /// Sur la dalle tramée, les teintes `opalOK`… restent lisibles par-dessus la trame.
+    /// On the halftone slab, the `opalOK`… tints stay readable over the halftone.
     public func color(onOpal: Bool) -> Color {
         switch self {
         case .positive: onOpal ? PulsePalette.opalOK : PulsePalette.ok

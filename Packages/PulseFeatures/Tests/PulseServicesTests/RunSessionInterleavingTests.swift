@@ -4,7 +4,7 @@ import Testing
 
 @testable import PulseServices
 
-/// Le brouillon tenu à jour sans point, et les effets d'un point qui attendent pendant une pause ou une reprise.
+/// The draft kept up to date without a point, and the effects of a point that wait during a pause or a resume.
 @Suite(.timeLimit(.minutes(1)))
 struct RunSessionInterleavingTests {
     @Test func locationDeniedInterruptedRunKeepsItsDuration() async throws {
@@ -14,7 +14,7 @@ struct RunSessionInterleavingTests {
         let draft = try #require(try await fixture.drafts.load())
         #expect(draft.updatedAt == fixture.start.addingTimeInterval(300))
 
-        // Le processus meurt ; au lancement suivant, la séance HealthKit n'est pas récupérée.
+        // The process dies; on the next launch, the HealthKit session is not recovered.
         let relaunched = fixture.relaunched()
         let offer = try #require(await relaunched.recoveryOffer())
         #expect(!offer.isStillRecording)
@@ -25,8 +25,8 @@ struct RunSessionInterleavingTests {
         #expect(recap.session.distanceMeters == nil)
     }
 
-    /// Des positions toutes trop imprécises pour être retenues (localisation approximative, pas de signal) : la course
-    /// interrompue dure jusqu'à sa dernière activité connue, pas 0 minute.
+    /// Positions all too imprecise to be kept (approximate location, no signal): the interrupted
+    /// run lasts until its last known activity, not 0 minutes.
     @Test func interruptedRunWithoutRetainedPointKeepsItsDuration() async throws {
         let fixture = RunSessionFixture()
         let snapshot = try await fixture.service.start(.free())
@@ -60,7 +60,7 @@ struct RunSessionInterleavingTests {
         #expect(await fixture.drafts.saveCount == writes)
     }
 
-    /// Un point dont les effets (rappel, Live Activity) attendent pendant qu'une pause se termine : ils ne la défont pas.
+    /// A point whose effects (reminder, Live Activity) wait while a pause ends: they do not undo it.
     @Test func staleEffectsDoNotUndoAPause() async throws {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(.free())
@@ -68,7 +68,7 @@ struct RunSessionInterleavingTests {
         await fixture.push([RunTraceFactory.point(northMeters: 0, second: 1, start: start)])
         let gate = Gate()
         await fixture.drafts.holdNextSave(at: gate)
-        // 70 s plus tard, 100 m plus loin : brouillon, Live Activity et rappel sont dus au même point.
+        // 70 s later, 100 m further: draft, Live Activity and reminder are all due at the same point.
         let moved = RunTraceFactory.point(northMeters: 100, second: 70, start: start)
         fixture.clock.set(date: moved.timestamp)
         await fixture.location.push(moved)
@@ -85,7 +85,7 @@ struct RunSessionInterleavingTests {
         #expect(await fixture.service.current()?.isPaused == true)
     }
 
-    /// L'inverse : les effets d'un point reçu en pause ne défont pas la reprise qui s'est terminée pendant leur attente.
+    /// The reverse: the effects of a point received during a pause do not undo the resume that ended while they waited.
     @Test func staleEffectsDoNotUndoAResume() async throws {
         let fixture = RunSessionFixture()
         _ = try await fixture.service.start(.free())

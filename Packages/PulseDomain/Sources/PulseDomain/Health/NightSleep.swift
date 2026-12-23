@@ -1,6 +1,6 @@
 import Foundation
 
-/// Une plage d'une seule phase dans une nuit reconstituée : éveillé, endormi sans phase, léger, profond ou paradoxal.
+/// A range of a single stage in a reconstructed night: awake, asleep with no stage, light, deep or REM.
 public struct SleepSegment: Sendable, Equatable, Codable {
     public var start: Date
     public var end: Date
@@ -13,7 +13,7 @@ public struct SleepSegment: Sendable, Equatable, Codable {
     }
 }
 
-/// Un bloc de sommeil compté dans la nuit mais séparé du bloc principal (une sieste en fin d'après-midi, par exemple).
+/// A sleep block counted in the night but separate from the main block (a late afternoon nap, for example).
 public struct SleepBlock: Sendable, Equatable, Codable {
     public var start: Date
     public var end: Date
@@ -26,16 +26,16 @@ public struct SleepBlock: Sendable, Equatable, Codable {
     }
 }
 
-/// Une nuit reconstituée phase par phase, rattachée au jour de réveil comme `NightSample`.
+/// A night reconstructed stage by stage, attached to the wake-up day like `NightSample`.
 ///
-/// Les minutes endormies (`asleepMinutes`, et les quatre phases qui s'y additionnent) comptent tous les blocs de la nuit,
-/// comme le score ; l'endormissement, le réveil, les segments, l'éveil et les réveils ne portent que sur le bloc principal.
+/// Asleep minutes (`asleepMinutes`, and the four stages that add up to it) count all blocks of the night, like the score; falling
+/// asleep, waking up, segments, awake time and wake-ups only cover the main block.
 public struct NightSleep: Sendable, Equatable, Codable {
-    /// Minuit local du jour de réveil.
+    /// Local midnight of the wake-up day.
     public var day: Date
     public var fellAsleep: Date
     public var wokeUp: Date
-    /// Les segments du bloc principal, triés et sans chevauchement ; un trou sans donnée n'a pas de segment.
+    /// The segments of the main block, sorted and non-overlapping; a gap with no data has no segment.
     public var segments: [SleepSegment]
     public var otherBlocks: [SleepBlock]
     public var asleepMinutes: Int
@@ -45,7 +45,7 @@ public struct NightSleep: Sendable, Equatable, Codable {
     public var unspecifiedMinutes: Int
     public var awakeMinutes: Int
     public var awakenings: Int
-    /// Vrai si la source donne au moins une phase (léger, profond ou paradoxal).
+    /// True if the source gives at least one stage (light, deep or REM).
     public var hasStages: Bool
 
     public init(day: Date, fellAsleep: Date, wokeUp: Date, segments: [SleepSegment], otherBlocks: [SleepBlock], asleepMinutes: Int,

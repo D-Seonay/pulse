@@ -1,8 +1,8 @@
 import PulseDesignSystem
 import SwiftUI
 
-/// Le bouton « Retirer » d'une série dans la correction d'une séance (issue #330) : visible à côté de « Série 2 », plus
-/// seulement au balayage. Sans confirmation : la série ne part qu'à l'enregistrement, et « Annuler » la garde.
+/// The « Retirer » button of a set in a session correction (issue #330): visible next to « Série 2 », no longer
+/// only on swipe. No confirmation: the set only goes at save, and « Annuler » keeps it.
 struct SetRemoveButton: View {
     let number: Int
     let action: () -> Void
@@ -15,8 +15,8 @@ struct SetRemoveButton: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
-        // Sans bordure : dans une ligne de formulaire, un bouton au style par défaut prend toute la ligne, et un toucher sur
-        // un champ retirerait la série.
+        // Borderless: in a form row, a button with the default style takes the whole row, and a tap on
+        // a field would remove the set.
         .buttonStyle(.borderless)
         .accessibilityLabel(TrainText.removeSetLabel(number))
     }

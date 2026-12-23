@@ -2,20 +2,20 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// La carte de fin de bloc de l'accueil (#247) : le bilan du bloc fini, « Relancer un bloc » et « Plus tard ».
+/// The end-of-block card on Today (#247): the recap of the finished block, « Relancer un bloc » and « Plus tard ».
 struct TodayBlockEndState: Equatable {
-    /// Le bilan à montrer ; `nil` sans bloc fini récent, une fois écarté ou relancé.
+    /// The recap to show; `nil` without a recently finished block, once dismissed or relaunched.
     var review: BlockReview?
-    /// L'échec de la relance, montré sur la carte.
+    /// The failure of the relaunch, shown on the card.
     var error: String?
-    /// Vrai pendant la relance : les deux boutons restent inactifs.
+    /// True during the relaunch: both buttons stay disabled.
     var isRelaunching = false
 }
 
 extension TodayModel {
     var blockReview: BlockReview? { blockEnd.review }
 
-    /// Relit le bilan du bloc fini du programme actif. Des séances illisibles laissent la carte telle qu'elle était.
+    /// Reloads the recap of the finished block of the active program. Unreadable sessions leave the card as it was.
     func refreshBlockReview(now: Date) async {
         guard let window = BlockReviewer.window(program: program, now: now, calendar: environment.calendar) else {
             blockEnd.review = nil
@@ -26,12 +26,12 @@ extension TodayModel {
         blockEnd.review = review.flatMap { environment.blockReviewDismissals.isDismissed($0.dismissalKey) ? nil : $0 }
     }
 
-    /// « Relancer un bloc » : la même durée, à partir du lundi suivant, puis l'accueil se relit. Un échec garde la carte et le dit.
+    /// « Relancer un bloc »: the same duration, starting the following Monday, then Today reloads. A failure keeps the card and says so.
     func relaunchBlock() async {
         guard let review = blockEnd.review, !blockEnd.isRelaunching else { return }
         blockEnd.isRelaunching = true
         defer { blockEnd.isRelaunching = false }
-        // Un second échec redit le même message : l'effacer d'abord le fait annoncer de nouveau à VoiceOver.
+        // A second failure repeats the same message: clearing it first makes VoiceOver announce it again.
         blockEnd.error = nil
         do {
             try await environment.refresher.relaunchBlock(programID: review.programID)
@@ -44,7 +44,7 @@ extension TodayModel {
         await refresh()
     }
 
-    /// « Plus tard » : la carte de ce bloc ne revient plus ; le bloc se relance depuis l'éditeur de programme.
+    /// « Plus tard »: the card of this block does not come back; the block is relaunched from the program editor.
     func postponeBlockReview() {
         guard let review = blockEnd.review else { return }
         environment.blockReviewDismissals.dismiss(review.dismissalKey)

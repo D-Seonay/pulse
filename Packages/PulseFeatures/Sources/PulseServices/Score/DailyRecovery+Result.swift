@@ -3,7 +3,7 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension DailyRecovery {
-    /// Un score mesuré : sous-scores, valeurs du jour et lignes de base viennent des facteurs du calcul, la durée de sommeil de la nuit.
+    /// A measured score: sub-scores, day values and baselines come from the computation's factors, sleep duration from the night.
     init(result: RecoveryResult, night: NightSample, now: Date) {
         func factor(_ factor: Factor) -> FactorScore? {
             result.factors.first { $0.factor == factor }

@@ -32,7 +32,7 @@ struct BodyPhotoReminderTests {
         #expect(dates(.everyTwoWeeks, last: nil).first == TestClock.date("2026-12-04T09:00"))
     }
 
-    /// Une dernière photo trop ancienne : le rappel arrive au prochain 9 h, puis reprend son rythme.
+    /// A last photo that is too old: the reminder arrives at the next 9:00, then resumes its rhythm.
     @Test func anOverdueReminderComesAtTheNextNineOClock() {
         #expect(dates(.monthly, last: "2026-08-01T08:00") == [
             TestClock.date("2026-11-21T09:00"), TestClock.date("2026-12-21T09:00"), TestClock.date("2027-01-21T09:00")
@@ -41,7 +41,7 @@ struct BodyPhotoReminderTests {
         #expect(dates(.everyTwoWeeks, last: "2026-10-01T08:00", now: early).first == TestClock.date("2026-11-20T09:00"))
     }
 
-    /// Prendre une photo aujourd'hui repousse le rappel d'une période entière.
+    /// Taking a photo today pushes the reminder back by a whole period.
     @Test func aNewPhotoPushesTheNextReminder() {
         let before = dates(.everyTwoWeeks, last: "2026-11-10T08:00")
         let after = dates(.everyTwoWeeks, last: "2026-11-20T11:00")
@@ -65,8 +65,8 @@ struct BodyPhotoReminderTests {
         #expect(await notifications.requestCount == 1)
     }
 
-    /// Les trois échéances passées, le retour au premier plan relance le rappel depuis maintenant ; rien ne bouge tant qu'une
-    /// échéance attend, ni quand le rappel est désactivé.
+    /// With the three due dates past, returning to the foreground restarts the reminder from now; nothing moves while a due date
+    /// is waiting, nor when the reminder is disabled.
     @Test func foregroundResumesTheReminderOnlyWhenNothingIsPending() async {
         let store = InMemoryBodyPhotoReminderStore()
         let scheduler = StubBodyPhotoReminderScheduler()
@@ -88,7 +88,7 @@ struct BodyPhotoReminderTests {
         ])
     }
 
-    /// « Tous les mois » puis aussitôt « Désactivé », pendant que la demande d'autorisation du premier attend : rien ne reste.
+    /// « Tous les mois » then right away « Désactivé », while the authorization request of the first is waiting: nothing remains.
     @Test func quickSwitchToOffLeavesNoReminder() async {
         let store = InMemoryBodyPhotoReminderStore()
         let scheduler = StubBodyPhotoReminderScheduler()
@@ -114,7 +114,7 @@ struct BodyPhotoReminderTests {
     }
 }
 
-/// Une autorisation qui attend `open()` avant de répondre.
+/// An authorization that waits for `open()` before answering.
 private actor GatedAuthorizer: NotificationAuthorizing {
     private var continuation: CheckedContinuation<Void, Never>?
     private(set) var isWaiting = false

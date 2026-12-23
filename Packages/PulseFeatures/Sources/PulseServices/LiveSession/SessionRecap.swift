@@ -3,12 +3,12 @@ import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Un record battu pendant la séance, avec sa nature : « Développé couché à la barre : 72,5 kg, nouveau record de charge ».
+/// A record beaten during the session, with its kind: « Développé couché à la barre : 72,5 kg, nouveau record de charge ».
 public struct BeatenRecord: Sendable, Equatable {
     public var exerciseName: String
     public var kind: RecordKind
     public var text: String
-    /// Le même texte dit en mots pour VoiceOver : « kilos » pour « kg », « maximum estimé sur une répétition » pour « 1RM estimé ».
+    /// The same text spoken in words for VoiceOver: « kilos » for « kg », « maximum estimé sur une répétition » for « 1RM estimé ».
     public var spokenText: String
 
     public init(exerciseName: String, kind: RecordKind, text: String, spokenText: String? = nil) {
@@ -18,8 +18,8 @@ public struct BeatenRecord: Sendable, Equatable {
         self.spokenText = spokenText ?? text
     }
 
-    /// Le texte sans la fin « , nouveau record… » : « Développé couché à la barre : 72,5 kg », pour une ligne déjà marquée d'un
-    /// trophée (la carte de partage).
+    /// The text without the ending « , nouveau record… »: « Développé couché à la barre : 72,5 kg », for a line already marked
+    /// with a trophy (the share card).
     public var headline: String {
         guard let range = text.range(of: String(localized: ", nouveau record", bundle: .module), options: .backwards) else {
             return text
@@ -28,7 +28,7 @@ public struct BeatenRecord: Sendable, Equatable {
     }
 }
 
-/// Un objectif à long terme atteint pour la première fois pendant la séance (issue #150) : « Objectif à long terme atteint :
+/// A long-term goal reached for the first time during the session (issue #150): « Objectif à long terme atteint :
 /// Développé couché à la barre, 100 kg × 5 ».
 public struct ReachedLongTermGoal: Sendable, Equatable {
     public var exerciseName: String
@@ -44,43 +44,43 @@ public struct ReachedLongTermGoal: Sendable, Equatable {
         return String(localized: "Objectif à long terme atteint : \(exerciseName), \(weight) × \(goal.reps)", bundle: .module)
     }
 
-    /// Le même texte dit en mots : « …, 100 kilos, 5 répétitions ».
+    /// The same text spoken in words: « …, 100 kilos, 5 répétitions ».
     public var spokenText: String {
         let values = "\(LiveSessionText.kilosSpoken(goal.weightKg)), \(LiveSessionText.repetitions(goal.reps))"
         return String(localized: "Objectif à long terme atteint : \(exerciseName), \(values)", bundle: .module)
     }
 }
 
-/// Le bilan de fin de séance (spec M4 §17) : durée, tonnage, séries de travail, records battus, muscles travaillés et RPE
-/// pré-placé. Il garde l'historique récent de charge pour dire, quel que soit le RPE choisi, le ratio aigu / chronique d'après.
+/// The end-of-session recap (spec M4 §17): duration, tonnage, working sets, records beaten, muscles worked and pre-set
+/// RPE. It keeps the recent training load history to state, whatever RPE is chosen, the acute / chronic ratio afterwards.
 public struct SessionRecap: Sendable, Equatable {
     public var title: String
     public var startedAt: Date
     public var endedAt: Date
     public var durationMinutes: Int
     public var tonnageKg: Double
-    /// Les séries validées hors échauffement.
+    /// The validated sets, warm-up excluded.
     public var workingSets: Int
     public var beatenRecords: [BeatenRecord]
-    /// 1 par série de travail pour un muscle principal, 0,5 pour un secondaire.
+    /// 1 per working set for a primary muscle, 0.5 for a secondary one.
     public var muscleWeights: [Muscle: Double]
-    /// Les séries de travail par groupe de l'exercice, du plus travaillé au moins travaillé.
+    /// The working sets per muscle group of the exercise, from the most worked to the least worked.
     public var setsPerGroup: [(MuscleGroup, Int)]
-    /// La moyenne arrondie des RPE de série, sinon 7.
+    /// The rounded average of the set RPEs, otherwise 7.
     public var suggestedRPE: Int
-    /// Les exercices de la séance sur un plateau que cette séance confirme (elle compte et ne fait pas mieux).
+    /// The exercises of the session on a plateau that this session confirms (it counts and does not do better).
     public var plateaus: [PlateauNotice] = []
-    /// Les exercices qui ont atteint leur objectif du jour sur ceux qui en avaient un : « Objectifs atteints : 4/5 exercices ».
-    /// Lus sur la séance telle qu'elle s'enregistre, comme l'historique : un exercice tenu n'y a pas d'objectif, sa durée visée
-    /// n'étant pas enregistrée.
+    /// The exercises that reached their goal of the day, out of those that had one: « Objectifs atteints : 4/5 exercices ».
+    /// Read from the session as it is saved, like the history: a held exercise has no goal there, since its target duration
+    /// is not saved.
     public var goals = GoalTally()
-    /// Les objectifs à long terme atteints pour la première fois pendant la séance, dans l'ordre de la séance.
+    /// The long-term goals reached for the first time during the session, in session order.
     public var longTermGoals: [ReachedLongTermGoal] = []
     let load: LoadHistory
 
     static let defaultRPE = 7
 
-    /// « Charge de la séance : 55 min × 7 = 385. », suivi du ratio aigu / chronique quand l'historique en donne un.
+    /// « Charge de la séance : 55 min × 7 = 385. », followed by the acute / chronic ratio when the history gives one.
     public func loadSentence(rpe: Int) -> String {
         let sentence = String(localized: "Charge de la séance : \(durationMinutes) min × \(rpe) = \(durationMinutes * rpe).",
                               bundle: .module)
@@ -103,11 +103,11 @@ public struct SessionRecap: Sendable, Equatable {
     }
 }
 
-/// Un plateau signalé au récap : l'exercice, le calcul et une variante du même plan de mouvement à proposer.
+/// A plateau reported in the recap: the exercise, the calculation and a variant of the same movement plane to suggest.
 public struct PlateauNotice: Sendable, Equatable {
     public var exerciseName: String
     public var plateau: ExercisePlateau
-    /// Une variante faisable avec le matériel du profil (`ReplacementPlanner`), absente de la séance ; `nil` sans variante.
+    /// A variant doable with the profile's equipment (`ReplacementPlanner`), absent from the session; `nil` without a variant.
     public var variantName: String?
 
     public init(exerciseName: String, plateau: ExercisePlateau, variantName: String?) {
@@ -117,14 +117,14 @@ public struct PlateauNotice: Sendable, Equatable {
     }
 }
 
-/// Ce que le ratio aigu / chronique lit : les séances des 28 derniers jours, et le début de l'historique
-/// (`TrainingLoad.historyStart`, lu sur toutes les séances), qui décide s'il y a assez de recul.
+/// What the acute / chronic ratio reads: the sessions of the last 28 days, and the start of the history
+/// (`TrainingLoad.historyStart`, read from all sessions), which decides whether there is enough hindsight.
 struct LoadHistory: Sendable, Equatable {
     var sessions: [WorkoutSession]
     var historyStart: Date?
     var calendar: Calendar
 
-    /// Depuis tout l'historique : les tests y comparent la lecture bornée du récap.
+    /// From the whole history: the tests compare it with the recap's bounded read.
     init(sessions: [WorkoutSession], onboardingCompletedAt: Date?, endedAt: Date, calendar: Calendar) {
         let windowStart = Self.windowStart(endedAt: endedAt, calendar: calendar)
         self.sessions = sessions.filter { $0.startedAt >= windowStart }
@@ -132,22 +132,22 @@ struct LoadHistory: Sendable, Equatable {
         self.calendar = calendar
     }
 
-    /// Depuis les seules séances de la fenêtre (`windowStart`) et le début de l'historique déjà lu au dépôt.
+    /// From the sessions of the window only (`windowStart`) and the start of the history already read from the repository.
     init(recent: [WorkoutSession], calendar: Calendar, historyStart: Date?) {
         sessions = recent
         self.historyStart = historyStart
         self.calendar = calendar
     }
 
-    /// Le début de la fenêtre que lit le ratio : 28 jours avant le jour de la fin de séance.
+    /// The start of the window the ratio reads: 28 days before the day the session ended.
     static func windowStart(endedAt: Date, calendar: Calendar) -> Date {
         calendar.date(byAdding: .day, value: -LoadCalculator.requiredHistoryDays, to: calendar.startOfDay(for: endedAt)) ?? endedAt
     }
 }
 
 extension SessionRecap {
-    /// Le bilan de `draft`, la séance telle qu'elle serait enregistrée, sur `history` (les autres séances enregistrées).
-    /// `longTermGoals` : les objectifs à long terme figés au lancement, encore à atteindre ; ceux que `draft` atteint sont dits.
+    /// The recap of `draft`, the session as it would be saved, over `history` (the other saved sessions).
+    /// `longTermGoals`: the long-term goals frozen at launch, still to reach; those that `draft` reaches are reported.
     static func make(draft: WorkoutSession, history: [WorkoutSession], directory: ExerciseDirectory,
                      loadKind: (ExerciseReference) -> LoadKind, load: LoadHistory, profile: UserProfile? = nil,
                      longTermGoals: [ExerciseReference: LongTermGoal] = [:]) -> SessionRecap {
@@ -173,8 +173,8 @@ extension SessionRecap {
             load: load)
     }
 
-    /// Les objectifs de `goals` que `draft` atteint, comme la fiche les retrouve (`StrengthTrend.goalReachingSet`), dans
-    /// l'ordre de la séance.
+    /// The goals of `goals` that `draft` reaches, as the detail screen finds them (`StrengthTrend.goalReachingSet`), in
+    /// session order.
     private static func reachedLongTermGoals(of draft: WorkoutSession, goals: [ExerciseReference: LongTermGoal],
                                              directory: ExerciseDirectory) -> [ReachedLongTermGoal] {
         guard !goals.isEmpty else { return [] }
@@ -191,9 +191,9 @@ extension SessionRecap {
     }
 
     // swiftlint:disable function_parameter_count
-    /// Les plateaus que la séance confirme : la dernière séance comptée de l'exercice est celle-ci. Un jour de fatigue ou de
-    /// décharge ne compte pas : il ne signale rien. Un exercice qui bat un record dans la séance (`skipping`) n'en a pas : le
-    /// récap ne dit pas « record » et « plateau » pour le même exercice.
+    /// The plateaus the session confirms: the last counted session of the exercise is this one. A fatigue or deload day does
+    /// not count: it reports nothing. An exercise that beats a record in the session (`skipping`) has none: the recap does
+    /// not say « record » and « plateau » for the same exercise.
     private static func plateaus(of draft: WorkoutSession, history: [WorkoutSession], directory: ExerciseDirectory,
                                  loadKind: (ExerciseReference) -> LoadKind, profile: UserProfile?, load: LoadHistory,
                                  skipping: Set<ExerciseReference>) -> [PlateauNotice] {
@@ -215,8 +215,8 @@ extension SessionRecap {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Les records de l'historique et de la séance, recalculés ensemble : seules les séries de la séance qui battent un record
-    /// déjà établi comptent, pas un premier passage sur un exercice.
+    /// The records of the history and of the session, recomputed together: only the session sets that beat an already
+    /// established record count, not a first pass on an exercise.
     private static func beatenPersonalRecords(of draft: WorkoutSession, history: [WorkoutSession],
                                               loadKind: (ExerciseReference) -> LoadKind) -> [PersonalRecord] {
         let result = RecordBook.compute(sessions: history + [draft], loadKind: loadKind, now: draft.updatedAt)
@@ -241,7 +241,7 @@ extension SessionRecap {
             if loadKind != .external, weightKg <= 0 {
                 return String(localized: "\(name) : \(count) au poids du corps, nouveau record", bundle: .module)
             }
-            // Le lest et l'aide s'écrivent comme dans la colonne « précédent » : « +10 », « −20 ».
+            // Added weight and assistance are written as in the « précédent » column: « +10 », « −20 ».
             let sign = switch loadKind {
             case .external: ""
             case .bodyweight: "+"
@@ -252,7 +252,7 @@ extension SessionRecap {
         }
     }
 
-    /// Le texte d'un record dit en mots : « … : 72,5 kilos, nouveau record de charge », « … : maximum estimé sur une répétition
+    /// A record's text spoken in words: « … : 72,5 kilos, nouveau record de charge », « … : maximum estimé sur une répétition
     /// 84 kilos, nouveau record », « … : 8 répétitions à 70 kilos, nouveau record », « … : 8 répétitions avec un lest de 10 kilos,
     /// nouveau record ».
     static func spokenText(of record: PersonalRecord, loadKind: LoadKind) -> String {
@@ -280,7 +280,7 @@ extension SessionRecap {
         }
     }
 
-    /// 1 par série pour un muscle principal, 0,5 pour un secondaire ; un exercice inconnu de l'annuaire est ignoré.
+    /// 1 per set for a primary muscle, 0.5 for a secondary one; an exercise unknown to the directory is ignored.
     static func muscleWeights(of sets: [WorkoutSet], directory: ExerciseDirectory) -> [Muscle: Double] {
         var weights: [Muscle: Double] = [:]
         for set in sets {
@@ -293,7 +293,7 @@ extension SessionRecap {
         return weights
     }
 
-    /// Chaque série compte dans le groupe de son exercice ; à nombre égal, l'ordre de `MuscleGroup.allCases`.
+    /// Each set counts in its exercise's group; on equal counts, the order of `MuscleGroup.allCases`.
     private static func setsPerGroup(of sets: [WorkoutSet], directory: ExerciseDirectory) -> [(MuscleGroup, Int)] {
         var counts: [MuscleGroup: Int] = [:]
         for set in sets {

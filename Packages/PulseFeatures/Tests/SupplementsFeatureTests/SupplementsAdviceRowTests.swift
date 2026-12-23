@@ -4,7 +4,7 @@ import PulseServices
 @testable import SupplementsFeature
 import Testing
 
-/// Les conseils sous la ligne de leur complément et le stock bas sur la ligne.
+/// The advice under the row of their supplement and the low stock on the row.
 @MainActor
 struct SupplementsAdviceRowTests {
     private let now = Date(timeIntervalSince1970: 1_780_000_000)

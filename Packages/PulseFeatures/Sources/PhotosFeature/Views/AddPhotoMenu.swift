@@ -5,9 +5,9 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Le menu d'ajout : « Prendre une photo » si l'appareil existe (« Autoriser l'appareil photo dans Réglages » s'il est refusé) et
-/// « Choisir dans Photos », dont le sélecteur du système ne demande aucune autorisation. L'ajout se fait dans une `Task` : il ne
-/// bloque rien, la saisie et le minuteur de repos continuent.
+/// The add menu: « Prendre une photo » if the device exists (« Autoriser l'appareil photo dans Réglages » if it is denied) and
+/// « Choisir dans Photos », whose system picker needs no permission. The add runs in a `Task`: it blocks
+/// nothing, input and the rest timer continue.
 struct AddPhotoMenu<Label: View>: View {
     let model: SessionPhotosModel
     let cameraState: CameraAccess.State
@@ -48,9 +48,9 @@ struct AddPhotoMenu<Label: View>: View {
         #endif
     }
 
-    /// Passe les images choisies au modèle sous forme de chargeurs : l'état « en cours » commence tout de suite, et les originaux se
-    /// lisent un par un (un original iCloud peut mettre des secondes). Une image qui ne se charge pas rend `nil` : le modèle la
-    /// signale comme illisible.
+    /// Passes the chosen images to the model as loaders: the « en cours » state starts right away, and the originals are
+    /// read one by one (an iCloud original can take seconds). An image that fails to load returns `nil`: the model
+    /// reports it as unreadable.
     private func importItems(_ items: [PhotosPickerItem]) {
         guard !items.isEmpty else { return }
         selection = []
@@ -68,7 +68,7 @@ private struct CameraStateTracking: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear { state = CameraAccess.current() }
-            // De retour de Réglages, l'autorisation a pu changer.
+            // Back from Settings, the permission may have changed.
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active { state = CameraAccess.current() }
             }
@@ -76,7 +76,7 @@ private struct CameraStateTracking: ViewModifier {
 }
 
 extension View {
-    /// Tient `state` à jour : à l'apparition et au retour dans l'app.
+    /// Keeps `state` up to date: on appearing and on returning to the app.
     func trackingCameraState(_ state: Binding<CameraAccess.State>) -> some View {
         modifier(CameraStateTracking(state: state))
     }

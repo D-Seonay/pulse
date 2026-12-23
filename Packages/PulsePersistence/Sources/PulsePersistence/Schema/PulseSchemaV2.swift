@@ -2,18 +2,18 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Deuxième version : `StoredProfile.firstName` et `StoredDailyRecovery.originalSessionChosen`, optionnels (migration légère).
-/// Avant de modifier un modèle partagé, figer sa copie dans la version précédente et ajouter une version :
-/// le test d'empreinte échoue sinon.
+/// Second version: `StoredProfile.firstName` and `StoredDailyRecovery.originalSessionChosen`, optional (lightweight
+/// migration). Before changing a shared model, freeze its copy in the previous version and add a version:
+/// the fingerprint test fails otherwise.
 public enum PulseSchemaV2: VersionedSchema {
     public static let versionIdentifier = Schema.Version(2, 0, 0)
 
-    /// Liste locale figée en M8a : les trois modèles locaux ajoutés en V4 n'en font pas partie.
+    /// Local list frozen in M8a: the three local models added in V4 are not part of it.
     private static var frozenLocalModels: [any PersistentModel.Type] {
         [StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self]
     }
 
-    /// Les modèles actuels, sauf ceux qui ont changé depuis la V2, remplacés par leur copie figée.
+    /// The current models, except those that changed since V2, replaced by their frozen copy.
     public static var models: [any PersistentModel.Type] {
         [PulseSchemaV7.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self,
          StoredUserExercise.self, StoredWorkoutSession.self, StoredWorkoutSet.self, PulseSchemaV14.StoredScheduledDay.self,
@@ -24,7 +24,7 @@ public enum PulseSchemaV2: VersionedSchema {
 }
 
 extension PulseSchemaV2 {
-    /// Copie figée de `StoredProgram` en V2 (d8ad52a) : ne pas modifier.
+    /// Frozen copy of `StoredProgram` in V2 (d8ad52a): do not modify.
     @Model
     public final class StoredProgram {
         public var id: UUID = UUID()
@@ -41,7 +41,7 @@ extension PulseSchemaV2 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRoutineDay` en V2 (d8ad52a) : ne pas modifier.
+    /// Frozen copy of `StoredRoutineDay` in V2 (d8ad52a): do not modify.
     @Model
     public final class StoredRoutineDay {
         public var id: UUID = UUID()
@@ -58,7 +58,7 @@ extension PulseSchemaV2 {
         public init() {}
     }
 
-    /// Copie figée de `StoredRoutineExercise` en V2 (d8ad52a) : ne pas modifier.
+    /// Frozen copy of `StoredRoutineExercise` in V2 (d8ad52a): do not modify.
     @Model
     public final class StoredRoutineExercise {
         public var id: UUID = UUID()
@@ -77,7 +77,7 @@ extension PulseSchemaV2 {
         public init() {}
     }
 
-    /// Copie figée de `StoredUserExercise` en V2 (d8ad52a) : ne pas modifier.
+    /// Frozen copy of `StoredUserExercise` in V2 (d8ad52a): do not modify.
     @Model
     public final class StoredUserExercise {
         public var id: UUID = UUID()
@@ -98,7 +98,7 @@ extension PulseSchemaV2 {
         public init() {}
     }
 
-    /// Copie figée de `StoredWorkoutSession` en V2 (d8ad52a) : ne pas modifier.
+    /// Frozen copy of `StoredWorkoutSession` in V2 (d8ad52a): do not modify.
     @Model
     public final class StoredWorkoutSession {
         public var id: UUID = UUID()
@@ -128,7 +128,7 @@ extension PulseSchemaV2 {
         public init() {}
     }
 
-    /// Copie figée de `StoredWorkoutSet` en V2 (d8ad52a) : ne pas modifier.
+    /// Frozen copy of `StoredWorkoutSet` in V2 (d8ad52a): do not modify.
     @Model
     public final class StoredWorkoutSet {
         public var id: UUID = UUID()

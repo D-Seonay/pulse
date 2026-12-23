@@ -1,22 +1,22 @@
 import Foundation
 
-/// Les garde-fous d'une illustration, au départ, à l'arrivée et tous les dixièmes entre les deux : des articulations qui
-/// plient du bon côté et dans leur amplitude, rien hors de la toile ni sous le sol, pas de NaN. Les bornes sont larges : elles
-/// attrapent un genou plié à l'envers ou un angle tapé de travers, pas un style.
+/// The guardrails of an illustration, at the start, at the end and every tenth between: joints that bend the right way and
+/// within their range, nothing outside the canvas or below the floor, no NaN. The bounds are wide: they catch a knee bent
+/// backwards or a mistyped angle, not a style.
 public enum PosePlausibility {
-    /// Flexion du coude et du genou, de profil : 0 tendu, positif plié.
+    /// Elbow and knee flexion, in profile: 0 straight, positive bent.
     public static let elbowRange = -8.0...165.0
     public static let kneeRange = -8.0...165.0
-    /// Flexion de la hanche : 0 debout, 90 assis, négatif jambe en arrière.
+    /// Hip flexion: 0 standing, 90 seated, negative leg behind.
     public static let hipRange = -50.0...178.0
-    /// Flexion de l'épaule : 0 bras le long du corps, 180 bras au-dessus de la tête, négatif bras en arrière.
+    /// Shoulder flexion: 0 arm along the body, 180 arm overhead, negative arm behind.
     public static let shoulderRange = -95.0...200.0
-    /// Angle tibia / pied : 90 à plat, moins en flexion, plus pointe tendue.
+    /// Shin / foot angle: 90 flat, less in flexion, more toes pointed.
     public static let ankleRange = 35.0...150.0
     public static let wristRange = -95.0...95.0
     public static let neckRange = -65.0...65.0
     public static let scaleRange = 0.05...1.0
-    /// Marge autour de la toile et sous le sol.
+    /// Margin around the canvas and below the floor.
     public static let margin = 1.5
 
     public static func issues(in illustration: ExerciseIllustration) -> [String] {
@@ -26,8 +26,8 @@ public enum PosePlausibility {
             let joints = PoseKinematics.joints(for: frame, view: illustration.view, anchor: illustration.anchor)
             issues += placementIssues(joints, illustration: illustration).map { "\(name) : \($0)" }
         }
-        // Les poses intermédiaires aussi : l'interpolation suit les angles tels qu'écrits, un sens mal choisi plie un coude à
-        // l'envers ou fait passer un bras dans la tête en cours de mouvement.
+        // The intermediate poses too: interpolation follows the angles as written, a badly chosen direction bends an elbow backwards or
+        // sends an arm through the head mid-movement.
         for step in 1...9 {
             let progress = Double(step) / 10
             let frame = PoseKeyframe.interpolate(illustration.start, illustration.end, progress: progress, view: illustration.view)
@@ -39,7 +39,7 @@ public enum PosePlausibility {
         return issues
     }
 
-    /// Les angles d'une pose.
+    /// The angles of a pose.
     public static func frameIssues(_ frame: PoseKeyframe, view: PoseView) -> [String] {
         var issues: [String] = []
         if !(1...2).contains(frame.arms.count) { issues.append("\(frame.arms.count) bras") }

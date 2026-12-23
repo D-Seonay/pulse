@@ -5,15 +5,15 @@ import PulseRecoveryEngine
 import PulseServices
 
 extension TodayModel {
-    /// Le ressenti du matin se donne tant que le score du jour est mesuré et pas encore figé (midi).
+    /// The morning feeling can be given as long as today's score is measured and not yet frozen (noon).
     var canGiveFeeling: Bool {
         guard let recovery = scoredToday else { return false }
         return !recovery.isEstimated && recovery.frozenAt == nil
     }
 
-    /// Enregistre le ressenti du matin à côté du score mesuré : un léger modificateur (± 5 points au plus), qui peut rendre la
-    /// séance plus prudente mais jamais faire monter la catégorie. Sans effet hors d'un score mesuré non figé, avec des réponses
-    /// incomplètes ou pendant un enregistrement en cours.
+    /// Saves the morning feeling next to the measured score: a light modifier (± 5 points at most), which can make the
+    /// session more cautious but never raise the category. No effect without a measured, unfrozen score, with incomplete
+    /// answers or during a save in progress.
     func submitFeeling() async {
         guard !isSubmittingFeeling, canGiveFeeling, let answers = feeling.answers else { return }
         isSubmittingFeeling = true
@@ -27,7 +27,7 @@ extension TodayModel {
             applyWritten(updated)
             environment.onDataChanged()
         } catch DailyScoreError.frozen {
-            // Midi est passé entre-temps : le score figé ne bouge plus, l'accueil se relit.
+            // Noon has passed in the meantime: the frozen score no longer moves, Today reloads.
             await refresh()
         } catch {
             feelingError = String(localized: "Pulse n'a pas pu enregistrer ton ressenti.", bundle: .module)

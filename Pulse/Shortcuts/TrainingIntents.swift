@@ -3,7 +3,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Un exercice de Pulse, pour Siri et l'app Raccourcis : son nom suffit à le désigner (« mon 1RM au développé couché »).
+/// A Pulse exercise, for Siri and the Shortcuts app: its name is enough to designate it (« mon 1RM au développé couché »).
 struct ExerciseEntity: AppEntity {
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Exercice"
     static let defaultQuery = ExerciseEntityQuery()
@@ -26,12 +26,12 @@ struct ExerciseEntity: AppEntity {
     }
 }
 
-/// Les exercices proposés et cherchés : ceux qui ont un 1RM estimé d'abord (`TrainingShortcut.suggestions`), puis les autres
-/// exercices actifs par nom.
+/// The exercises offered and searched: those with an estimated 1RM first (`TrainingShortcut.suggestions`), then the other
+/// active exercises by name.
 struct ExerciseEntityQuery: EntityStringQuery {
     @Dependency private var dependencies: AppDependencies
 
-    /// Archivés compris : un raccourci enregistré avant l'archivage d'un exercice perso se résout encore.
+    /// Archived ones included: a shortcut saved before a custom exercise was archived still resolves.
     func entities(for identifiers: [String]) async throws -> [ExerciseEntity] {
         let directory = try await directory()
         return identifiers.compactMap { ExerciseReference(shortcutID: $0).flatMap(directory.info) }.map(ExerciseEntity.init)
@@ -57,8 +57,8 @@ struct ExerciseEntityQuery: EntityStringQuery {
     }
 }
 
-/// « Quel est mon 1RM au squat ? » : dit le meilleur 1RM estimé (Brzycki) de l'exercice et sa date, lus dans les records de
-/// Pulse, sans ouvrir l'app. Demande le déverrouillage, comme le score.
+/// « Quel est mon 1RM au squat ? »: says the best estimated 1RM (Brzycki) of the exercise and its date, read from Pulse's
+/// records, without opening the app. Asks for unlocking, like the score.
 struct OneRepMaxIntent: AppIntent {
     static let title: LocalizedStringResource = "1RM estimé"
     static let description = IntentDescription("Dit ton 1RM estimé sur un exercice, d'après tes records dans Pulse.")
@@ -79,8 +79,8 @@ struct OneRepMaxIntent: AppIntent {
     }
 }
 
-/// « Mes records du mois » : compte les records battus depuis le début du mois et nomme les plus récents. Les records sont
-/// recalculés sur tout l'historique des exercices du mois, comme le récap de fin de séance : un premier essai n'en bat aucun.
+/// « Mes records du mois »: counts the records beaten since the start of the month and names the most recent ones. Records are
+/// recomputed over the whole history of the month's exercises, like the end-of-session recap: a first attempt beats none.
 struct MonthRecordsIntent: AppIntent {
     static let title: LocalizedStringResource = "Records du mois"
     static let description = IntentDescription("Dit les records battus ce mois-ci dans Pulse.")
@@ -101,7 +101,7 @@ struct MonthRecordsIntent: AppIntent {
     }
 }
 
-/// « Combien de séances cette semaine ? » : compte les séances terminées de la semaine, musculation, courses et vélo.
+/// « Combien de séances cette semaine ? »: counts the finished sessions of the week, strength, runs and bike.
 struct WeekSessionsIntent: AppIntent {
     static let title: LocalizedStringResource = "Séances de la semaine"
     static let description = IntentDescription("Dit combien de séances tu as faites cette semaine.")

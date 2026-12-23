@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Une valeur et son unité sur la même ligne de base : le nombre en grand chiffre fin (`PulseFont.score`), l'unité en petit à
-/// côté (« 54 » + « ms », « 7 » + « h » + « 12 »). Un seul texte attribué : il passe à la ligne sans se couper aux très
-/// grandes tailles, et VoiceOver lit ce que la vue qui le pose lui dit.
+/// A value and its unit on the same baseline: the number in large thin digits (`PulseFont.score`), the unit small next to it
+/// (« 54 » + « ms », « 7 » + « h » + « 12 »). A single attributed text: it wraps without breaking at very large sizes, and
+/// VoiceOver reads whatever the view that places it says.
 public enum ValueUnitText {
-    /// Un morceau de la valeur : un nombre, ou une unité à écrire en petit.
+    /// A piece of the value: a number, or a unit to write small.
     public struct Part: Equatable, Sendable {
         public let text: String
         public let isUnit: Bool
@@ -15,18 +15,18 @@ public enum ValueUnitText {
         }
     }
 
-    /// Le nombre et son unité, donnés séparément. Sans unité, le nombre seul.
+    /// The number and its unit, given separately. Without a unit, the number alone.
     public static func text(number: String, unit: String, size: CGFloat, unitFont: Font = .body) -> Text {
         text(parts: [Part(text: number, isUnit: false)] + (unit.isEmpty ? [] : [Part(text: unit, isUnit: true)]), size: size,
              unitFont: unitFont)
     }
 
-    /// Une valeur déjà mise en forme (« 54 ms », « 7 h 12 », « 1 610 ») : ses unités sont trouvées par `parts`.
+    /// An already formatted value (« 54 ms », « 7 h 12 », « 1 610 »): `parts` finds its units.
     public static func text(_ value: String, size: CGFloat, unitFont: Font = .body) -> Text {
         text(parts: parts(value), size: size, unitFont: unitFont)
     }
 
-    /// Les morceaux dans l'ordre, séparés d'une espace insécable à la taille de l'unité.
+    /// The pieces in order, separated by a non-breaking space at the unit size.
     public static func text(parts: [Part], size: CGFloat, unitFont: Font = .body) -> Text {
         var result = AttributedString()
         for (index, part) in parts.enumerated() {
@@ -43,9 +43,9 @@ public enum ValueUnitText {
         return Text(result)
     }
 
-    /// Découpe une valeur aux espaces : un morceau qui porte un chiffre est un nombre, les autres des unités (« ms », « h »,
-    /// « % »). Les chiffres voisins restent ensemble, avec leur séparateur de milliers (« 1 610 »). Une valeur sans aucun
-    /// chiffre (« — ») reste entière, en grand.
+    /// Splits a value at spaces: a piece with a digit is a number, the others are units (« ms », « h », « % »). Neighboring
+    /// numbers stay together, with their thousands separator (« 1 610 »). A value with no digit at all (« — ») stays whole,
+    /// in large size.
     public static func parts(_ value: String) -> [Part] {
         let tokens = value.split(whereSeparator: \.isWhitespace).map(String.init)
         guard tokens.contains(where: hasDigit) else { return value.isEmpty ? [] : [Part(text: value, isUnit: false)] }
@@ -57,7 +57,7 @@ public enum ValueUnitText {
             rest = rest[range.upperBound...]
             let isUnit = !hasDigit(token)
             if let last = parts.last, !last.isUnit, !isUnit {
-                // Deux nombres voisins : un seul, avec l'espace d'origine (le séparateur de milliers).
+                // Two neighboring numbers: just one, with the original space (the thousands separator).
                 parts[parts.count - 1] = Part(text: last.text + separator + token, isUnit: false)
             } else {
                 parts.append(Part(text: token, isUnit: isUnit))

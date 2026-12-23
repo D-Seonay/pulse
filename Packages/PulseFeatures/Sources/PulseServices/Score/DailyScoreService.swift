@@ -2,12 +2,12 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Décide le score de récupération du jour à partir des nuits fraîchement lues (spec M3 §9.2) :
-/// rien avant 4 h, calculé et recalculé jusqu'à midi, figé à midi, check-in quand les données ne suffisent pas.
-/// La première passe après midi recalcule une dernière fois, puis fige : le score figé est celui des données du moment.
-/// Chaque score enregistré porte les ajustements de la séance prévue et garde le choix « Séance d'origine ».
-/// Une seule instance est partagée par l'app : ses opérations passent l'une après l'autre par la même file,
-/// pour qu'aucune ne lise le score du jour pendant qu'une autre l'écrit.
+/// Decides the recovery score of the day from freshly read nights (spec M3 §9.2):
+/// nothing before 04:00, computed and recomputed until noon, frozen at noon, check-in when the data is not enough.
+/// The first pass after noon recomputes one last time, then freezes: the frozen score is the one from the data at that time.
+/// Each saved score carries the adjustments of the planned session and keeps the choice « Séance d'origine ».
+/// A single instance is shared by the app: its operations go one after the other through the same queue,
+/// so that none reads the score of the day while another writes it.
 public final class DailyScoreService: Sendable {
     public static let dayStartHour = 4
     public static let freezeHour = 12
@@ -21,10 +21,10 @@ public final class DailyScoreService: Sendable {
         self.calendar = calendar
     }
 
-    /// `plannedDay` à `nil` veut dire « programme illisible » : le score est calculé, les ajustements déjà enregistrés sont gardés.
-    /// `sleepGoalMinutes` est l'objectif de sommeil du profil ; à `nil`, « profil illisible » : le score déjà enregistré pour le jour
-    /// est gardé tel quel, et sans score enregistré le calcul prend l'objectif par défaut. `cycle` : la phase du cycle du jour et
-    /// les phases lutéales précédentes quand « Tenir compte de mon cycle » est allumé (#243) ; `nil` sinon.
+    /// `plannedDay` at `nil` means « programme illisible »: the score is computed, the adjustments already saved are kept.
+    /// `sleepGoalMinutes` is the profile's sleep goal; at `nil`, « profil illisible »: the score already saved for the day
+    /// is kept as is, and without a saved score the computation takes the default goal. `cycle`: the cycle phase of the day and
+    /// the previous luteal phases when « Tenir compte de mon cycle » is on (#243); `nil` otherwise.
     /// `holdsFreeze`: the cycle setting is on but could not be read (iPhone locked in the background). The score is computed
     /// without it and saved, but not frozen after noon: the next pass that reads the cycle freezes it (#291).
     public func update(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, cycle: CycleContext? = nil,
@@ -35,15 +35,15 @@ public final class DailyScoreService: Sendable {
         }
     }
 
-    /// Enregistre le check-in. Sans score mesuré, il produit un score estimé, remplacé par un score mesuré avant midi ; avec un
-    /// score mesuré, il s'y ajoute comme léger modificateur (`FeelingAdjustment`), jusqu'à midi. Refusé une fois le jour figé, et
-    /// pour un score mesuré dès midi, même si aucune passe ne l'a encore figé : rien n'est alors enregistré.
+    /// Saves the check-in. Without a measured score, it produces an estimated score, replaced by a measured score before noon;
+    /// with a measured score, it is added as a light modifier (`FeelingAdjustment`), until noon. Refused once the day is
+    /// frozen, and for a measured score from noon, even if no pass has frozen it yet: nothing is then saved.
     public func saveCheckIn(_ answers: CheckInAnswers, plannedDay: PlannedDay?, now: Date) async throws -> DailyRecovery {
         try await queue.run { try await self.estimate(answers, plannedDay: plannedDay, now: now) }
     }
 
-    /// Enregistre le choix de l'utilisateur : `true` garde la séance d'origine, `false` revient à la séance ajustée.
-    /// Permis après le figement : ni le score ni `frozenAt` ne changent.
+    /// Saves the user's choice: `true` keeps the original session, `false` goes back to the adjusted session.
+    /// Allowed after the freeze: neither the score nor `frozenAt` change.
     public func chooseOriginalSession(_ chosen: Bool, now: Date) async throws -> DailyRecovery {
         try await queue.run {
             guard var existing = try await self.stored(on: self.calendar.startOfDay(for: now)) else {
@@ -56,7 +56,7 @@ public final class DailyScoreService: Sendable {
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     // swiftlint:disable:next function_parameter_count
     private func score(nights: [NightSample], plannedDay: PlannedDay?, sleepGoalMinutes: Int?, cycle: CycleContext?,
@@ -79,13 +79,13 @@ public final class DailyScoreService: Sendable {
             day: day, today: tonight, history: history, sleepGoalMinutes: sleepGoalMinutes ?? SleepGoal.defaultMinutes,
             checkIn: try await checkIn(on: day)?.answers, cycle: cycle)
 
-        // Un profil illisible ne fait pas retomber le score du jour sur l'objectif par défaut : le score enregistré reste.
+        // An unreadable profile does not make the score of the day fall back to the default goal: the saved score stays.
         if sleepGoalMinutes == nil, let existing {
             return .scored(isAfterFreeze ? try await freeze(existing, at: now) : existing)
         }
         switch outcome {
         case .measured(let result):
-            // La passe qui fige applique d'abord la mesure fraîche : un score écrit tôt sur une nuit partielle ne reste pas.
+            // The pass that freezes first applies the fresh measure: a score written early on a partial night does not stay.
             var measured = DailyRecovery(result: result, night: tonight, now: now)
             measured.id = existing?.id ?? measured.id
             measured.createdAt = existing?.createdAt ?? now
@@ -101,7 +101,7 @@ public final class DailyScoreService: Sendable {
         }
     }
 
-    /// Fige le score enregistré tel quel : la passe de midi n'a rien de plus frais à lui appliquer.
+    /// Freezes the saved score as is: the noon pass has nothing fresher to apply to it.
     private func freeze(_ existing: DailyRecovery, at now: Date) async throws -> DailyRecovery {
         var frozen = existing
         frozen.frozenAt = now
@@ -135,7 +135,7 @@ public final class DailyScoreService: Sendable {
         return estimated
     }
 
-    /// Le score mesuré, son ressenti appliqué : la catégorie peut baisser (et la séance s'alléger), jamais monter.
+    /// The measured score, its feeling applied: the category can go down (and the session get lighter), never up.
     private func applyFeeling(_ checkIn: CheckIn, to measured: DailyRecovery, plannedDay: PlannedDay?,
                               now: Date) async throws -> DailyRecovery {
         guard let feeling = measured.feeling(checkIn) else { return measured }
@@ -153,8 +153,8 @@ public final class DailyScoreService: Sendable {
         return try await recovery.checkIns(from: day, to: next).first
     }
 
-    /// Les ajustements que la catégorie impose à la séance prévue ; aucun un jour de repos ou sans programme.
-    /// Un programme illisible (`plannedDay` à `nil`) garde ceux du score déjà enregistré.
+    /// The adjustments that the category imposes on the planned session; none on a rest day or without a program.
+    /// An unreadable program (`plannedDay` at `nil`) keeps those of the score already saved.
     private static func adjustments(for plannedDay: PlannedDay?, category: RecoveryCategory,
                                     keeping existing: DailyRecovery?) -> [SessionAdjustment] {
         guard let plannedDay else { return existing?.adjustments ?? [] }
@@ -174,8 +174,8 @@ public final class DailyScoreService: Sendable {
 }
 
 private extension DailyRecovery {
-    /// Vrai si `other` ne diffère de ce score que par son identité et ses dates d'écriture : le réenregistrer ne changerait rien,
-    /// sinon qu'une écriture CloudKit de plus à chaque retour sur l'onglet Aujourd'hui.
+    /// True if `other` differs from this score only by its identity and write dates: saving it again would change nothing,
+    /// except one more CloudKit write on each return to the Today tab.
     func isSameMeasure(as other: DailyRecovery) -> Bool {
         var comparable = other
         comparable.id = id

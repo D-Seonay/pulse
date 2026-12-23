@@ -4,16 +4,16 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-// MARK: - Mon profil
+// MARK: - My profile
 
-/// Prénom, date de naissance, sexe et taille (`SettingsHeightRow`). Le prénom s'écrit à la validation ou quand le champ perd le
-/// focus.
+/// First name, birth date, sex and height (`SettingsHeightRow`). The first name is written on validation or when the field
+/// loses focus.
 struct ProfileSettingsSection: View {
     nonisolated static let settings: [SettingID] = [.firstName, .birthDate, .sex, .trainingAge, .height]
 
     let model: SettingsModel
     let profile: UserProfile
-    /// « Renseigner » ouvre un sélecteur ; rien n'est écrit avant « Enregistrer ».
+    /// « Renseigner » opens a picker; nothing is written before « Enregistrer ».
     @State private var isPickingBirthDate = false
     @State private var pendingBirthDate = Date()
 
@@ -35,7 +35,7 @@ struct ProfileSettingsSection: View {
             .pickerStyle(.menu)
             .tint(PulsePalette.text2)
             .frame(minHeight: 44)
-            // La silhouette de femme choisie : « Tenir compte de mon cycle » est proposé ici aussi, coupé par défaut (#243).
+            // The woman figure chosen: « Tenir compte de mon cycle » is offered here too, off by default (#243).
             if profile.sex == .female {
                 CycleSettingsRows(model: model, explanation: CycleSettingsText.profileOffer, showsReading: false)
             }
@@ -45,8 +45,8 @@ struct ProfileSettingsSection: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Sans date, « Renseigner » ouvre un sélecteur réglé sur 30 ans avant aujourd'hui, comme l'onboarding, et n'écrit qu'à
-    /// « Enregistrer » ; jamais après aujourd'hui.
+    /// Without a date, « Renseigner » opens a picker set to 30 years before today, like onboarding, and writes only on
+    /// « Enregistrer »; never after today.
     @ViewBuilder
     private var birthDate: some View {
         let calendar = model.environment.calendar
@@ -83,7 +83,7 @@ struct ProfileSettingsSection: View {
         }
     }
 
-    /// Le sélecteur de « Renseigner » : la date proposée se règle, puis « Enregistrer » l'écrit ; « Annuler » n'écrit rien.
+    /// The « Renseigner » picker: the proposed date is adjusted, then « Enregistrer » writes it; « Annuler » writes nothing.
     private func birthDateSheet(calendar: Calendar, today: Date) -> some View {
         NavigationStack {
             Form {
@@ -129,8 +129,8 @@ struct ProfileSettingsSection: View {
         Binding(get: { profile.sex }, set: { value in Task { await model.update { $0.sex = value } } })
     }
 
-    /// L'ancienneté en musculation (issue #150), modifiable à tout moment : elle date le début de l'entraînement de la tendance
-    /// projetée. « Non renseignée » l'efface.
+    /// Lifting experience (issue #150), editable at any time: it dates the start of training for the projected trend.
+    /// « Non renseignée » clears it.
     private var trainingAge: some View {
         Picker(selection: Binding(get: { profile.trainingAge }, set: { [model] value in
             let now = model.environment.now()
@@ -149,11 +149,11 @@ struct ProfileSettingsSection: View {
 
 }
 
-/// Un champ de texte qui n'écrit qu'à la validation ou quand il perd le focus, jamais à chaque frappe. `onCommit` écrit le texte
-/// et rend la valeur stockée ensuite : le champ la reprend, même quand le texte a été refusé.
+/// A text field that writes only on validation or when it loses focus, never on each keystroke. `onCommit` writes the text
+/// and returns the value stored afterwards: the field takes it back, even when the text was refused.
 struct SettingsTextField: View {
     let title: String
-    /// Le nom lu par VoiceOver quand il dit plus que le titre (« Taille, en centimètres ») ; l'unité visible est tue.
+    /// The name read by VoiceOver when it says more than the title (« Taille, en centimètres »); the visible unit is muted.
     var spokenTitle: String?
     let prompt: String
     let stored: String
@@ -183,7 +183,7 @@ struct SettingsTextField: View {
             }
         }
         .frame(minHeight: 44)
-        // Toute la ligne est tactile, pas seulement la hauteur du texte.
+        // The whole row is tappable, not only the height of the text.
         .contentShape(Rectangle())
         .onTapGesture { isFocused = true }
         .onChange(of: isFocused) { _, focused in
@@ -202,7 +202,7 @@ struct SettingsTextField: View {
                 .pulseNumericKeyboard()
                 .toolbar {
                     #if os(iOS)
-                    // Le clavier décimal n'a pas de touche Retour.
+                    // The decimal keyboard has no Return key.
                     ToolbarItemGroup(placement: .keyboard) {
                         if isFocused {
                             Spacer()
@@ -228,19 +228,19 @@ struct SettingsTextField: View {
     }
 }
 
-// MARK: - Apple Santé
+// MARK: - Apple Health
 
-/// Une ligne par type lu, la dernière lecture et « Relire maintenant » ; le diagnostic est dans « À propos ». HealthKit ne dit
-/// pas si la lecture est refusée : l'écran donne la dernière donnée lue, jamais une autorisation (spec M7 §14). Tant que Pulse
-/// n'a jamais demandé l'accès (étape passée à l'onboarding), la section commence par « Connecter Apple Santé » : iOS ne liste
-/// pas l'app dans Santé avant cette demande. Une fois faite, le pied de section renvoie à Santé → Partage.
+/// One row per type read, the last read and « Relire maintenant »; the diagnostic is in « À propos ». HealthKit does not say
+/// whether reading is refused: the screen gives the last data read, never a permission (spec M7 §14). As long as Pulse
+/// has never requested access (step skipped in onboarding), the section starts with « Connecter Apple Santé »: iOS does not
+/// list the app in Health before this request. Once done, the section footer points to Health → Sharing.
 struct HealthSettingsSection: View {
-    /// L'ordre de la spec : le sommeil et la variabilité d'abord, le corps à la fin.
+    /// The order from the spec: sleep and variability first, the body at the end.
     static let order: [HealthSampleKind] = [.sleep, .sdnn, .restingHeartRate, .run, .ride, .bodyMass, .bodyFat]
     nonisolated static let settings: [SettingID] = [.healthConnect, .healthKinds, .healthRefresh, .noWatch, .considerCycle]
 
     let model: SettingsModel
-    /// « Je n'ai pas de montre », aussi offert sur la bannière du check-in de l'accueil.
+    /// « Je n'ai pas de montre », also offered on the check-in banner on the home screen.
     @AppStorage(CheckInPreferences.noWatchKey) private var noWatch = false
 
     var body: some View {
@@ -276,8 +276,8 @@ struct HealthSettingsSection: View {
             }
             .disabled(model.isRefreshingHealth)
             .frame(minHeight: 44)
-            // La relecture se lance d'une touche et finit sans que le focus bouge : début et fin sont annoncés. Posé sur ce seul
-            // bouton, pas sur la section (un modificateur de section se répète par rangée).
+            // The read starts with one tap and ends without the focus moving: start and end are announced. Set on this one
+            // button, not on the section (a section modifier repeats per row).
             .onChange(of: model.isRefreshingHealth) { _, isRefreshing in
                 PulseAnnouncement.post(isRefreshing ? ProfileText.healthReadStarted : ProfileText.healthReadFinished)
             }
@@ -289,7 +289,7 @@ struct HealthSettingsSection: View {
         .listRowBackground(PulsePalette.surface)
     }
 
-    /// Sans montre ni bracelet, la bannière du check-in du matin ne demande plus si la montre est déchargée. Gardé sur cet iPhone.
+    /// Without a watch or band, the morning check-in banner no longer asks whether the watch is dead. Kept on this iPhone.
     @ViewBuilder
     private var noWatchRows: some View {
         SettingsToggle(title: String(localized: "Je n'ai pas de montre", bundle: .module), isOn: $noWatch)
@@ -300,7 +300,7 @@ struct HealthSettingsSection: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Demande l'accès à Apple Santé (la feuille d'iOS), puis relit le jour : « Relire maintenant » montre la lecture en cours.
+    /// Requests access to Apple Health (the iOS sheet), then reads the day again: « Relire maintenant » shows the read in progress.
     private var connectButton: some View {
         Button {
             Task { await model.connectHealth() }
@@ -322,7 +322,7 @@ struct HealthSettingsSection: View {
         .accessibilityIdentifier(ProfileIdentifiers.connectHealth)
     }
 
-    /// Avant la demande : pourquoi connecter. Après : où vérifier l'accès, que HealthKit ne dit pas à Pulse.
+    /// Before the request: why connect. After: where to check access, which HealthKit does not tell Pulse.
     private var footer: String {
         guard model.healthAccessRequested else {
             return String(
@@ -357,8 +357,8 @@ struct HealthSettingsSection: View {
         return String(localized: "dernière donnée le \(day)", bundle: .module)
     }
 
-    /// `HealthReadStatus.lastRead` date la dernière donnée arrivée dans le cache, pas la dernière lecture d'Apple Santé : une
-    /// lecture qui ne rapporte rien ne la change pas.
+    /// `HealthReadStatus.lastRead` dates the last data that arrived in the cache, not the last Apple Health read: a read that
+    /// brings nothing back does not change it.
     private func lastRead(_ date: Date?) -> String {
         guard let date else { return String(localized: "Dernière donnée reçue : jamais", bundle: .module) }
         return String(localized: "Dernière donnée reçue : \(ProfileText.dateTime(date, calendar: model.environment.calendar))",

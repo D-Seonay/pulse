@@ -2,10 +2,10 @@ import Foundation
 import PulseDesignSystem
 import PulseServices
 
-/// Les descripteurs de graphique audio des cinq graphiques de Stats : axes, séries et résumé dits en français. Chacun se pose
-/// sur le graphique avec `.accessibilityChartDescriptor(...)`.
+/// The audio chart descriptors of the five Stats charts: axes, series and summary spoken in French. Each one is put
+/// on the chart with `.accessibilityChartDescriptor(...)`.
 enum StatsChartDescriptors {
-    /// L'axe vertical de la courbe du ratio : de 0 à 2, plus haut quand un ratio le dépasse (comme le graphique).
+    /// The vertical axis of the ratio curve: from 0 to 2, higher when a ratio exceeds it (like the chart).
     static func ratioTop(_ points: [StatsPoint]) -> Double {
         max(2, (points.map(\.value).max() ?? 0) * 1.1)
     }
@@ -60,7 +60,7 @@ enum StatsChartDescriptors {
         let bucket = window.period.chartBucket
         let axisTitle = StatsText.nightAxisName(bucket)
         let top = (points.map(\.asleepMinutes).max() ?? 0) / 60
-        // Typées à part : concaténées à `stageSeries`, ces deux séries en `.init` ralentiraient trop le vérificateur de types.
+        // Typed separately: concatenated to `stageSeries`, these two series in `.init` would slow the type checker too much.
         let base: [PulseChartDescriptor.Series] = [
             .init(name: String(localized: "Sommeil total", bundle: .module),
                   points: points.map { .init(date: $0.date, y: $0.asleepMinutes / 60) }),
@@ -80,7 +80,7 @@ enum StatsChartDescriptors {
             calendar: window.calendar)
     }
 
-    /// Une série par autre phase présente sur la période (léger, paradoxal, sans phase), seulement pour les barres à phases.
+    /// One series per other stage present over the period (light, REM, no stage), only for bars with stages.
     private static func stageSeries(_ points: [SleepPoint]) -> [PulseChartDescriptor.Series] {
         let stages: [(String, KeyPath<SleepPoint, Double?>)] = [
             (String(localized: "Sommeil léger", bundle: .module), \.coreMinutes),

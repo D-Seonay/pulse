@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 
 extension PlanningService {
-    /// Refuse ce qu'une règle a placé sur `date` (spec M6 §9) : le jour, et l'autre jour d'un déplacement, retrouvent la semaine
-    /// type par une ligne `.user`, que les règles ne touchent plus.
+    /// Declines what a rule placed on `date` (spec M6 §9): the day, and the other day of a move, return to the template week
+    /// through a `.user` line, which the rules no longer touch.
     public func keepPlanned(_ date: Date) async throws {
         try await writes.run { try await self.keepPlannedInQueue(date) }
     }
@@ -24,7 +24,7 @@ extension PlanningService {
         guard let line = day.scheduled, AntiInterference.isRule(line) else { throw PlanningError.notMovable }
         let partners = ruleMovePartners(of: line, in: overrides)
         guard day.isMovable else { throw PlanningError.notMovable }
-        // L'autre jour d'un déplacement, s'il est passé ou fait, reste tel quel : on ne garde que les jours qui peuvent encore changer.
+        // The other day of a move, if it is past or done, stays as it is: we keep only the days that can still change.
         let days = [day] + partners.map { WeekSchedule.day(on: calendar.startOfDay(for: $0.date), context: context, today: today) }
             .filter(\.isMovable)
         for target in days {
@@ -41,9 +41,8 @@ extension PlanningService {
         }
     }
 
-    /// Avant un échange, les déplacements de règle qui touchent les jours échangés passent à l'utilisateur, tels quels : sinon
-    /// la règle recalculerait l'autre jour d'un déplacement, et la course apparaîtrait deux fois. Rend vrai si un des jours
-    /// échangés portait une ligne de règle.
+    /// Before a swap, the rule moves that touch the swapped days go to the user, as they are: otherwise the rule would recompute
+    /// the other day of a move, and the run would appear twice. Returns true if one of the swapped days carried a rule line.
     @discardableResult
     func adoptRuleMoves(touching days: [PlanningDay], in overrides: [ScheduledDay], today: Date, now: Date) async throws -> Bool {
         let lines = days.compactMap(\.scheduled).filter(AntiInterference.isRule)
@@ -57,8 +56,7 @@ extension PlanningService {
         return !lines.isEmpty
     }
 
-    /// L'autre jour d'un déplacement de règle : le jour d'origine d'une course déplacée, ou le jour où est allée la course partie
-    /// de ce jour.
+    /// The other day of a rule move: the origin day of a moved run, or the day the run that left this day went to.
     private func ruleMovePartners(of line: ScheduledDay, in overrides: [ScheduledDay]) -> [ScheduledDay] {
         overrides.filter { other in
             guard other.id != line.id, AntiInterference.isRule(other), other.moveReason == line.moveReason else { return false }

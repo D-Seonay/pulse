@@ -4,20 +4,20 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Tout ce que dit l'écran « Pourquoi » : la lecture de la nuit en français, une ligne par ajustement, les signaux du score avec
-/// la formule aux poids appliqués, la règle de la catégorie et les boutons. Une fonction pure, sans vue ni horloge.
+/// Everything the « Pourquoi » screen says: the night's reading in French, one line per adjustment, the score signals with
+/// the formula at the applied weights, the category rule and the buttons. A pure function, without view or clock.
 struct WhyContent: Equatable, Sendable {
-    /// Un ajustement : la pastille (« −4 », « 7,5 »), son titre et, s'il y a lieu, ce qu'il change en pratique.
+    /// An adjustment: the pill (« −4 », « 7,5 »), its title and, if any, what it changes in practice.
     struct Change: Equatable, Sendable {
         var pill: String
         var title: String
         var detail: String?
-        /// Le détail tel que VoiceOver le dit quand il diffère de l'affiché (« 2 minutes 45 au lieu de 2 minutes … »).
+        /// The detail as VoiceOver says it when it differs from the displayed one (« 2 minutes 45 au lieu de 2 minutes … »).
         var spokenDetail: String?
-        /// Le titre tel que VoiceOver le dit quand il diffère de l'affiché (une fourchette d'allure en toutes lettres).
+        /// The title as VoiceOver says it when it differs from the displayed one (a pace range spelled out).
         var spokenTitle: String?
 
-        /// « Titre, détail » : la rangée lue d'un tenant, la pastille tue.
+        /// « Titre, détail »: the row read in one go, the pill mute.
         var accessibilityLabel: String {
             let title = spokenTitle ?? title
             guard let detail = spokenDetail ?? detail else { return title }
@@ -25,11 +25,11 @@ struct WhyContent: Equatable, Sendable {
         }
     }
 
-    /// Un signal du score et sa valeur de 0 à 100 : une mesure de la nuit, ou une réponse du check-in.
+    /// A score signal and its 0 to 100 value: a night measure, or a check-in answer.
     struct Signal: Equatable, Sendable {
         var title: String
         var score: Int
-        /// Le titre tel que VoiceOver le dit quand il diffère de l'affiché (« Fréquence cardiaque au repos » pour « FC au repos »).
+        /// The title as VoiceOver says it when it differs from the displayed one (« Fréquence cardiaque au repos » for « FC au repos »).
         var spokenTitle: String?
 
         /// « Sommeil, 56 sur 100 ».
@@ -38,7 +38,7 @@ struct WhyContent: Equatable, Sendable {
         }
     }
 
-    /// Où en est la séance de la carte : à démarrer, en cours (le bouton la reprend) ou faite (plus de bouton ni de charges du jour).
+    /// Where the card's session stands: to start, in progress (the button resumes it) or done (no more button or day's loads).
     enum Progress: Equatable, Sendable {
         case toStart, inProgress, done
     }
@@ -56,26 +56,26 @@ struct WhyContent: Equatable, Sendable {
     }
 
     var reading: String
-    /// La lecture avec les unités dites en toutes lettres, pour VoiceOver.
+    /// The reading with units spelled out, for VoiceOver.
     var spokenReading: String
     var changes: [Change]
     var signals: [Signal]
     var formula: String
-    /// Ce que le calcul a pris en compte : nuits de la ligne de base VFC, origine de la FC au repos, dette de sommeil.
+    /// What the calculation took into account: nights of the HRV baseline, origin of the resting heart rate, sleep debt.
     var details: [String] = []
-    /// Le ressenti du matin et ce qu'il change au score mesuré, à part de la formule ; `nil` sans ressenti.
+    /// The morning's feeling and what it changes in the measured score, apart from the formula; `nil` without a feeling.
     var feeling: String?
     var rule: String
     var primaryAction: Action?
     var restoreTitle: String?
 
-    /// `checkIn` : le check-in du jour, qui sert à lire un score estimé. `loadAdjustments` : les hausses de charge du jour, vides
-    /// si aucune série n'a atteint le haut de sa fourchette, `nil` quand elles ne se calculent pas (voir `LoadPreview`).
-    /// `progress` : la séance faite n'a plus de bouton de départ ni de charges du jour ; celle en cours se reprend.
-    /// `sleepGoalMinutes` : l'objectif de sommeil du profil, qui décide si la lecture dit la nuit courte. `insight` : ce que le
-    /// calcul dit de lui-même (`TodayInsight`). `runPace` : l'allure cible de la course du jour, dite avec son origine tant que
-    /// la course reste à faire (`calendar` date l'effort d'où elle vient). `adaptationEnabled` : le réglage du profil ; coupé, la
-    /// douleur du check-in ne ferme pas la hausse et l'écran ne le dit pas.
+    /// `checkIn`: the day's check-in, used to read an estimated score. `loadAdjustments`: the day's load increases, empty
+    /// if no set reached the top of its range, `nil` when they are not calculated (see `LoadPreview`).
+    /// `progress`: the done session has no start button or day's loads anymore; the one in progress is resumed.
+    /// `sleepGoalMinutes`: the profile's sleep goal, which decides whether the reading says the night was short. `insight`: what
+    /// the calculation says about itself (`TodayInsight`). `runPace`: the target pace of the day's run, said with its origin while
+    /// the run is still to do (`calendar` dates the effort it comes from). `adaptationEnabled`: the profile setting; off, the
+    /// check-in pain does not close the increase and the screen does not say so.
     static func make(recovery: DailyRecovery, session: TodaySession, checkIn: CheckIn?, directory: ExerciseDirectory,
                      loadAdjustments: [SessionAdjustment]?, progress: Progress = .toStart,
                      sleepGoalMinutes: Int = SleepGoal.defaultMinutes, insight: RecoveryInsight? = nil,
@@ -98,7 +98,7 @@ struct WhyContent: Equatable, Sendable {
             restoreTitle: restoreTitle(for: session))
     }
 
-    // MARK: - Règle
+    // MARK: - Rule
 
     static func rule(for category: RecoveryCategory) -> String {
         switch category {
@@ -117,10 +117,10 @@ struct WhyContent: Equatable, Sendable {
         }
     }
 
-    // MARK: - Boutons
+    // MARK: - Buttons
 
-    /// La mobilité quand le surmenage a remplacé la séance, « Valider et démarrer » pour toute autre séance de musculation ;
-    /// rien un jour de repos, de course ou sans programme. Une séance en cours se reprend ; une séance faite n'a plus de bouton.
+    /// Mobility when overreaching replaced the session, « Valider et démarrer » for any other strength session;
+    /// nothing on a rest day, a run day or without a program. A session in progress is resumed; a done session has no button.
     private static func primaryAction(for session: TodaySession, progress: Progress) -> Action? {
         guard case .strength = session.plannedDay else { return nil }
         switch progress {
@@ -142,14 +142,14 @@ struct WhyContent: Equatable, Sendable {
         }
     }
 
-    // MARK: - Aides communes
+    // MARK: - Shared helpers
 
     /// « A », « A et B », « A, B et C ».
     static func list(_ items: [String]) -> String {
         items.formatted(.list(type: .and).locale(PulseLocale.current))
     }
 
-    /// L'entier le plus proche, comme l'affiche la jauge ; 0 pour une valeur non finie.
+    /// The nearest integer, as the gauge displays it; 0 for a non-finite value.
     static func rounded(_ value: Double) -> Int {
         Int(exactly: value.rounded()) ?? 0
     }

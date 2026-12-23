@@ -2,7 +2,7 @@ import Foundation
 import PulseServices
 import Testing
 
-/// Le jour civil d'un rappel (#216).
+/// The civil day of a reminder (#216).
 struct ReminderDayTests {
     private func calendar(_ zone: String, _ identifier: Calendar.Identifier = .gregorian) -> Calendar {
         var calendar = Calendar(identifier: identifier)
@@ -10,7 +10,7 @@ struct ReminderDayTests {
         return calendar
     }
 
-    /// Un rappel planifié à Paris pour le 20 novembre, touché à New York : la prise est datée du 20, plus du 19.
+    /// A reminder planned in Paris for November 20, touched in New York: the intake is dated the 20th, no longer the 19th.
     @Test func aReminderKeepsItsCivilDayInAnotherTimeZone() throws {
         let paris = calendar("Europe/Paris")
         let newYork = calendar("America/New_York")
@@ -19,13 +19,13 @@ struct ReminderDayTests {
         #expect(key == "2026-11-20")
         let read = try #require(ReminderDay.day(key: key, legacyTimestamp: day.timeIntervalSince1970, calendar: newYork))
         #expect(newYork.dateComponents([.year, .month, .day, .hour], from: read) == DateComponents(year: 2026, month: 11, day: 20, hour: 0))
-        // L'ancien chemin, l'instant absolu, tombait la veille à New York.
+        // The old path, the absolute instant, fell on the day before in New York.
         #expect(newYork.component(.day, from: newYork.startOfDay(for: day)) == 19)
-        // Dans le même fuseau, le jour relu est celui qui a été écrit.
+        // In the same time zone, the day read back is the one that was written.
         #expect(ReminderDay.day(key: key, legacyTimestamp: nil, calendar: paris) == day)
     }
 
-    /// Un rappel planifié par une version d'avant n'a que l'instant absolu : il se relit comme avant.
+    /// A reminder planned by an earlier version has only the absolute instant: it is read back as before.
     @Test func aReminderWithoutKeyFallsBackToItsTimestamp() {
         let day = Date(timeIntervalSince1970: 1_795_000_000)
         #expect(ReminderDay.day(key: nil, legacyTimestamp: day.timeIntervalSince1970, calendar: calendar("Europe/Paris")) == day)
@@ -34,7 +34,7 @@ struct ReminderDayTests {
         #expect(ReminderDay.day(forKey: "2026-13-40", calendar: calendar("Europe/Paris")) == nil)
     }
 
-    /// Un iPhone réglé sur le calendrier bouddhiste écrit et relit la même clé grégorienne.
+    /// An iPhone set to the Buddhist calendar writes and reads back the same Gregorian key.
     @Test func theKeyIsGregorianWhateverTheCalendar() throws {
         let buddhist = calendar("Asia/Bangkok", .buddhist)
         let gregorian = calendar("Asia/Bangkok")

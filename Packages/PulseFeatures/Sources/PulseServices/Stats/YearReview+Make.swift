@@ -4,23 +4,23 @@ import PulseDomain
 import PulseRecoveryEngine
 
 extension YearReview {
-    /// Les trois muscles du bilan.
+    /// The three muscles of the recap.
     static let muscleCount = 3
-    /// Les trois plus grands progrès de la page Records.
+    /// The three biggest gains of the Records page.
     static let gainCount = 3
-    /// Un mois ne compte pour la FC repos ou la VFC qu'à partir de ce nombre de nuits mesurées : une nuit isolée ne fait pas une
-    /// moyenne.
+    /// A month counts for resting heart rate or HRV only from this number of measured nights: a single night does not make an
+    /// average.
     static let minimumMeasuredDays = 5
 
     // swiftlint:disable function_parameter_count
-    /// Le bilan de `year`, ou `nil` sous `YearReviewCalendar.minimumSessions` séances terminées dans l'année.
-    /// `sessions` : tout l'historique jusqu'à la fin de l'année au moins (les records se comparent à ce qui précède) ;
-    /// `recoveries` : les scores de l'année ; `fitnessAge` : l'âge de forme aux deux bouts, déjà lu (`fitnessAgeDates`).
+    /// The recap of `year`, or `nil` under `YearReviewCalendar.minimumSessions` finished sessions in the year.
+    /// `sessions`: the whole history up to the end of the year at least (records are compared with what comes before);
+    /// `recoveries`: the year's scores; `fitnessAge`: the fitness age at both ends, already read (`fitnessAgeDates`).
     /// `breaks`: the user's training breaks, skipped by the best streak.
     public static func make(year: Int, sessions: [WorkoutSession], recoveries: [DailyRecovery], directory: ExerciseDirectory,
                             weeklyTarget: Int, fitnessAge: YearFitnessAgeChange?, now: Date, calendar: Calendar,
                             breaks: [TrainingBreak] = []) -> YearReview? {
-        // Mois et semaines grégoriens, dans le fuseau de l'iPhone (#291).
+        // Gregorian months and weeks, in the iPhone's time zone (#291).
         let calendar = YearReviewCalendar.gregorian(calendar)
         guard let summary = summary(year: year, sessions: sessions, now: now, calendar: calendar),
               let interval = YearReviewCalendar.interval(year: year, calendar: calendar) else { return nil }
@@ -43,8 +43,8 @@ extension YearReview {
     }
     // swiftlint:enable function_parameter_count
 
-    /// L'annonce du bilan : l'année, ses séances terminées et d'où elle part ; `nil` sous le seuil. `sessions` : l'historique
-    /// (la première séance de tout l'historique dit si l'année commence en cours de route).
+    /// The recap announcement: the year, its finished sessions and where it starts; `nil` under the threshold. `sessions`: the
+    /// history (the first session of the whole history says whether the year starts midway).
     public static func summary(year: Int, sessions: [WorkoutSession], now: Date, calendar: Calendar) -> YearReviewSummary? {
         let calendar = YearReviewCalendar.gregorian(calendar)
         guard let interval = YearReviewCalendar.interval(year: year, calendar: calendar), interval.start <= now else { return nil }
@@ -57,25 +57,25 @@ extension YearReview {
                                  startsMidYear: startsMidYear, isComplete: now >= interval.end)
     }
 
-    /// Les deux dates de l'âge de forme : 90 jours après le début de la période (sa première fenêtre complète) et la fin de la
-    /// période. `nil` quand la période est trop courte pour deux fenêtres de 90 jours qui ne se recouvrent pas : comparer deux
-    /// lectures faites presque des mêmes mesures ne dirait rien.
+    /// The two fitness age dates: 90 days after the start of the period (its first full window) and the end of the period.
+    /// `nil` when the period is too short for two non-overlapping 90-day windows: comparing two readings made from almost the
+    /// same measures would say nothing.
     public static func fitnessAgeDates(start: Date, end: Date, calendar: Calendar) -> (then: Date, now: Date)? {
         let window = FitnessAgeCalculator.windowDays
         guard let then = calendar.date(byAdding: .day, value: window, to: start),
               let latest = calendar.date(byAdding: .day, value: 1, to: end),
               let earliestNow = calendar.date(byAdding: .day, value: window, to: then), latest >= earliestNow else { return nil }
-        // La fin de la période se lit à la fin de son dernier jour : la mesure du soir compte.
+        // The end of the period is read at the end of its last day: the evening measure counts.
         return (then, latest.addingTimeInterval(-1))
     }
 
-    /// Le dernier jour couvert : le 31 décembre une fois l'année finie, aujourd'hui sinon.
+    /// The last covered day: December 31 once the year is over, today otherwise.
     static func lastDay(of interval: DateInterval, now: Date, calendar: Calendar) -> Date {
         let lastInstant = interval.end.addingTimeInterval(-1)
         return calendar.startOfDay(for: min(now, lastInstant))
     }
 
-    // MARK: - Parties
+    // MARK: - Parts
 
     private static func volume(of sessions: [WorkoutSession]) -> YearVolume? {
         let tonnage = sessions.filter { $0.kind == .strength }.map { max(0, $0.tonnageKg) }.reduce(0, +)
@@ -86,8 +86,8 @@ extension YearReview {
     }
 
     // swiftlint:disable function_parameter_count
-    /// La série et la grille suivent les règles de la vue Assiduité : la série compte musculation et course, la grille montre en
-    /// plus les vélos, et le niveau d'un jour suit les quartiles de la charge de l'année.
+    /// The streak and the grid follow the rules of the Consistency view: the streak counts strength and runs, the grid also
+    /// shows bike rides, and a day's level follows the quartiles of the year's load.
     private static func regularity(_ sessions: [WorkoutSession], target: Int, start: Date, end: Date, interval: DateInterval,
                                    calendar: Calendar, breaks: [TrainingBreak]) -> YearRegularity {
         let shown = sessions.filter(AttendanceStats.showsInMatrix)
@@ -114,7 +114,7 @@ extension YearReview {
             monday = next
         }
 
-        // La semaine en cours ne compte que si elle est déjà réussie, comme dans Stats : « maintenant » est la fin de la période.
+        // The current week counts only if it is already met, like in Stats: « maintenant » is the end of the period.
         let streakNow = min(calendar.date(byAdding: .day, value: 1, to: end) ?? end, interval.end).addingTimeInterval(-1)
         return YearRegularity(
             bestStreak: WeekStreak.best(sessions: sessions, target: target, historyStart: start, now: streakNow, calendar: calendar,
@@ -123,7 +123,7 @@ extension YearReview {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Le mois aux jours entraînés les plus nombreux ; à égalité, le plus tôt.
+    /// The month with the most trained days; on a tie, the earliest.
     private static func bestMonth(_ trained: Set<Date>, calendar: Calendar) -> YearMonth? {
         var perMonth = [Date: Int]()
         for day in trained {
@@ -135,11 +135,11 @@ extension YearReview {
             .map { YearMonth(month: $0.key, trainedDays: $0.value) }
     }
 
-    /// Les records battus de l'année d'après `RecordBook` (un exercice dans une séance, comme les records récents de Stats), et
-    /// les trois plus grands progrès de 1RM estimé : du « avant » de son premier record de l'année (le meilleur de l'an d'avant,
-    /// ou celui de sa première séance pour un exercice découvert dans l'année) au meilleur de l'année. Seules les séances
-    /// terminées, celles que l'année compte, apportent un record battu ou un progrès (#282) ; une séance abandonnée reste dans
-    /// l'historique auquel elles se comparent, comme sur la page Records.
+    /// The year's broken records from `RecordBook` (one exercise in one session, like the recent records of Stats), and the
+    /// three biggest estimated 1RM gains: from the « avant » of its first record of the year (the best of the year before,
+    /// or that of its first session for an exercise discovered during the year) to the best of the year. Only finished
+    /// sessions, those the year counts, bring a broken record or a gain (#282); an abandoned session stays in the history
+    /// they are compared with, like on the Records page.
     private static func records(sessions: [WorkoutSession], interval: DateInterval, directory: ExerciseDirectory,
                                 now: Date) -> YearRecords? {
         let strength = sessions.filter { $0.kind == .strength && $0.startedAt < interval.end }
@@ -168,16 +168,16 @@ extension YearReview {
         return YearRecords(beaten: entries.count, gains: Array(ranked.prefix(gainCount)))
     }
 
-    /// Les séries de travail des séances de musculation, pondérées comme la vue Muscles (1 pour un muscle principal, 0,5 pour un
-    /// secondaire).
+    /// The working sets of the strength sessions, weighted like the Muscles view (1 for a primary muscle, 0.5 for a
+    /// secondary).
     private static func muscles(of sessions: [WorkoutSession], directory: ExerciseDirectory) -> [MuscleLoad] {
         let working = sessions.filter { $0.kind == .strength }.flatMap(\.sets).filter { $0.setType != .warmup }
         let weights = SessionRecap.muscleWeights(of: working, directory: directory)
         return Array(MuscleStats.ranked(weights).prefix(muscleCount))
     }
 
-    /// La moyenne du premier et du dernier mois qui ont au moins `minimumMeasuredDays` nuits mesurées ; `nil` sans deux mois
-    /// distincts. Les journées estimées par check-in n'ont pas de mesure : elles ne comptent pas.
+    /// The average of the first and the last month that have at least `minimumMeasuredDays` measured nights; `nil` without two
+    /// distinct months. Days estimated by check-in have no measure: they do not count.
     private static func change(_ recoveries: [DailyRecovery], interval: DateInterval, calendar: Calendar,
                                value: (DailyRecovery) -> Double?) -> YearBodyChange? {
         var perMonth = [Date: [Double]]()
@@ -197,7 +197,7 @@ extension YearReview {
 }
 
 private extension DateInterval {
-    /// Début compris, fin exclue : `contains` compte la fin, et le 1er janvier à minuit appartient à l'année suivante.
+    /// Start included, end excluded: `contains` counts the end, and January 1 at midnight belongs to the next year.
     func holds(_ date: Date) -> Bool {
         start <= date && date < end
     }

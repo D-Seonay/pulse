@@ -3,18 +3,18 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// Une source d'entraînements qui rend, par type, la réponse préparée ; `nil` : la lecture échoue.
+/// A workout source that returns the prepared answer per type; `nil`: the read fails.
 private actor ScriptedWorkoutSource: HealthWorkoutSource {
     struct Failure: Error {}
 
     var runs: [CachedHealthSample]? = []
     var rides: [CachedHealthSample]? = []
     var deleted: [String] = []
-    /// Vrai : la source rend toujours une lecture complète, comme quand l'ancre stockée est illisible.
+    /// True: the source always returns a full read, as when the stored anchor is unreadable.
     var alwaysFullRead = false
     private var anchors: [WorkoutSignal: [Data?]] = [:]
 
-    /// Les ancres reçues pour le type, dans l'ordre des lectures.
+    /// The anchors received for the type, in read order.
     func anchorsSeen(for signal: WorkoutSignal) -> [Data?] {
         anchors[signal] ?? []
     }
@@ -70,11 +70,11 @@ struct WorkoutHistoryTests {
         let watch = run("watch", at: "2026-11-18T07:30")
         await source.set(runs: [own, watch])
 
-        // Sans filtre, les deux sont importées : l'entraînement écrit par Pulse devient une séance de plus.
+        // Without a filter, both are imported: the workout written by Pulse becomes one more session.
         await history.refresh(now: now)
         #expect(try await imported().count == 2)
 
-        // Avec le filtre, la séance déjà importée de cette source est supprimée comme « disparue ».
+        // With the filter, the session already imported from this source is deleted as « disparue ».
         #expect(await historyIgnoringPulse.refresh(now: now))
         #expect(try await imported().compactMap(\.healthKitUUID) == ["watch"])
     }
@@ -157,7 +157,7 @@ struct WorkoutHistoryTests {
         windows.save(days: 60, for: .run)
         await source.set(runs: [run("r1", at: "2026-03-01T08:00")])
         await history.refresh(now: now)
-        // L'ancre est ignorée une fois, puis la fenêtre élargie est retenue.
+        // The anchor is ignored once, then the widened window is kept.
         #expect(await source.anchorsSeen(for: .run) == [nil])
         #expect(windows.days(for: .run) == WorkoutHistory.historyDays)
         #expect(try await imported().map(\.healthKitUUID) == ["r1"])
@@ -185,7 +185,7 @@ struct WorkoutHistoryTests {
         session.note = "Course difficile"
         try await workouts.save(session)
 
-        // La fenêtre revient à 60 jours (mise à jour depuis une version d'avant M7) : lecture complète, même entraînement.
+        // The window goes back to 60 days (update from a version before M7): full read, same workout.
         windows.save(days: 60, for: .run)
         await history.refresh(now: now)
         let sessions = try await imported()
@@ -197,7 +197,7 @@ struct WorkoutHistoryTests {
     }
 
     @Test func emptyWideningReadKeepsSessionsAndIsRetried() async throws {
-        // Accès aux entraînements révoqué : la lecture d'élargissement ne rend rien, mais le cache en gardait.
+        // Workout access revoked: the widening read returns nothing, but the cache kept some.
         await source.set(runs: [run("r1", at: "2026-11-17T07:30")])
         await history.refresh(now: now)
         var session = try #require(try await imported().first)
@@ -210,14 +210,14 @@ struct WorkoutHistoryTests {
         #expect(try await imported().map(\.healthKitUUID) == ["r1"])
         #expect(try await imported().first?.overallRPE == 8)
         #expect(windows.days(for: .run) == 60)
-        // Retentée à la passe suivante : toujours en lecture complète, sans ancre.
+        // Retried on the next run: still a full read, with no anchor.
         await history.refresh(now: now)
         #expect(await source.anchorsSeen(for: .run).suffix(2) == [nil, nil])
         #expect(try await imported().count == 1)
     }
 
     @Test func emptyFullReadWithCurrentWindowKeepsSessions() async throws {
-        // Fenêtre à jour, mais l'ancre est illisible : la source relit tout et ne rend rien (accès révoqué).
+        // Window up to date, but the anchor is unreadable: the source rereads everything and returns nothing (access revoked).
         await source.set(runs: [run("r1", at: "2026-11-17T07:30")])
         await history.refresh(now: now)
         #expect(windows.days(for: .run) == WorkoutHistory.historyDays)
@@ -230,7 +230,7 @@ struct WorkoutHistoryTests {
     }
 
     @Test func syncedSessionsSurviveAnEmptyFullReadWithAnEmptyCache() async throws {
-        // Second appareil ou réinstallation : les séances importées arrivent par iCloud, le cache local est vide.
+        // Second device or reinstall: imported sessions arrive through iCloud, the local cache is empty.
         var synced = PlanningFixtures.session("2026-11-17T07:30", kind: .run, source: .appleHealth)
         synced.healthKitUUID = "r1"
         synced.overallRPE = 8
@@ -306,7 +306,7 @@ struct WorkoutHistoryTests {
     }
 }
 
-/// Un entraînement écrit par deux apps (#198) : l'import n'en fait qu'une séance.
+/// A workout written by two apps (#198): the import makes only one session of it.
 struct WorkoutHistorySourceDuplicatesTests {
     private let source = ScriptedWorkoutSource()
     private let workouts = InMemoryWorkoutRepository()
@@ -338,7 +338,7 @@ struct WorkoutHistorySourceDuplicatesTests {
         #expect(try await imported() == ["strava", "other-day"])
     }
 
-    /// Les deux séances importées avant la correction : la plus pauvre part, sauf si elle porte une note ou un RPE saisis.
+    /// The two sessions imported before the fix: the poorer one goes, unless it carries a note or an RPE entered by the user.
     @Test func anAlreadyImportedDuplicateIsRemovedUnlessItCarriesUserData() async throws {
         let start = TestClock.date("2026-11-17T07:30")
         func session(_ uuid: String, note: String? = nil) -> WorkoutSession {

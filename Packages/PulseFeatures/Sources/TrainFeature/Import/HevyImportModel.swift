@@ -4,27 +4,27 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Où en est le parcours d'import (spec M4 §13.3).
+/// Where the import flow stands (spec M4 §13.3).
 public enum HevyImportStep: Equatable, Sendable {
-    /// L'explication et le choix du fichier.
+    /// The explanation and the choice of the file.
     case intro
-    /// Le fichier est en cours d'analyse.
+    /// The file is being analyzed.
     case reading
-    /// Le résumé de ce que contient le fichier.
+    /// The summary of what the file contains.
     case summary
-    /// La correspondance entre les noms de Hevy et les exercices de Pulse.
+    /// The mapping between the Hevy names and the Pulse exercises.
     case mapping
-    /// L'import tourne ; `progress` va de 0 à 1.
+    /// The import is running; `progress` goes from 0 to 1.
     case importing(progress: Double)
     case done(HevyImportResult)
-    /// Le message (en français) de ce qui a échoué.
+    /// The message (in French) of what failed.
     case failed(String)
 }
 
-/// Le parcours d'import de l'historique Hevy : lecture du fichier, résumé, correspondance des noms d'exercice puis import.
-/// Chaque nom de l'aperçu a toujours un choix (la proposition de l'import, modifiable) : l'import n'est jamais bloqué.
-/// Un exercice perso enregistré depuis le formulaire devient le choix `.user` du nom : il existe alors déjà, et un nouvel import
-/// le reprend sans le recréer.
+/// The Hevy history import flow: reading the file, summary, mapping of exercise names, then import.
+/// Every name in the preview always has a choice (the import's proposal, editable): the import is never blocked.
+/// A custom exercise saved from the form becomes the `.user` choice of the name: it then already exists, and a new import
+/// reuses it without recreating it.
 @MainActor
 @Observable
 public final class HevyImportModel {
@@ -42,24 +42,24 @@ public final class HevyImportModel {
         self.environment = environment
     }
 
-    /// Vrai quand le résumé ou la correspondance est affiché et que l'export contient des séances nouvelles.
+    /// True when the summary or the mapping is displayed and the export contains new sessions.
     public var canImport: Bool {
         guard step == .summary || step == .mapping, let preview else { return false }
         return !preview.newWorkouts.isEmpty
     }
 
-    /// Les noms dont l'exercice est un brouillon deviné que l'utilisateur n'a pas encore ouvert. Information seulement : le choix
-    /// par défaut reste valable et rien n'est bloqué.
+    /// The names whose exercise is a guessed draft that the user has not opened yet. Information only: the default
+    /// choice stays valid and nothing is blocked.
     public var unresolvedCount: Int {
         names.filter { needsReview($0.name) }.count
     }
 
-    /// Les correspondances sûres de la table de noms, tant qu'elles ne sont pas ignorées.
+    /// The sure matches of the name table, as long as they are not ignored.
     public var sureNames: [HevyNameSummary] {
         names.filter { $0.isSure && !isIgnored($0.name) }
     }
 
-    /// Les autres noms, à vérifier ou à choisir.
+    /// The other names, to check or to choose.
     public var toChooseNames: [HevyNameSummary] {
         names.filter { !$0.isSure && !isIgnored($0.name) }
     }
@@ -68,21 +68,21 @@ public final class HevyImportModel {
         names.filter { isIgnored($0.name) }
     }
 
-    /// « du 3 sept. 2026 au 26 oct. 2026 » ; `nil` sans séance nouvelle.
+    /// « du 3 sept. 2026 au 26 oct. 2026 »; `nil` without a new session.
     public var periodText: String? {
         guard let period = preview?.period else { return nil }
         let (first, last) = (dayText(period.lowerBound), dayText(period.upperBound))
         return first == last ? first : String(localized: "du \(first) au \(last)", bundle: .module)
     }
 
-    /// « du 3 septembre 2026 au 26 octobre 2026 » : la période en toutes lettres, pour VoiceOver ; `nil` sans séance nouvelle.
+    /// « du 3 septembre 2026 au 26 octobre 2026 »: the period written out in full, for VoiceOver; `nil` without a new session.
     public var periodSpokenText: String? {
         guard let period = preview?.period else { return nil }
         return TrainText.spokenPeriod(from: spokenDayText(period.lowerBound), to: spokenDayText(period.upperBound))
     }
 
-    /// Ce que le résumé précise sous les chiffres : les séances de cardio seul laissées de côté, puis pourquoi il n'y a rien à
-    /// importer, ou que le cardio des séances importées est proposé en « Ignoré ».
+    /// What the summary adds under the figures: cardio-only sessions left aside, then why there is nothing to
+    /// import, or that the cardio of the imported sessions is offered as « Ignoré ».
     public var summaryNotes: [String] {
         guard let preview else { return [] }
         var notes = [Self.cardioOnlyNote(preview.cardioOnlyWorkoutCount)].compactMap(\.self)
@@ -97,24 +97,24 @@ public final class HevyImportModel {
         return notes
     }
 
-    /// « Import terminé : 42 séances importées » : ce que VoiceOver annonce quand le bilan s'affiche.
+    /// « Import terminé : 42 séances importées »: what VoiceOver announces when the recap is displayed.
     public static func doneAnnouncement(for result: HevyImportResult) -> String {
         String(localized: "Import terminé : \(TrainText.importedSessions(result.importedSessions))", bundle: .module)
     }
 
-    /// L'annonce du bilan quand l'import est terminé ; `nil` sinon.
+    /// The announcement of the recap when the import is done; `nil` otherwise.
     public var doneAnnouncement: String? {
         guard case .done(let result) = step else { return nil }
         return Self.doneAnnouncement(for: result)
     }
 
-    /// Le message d'échec quand l'import ou la lecture a échoué ; `nil` sinon.
+    /// The failure message when the import or the read failed; `nil` otherwise.
     public var failureAnnouncement: String? {
         guard case .failed(let message) = step else { return nil }
         return message
     }
 
-    /// Ce que le bilan dit des séances non importées : rien n'est écarté sans un mot (spec M4 §13.2).
+    /// What the recap says about the sessions not imported: nothing is dropped without a word (spec M4 §13.2).
     public static func resultNotes(for result: HevyImportResult) -> [String] {
         let skipped = result.skippedSessions == 0 ? nil : result.skippedSessions == 1
             ? String(localized: "1 séance sans exercice retenu non importée", bundle: .module)
@@ -130,9 +130,9 @@ public final class HevyImportModel {
         }
     }
 
-    // MARK: - Lecture
+    // MARK: - Reading
 
-    /// Analyse l'export `data` : le résumé s'affiche, avec les choix proposés ; sinon, l'échec dit pourquoi.
+    /// Analyzes the export `data`: the summary is displayed, with the proposed choices; otherwise, the failure says why.
     public func read(_ data: Data) async {
         step = .reading
         preview = nil
@@ -150,13 +150,13 @@ public final class HevyImportModel {
         }
     }
 
-    /// Le fichier choisi n'a pas pu être ouvert.
+    /// The chosen file could not be opened.
     public func readingFailed() {
         preview = nil
         step = .failed(String(localized: "Pulse n'a pas pu lire ce fichier.", bundle: .module))
     }
 
-    /// Revient au choix du fichier.
+    /// Goes back to the choice of the file.
     public func restart() {
         preview = nil
         choices = [:]
@@ -173,14 +173,14 @@ public final class HevyImportModel {
         step = .summary
     }
 
-    // MARK: - Correspondance
+    // MARK: - Mapping
 
     public func choose(_ choice: HevyMappingChoice, for name: String) {
         guard choices[name] != nil else { return }
         choices[name] = choice
     }
 
-    /// L'exercice Pulse `reference`, choisi dans la bibliothèque, devient le choix du nom.
+    /// The Pulse exercise `reference`, chosen from the library, becomes the choice for the name.
     public func choose(reference: ExerciseReference, for name: String) async {
         userExercises = (try? await environment.userExercises.all(includeArchived: true)) ?? userExercises
         switch reference {
@@ -189,13 +189,13 @@ public final class HevyImportModel {
         }
     }
 
-    /// Reprend la proposition de l'import pour `name`.
+    /// Takes back the import's proposal for `name`.
     public func restoreProposal(for name: String) {
         guard let proposal = preview?.names.first(where: { $0.name == name })?.choice else { return }
         choices[name] = proposal
     }
 
-    /// Le brouillon de `name` a été ouvert : il n'est plus « à vérifier ».
+    /// The draft of `name` has been opened: it is no longer « à vérifier ».
     public func markReviewed(_ name: String) {
         reviewed.insert(name)
     }
@@ -205,8 +205,8 @@ public final class HevyImportModel {
         return draft.needsReview && !reviewed.contains(name)
     }
 
-    /// Le formulaire d'exercice perso de `name` : l'exercice déjà créé depuis ce nom s'il y en a un, sinon le brouillon en cours
-    /// (ou deviné), à relire.
+    /// The custom exercise form of `name`: the exercise already created from this name if there is one, otherwise the draft in progress
+    /// (or guessed), to review.
     public func customExerciseModel(for name: String) -> CustomExerciseModel {
         if let exercise = createdByForm[name] {
             return CustomExerciseModel(environment: environment, draft: nil, editing: exercise)
@@ -216,7 +216,7 @@ public final class HevyImportModel {
         return CustomExerciseModel(environment: environment, draft: draft, editing: nil)
     }
 
-    /// L'exercice perso `exercise`, enregistré depuis le formulaire, devient le choix de `name`.
+    /// The custom exercise `exercise`, saved from the form, becomes the choice of `name`.
     public func didCreate(_ exercise: UserExercise, for name: String) {
         createdByForm[name] = exercise
         userExercises.removeAll { $0.id == exercise.id }
@@ -224,12 +224,12 @@ public final class HevyImportModel {
         choose(.user(id: exercise.id), for: name)
     }
 
-    /// La bibliothèque en choix simple, pour associer un exercice Pulse à un nom.
+    /// The library in single-choice mode, to match a Pulse exercise to a name.
     public func libraryModel() -> LibraryModel {
         LibraryModel(environment: environment, mode: .pick(multiple: false))
     }
 
-    /// Ce que devient `name`, en français : le nom de l'exercice Pulse, « Créer … » ou « Ignoré ».
+    /// What `name` becomes, in French: the name of the Pulse exercise, « Créer … » or « Ignoré ».
     public func label(for name: String) -> String {
         let directory = ExerciseDirectory(library: environment.library, userExercises: userExercises)
         switch choices[name] {
@@ -243,7 +243,7 @@ public final class HevyImportModel {
 
     // MARK: - Import
 
-    /// Lance l'import et suit sa progression. Sans effet quand `canImport` est faux.
+    /// Starts the import and follows its progress. No effect when `canImport` is false.
     public func start() async {
         guard canImport, let preview else { return }
         step = .importing(progress: 0)
@@ -259,11 +259,11 @@ public final class HevyImportModel {
         } catch {
             step = .failed(message(for: error))
         }
-        // Les séances importées (même en partie, si l'import s'est arrêté en route) changent l'accueil, les stats et le profil.
+        // The imported sessions (even partly, if the import stopped on the way) change Today, the stats and the profile.
         environment.onDataChanged()
     }
 
-    /// Le message à montrer pour `error`.
+    /// The message to show for `error`.
     public func message(for error: any Error) -> String {
         switch error as? HevyImportError {
         case .notHevyExport?:
@@ -279,7 +279,7 @@ public final class HevyImportModel {
         }
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private var names: [HevyNameSummary] {
         preview?.names ?? []
@@ -289,7 +289,7 @@ public final class HevyImportModel {
         choices[name] == .ignore
     }
 
-    /// Les exercices créés depuis le formulaire que l'import utilise encore.
+    /// The exercises created from the form that the import still uses.
     private var createdByFormInUse: Int {
         createdByForm.filter { choices[$0.key] == .user(id: $0.value.id) }.count
     }

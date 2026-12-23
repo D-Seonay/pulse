@@ -1,19 +1,19 @@
-/// Comment une charge se règle : par paires de disques sur une barre, ou par pas sur une machine.
+/// How a load is set: by pairs of plates on a bar, or by step on a machine.
 public enum WeightRounding: Sendable, Equatable, Codable {
     case plates(barKg: Double, smallestPlateKg: Double)
     case increment
 }
 
 public enum PlateRounding {
-    /// L'écart toléré entre une charge stockée et la charge faisable qu'elle représente : un demi-centième de kilo, plus la
-    /// marge du calcul flottant. `floorLoad` et `nearestLoad` rendent des centièmes de kilo, et une charge en livres ne tombe pas
-    /// sur un centième (150 lb font 68,0389 kg, stockés 68,04) : sans cette marge, la hausse suivante dépasse 155 lb d'un gramme
-    /// et saute à 160 lb (issue #196). Un demi-centième de kilo reste très en dessous du plus petit pas de charge.
+    /// The tolerated gap between a stored load and the feasible load it stands for: half a hundredth of a kilo, plus the
+    /// floating-point margin. `floorLoad` and `nearestLoad` return hundredths of a kilo, and a load in pounds does not land
+    /// on a hundredth (150 lb make 68.0389 kg, stored 68.04): without this margin, the next increase goes past 155 lb by a gram
+    /// and jumps to 160 lb (issue #196). Half a hundredth of a kilo stays far below the smallest load step.
     static let storedLoadTolerance = 0.005 + 1e-9
 
-    /// Charge suivante : celle d'avant plus l'incrément, arrondie vers le haut à la charge faisable.
-    /// Sur une barre, la plus petite `barre + 2 × n × plus petit disque` qui atteint la cible, au demi-centième de kilo près
-    /// (`storedLoadTolerance`), rendue exacte et non au centième ; ailleurs, la cible telle quelle.
+    /// Next load: the previous one plus the increment, rounded up to the feasible load.
+    /// On a bar, the smallest `barre + 2 × n × plus petit disque` that reaches the target, within half a hundredth of a kilo
+    /// (`storedLoadTolerance`), returned exact and not to the hundredth; elsewhere, the target as is.
     public static func nextLoad(after weightKg: Double, increment: Double, rounding: WeightRounding) -> Double {
         let target = weightKg + increment
         guard case .plates(let barKg, let smallestPlateKg) = rounding, smallestPlateKg > 0 else { return target }
@@ -21,9 +21,9 @@ public enum PlateRounding {
         return barKg + 2 * pairs * smallestPlateKg
     }
 
-    /// Charge faisable juste en dessous de `weightKg`, au centième : sur une barre, la plus grande `barre + 2 × n × plus petit
-    /// disque` qui ne la dépasse pas (jamais moins que la barre) ; ailleurs, le multiple de l'incrément juste en dessous, ou la
-    /// charge telle quelle sans incrément. Une charge à un demi-centième de kilo sous une charge faisable la vaut
+    /// Feasible load just below `weightKg`, to the hundredth: on a bar, the largest `barre + 2 × n × plus petit disque`
+    /// that does not exceed it (never less than the bar); elsewhere, the multiple of the increment just below, or the
+    /// load as is without an increment. A load half a hundredth of a kilo below a feasible load counts as it
     /// (`storedLoadTolerance`).
     public static func floorLoad(_ weightKg: Double, increment: Double, rounding: WeightRounding) -> Double {
         switch rounding {
@@ -36,7 +36,7 @@ public enum PlateRounding {
         }
     }
 
-    /// Charge faisable la plus proche de `weightKg`, au centième : même règle que `floorLoad`, arrondie au plus proche.
+    /// Feasible load nearest to `weightKg`, to the hundredth: same rule as `floorLoad`, rounded to the nearest.
     public static func nearestLoad(_ weightKg: Double, increment: Double, rounding: WeightRounding) -> Double {
         switch rounding {
         case .plates(let barKg, let smallestPlateKg) where smallestPlateKg > 0:
@@ -48,7 +48,7 @@ public enum PlateRounding {
         }
     }
 
-    /// Une charge au centième près, pour que 0,6 × 50 donne bien 30.
+    /// A load to the hundredth, so that 0.6 × 50 gives exactly 30.
     static func cents(_ weightKg: Double) -> Double {
         (weightKg * 100).rounded() / 100
     }

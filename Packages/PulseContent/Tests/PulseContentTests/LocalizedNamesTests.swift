@@ -25,7 +25,7 @@ private func check(_ raw: String, _ name: String) {
     #expect(TrainingFocus.allCases.map(\.localizedName) == ["Force", "Équilibré", "Endurance"])
 }
 
-/// La version anglaise (#95) : le contenu embarqué est entièrement bilingue, et suit la langue de l'app.
+/// The English version (#95): the bundled content is fully bilingual, and follows the app's language.
 @Test func bundledContentIsFullyBilingual() throws {
     let lib = try ContentLibrary.load(from: ContentLibrary.resourceBundle)
     for exercise in lib.exercises {

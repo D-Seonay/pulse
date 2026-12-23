@@ -2,12 +2,12 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-// MARK: - Bilan de la semaine
+// MARK: - Week review
 
 extension AppDependencies {
-    /// Le rappel du dimanche : son réglage dans la suite de préférences que la suppression vide, l'autorisation des notifications
-    /// de l'app. Il est planifié par le planificateur des rappels du coucher quand celui-ci sait le faire (l'app réelle), par une
-    /// doublure sinon (tests, modes des tests d'interface), comme le rappel de check-in.
+    /// The Sunday reminder: its setting in the preferences suite that full deletion empties, the app's notification authorization.
+    /// It is scheduled by the bedtime reminder scheduler when it can do so (the real app), by a fake otherwise (tests, UI test modes),
+    /// like the check-in reminder.
     static func weekReviewReminders(_ wiring: Wiring) -> WeekReviewReminders {
         WeekReviewReminders(
             store: UserDefaultsWeekReviewReminderStore(suiteName: wiring.defaultsSuite),
@@ -15,8 +15,8 @@ extension AppDependencies {
             notifications: wiring.notifications)
     }
 
-    /// Les bilans de la semaine ne gardent rien (ils relisent les dépôts à chaque lecture) : les mêmes dépôts que les Stats, la
-    /// semaine datée du Planning et les autres entraînements d'Apple Santé pour la décharge proposée.
+    /// The week reviews keep nothing (they reread the repositories on each read): the same repositories as Stats, the dated Planning
+    /// week and the other Apple Health workouts for the proposed deload.
     var weekReviews: WeekReviewService {
         WeekReviewService(profiles: profiles, programs: programs, workouts: workouts, scheduledDays: scheduledDays,
                           recoveries: recovery, userExercises: userExercises, library: content, calendar: calendar, now: now,

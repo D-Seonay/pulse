@@ -2,7 +2,7 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Le nombre de séries pondérées d'un muscle.
+/// The number of weighted sets of a muscle.
 public struct MuscleLoad: Sendable, Equatable, Identifiable {
     public var muscle: Muscle
     public var sets: Double
@@ -15,12 +15,12 @@ public struct MuscleLoad: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Un groupe musculaire peu sollicité sur la période, avec ses muscles travaillés pour la phrase « Tronc peu sollicité : … ».
+/// A muscle group little worked over the period, with its worked muscles for the sentence « Tronc peu sollicité : … ».
 public struct NeglectedGroup: Sendable, Equatable, Identifiable {
     public var group: MuscleGroup
-    /// Les séries pondérées du groupe, ramenées à la semaine.
+    /// The group's weighted sets, brought down to a week.
     public var weeklySets: Double
-    /// Les muscles du groupe qui ont au moins une série, du plus au moins travaillé.
+    /// The group's muscles that have at least one set, from the most to the least worked.
     public var muscles: [MuscleLoad]
 
     public var id: MuscleGroup { group }
@@ -32,41 +32,41 @@ public struct NeglectedGroup: Sendable, Equatable, Identifiable {
     }
 }
 
-/// La vue Muscles : poids par muscle pour la carte de chaleur, les plus travaillés, les groupes délaissés et l'équilibre
-/// pousser / tirer et haut / bas (spec M7 §8).
+/// The Muscles view: weight per muscle for the heat map, the most worked, the neglected groups and the push / pull and upper /
+/// lower balance (spec M7 §8).
 public struct MuscleStats: Sendable, Equatable {
-    /// Sous cette moyenne de séries pondérées par semaine, un groupe est délaissé.
+    /// Under this mean of weighted sets per week, a group is neglected.
     public static let neglectedWeeklySets = 4.0
-    /// Le rapport de séries (pousser sur tirer, haut sur bas) qui reste équilibré.
+    /// The set ratio (push over pull, upper over lower) that stays balanced.
     public static let balanceRange = 0.67...1.5
-    /// La règle « délaissé » ne s'applique qu'à partir de cette période, en jours.
+    /// The « délaissé » rule only applies from this period, in days.
     static let neglectedMinimumDays = 30
-    /// Sous cette durée d'historique dans la période (jours de calendrier), la moyenne hebdomadaire ne veut encore rien dire.
+    /// Under this much history within the period (calendar days), the weekly mean does not mean anything yet.
     static let neglectedMinimumHistoryDays = 14
     static let topCount = 8
 
-    /// 1 par série de travail pour un muscle principal, 0,5 pour un secondaire (comme `SessionRecap`).
+    /// 1 per working set for a primary muscle, 0.5 for a secondary one (like `SessionRecap`).
     public var weights: [Muscle: Double]
-    /// Les huit muscles au plus haut total, à égalité dans l'ordre de `Muscle.allCases`.
+    /// The eight muscles with the highest total, on a tie in the order of `Muscle.allCases`.
     public var top: [MuscleLoad]
-    /// Du groupe le moins travaillé au plus travaillé ; vide sous 30 jours ou sans séance de musculation chaque semaine.
+    /// From the least worked group to the most worked; empty under 30 days or without a strength session each week.
     public var neglected: [NeglectedGroup]
-    /// Les séries de travail (non pondérées) par schéma de mouvement ; le tronc n'entre ni dans haut ni dans bas.
+    /// The working sets (unweighted) by movement pattern; the core goes in neither upper nor lower.
     public var push: Int
     public var pull: Int
     public var upper: Int
     public var lower: Int
     public var isPushPullUnbalanced: Bool
     public var isUpperLowerUnbalanced: Bool
-    /// Les séances de musculation terminées de la période, que leurs exercices se résolvent ou non.
+    /// The finished strength sessions of the period, whether their exercises resolve or not.
     public var strengthSessions: Int
 
     private static let pushPatterns: Set<MovementPattern> = [.horizontalPush, .chestFly, .verticalPush, .elbowExtension]
     private static let pullPatterns: Set<MovementPattern> = [.verticalPull, .horizontalPull, .elbowFlexion]
 
     // swiftlint:disable function_parameter_count
-    /// `historyStart` : la fin de l'onboarding ou la première séance ; la moyenne hebdomadaire ne remonte pas avant
-    /// (`nil` : la période entière).
+    /// `historyStart`: the end of onboarding or the first session; the weekly mean does not go back before it (`nil`: the whole
+    /// period).
     public static func make(sessions: [WorkoutSession], directory: ExerciseDirectory, historyStart: Date?, period: StatsPeriod,
                             now: Date, calendar: Calendar) -> MuscleStats {
         let interval = period.interval(now: now, calendar: calendar)
@@ -95,7 +95,7 @@ public struct MuscleStats: Sendable, Equatable {
     }
     // swiftlint:enable function_parameter_count
 
-    /// Les muscles qui ont des séries, du plus au moins travaillé ; à égalité, l'ordre de `Muscle.allCases`.
+    /// The muscles that have sets, from the most to the least worked; on a tie, the order of `Muscle.allCases`.
     static func ranked(_ weights: [Muscle: Double]) -> [MuscleLoad] {
         Muscle.allCases
             .compactMap { muscle in weights[muscle].map { MuscleLoad(muscle: muscle, sets: $0) } }
@@ -104,16 +104,16 @@ public struct MuscleStats: Sendable, Equatable {
             .map(\.element)
     }
 
-    /// Les jours de calendrier de la période depuis le début de l'historique : les semaines d'avant la première séance ne comptent
-    /// pas (sans `historyStart`, la période entière).
+    /// The calendar days of the period since the start of the history: the weeks before the first session do not count (without
+    /// `historyStart`, the whole period).
     private static func clampedDays(of interval: DateInterval, since historyStart: Date?, calendar: Calendar) -> Int {
         let start = historyStart.map { max(interval.start, calendar.startOfDay(for: $0)) } ?? interval.start
         return calendar.dateComponents([.day], from: start, to: interval.end).day ?? 0
     }
 
-    /// Un groupe sous `neglectedWeeklySets`, quand la période compte au moins 30 jours, que l'historique couvre au moins 14 jours
-    /// de la période (`days`) et qu'il y a une séance par semaine en moyenne. Un groupe sans série compte (il est délaissé),
-    /// d'où le parcours de tous les groupes.
+    /// A group under `neglectedWeeklySets`, when the period is at least 30 days long, the history covers at least 14 days of the
+    /// period (`days`) and there is one session per week on average. A group without a set counts (it is neglected), hence the walk
+    /// over all groups.
     private static func neglected(weights: [Muscle: Double], strengthSessions: Int, period: StatsPeriod, days: Int) -> [NeglectedGroup] {
         let weeks = Double(days) / 7
         guard period.days >= neglectedMinimumDays, days >= neglectedMinimumHistoryDays,
@@ -130,7 +130,7 @@ public struct MuscleStats: Sendable, Equatable {
             .map(\.element)
     }
 
-    /// Déséquilibré quand l'un des deux a des séries et que le rapport sort de `balanceRange` ; l'autre à zéro compte aussi.
+    /// Unbalanced when one of the two has sets and the ratio leaves `balanceRange`; the other at zero counts too.
     private static func isUnbalanced(_ first: Int, _ second: Int) -> Bool {
         guard first > 0 || second > 0 else { return false }
         guard first > 0, second > 0 else { return true }

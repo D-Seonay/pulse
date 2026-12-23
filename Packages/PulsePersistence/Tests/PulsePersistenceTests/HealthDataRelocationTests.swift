@@ -4,9 +4,9 @@ import PulseDomain
 import SwiftData
 import Testing
 
-// Chaque test écrit des lignes synchronisées « à l'ancienne », comme avant M8a : les dépôts n'écrivent plus comme ça.
+// Each test writes synced rows « à l'ancienne », as before M8a: the repositories no longer write like that.
 
-/// Score synchronisé d'avant M8a : les six valeurs brutes sont encore dans la ligne.
+/// Synced score from before M8a: the six raw values are still in the row.
 private func legacyRecovery(sdnnMs: Double = 50) -> StoredDailyRecovery {
     let recovery = Sample.recovery(day: Fixed.calendar.startOfDay(for: Fixed.t0))
     let row = StoredDailyRecovery(recovery)
@@ -19,7 +19,7 @@ private func legacyRecovery(sdnnMs: Double = 50) -> StoredDailyRecovery {
     return row
 }
 
-/// Course Apple Santé d'avant M8a, gardée dans le magasin synchronisé.
+/// Apple Health run from before M8a, kept in the synced store.
 private func legacyRun(startedAt: Date = Fixed.t0) -> StoredWorkoutSession {
     StoredWorkoutSession(Sample.importedRun(startedAt: startedAt))   // source `appleHealth`
 }
@@ -67,8 +67,8 @@ private func syncedHealthRuns(_ context: ModelContext) throws -> Int {
     #expect(hasNoRawValue(synced))
 }
 
-/// La lecture locale du jour a été écrite ailleurs (minuit de New York, avec sa clé) : la vieille valeur synchronisée du même jour
-/// civil, minuit de Paris, ne devient pas une seconde lecture.
+/// The local reading of the day was written elsewhere (New York midnight, with its key): the old synced value of the same
+/// civil day, Paris midnight, does not become a second reading.
 @Test func aLocalReadingOfTheSameCivilDayWinsAcrossTimeZones() async throws {
     let box = try ModelContainerBox()
     let context = ModelContext(box.container)
@@ -217,8 +217,8 @@ private func syncedHealthRuns(_ context: ModelContext) throws -> Int {
     older.updatedAt = Fixed.t1
     let newer = legacyRecovery(sdnnMs: 60)
     newer.updatedAt = Fixed.t2
-    // Dans un des deux cas, la ligne la plus ancienne vient d'abord par l'identifiant comme par l'ordre d'insertion :
-    // l'ordre de lecture du magasin ne doit pas décider.
+    // In one of the two cases, the oldest row comes first by identifier as well as by insertion order:
+    // the store's read order must not decide.
     let first = newerFirst ? newer : older
     let second = newerFirst ? older : newer
     first.id = try #require(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
@@ -240,8 +240,8 @@ private func syncedHealthWeighIns(_ context: ModelContext) throws -> Int {
     return try context.fetchCount(FetchDescriptor<StoredBodyMeasurement>(predicate: #Predicate { $0.source == health }))
 }
 
-/// Deux temps par étape (Review M8a, point 1) : si le retrait côté synchronisé échoue, les copies locales restent enregistrées et
-/// le magasin synchronisé n'a pas bougé ; le passage suivant ne fait que vider ou supprimer, sans doublon.
+/// Two phases per step (Review M8a, point 1): if the removal on the synced side fails, the local copies stay saved and
+/// the synced store has not changed; the next run only clears or deletes, with no duplicate.
 @Test func failedSyncedPhaseKeepsLocalCopiesAndNextPassOnlyClears() async throws {
     let box = try ModelContainerBox()
     let context = ModelContext(box.container)
@@ -270,7 +270,7 @@ private func syncedHealthWeighIns(_ context: ModelContext) throws -> Int {
     #expect(try syncedHealthRuns(check) == 0 && syncedHealthWeighIns(check) == 0)
 }
 
-/// État laissé par un premier temps enregistré sans le second : copie locale et ligne synchronisée coexistent.
+/// State left by a first phase saved without the second: the local copy and the synced row coexist.
 @Test func alreadyCopiedWeighInIsOnlyDeleted() async throws {
     let box = try ModelContainerBox()
     let context = ModelContext(box.container)
@@ -284,7 +284,7 @@ private func syncedHealthWeighIns(_ context: ModelContext) throws -> Int {
     #expect(try check.fetch(FetchDescriptor<StoredImportedBodyMeasurement>()).map(\.id) == [row.id])
 }
 
-/// Même état pour une nuit : la lecture locale déjà écrite reste seule, la ligne synchronisée est vidée.
+/// Same state for a night: the local reading already written stays alone, the synced row is cleared.
 @Test func alreadyCopiedNightIsOnlyCleared() async throws {
     let box = try ModelContainerBox()
     let context = ModelContext(box.container)

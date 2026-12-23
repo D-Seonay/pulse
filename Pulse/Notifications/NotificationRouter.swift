@@ -4,23 +4,23 @@ import PulseDomain
 import PulseServices
 import UserNotifications
 
-/// Le délégué du centre de notifications : une notification touchée ouvre l'onglet de son lien ; l'app ouverte affiche les autres,
-/// mais tait le score du matin, déjà à l'écran (le passage au premier plan le retire du centre de notifications), la fin du
-/// repos quand l'écran de séance la voit et l'annonce déjà (vibration longue et son, spec M4 §15.2, #186), et le rappel de
-/// check-in, que la bannière de l'accueil demande déjà. L'action « Pris » d'un rappel de complément enregistre la prise sans
-/// ouvrir l'app (spec M5 §7), comme une réponse rapide du rappel de check-in enregistre le check-in.
+/// The notification center delegate: a tapped notification opens its link's tab; the open app shows the others, but silences the
+/// morning score, already on screen (moving to the foreground removes it from the notification center), the rest end when the
+/// session screen sees it and already announces it (long vibration and sound, spec M4 §15.2, #186), and the check-in reminder,
+/// which the Today banner already asks for. The « Pris » action of a supplement reminder records the intake without opening
+/// the app (spec M5 §7), as a quick answer to the check-in reminder records the check-in.
 final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
-    /// La clé du lien dans `userInfo`, posée par `UserNotificationScheduler`.
+    /// The key of the link in `userInfo`, set by `UserNotificationScheduler`.
     static let linkKey = "link"
 
     private let router: AppRouter
     private let supplements: SupplementService
     private let checkIns: CheckInReminderService?
-    /// Vrai quand l'écran de séance voit le repos finir en direct (`LiveSessionCoordinator.isWatchingRestEnd`).
+    /// True when the session screen sees the rest end live (`LiveSessionCoordinator.isWatchingRestEnd`).
     private let sessionWatchesRestEnd: @MainActor @Sendable () -> Bool
-    /// Vrai quand le magasin ne s'est pas ouvert : les services écrivent alors dans un magasin de secours en mémoire (#216).
+    /// True when the store did not open: the services then write to an in-memory fallback store (#216).
     private let storageUnavailable: Bool
-    /// Dit le refus d'une action d'arrière-plan : une notification, le seul moyen sans ouvrir l'app.
+    /// Says the refusal of a background action: a notification, the only way without opening the app.
     private let announceRefusal: @Sendable (StorageUnavailableText.Refusal) async -> Void
 
     init(router: AppRouter, supplements: SupplementService, checkIns: CheckInReminderService? = nil,
@@ -35,12 +35,12 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         self.sessionWatchesRestEnd = sessionWatchesRestEnd
     }
 
-    /// L'identifiant de la notification d'un refus : un seul, le dernier refus remplace le précédent.
+    /// The identifier of a refusal notification: only one, the last refusal replaces the previous one.
     static let storageRefusalIdentifier = "fr.seonay.pulse.storage-unavailable"
 
-    /// L'écriture que l'action d'une notification ferait sans ouvrir l'app, refusée quand le magasin ne s'est pas ouvert :
-    /// « Pris » ne trouverait pas le complément dans le magasin de secours, vide, et la prise serait perdue sans un mot ; la
-    /// réponse au check-in s'y écrirait, perdue à la relance. `nil` magasin ouvert, ou pour une action qui n'écrit rien.
+    /// The write that a notification action would do without opening the app, refused when the store did not open: « Pris » would not
+    /// find the supplement in the empty fallback store, and the intake would be lost without a word; the check-in answer would be
+    /// written there, lost at relaunch. `nil` when the store is open, or for an action that writes nothing.
     static func refusedWrite(action: String, userInfo: [AnyHashable: Any],
                              storageUnavailable: Bool) -> StorageUnavailableText.Refusal? {
         guard storageUnavailable else { return nil }
@@ -53,7 +53,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         return nil
     }
 
-    /// La notification d'un refus, immédiate : la toucher ouvre l'app, qui montre l'écran « stockage indisponible ».
+    /// A refusal's notification, immediate: tapping it opens the app, which shows the « stockage indisponible » screen.
     static func refusalRequest(_ refusal: StorageUnavailableText.Refusal) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = StorageUnavailableText.noticeTitle(refusal)
@@ -67,14 +67,14 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         await UNUserNotificationCenter.current().addLogged(refusalRequest(refusal))
     }
 
-    /// Le jour d'un rappel de check-in ; `nil` pour une autre notification. Le jour civil écrit dans le rappel est relu dans
-    /// le fuseau du moment (#216) : touché après un voyage, le rappel du 20 reste celui du 20.
+    /// The day of a check-in reminder; `nil` for another notification. The civil day written in the reminder is reread in the time zone
+    /// of the moment (#216): tapped after a trip, the reminder of the 20th stays that of the 20th.
     static func checkInDay(from userInfo: [AnyHashable: Any], calendar: Calendar = .current) -> Date? {
         ReminderDay.day(key: userInfo[UserNotificationScheduler.checkInCivilDayKey],
                         legacyTimestamp: userInfo[UserNotificationScheduler.checkInDayKey], calendar: calendar)
     }
 
-    /// Le complément et le jour d'un rappel ; `nil` pour une autre notification. Le jour se relit comme celui du check-in.
+    /// The supplement and the day of a reminder; `nil` for another notification. The day is reread like the check-in one.
     static func supplementIntake(from userInfo: [AnyHashable: Any], calendar: Calendar = .current) -> (id: UUID, day: Date)? {
         guard let id = (userInfo[UserNotificationScheduler.supplementIDKey] as? String).flatMap(UUID.init(uuidString:)),
               let day = ReminderDay.day(key: userInfo[UserNotificationScheduler.supplementCivilDayKey],
@@ -83,7 +83,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         return (id, day)
     }
 
-    /// Le lien de la notification ; « Aujourd'hui » quand il manque ou est inconnu.
+    /// The notification's link; « Aujourd'hui » when it is missing or unknown.
     static func link(from userInfo: [AnyHashable: Any]) -> AppLink {
         (userInfo[linkKey] as? String).flatMap(AppLink.init(rawValue:)) ?? .today
     }
@@ -98,7 +98,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         }
         if response.actionIdentifier == UserNotificationScheduler.supplementTakeAction,
            let intake = Self.supplementIntake(from: userInfo) {
-            // Une prise déjà cochée, ou un complément supprimé entre-temps, ne compte pas : rien d'autre à faire.
+            // An intake already checked, or a supplement deleted in the meantime, does not count: nothing else to do.
             do {
                 _ = try await supplements.take(supplementID: intake.id, day: intake.day)
             } catch {
@@ -109,8 +109,8 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         }
         if let answer = UserNotificationScheduler.checkInAnswer(fromAction: response.actionIdentifier),
            let day = Self.checkInDay(from: userInfo) {
-            // Une réponse d'arrière-plan ne peut pas ouvrir l'app : un check-in refusé (la notification de la veille touchée après
-            // minuit, un score mesuré déjà là) n'est signalé nulle part, et l'accueil redemande le check-in du jour à l'ouverture.
+            // A background answer cannot open the app: a refused check-in (yesterday's notification tapped after midnight,
+            // a measured score already there) is reported nowhere, and Today asks for the day's check-in again on opening.
             if await checkIns?.answer(answer, day: day) == false {
                 logger.notice("Réponse rapide de check-in non enregistrée (autre jour ou check-in refusé)")
             }
@@ -126,9 +126,9 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         return Self.presentationOptions(forIdentifier: identifier, sessionWatchesRestEnd: watched)
     }
 
-    /// Rien pour le score du matin et le rappel de check-in, ni pour la fin du repos quand l'écran de séance la voit (il joue
-    /// le même son, il n'en faut pas deux) ; une bannière et un son pour le reste, dont la fin du repos vue d'un autre onglet ou
-    /// derrière un écran plein (le son Pulse de la notification, qui respecte le mode silencieux).
+    /// Nothing for the morning score and the check-in reminder, nor for the rest end when the session screen sees it (it plays the
+    /// same sound, two are not needed); a banner and a sound for the rest, including the rest end seen from another tab or behind a
+    /// full-screen view (the Pulse notification sound, which respects silent mode).
     static func presentationOptions(forIdentifier identifier: String,
                                     sessionWatchesRestEnd: Bool = false) -> UNNotificationPresentationOptions {
         if identifier == UserNotificationScheduler.restTimerIdentifier {

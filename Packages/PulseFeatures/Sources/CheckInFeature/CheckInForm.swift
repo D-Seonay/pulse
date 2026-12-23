@@ -2,7 +2,7 @@ import Observation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// L'état du formulaire : les réponses choisies et le score estimé, `nil` tant qu'une question reste sans réponse.
+/// The form state: the chosen answers and the estimated score, `nil` while a question has no answer.
 @MainActor
 @Observable
 public final class CheckInForm {

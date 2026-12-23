@@ -4,7 +4,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Écran 7, `calibration` : la lecture des nuits, puis le premier score avec sa ligne de base, ou le check-in à sa place.
+/// Screen 7, `calibration`: the reading of the nights, then the first score with its baseline, or the check-in in its place.
 struct CalibrationView: View {
     @Bindable var model: OnboardingModel
 
@@ -21,8 +21,8 @@ struct CalibrationView: View {
         }
     }
 
-    /// Pas de score mesuré : trois questions à la place. Même squelette que les autres écrans : le contenu défile, le bouton
-    /// reste en bas, inactif tant qu'une question attend sa réponse ; l'erreur d'enregistrement s'affiche juste au-dessus.
+    /// No measured score: three questions instead. Same skeleton as the other screens: the content scrolls, the button stays
+    /// at the bottom, inactive while a question awaits its answer; the save error shows just above it.
     private var checkIn: some View {
         OnboardingScreen(errorMessage: model.errorMessage) {
             OnboardingTitle(title: String(localized: "Trois questions pour ton premier score", bundle: .module),
@@ -45,7 +45,7 @@ struct CalibrationView: View {
     }
 }
 
-/// La lecture des 60 jours d'Apple Santé : une barre de progression et une phrase.
+/// The reading of the 60 days of Apple Health: a progress bar and a sentence.
 private struct ReadingView: View {
     let progress: Double
 

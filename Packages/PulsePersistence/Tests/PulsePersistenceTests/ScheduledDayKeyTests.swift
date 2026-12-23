@@ -13,7 +13,7 @@ private func calendar(_ identifier: String) -> Calendar {
 private let paris = calendar("Europe/Paris")
 private let newYork = calendar("America/New_York")
 
-/// Minuit d'un jour de novembre 2026 dans `calendar` ; le 27 par défaut.
+/// Midnight of a day in November 2026 in `calendar`; the 27th by default.
 private func midnight(_ day: Int = 27, in calendar: Calendar) -> Date {
     calendar.date(from: DateComponents(year: 2026, month: 11, day: day)) ?? .distantPast
 }
@@ -24,8 +24,8 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
                  movedFromDate: movedFrom, moveReason: movedFrom == nil ? nil : .user, createdAt: Fixed.t1, updatedAt: Fixed.t1)
 }
 
-/// Le scénario de l'issue #210 : une séance déplacée et une séance validée à Paris, relues après un vol vers l'ouest. Elles
-/// restent sur leur jour civil, et le jour d'origine du déplacement aussi ; la veille reste vide.
+/// The scenario of issue #210: a moved session and a validated session in Paris, read back after a flight west. They
+/// stay on their civil day, and so does the original day of the move; the day before stays empty.
 @Test func aWeekWrittenInParisKeepsItsDaysInNewYork() async throws {
     let container = try TestContainer.make()
     let program = UUID()
@@ -43,11 +43,11 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(week.map(\.date) == [midnight(27, in: newYork), midnight(28, in: newYork)])
     #expect(week[0].movedFromDate == midnight(25, in: newYork) && week[0].moveReason == .user && week[0].title == "Push")
     #expect(week[1].status == .completed && week[1].validatedManually && week[1].sessionID == validated.sessionID)
-    // Aujourd'hui, le 27 à New York, se lit seul ; la veille, où la ligne tombait avant la clé, reste vide.
+    // Today, the 27th in New York, reads alone; the day before, where the row fell before the key, stays empty.
     #expect(try await inNewYork.days(from: midnight(27, in: newYork), to: midnight(28, in: newYork)).map(\.id) == [moved.id])
     #expect(try await inNewYork.days(from: midnight(26, in: newYork), to: midnight(27, in: newYork)).isEmpty)
 
-    // Réenregistrée à New York (un échange, une validation), la ligne reste la même, sur le même jour civil.
+    // Saved again in New York (a swap, a validation), the row stays the same, on the same civil day.
     var edited = week[0]
     edited.status = .completed
     try await inNewYork.save(edited)
@@ -58,8 +58,8 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(back.map(\.status) == [.completed] && back.first?.movedFromDate == midnight(25, in: paris))
 }
 
-/// Deux appareils hors ligne ont chacun écrit le même jour du même programme : la ligne la plus récente se lit seule, et le
-/// prochain enregistrement du jour marque l'autre supprimée. La ligne d'un autre programme, le même jour, n'est pas un doublon.
+/// Two offline devices each wrote the same day of the same program: the most recent row reads alone, and the
+/// next save of the day marks the other deleted. The row of another program, on the same day, is not a duplicate.
 @Test func twoDevicesWritingTheSameScheduledDayReadAsOne() async throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)
@@ -91,8 +91,8 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(try after.fetchCount(FetchDescriptor<StoredScheduledDay>()) == 3)
 }
 
-/// La réparation donne leurs clés aux lignes d'avant la V15 écrites à minuit d'ici et ne garde que la plus récente de chaque
-/// jour et programme ; repassée, elle ne change plus rien.
+/// The repair gives keys to the rows from before V15 written at midnight from here and keeps only the most recent of each
+/// day and program; run again, it no longer changes anything.
 @Test func theRepairKeysOldScheduledDaysAndKeepsTheNewest() throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)
@@ -115,8 +115,8 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(try !DayKeyRepair.run(in: context, calendar: paris, now: Fixed.t2.addingTimeInterval(120)))
 }
 
-/// Une ligne d'avant la V15, sans clé, écrite à minuit de Paris : à New York elle se relit le 27 (estimation), la réparation
-/// ne lui donne pas de clé, et la réenregistrer sans changer son jour ne l'écrit pas non plus. De retour à Paris, elle la prend.
+/// A row from before V15, with no key, written at Paris midnight: in New York it reads back on the 27th (estimate), the repair
+/// gives it no key, and saving it again without changing its day does not write one either. Back in Paris, it takes it.
 @Test func anOldScheduledDayWithoutKeyIsReadButNotKeyedFromAGuess() async throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)
@@ -136,7 +136,7 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(row.dayKey == nil && row.date == midnight(in: paris))
     #expect(row.movedFromDayKey == nil && row.movedFromDate == midnight(25, in: paris))
 
-    // Déplacée sur un autre jour, la ligne prend la clé de ce jour : celui-là est sûr.
+    // Moved to another day, the row takes the key of that day: that one is sure.
     read.date = midnight(28, in: newYork)
     try await inNewYork.save(read)
     row = try #require(try ModelContext(container).fetch(FetchDescriptor<StoredScheduledDay>()).first)
@@ -147,7 +147,7 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(try repair.fetch(FetchDescriptor<StoredScheduledDay>()).first?.movedFromDayKey == "2026-11-25")
 }
 
-/// Un iPhone réglé sur le calendrier bouddhiste écrit la même clé qu'un iPad grégorien, et les deux partagent la ligne.
+/// An iPhone set to the Buddhist calendar writes the same key as a Gregorian iPad, and the two share the row.
 @Test func aBuddhistDeviceAndAGregorianDeviceShareTheirScheduledDays() async throws {
     var buddhist = Calendar(identifier: .buddhist)
     buddhist.timeZone = paris.timeZone
@@ -161,9 +161,9 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(try await onPhone.days(from: midnight(in: paris), to: midnight(28, in: paris)).map(\.date) == [midnight(in: paris)])
 }
 
-/// Deux appareils hors ligne : l'iPhone échange deux jours (ligne de l'utilisateur), l'iPad écrit ensuite une ligne de règle
-/// sur le même jour. La ligne de l'utilisateur fait foi bien que plus ancienne : le jour reste verrouillé. La réparation marque
-/// la ligne de règle supprimée, et réenregistrer la ligne de règle ne retire pas celle de l'utilisateur.
+/// Two offline devices: the iPhone swaps two days (user row), then the iPad writes a rule row
+/// on the same day. The user row prevails although older: the day stays locked. The repair marks
+/// the rule row deleted, and saving the rule row again does not remove the user's.
 @Test func aUserLineOutranksANewerRuleLineOfTheSameDay() async throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)
@@ -193,8 +193,8 @@ private func line(on date: Date, program: UUID?, title: String = "Legs", status:
     #expect(live.map(\.title) == ["Échange"])
 }
 
-/// Un doublon de lignes de règle dont la plus ancienne est validée à la main, ou liée à une séance faite : elle fait foi, à la
-/// lecture comme à la réparation.
+/// A duplicate of rule rows whose oldest is validated by hand, or linked to a completed session: it prevails, at
+/// read time as at repair time.
 @Test func aValidatedLineOutranksANewerRuleLine() async throws {
     for linked in [false, true] {
         let container = try TestContainer.make()

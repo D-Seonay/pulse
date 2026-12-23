@@ -4,12 +4,12 @@ import PhotosFeature
 import PulseDomain
 import PulseServices
 
-/// Le récap d'une course enregistrée (spec V2a §4.5) : le tracé, les temps par km, le bilan, puis le RPE global et la note.
-/// Le RPE n'a aucune valeur présélectionnée : sans effort évalué, la charge prend le RPE estimé (spec §5.2).
+/// The recap of a recorded run (spec V2a §4.5): the route, the splits per km, the summary, then the overall RPE and the note.
+/// The RPE has no preselected value: without a rated effort, the load uses the estimated RPE (spec §5.2).
 @MainActor
 @Observable
 public final class RunRecapModel {
-    /// Les valeurs proposées, de 1 à 10.
+    /// The values offered, from 1 to 10.
     public static let rpeRange = 1...10
 
     public let data: RunRecapData
@@ -18,13 +18,13 @@ public final class RunRecapModel {
     public var note = ""
     public private(set) var isSaving = false
     public private(set) var errorMessage: String?
-    /// Parti avant « Prêt » : la distance ne compte qu'à partir des premiers points précis.
+    /// Started before « Prêt »: distance only counts from the first accurate points.
     public let startedWithoutSignal: Bool
-    /// La section Photos de la course ; `nil` sans service des photos ou si la séance n'en accepte pas.
+    /// The Photos section of the run; `nil` without a photos service or if the session does not accept any.
     public let photos: SessionPhotosModel?
 
     @ObservationIgnored private let service: RunSessionService
-    /// Ferme la course une fois le récap enregistré ou la course supprimée.
+    /// Closes the run once the recap is saved or the run is deleted.
     @ObservationIgnored var onClose: @MainActor () -> Void = {}
 
     init(data: RunRecapData, service: RunSessionService, startedWithoutSignal: Bool, sessionPhotos: SessionPhotoService?,
@@ -36,40 +36,40 @@ public final class RunRecapModel {
             ? sessionPhotos.map { SessionPhotosModel(service: $0, sessionID: data.session.id, calendar: calendar) } : nil
     }
 
-    // MARK: Bilan
+    // MARK: Summary
 
     public var title: String { data.session.title }
 
-    /// Le temps total en mouvement, en secondes.
+    /// The total moving time, in seconds.
     public var movingSeconds: Int {
         Int(((data.session.durationMinutes ?? 0) * 60).rounded())
     }
 
-    /// `nil` si la localisation était refusée.
+    /// `nil` if location was denied.
     public var distanceMeters: Double? { data.session.distanceMeters }
 
-    /// Secondes par km sur toute la course ; `nil` sous 100 m, où l'allure n'a pas de sens.
+    /// Seconds per km over the whole run; `nil` under 100 m, where pace is meaningless.
     public var averagePace: Int? {
         guard let distance = distanceMeters, distance >= 100, movingSeconds > 0 else { return nil }
         return Int((Double(movingSeconds) / (distance / 1_000)).rounded())
     }
 
-    /// Le dénivelé positif, seulement si l'altitude était fiable.
+    /// The positive elevation gain, only if the altitude was reliable.
     public var elevationGain: Double? { data.track?.elevationGainMeters }
 
-    /// La FC moyenne livrée par la séance HealthKit ; elle reste locale (frontière M8).
+    /// The average heart rate delivered by the HealthKit workout; it stays local (M8 boundary).
     public var averageHeartRate: Double? { data.session.averageHeartRate }
 
     public var splits: [RunSplit] { data.track?.splits ?? [] }
 
-    /// Les efforts d'un fractionné guidé, pour leur allure ; vide pour une course libre ou sans tracé.
+    /// The efforts of a guided intervals run, for their pace; empty for a free run or one without a route.
     public var intervalEfforts: [RunIntervalEffort] { data.track?.intervalEfforts ?? [] }
 
     public var points: [RunTrackPoint] { data.track?.points ?? [] }
 
     // MARK: Actions
 
-    /// « Enregistrer » : écrit le RPE (ou son absence) et la note, puis ferme la course.
+    /// « Enregistrer »: writes the RPE (or its absence) and the note, then closes the run.
     @discardableResult
     public func save() async -> Bool {
         guard !isSaving else { return false }
@@ -86,7 +86,7 @@ public final class RunRecapModel {
         }
     }
 
-    /// « Supprimer la course », une fois confirmé : la séance, son tracé et l'entraînement écrit dans Santé disparaissent.
+    /// « Supprimer la course », once confirmed: the session, its route and the workout written to Health disappear.
     @discardableResult
     public func delete() async -> Bool {
         guard !isSaving else { return false }

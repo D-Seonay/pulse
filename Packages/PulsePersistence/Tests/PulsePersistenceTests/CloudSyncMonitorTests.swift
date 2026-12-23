@@ -22,7 +22,7 @@ private func cloudKitError(_ code: CKError.Code, userInfo: [String: Any] = [:]) 
     #expect(CloudSyncErrorClassifier.classify(nil) == .other)
 }
 
-/// Core Data enveloppe l'erreur CloudKit ; un échec partiel prend la cause la plus parlante de ses enregistrements.
+/// Core Data wraps the CloudKit error; a partial failure takes the most telling cause among its records.
 @Test func wrappedAndPartialErrorsAreReadThrough() {
     let wrapped = NSError(domain: NSCocoaErrorDomain, code: 134_419, userInfo: [NSUnderlyingErrorKey: cloudKitError(.quotaExceeded)])
     #expect(CloudSyncErrorClassifier.classify(wrapped) == .quotaExceeded)
@@ -37,7 +37,7 @@ private func cloudKitError(_ code: CKError.Code, userInfo: [String: Any] = [:]) 
     #expect(CloudSyncErrorClassifier.classify(partial) == .partialFailure)
 }
 
-/// L'état survit à une relance : il est relu dans les préférences.
+/// The state survives a relaunch: it is read back from the preferences.
 @Test func theMonitorKeepsItsStatusAcrossLaunches() async throws {
     let suite = "fr.seonay.pulse.tests.sync.\(UUID().uuidString)"
     defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }

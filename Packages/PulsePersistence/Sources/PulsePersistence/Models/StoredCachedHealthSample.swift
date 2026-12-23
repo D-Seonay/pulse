@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Échantillon Apple Santé en cache, local seulement, reconstructible : pas de `deletedAt`.
+/// Cached Apple Health sample, local only, rebuildable: no `deletedAt`.
 @Model
 public final class StoredCachedHealthSample {
     public var id: UUID = UUID()

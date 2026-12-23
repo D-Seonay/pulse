@@ -2,11 +2,11 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// La dette de sommeil des 7 nuits qui finissent un matin donné, lue sur les nuits de l'écran Nuit (`NightSleep`) : le même
-/// calcul que le facteur sommeil du score (`SleepDebt`). Les nuits absentes ne comptent pas, les nuits incomplètes (moins de 3 h
-/// enregistrées, `SleepGoal.isIncompleteNight`) non plus.
+/// The sleep debt of the 7 nights ending on a given morning, read from the nights of the Night screen (`NightSleep`): the same
+/// computation as the sleep factor of the score (`SleepDebt`). Missing nights do not count, nor do incomplete nights (under 3 h
+/// recorded, `SleepGoal.isIncompleteNight`).
 public enum SleepDebtWindow {
-    /// `day` : minuit local du jour de réveil de la dernière nuit. `nil` quand cette nuit-là n'est pas connue, ou incomplète.
+    /// `day`: local midnight of the wake-up day of the last night. `nil` when that night is unknown, or incomplete.
     public static func minutes(endingAt day: Date, nights: [NightSleep], goalMinutes: Int, calendar: Calendar) -> Int? {
         let ending = calendar.startOfDay(for: day)
         guard nights.contains(where: { night in

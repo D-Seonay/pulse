@@ -1,6 +1,6 @@
 import Foundation
 
-/// Un exercice d'un jour de routine, avec ses paramètres (spec M2 §5.3).
+/// An exercise of a routine day, with its parameters (spec M2 §5.3).
 public struct RoutineExercise: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var order: Int
@@ -11,7 +11,7 @@ public struct RoutineExercise: Sendable, Equatable, Codable, Identifiable {
     public var targetRPE: Double
     public var restSeconds: Int
     public var supersetGroup: Int?
-    /// Fourchette par série, quand elle diffère de `repsMin...repsMax` ; l'index est celui de la série, à partir de 0.
+    /// Range per set, when it differs from `repsMin...repsMax`; the index is the set's, starting at 0.
     public var setTargets: [SetTarget]?
 
     public init(id: UUID = UUID(), order: Int, exercise: ExerciseReference, sets: Int, repsMin: Int, repsMax: Int,
@@ -28,8 +28,8 @@ public struct RoutineExercise: Sendable, Equatable, Codable, Identifiable {
         self.setTargets = setTargets
     }
 
-    /// Fourchette de répétitions de la série `index` (à partir de 0) : sa cible propre si elle existe, sinon `repsMin...repsMax`.
-    /// Une fourchette saisie à l'envers est rendue dans l'ordre : elle ne fait jamais planter.
+    /// Rep range of set `index` (starting at 0): its own target if it has one, otherwise `repsMin...repsMax`.
+    /// A range entered backwards is returned in order: it never crashes.
     public func repRange(forSet index: Int) -> ClosedRange<Int> {
         if let setTargets, setTargets.indices.contains(index) {
             let target = setTargets[index]
@@ -39,7 +39,7 @@ public struct RoutineExercise: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
-/// Un jour d'un programme : musculation (exercices) ou course (type et objectif).
+/// A day of a program: strength (exercises) or run (type and target).
 public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var order: Int
@@ -48,7 +48,7 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
     public var runType: RunType?
     public var runTargetMinutes: Int?
     public var runTargetKm: Double?
-    /// Le fractionné guidé d'une course de type `.intervals` ; `nil` pour une course libre, guidée par son seul objectif.
+    /// The guided intervals of a run of type `.intervals`; `nil` for a free run, guided by its target alone.
     public var runIntervals: IntervalWorkout?
     public var exercises: [RoutineExercise]
 
@@ -67,7 +67,7 @@ public struct RoutineDay: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
-/// Le programme de l'utilisateur : copie d'un modèle ou création libre. `weekLayout` : 7 entrées, lundi à dimanche.
+/// The user's program: a copy of a template or a free creation. `weekLayout`: 7 entries, Monday to Sunday.
 public struct Program: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
     public var name: String
@@ -76,7 +76,7 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
     public var weekLayout: [UUID?]
     public var isArchived: Bool
     public var days: [RoutineDay]
-    /// Le bloc de 4 à 8 semaines qui organise le programme (#247) ; `nil` : la progression avance séance par séance, sans bloc.
+    /// The block of 4 to 8 weeks that organizes the program (#247); `nil`: progression moves session by session, no block.
     public var block: TrainingBlock?
     public var createdAt: Date
     public var updatedAt: Date
@@ -95,7 +95,7 @@ public struct Program: Sendable, Equatable, Codable, Identifiable {
         self.updatedAt = updatedAt
     }
 
-    /// Copie un modèle du bundle en programme modifiable (spec M2 §4.3), sans bloc : les modèles fournis en sont dispensés (#247).
+    /// Copies a bundled template into an editable program (spec M2 §4.3), without a block: bundled templates are exempt (#247).
     public init(template: ProgramTemplate, now: Date) {
         let days = template.days.enumerated().map { index, day in
             RoutineDay(order: index, name: day.name.localized, kind: day.kind, runType: day.run?.type,

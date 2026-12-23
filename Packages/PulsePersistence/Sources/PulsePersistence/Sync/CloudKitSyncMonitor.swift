@@ -3,9 +3,9 @@ import Foundation
 import os
 import PulseDomain
 
-/// Suit les synchronisations iCloud du magasin (`NSPersistentCloudKitContainer.eventChangedNotification`, que SwiftData publie
-/// aussi) et garde, dans les préférences, la dernière réussie et la dernière erreur. Une notification se traite sur la file qui
-/// la publie : l'état est protégé par un verrou.
+/// Follows the store's iCloud syncs (`NSPersistentCloudKitContainer.eventChangedNotification`, which SwiftData also
+/// publishes) and keeps, in the preferences, the last successful one and the last error. A notification is handled on the
+/// queue that publishes it: the state is protected by a lock.
 public final class CloudKitSyncMonitor: CloudSyncMonitoring, @unchecked Sendable {
     static let defaultsKey = "cloudSyncStatus"
 
@@ -14,7 +14,7 @@ public final class CloudKitSyncMonitor: CloudSyncMonitoring, @unchecked Sendable
     private let center: NotificationCenter?
     private var observer: (any NSObjectProtocol)?
 
-    /// `suiteName` nul : `UserDefaults.standard`. Sans `center`, aucun événement n'est observé (tests).
+    /// Nil `suiteName`: `UserDefaults.standard`. Without `center`, no event is observed (tests).
     public init(suiteName: String?, center: NotificationCenter? = .default) {
         defaults = suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
         let stored = defaults.data(forKey: Self.defaultsKey).flatMap { data in
@@ -39,7 +39,7 @@ public final class CloudKitSyncMonitor: CloudSyncMonitoring, @unchecked Sendable
         state.withLock { $0 }
     }
 
-    /// Note une synchronisation finie et l'enregistre.
+    /// Notes a finished sync and saves it.
     func record(_ event: CloudSyncEvent) {
         let status = state.withLock { status in
             status.record(event)
@@ -50,7 +50,7 @@ public final class CloudKitSyncMonitor: CloudSyncMonitoring, @unchecked Sendable
         }
     }
 
-    /// Un événement fini ; `nil` tant qu'il tourne. Une mise en place réussie n'est pas une synchronisation : elle est ignorée.
+    /// A finished event; `nil` while it is running. A successful setup is not a sync: it is ignored.
     static func summary(of event: NSPersistentCloudKitContainer.Event) -> CloudSyncEvent? {
         guard let endDate = event.endDate else { return nil }
         if event.succeeded {

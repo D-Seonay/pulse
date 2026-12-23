@@ -3,8 +3,8 @@ import Foundation
 import PulseServices
 import Testing
 
-/// La cadence du bandeau « Reprendre la séance » (#291) : à la seconde pendant un repos, à la minute une fois le repos fini,
-/// même tant que la séance garde ce repos terminé.
+/// The cadence of the « Reprendre la séance » banner (#291): every second during a rest, every minute once the rest is
+/// over, even while the session keeps that finished rest.
 @Suite struct ResumeSessionScheduleTests {
     private let start = LiveClock.date("2026-11-02T08:00")
 
@@ -28,7 +28,7 @@ import Testing
         ])
     }
 
-    /// Le repos est fini mais la séance le garde jusqu'à la série suivante : plus de redessin chaque seconde.
+    /// The rest is over but the session keeps it until the next set: no more redraw every second.
     @Test func aFinishedRestFallsBackToTheMinute() {
         let rest = LiveRest(startedAt: start.addingTimeInterval(600), endsAt: start.addingTimeInterval(690), exerciseID: UUID())
         let session = LiveSession(title: "Push", startedAt: start, lastActionAt: start, rest: rest)

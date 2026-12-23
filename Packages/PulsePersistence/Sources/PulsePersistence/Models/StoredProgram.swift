@@ -11,9 +11,9 @@ public final class StoredProgram {
     public var weekLayout: Data?
     public var isArchived: Bool = false
     @Relationship(deleteRule: .cascade, inverse: \StoredRoutineDay.program) public var days: [StoredRoutineDay]? = []
-    /// La durée du bloc en semaines (#247, V18) ; `nil` sans bloc.
+    /// The block length in weeks (#247, V18); `nil` without a block.
     public var blockWeeks: Int?
-    /// Le premier lundi du bloc en jour civil, « 2026-12-14 » (V18) ; `nil` sans bloc.
+    /// The first Monday of the block as a civil day, « 2026-12-14 » (V18); `nil` without a block.
     public var blockStartDayKey: String?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
@@ -25,15 +25,15 @@ public final class StoredProgram {
         apply(program)
     }
 
-    /// Recopie les champs et réconcilie les jours par identifiant : mise à jour, création, suppression logique.
+    /// Copies the fields and reconciles the days by identifier: update, creation, soft deletion.
     public func apply(_ program: Program) {
         name = program.name
         templateID = program.templateID
         sessionsPerWeek = program.sessionsPerWeek
         weekLayout = CodableColumn.encode(program.weekLayout)
         isArchived = program.isArchived
-        // Le bloc n'est réécrit que si sa valeur de domaine a changé (#291, comme #215) : une durée d'une version plus récente,
-        // ramenée dans la plage à la lecture, reste intacte quand on enregistre le programme pour autre chose.
+        // The block is rewritten only if its domain value changed (#291, like #215): a length from a newer version,
+        // brought back into range on read, stays intact when the program is saved for something else.
         if program.block != block {
             blockWeeks = program.block?.weeks
             blockStartDayKey = program.block?.startDayKey
@@ -63,8 +63,8 @@ public final class StoredProgram {
                 block: block, createdAt: createdAt, updatedAt: updatedAt)
     }
 
-    /// Le bloc, quand ses deux champs sont là ; une durée hors de 4 à 8 semaines est ramenée dans la plage (la colonne, elle,
-    /// garde sa valeur tant que le bloc ne change pas).
+    /// The block, when both its fields are there; a length outside 4 to 8 weeks is brought back into range (the column
+    /// keeps its value as long as the block does not change).
     private var block: TrainingBlock? {
         guard let blockWeeks, let blockStartDayKey else { return nil }
         return TrainingBlock(weeks: blockWeeks, startDayKey: blockStartDayKey)

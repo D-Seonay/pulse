@@ -3,8 +3,8 @@ import PulseDomain
 @testable import PulseServices
 import Testing
 
-/// #214 : le passage du jour ne lit plus les séries de tout l'historique. Chaque test compare le nouveau chemin (en-têtes,
-/// fenêtres bornées) à l'ancien calcul, refait ici sur les séances entières : le résultat affiché est le même.
+/// #214: the daily run no longer reads the sets of the whole history. Each test compares the new path (headers,
+/// bounded windows) to the old computation, redone here on whole sessions: the displayed result is the same.
 struct SessionHeaderReadsTests {
     private typealias Fixture = PlanningFixtures
     private let profiles = InMemoryProfileRepository()
@@ -23,8 +23,8 @@ struct SessionHeaderReadsTests {
                                   calendar: TestClock.calendar, now: { now })
     }
 
-    /// Huit semaines d'historique avec des séries et des records, une course, une séance d'Apple Santé plus ancienne que
-    /// l'onboarding, une séance abandonnée et la semaine en cours.
+    /// Eight weeks of history with sets and records, a run, an Apple Health session older than
+    /// onboarding, an abandoned session and the current week.
     private func seed() async throws -> [WorkoutSession] {
         try await programs.save(Fixture.program())
         try await profiles.save(UserProfile(restWeekdays: [.sunday], onboardingCompletedAt: TestClock.date("2026-10-01T08:00"),
@@ -50,7 +50,7 @@ struct SessionHeaderReadsTests {
         return try await stored.sessions(from: .distantPast, to: .distantFuture)
     }
 
-    /// L'aperçu tel que l'ancien chemin le calculait : tout depuis les séances entières de tout l'historique.
+    /// The overview as the old path computed it: everything from whole sessions across the whole history.
     private func legacyOverview(_ all: [WorkoutSession]) async throws -> PlanningOverview {
         let (profile, program) = try await service.profileAndProgram()
         let weekStart = WeekSchedule.weekStart(of: now, calendar: calendar)
@@ -72,7 +72,7 @@ struct SessionHeaderReadsTests {
         let all = try await seed()
         let overview = try await service.overview()
         #expect(overview == (try await legacyOverview(all)))
-        // Les séances de la semaine gardent leurs séries, que l'écran du planning lit.
+        // The week's sessions keep their sets, which the planning screen reads.
         #expect(overview.days.flatMap(\.sessions).contains { !$0.sets.isEmpty })
         let weekStart = WeekSchedule.weekStart(of: now, calendar: calendar)
         #expect(await workouts.fullReads.allSatisfy { $0.from >= weekStart })
@@ -96,7 +96,7 @@ struct SessionHeaderReadsTests {
         #expect(await workouts.fullReads.allSatisfy { $0.from >= weekStart })
     }
 
-    /// Les calculs de la série et de la charge ne lisent pas les séries : en-têtes et séances entières donnent le même résultat.
+    /// The streak and load computations do not read the sets: headers and whole sessions give the same result.
     @Test func streakAndLoadIgnoreTheSets() async throws {
         let all = try await seed()
         let headers = all.map(\.header)
@@ -109,10 +109,10 @@ struct SessionHeaderReadsTests {
             == TrainingLoad.acwr(sessions: all, historyStart: all.first?.startedAt, now: now, calendar: calendar))
     }
 
-    /// Le dépôt sans doublons rend, en en-têtes, les séances qu'il rend entières, sans leurs séries.
+    /// The repository without duplicates returns, as headers, the sessions it returns whole, without their sets.
     @Test func deduplicatedHeadersMatchDeduplicatedSessions() async throws {
         _ = try await seed()
-        // Une course de la montre qui double la course Pulse du 17 : masquée des deux lectures.
+        // A watch run that duplicates the Pulse run of the 17th: hidden from both reads.
         var watch = Fixture.session("2026-11-17T18:01", kind: .run, source: .appleHealth)
         watch.healthKitUUID = UUID().uuidString
         try await stored.save(watch)
@@ -125,7 +125,7 @@ struct SessionHeaderReadsTests {
         }
     }
 
-    /// Le cache des meilleurs segments se remplit pareil, sans lire une seule série.
+    /// The best segments cache fills the same way, without reading a single set.
     @Test func runBestEffortsReadHeadersOnly() async throws {
         _ = try await seed()
         var run = Fixture.session("2026-11-10T07:00", kind: .run)
@@ -144,7 +144,7 @@ struct SessionHeaderReadsTests {
     }
 }
 
-/// L'ancien chemin : un dépôt dont la lecture « en-têtes » rend les séances entières.
+/// The old path: a repository whose « en-têtes » read returns whole sessions.
 private struct FullReadsOnly: WorkoutRepository {
     let inner: InMemoryWorkoutRepository
 

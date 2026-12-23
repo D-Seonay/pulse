@@ -3,10 +3,10 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les textes d'une ligne de série, en fonctions pures pour les tester : colonne de charge, pastille du type, étiquette VoiceOver.
+/// The texts of a set row, as pure functions to test them: load column, type badge, VoiceOver label.
 extension LiveSetRow {
-    /// Le titre de la colonne de charge : « kg », « +kg » (lest du poids du corps) ou « −kg » (assistance) ; « lb », « +lb »,
-    /// « −lb » en livres.
+    /// The title of the load column: « kg », « +kg » (added weight) or « −kg » (assistance); « lb », « +lb »,
+    /// « −lb » in pounds.
     nonisolated static func weightColumnTitle(for loadKind: LoadKind, units: PulseUnits = .current) -> String {
         let symbol = units.weightSymbol
         return switch loadKind {
@@ -16,15 +16,15 @@ extension LiveSetRow {
         }
     }
 
-    /// La charge de la colonne, dans l'unité affichée : « 62,5 », « 135 ». Sans valeur, un tiret pour une charge externe et
-    /// « 0 » pour le lest ou l'assistance.
+    /// The column's load, in the displayed unit: « 62,5 », « 135 ». With no value, a dash for an external load and
+    /// « 0 » for added weight or assistance.
     nonisolated static func weightText(_ weightKg: Double?, loadKind: LoadKind, units: PulseUnits = .current) -> String {
         if let weightKg { return units.weightNumber(weightKg, maxFractionDigits: 2) }
         return loadKind == .external ? "\u{2013}" : "0"
     }
 
-    /// La pastille du numéro : la position pour une série normale, « É », « D » ou « X » sinon ; « W », « D » et « F » en anglais
-    /// (#267). Une seule lettre : la pastille fait 30 points de large.
+    /// The number badge: the position for a normal set, « É », « D » or « X » otherwise; « W », « D » and « F » in English
+    /// (#267). A single letter: the badge is 30 points wide.
     nonisolated static func badge(for type: SetType, index: Int) -> String {
         switch type {
         case .working: "\(index + 1)"
@@ -40,10 +40,10 @@ extension LiveSetRow {
         }
     }
 
-    /// Vrai tant que la valeur est celle que Pulse a proposée (couleur d'accent) : une série modifiée ne perd l'accent que sur
-    /// la valeur qu'elle a changée.
+    /// True while the value is the one Pulse proposed (accent color): a modified set only loses the accent on the value
+    /// it changed.
     nonisolated static func isProposed(_ kind: KeypadField.Kind, in set: LiveSet) -> Bool {
-        // La distance n'est jamais proposée : tapée, elle est à soi.
+        // Distance is never proposed: once typed, it is the user's own.
         if kind == .distance { return false }
         guard set.isEdited else { return true }
         return switch kind {
@@ -54,19 +54,19 @@ extension LiveSetRow {
         }
     }
 
-    /// Les lignes passent sur deux lignes dès `xLarge` : au-delà, les colonnes qui suivent le texte ne laissent plus la place
-    /// au précédent.
+    /// Rows go onto two lines from `xLarge`: beyond that, the columns that follow the text leave no room for the previous
+    /// one.
     nonisolated static func usesStackedLayout(_ size: DynamicTypeSize) -> Bool {
         size >= .xLarge
     }
 
-    /// Ce que VoiceOver dit de la cellule de valeur : « Durée » (en minutes et secondes) ou « Répétitions ».
+    /// What VoiceOver says for the value cell: « Durée » (in minutes and seconds) or « Répétitions ».
     nonisolated static func valueLabel(tracksDuration: Bool) -> String {
         tracksDuration ? String(localized: "Durée", bundle: .module) : String(localized: "Répétitions", bundle: .module)
     }
 
-    /// Le titre visible d'une cellule quand la ligne passe sur deux lignes : « Charge (kg) », « Rép. » (la cellule est étroite,
-    /// VoiceOver dit « Répétitions »), « Durée » ; « Charge (lb) » en livres.
+    /// The visible title of a cell when the row goes onto two lines: « Charge (kg) », « Rép. » (the cell is narrow,
+    /// VoiceOver says « Répétitions »), « Durée »; « Charge (lb) » in pounds.
     nonisolated static func cellTitle(for kind: KeypadField.Kind, loadKind: LoadKind, units: PulseUnits = .current) -> String {
         let symbol = units.weightSymbol
         return switch kind {
@@ -84,14 +84,14 @@ extension LiveSetRow {
 
     // MARK: VoiceOver
 
-    /// Le nom parlé de la cellule de distance : « Distance en kilomètres », « Distance en miles ».
+    /// The spoken name of the distance cell: « Distance en kilomètres », « Distance en miles ».
     nonisolated static func distanceSpokenTitle(units: PulseUnits = .current) -> String {
         units.distanceUnit == .km ? String(localized: "Distance en kilomètres", bundle: .module)
             : String(localized: "Distance en miles", bundle: .module)
     }
 
-    /// Le nom parlé de la cellule de charge : « Charge en kilos », « Lest en kilos », « Assistance en kilos » ; « Charge en
-    /// livres » en livres.
+    /// The spoken name of the load cell: « Charge en kilos », « Lest en kilos », « Assistance en kilos »; « Charge en
+    /// livres » in pounds.
     nonisolated static func weightSpokenTitle(for loadKind: LoadKind, units: PulseUnits = .current) -> String {
         let unit = PulseSpoken.weightUnitName(units: units)
         return switch loadKind {
@@ -101,21 +101,21 @@ extension LiveSetRow {
         }
     }
 
-    /// La valeur parlée d'une cellule : « 62,5, proposé », « 62,5 », « vide ».
+    /// The spoken value of a cell: « 62,5, proposé », « 62,5 », « vide ».
     nonisolated static func cellSpokenValue(text: String, isEmpty: Bool, isProposed: Bool) -> String {
         if isEmpty { return String(localized: "vide", bundle: .module) }
         return isProposed ? String(localized: "\(text), proposé", bundle: .module) : text
     }
 
-    /// Le précédent dit en mots : « Précédent : 70 kilos, 5 répétitions ». Une séance enregistrée avant M8 n'a que le texte
-    /// visible, lu tel quel.
+    /// The previous one said in words: « Précédent : 70 kilos, 5 répétitions ». A session saved before M8 only has the
+    /// visible text, read as is.
     nonisolated static func previousSpokenText(for set: LiveSet) -> String {
         if let spoken = set.previousSpoken { return String(localized: "Précédent : \(spoken)", bundle: .module) }
         if let previous = set.previous { return String(localized: "Précédent \(previous)", bundle: .module) }
         return String(localized: "Pas de série précédente", bundle: .module)
     }
 
-    /// La coche : « Série 2 », « Série 1, échauffement ». Les valeurs sont dites par les cellules.
+    /// The checkmark: « Série 2 », « Série 1, échauffement ». The values are said by the cells.
     nonisolated static func checkSpokenLabel(index: Int, type: SetType) -> String {
         let title = String(localized: "Série \(index + 1)", bundle: .module)
         guard let type = typeName(type) else { return title }
@@ -126,18 +126,18 @@ extension LiveSetRow {
         isDone ? String(localized: "validée", bundle: .module) : String(localized: "non validée", bundle: .module)
     }
 
-    /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « 45 secondes » : les valeurs d'une série, sans celles
-    /// qui manquent ; `nil` sans aucune valeur.
+    /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « 45 secondes »: the values of a set, without the
+    /// missing ones; `nil` with no value at all.
     nonisolated static func plannedSpokenText(for set: LiveSet, loadKind: LoadKind, tracksDuration: Bool) -> String? {
         let values = spokenValues(of: set, loadKind: loadKind, tracksDuration: tracksDuration).filter { !$0.isMissing }
         guard !values.isEmpty else { return nil }
         return values.map(\.text).joined(separator: ", ")
     }
 
-    /// « Série 2, proposé 70 kilos, 5 répétitions, non validée ». `index` est la position de la série dans l'exercice, à partir
-    /// de 0. « proposé » précède la première valeur tant que la série n'a ni été modifiée ni validée. Une série validée qui
-    /// atteint son objectif du jour finit par « objectif atteint », celle qui atteint l'objectif à long terme par « objectif à
-    /// long terme atteint ».
+    /// « Série 2, proposé 70 kilos, 5 répétitions, non validée ». `index` is the set's position in the exercise, starting from 0.
+    /// « proposé » comes before the first value as long as the set has been neither modified nor validated. A validated set that
+    /// reaches the day's goal ends with « objectif atteint », one that reaches the long-term goal with
+    /// « objectif à long terme atteint ».
     nonisolated static func accessibilityText(for set: LiveSet, index: Int, loadKind: LoadKind, tracksDuration: Bool = false,
                                               reachesGoal: Bool = false, reachesLongTermGoal: Bool = false) -> String {
         var parts = [String(localized: "Série \(index + 1)", bundle: .module)]
@@ -157,7 +157,7 @@ extension LiveSetRow {
         return parts.joined(separator: ", ")
     }
 
-    /// Le nom parlé d'un type de série ; `nil` pour une série normale.
+    /// The spoken name of a set type; `nil` for a normal set.
     nonisolated static func typeName(_ type: SetType) -> String? {
         switch type {
         case .working: nil
@@ -200,7 +200,7 @@ extension LiveSetRow {
         return values
     }
 
-    /// « 1 kilo », « 1,5 kilo » : le pluriel commence à 2. La valeur est en kilos et se dit dans l'unité de l'app (« livres »).
+    /// « 1 kilo », « 1,5 kilo »: the plural starts at 2. The value is in kilos and is said in the app's unit (« livres »).
     nonisolated static func kilos(_ value: Double) -> String {
         PulseSpoken.kilos(value)
     }
@@ -210,8 +210,8 @@ extension LiveSetRow {
                           plural: String(localized: "secondes", bundle: .module))
     }
 
-    /// L'indice du menu du numéro : il change le type de la série et la supprime. C'est l'équivalent VoiceOver du balayage
-    /// vers la gauche (issue #100).
+    /// The hint of the number menu: it changes the set's type and deletes it. It is the VoiceOver equivalent of the swipe
+    /// to the left (issue #100).
     nonisolated static var typeMenuHint: String {
         String(localized: "Change le type de la série, ou la supprime", bundle: .module)
     }

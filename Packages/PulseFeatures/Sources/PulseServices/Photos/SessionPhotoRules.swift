@@ -1,14 +1,14 @@
 import Foundation
 import PulseDomain
 
-/// Les règles des photos de séance : quelles séances en reçoivent, et combien de places restent.
+/// The session photo rules: which sessions get them, and how many slots remain.
 public enum SessionPhotoRules {
-    /// Les séances Apple Santé ne prennent pas de photo : leur fiche est reconstruite depuis Santé, pas gardée par Pulse.
+    /// Apple Health sessions take no photo: their detail screen is rebuilt from Health, not kept by Pulse.
     public static func acceptsPhotos(_ session: WorkoutSession) -> Bool {
         session.source != .appleHealth
     }
 
-    /// Les places libres d'une séance qui en a déjà `current` ; jamais négatif.
+    /// The free slots of a session that already has `current`; never negative.
     public static func remainingSlots(current: Int) -> Int {
         max(0, SessionPhoto.maxPerSession - current)
     }

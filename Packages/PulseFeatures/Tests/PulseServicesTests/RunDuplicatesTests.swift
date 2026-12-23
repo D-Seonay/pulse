@@ -78,7 +78,7 @@ struct RunDuplicatesTests {
         try await base.save(pulse)
         try await base.save(watch)
         let repository = DeduplicatingWorkoutRepository(base: base)
-        // La course montre commence le 21 mais son doublon Pulse commence le 20 : la fenêtre élargie le voit.
+        // The watch run starts on the 21st but its Pulse duplicate starts on the 20th: the widened window sees it.
         let day = TestClock.date("2026-11-21T00:00")
         #expect(try await repository.sessions(from: day, to: day.addingTimeInterval(86_400)).isEmpty)
         #expect(try await repository.sessions(from: .distantPast, to: .distantFuture).map(\.id) == [pulse.id])

@@ -4,13 +4,13 @@ import PulseDesignSystem
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Les textes de l'onglet Séance qui se disent et se comptent : les pluriels (affichés et lus), les séries dites en mots, les
-/// résumés de routine et d'exercice de routine. Des fonctions pures, pour les tester ; rien n'est composé dans une vue.
-/// Le texte visible garde ses signes (« × », « · », « ~ ») ; sa variante dite n'en contient aucun.
+/// The Train tab texts that are spoken and counted: plurals (shown and read), sets spoken in words, routine and routine exercise
+/// summaries. Pure functions, so they can be tested; nothing is composed in a view.
+/// The visible text keeps its signs (« × », « · », « ~ »); its spoken variant has none.
 enum TrainText {
-    // MARK: - Pluriels
+    // MARK: - Plurals
 
-    /// « 0 exercice », « 1 exercice », « 5 exercices » : le singulier jusqu'à 1.
+    /// « 0 exercice », « 1 exercice », « 5 exercices »: singular up to 1.
     static func exercises(_ count: Int) -> String {
         PulseSpoken.count(count, singular: String(localized: "exercice", bundle: .module),
                           plural: String(localized: "exercices", bundle: .module))
@@ -40,7 +40,7 @@ enum TrainText {
                           plural: String(localized: "records", bundle: .module))
     }
 
-    /// « 1 séance importée », « 42 séances importées » : le participe s'accorde, le singulier va jusqu'à 1.
+    /// « 1 séance importée », « 42 séances importées »: the participle agrees, singular goes up to 1.
     static func importedSessions(_ count: Int) -> String {
         let number = PulseFormat.grouped(Double(count), maxFractionDigits: 0)
         return count <= 1 ? String(localized: "\(number) séance importée", bundle: .module)
@@ -52,15 +52,15 @@ enum TrainText {
         String(localized: "Importer \(sessions(count))", bundle: .module)
     }
 
-    /// « 12 450 kilos » : un tonnage arrondi au kilo, dit en toutes lettres.
+    /// « 12 450 kilos »: a tonnage rounded to the kilo, spoken in full words.
     static func tonnage(_ kilograms: Double) -> String {
         PulseSpoken.kilos(kilograms.rounded())
     }
 
-    // MARK: - Séries dites en mots
+    // MARK: - Sets spoken in words
 
     /// « 70 kilos, 5 répétitions », « lest de 10 kilos, 8 répétitions », « assistance de 15 kilos, 8 répétitions »,
-    /// « 45 secondes », « non renseignée » sans rien de saisi. Les répétitions l'emportent sur la durée, comme à l'écran.
+    /// « 45 secondes », « non renseignée » when nothing was entered. Reps win over duration, as on screen.
     static func spokenSet(of set: WorkoutSet, loadKind: LoadKind) -> String {
         spokenSet(weightKg: set.actualWeightKg ?? 0, reps: set.actualReps, durationSeconds: set.durationSeconds, loadKind: loadKind,
                   distanceMeters: set.distanceMeters)
@@ -75,14 +75,14 @@ enum TrainText {
         return String(localized: "\(load), \(value.text)", bundle: .module)
     }
 
-    /// La meilleure série : « 72,5 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 12 répétitions ».
+    /// The best set: « 72,5 kilos, 5 répétitions », « assistance de 15 kilos, 8 répétitions », « 12 répétitions ».
     static func spokenBestSet(_ set: BestSet) -> String {
         let loadKind: LoadKind = set.isAssisted ? .assisted : (set.isBodyweight ? .bodyweight : .external)
         return spokenSet(weightKg: set.weightKg, reps: set.reps, durationSeconds: nil, loadKind: loadKind)
     }
 
-    /// Les séries d'une séance regroupées par charge : « 70 kilos, 2 séries de 5 répétitions », « 60 kilos, 8 répétitions, puis
-    /// 70 kilos, 5 répétitions puis 4 répétitions », « 2 séries de 45 secondes ». Une série qui répète la précédente se compte.
+    /// The sets of a session grouped by load: « 70 kilos, 2 séries de 5 répétitions », « 60 kilos, 8 répétitions, puis
+    /// 70 kilos, 5 répétitions puis 4 répétitions », « 2 séries de 45 secondes ». A set that repeats the previous one is counted.
     static func spokenSets(_ sets: [WorkoutSet], loadKind: LoadKind) -> String {
         var groups: [(weight: Double, values: [Value])] = []
         for set in sets {
@@ -104,7 +104,7 @@ enum TrainText {
         return texts.joined(separator: String(localized: ", puis ", bundle: .module))
     }
 
-    /// Une série du détail d'une séance : « 80 kilos, 5 répétitions, échauffement, RPE 8, record ».
+    /// One set from a session detail: « 80 kilos, 5 répétitions, échauffement, RPE 8, record ».
     static func sessionSetSpoken(_ line: SessionSetLine) -> String {
         var parts = [line.spokenText]
         switch line.type {
@@ -124,12 +124,12 @@ enum TrainText {
         return parts.joined(separator: ", ")
     }
 
-    /// Une carte de chiffre clé dite d'un trait : « Maximum estimé sur une répétition, 80 kilos, en hausse de 2,5 kilos en 30 jours ».
+    /// A key figure card spoken in one go: « Maximum estimé sur une répétition, 80 kilos, en hausse de 2,5 kilos en 30 jours ».
     static func indicatorSpoken(title: String, value: String, detail: String?) -> String {
         [title, value, detail].compactMap(\.self).joined(separator: ", ")
     }
 
-    /// Une séance d'un exercice : « 26 octobre, 70 kilos, 2 séries de 5 répétitions, RPE 8, 700 kilos au total, record ».
+    /// One session of an exercise: « 26 octobre, 70 kilos, 2 séries de 5 répétitions, RPE 8, 700 kilos au total, record ».
     static func spokenHistoryLine(_ line: ExerciseHistoryLine, dateText: String) -> String {
         var parts = [dateText, line.spokenSetsText]
         if let rpe = line.maxRPE {
@@ -144,9 +144,9 @@ enum TrainText {
         return parts.joined(separator: ", ")
     }
 
-    // MARK: - Bibliothèque
+    // MARK: - Library
 
-    /// « Pectoraux · barre · 1RM 65 kg » : le groupe, le matériel en minuscules et le meilleur 1RM s'il y en a un.
+    /// « Pectoraux · barre · 1RM 65 kg »: the group, the equipment in lowercase and the best 1RM if there is one.
     static func exerciseRowSubtitle(group: String, equipment: String, oneRepMax: Double?) -> String {
         var parts = [group, equipment.lowercased()]
         if let oneRepMax {
@@ -155,7 +155,7 @@ enum TrainText {
         return parts.joined(separator: " · ")
     }
 
-    /// « Pectoraux, barre, maximum estimé 65 kilos » : la même ligne dite en mots.
+    /// « Pectoraux, barre, maximum estimé 65 kilos »: the same line spoken in words.
     static func exerciseRowSubtitleSpoken(group: String, equipment: String, oneRepMax: Double?) -> String {
         var parts = [group, equipment.lowercased()]
         if let oneRepMax {
@@ -164,7 +164,7 @@ enum TrainText {
         return parts.joined(separator: ", ")
     }
 
-    /// « Ajouter » sans choix, « Ajouter (3) » avec trois exercices choisis.
+    /// « Ajouter » with no choice, « Ajouter (3) » with three exercises chosen.
     static func addSelectionTitle(count: Int) -> String {
         count == 0 ? String(localized: "Ajouter", bundle: .module) : String(localized: "Ajouter (\(count))", bundle: .module)
     }
@@ -174,22 +174,22 @@ enum TrainText {
         count == 0 ? String(localized: "Ajouter", bundle: .module) : String(localized: "Ajouter \(exercises(count))", bundle: .module)
     }
 
-    /// Le bouton de la feuille des filtres : « Voir 12 exercices » ; sans résultat, « Réinitialiser les filtres » quand la feuille
-    /// en pose (`canReset`), sinon « Fermer ».
+    /// The filter sheet button: « Voir 12 exercices »; with no result, « Réinitialiser les filtres » when the sheet has some
+    /// to reset (`canReset`), otherwise « Fermer ».
     static func libraryResultsAction(count: Int, canReset: Bool) -> String {
         if count > 0 { return String(localized: "Voir \(exercises(count))", bundle: .module) }
         return canReset ? String(localized: "Réinitialiser les filtres", bundle: .module) : String(localized: "Fermer", bundle: .module)
     }
 
-    // MARK: - Historique
+    // MARK: - History
 
-    /// « 12 séries · 4 250 kg » : les séries de travail et le tonnage d'une séance de l'historique.
+    /// « 12 séries · 4 250 kg »: the working sets and the tonnage of a history session.
     static func historyVolume(_ line: HistoryLine) -> String {
         "\(sets(line.workingSets)) · \(HistoryRow.tonnage(line.tonnageKg))"
     }
 
-    /// « Push, importée de Hevy, abandonnée, lundi 27 octobre, 1 heure 5 minutes, 12 séries, 4 250 kilos, 2 records » : une
-    /// ligne de l'historique dite en mots. `spokenDate` est la date en toutes lettres.
+    /// « Push, importée de Hevy, abandonnée, lundi 27 octobre, 1 heure 5 minutes, 12 séries, 4 250 kilos, 2 records »: a
+    /// history line spoken in words. `spokenDate` is the date written out in full.
     static func historyRowSpoken(_ line: HistoryLine, spokenDate: String) -> String {
         var parts = [line.title]
         if line.isImported { parts.append(String(localized: "importée de Hevy", bundle: .module)) }
@@ -203,9 +203,9 @@ enum TrainText {
         return parts.joined(separator: ", ")
     }
 
-    // MARK: - Objectifs
+    // MARK: - Goals
 
-    /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice » ; `nil` sans exercice qui ait un objectif.
+    /// « Objectifs atteints : 4/5 exercices », « … : 1/1 exercice »; `nil` when no exercise has a goal.
     static func goals(_ tally: GoalTally) -> String? {
         guard !tally.isEmpty else { return nil }
         return PulseLocale.takesSingular(Double(tally.total))
@@ -213,7 +213,7 @@ enum TrainText {
             : String(localized: "Objectifs atteints : \(tally.reached)/\(tally.total) exercices", bundle: .module)
     }
 
-    /// « objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 » : le singulier va jusqu'à 1.
+    /// « objectifs atteints : 4 exercices sur 5 », « … : 1 exercice sur 2 »: singular goes up to 1.
     static func goalsSpoken(_ tally: GoalTally) -> String? {
         guard !tally.isEmpty else { return nil }
         return PulseLocale.takesSingular(Double(tally.reached))
@@ -221,9 +221,9 @@ enum TrainText {
             : String(localized: "objectifs atteints : \(tally.reached) exercices sur \(tally.total)", bundle: .module)
     }
 
-    // MARK: - Import Hevy
+    // MARK: - Hevy import
 
-    /// « 12 séances · 80 séries » : ce qu'un nom de Hevy contient.
+    /// « 12 séances · 80 séries »: what a Hevy name contains.
     static func mappingCounts(sessions sessionCount: Int, sets setCount: Int) -> String {
         String(localized: "\(sessions(sessionCount)) · \(sets(setCount))", bundle: .module)
     }
@@ -236,20 +236,20 @@ enum TrainText {
         return String(localized: "\(name), \(counts). Choix : \(choice)\(review)", bundle: .module)
     }
 
-    // MARK: - Résumé d'import
+    // MARK: - Import summary
 
-    /// « du 3 septembre 2026 au 26 octobre 2026 » : la période dite sans abréviation de mois.
+    /// « du 3 septembre 2026 au 26 octobre 2026 »: the period spoken without month abbreviations.
     static func spokenPeriod(from first: String, to last: String) -> String {
         first == last ? first : String(localized: "du \(first) au \(last)", bundle: .module)
     }
 
-    // MARK: - Interne
+    // MARK: - Internal
 
     private struct Value: Equatable {
         var text: String
     }
 
-    /// Une série de cardio dit aussi sa distance : « 20 minutes, 3,2 kilomètres ».
+    /// A cardio set also speaks its distance: « 20 minutes, 3,2 kilomètres ».
     private static func value(reps: Int?, durationSeconds: Int?, distanceMeters: Double? = nil) -> Value? {
         if let reps, reps > 0 { return Value(text: PulseSpoken.repetitions(reps)) }
         if let durationSeconds, durationSeconds > 0 {
@@ -260,7 +260,7 @@ enum TrainText {
         return nil
     }
 
-    /// La charge dite : « 70 kilos », « lest de 10 kilos », « assistance de 15 kilos » ; `nil` sans charge.
+    /// The spoken load: « 70 kilos », « lest de 10 kilos », « assistance de 15 kilos »; `nil` when there is no load.
     private static func load(_ weightKg: Double, loadKind: LoadKind) -> String? {
         guard weightKg > 0 else { return nil }
         switch loadKind {
@@ -270,7 +270,7 @@ enum TrainText {
         }
     }
 
-    /// Les valeurs qui se répètent d'affilée se comptent : [5, 5, 4] donne « 2 séries de 5 répétitions », « 4 répétitions ».
+    /// Values that repeat in a row are counted: [5, 5, 4] gives « 2 séries de 5 répétitions », « 4 répétitions ».
     private static func runs(of values: [Value]) -> [String] {
         var runs: [(value: Value, count: Int)] = []
         for value in values {

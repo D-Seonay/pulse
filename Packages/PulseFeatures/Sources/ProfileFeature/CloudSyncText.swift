@@ -1,11 +1,11 @@
 import Foundation
 import PulseDomain
 
-/// Les phrases de la synchronisation iCloud dans « Mes données » et sur la page Profil : quand elle a réussi pour la dernière fois,
-/// ou ce qui la bloque et quoi faire, en clair.
+/// The iCloud sync sentences in « Mes données » and on the Profile page: when it last succeeded, or what blocks it and what to
+/// do, in plain words.
 public enum CloudSyncText {
-    /// « Synchronisé il y a 3 min. », ou l'erreur et quoi faire, suivie de la dernière réussite ; `nil` quand rien n'est à dire :
-    /// pas d'iCloud sur cet appareil, ou pas de compte (la phrase du compte le dit déjà).
+    /// « Synchronisé il y a 3 min. », or the error and what to do, followed by the last success; `nil` when there is nothing to say:
+    /// no iCloud on this device, or no account (the account sentence already says so).
     public static func status(_ status: CloudSyncStatus?, account: CloudAccountStatus?, now: Date) -> String? {
         guard let status, account != .noAccount, account != .restricted else { return nil }
         guard let problem = status.lastError else {
@@ -19,13 +19,13 @@ public enum CloudSyncText {
         return "\(advice(for: problem)) \(since)"
     }
 
-    /// Sur la page Profil, sous « Mes données » : seulement quand la synchronisation échoue depuis plus de 24 h.
+    /// On the Profile page, under « Mes données »: only when sync has been failing for more than 24 h.
     public static func durableWarning(_ status: CloudSyncStatus?, now: Date) -> String? {
         guard let status, status.isDurableError(at: now) else { return nil }
         return String(localized: "La synchronisation iCloud échoue depuis plus d'un jour", bundle: .module)
     }
 
-    /// Ce qui bloque, et quoi faire.
+    /// What blocks, and what to do.
     public static func advice(for problem: CloudSyncProblem) -> String {
         switch problem {
         case .quotaExceeded: String(localized: """
@@ -51,8 +51,8 @@ public enum CloudSyncText {
         }
     }
 
-    /// « à l'instant », « il y a 3 min », « il y a 2 h », « il y a 4 jours ». Une date dans le futur (horloge reculée) compte
-    /// comme « à l'instant ».
+    /// « à l'instant », « il y a 3 min », « il y a 2 h », « il y a 4 jours ». A date in the future (clock set back) counts
+    /// as « à l'instant ».
     static func elapsed(since date: Date, now: Date) -> String {
         let seconds = max(0, now.timeIntervalSince(date))
         switch seconds {

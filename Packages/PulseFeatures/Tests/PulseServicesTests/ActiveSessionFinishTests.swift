@@ -8,7 +8,7 @@ struct ActiveSessionFinishTests {
     private let fixture = ActiveSessionFixture()
     private let ended = TestClock.date("2026-11-02T08:55")
 
-    /// Bench avec une note, pec deck sans série validée, un ajustement appliqué et un refusé.
+    /// Bench with a note, pec deck with no validated set, one adjustment applied and one refused.
     private func benchSession() -> LiveSession {
         Fix.session([Fix.bench(Fix.benchSets(), note: "Prise serrée"), Fix.pecDeck([Fix.set(40, 10)], note: "  ")],
                     applied: [SessionAdjustment(kind: .volume, reason: "Une série en moins")],
@@ -34,7 +34,7 @@ struct ActiveSessionFinishTests {
         #expect(heaviest.actualWeightKg == 72.5 && heaviest.actualReps == 5)
         #expect(heaviest.exerciseName == "Développé couché à la barre" && heaviest.restSeconds == 90)
         #expect(heaviest.completedAt == TestClock.date("2026-11-02T08:40"))
-        // Les records sont recalculés : la série à 72,5 kg est marquée, dans la séance rendue comme dans la base.
+        // Records are recomputed: the 72.5 kg set is marked, in the returned session and in the database.
         #expect(saved.sets.map(\.isPersonalRecord) == [false, false, true])
         #expect(try await fixture.workouts.session(id: live.id) == saved)
         #expect(try await fixture.store.load() == nil)
@@ -68,7 +68,7 @@ struct ActiveSessionFinishTests {
         }
     }
 
-    /// Issue #205 : une séance sans série validée ne s'enregistre pas comme terminée. Elle reste en cours, à abandonner.
+    /// Issue #205: a session with no validated set is not saved as finished. It stays in progress, to be abandoned.
     @Test func finishWithoutAnyValidatedSetWritesNothing() async throws {
         let (service, live) = try await fixture.startPush()
         await #expect(throws: ActiveSessionError.nothingValidated) {
@@ -78,7 +78,7 @@ struct ActiveSessionFinishTests {
         #expect(today.isEmpty)
         #expect(try await fixture.stored() == live)
         #expect(await fixture.activity.endCount == 0)
-        // L'abandon, lui, fait le ménage sans rien écrire.
+        // Abandoning cleans up without writing anything.
         let abandoned = try await service.abandon(endedAt: ended)
         #expect(abandoned.sets.isEmpty)
         #expect(try await fixture.workouts.sessions(from: live.startedAt, to: .distantFuture).isEmpty)
@@ -165,19 +165,19 @@ struct ActiveSessionFinishTests {
     }
 
     @Test func aForgottenSessionSuggestsTheLastSetPlusItsRest() async throws {
-        // Dernière série validée à 8:40, repos 90 s, dernière action à 8:40.
+        // Last validated set at 8:40, 90 s rest, last action at 8:40.
         let service = try await fixture.resume(Fix.session([Fix.bench(Fix.benchSets())]))
         fixture.clock.set("2026-11-02T12:00")
         #expect(await service.suggestedEnd() == TestClock.date("2026-11-02T08:40").addingTimeInterval(90))
         fixture.clock.set("2026-11-02T09:30")
         #expect(await service.suggestedEnd() == nil)
-        // Exactement 3 h ne suffit pas.
+        // Exactly 3 h is not enough.
         fixture.clock.set("2026-11-02T11:40")
         #expect(await service.suggestedEnd() == nil)
     }
 
     @Test func theLastSetCheckedGivesTheEndEvenWithAShorterRest() async throws {
-        // Tractions validées à 8:39 avec 180 s de repos (fin 8:42), bench à 8:40 avec 90 s : la dernière série validée décide.
+        // Pull-ups validated at 8:39 with 180 s rest (ends 8:42), bench at 8:40 with 90 s: the last validated set decides.
         var pullUp = Fix.pullUp([Fix.set(nil, 8, at: "2026-11-02T08:39")])
         pullUp.restSeconds = 180
         let service = try await fixture.resume(Fix.session([pullUp, Fix.bench(Fix.benchSets())]))

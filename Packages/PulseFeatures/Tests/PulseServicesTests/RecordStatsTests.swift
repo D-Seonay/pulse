@@ -54,7 +54,7 @@ struct RecordStatsTests {
         #expect(result.strength.map(\.exercise) == [squat, bench, deadlift, curl])
     }
 
-    /// #170 : sans record aux levés de base, le mur prend les exercices les plus pratiqués qui en ont un.
+    /// #170: with no record in the base lifts, the wall takes the most practiced exercises that have one.
     @Test func wallFillsWithMostPracticedRecords() {
         let records = [record(bench, 100), record(curl, 40, name: "Curl"), record(dips, 20, daysAgo: 1, name: "Dips")]
         let sessions = lifting(curl, sessions: 7) + lifting(dips, sessions: 5)
@@ -164,7 +164,7 @@ struct RecordStatsTests {
     }
 
     @Test func runSegmentBeatsTheAveragePaceOfItsRun() {
-        // 12 km en 66 min : 27:30 au 5 km à l'allure moyenne, mais un 5 km en 22:30 au milieu.
+        // 12 km in 66 min: 27:30 at 5 km at the average pace, but a 5 km in 22:30 in the middle.
         let long = session(kind: .run, distance: 12_000, minutes: 66)
         let result = stats(sessions: [long], efforts: [
             RunBestEfforts(id: long.id, efforts: [RunBestEffort(meters: 5_000, seconds: 1_350),
@@ -172,13 +172,13 @@ struct RecordStatsTests {
         #expect(result.runs[0].seconds == 1_350 && result.runs[0].isSegment)
         #expect(result.runs[1].seconds == 3_000 && result.runs[1].isSegment)
         #expect(result.runs[2].seconds == nil && !result.runs[2].isSegment)
-        // Sans segment connu, l'allure moyenne de la sortie, marquée comme telle.
+        // With no known segment, the average pace of the outing, marked as such.
         let average = stats(sessions: [long]).runs[0]
         #expect(average.seconds == 1_650 && !average.isSegment)
     }
 
     @Test func aSegmentSlowerThanTheAveragePaceGivesWayToIt() {
-        // Un segment lu sur un tracé sans pauses peut en traverser une : l'allure moyenne en mouvement reste plus juste.
+        // A segment read from a track with no pauses may cross one: the average moving pace stays more accurate.
         let run = session(kind: .run, distance: 10_000, minutes: 50)
         let result = stats(sessions: [run], efforts: [RunBestEfforts(id: run.id, efforts: [RunBestEffort(meters: 5_000, seconds: 1_600)])])
         #expect(result.runs[0].seconds == 1_500 && !result.runs[0].isSegment)

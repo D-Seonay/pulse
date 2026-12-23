@@ -1,14 +1,14 @@
 import Foundation
 
 public protocol PersonalRecordRepository: Sendable {
-    /// Tous les records, ou ceux d'un exercice, triés par date décroissante.
+    /// All records, or those of one exercise, sorted by descending date.
     func records(for exercise: ExerciseReference?) async throws -> [PersonalRecord]
     func save(_ record: PersonalRecord) async throws
     func delete(id: UUID) async throws
-    /// Remplace l'ensemble des records par ceux du recalcul. Un record dont la clé (`setID`, `kind`, `weightKg`) existe déjà
-    /// garde son enregistrement (même `id`, valeurs mises à jour), les absents sont supprimés, les nouveaux insérés.
+    /// Replaces the whole set of records with those of the recomputation. A record whose key (`setID`, `kind`, `weightKg`) already exists
+    /// keeps its row (same `id`, values updated), missing ones are deleted, new ones inserted.
     func replaceAll(with records: [PersonalRecord]) async throws
-    /// La même règle, limitée aux records de ces `exercises` : ceux des autres exercices ne sont ni comparés ni touchés, et un
-    /// record passé pour un autre exercice est ignoré. Le recalcul d'une séance qui s'ajoute ne refait que ses exercices (#214).
+    /// The same rule, limited to the records of these `exercises`: those of other exercises are neither compared nor touched, and a
+    /// record passed for another exercise is ignored. Recomputing an added session only redoes its exercises (#214).
     func replace(with records: [PersonalRecord], for exercises: Set<ExerciseReference>) async throws
 }

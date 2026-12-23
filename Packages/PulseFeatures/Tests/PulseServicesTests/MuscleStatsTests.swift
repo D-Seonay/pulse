@@ -21,7 +21,7 @@ struct MuscleStatsTests {
     private static let row = userExercise("Tirage", primary: .lats, secondary: [.biceps], pattern: .horizontalPull, region: .upper)
     private static let squat = userExercise("Squat", primary: .quads, secondary: [.glutes], pattern: .squat, region: .lower)
     private static let plank = userExercise("Gainage", primary: .abs, pattern: .coreStability, region: .core)
-    /// Un exercice qui sollicite dix muscles, pour dépasser les huit de `top`.
+    /// An exercise that works ten muscles, to go beyond the eight of `top`.
     private static let everything = userExercise(
         "Tout", primary: .chest, secondary: [.frontDelts, .sideDelts, .rearDelts, .traps, .lats, .upperBack, .lowerBack, .biceps, .triceps],
         pattern: .horizontalPush, region: .upper)
@@ -80,7 +80,7 @@ struct MuscleStatsTests {
         #expect(result.weights == stats([known]).weights)
         #expect(result.push == 3)
         #expect(result.pull == 0 && result.upper == 3 && result.lower == 0)
-        // La séance reste comptée même quand ses exercices ne se résolvent pas.
+        // The session is still counted even when its exercises do not resolve.
         #expect(result.strengthSessions == 2)
     }
 
@@ -89,7 +89,7 @@ struct MuscleStatsTests {
         #expect(result.weights.count == 10)
         #expect(result.top.count == 8)
         #expect(result.top.first?.muscle == .chest)
-        // À égalité (1 série chacun), l'ordre de Muscle.allCases : frontDelts, sideDelts, rearDelts, traps, lats, upperBack, lowerBack.
+        // On a tie (1 set each), the order of Muscle.allCases: frontDelts, sideDelts, rearDelts, traps, lats, upperBack, lowerBack.
         #expect(result.top.map(\.muscle) == [.chest, .frontDelts, .sideDelts, .rearDelts, .traps, .lats, .upperBack, .lowerBack])
     }
 
@@ -129,7 +129,7 @@ struct MuscleStatsTests {
     @Test func neglectedGroupsAreOrderedByWeeklySetsThenGroupOrder() throws {
         let weeks = 30.0 / 7
         let result = stats(eightSessionsWithPlank, period: .month)
-        // Tous les groupes sans série d'abord, dans l'ordre de MuscleGroup.allCases, puis le tronc.
+        // All groups with no set first, in the order of MuscleGroup.allCases, then the core.
         #expect(result.neglected.map(\.group) == [.chest, .back, .shoulders, .arms, .legs, .core])
         let core = try #require(result.neglected.last)
         #expect(abs(core.weeklySets - 2 / weeks) < 1e-9)
@@ -138,7 +138,7 @@ struct MuscleStatsTests {
     }
 
     @Test func groupAtFourWeeklySetsIsNotNeglected() {
-        // 4 séries pondérées par semaine sur 30 jours = 120/7 séries : 18 séries de squat (quads 18, fessiers 9) couvrent les jambes.
+        // 4 weighted sets per week over 30 days = 120/7 sets: 18 squat sets (quads 18, glutes 9) cover the legs.
         let sessions = (0..<8).map { session(daysAgo: $0 * 3, sets: $0 < 3 ? sets(reference(Self.squat), count: 6) : []) }
         let result = stats(sessions, period: .month)
         #expect(!result.neglected.map(\.group).contains(.legs))
@@ -146,24 +146,24 @@ struct MuscleStatsTests {
     }
 
     @Test func shortHistoryDoesNotMakeGroupsNeglected() {
-        // 13 semaines d'historique, 5 séances par semaine, 12 séries de pectoraux par semaine : sur l'année entière (52 semaines)
-        // la moyenne tomberait à 3, mais seules les 13 semaines d'historique comptent.
+        // 13 weeks of history, 5 sessions per week, 12 chest sets per week: over the whole year (52 weeks) the average would drop
+        // to 3, but only the 13 weeks of history count.
         let sessions = (0..<91).filter { $0 % 7 < 5 }.map { daysAgo in
             session(daysAgo: daysAgo, sets: daysAgo % 7 == 0 ? sets(reference(Self.press), count: 12) : [])
         }
         let result = stats(sessions, historyStart: day(90), period: .year)
         #expect(!result.neglected.map(\.group).contains(.chest))
-        // Les autres groupes, sans série, restent délaissés.
+        // The other groups, with no set, stay neglected.
         #expect(result.neglected.map(\.group).contains(.legs))
-        // Sans l'historique, la période entière sert de diviseur et les pectoraux passent sous le seuil.
+        // Without the history, the whole period is the divisor and the chest falls under the threshold.
         #expect(stats(sessions, period: .year).neglected.map(\.group).contains(.chest))
     }
 
     @Test func historyShorterThanTwoWeeksHasNoNeglectedGroups() {
         let daily = (0..<14).map { session(daysAgo: $0, sets: $0 == 0 ? sets(reference(Self.plank), count: 2) : []) }
-        // 14 jours d'historique : la règle s'applique.
+        // 14 days of history: the rule applies.
         #expect(!stats(daily, historyStart: day(13)).neglected.isEmpty)
-        // 13 jours : trop court.
+        // 13 days: too short.
         #expect(stats(daily, historyStart: day(12)).neglected.isEmpty)
         #expect(stats(daily, historyStart: day(0)).neglected.isEmpty)
     }

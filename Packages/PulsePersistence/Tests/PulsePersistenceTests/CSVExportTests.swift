@@ -161,7 +161,7 @@ private func photoArchive() async throws -> PhotoArchive {
     #expect(!FileManager.default.fileExists(atPath: folder.appendingPathComponent("photos").path))
 }
 
-/// Deux appareils peuvent donner le même rang à deux photos de la même séance le même jour : deux fichiers, chacun nommé dans sa ligne.
+/// Two devices can give the same rank to two photos of the same session on the same day: two files, each named in its row.
 @Test func csvArchiveKeepsBothPhotosWhenNamesCollide() async throws {
     let box = try ModelContainerBox()
     let repo = SwiftDataSessionPhotoRepository(modelContainer: box.container)

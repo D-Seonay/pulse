@@ -107,7 +107,7 @@ import Testing
 }
 
 @MainActor @Test func trainRunLaunchIsTodayPlannedRunOrFree() async throws {
-    // Samedi : le footing du programme est la course du jour, et sous une fatigue modérée le fractionné devient une sortie facile.
+    // Saturday: the program's jog is today's run, and under moderate fatigue the intervals become an easy outing.
     let saturday = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     let program = pplProgram(withRun: true)
     try await saturday.activate(program)
@@ -130,7 +130,7 @@ import Testing
     #expect(adjustedModel.runLaunch().runType == .easy)
     #expect(adjustedModel.runLaunch().adjustmentNote == "au lieu du fractionné")
 
-    // Un autre jour que celui de la course, ou sans programme : une course libre.
+    // A day other than the run's, or without a program: a free run.
     let monday = TrainFixture()
     try await monday.activate(program)
     let other = TrainModel(environment: monday.environment)
@@ -143,7 +143,7 @@ import Testing
 @MainActor @Test func trainRunLaunchCarriesThePaceTargetOfRecentRuns() async throws {
     let saturday = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     try await saturday.activate(pplProgram(withRun: true))
-    // Un 5 km en 25:00 dix jours plus tôt : la sortie facile du jour vise 6:00 à 6:30/km.
+    // A 5 km in 25:00 ten days earlier: today's easy outing aims for 6:00 to 6:30/km.
     let start = saturday.now.addingTimeInterval(-10 * 86_400)
     try await saturday.environment.workouts.save(WorkoutSession(
         startedAt: start, endedAt: start.addingTimeInterval(1_500), kind: .run, source: .pulse, status: .completed,
@@ -154,11 +154,11 @@ import Testing
     #expect(target.kind == .steady && target.range == RunPaceRange(fastest: 360, slowest: 390))
     #expect(target.source == RunPaceEffort(meters: 5_000, seconds: 1_500, date: start))
 
-    // En fatigue modérée, la cible glisse de 10 s/km.
+    // Under moderate fatigue, the target slides by 10 s/km.
     try await saturday.scoreToday(.moderateFatigue)
     await model.refresh()
     #expect(model.runLaunch().paceTarget?.range == RunPaceRange(fastest: 370, slowest: 400))
-    // Sans course récente, pas de cible.
+    // Without a recent run, no target.
     let empty = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     try await empty.activate(pplProgram(withRun: true))
     let none = TrainModel(environment: empty.environment)
@@ -172,7 +172,7 @@ import Testing
     tough.days = tough.days.filter { $0.kind == .strength } + [intervals]
     tough.weekLayout[5] = intervals.id
 
-    // Un autre jour que celui de la course : la course telle qu'au programme, sans l'ajustement du jour.
+    // A day other than the run's: the run as in the program, without the day's adjustment.
     let monday = TrainFixture()
     try await monday.activate(tough)
     try await monday.scoreToday(.moderateFatigue)
@@ -182,7 +182,7 @@ import Testing
     #expect(planned.routineDayID == intervals.id && planned.programID == tough.id)
     #expect(planned.runType == .intervals && planned.targetMinutes == 30 && planned.adjustmentNote == nil)
 
-    // Le jour de la course : ajustée comme sur l'accueil.
+    // The day of the run: adjusted as on Today.
     let saturday = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     try await saturday.activate(tough)
     try await saturday.scoreToday(.moderateFatigue)
@@ -190,13 +190,13 @@ import Testing
     await today.refresh()
     #expect(today.runLaunch(routine: intervals.id)?.runType == .easy)
 
-    // Une routine de musculation ou un jour inconnu ne se lancent pas en course.
+    // A strength routine or an unknown day does not launch as a run.
     let push = try #require(tough.days.first { $0.kind == .strength })
     #expect(other.runLaunch(routine: push.id) == nil)
     #expect(other.runLaunch(routine: UUID()) == nil)
 }
 
-/// Une ligne de la semaine datée d'aujourd'hui (samedi 7 novembre) : `routineDayID` nul pour un jour de repos.
+/// A row of today's dated week (Saturday November 7): `routineDayID` nil for a rest day.
 private func override(_ routineDay: RoutineDay?, for program: Program) -> ScheduledDay {
     let date = TrainClock.date(day: 7, hour: 0)
     return ScheduledDay(date: date, programID: program.id, routineDayID: routineDay?.id, title: routineDay?.name ?? "Repos",
@@ -204,23 +204,23 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
                         createdAt: date, updatedAt: date)
 }
 
-/// Le bouton « Courir » dit ce qu'il lance, d'après la semaine datée et non la semaine type.
+/// The « Courir » button says what it launches, from the dated week and not the template week.
 @MainActor @Test func runStartLabelFollowsTheDatedWeek() async throws {
     let program = pplProgram(withRun: true)
 
-    // La semaine type place le footing aujourd'hui, mais il a été déplacé : course libre, et le libellé le dit.
+    // The template week puts the jog today, but it was moved: free run, and the label says so.
     let moved = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     try await moved.activate(program)
     try await moved.scheduled.save(override(nil, for: program))
     let movedModel = TrainModel(environment: moved.environment)
     await movedModel.refresh()
-    // La tuile ne dit pas « aujourd'hui » : la prochaine course est celle de samedi prochain, dans 7 jours.
+    // The tile does not say « aujourd'hui »: the next run is next Saturday's, in 7 days.
     #expect(movedModel.nextRun?.weekday == .saturday && movedModel.nextRunDaysAhead == 7)
     #expect(movedModel.runSubtitle.hasSuffix(" · prévue samedi prochain"))
     #expect(movedModel.runLaunch() == RunLaunch.free() && !movedModel.runLaunchIsPlanned)
     #expect(movedModel.runStartLabel == "Lancer une course libre")
 
-    // L'inverse : un lundi sans course dans la semaine type, mais la semaine datée y place le footing.
+    // The reverse: a Monday with no run in the template week, but the dated week puts the jog there.
     let monday = TrainFixture()
     try await monday.activate(program)
     let footing = try #require(program.days.first { $0.kind == .run })
@@ -231,13 +231,13 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     let placed = TrainModel(environment: monday.environment)
     await placed.refresh()
     #expect(placed.daysUntil(.saturday) == 5)
-    // La tuile suit la semaine datée, comme la carte du jour : la course est aujourd'hui.
+    // The tile follows the dated week, like today's card: the run is today.
     #expect(placed.nextRun?.weekday == .monday && placed.nextRunDaysAhead == 0)
     #expect(placed.runSubtitle.hasSuffix(" · aujourd'hui"))
     #expect(placed.runLaunch().routineDayID == footing.id && placed.runLaunchIsPlanned)
     #expect(placed.runStartLabel == "Lancer la course du jour")
 
-    // Sans override, la course du jour de la semaine type : le libellé reste « la course du jour ».
+    // Without an override, today's run of the template week: the label stays « la course du jour ».
     let plain = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     try await plain.activate(program)
     let plainModel = TrainModel(environment: plain.environment)
@@ -245,12 +245,12 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     #expect(plainModel.runStartLabel == "Lancer la course du jour")
 }
 
-/// « Mes routines » lance une routine sans ce que la douleur en cours écarte, comme la séance du jour (#245, #272).
+/// « Mes routines » launches a routine without what the pain in progress rules out, like today's session (#245, #272).
 @MainActor @Test func launchingARoutineSetsAsideWhatAnActivePainRulesOut() async throws {
     let fixture = TrainFixture()
     var program = pplProgram()
     let overheadPress = ExerciseReference.content(id: "overhead-press-barbell")
-    // Pull n'est pas la séance du lundi : elle ne passe que par « Mes routines ».
+    // Pull is not Monday's session: it only goes through « Mes routines ».
     let pullIndex = try #require(program.days.firstIndex { $0.name == "Pull" })
     program.days[pullIndex].exercises.append(RoutineExercise(order: 2, exercise: overheadPress, sets: 3, repsMin: 6, repsMax: 8,
                                                              targetRPE: 8, restSeconds: 120))
@@ -262,12 +262,12 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     let launch = try #require(model.launch(routine: pull.id))
     #expect(launch.day?.exercises.contains { $0.exercise == overheadPress } == false)
     #expect(launch.day?.exercises.count == 2)
-    // Le programme enregistré garde l'exercice.
+    // The stored program keeps the exercise.
     let stored = try #require(try await fixture.programs.program(id: program.id))
     #expect(stored.days[pullIndex].exercises.contains { $0.exercise == overheadPress })
 }
 
-/// Sans douleur en cours, la même routine part entière.
+/// Without pain in progress, the same routine starts whole.
 @MainActor @Test func launchingARoutineWithoutPainKeepsEveryExercise() async throws {
     let fixture = TrainFixture()
     var program = pplProgram()
@@ -282,8 +282,8 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     #expect(launch.day?.exercises.contains { $0.exercise == overheadPress } == true)
 }
 
-/// Un jour mesuré, « Douleur aiguë » au check-in bloque la hausse de charge, « Marquées » non (#273) : la réponse arrive
-/// jusqu'à la politique des routines, de la séance du jour et de la séance libre.
+/// On a measured day, « Douleur aiguë » at the check-in blocks the load increase, « Marquées » does not (#273): the answer reaches
+/// the policy of the routines, of today's session and of the free session.
 @MainActor @Test func anAcutePainAtTheCheckInBlocksTheIncreaseOnAMeasuredDay() async throws {
     for (pain, allowed) in [(0, false), (1, true), (2, true)] {
         let fixture = TrainFixture()
@@ -300,13 +300,13 @@ private func override(_ routineDay: RoutineDay?, for program: Program) -> Schedu
     }
 }
 
-/// La routine du jour lancée depuis « Mes routines » et la tuile « Séance du jour » (`launchToday()`) partent exactement du même
-/// jour : l'ajustement aux douleurs ne s'applique qu'une fois, remplaçant compris (#272).
+/// The routine of the day launched from « Mes routines » and the « Séance du jour » tile (`launchToday()`) start from exactly the same
+/// day: the adjustment to pains applies only once, replacement included (#272).
 @MainActor @Test func todaysRoutineFromTheListMatchesTheStrengthTile() async throws {
     let fixture = TrainFixture()
     var program = pplProgram()
     let pushIndex = try #require(program.days.firstIndex { $0.name == "Push" })
-    // Un développé militaire (retiré : ses alternatives sollicitent aussi l'épaule) et un écarté aux haltères (remplacé).
+    // A military press (removed: its alternatives also stress the shoulder) and a dumbbell fly (replaced).
     for (offset, id) in ["overhead-press-barbell", "dumbbell-fly"].enumerated() {
         program.days[pushIndex].exercises.append(RoutineExercise(order: 2 + offset, exercise: .content(id: id), sets: 3,
                                                                  repsMin: 8, repsMax: 12, targetRPE: 8, restSeconds: 90))

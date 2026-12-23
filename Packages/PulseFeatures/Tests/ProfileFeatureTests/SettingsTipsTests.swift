@@ -2,18 +2,18 @@
 import SwiftUI
 import Testing
 
-/// « Revoir les astuces » dans les Paramètres (issue #100).
+/// « Revoir les astuces » in Settings (issue #100).
 @MainActor
 struct SettingsTipsTests {
-    /// Sans action de l'app (aperçus, tests), la ligne n'apparaît pas.
+    /// Without an app action (previews, tests), the row does not appear.
     @Test func theRowNeedsTheAppToResetTheTips() {
         let screens = ProfileAppScreens(healthDiagnostics: { AnyView(EmptyView()) }, dataDebug: nil,
                                         eraseConfirmation: { _ in AnyView(EmptyView()) })
         #expect(screens.reviewTips == nil)
     }
 
-    /// Les astuces reviennent tout de suite, ou au prochain lancement quand le magasin repart de zéro ; celle de la Live
-    /// Activity attend alors une nouvelle séance enregistrée.
+    /// The tips come back right away, or at the next launch when the store starts from scratch; the Live Activity one then waits for
+    /// a new recorded session.
     @Test func theFooterSaysWhenTheTipsComeBack() {
         #expect(TipsSettingsSection.footerText == """
             Balayer une série, archiver d'un appui long, toucher le calendrier : chaque astuce ne se montre qu'une fois. \

@@ -4,11 +4,11 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// La question du lendemain d'une séance manquée : faire celle d'hier ou garder celle du jour. PPL 6 : Push le lundi, Pull le
-/// mardi, Legs 2 le samedi, repos le dimanche ; mardi 3 novembre, rien n'a été enregistré lundi.
+/// The question the day after a missed session: do yesterday's or keep today's. PPL 6: Push on Monday, Pull on Tuesday,
+/// Legs 2 on Saturday, rest on Sunday; Tuesday November 3, nothing was recorded on Monday.
 @MainActor
 struct TodayModelCatchUpTests {
-    /// Le programme existe depuis le mois d'octobre : les jours manqués de novembre se rattrapent.
+    /// The program has existed since October: the missed days of November can be caught up.
     private static let adoptedAt = TodayClock.date("2026-10-01T08:00")
 
     private func strengthTitle(_ model: TodayModel) -> String? {
@@ -84,7 +84,7 @@ struct TodayModelCatchUpTests {
         #expect(model.catchUpPrompt == nil)
     }
 
-    /// Un « Faire » touché pendant une lecture en cours attend la lecture, puis relit : la carte montre la séance rattrapée.
+    /// A « Faire » tapped during a read in progress waits for the read, then reads again: the card shows the caught-up session.
     @Test func acceptingDuringARefreshStillSwapsTheCard() async throws {
         let (_, model) = try await missedMonday()
         let running = Task { await model.refresh() }
@@ -108,7 +108,7 @@ struct TodayModelCatchUpTests {
 
     @Test func theErrorDoesNotOutliveItsOffer() async throws {
         let (fixture, model) = try await missedMonday()
-        // L'écriture échoue : la séance du jour est déjà validée entre-temps, la question reste avec son erreur.
+        // The write fails: today's session is already done in the meantime, the question stays with its error.
         model.catchUpError = "Erreur"
         let missedDate = model.catchUpOffer?.missedDate
         fixture.clock.set("2026-11-04T08:00")
@@ -117,7 +117,7 @@ struct TodayModelCatchUpTests {
         #expect(model.catchUpError == nil)
     }
 
-    /// L'écriture échoue : la séance du jour est validée après la lecture de l'offre ; la question reste, avec son erreur.
+    /// The write fails: today's session is done after the offer was read; the question stays, with its error.
     @Test func aFailedCatchUpKeepsTheOfferAndShowsTheError() async throws {
         let (fixture, model) = try await missedMonday()
         let offer = try #require(model.catchUpOffer)

@@ -2,9 +2,9 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Les dix valeurs brutes lues dans Apple Health pour un jour, gardées dans le magasin local : jamais synchronisées avec iCloud.
-/// Une seule lecture par jour : `day` est une clé unique (le magasin local n'est pas soumis aux règles de CloudKit).
-/// Les quatre minutes de phase (léger, paradoxal, sans phase, éveil) sont arrivées en V7, la clé de jour civil en V9.
+/// The ten raw values read from Apple Health for a day, kept in the local store: never synced with iCloud.
+/// One reading per day: `day` is a unique key (the local store is not subject to the CloudKit rules).
+/// The four stage minutes (light, REM, no stage, awake) arrived in V7, the civil day key in V9.
 @Model
 public final class StoredRecoveryReading {
     @Attribute(.unique) public var day: Date = Date()
@@ -20,7 +20,7 @@ public final class StoredRecoveryReading {
     public var awakeMinutes: Int?
     public var createdAt: Date = Date()
     public var updatedAt: Date = Date()
-    /// Le jour civil, « 2026-11-27 », arrivé en V9 ; `nil` pour une lecture écrite avant, sa clé se déduit alors de `day`.
+    /// The civil day, « 2026-11-27 », added in V9; `nil` for a reading written before, its key is then derived from `day`.
     public var dayKey: String?
 
     public init(day: Date, dayKey: String? = nil, from recovery: DailyRecovery, at date: Date) {
@@ -44,14 +44,14 @@ public final class StoredRecoveryReading {
         updatedAt = date
     }
 
-    /// Vrai si les dix valeurs sont nulles : la ligne ne sert alors à rien.
+    /// True if the ten values are nil: the row is then useless.
     public var isEmpty: Bool {
         sdnnMs == nil && sdnnBaselineMs == nil && restingHeartRate == nil && restingHeartRateBaseline == nil
             && asleepMinutes == nil && deepMinutes == nil && coreMinutes == nil && remMinutes == nil
             && unspecifiedMinutes == nil && awakeMinutes == nil
     }
 
-    /// Recopie les dix valeurs dans `recovery`.
+    /// Copies the ten values into `recovery`.
     public func fill(_ recovery: inout DailyRecovery) {
         recovery.sdnnMs = sdnnMs
         recovery.sdnnBaselineMs = sdnnBaselineMs

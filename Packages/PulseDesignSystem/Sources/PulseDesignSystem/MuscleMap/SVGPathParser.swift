@@ -6,7 +6,7 @@ enum SVGPathError: Error, Equatable {
     case missingNumber(command: Character, offset: Int)
 }
 
-/// Lit l'attribut `d` d'un tracé SVG : `M m L l H h V v C c Q q A a Z z`, répétition implicite incluse.
+/// Reads the `d` attribute of an SVG path: `M m L l H h V v C c Q q A a Z z`, implicit repetition included.
 enum SVGPathParser {
     static func parse(_ data: String) throws -> Path {
         var interpreter = SVGPathInterpreter(data)
@@ -51,7 +51,7 @@ private struct SVGPathInterpreter {
         return path
     }
 
-    /// Après un `M`, les paires suivantes sont des `L` ; après un `Z`, rien ne peut se répéter.
+    /// After an `M`, the following pairs are `L`; after a `Z`, nothing can repeat.
     private static func implicitCommand(afterExecuting command: Character) -> Character? {
         switch command {
         case "M": "L"

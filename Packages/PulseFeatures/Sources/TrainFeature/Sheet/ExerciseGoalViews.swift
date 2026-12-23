@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'objectif à long terme de l'exercice (issue #150) : la performance visée, puis « Atteint le … » avec 🎯, le mois estimé
-/// (« Vers mars 2027 ») ou « Plus d'un an au rythme actuel ». « Fixer » ou « Modifier » ouvre la saisie.
+/// The exercise's long-term goal (issue #150): the target performance, then « Atteint le … » with 🎯, the estimated month
+/// (« Vers mars 2027 ») or « Plus d'un an au rythme actuel ». « Fixer » or « Modifier » opens the entry sheet.
 struct LongTermGoalCard: View {
     let model: ExerciseSheetModel
     @State private var isEditing = false
@@ -61,8 +61,8 @@ struct LongTermGoalCard: View {
     }
 }
 
-/// La saisie de l'objectif à long terme : la charge dans l'unité de l'utilisateur et 1 à 12 répétitions. « Retirer l'objectif »
-/// efface un objectif existant, après confirmation.
+/// Entry of the long-term goal: the load in the user's unit and 1 to 12 reps. « Retirer l'objectif » clears an existing
+/// goal, after confirmation.
 private struct LongTermGoalSheet: View {
     let model: ExerciseSheetModel
     @State private var weight: Double?
@@ -119,7 +119,7 @@ private struct LongTermGoalSheet: View {
         }
     }
 
-    /// « Retirer l'objectif », après confirmation (issue #330) : l'objectif et la date où il a été atteint sont effacés.
+    /// « Retirer l'objectif », after confirmation (issue #330): the goal and the date it was reached are cleared.
     private func removeSection(_ goal: String) -> some View {
         Section {
             ConfirmedRemoveButton(String(localized: "Retirer l'objectif", bundle: .module),
@@ -135,7 +135,7 @@ private struct LongTermGoalSheet: View {
 
     private func save() {
         guard let weight, weight > 0 else { return }
-        // Une charge relue telle quelle garde sa valeur stockée : 100 kg relus « 220,5 » lb ne deviennent pas 100,02 kg.
+        // A load read back as is keeps its stored value: 100 kg read back as « 220,5 » lb do not become 100.02 kg.
         let kilograms = TrainUnits.storedWeight(displayed: weight, previous: model.longTermGoal?.weightKg, units: .current)
             ?? PulseUnits.current.kilograms(displayed: weight)
         Task {
@@ -145,7 +145,7 @@ private struct LongTermGoalSheet: View {
     }
 }
 
-/// Les réglages de séance de l'exercice (issue #153) : évaluer l'effort (RPE) et la progression proposée, actifs par défaut.
+/// The exercise's session settings (issue #153): rating the effort (RPE) and the suggested progression, on by default.
 struct ExerciseOptionsCard: View {
     let model: ExerciseSheetModel
 

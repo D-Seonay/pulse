@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseRecoveryEngine
 import SwiftUI
 
-/// « Charge d'entraînement » : la zone du ratio aigu / chronique en pastille, la jauge et le conseil. Tant que l'historique
-/// ne couvre pas 28 jours, un texte explique à la place quand la jauge apparaîtra.
+/// « Charge d'entraînement »: the acute / chronic ratio zone as a pill, the gauge and the advice. While the history
+/// does not cover 28 days, a text explains when the gauge will appear instead.
 struct LoadCard: View {
     let content: LoadCardContent
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -27,7 +27,7 @@ struct LoadCard: View {
         }
     }
 
-    /// Le titre et la pastille de zone ; la pastille passe sous le titre quand le texte grandit.
+    /// The title and the zone pill; the pill moves under the title when the text grows.
     private var header: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .center, spacing: PulseSpacing.sm) {
@@ -60,12 +60,12 @@ struct LoadCard: View {
                 .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? PulseSpacing.xs : 0)
                 .frame(minHeight: 24)
                 .overlay { badgeOutline(tint: tint) }
-                // La jauge dit déjà la zone.
+                // The gauge already says the zone.
                 .accessibilityHidden(true)
         }
     }
 
-    /// Une capsule sur une ligne ; un rectangle arrondi quand le nom de la zone passe à la ligne.
+    /// A capsule on one line; a rounded rectangle when the zone name wraps.
     @ViewBuilder
     private func badgeOutline(tint: Color) -> some View {
         if dynamicTypeSize.isAccessibilitySize {
@@ -75,7 +75,7 @@ struct LoadCard: View {
         }
     }
 
-    /// « Ratio aigu / chronique 1,12. Tu peux maintenir ce rythme cette semaine. », le ratio en évidence.
+    /// « Ratio aigu / chronique 1,12. Tu peux maintenir ce rythme cette semaine. », with the ratio highlighted.
     private func sentence(valueText: String, advice: String) -> AttributedString {
         var text = AttributedString(String(localized: "Ratio aigu / chronique \(valueText). \(advice)", bundle: .module))
         if let range = text.range(of: valueText) {

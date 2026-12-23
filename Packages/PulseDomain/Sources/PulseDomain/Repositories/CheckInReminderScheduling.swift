@@ -1,8 +1,8 @@
 import Foundation
 
-/// Un rappel de check-in ponctuel : un matin, une heure, un titre et un corps déjà écrits.
+/// A one-off check-in reminder: one morning, one time, a title and a body already written.
 public struct CheckInReminder: Sendable, Equatable {
-    /// Minuit local du jour du check-in demandé.
+    /// Local midnight of the requested check-in day.
     public var day: Date
     public var fireDate: Date
     public var title: String
@@ -16,14 +16,14 @@ public struct CheckInReminder: Sendable, Equatable {
     }
 }
 
-/// Planifie les rappels de check-in. Implémenté par l'app au-dessus de `UNUserNotificationCenter`.
+/// Schedules check-in reminders. Implemented by the app on top of `UNUserNotificationCenter`.
 public protocol CheckInReminderScheduling: Sendable {
-    /// Remplace tous les rappels de check-in en attente par ceux-ci ; `clearDelivered` retire aussi ceux déjà reçus (le check-in
-    /// du jour est fait, ou le rappel n'a plus lieu d'être).
+    /// Replaces all pending check-in reminders with these; `clearDelivered` also removes those already received (today's
+    /// check-in is done, or the reminder no longer applies).
     func replaceCheckInReminders(with reminders: [CheckInReminder], clearDelivered: Bool) async
 }
 
-/// Doublure qui garde la dernière liste planifiée et compte les remplacements.
+/// Fake that keeps the last scheduled list and counts replacements.
 public actor StubCheckInReminderScheduler: CheckInReminderScheduling {
     public private(set) var reminders: [CheckInReminder] = []
     public private(set) var replaceCount = 0

@@ -1,20 +1,18 @@
 import Foundation
 import PulseDomain
 
-/// Les photos de corps : traitement de l'image, une photo par pose et par jour local, variation de poids, export. Un acteur :
-/// le traitement de l'image tourne sur son exécuteur, jamais sur l'acteur principal. Premier plan seulement (spec §6.4) :
-/// aucun code d'arrière-plan ne l'appelle.
+/// Body photos: image processing, one photo per pose and local day, weight change, export. An actor: image processing runs on its
+/// executor, never on the main actor. Foreground only (spec §6.4): no background code calls it.
 public actor BodyPhotoService {
     private let store: any BodyPhotoStore
     private let measurements: any BodyMeasurementRepository
     private let calendar: Calendar
     private let timeZone: TimeZone
     private let now: @Sendable () -> Date
-    /// Le dossier de l'archive d'export : `exportDirectory` dans l'app, un dossier propre à chaque test (les tests tournent en
-    /// parallèle, et l'un supprimerait le dossier d'un autre pendant qu'il écrit).
+    /// The export archive folder: `exportDirectory` in the app, a folder of its own for each test (tests run in parallel, and one
+    /// would delete another's folder while it writes).
     private let archiveDirectory: URL
-    /// Les enregistrements et les suppressions passent l'un après l'autre : « enregistrer, puis supprimer la photo remplacée » se
-    /// libère à chaque `await`.
+    /// Saves and deletions run one after the other: « enregistrer, puis supprimer la photo remplacée » is released at each `await`.
     private let queue = SerialTaskQueue()
 
     public init(store: any BodyPhotoStore, measurements: any BodyMeasurementRepository, calendar: Calendar,
@@ -28,12 +26,12 @@ public actor BodyPhotoService {
         self.now = now
     }
 
-    /// Le dossier de l'archive d'export de l'app, dans les fichiers temporaires. L'effaceur le supprime aussi.
+    /// The app's export archive folder, in the temporary files. The eraser deletes it too.
     public static var exportDirectory: URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("PulseBodyPhotoExport", isDirectory: true)
     }
 
-    /// Les jours de prise, le plus récent d'abord, avec leurs photos par pose.
+    /// The days photos were taken, most recent first, with their photos by pose.
     public func days() async throws -> [BodyPhotoDay] {
         BodyPhotoTimeline.days(try await store.photos(), calendar: calendar)
     }
@@ -42,36 +40,36 @@ public actor BodyPhotoService {
         try await store.photos()
     }
 
-    /// La vignette de la photo (JPEG), lue seule, sans l'image entière ; `nil` si elle n'existe pas.
+    /// The photo's thumbnail (JPEG), read alone, without the full image; `nil` if it does not exist.
     public func thumbnail(of photoID: UUID) async throws -> Data? {
         try await store.thumbnail(of: photoID)
     }
 
-    /// L'image de la photo (JPEG) ; `nil` si elle n'existe pas.
+    /// The photo's image (JPEG); `nil` if it does not exist.
     public func image(of photoID: UUID) async throws -> Data? {
         try await store.image(of: photoID)?.image
     }
 
-    /// Redresse, réduit et nettoie l'image ; `capturedAt` propose la date de prise (aujourd'hui si `nil`, au choix de l'appelant).
+    /// Straightens, shrinks and cleans the image; `capturedAt` suggests the capture date (today if `nil`, at the caller's choice).
     public func process(_ data: Data) async throws -> ProcessedPhoto {
         try PhotoProcessor.process(data, timeZone: timeZone)
     }
 
-    /// La photo de cette pose prise ce jour-là, s'il y en a une : celle que l'écran propose de remplacer.
+    /// The photo of this pose taken that day, if there is one: the one the screen offers to replace.
     public func existing(pose: BodyPose, on date: Date) async throws -> BodyPhoto? {
         BodyPhotoTimeline.existing(pose: pose, on: date, in: try await store.photos(), calendar: calendar)
     }
 
-    /// Enregistre la photo, puis supprime `replacing`, la seule photo dont l'appelant a confirmé le remplacement. Aucune autre
-    /// n'est jamais supprimée, même de même pose et de même jour : la frise n'en montre qu'une par créneau, et supprimer tout le
-    /// créneau emporterait des photos que l'utilisateur n'a pas vues (photos de corps sans autre copie).
+    /// Saves the photo, then deletes `replacing`, the only photo whose replacement the caller confirmed. No other one is ever
+    /// deleted, even with the same pose and the same day: the timeline shows only one per slot, and deleting the whole slot would
+    /// remove photos the user has not seen (body photos with no other copy).
     public func save(_ processed: ProcessedPhoto, pose: BodyPose, takenAt: Date, replacing: UUID? = nil) async throws -> BodyPhoto {
         try await queue.run { try await self.replacingSave(processed, pose: pose, takenAt: takenAt, replacing: replacing) }
     }
 
-    /// La nouvelle photo d'abord : une écriture qui échoue (disque plein, protection des fichiers) ne doit pas emporter
-    /// l'ancienne. Les deux partagent brièvement le créneau, et la liste montre la plus récente (`BodyPhotoTimeline`). Une
-    /// ancienne qui ne se supprime pas reste en trop, sans faire échouer l'ajout déjà écrit.
+    /// The new photo first: a write that fails (disk full, file protection) must not take the old one with it. The two briefly
+    /// share the slot, and the list shows the most recent (`BodyPhotoTimeline`). An old one that fails to delete stays as an
+    /// extra, without failing the add that was already written.
     private func replacingSave(_ processed: ProcessedPhoto, pose: BodyPose, takenAt: Date,
                                replacing: UUID?) async throws -> BodyPhoto {
         let photo = BodyPhoto(id: UUID(), pose: pose, takenAt: takenAt, createdAt: now())
@@ -94,20 +92,20 @@ public actor BodyPhotoService {
         try await queue.run { try await self.store.deleteAll() }
     }
 
-    /// Écrit l'archive dans le dossier d'export (le dépôt protège le zip et retire les archives précédentes). L'écran la propose
-    /// au sélecteur de Fichiers, puis appelle `discardExport`.
+    /// Writes the archive in the export folder (the repository protects the zip and removes previous archives). The screen offers
+    /// it to the Files picker, then calls `discardExport`.
     public func exportArchive() async throws -> URL {
         try await store.exportArchive(to: archiveDirectory)
     }
 
-    /// Supprime le dossier de l'archive. Au mieux : un dossier absent ou déjà vidé n'est pas une erreur.
+    /// Deletes the archive folder. Best effort: a missing or already emptied folder is not an error.
     public func discardExport() async {
         try? FileManager.default.removeItem(at: archiveDirectory)
     }
 
-    /// Variation de la tendance du poids entre deux dates, toutes sources de pesées confondues, ou `nil` si l'une des deux n'a pas
-    /// de tendance. Les pesées lues vont de 14 jours avant la première date (la tendance d'un jour moyenne les 7 jours qui le finissent,
-    /// et le dernier point de tendance utile peut dater de 6 jours avant la date) à la fin du jour de la seconde.
+    /// Weight trend change between two dates, across all weigh-in sources, or `nil` if either has no trend. The weigh-ins read
+    /// start 14 days before the first date (a day's trend averages the 7 days ending on it, and the last usable trend point can
+    /// be 6 days older than the date) and end at the end of the second date's day.
     public func weightChange(from: Date, to: Date) async throws -> Double? {
         try await weightSpan(from: from, to: to)?.change
     }

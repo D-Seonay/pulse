@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Cache local des échantillons Apple Santé : suppression physique, jamais logique.
+/// Local cache of Apple Health samples: physical deletion, never soft.
 @ModelActor
 public actor SwiftDataHealthSampleCache: HealthSampleCache {
     public func samples(kind: HealthSampleKind, from: Date, to: Date) throws -> [CachedHealthSample] {
@@ -25,7 +25,7 @@ public actor SwiftDataHealthSampleCache: HealthSampleCache {
             try stage(changes)
             try modelContext.saveOrRollback()
         } catch {
-            // Un enregistrement raté ne doit pas laisser ses suppressions et insertions en attente pour l'écriture suivante.
+            // A failed save must not leave its deletions and insertions pending for the next write.
             modelContext.rollback()
             throw error
         }
@@ -36,8 +36,8 @@ public actor SwiftDataHealthSampleCache: HealthSampleCache {
         if changes.isFullRead {
             try modelContext.delete(model: StoredCachedHealthSample.self, where: #Predicate { $0.kind == raw })
         } else {
-            // Seuls les échantillons nommés sont lus, pas tout le type.
-            // Un tableau d'optionnels, que SwiftData traduit en `IN` ; `nil` n'y figure jamais.
+            // Only the named samples are read, not the whole type.
+            // An array of optionals, which SwiftData translates to `IN`; `nil` never appears in it.
             let removed: [String?] = Set(changes.deletedHealthKitUUIDs + changes.added.compactMap(\.healthKitUUID)).map { $0 }
             let named = FetchDescriptor<StoredCachedHealthSample>(
                 predicate: #Predicate { $0.kind == raw && removed.contains($0.healthKitUUID) })
@@ -58,8 +58,8 @@ public actor SwiftDataHealthSampleCache: HealthSampleCache {
         try upsertAnchor(changes.anchor, for: changes.kind)
     }
 
-    /// La date avant laquelle un échantillon du type est élagué : `healthCacheRetention(for:)` avant le plus récent, gardé ou ajouté.
-    /// `nil` quand le type est vide.
+    /// The date before which a sample of the type is pruned: `healthCacheRetention(for:)` before the most recent one, kept or
+    /// added. `nil` when the type is empty.
     private func retentionCutoff(kind: HealthSampleKind, added: [CachedHealthSample], afterFullRead: Bool) throws -> Date? {
         let raw = kind.rawValue
         var latest = FetchDescriptor<StoredCachedHealthSample>(predicate: #Predicate { $0.kind == raw },

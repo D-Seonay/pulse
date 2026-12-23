@@ -16,16 +16,16 @@ private func makeState(title: String = "Push A", restEndsAt: Date? = nil) -> Ses
     )
 }
 
-@Suite("SessionActivityState et doublures")
+@Suite("SessionActivityState and test doubles")
 struct SessionActivityStateTests {
-    @Test("l'état d'activité survit à un aller-retour Codable")
+    @Test("the activity state survives a Codable round trip")
     func codableRoundTrip() throws {
         let state = makeState(restEndsAt: Date(timeIntervalSince1970: 2_000))
         let data = try JSONEncoder().encode(state)
         #expect(try JSONDecoder().decode(SessionActivityState.self, from: data) == state)
     }
 
-    @Test("l'état sans repos ni prochaine série survit à un aller-retour Codable")
+    @Test("the state without rest or next set survives a Codable round trip")
     func codableRoundTripWithoutOptionals() throws {
         var state = makeState()
         state.nextSet = nil
@@ -34,7 +34,7 @@ struct SessionActivityStateTests {
         #expect(try JSONDecoder().decode(SessionActivityState.self, from: data) == state)
     }
 
-    @Test("le notificateur de repos garde les planifications dans l'ordre et compte les annulations")
+    @Test("the rest notifier keeps the schedules in order and counts the cancellations")
     func restNotifierRecords() async {
         let notifier = StubRestTimerNotifier()
         let first = Date(timeIntervalSince1970: 100)
@@ -48,7 +48,7 @@ struct SessionActivityStateTests {
         #expect(await notifier.cancelCount == 1)
     }
 
-    @Test("le contrôleur d'activité garde démarrages, mises à jour et fins dans l'ordre")
+    @Test("the activity controller keeps starts, updates and ends in order")
     func activityControllerRecords() async {
         let controller = StubSessionActivityController()
         let started = makeState()

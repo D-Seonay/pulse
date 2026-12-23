@@ -2,9 +2,9 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// L'écran qui précède la demande d'écriture dans Apple Santé, la première fois qu'une séance s'enregistre (spec M4 §19.5,
-/// spec M3 §7.2 : l'écriture se demande au premier besoin). « Continuer » ouvre la demande système ; fermer la feuille revient
-/// au récap sans rien enregistrer.
+/// The screen before the Apple Health write request, the first time a session is saved (spec M4 §19.5, spec M3 §7.2: the
+/// write is requested at first need). « Continuer » opens the system request; closing the sheet goes back to the recap
+/// without saving anything.
 struct HealthWriteExplanation: View {
     let onContinue: () -> Void
     @Environment(\.pulseTheme) private var theme
@@ -36,7 +36,7 @@ struct HealthWriteExplanation: View {
             .padding(24)
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
-        // « Continuer » reste épinglé : à grande taille de texte, seul le texte défile et le bouton ne sort jamais de l'écran.
+        // « Continuer » stays pinned: at a large text size, only the text scrolls and the button never leaves the screen.
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(String(localized: "Continuer", bundle: .module), action: onContinue)
                 .buttonStyle(PrimaryButtonStyle())

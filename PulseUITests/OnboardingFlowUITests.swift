@@ -10,20 +10,20 @@ final class OnboardingFlowUITests: XCTestCase {
     @MainActor
     func testOnboardingReachesTheFirstScoreThenToday() {
         let app = XCUIApplication()
-        // L'horloge figée par `-PulseNow` est lue avec le fuseau du simulateur : celui de Paris garde le même jour, quel que
-        // soit le fuseau du Mac qui lance les tests (Xcode Cloud compris).
+        // The clock frozen by `-PulseNow` is read with the simulator's time zone: Paris's keeps the same day, whatever
+        // the time zone of the Mac running the tests (Xcode Cloud included).
         app.launchEnvironment["TZ"] = "Europe/Paris"
-        // Magasin en mémoire, Santé simulée (nuit « goodNight »), horloge figée au lundi 2 novembre 2026.
+        // In-memory store, simulated Health (« goodNight » night), clock frozen on Monday, November 2, 2026.
         app.launchArguments = [
             "-PulseStore", "inMemory",
             "-PulseHealthScenario", "goodNight",
             "-PulseNow", "2026-11-02T08:00:00+01:00",
-            // Textes en français, quelle que soit la langue du simulateur (les catalogues ont aussi l'anglais, #95).
+            // Texts in French, whatever the simulator's language (the catalogs also have English, #95).
             "-AppleLanguages", "(fr)", "-AppleLocale", "fr_FR"
         ]
         app.launch()
 
-        // Le contenu de bienvenue n'apparaît qu'une fois le modèle démarré : on attend le bouton.
+        // The welcome content appears only once the model has started: we wait for the button.
         tapWhenHittable(app.buttons["onboarding.welcome.start"], in: app, timeout: 10)
         tapWhenHittable(app.buttons["onboarding.health.allow"], in: app)
         tapWhenHittable(app.buttons["onboarding.profile.continue"], in: app)
@@ -31,23 +31,23 @@ final class OnboardingFlowUITests: XCTestCase {
         tapWhenHittable(app.buttons["onboarding.constraints.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.program.adopt"], in: app)
 
-        // Le cadran porte l'identifiant et le trait « texte statique » : il est exposé comme `staticText`.
+        // The dial carries the identifier and the « texte statique » trait: it is exposed as `staticText`.
         let calibrationScore = app.staticTexts["onboarding.calibration.score"]
         XCTAssertTrue(calibrationScore.waitForExistence(timeout: 15))
-        // Le cadran dit le score et la catégorie d'un seul élément (VoiceOver) : le libellé contient le nom de la catégorie.
+        // The dial says the score and the category as one element (VoiceOver): the label contains the category name.
         XCTAssertTrue(calibrationScore.label.localizedCaseInsensitiveContains("forme optimale"))
 
         tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)
 
-        // Même cadran que sur la calibration : `staticText` grâce au trait ajouté sur la jauge.
+        // Same dial as on calibration: `staticText` thanks to the trait added on the gauge.
         XCTAssertTrue(app.staticTexts["today.score"].waitForExistence(timeout: 15))
-        // Le titre de séance a le trait « en-tête » : on interroge `.any` pour ne pas dépendre du type
-        // sous lequel XCTest rapporte un en-tête (`staticText` ou `other`).
+        // The session title has the « en-tête » trait: we query `.any` so as not to depend on the type
+        // under which XCTest reports a header (`staticText` or `other`).
         let sessionTitle = app.descendants(matching: .any).matching(identifier: "today.session.title").firstMatch
         XCTAssertTrue(sessionTitle.waitForExistence(timeout: 5))
     }
 
-    /// Attend l'élément, le fait défiler vers le haut jusqu'à ce qu'il soit touchable (au plus `maxSwipes` fois), puis le touche.
+    /// Waits for the element, scrolls it up until it is hittable (at most `maxSwipes` times), then taps it.
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
         XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")

@@ -1,8 +1,8 @@
-// Tests seulement : fixe le français et la région France dans le processus de test, quelle que soit la langue du Mac ou du
-// simulateur. Les tests vérifient des textes français ; sans ce réglage, un Mac en anglais lirait les catalogues en anglais.
-// La langue des catalogues n'obéit pas aux préférences posées une fois le processus lancé (elle est lue au démarrage de l'outil
-// de test, avant le chargement des tests) : la recherche d'une chaîne sans langue imposée est donc redirigée vers le français,
-// ou vers la langue posée pour le fil courant (`PulseLocalePinSetThreadLanguage`).
+// Tests only: pins French and the France region in the test process, whatever the language of the Mac or the
+// simulator. The tests check French texts; without this setting, an English Mac would read the catalogs in English.
+// The catalog language does not obey preferences set after the process has started (it is read when the test tool
+// starts, before the tests load): a string lookup with no imposed language is therefore redirected to French, or to the
+// language set for the current thread (`PulseLocalePinSetThreadLanguage`).
 #import "PulseLocalePin.h"
 #import <objc/runtime.h>
 

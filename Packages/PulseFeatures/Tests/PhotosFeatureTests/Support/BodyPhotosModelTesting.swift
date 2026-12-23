@@ -5,8 +5,8 @@ import PulseServices
 import PulseTestSupport
 import Testing
 
-/// Ce que partagent les tests du modèle des photos de corps : un service sur un dépôt en mémoire et une horloge fixe (vendredi 20
-/// novembre 2026, midi, à Paris), des photos semées et un modèle déjà déverrouillé.
+/// What the body photo model tests share: a service on an in-memory repository and a fixed clock (Friday, November 20,
+/// 2026, noon, in Paris), seeded photos and a model already unlocked.
 @MainActor
 protocol BodyPhotosModelTesting {
     var service: BodyPhotoService { get }
@@ -25,8 +25,8 @@ extension BodyPhotosModelTesting {
                          exportDirectory: uniqueExportDirectory(), now: { PhotosTestClock.date("2026-11-20T12:00") })
     }
 
-    /// Un dossier d'export propre au test : les tests tournent en parallèle, et la fin d'un export (qui supprime son dossier)
-    /// ne doit jamais emporter l'archive qu'un autre est en train d'écrire.
+    /// An export folder specific to the test: tests run in parallel, and the end of an export (which deletes its folder)
+    /// must never take away the archive that another is writing.
     static func uniqueExportDirectory() -> URL {
         FileManager.default.temporaryDirectory.appendingPathComponent("PulseBodyPhotoExport-\(UUID().uuidString)", isDirectory: true)
     }
@@ -42,7 +42,7 @@ extension BodyPhotosModelTesting {
         try await service.save(service.process(TestImages.jpeg()), pose: pose, takenAt: PhotosTestClock.date(date))
     }
 
-    /// Un modèle déverrouillé par une authentification réussie.
+    /// A model unlocked by a successful authentication.
     func unlockedModel(_ authentication: StubOwnerAuthentication) async -> BodyPhotosModel {
         let model = makeModel(authentication)
         await model.appear()

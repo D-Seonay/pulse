@@ -5,7 +5,7 @@ import PulseRecoveryEngine
 import PulseServices
 import Testing
 
-/// Ce que VoiceOver dit du récap : l'annonce des records à l'ouverture et les tuiles du bilan. Des fonctions pures.
+/// What VoiceOver says about the recap: the announcement of records on opening and the recap tiles. Pure functions.
 @Suite struct RecapSpokenTests {
     private let record = BeatenRecord(
         exerciseName: "Développé couché", kind: .maxWeight, text: "Développé couché : 72,5 kg, nouveau record de charge",

@@ -1,10 +1,10 @@
 import CoreGraphics
 
-/// La géométrie d'une sparkline : les valeurs, avec trous, converties en points dans un rectangle.
+/// The geometry of a sparkline: the values, with gaps, converted into points in a rectangle.
 public enum SparklineGeometry {
-    /// Un point par valeur, `nil` pour un trou. x est réparti de `minX + inset` à `maxX − inset` (une seule valeur : `midX`).
-    /// y place le maximum en `minY + inset` et le minimum en `maxY − inset` ; des valeurs toutes égales sont à `midY`.
-    /// Une valeur non finie compte pour un trou.
+    /// One point per value, `nil` for a gap. x is spread from `minX + inset` to `maxX − inset` (a single value: `midX`).
+    /// y puts the maximum at `minY + inset` and the minimum at `maxY − inset`; values that are all equal sit at `midY`.
+    /// A non-finite value counts as a gap.
     public static func points(values: [Double?], in rect: CGRect, inset: CGFloat) -> [CGPoint?] {
         let finite = values.map { value in value.flatMap { $0.isFinite ? $0 : nil } }
         let present = finite.compactMap { $0 }

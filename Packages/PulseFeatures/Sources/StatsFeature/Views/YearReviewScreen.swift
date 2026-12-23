@@ -2,10 +2,10 @@ import PulseDesignSystem
 import PulseServices
 import SwiftUI
 
-/// « Ton année avec Pulse » : le bilan de l'année en plein écran, page par page (balayer à l'horizontale), toujours sombre comme
-/// la séance en direct et le récap. En haut les points de page et la fermeture, en bas le partage de la page affichée. À chaque
-/// page, ses morceaux entrent l'un après l'autre et ses chiffres montent, un tic haptique marque le changement et la lumière du
-/// fond glisse le long du bord.
+/// « Ton année avec Pulse »: the year review full screen, page by page (swipe horizontally), always dark like the live
+/// session and the recap. At the top the page dots and the close button, at the bottom the share of the displayed page. On
+/// each page, its pieces enter one after the other and its figures count up, a haptic tick marks the change and the
+/// background light slides along the edge.
 public struct YearReviewScreen: View {
     private let model: YearReviewModel
     @State private var page: YearReviewPage = .intro
@@ -15,7 +15,7 @@ public struct YearReviewScreen: View {
         self.model = model
     }
 
-    /// Ouvert sur une page donnée (aperçus, rendus).
+    /// Opened on a given page (previews, renders).
     init(model: YearReviewModel, page: YearReviewPage) {
         self.model = model
         _page = State(initialValue: page)
@@ -74,7 +74,7 @@ public struct YearReviewScreen: View {
         #endif
     }
 
-    /// Où en est la lecture, de 0 (première page) à 1 (dernière) : la lumière du fond suit.
+    /// Where the reading is, from 0 (first page) to 1 (last): the background light follows.
     private var pagePosition: Double {
         guard let pages = model.review?.pages, pages.count > 1, let index = pages.firstIndex(of: page) else { return 0 }
         return Double(index) / Double(pages.count - 1)
@@ -126,9 +126,9 @@ public struct YearReviewScreen: View {
     }
 }
 
-/// Le fond des pages : le noir de l'app, et une lumière tramée sur le bord droit qui s'éteint vers le texte, comme sur la carte
-/// de partage. `position` (0…1) la fait descendre le long du bord au fil des pages : en haut à droite sur la première, en bas
-/// sur la dernière, près du bouton de partage.
+/// The background of the pages: the app's black, and a halftone light on the right edge that fades toward the text, as on
+/// the share card. `position` (0…1) moves it down the edge as the pages go: top right on the first, bottom on the last,
+/// near the share button.
 struct YearReviewBackground: View, Animatable {
     var position: Double = 0
 
@@ -148,15 +148,15 @@ struct YearReviewBackground: View, Animatable {
         .ignoresSafeArea()
     }
 
-    /// Le centre de la lumière : il descend de (0,92 ; 0,08) à (0,92 ; 0,9) en s'écartant un peu du bord au milieu.
+    /// The center of the light: it goes down from (0.92, 0.08) to (0.92, 0.9), moving slightly away from the edge in the middle.
     nonisolated static func center(position: Double) -> CGPoint {
         let share = min(max(position, 0), 1)
         return CGPoint(x: 0.92 + 0.06 * sin(.pi * share), y: 0.08 + 0.82 * share)
     }
 }
 
-/// Les points de page : un trait plein pour la page affichée, qui s'étire en glissant d'une page à l'autre, des points pâles
-/// pour les autres. Décoratifs : chaque page dit sa position à VoiceOver.
+/// The page dots: a solid bar for the displayed page, which stretches when sliding from one page to another, pale dots
+/// for the others. Decorative: each page tells its position to VoiceOver.
 struct YearPageDots: View {
     let count: Int
     let index: Int
@@ -175,7 +175,7 @@ struct YearPageDots: View {
 }
 
 extension View {
-    /// Le bilan de l'année en plein écran sur iPhone ; la feuille du Mac, où les tests tournent, n'a pas de plein écran.
+    /// The year review full screen on iPhone; the Mac sheet, where the tests run, has no full screen.
     func yearReviewCover(model: Binding<YearReviewModel?>) -> some View {
         #if os(iOS)
         fullScreenCover(item: model) { YearReviewScreen(model: $0) }
@@ -188,7 +188,7 @@ extension View {
 extension YearReviewModel: Identifiable {}
 
 public extension View {
-    /// Ouvre le bilan de l'année tant que `model` n'est pas `nil` (la ligne du Profil).
+    /// Opens the year review as long as `model` is not `nil` (the Profile row).
     func presentsYearReview(_ model: Binding<YearReviewModel?>) -> some View {
         yearReviewCover(model: model)
     }

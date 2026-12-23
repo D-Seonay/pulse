@@ -3,13 +3,13 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Les pages Records, Muscles, Corps et la page de fin du bilan de l'année.
+/// The Records, Muscles, Body pages and the closing page of the year review.
 extension YearReviewPageView {
     @ViewBuilder
     var records: some View {
         if let records = review.records {
             VStack(alignment: .leading, spacing: 28) {
-                // Le nombre de records monte, gonfle un instant à mi-course et se pose.
+                // The number of records counts up, swells for a moment at midpoint and settles.
                 YearReveal(order: 1, duration: YearRevealTiming.countDuration) { progress in
                     VStack(alignment: .leading, spacing: PulseSpacing.xs) {
                         figureText(YearCountUp.partial("\(records.beaten)", progress: progress), size: 112,
@@ -64,7 +64,7 @@ extension YearReviewPageView {
                 .yearReveal(1)
             VStack(alignment: .leading, spacing: 26) {
                 ForEach(Array(review.muscles.enumerated()), id: \.element.id) { index, load in
-                    // Chaque barre se remplit pendant que son nombre de séries monte.
+                    // Each bar fills while its number of sets counts up.
                     YearReveal(order: 2 + index, duration: YearRevealTiming.countDuration) { progress in
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .firstTextBaseline, spacing: PulseSpacing.md) {
@@ -131,7 +131,7 @@ extension YearReviewPageView {
                     .fixedSize(horizontal: false, vertical: true)
                     .yearReveal(2)
             }
-            // La carte se pose, sa grille se remplit, puis ses chiffres montent un par un.
+            // The card settles, its grid fills, then its figures count up one by one.
             YearReveal(order: 3, duration: 1.8) { progress in
                 closingCard(reveal: progress)
                     .scaleEffect(0.94 + 0.06 * progress)

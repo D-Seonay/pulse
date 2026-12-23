@@ -1,16 +1,16 @@
 import Foundation
 import PulseDomain
 
-/// Écrit le GPX d'une course dans un fichier temporaire, prêt pour la feuille de partage. Le dossier ne garde que le dernier
-/// fichier écrit, rangé sous l'identifiant de sa séance : un tracé (donnée de localisation) ne s'y accumule pas. Le fichier est
-/// retiré quand on quitte le détail, quand la course est supprimée, et avec tout le dossier par « Tout supprimer ».
+/// Writes a run's GPX to a temporary file, ready for the share sheet. The folder only keeps the last
+/// file written, stored under its session identifier: a track (location data) does not pile up there. The file is
+/// removed when the detail screen is left, when the run is deleted, and with the whole folder by « Tout supprimer ».
 public enum RunGPXFile {
-    /// Le dossier des fichiers à partager, dans le dossier temporaire de l'app.
+    /// The folder of the files to share, inside the app's temporary folder.
     public static var directory: URL {
         FileManager.default.temporaryDirectory.appending(path: "PulseGPX", directoryHint: .isDirectory)
     }
 
-    /// « Pulse-course-2026-11-25-0730.gpx », à l'heure locale du départ.
+    /// « Pulse-course-2026-11-25-0730.gpx », at the local time of the start.
     public static func fileName(startedAt: Date, calendar: Calendar) -> String {
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: startedAt)
         let date = String(format: "%04d-%02d-%02d-%02d%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0,
@@ -18,8 +18,8 @@ public enum RunGPXFile {
         return "Pulse-course-\(date).gpx"
     }
 
-    /// Écrit le GPX de `track` dans `directory` et rend son adresse. Ce que le dossier contenait est effacé d'abord. Appelé hors
-    /// du fil principal : l'écriture d'un long tracé ne fige pas l'écran.
+    /// Writes the GPX of `track` in `directory` and returns its URL. What the folder contained is erased first. Called off
+    /// the main thread: writing a long track does not freeze the screen.
     public static func write(_ track: RunTrack, session: WorkoutSession, calendar: Calendar,
                              directory: URL = RunGPXFile.directory) throws -> URL {
         removeAll(directory: directory)
@@ -31,12 +31,12 @@ public enum RunGPXFile {
         return url
     }
 
-    /// Retire le fichier de la course `sessionID`, s'il existe.
+    /// Removes the file of run `sessionID`, if it exists.
     public static func remove(sessionID: UUID, directory: URL = RunGPXFile.directory) {
         try? FileManager.default.removeItem(at: directory.appending(path: sessionID.uuidString, directoryHint: .isDirectory))
     }
 
-    /// Vide le dossier des fichiers à partager.
+    /// Empties the folder of the files to share.
     public static func removeAll(directory: URL = RunGPXFile.directory) {
         try? FileManager.default.removeItem(at: directory)
     }

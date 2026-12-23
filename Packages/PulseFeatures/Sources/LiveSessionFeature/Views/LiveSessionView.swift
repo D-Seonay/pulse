@@ -4,8 +4,8 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// L'écran de la séance en direct (spec M4 §14, §15.1) : noir pur, l'en-tête, une carte par exercice, puis en bas le bandeau de
-/// repos et le clavier intégré (ou les pilules du RPE). `onFinish` et `onAbandon` ouvrent les confirmations de l'appelant.
+/// The live session screen (spec M4 §14, §15.1): pure black, the header, one card per exercise, then at the bottom the rest
+/// banner and the built-in keypad (or the RPE pills). `onFinish` and `onAbandon` open the caller's confirmations.
 public struct LiveSessionView: View {
     private let model: LiveSessionModel
     private let onFinish: () -> Void
@@ -14,16 +14,16 @@ public struct LiveSessionView: View {
     private let showsPhotoButton: Bool
     @State private var rpeSet: UUID?
     @State private var isAddingExercise = false
-    /// Le balayage à la deuxième série, puis « Valider » sur la Live Activity à une séance suivante (issue #100) : une astuce
-    /// au plus par ouverture de l'écran.
+    /// The swipe at the second set, then « Valider » on the Live Activity at a later session (issue #100): at most one tip
+    /// per opening of the screen.
     @State private var tipPlace = PulseTipPlace(.ordered) {
         SwipeSetTip()
         LiveActivityTip()
     }
     @Environment(\.pulseTheme) private var theme
 
-    /// `showsPhotoButton` est faux quand le récap, qui a la section Photos, est ouvert par-dessus : un seul des deux écrans
-    /// poste les annonces VoiceOver des photos. `onMinimize` ajoute le chevron qui réduit l'écran sans finir la séance.
+    /// `showsPhotoButton` is false when the recap, which has the Photos section, is open on top: only one of the two screens
+    /// posts the VoiceOver photo announcements. `onMinimize` adds the chevron that minimizes the screen without finishing the session.
     public init(model: LiveSessionModel, showsPhotoButton: Bool = true, onFinish: @escaping () -> Void,
                 onAbandon: @escaping () -> Void, onMinimize: (() -> Void)? = nil) {
         self.model = model
@@ -48,7 +48,7 @@ public struct LiveSessionView: View {
         }
         .onAppear(perform: updateTipEligibility)
         .onChange(of: LiveSessionTipRules.swipeSet(in: model.session)) { updateTipEligibility() }
-        // Les paramètres des astuces gardent leur valeur tout le lancement : l'écran fermé, aucune ne reste éligible.
+        // The tip parameters keep their value for the whole launch: with the screen closed, none stays eligible.
         .onDisappear {
             SwipeSetTip.isEligible = false
             LiveActivityTip.isEligible = false
@@ -58,25 +58,25 @@ public struct LiveSessionView: View {
         .pulseAnimation(.snappy(duration: 0.2), value: model.focus)
         .pulseAnimation(.snappy(duration: 0.2), value: rpeSet)
         .pulseAnnounceError(model.errorMessage)
-        // Le bandeau de repos est lu après toute la liste : son début et sa fin sont annoncés, une fois chacun.
+        // The rest banner is read after the whole list: its start and its end are announced, once each.
         .pulseAnnounceOnce(restAnnouncement?.text, id: restAnnouncement?.event)
         .sheet(isPresented: $isAddingExercise) { library }
-        // Le minuteur de repos en plein écran (issue #184), ouvert par l'anneau du bandeau ou le réglage automatique.
+        // The full screen rest timer (issue #184), opened by the banner's ring or the automatic setting.
         .restFullScreenCover(isPresented: isShowingRestFullScreen) { RestFullScreen(model: model) }
         .preferredColorScheme(.dark)
     }
 
-    /// Une fermeture par la vue (`dismiss()`) retire aussi la demande du modèle.
+    /// A close by the view (`dismiss()`) also removes the request from the model.
     private var isShowingRestFullScreen: Binding<Bool> {
         Binding(get: { model.isRestFullScreen }, set: { if !$0 { model.closeRestFullScreen() } })
     }
 
-    // MARK: Liste
+    // MARK: List
 
     private var exerciseList: some View {
         ScrollViewReader { proxy in
             List {
-                // L'astuce défile avec la liste, en première rangée : elle ne décale pas l'écran sous le pouce.
+                // The tip scrolls with the list, as the first row: it does not shift the screen under the thumb.
                 if tipPlace.tip != nil {
                     Section {
                         PulseTipView(place: tipPlace)
@@ -102,7 +102,7 @@ public struct LiveSessionView: View {
             .scrollContentBackground(.hidden)
             .liveSectionSpacing()
             .contentMargins(.horizontal, 12, for: .scrollContent)
-            // Une série ajoutée ou supprimée, un exercice déplacé, une astuce qui arrive : les lignes glissent au lieu de sauter.
+            // A set added or deleted, an exercise moved, a tip arriving: the rows slide instead of jumping.
             .pulseAnimation(.snappy(duration: 0.3), value: layoutSignature)
             .pulseAnimation(.snappy(duration: 0.3), value: tipPlace.tipID)
             .onChange(of: model.focus) { _, focus in
@@ -114,14 +114,14 @@ public struct LiveSessionView: View {
         }
     }
 
-    /// Les astuces de la séance suivent ses séries, à chaque ouverture de l'écran et à chaque série validée ou rouverte.
+    /// The session tips follow its sets, at each opening of the screen and at each set validated or reopened.
     private func updateTipEligibility() {
         SwipeSetTip.isEligible = LiveSessionTipRules.swipeSet(in: model.session)
         LiveActivityTip.isEligible = LiveSessionTipRules.liveActivity(in: model.session,
                                                                      activitiesEnabled: LiveSessionTipRules.activitiesEnabled)
     }
 
-    /// Ce qui change la forme de la liste : l'ordre des exercices et de leurs séries.
+    /// What changes the shape of the list: the order of the exercises and of their sets.
     private var layoutSignature: [UUID] {
         model.session.exercises.flatMap { [$0.id] + $0.sets.map(\.id) }
     }
@@ -165,7 +165,7 @@ public struct LiveSessionView: View {
         .preferredColorScheme(.dark)
     }
 
-    // MARK: Bas de l'écran
+    // MARK: Bottom of the screen
 
     private var bottomPanel: some View {
         VStack(spacing: 0) {
@@ -173,7 +173,7 @@ public struct LiveSessionView: View {
                 RestBanner(model: model, rest: rest)
                     .pulseTransition(.move(edge: .bottom).combined(with: .opacity))
             }
-            // Le clavier et les pilules restent utilisables : leur texte s'arrête à `accessibility1`.
+            // The keypad and the pills stay usable: their text stops at `accessibility1`.
             if let target = rpeTarget {
                 RPEPicker(title: RPEPicker.title(exercise: target.exercise.name, setIndex: target.index),
                           spokenTitle: RPEPicker.spokenTitle(exercise: target.exercise.name, setIndex: target.index),
@@ -200,8 +200,8 @@ public struct LiveSessionView: View {
         .pulseAnimation(.spring(response: 0.4, dampingFraction: 0.82), value: model.session.isDone)
     }
 
-    /// Toutes les séries sont validées : « Terminer la séance » vient sous le pouce, sous le repos qui court encore, en plus du
-    /// bouton de l'en-tête.
+    /// All sets are validated: « Terminer la séance » comes under the thumb, under the rest that is still running, in addition to
+    /// the header button.
     private var finishDock: some View {
         let palette = PulsePalette.accent(for: theme)
         return Button(action: onFinish) {
@@ -218,8 +218,8 @@ public struct LiveSessionView: View {
         .accessibilityIdentifier(LiveSessionIdentifiers.finishDock)
     }
 
-    /// Une touche du clavier ; la nouvelle valeur du champ est dite à VoiceOver dès la saisie, avant l'enregistrement, en
-    /// priorité basse pour ne pas couper « Repos terminé ».
+    /// A keypad key; the field's new value is said to VoiceOver on input, before saving, at low priority so as not to cut off
+    /// « Repos terminé ».
     private func press(_ key: KeypadInput.Key, field: KeypadField.Kind) async {
         await model.keypadKey(key) { before, after in
             if let text = NumericKeypad.keypadAnnouncement(key: key, before: before, after: after, field: field) {
@@ -249,7 +249,7 @@ public struct LiveSessionView: View {
 }
 
 private extension View {
-    /// L'espace entre deux cartes ; la liste du Mac, où les tests tournent, n'a pas ce réglage.
+    /// The space between two cards; the Mac list, where the tests run, does not have this setting.
     func liveSectionSpacing() -> some View {
         #if os(iOS)
         listSectionSpacing(LiveExerciseCard.cardSpacing)
@@ -260,7 +260,7 @@ private extension View {
 }
 
 extension View {
-    /// L'espace sous une carte d'exercice : serré entre deux membres d'un super set.
+    /// The space under an exercise card: tight between two members of a superset.
     func liveCardSpacing(_ spacing: CGFloat) -> some View {
         #if os(iOS)
         listSectionSpacing(spacing)

@@ -6,7 +6,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Ce que l'écran « Pourquoi » dit du calcul (#115, #117, #118) et le ressenti du matin, à part de la formule (#119).
+/// What « Pourquoi » says about the computation (#115, #117, #118) and the morning feeling, apart from the formula (#119).
 struct WhyDetailsTests {
     private let insight = RecoveryInsight(hrvBaselineNights: 14, hrvSetAsideNights: 0, restingHeartRateSource: .overnightLowest,
                                           sleepDebtMinutes: 220)
@@ -37,7 +37,7 @@ struct WhyDetailsTests {
         #expect(WhyDetails.sleepDebt(minutes: 0) == "La dette de sommeil (30 % du sommeil) est nulle sur 7 nuits.")
     }
 
-    /// Mesuré 58, ressenti à 53,75 : −0,4 point, arrondi à 0. Ni « de plus » ni « de moins ».
+    /// Measured 58, feeling at 53.75: −0.4 point, rounded to 0. Neither « de plus » nor « de moins ».
     @Test func aFeelingThatRoundsToZeroSaysNoPoint() {
         let checkIn = WhyFixture.checkIn(sleep: 3, pain: 2, motivation: 1, score: 53.75)
         #expect(WhyDetails.feeling(recovery: WhyFixture.recovery(), checkIn: checkIn)
@@ -51,7 +51,7 @@ struct WhyDetailsTests {
         #expect(WhyDetails.lines(recovery: WhyFixture.recovery(), insight: nil).isEmpty)
     }
 
-    /// Mesuré 58, ressenti au plus bas : la formule reste celle de la mesure, le ressenti s'affiche à part.
+    /// Measured 58, feeling at the lowest: the formula stays that of the measurement, the feeling is shown apart.
     @Test func theFeelingIsShownApartFromTheFormula() throws {
         let checkIn = WhyFixture.checkIn(sleep: 0, pain: 0, motivation: 0, score: 0)
         let recovery = WhyFixture.recovery(score: 53)
@@ -89,7 +89,7 @@ struct WhyDetailsTests {
         ])
     }
 
-    /// Hors phase lutéale, le cycle ne se dit pas : Pulse n'est pas un outil de suivi du cycle.
+    /// Outside the luteal phase, the cycle is not mentioned: Pulse is not a cycle tracking tool.
     @Test func otherPhasesSayNothingAboutTheCycle() {
         for phase in [CyclePhase.menstrual, .follicular, .ovulation] {
             #expect(WhyDetails.lines(recovery: WhyFixture.recovery(), insight: cycle(phase, hrv: false, rhr: false))

@@ -2,21 +2,21 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Un plateau sur un exercice : le meilleur 1RM estimé (Brzycki) n'a pas été dépassé depuis au moins quatre séances comptées et
-/// trois semaines. Ce n'est pas un verdict : le texte dit le calcul, et les pistes restent des propositions.
+/// A plateau on an exercise: the best estimated 1RM (Brzycki) has not been beaten for at least four counted sessions and
+/// three weeks. This is not a verdict: the text states the calculation, and the leads remain suggestions.
 public struct ExercisePlateau: Sendable, Equatable {
     public var exercise: ExerciseReference
-    /// Le meilleur 1RM estimé avant les dernières séances comptées : la dernière progression.
+    /// The best estimated 1RM before the latest counted sessions: the last progression.
     public var bestKg: Double
-    /// La date de la séance de ce meilleur 1RM.
+    /// The date of the session of that best 1RM.
     public var bestDate: Date
-    /// Le meilleur 1RM estimé des séances comptées depuis : au plus `bestKg`.
+    /// The best estimated 1RM of the counted sessions since: at most `bestKg`.
     public var recentBestKg: Double
-    /// Les séances comptées depuis le meilleur 1RM, toutes sans progrès : au moins `PlateauDetector.sessionCount`.
+    /// The sessions counted since the best 1RM, all without progress: at least `PlateauDetector.sessionCount`.
     public var sessionCount: Int
-    /// La date de la dernière séance comptée.
+    /// The date of the last counted session.
     public var lastDate: Date
-    /// Les séances faites entre-temps en fatigue, en décharge ou en reprise après une pause, écartées du calcul.
+    /// The sessions done in the meantime while tired, in deload or in a comeback after a break, left out of the calculation.
     public var excludedCount: Int
 
     public init(exercise: ExerciseReference, bestKg: Double, bestDate: Date, recentBestKg: Double, sessionCount: Int,
@@ -31,42 +31,42 @@ public struct ExercisePlateau: Sendable, Equatable {
     }
 }
 
-/// Le calcul du plateau. Pur : les séances sont lues avant l'appel.
+/// The plateau calculation. Pure: the sessions are read before the call.
 ///
-/// Pour chaque séance terminée ou abandonnée (comme la courbe et les records de la fiche), la meilleure série de l'exercice
-/// donne un 1RM estimé (Brzycki, charge externe, 1 à 12 répétitions). Les séances faites en fatigue modérée, en surmenage ou
-/// pendant une décharge ne comptent pas : une séance ne garde pas sa catégorie de récupération, mais elle garde les ajustements
-/// du jour, appliqués ou refusés, qui la trahissent (voir `counts(_:)`). Une séance de reprise, plus de quatre semaines après
-/// la précédente avec l'exercice (`LoadDropRule.layoffDays`), ne compte pas non plus : ses charges sont baissées exprès, et le
-/// calcul repart d'elle, sans les séances d'avant la pause. Une séance faite après deux à quatre semaines d'arrêt avec des
-/// charges prévues plus basses (une reprise de l'ancien barème) non plus. Il en va de même d'une séance qui a gardé la baisse
-/// proposée sur un plateau (`LoadDropRule`, issue #149) : sans cela, la séance plus légère ne battrait jamais l'ancien
-/// meilleur, et le plateau se proposerait encore. Il y a plateau quand les quatre dernières séances
-/// comptées ne dépassent pas le meilleur 1RM des séances comptées des 90 jours d'avant, que la plus récente ne bat pas les trois
-/// autres (une remontée en cours n'est pas un plateau), et qu'au moins 21 jours séparent la première fois où ce meilleur 1RM a
-/// été atteint de la dernière séance comptée.
+/// For each completed or abandoned session (like the detail screen's curve and records), the exercise's best set gives
+/// an estimated 1RM (Brzycki, external load, 1 to 12 reps). Sessions done at moderate fatigue, in overreaching or during
+/// a deload do not count: a session does not keep its recovery category, but it keeps the day's adjustments, applied or
+/// refused, which give it away (see `counts(_:)`). A comeback session, more than four weeks after the previous one with
+/// the exercise (`LoadDropRule.layoffDays`), does not count either: its loads are lowered on purpose, and the calculation
+/// restarts from it, without the sessions before the break. A session done after two to four weeks off with lower planned
+/// loads (a comeback under the old scale) does not count either. The same goes for a session that kept the drop
+/// proposed on a plateau (`LoadDropRule`, issue #149): without that, the lighter session would never beat the old best,
+/// and the plateau would be proposed again. There is a plateau when the last four counted sessions
+/// do not exceed the best 1RM of the counted sessions of the 90 days before, the most recent one does not beat the other
+/// three (a rise in progress is not a plateau), and at least 21 days separate the first time that best 1RM was reached
+/// from the last counted session.
 public enum PlateauDetector {
-    /// Le nombre de séances comptées sans progrès.
+    /// The number of counted sessions without progress.
     public static let sessionCount = 4
-    /// Le nombre de jours, au moins, entre la dernière progression et la dernière séance comptée.
+    /// The number of days, at least, between the last progression and the last counted session.
     public static let minimumDays = 21
-    /// La dernière progression se cherche dans les 90 jours qui précèdent les séances comptées : un meilleur 1RM d'avant une
-    /// longue pause ne fait pas un plateau pendant la reprise.
+    /// The last progression is searched in the 90 days before the counted sessions: a best 1RM from before a long break
+    /// does not make a plateau during the comeback.
     public static let lookbackDays = 90
-    /// Sans séance comptée depuis 28 jours, l'exercice n'est plus travaillé : rien à signaler.
+    /// With no counted session in 28 days, the exercise is no longer worked: nothing to report.
     public static let staleDays = 28
-    /// Un écart plus petit que celui-ci n'est pas une progression (arrondis du calcul).
+    /// A gap smaller than this is not a progression (rounding in the calculation).
     static let tolerance = 0.01
 
-    /// Une séance d'un exercice : sa date, son meilleur 1RM estimé et si elle compte.
+    /// One session of an exercise: its date, its best estimated 1RM and whether it counts.
     private struct Point {
         var date: Date
         var estimate: Double
         var counts: Bool
     }
 
-    /// Le plateau de `exercise` dans `sessions`, ou `nil` : pas de plateau, pas assez de séances, un exercice sans charge
-    /// externe, ou plus travaillé depuis `staleDays`.
+    /// The plateau of `exercise` in `sessions`, or `nil`: no plateau, not enough sessions, an exercise without external
+    /// load, or not worked since `staleDays`.
     public static func plateau(for exercise: ExerciseReference, in sessions: [WorkoutSession], loadKind: LoadKind, now: Date,
                                calendar: Calendar) -> ExercisePlateau? {
         guard loadKind == .external else { return nil }
@@ -77,7 +77,7 @@ public enum PlateauDetector {
         return detect(exercise, in: visits[(restart ?? 0)...], restarted: restart != nil, now: now, calendar: calendar)
     }
 
-    /// Le plateau de `visits`, les séances de l'exercice triées depuis la dernière reprise : celle-ci (`restarted`) ne compte pas.
+    /// The plateau of `visits`, the exercise's sessions sorted since the last comeback: that one (`restarted`) does not count.
     private static func detect(_ exercise: ExerciseReference, in visits: ArraySlice<WorkoutSession>, restarted: Bool, now: Date,
                                calendar: Calendar) -> ExercisePlateau? {
         let restartID = restarted ? visits.first?.id : nil
@@ -90,8 +90,8 @@ public enum PlateauDetector {
         guard counted.count > sessionCount, let last = counted.last, let windowStart = counted.suffix(sessionCount).first?.date,
               let staleLimit = calendar.date(byAdding: .day, value: -staleDays, to: now), last.date >= staleLimit,
               let lookbackStart = calendar.date(byAdding: .day, value: -lookbackDays, to: windowStart) else { return nil }
-        // Le meilleur 1RM d'avant les séances comptées ; à égalité, la première fois où il a été atteint : refaire le même
-        // niveau n'est pas une progression et ne remet pas les 21 jours à zéro.
+        // The best 1RM from before the counted sessions; on a tie, the first time it was reached: redoing the same level is not
+        // a progression and does not reset the 21 days.
         let candidates = counted.dropLast(sessionCount).filter { $0.date >= lookbackStart }
         guard let best = candidates.max(by: { ($0.estimate, $1.date) < ($1.estimate, $0.date) }),
               !isRising(Array(counted.suffix(sessionCount))) else { return nil }
@@ -103,21 +103,21 @@ public enum PlateauDetector {
                                sessionCount: since.count, lastDate: last.date, excludedCount: excluded)
     }
 
-    /// Une pause d'au moins 14 jours était une reprise avant l'issue #149 (barème de #116) : les séances enregistrées alors ont
-    /// pu recevoir une baisse, qui se reconnaît à leurs charges prévues.
+    /// A break of at least 14 days was a comeback before issue #149 (scale of #116): the sessions saved then may have
+    /// received a drop, which can be recognized by their planned loads.
     static let legacyLayoffDays = 14
 
-    /// L'indice de la dernière reprise dans `visits` (toutes les séances avec l'exercice, triées, même sans 1RM estimé : cinq
-    /// semaines en 15 répétitions ne sont pas une pause), `nil` sans reprise. Une reprise est une séance dont les charges ont été
-    /// baissées exprès : elle ne compte pas, et les séances d'avant ne servent plus de référence (un meilleur 1RM d'avant ne fait
-    /// pas un plateau pendant la remontée). C'est :
-    /// - une séance qui suit la précédente séance de l'exercice d'au moins `LoadDropRule.layoffDays` jours ;
-    /// - une séance qui suit la précédente d'au moins `legacyLayoffDays` jours et dont les charges prévues sont sous celles de
-    ///   la fois d'avant : une reprise de l'ancien barème, qui avait baissé les charges dès deux semaines ;
-    /// - une séance hors décharge qui a gardé la baisse d'un plateau : un plateau se voyait à son début, et ses charges prévues
-    ///   sont sous celles faites la fois d'avant. Une baisse remise d'un geste (« Remettre ») n'est pas une reprise.
-    /// « La fois d'avant » est la dernière séance hors décharge, celle d'où partent les charges proposées
-    /// (`WorkoutRepository.lastSets`) : après une semaine de décharge, la baisse du plateau part de la séance d'avant la décharge.
+    /// The index of the last comeback in `visits` (all the sessions with the exercise, sorted, even without an estimated 1RM:
+    /// five weeks at 15 reps is not a break), `nil` with no comeback. A comeback is a session whose loads were lowered on
+    /// purpose: it does not count, and the sessions before it no longer serve as a reference (a best 1RM from before does not
+    /// make a plateau during the climb back). It is:
+    /// - a session that follows the exercise's previous session by at least `LoadDropRule.layoffDays` days;
+    /// - a session that follows the previous one by at least `legacyLayoffDays` days and whose planned loads are below those
+    ///   of the time before: a comeback under the old scale, which lowered loads from two weeks on;
+    /// - a non-deload session that kept a plateau's drop: a plateau was seen at its start, and its planned loads are below
+    ///   those done the time before. A drop reverted in one tap (« Remettre ») is not a comeback.
+    /// « La fois d'avant » is the last non-deload session, the one the proposed loads start from
+    /// (`WorkoutRepository.lastSets`): after a deload week, the plateau drop starts from the session before the deload.
     private static func lastRestart(of exercise: ExerciseReference, in visits: [WorkoutSession], calendar: Calendar) -> Int? {
         var restart: Int?
         var reference: WorkoutSession?
@@ -138,8 +138,8 @@ public enum PlateauDetector {
         return restart
     }
 
-    /// Vrai quand la plus lourde charge prévue de l'exercice dans `session` est sous la plus lourde faite dans `previous`, la
-    /// dernière séance hors décharge d'avant.
+    /// True when the heaviest planned load of the exercise in `session` is below the heaviest done in `previous`, the last
+    /// non-deload session before.
     private static func isLowered(_ session: WorkoutSession, after previous: WorkoutSession, exercise: ExerciseReference) -> Bool {
         let working = { (session: WorkoutSession) in session.sets.filter { $0.exercise == exercise && $0.setType != .warmup } }
         guard let planned = working(session).compactMap(\.plannedWeightKg).max(),
@@ -147,26 +147,26 @@ public enum PlateauDetector {
         return planned < done - 0.01
     }
 
-    /// Vrai quand la séance a au moins une série de l'exercice hors échauffement.
+    /// True when the session has at least one non-warm-up set of the exercise.
     private static func contains(_ exercise: ExerciseReference, _ session: WorkoutSession) -> Bool {
         session.sets.contains { $0.exercise == exercise && $0.setType != .warmup }
     }
 
-    /// Vrai quand la séance la plus récente bat toutes les autres de la liste : une remontée en cours, par exemple après une
-    /// maladie, même sous l'ancien meilleur 1RM. Une séance qui ne bat que la précédente (80 × 4 puis 80 × 5, en alternance)
-    /// ne fait pas une remontée : c'est le motif même d'un plateau.
+    /// True when the most recent session beats all the others in the list: a rise in progress, for example after an illness,
+    /// even under the old best 1RM. A session that only beats the previous one (80 × 4 then 80 × 5, alternating) does not
+    /// make a rise: that is the very pattern of a plateau.
     private static func isRising(_ window: [Point]) -> Bool {
         guard let last = window.last, let earlier = window.dropLast().map(\.estimate).max() else { return false }
         return last.estimate > earlier + tolerance
     }
 
-    /// Vrai pour une séance qui compte dans le calcul. Une séance ne garde pas sa catégorie de récupération ; elle garde les
-    /// ajustements du jour, qu'on lit à sa place :
-    /// - une décharge appliquée l'écarte (refusée, la séance a été faite aux charges habituelles : elle compte) ;
-    /// - la fatigue modérée laisse toujours un repos rallongé de 45 s, souvent un volume réduit et un RPE plafonné ; le
-    ///   surmenage, une séance remplacée par de la mobilité. Ces marques l'écartent qu'elles soient appliquées ou refusées : un
-    ///   jour de fatigue reste un jour de fatigue, même quand on choisit la séance d'origine.
-    /// Une séance sans ajustement (sans score, adaptation coupée, importée) compte : rien ne dit qu'elle a été faite fatigué.
+    /// True for a session that counts in the calculation. A session does not keep its recovery category; it keeps the day's
+    /// adjustments, which are read in its place:
+    /// - an applied deload leaves it out (refused, the session was done at the usual loads: it counts);
+    /// - moderate fatigue always leaves a rest extended by 45 s, often a reduced volume and a capped RPE; overreaching, a
+    ///   session replaced by mobility. These marks leave it out whether applied or refused: a tired day stays a tired day,
+    ///   even when the original session is chosen.
+    /// A session with no adjustment (no score, adaptation off, imported) counts: nothing says it was done tired.
     public static func counts(_ session: WorkoutSession) -> Bool {
         if session.isDeloaded { return false }
         return !(session.appliedAdjustments + session.refusedAdjustments).contains(where: isFatigueMark)
@@ -183,7 +183,7 @@ public enum PlateauDetector {
         }
     }
 
-    /// Le meilleur 1RM estimé des séries de travail réellement faites de `exercise` dans `session`.
+    /// The best estimated 1RM of the work sets actually done of `exercise` in `session`.
     private static func bestEstimate(of exercise: ExerciseReference, in session: WorkoutSession) -> Double? {
         session.sets
             .filter { $0.exercise == exercise && $0.setType != .warmup }
@@ -192,15 +192,15 @@ public enum PlateauDetector {
     }
 }
 
-// MARK: - Séance à venir
+// MARK: - Upcoming session
 
 extension PlateauDetector {
-    /// Les jours d'historique lus avant une séance pour y chercher les plateaux : les 90 jours où se cherche la dernière
-    /// progression, les séances comptées depuis, et de quoi retrouver la dernière reprise.
+    /// The days of history read before a session to look for plateaus: the 90 days where the last progression is searched,
+    /// the sessions counted since, and enough to find the last comeback.
     public static let planningHistoryDays = 240
 
-    /// Les exercices de `references` en plateau au début d'une séance (`now`) : ceux dont les charges baissent de 10 %
-    /// (`LoadDropRule`). `sessions` : les séances d'avant, sur `planningHistoryDays` jours au moins.
+    /// The exercises of `references` on a plateau at the start of a session (`now`): those whose loads drop by 10%
+    /// (`LoadDropRule`). `sessions`: the earlier sessions, over `planningHistoryDays` days at least.
     public static func plateaus(of references: [ExerciseReference], in sessions: [WorkoutSession], directory: ExerciseDirectory,
                                 now: Date, calendar: Calendar) -> Set<ExerciseReference> {
         let earlier = sessions.filter { $0.startedAt < now }
@@ -210,15 +210,15 @@ extension PlateauDetector {
     }
 }
 
-// MARK: - Textes
+// MARK: - Texts
 
 extension ExercisePlateau {
     private static var appLocale: Locale { PulseLocale.current }
 
-    /// Le calcul dit en clair, dans l'esprit de l'écran Pourquoi : « Pulse estime ton 1RM avec la formule de Brzycki et garde
+    /// The calculation stated plainly, in the spirit of the Why screen: « Pulse estime ton 1RM avec la formule de Brzycki et garde
     /// la meilleure série de chaque séance. Ton meilleur 1RM estimé des 3 derniers mois : 100 kg le 2 novembre. Les 4 séances
-    /// suivantes, sur 3 semaines, n'ont pas fait mieux (au mieux 97,5 kg). » suivi, s'il y en a, des séances écartées.
-    /// `spoken` écrit « kilos » pour VoiceOver.
+    /// suivantes, sur 3 semaines, n'ont pas fait mieux (au mieux 97,5 kg). » followed, if there are any, by the excluded sessions.
+    /// `spoken` writes « kilos » for VoiceOver.
     public func explanation(calendar: Calendar, spoken: Bool = false) -> String {
         let best = kilos(bestKg, spoken: spoken)
         let recent = kilos(recentBestKg, spoken: spoken)
@@ -241,8 +241,8 @@ extension ExercisePlateau {
         return text
     }
 
-    /// Les trois pistes, à essayer une à la fois. `variant` : le nom d'une variante proposée par `ReplacementPlanner` (une
-    /// alternative du contenu ou un exercice du même plan de mouvement), s'il y en a une.
+    /// The three leads, to try one at a time. `variant`: the name of a variant proposed by `ReplacementPlanner` (a content
+    /// alternative or an exercise of the same movement pattern), if there is one.
     public static func tips(variant: String?) -> [String] {
         let variantTip = variant.map {
             String(localized: "Le remplacer quelques semaines par une variante, comme \($0).", bundle: .module)

@@ -2,10 +2,10 @@ import Foundation
 import PulseContent
 import PulseDomain
 
-/// Ce que rend une recherche dans la bibliothèque.
+/// What a library search returns.
 public struct ExerciseSearchOutcome: Sendable, Equatable {
     public var exercises: [ExerciseInfo]
-    /// Vrai quand rien ne correspondait exactement et que les résultats rattrapent une faute de frappe.
+    /// True when nothing matched exactly and the results make up for a typo.
     public var isApproximate: Bool
 
     public init(exercises: [ExerciseInfo], isApproximate: Bool = false) {
@@ -14,11 +14,10 @@ public struct ExerciseSearchOutcome: Sendable, Equatable {
     }
 }
 
-/// Recherche, filtres et ordre de la bibliothèque d'exercices.
+/// Search, filters and order of the exercise library.
 public enum ExerciseBrowser {
-    /// Les exercices qui passent `filter` et répondent à `query` (voir `ExerciseSearch`). Avec une recherche, les plus pertinents
-    /// d'abord ; à pertinence égale, comme sans recherche : les favoris, puis les récents dans l'ordre de `recent`, puis l'ordre
-    /// alphabétique.
+    /// The exercises that pass `filter` and match `query` (see `ExerciseSearch`). With a search, the most relevant first; at
+    /// equal relevance, as without a search: favorites, then recents in the order of `recent`, then alphabetical order.
     public static func search(_ exercises: [ExerciseInfo], query: String, filter: ExerciseFilter = ExerciseFilter(),
                               recent: [ExerciseReference] = [], favorites: Set<ExerciseReference> = []) -> ExerciseSearchOutcome {
         let words = ExerciseSearch.words(query)
@@ -44,7 +43,7 @@ public enum ExerciseBrowser {
         return ExerciseSearchOutcome(exercises: sorted.map(\.exercise), isApproximate: isApproximate)
     }
 
-    /// Les exercices seuls de `search`.
+    /// Only the exercises of `search`.
     public static func results(_ exercises: [ExerciseInfo], query: String, filter: ExerciseFilter = ExerciseFilter(),
                                recent: [ExerciseReference] = [], favorites: Set<ExerciseReference> = []) -> [ExerciseInfo] {
         search(exercises, query: query, filter: filter, recent: recent, favorites: favorites).exercises

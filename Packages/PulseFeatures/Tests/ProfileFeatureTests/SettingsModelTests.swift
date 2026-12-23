@@ -9,8 +9,8 @@ struct SettingsModelTests {
     let profiles = InMemoryProfileRepository()
     let cache = InMemoryHealthSampleCache()
 
-    /// L'environnement de l'écran ; `refreshHealth`, l'autorisation des notifications, la réponse d'iOS et la demande d'accès à
-    /// Apple Santé au choix du test.
+    /// The screen environment; `refreshHealth`, the notification authorization, iOS's answer and the Apple Health access
+    /// request are the test's choice.
     func environment(notifications: NotificationAuthorizationStatus = .authorized,
                      permission: StubNotificationAuthorizer = StubNotificationAuthorizer(granted: true),
                      refreshHealth: @escaping @Sendable () async -> Void = {},
@@ -46,8 +46,8 @@ struct SettingsModelTests {
         CachedHealthSample(kind: kind, start: start, end: end, value: 1, fetchedAt: fetchedAt)
     }
 
-    /// Le chemin de `setWeightUnit(_:)` sans l'unité globale de l'app (que d'autres tests lisent en parallèle) : le profil
-    /// enregistré passe en livres, et ses barres, disques et incréments par défaut prennent les valeurs en livres.
+    /// The path of `setWeightUnit(_:)` without the app's global unit (which other tests read in parallel): the saved profile
+    /// switches to pounds, and its default bars, plates and increments take the pound values.
     @Test func switchingToPoundsSavesTheUnitAndSwapsTheDefaults() async throws {
         _ = try await storeProfile()
         var saved: [UserProfile] = []
@@ -190,7 +190,7 @@ struct SettingsModelTests {
         #expect(model.errorMessage == nil)
     }
 
-    /// Un profil dont les trois notifications sont coupées.
+    /// A profile whose three notifications are off.
     private func storeProfileWithNotificationsOff() async throws {
         var profile = try await storeProfile()
         profile.morningScoreNotification = false
@@ -277,11 +277,11 @@ struct SettingsModelTests {
     }
 }
 
-// MARK: - Sommeil
+// MARK: - Sleep
 
 extension SettingsModelTests {
-    /// Le plan relu dans le dépôt des profils, avec des réveils à `wake` (minutes après minuit) du lundi 16 au vendredi
-    /// 20 novembre (aucun : pas d'heure habituelle).
+    /// The plan reread from the profile repository, with wake-ups at `wake` (minutes after midnight) from Monday 16 to Friday
+    /// November 20 (none: no usual time).
     private func sleepPlan(wake: Int? = nil) -> @Sendable () async -> SleepPlan? {
         let profiles = profiles
         let wokeUp = wake.map { wake in
@@ -348,7 +348,7 @@ extension SettingsModelTests {
     }
 }
 
-/// Les profils reçus par `onProfileSaved`.
+/// The profiles received by `onProfileSaved`.
 @MainActor
 final class SavedProfiles {
     var profiles: [UserProfile] = []

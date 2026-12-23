@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// La ligne de base montrée à l'écran de calibration : VFC sur 14 jours, FC de repos sur 7 jours, sommeil moyen.
+/// The baseline shown on the calibration screen: HRV over 14 days, resting heart rate over 7 days, average sleep.
 public struct BaselineSummary: Sendable, Equatable {
     public var hrvMeanMs: Double?
     public var hrvDeviationMs: Double?
@@ -25,7 +25,7 @@ public struct BaselineSummary: Sendable, Equatable {
     private static let heartRateWindowDays = 7
     private static let sleepWindowDays = 14
 
-    /// Les fenêtres comptent les jours qui précèdent `day` : la nuit de `day` lui-même n'y est jamais.
+    /// The windows count the days before `day`: the night of `day` itself is never in them.
     public static func make(nights: [NightSample], day: Date, calendar: Calendar) -> BaselineSummary {
         let today = calendar.startOfDay(for: day)
         func within(_ days: Int) -> [NightSample] {
@@ -36,7 +36,7 @@ public struct BaselineSummary: Sendable, Equatable {
         }
         let hrv = statistics(within(hrvWindowDays).compactMap(\.sdnnMs).filter(HRVBaseline.isValid(sdnnMs:)))
         let heartRate = statistics(within(heartRateWindowDays).compactMap(\.restingHeartRate))
-        // Une nuit incomplète (moins de 3 h enregistrées, #197) ne compte pas dans la moyenne.
+        // An incomplete night (under 3 h recorded, #197) does not count in the average.
         let sleep = within(sleepWindowDays).compactMap { $0.sleep?.asleepMinutes }
             .filter { !SleepGoal.isIncompleteNight(asleepMinutes: $0) }
         let analyzed = nights.filter { night in
@@ -50,7 +50,7 @@ public struct BaselineSummary: Sendable, Equatable {
         )
     }
 
-    /// Moyenne et écart-type d'échantillon ; `nil` sous deux valeurs.
+    /// Sample mean and standard deviation; `nil` under two values.
     private static func statistics(_ values: [Double]) -> (mean: Double, deviation: Double)? {
         guard values.count >= 2 else { return nil }
         let count = Double(values.count)

@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Midi le vendredi 20 novembre 2026 ; « Jambes » le mercredi et un fractionné le jeudi dans la semaine type.
+/// Noon on Friday, November 20, 2026; « Jambes » on Wednesday and an intervals session on Thursday in the template week.
 struct BedtimeReminderServiceTests {
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-20T12:00")
@@ -24,7 +24,7 @@ struct BedtimeReminderServiceTests {
                     createdAt: created, updatedAt: created)
     }
 
-    /// Une nuit endormie sans phase, de 23:00 la veille jusqu'à 07:00 le matin de `wake`.
+    /// A night asleep with no stage, from 23:00 the evening before to 07:00 on the morning of `wake`.
     private func night(wakingOn wake: Int) -> CachedHealthSample {
         CachedHealthSample(kind: .sleep, start: TestClock.date(String(format: "2026-11-%02dT23:00", wake - 1)),
                            end: TestClock.date(String(format: "2026-11-%02dT07:00", wake)), sleepStage: .asleepUnspecified,
@@ -54,7 +54,7 @@ struct BedtimeReminderServiceTests {
         #expect(await reminders.replaceCount == 1)
         #expect(await reminders.reminders.count == 7)
         #expect(await reminders.reminders.first?.fireDate == TestClock.date("2026-11-21T00:15"))
-        // La semaine type : mardi 24, « Jambes » le lendemain.
+        // The template week: Tuesday 24, « Jambes » the next day.
         #expect(await reminders.reminders.first { $0.evening == TestClock.date("2026-11-24T00:00") }?.body
             == "Séance Jambes demain : vise tes 8 h de sommeil.")
     }
@@ -75,7 +75,7 @@ struct BedtimeReminderServiceTests {
         let service = try await service(profiles: profiles, reminders: reminders)
         let first = Task { await service.reschedule() }
         await profiles.waitForArrival()
-        // Le rappel désactivé pendant que la première lecture attend : sa liste vide doit passer après.
+        // The reminder disabled while the first read is waiting: its empty list must come after.
         await profiles.set(profile(enabled: false))
         let second = Task { await service.reschedule() }
         for _ in 0..<100 { await Task.yield() }
@@ -137,7 +137,7 @@ struct BedtimeReminderServiceTests {
     }
 
     @Test func lastNightShortensTonightsBody() async throws {
-        // Une nuit de 23:00 à 05:00 : 6 h, plus d'une heure sous l'objectif.
+        // A night from 23:00 to 05:00: 6 h, more than an hour under the goal.
         let cache = InMemoryHealthSampleCache()
         try await cache.insert([CachedHealthSample(kind: .sleep, start: TestClock.date("2026-11-19T23:00"),
                                                    end: TestClock.date("2026-11-20T05:00"), sleepStage: .asleepUnspecified,
@@ -148,7 +148,7 @@ struct BedtimeReminderServiceTests {
     }
 }
 
-/// Un dépôt de profils dont la première lecture rend le profil du moment après `open()` ; les suivantes le rendent tout de suite.
+/// A profiles repository whose first read returns the profile as of after `open()`; the next ones return it right away.
 private actor GatedProfileRepository: ProfileRepository {
     private var profile: UserProfile
     private var reads = 0
@@ -164,7 +164,7 @@ private actor GatedProfileRepository: ProfileRepository {
         self.profile = profile
     }
 
-    /// Attend que la première lecture soit arrêtée à la barrière.
+    /// Waits until the first read is stopped at the barrier.
     func waitForArrival() async {
         guard !arrived else { return }
         await withCheckedContinuation { arrival = $0 }
@@ -195,7 +195,7 @@ private actor GatedProfileRepository: ProfileRepository {
     func update(_ transform: @Sendable (inout UserProfile) throws -> Void) async throws -> ProfileUpdate? { nil }
 }
 
-/// Un dépôt de profils dont la lecture lève toujours.
+/// A profiles repository whose read always throws.
 private struct UnreadableProfileRepository: ProfileRepository {
     private struct Failure: Error {}
 

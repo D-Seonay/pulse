@@ -1,22 +1,22 @@
 import ActivityKit
 import Foundation
 
-/// La Live Activity de la course en cours. Elle ne porte que le titre, le temps, la distance GPS filtrée, l'allure moyenne et le
-/// bloc en cours d'un fractionné guidé : aucune donnée de santé (frontière M8), jamais de fréquence cardiaque.
+/// The Live Activity of the current run. It only carries the title, the time, the filtered GPS distance, the average pace and the
+/// current block of guided intervals: no health data (M8 boundary), never the heart rate.
 public struct PulseRunAttributes: ActivityAttributes, Sendable {
-    /// Ce qui change pendant la course : les champs de `RunActivityState`, sauf l'identifiant, porté par les attributs. Le temps en
-    /// mouvement part de `timerStart` (minuteur système) ; en pause, `frozenElapsedSeconds` est affiché figé.
+    /// What changes during the run: the fields of `RunActivityState`, except the identifier, carried by the attributes. Moving
+    /// time starts from `timerStart` (system timer); when paused, `frozenElapsedSeconds` is shown frozen.
     public struct ContentState: Codable, Hashable, Sendable {
         public var title: String
-        /// Début du chronomètre en mouvement ; `nil` en pause.
+        /// Start of the running stopwatch; `nil` when paused.
         public var timerStart: Date?
         public var frozenElapsedSeconds: Int
         public var distanceMeters: Double?
         public var averagePaceSecondsPerKm: Int?
         public var isPaused: Bool
-        /// Le bloc en cours d'un fractionné guidé, à plat (le paquet ne dépend pas du domaine) : sa nature
-        /// (`IntervalBlockKind.rawValue`), son rang, le nombre d'efforts, sa longueur en secondes ou en mètres et, pour un bloc en
-        /// temps hors pause, sa fin prévue. Tous `nil` pour une course libre.
+        /// The current block of guided intervals, flattened (the package does not depend on the domain): its kind
+        /// (`IntervalBlockKind.rawValue`), its rank, the number of efforts, its length in seconds or meters and, for a
+        /// timed block that is not paused, its planned end. All `nil` for a free run.
         public var intervalKind: String?
         public var intervalRepetition: Int?
         public var intervalRepetitions: Int?
@@ -43,7 +43,7 @@ public struct PulseRunAttributes: ActivityAttributes, Sendable {
         }
     }
 
-    /// La course de l'activité : au lancement, l'app ferme celles qui ne correspondent plus à la course en cours.
+    /// The run of the activity: at launch, the app ends those that no longer match the current run.
     public var sessionID: UUID
 
     public init(sessionID: UUID) {

@@ -5,11 +5,11 @@ import WidgetKit
 struct NextWorkoutEntry: TimelineEntry {
     let date: Date
     let content: NextWorkoutWidgetContent
-    /// L'ambiance choisie dans l'app (Ivoire ou Acier), partagée par le groupe d'apps.
+    /// The theme chosen in the app (Ivory or Steel), shared through the app group.
     var theme: Theme = .amber
 }
 
-/// Lit la prochaine séance prévue pour alimenter le petit widget Prochaine séance.
+/// Reads the next planned session to feed the small Next session widget.
 struct NextWorkoutTimelineProvider: TimelineProvider {
     func placeholder(in context: Context) -> NextWorkoutEntry {
         sampleEntry()

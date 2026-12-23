@@ -1,11 +1,11 @@
 import Foundation
 import PulseDomain
 
-/// Place dans la semaine type les sorties que l'onboarding propose (« 2 séances de musculation et 1 sortie »), pour que le
-/// programme adopté les contienne vraiment. Tout est pur : la même semaine et la même demande donnent le même résultat.
-/// Une sortie ne prend jamais la place d'une séance de musculation : sans jour libre, elle n'est pas posée.
+/// Places in the template week the runs that onboarding offers (« 2 séances de musculation et 1 sortie »), so that the
+/// adopted program really contains them. Everything is pure: the same week and the same request give the same result.
+/// A run never takes the place of a strength session: with no free day, it is not placed.
 public enum RunDayPlanner {
-    /// Une sortie à poser : son jour (0 = lundi) et son type.
+    /// A run to place: its day (0 = Monday) and its type.
     public struct Placement: Sendable, Equatable {
         public var weekdayIndex: Int
         public var type: RunType
@@ -16,24 +16,24 @@ public enum RunDayPlanner {
         }
     }
 
-    /// Les sorties que le curseur demande : les jours que la musculation, `round(jours × (1 − focus))`, ne prend pas.
+    /// The runs the slider asks for: the days that strength, `round(jours × (1 − focus))`, does not take.
     public static func requestedRuns(focus: Double, daysPerWeek: Int) -> Int {
         let days = max(0, daysPerWeek)
         let strength = min(days, max(0, Int((Double(days) * (1 - focus)).rounded())))
         return days - strength
     }
 
-    /// Où poser jusqu'à `count` sorties de plus dans `week` (lundi à dimanche, `nil` pour un repos).
+    /// Where to place up to `count` more runs in `week` (Monday to Sunday, `nil` for a rest day).
     ///
-    /// - Seulement sur un jour libre qui n'est pas un repos obligatoire. Quand il y a moins de jours libres que de sorties,
-    ///   les sorties en trop ne sont pas posées : aucune séance ne cède sa place.
-    /// - Parmi les jours libres, d'abord ceux qui ne suivent pas une séance de jambes lourde (`HeavyLegs`, comme la règle
-    ///   anti-interférence) ; à défaut ceux qui suivent une séance de jambes moins chargée ; le lendemain de la plus lourde
-    ///   seulement s'il ne reste que lui. La semaine se répète : lundi suit dimanche.
-    /// - Avec deux sorties ou plus dans la semaine, une seule est longue, le plus tard possible dans la semaine, et seulement
-    ///   un jour qui ne suit pas des jambes lourdes : la règle anti-interférence la déplacerait sinon chaque semaine. Les
-    ///   autres sont faciles, le plus loin possible des courses déjà là, puis des séances de musculation : la semaine reste
-    ///   étalée. Une sortie seule est facile.
+    /// - Only on a free day that is not a mandatory rest. When there are fewer free days than runs, the extra runs are not
+    ///   placed: no session gives up its place.
+    /// - Among the free days, first those that do not follow a heavy legs session (`HeavyLegs`, like the anti-interference
+    ///   rule); failing that, those that follow a lighter legs session; the day after the heaviest only if it is the only
+    ///   one left. The week repeats: Monday follows Sunday.
+    /// - With two or more runs in the week, only one is long, as late as possible in the week, and only on a day that does
+    ///   not follow heavy legs: the anti-interference rule would otherwise move it every week. The others are easy, as far
+    ///   as possible from the runs already there, then from strength sessions: the week stays spread out. A single run is
+    ///   easy.
     public static func placements(adding count: Int, to week: [RoutineDay?], restWeekdays: [Weekday],
                                   directory: ExerciseDirectory) -> [Placement] {
         var draft = Draft(week: week, restWeekdays: restWeekdays, directory: directory)
@@ -51,11 +51,10 @@ public enum RunDayPlanner {
         return placements
     }
 
-    /// Le programme avec les sorties qui lui manquent pour en compter `runs`, tant que sa semaine ne dépasse pas `sessions`
-    /// séances : il en reçoit `min(runs − celles qu'il a déjà, sessions − ses séances)`, jamais moins de zéro. Les sorties du
-    /// programme comptent et ne sont jamais retirées ; un programme qui dépasse déjà `sessions` reste tel quel.
-    /// Les sorties faciles ajoutées partagent un même jour de course (celui du programme s'il en a un), comme une routine
-    /// placée deux fois dans la semaine.
+    /// The program with the runs it lacks to count `runs`, as long as its week does not exceed `sessions` sessions: it gets
+    /// `min(runs − celles qu'il a déjà, sessions − ses séances)`, never less than zero. The program's runs count and are
+    /// never removed; a program that already exceeds `sessions` stays as is.
+    /// The easy runs added share one run day (the program's if it has one), like a routine placed twice in the week.
     public static func adding(runs: Int, upTo sessions: Int, to program: Program, restWeekdays: [Weekday],
                               directory: ExerciseDirectory) -> Program {
         let count = Weekday.allCases.count
@@ -86,20 +85,20 @@ public enum RunDayPlanner {
     }
 }
 
-/// La semaine en cours de remplissage : ce que chaque jour porte, et ce qui pèse sur le lendemain.
+/// The week being filled in: what each day carries, and what weighs on the next day.
 private struct Draft {
     private enum Slot {
         case free
-        /// Un repos obligatoire : rien ne s'y pose.
+        /// A mandatory rest: nothing is placed there.
         case rest
-        /// Une séance de musculation : rien ne s'y pose, et une course s'en tient loin quand elle a le choix.
+        /// A strength session: nothing is placed there, and a run keeps away from it when it has the choice.
         case strength
         case run
     }
 
     private var slots: [Slot]
-    /// Ce que coûte une course ce jour-là : 0 sans jambes lourdes la veille, 1 après une séance de jambes lourde, 2 après la
-    /// plus lourde de la semaine.
+    /// What a run costs on that day: 0 with no heavy legs the day before, 1 after a heavy legs session, 2 after the
+    /// heaviest of the week.
     private let penalties: [Int]
     let hasLongRun: Bool
 
@@ -148,13 +147,13 @@ private struct Draft {
         slots[index] = .run
     }
 
-    /// Le dernier jour libre de la semaine qui ne suit pas des jambes lourdes ; `nil` s'il n'y en a pas.
+    /// The last free day of the week that does not follow heavy legs; `nil` if there is none.
     func longRunDay() -> Int? {
         freeIndices.last { penalties[$0] == 0 }
     }
 
-    /// Le jour libre le moins exposé aux jambes lourdes, puis le plus loin des courses déjà posées, puis le plus loin des
-    /// séances de musculation, puis le plus tôt.
+    /// The free day least exposed to heavy legs, then the farthest from the runs already placed, then the farthest from
+    /// strength sessions, then the earliest.
     func easyRunDay() -> Int? {
         let free = freeIndices
         guard let lowest = free.map({ penalties[$0] }).min() else { return nil }
@@ -163,12 +162,12 @@ private struct Draft {
         return free.filter { penalties[$0] == lowest }.max { lhs, rhs in
             let left = (distance(from: lhs, to: runs), distance(from: lhs, to: strength))
             let right = (distance(from: rhs, to: runs), distance(from: rhs, to: strength))
-            // À distances égales, le jour le plus tôt l'emporte.
+            // With equal distances, the earliest day wins.
             return left != right ? left < right : lhs > rhs
         }
     }
 
-    /// La distance au plus proche de `others`, la semaine se répétant ; sans aucun, le jour est aussi loin qu'on veut.
+    /// The distance to the nearest of `others`, the week repeating; with none, the day is as far as can be.
     private func distance(from index: Int, to others: [Int]) -> Int {
         others.map { circularDistance($0, index) }.min() ?? Int.max
     }

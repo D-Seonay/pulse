@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Un programme actif d'une routine « Push » et d'une course ajoutée d'un geste, et le modèle chargé sur la course.
+/// An active program with a « Push » routine and a run added in one tap, and the model loaded on the run.
 @MainActor
 private struct RunSetup {
     let fixture = TrainFixture()

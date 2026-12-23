@@ -5,11 +5,11 @@ import Testing
 
 struct BadgesTests {
     private let calendar = TestClock.calendar
-    /// Un mercredi : la semaine en cours est celle du lundi 16 novembre 2026.
+    /// A Wednesday: the current week is the one of Monday, November 16, 2026.
     private let now = TestClock.date("2026-11-18T12:00")
     private let target = 2
 
-    /// `count` séances de musculation, une par jour à 18 h à partir du lundi `monday`.
+    /// `count` strength sessions, one per day at 18:00 starting from Monday `monday`.
     private func week(_ monday: String, count: Int, kind: SessionKind = .strength) -> [WorkoutSession] {
         let start = TestClock.date("\(monday)T18:00")
         return (0..<count).map { offset in
@@ -19,7 +19,7 @@ struct BadgesTests {
         }
     }
 
-    /// Les lundis des `count` semaines qui précèdent la semaine du 16 novembre 2026, de la plus ancienne à la plus récente.
+    /// The Mondays of the `count` weeks before the week of November 16, 2026, from oldest to most recent.
     private func mondays(before count: Int) -> [Date] {
         let current = WeekSchedule.weekStart(of: now, calendar: calendar)
         return (1...count).reversed().compactMap { calendar.date(byAdding: .weekOfYear, value: -$0, to: current) }
@@ -46,7 +46,7 @@ struct BadgesTests {
 
         let four = result.earned.first { $0.kind == .streak(weeks: 4) }
         let eight = result.earned.first { $0.kind == .streak(weeks: 8) }
-        // La 4e semaine est réussie par sa 2e séance (mardi 18 h), la 8e de même.
+        // The 4th week is succeeded by its 2nd session (Tuesday 18:00), the 8th the same.
         #expect(four?.earnedAt == calendar.date(byAdding: .hour, value: 42, to: mondays[3]))
         #expect(eight?.earnedAt == calendar.date(byAdding: .hour, value: 42, to: mondays[7]))
         #expect(result.earned.contains { $0.kind == .streak(weeks: 12) } == false)
@@ -56,7 +56,7 @@ struct BadgesTests {
 
     @Test func aBrokenRunRestartsTheCount() {
         var all = sessions(overWeeks: 7)
-        // La 4e semaine ne compte plus qu'une séance : 3 d'affilée, une manquée, puis 3.
+        // The 4th week now has only one session: 3 in a row, one missed, then 3.
         let fourth = mondays(before: 7)[3]
         all.removeAll { WeekSchedule.weekStart(of: $0.startedAt, calendar: calendar) == fourth }
         let result = shelf(all, historyStart: all.map(\.startedAt).min())
@@ -78,19 +78,19 @@ struct BadgesTests {
         let next = result.next.first { $0.kind == .sessions(count: 50) }
         #expect(next?.current == 12)
         #expect(next?.earnedAt == nil)
-        // Sans début d'historique, aucun badge de série ni de mois.
+        // With no history start, no streak or month badge.
         #expect(result.earned.map(\.kind) == [.sessions(count: 10)])
     }
 
     @Test func firstFullMonthNeedsFourSuccessfulWeeks() {
-        // Octobre 2026 a 4 lundis (5, 12, 19, 26) : 3 semaines réussies sur 4.
+        // October 2026 has 4 Mondays (5, 12, 19, 26): 3 weeks succeeded out of 4.
         let october = ["2026-10-05", "2026-10-12", "2026-10-26"].flatMap { week($0, count: 2) }
         let almost = shelf(october, historyStart: october.first?.startedAt)
         #expect(almost.earned.contains { $0.kind == .firstFullMonth } == false)
         let pending = almost.next.first { $0.kind == .firstFullMonth }
         #expect(pending?.current == 3 && pending?.goal == 4)
 
-        // Avec la semaine du 19 octobre, le mois est complet : la 4e semaine réussie (26 octobre) le date.
+        // With the week of October 19, the month is complete: the 4th succeeded week (October 26) dates it.
         let complete = october + week("2026-10-19", count: 2)
         let done = shelf(complete, historyStart: complete.map(\.startedAt).min())
         let badge = done.earned.first { $0.kind == .firstFullMonth }
@@ -99,7 +99,7 @@ struct BadgesTests {
     }
 
     @Test func aWeekBelongsToTheMonthOfItsMonday() {
-        // La semaine du lundi 28 septembre finit en octobre : elle compte pour septembre, qui a alors 4 semaines réussies.
+        // The week of Monday, September 28 ends in October: it counts for September, which then has 4 succeeded weeks.
         let september = ["2026-09-07", "2026-09-14", "2026-09-21", "2026-10-05"].flatMap { week($0, count: 2) }
         let before = shelf(september, historyStart: september.map(\.startedAt).min())
         #expect(before.earned.contains { $0.kind == .firstFullMonth } == false)

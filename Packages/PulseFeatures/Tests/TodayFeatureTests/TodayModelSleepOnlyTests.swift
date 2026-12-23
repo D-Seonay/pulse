@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TodayFeature
 
-/// Une nuit enregistrée par l'iPhone, sans montre : l'accueil montre un score mesuré sur le sommeil, pas le check-in.
+/// A night recorded by the iPhone, without a watch: Today shows a score measured on sleep, not the check-in.
 @MainActor
 struct TodayModelSleepOnlyTests {
     @Test func aNightWithoutHeartDataStillGivesAScore() async throws {

@@ -9,7 +9,7 @@ import Testing
 struct HevyImportModelTests {
     private let fixture = TrainFixture()
     private let triceps = "Extension Triceps Poulie Haute"
-    /// Un nom que la table de correspondance ne connaît pas : l'import en propose la création.
+    /// A name that the mapping table does not know: the import offers to create it.
     private let unknown = "Curl Inventé Haltère"
 
     private var environment: TrainEnvironment { fixture.environment }
@@ -20,7 +20,7 @@ struct HevyImportModelTests {
         return model
     }
 
-    /// L'extrait, plus une série d'un exercice inconnu dans la séance « Pull ».
+    /// The excerpt, plus a set of an unknown exercise in the « Pull » session.
     private func readFixtureWithUnknownName() async -> HevyImportModel {
         let model = HevyImportModel(environment: environment)
         let extra = "\"Pull\",\"27 Oct 2026, 07:17\",\"27 Oct 2026, 07:59\",\"\",\"\(unknown)\",,\"\",0,\"normal\",12,10,,,"
@@ -87,7 +87,7 @@ struct HevyImportModelTests {
         #expect(result.records > 0)
     }
 
-    /// Le cardio seul est annoncé au résumé ; le bilan dit aussi les séances restées sans exercice retenu.
+    /// Cardio alone is announced in the summary; the recap also says the sessions left with no exercise kept.
     @Test func sessionsLeftOutAreSaid() async {
         let model = HevyImportModel(environment: environment)
         let cardio = "\"Cardio\",\"4 nov. 2026, 10:00\",\"4 nov. 2026, 11:00\",\"\",\"Course\",,\"\",0,\"normal\",,,5,1800,"

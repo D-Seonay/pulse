@@ -3,28 +3,28 @@ import PulseContent
 import PulseDomain
 import PulseRecoveryEngine
 
-/// « Ton année avec Pulse » : le bilan d'une année civile, page par page. Tout se calcule à la demande depuis les séances, les
-/// scores et la VO2 max déjà lus par Pulse ; rien n'est stocké. Chaque partie est `nil` (ou vide) quand ses données manquent :
-/// la page correspondante ne s'affiche pas, jamais de « pas assez de données » dans le bilan.
+/// « Ton année avec Pulse »: the recap of a calendar year, page by page. Everything is computed on demand from the
+/// sessions, the scores and the VO2 max Pulse already read; nothing is stored. Each part is `nil` (or empty) when its data
+/// is missing: the matching page is not shown, never a « pas assez de données » in the recap.
 public struct YearReview: Sendable, Equatable {
-    /// L'année civile.
+    /// The calendar year.
     public var year: Int
-    /// Le premier jour couvert, à minuit : le 1er janvier, ou le jour de la première séance quand elle tombe dans l'année.
+    /// The first covered day, at midnight: January 1, or the day of the first session when it falls in the year.
     public var start: Date
-    /// Le dernier jour couvert, à minuit : le 31 décembre, ou aujourd'hui tant que l'année n'est pas finie.
+    /// The last covered day, at midnight: December 31, or today while the year is not over.
     public var end: Date
-    /// Vrai quand la première séance tombe après le 1er janvier : le bilan dit « Depuis le 24 novembre », pas « toute l'année ».
+    /// True when the first session falls after January 1: the recap says « Depuis le 24 novembre », not « toute l'année ».
     public var startsMidYear: Bool
-    /// Vrai une fois l'année finie.
+    /// True once the year is over.
     public var isComplete: Bool
-    /// Les séances terminées de l'année : musculation, course et vélo.
+    /// The finished sessions of the year: strength, run and bike.
     public var sessions: Int
-    /// Leur durée totale, en minutes.
+    /// Their total duration, in minutes.
     public var minutes: Double
     public var volume: YearVolume?
     public var regularity: YearRegularity
     public var records: YearRecords?
-    /// Les trois muscles les plus travaillés, en séries pondérées comme la vue Muscles ; vide sans musculation.
+    /// The three most trained muscles, in weighted sets like the Muscles view; empty without strength training.
     public var muscles: [MuscleLoad]
     public var body: YearBody?
 
@@ -44,7 +44,7 @@ public struct YearReview: Sendable, Equatable {
         self.body = body
     }
 
-    /// Les pages à feuilleter, dans l'ordre : l'introduction et la page de fin toujours, les autres quand elles ont de quoi dire.
+    /// The pages to flip through, in order: the introduction and the last page always, the others when they have something to say.
     public var pages: [YearReviewPage] {
         var pages: [YearReviewPage] = [.intro]
         if volume != nil { pages.append(.volume) }
@@ -57,7 +57,7 @@ public struct YearReview: Sendable, Equatable {
     }
 }
 
-/// Une page du bilan de l'année.
+/// A page of the year recap.
 public enum YearReviewPage: String, CaseIterable, Sendable, Identifiable {
     case intro
     case volume
@@ -70,9 +70,9 @@ public enum YearReviewPage: String, CaseIterable, Sendable, Identifiable {
     public var id: String { rawValue }
 }
 
-/// Le volume de l'année : seuls les chiffres non nuls s'affichent ; `YearReview.volume` est `nil` quand les trois le sont.
+/// The year's volume: only the non-zero figures are shown; `YearReview.volume` is `nil` when all three are.
 public struct YearVolume: Sendable, Equatable {
-    /// Le tonnage des séances de musculation terminées.
+    /// The tonnage of the finished strength sessions.
     public var tonnageKg: Double
     public var runMeters: Double
     public var rideMeters: Double
@@ -84,13 +84,13 @@ public struct YearVolume: Sendable, Equatable {
     }
 }
 
-/// Un jour de la grille de l'année : son niveau d'encre de 0 à 4 (comme la matrice d'assiduité), `nil` hors de la période
-/// couverte (avant la première séance, après aujourd'hui, ou hors de l'année).
+/// A day of the year grid: its ink level from 0 to 4 (like the consistency matrix), `nil` outside the covered period
+/// (before the first session, after today, or outside the year).
 public struct YearDay: Sendable, Equatable, Identifiable {
     public var date: Date
     public var level: Int?
-    /// Un jour de l'année encore à venir (l'année n'est pas finie) : la grille le montre à peine, pour que la fin de l'année
-    /// reste lisible.
+    /// A day of the year still to come (the year is not over): the grid barely shows it, so the end of the year stays
+    /// readable.
     public var isUpcoming: Bool
 
     public var id: Date { date }
@@ -102,9 +102,9 @@ public struct YearDay: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Le mois aux jours entraînés les plus nombreux.
+/// The month with the most trained days.
 public struct YearMonth: Sendable, Equatable {
-    /// Le premier jour du mois, à minuit.
+    /// The first day of the month, at midnight.
     public var month: Date
     public var trainedDays: Int
 
@@ -114,16 +114,16 @@ public struct YearMonth: Sendable, Equatable {
     }
 }
 
-/// La régularité de l'année : la meilleure suite de semaines réussies, le mois le plus régulier et la grille des semaines.
+/// The year's consistency: the best run of met weeks, the most consistent month and the week grid.
 public struct YearRegularity: Sendable, Equatable {
-    /// `nil` sans semaine qui ait atteint l'objectif.
+    /// `nil` without a week that reached the target.
     public var bestStreak: BestStreak?
-    /// L'objectif hebdomadaire du moment, auquel les semaines sont jugées.
+    /// The current weekly target, against which the weeks are judged.
     public var weeklyTarget: Int
     public var bestMonth: YearMonth?
-    /// Une colonne de 7 jours (lundi → dimanche) par semaine, de la semaine du premier jour couvert à celle du 31 décembre.
+    /// One column of 7 days (Monday → Sunday) per week, from the week of the first covered day to that of December 31.
     public var weeks: [[YearDay]]
-    /// Les jours entraînés de l'année.
+    /// The trained days of the year.
     public var trainedDays: Int
 
     public init(bestStreak: BestStreak?, weeklyTarget: Int, bestMonth: YearMonth?, weeks: [[YearDay]], trainedDays: Int) {
@@ -135,8 +135,8 @@ public struct YearRegularity: Sendable, Equatable {
     }
 }
 
-/// Le progrès d'un exercice sur l'année, en 1RM estimé : du meilleur d'avant son premier record de l'année (celui de l'an
-/// d'avant, ou de sa première séance de l'année pour un exercice découvert en cours d'année) au meilleur de l'année.
+/// An exercise's gain over the year, in estimated 1RM: from the best before its first record of the year (that of the year
+/// before, or of its first session of the year for an exercise discovered during the year) to the best of the year.
 public struct YearRecordGain: Sendable, Equatable, Identifiable {
     public var exercise: ExerciseReference
     public var name: String
@@ -154,11 +154,11 @@ public struct YearRecordGain: Sendable, Equatable, Identifiable {
     }
 }
 
-/// Les records de l'année : les records battus (un exercice dans une séance, comme les records récents) et les trois plus
-/// grands progrès. `YearReview.records` est `nil` sans record battu.
+/// The year's records: the broken records (one exercise in one session, like the recent records) and the three biggest
+/// gains. `YearReview.records` is `nil` without a broken record.
 public struct YearRecords: Sendable, Equatable {
     public var beaten: Int
-    /// Trois au plus, du plus grand gain au plus petit ; vide sans record de 1RM estimé (poids du corps seul, par exemple).
+    /// At most three, from the biggest gain to the smallest; empty without an estimated 1RM record (bodyweight only, for example).
     public var gains: [YearRecordGain]
 
     public init(beaten: Int, gains: [YearRecordGain]) {
@@ -167,7 +167,7 @@ public struct YearRecords: Sendable, Equatable {
     }
 }
 
-/// Une mesure du corps au premier et au dernier mois qui en ont : la moyenne de chaque mois.
+/// A body measure in the first and the last month that have one: the average of each month.
 public struct YearBodyChange: Sendable, Equatable {
     public var firstMonth: Date
     public var first: Double
@@ -182,7 +182,7 @@ public struct YearBodyChange: Sendable, Equatable {
     }
 }
 
-/// L'âge de forme au début et à la fin de la période, chacun sur sa propre fenêtre de 90 jours.
+/// The fitness age at the start and at the end of the period, each on its own 90-day window.
 public struct YearFitnessAgeChange: Sendable, Equatable {
     public var then: FitnessAge
     public var thenDate: Date
@@ -197,8 +197,8 @@ public struct YearFitnessAgeChange: Sendable, Equatable {
     }
 }
 
-/// Le corps : FC repos et VFC (mesurées, hors journées estimées), âge de forme. Chaque ligne manque quand ses deux bouts
-/// n'existent pas ; `YearReview.body` est `nil` quand les trois manquent.
+/// The body: resting heart rate and HRV (measured, excluding estimated days), fitness age. Each row is missing when its two
+/// ends do not exist; `YearReview.body` is `nil` when all three are missing.
 public struct YearBody: Sendable, Equatable {
     public var restingHeartRate: YearBodyChange?
     public var hrv: YearBodyChange?
@@ -211,7 +211,7 @@ public struct YearBody: Sendable, Equatable {
     }
 }
 
-/// Ce qu'il faut pour annoncer le bilan (la carte de Stats, la ligne du Profil) : l'année, ses séances, et d'où elle part.
+/// What is needed to announce the recap (the Stats card, the Profile row): the year, its sessions, and where it starts.
 public struct YearReviewSummary: Sendable, Equatable {
     public var year: Int
     public var sessions: Int
@@ -228,13 +228,13 @@ public struct YearReviewSummary: Sendable, Equatable {
     }
 }
 
-/// Le calendrier du bilan : quelle année montrer, et quand.
+/// The recap calendar: which year to show, and when.
 public enum YearReviewCalendar {
-    /// Sous ce nombre de séances terminées dans l'année, le bilan ne s'annonce nulle part.
+    /// Under this number of finished sessions in the year, the recap is announced nowhere.
     public static let minimumSessions = 5
 
-    /// L'année de la carte de Stats : l'année en cours en décembre, la précédente en janvier ; `nil` les autres mois (la carte
-    /// disparaît, le bilan reste dans le Profil).
+    /// The year of the Stats card: the current year in December, the previous one in January; `nil` in other months (the card
+    /// disappears, the recap stays in the Profile).
     public static func statsYear(now: Date, calendar: Calendar) -> Int? {
         let components = gregorian(calendar).dateComponents([.year, .month], from: now)
         guard let year = components.year, let month = components.month else { return nil }
@@ -245,15 +245,15 @@ public enum YearReviewCalendar {
         }
     }
 
-    /// Les années que la ligne du Profil peut montrer, de la préférée à l'autre : celle de Stats en décembre et en janvier ;
-    /// le reste de l'année, la dernière année finie, puis l'année en cours à défaut.
+    /// The years the Profile row can show, from the preferred to the other: the Stats one in December and January; the rest of
+    /// the year, the last finished year, then the current year by default.
     public static func profileYears(now: Date, calendar: Calendar) -> [Int] {
         if let year = statsYear(now: now, calendar: calendar) { return [year] }
         let year = gregorian(calendar).component(.year, from: now)
         return [year - 1, year]
     }
 
-    /// Du 1er janvier à minuit au 1er janvier suivant, dans le fuseau du calendrier (celui de Stats).
+    /// From January 1 at midnight to the following January 1, in the calendar's time zone (the Stats one).
     public static func interval(year: Int, calendar: Calendar) -> DateInterval? {
         let gregorian = gregorian(calendar)
         guard let start = gregorian.date(from: DateComponents(year: year, month: 1, day: 1)),
@@ -261,9 +261,9 @@ public enum YearReviewCalendar {
         return DateInterval(start: start, end: end)
     }
 
-    /// Les années, mois et semaines du bilan sont grégoriens (#291) : un iPhone en calendrier bouddhiste ou japonais disait
-    /// « Ton année 2569 », et un calendrier hégirien ou hébreu découpait ses mois ailleurs. Le fuseau, la langue et le début
-    /// de semaine restent ceux du calendrier donné.
+    /// The recap's years, months and weeks are Gregorian (#291): an iPhone on a Buddhist or Japanese calendar said
+    /// « Ton année 2569 », and a Hijri or Hebrew calendar cut its months elsewhere. The time zone, the language and the start
+    /// of the week stay those of the given calendar.
     static func gregorian(_ calendar: Calendar) -> Calendar {
         guard calendar.identifier != .gregorian else { return calendar }
         var gregorian = Calendar(identifier: .gregorian)

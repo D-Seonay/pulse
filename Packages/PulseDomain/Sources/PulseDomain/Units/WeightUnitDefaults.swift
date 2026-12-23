@@ -1,15 +1,15 @@
 import Foundation
 
-/// Les réglages de matériel d'une unité de poids : barres, disques disponibles et incréments par défaut. Tout reste stocké en
-/// kilos ; les valeurs en livres sont des livres rondes converties exactement en kilos (45 lb → 20,411 7 kg), pour que l'écran
-/// relise « 45 » et que le calcul des disques tombe juste.
+/// The equipment settings of a weight unit: bars, available plates and default increments. Everything stays stored in
+/// kilograms; the pound values are round pounds converted exactly to kilograms (45 lb → 20.4117 kg), so that the screen
+/// reads back « 45 » and the plate calculation comes out right.
 ///
-/// En livres, les valeurs du matériel américain courant : barre olympique 45 lb, barre femme 35 lb, barre EZ 25 lb (les barres EZ
-/// vendues en livres pèsent de 15 à 25 lb), trap bar 55 lb (de 45 à 60 lb, 55 lb est l'équivalent le plus proche des 25 kg),
-/// disques 45, 35, 25, 10, 5 et 2,5 lb, incréments de 5 lb (haut du corps) et 10 lb (bas du corps), ou 2,5 et 5 lb pour un
-/// niveau avancé, comme en kilos.
+/// In pounds, the values of common US equipment: Olympic bar 45 lb, women's bar 35 lb, EZ bar 25 lb (EZ bars sold in
+/// pounds weigh 15 to 25 lb), trap bar 55 lb (45 to 60 lb, 55 lb is the closest equivalent of 25 kg), plates 45, 35, 25,
+/// 10, 5 and 2.5 lb, increments of 5 lb (upper body) and 10 lb (lower body), or 2.5 and 5 lb for an advanced level, as in
+/// kilograms.
 public enum WeightUnitDefaults {
-    /// Les poids des barres, dans l'unité donnée (kilos ou livres).
+    /// The bar weights, in the given unit (kilograms or pounds).
     public static func barWeight(_ bar: BarType, in unit: WeightUnit) -> Double {
         switch unit {
         case .kg: bar.defaultWeightKg
@@ -23,7 +23,7 @@ public enum WeightUnitDefaults {
         }
     }
 
-    /// Les disques disponibles par défaut, du plus lourd au plus léger, dans l'unité donnée.
+    /// The default available plates, from heaviest to lightest, in the given unit.
     public static func plates(in unit: WeightUnit) -> [Double] {
         switch unit {
         case .kg: [25, 20, 15, 10, 5, 2.5, 1.25]
@@ -31,9 +31,9 @@ public enum WeightUnitDefaults {
         }
     }
 
-    /// L'incrément par défaut d'un exercice du catalogue (en kilos) pour l'unité donnée, en kilos. En livres, le pas rond
-    /// équivalent, comme pour les réglages du profil : 1,25 kg → 2,5 lb, 2,5 kg → 5 lb, 5 kg → 10 lb (deux livres par kilo),
-    /// converti exactement en kilos. Sans cela, un pas de 2,5 kg se lirait « +5,5 lb ».
+    /// The default increment of a catalog exercise (in kilograms) for the given unit, in kilograms. In pounds, the round
+    /// equivalent step, as for the profile settings: 1.25 kg → 2.5 lb, 2.5 kg → 5 lb, 5 kg → 10 lb (two pounds per
+    /// kilogram), converted exactly to kilograms. Without this, a step of 2.5 kg would read « +5,5 lb ».
     public static func catalogIncrementKg(_ kilograms: Double, in unit: WeightUnit) -> Double {
         switch unit {
         case .kg: kilograms
@@ -41,8 +41,8 @@ public enum WeightUnitDefaults {
         }
     }
 
-    /// Les couples d'incréments par défaut (haut, bas du corps) que proposent les niveaux, dans l'unité donnée : débutant et
-    /// intermédiaire, puis avancé.
+    /// The default increment pairs (upper, lower body) offered by the levels, in the given unit: beginner and intermediate,
+    /// then advanced.
     public static func incrementPairs(in unit: WeightUnit) -> [(upper: Double, lower: Double)] {
         switch unit {
         case .kg: [(upper: 2.5, lower: 5), (upper: 1.25, lower: 2.5)]
@@ -50,23 +50,23 @@ public enum WeightUnitDefaults {
         }
     }
 
-    /// Les incréments par défaut (haut, bas du corps) d'un niveau, en kilos, pour l'unité donnée : le couple fin pour un niveau
-    /// avancé. En livres, des livres rondes converties en kilos (5 et 10 lb, ou 2,5 et 5 lb).
+    /// The default increments (upper, lower body) of a level, in kilograms, for the given unit: the fine pair for an
+    /// advanced level. In pounds, round pounds converted to kilograms (5 and 10 lb, or 2.5 and 5 lb).
     public static func incrementsKg(advanced: Bool, in unit: WeightUnit) -> (upper: Double, lower: Double) {
         let pair = incrementPairs(in: unit)[advanced ? 1 : 0]
         return (upper: kilograms(pair.upper, unit: unit), lower: kilograms(pair.lower, unit: unit))
     }
 
-    /// Un profil neuf (brouillon de l'onboarding) prend l'unité de poids de la région et le matériel par défaut de cette unité
-    /// (issue #195) : aux États-Unis, des livres, une barre de 45 lb, des disques et des incréments en livres. À n'appeler que
-    /// sur un profil qui vient d'être créé : un profil existant garde son réglage.
+    /// A new profile (onboarding draft) takes the region's weight unit and that unit's default equipment (issue #195): in the
+    /// United States, pounds, a 45 lb bar, plates and increments in pounds. Call it only on a profile that was just
+    /// created: an existing profile keeps its setting.
     public static func applyRegionDefaults(to profile: inout UserProfile, measurementSystem: Locale.MeasurementSystem) {
         switchUnit(of: &profile, to: .regionDefault(for: measurementSystem))
     }
 
-    /// Change l'unité de poids du profil. Les barres, les disques et les incréments encore égaux aux valeurs par défaut de
-    /// l'ancienne unité prennent celles de la nouvelle ; une valeur réglée à la main reste telle quelle. Chaque groupe est jugé
-    /// à part : des disques personnalisés n'empêchent pas les barres par défaut de changer.
+    /// Changes the profile's weight unit. Bars, plates and increments still equal to the old unit's default values take the
+    /// new unit's; a value set by hand stays as is. Each group is judged separately: custom plates do not stop the default
+    /// bars from changing.
     public static func switchUnit(of profile: inout UserProfile, to unit: WeightUnit) {
         let old = profile.weightUnit
         profile.weightUnit = unit
@@ -74,9 +74,9 @@ public enum WeightUnitDefaults {
         swapDefaults(of: &profile, from: old, to: unit)
     }
 
-    /// Un profil déjà en livres (l'ancien choix kg / lb de l'onboarding, novembre 2026) dont le matériel est resté aux valeurs
-    /// par défaut en kilos : il prend celles en livres, comme s'il venait de changer d'unité. Sans effet en kilos, ou une fois
-    /// fait (le matériel ne vaut plus les valeurs en kilos). Rend vrai si le profil a changé.
+    /// A profile already in pounds (the old kg / lb choice of the onboarding, November 2026) whose equipment stayed at the
+    /// default values in kilograms: it takes the ones in pounds, as if it had just changed unit. No effect in kilograms, or
+    /// once done (the equipment no longer equals the values in kilograms). Returns true if the profile changed.
     @discardableResult
     public static func adoptPoundDefaultsIfNeeded(_ profile: inout UserProfile) -> Bool {
         guard profile.weightUnit == .lb else { return false }
@@ -104,12 +104,12 @@ public enum WeightUnitDefaults {
         }
     }
 
-    /// Une valeur de l'unité donnée, en kilos.
+    /// A value in the given unit, in kilograms.
     static func kilograms(_ value: Double, unit: WeightUnit) -> Double {
         PulseUnits(weightUnit: unit, measurementSystem: .metric).kilograms(displayed: value)
     }
 
-    /// Vrai quand la valeur stockée vaut la valeur par défaut, à l'arrondi près des conversions.
+    /// True when the stored value equals the default value, up to conversion rounding.
     private static func matches(_ storedKilograms: Double, _ value: Double, unit: WeightUnit) -> Bool {
         abs(storedKilograms - kilograms(value, unit: unit)) < 0.000_5
     }

@@ -5,8 +5,8 @@ import PulseServices
 import SwiftUI
 
 // swiftlint:disable force_unwrapping
-/// Des nuits d'aperçu, écrites dans un cache en mémoire : la typique (avec un réveil), une sans phases, une avec sieste, une
-/// à phases dont la fin n'a pas de phase.
+/// Preview nights, written to an in-memory cache: the typical one (with an awakening), one with no stages, one with a nap, one
+/// with stages whose end has no stage.
 @MainActor
 enum NightPreviewSupport {
     static let calendar: Calendar = {
@@ -55,7 +55,7 @@ enum NightPreviewSupport {
     }
 }
 
-/// Un cache figé, rempli dès sa création : l'aperçu n'attend aucune écriture.
+/// A frozen cache, filled at creation: the preview waits for no write.
 private struct FixedSleepCache: HealthSampleCache {
     let stored: [CachedHealthSample]
 

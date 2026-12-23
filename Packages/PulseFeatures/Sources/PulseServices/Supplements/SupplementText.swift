@@ -1,12 +1,12 @@
 import Foundation
 import PulseDomain
 
-/// Les textes des compléments : dose, heure, moment. `PulseFormat` (design system) n'est pas accessible d'ici : les nombres sont
-/// formatés sur place dans la locale de l'app, les heures par `PulseClock`.
+/// Supplement texts: dose, time, moment. `PulseFormat` (design system) is not reachable from here: numbers are formatted in
+/// place in the app locale, times by `PulseClock`.
 public enum SupplementText {
     private static var appLocale: Locale { PulseLocale.current }
 
-    /// 1 000 ; 2,5 ; 5 : à la française, sans « ,0 ».
+    /// 1 000; 2.5; 5: French style, without « ,0 ».
     public static func number(_ value: Double) -> String {
         value.formatted(.number.locale(appLocale).precision(.fractionLength(0...2)))
     }
@@ -29,15 +29,15 @@ public enum SupplementText {
         dose(supplement.dose, unit: supplement.unit)
     }
 
-    /// « 0,1 », « 0,0005 », « 1,23 », « 40 » : un ratio avec au moins trois chiffres significatifs, sans zéro superflu ni
-    /// séparateur de milliers. Un petit ratio ne s'affiche jamais « 0 ».
+    /// « 0,1 », « 0,0005 », « 1,23 », « 40 »: a ratio with at least three significant digits, no extra zero and no thousands
+    /// separator. A small ratio never shows as « 0 ».
     public static func ratioNumber(_ ratio: Double) -> String {
         guard ratio.isFinite, ratio > 0 else { return number(ratio) }
         let decimals = min(max(0, 2 - Int(log10(ratio).rounded(.down))), 9)
         return ratio.formatted(.number.locale(appLocale).precision(.fractionLength(0...decimals)).grouping(.never))
     }
 
-    /// « 0,1 g/kg », « 3 mg/kg », « 40 UI/kg » : le ratio d'une dose selon le poids (#182).
+    /// « 0,1 g/kg », « 3 mg/kg », « 40 UI/kg »: the ratio of a weight-based dose (#182).
     public static func ratio(_ ratio: Double, unit: DoseUnit) -> String {
         let value = ratioNumber(ratio)
         return switch unit {
@@ -50,9 +50,9 @@ public enum SupplementText {
         }
     }
 
-    /// « 75 kg × 0,1 g/kg = 7,5 g » : le calcul d'une dose selon le poids, avec le poids du calcul (au dixième de kilo). En
-    /// livres, le ratio restant par kilo, le poids lu (en livres) est suivi des kilos du calcul : « 165 lb (74,8 kg) × 0,1 g/kg
-    /// = 7,5 g ». `nil` sans poids, sans ratio, ou en doses.
+    /// « 75 kg × 0,1 g/kg = 7,5 g »: the calculation of a weight-based dose, with the weight used (to the tenth of a kilogram).
+    /// In pounds, the ratio stays per kilogram and the weight read (in pounds) is followed by the kilograms used:
+    /// « 165 lb (74,8 kg) × 0,1 g/kg = 7,5 g ». `nil` with no weight, no ratio, or in doses.
     public static func perKgPreview(ratio: Double, unit: DoseUnit, weightKg: Double?, units: PulseUnits) -> String? {
         guard let weightKg, let dose = SupplementDosePerKg.dose(ratio: ratio, weightKg: weightKg, unit: unit) else { return nil }
         let kilograms = SupplementDosePerKg.calculationWeight(weightKg)
@@ -61,13 +61,13 @@ public enum SupplementText {
         return "\(weight) × \(Self.ratio(ratio, unit: unit)) = \(Self.dose(dose, unit: unit))"
     }
 
-    /// 480 → « 8:00 » en français, « 8:00 AM » aux États-Unis : l'heure de la région hors du français (#268).
+    /// 480 → « 8:00 » in French, « 8:00 AM » in the United States: the region's time outside French (#268).
     public static func time(minutes: Int, locale: Locale = PulseLocale.current) -> String {
         let clamped = min(max(0, minutes), 24 * 60 - 1)
         return PulseClock.text(minutes: clamped, locale: locale, padsFrenchHour: false)
     }
 
-    /// Le libellé court d'un moment de prise : « Heure fixe », « Avant la séance »…
+    /// The short label of an intake moment: « Heure fixe », « Avant la séance »...
     public static func timing(_ timing: SupplementTiming) -> String {
         switch timing {
         case .fixedTime: String(localized: "Heure fixe", bundle: .module)
@@ -77,7 +77,7 @@ public enum SupplementText {
         }
     }
 
-    /// Le titre d'un moment de la journée.
+    /// The title of a moment of the day.
     public static func moment(_ moment: SupplementMoment) -> String {
         switch moment {
         case .morning: String(localized: "Matin", bundle: .module)
@@ -100,7 +100,7 @@ public enum SupplementText {
         }
     }
 
-    /// Le corps du rappel : « 1 000 UI · c'est l'heure de ta prise ».
+    /// The reminder body: « 1 000 UI · c'est l'heure de ta prise ».
     public static func reminderBody(_ supplement: Supplement) -> String {
         String(localized: "\(dose(of: supplement)) · c'est l'heure de ta prise", bundle: .module)
     }

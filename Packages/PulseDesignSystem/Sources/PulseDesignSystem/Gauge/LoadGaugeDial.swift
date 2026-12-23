@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Le cadran de charge (ratio 7 j / 28 j) de l'écran verrouillé, gravé comme la jauge de récupération compacte : des graduations
-/// sur 240° qui s'allument jusqu'au ratio, placé comme sur la barre (`LoadGaugeGeometry`), et une aiguille au ratio. Tout
-/// s'écrit à l'encre du premier plan, que l'écran verrouillé teinte : la forme et l'opacité portent l'information. Le chiffre
-/// se pose au centre, par l'appelant.
+/// The load dial (7 d / 28 d ratio) of the Lock Screen, engraved like the compact recovery gauge: ticks over 240° that
+/// light up to the ratio, placed as on the bar (`LoadGaugeGeometry`), and a needle at the ratio. Everything is drawn in
+/// the foreground ink, which the Lock Screen tints: shape and opacity carry the information. The caller puts the number
+/// in the center.
 public struct LoadGaugeDial: View {
     private static let tickCount = 21
     private static let lineWidth: CGFloat = 2.2
@@ -11,7 +11,7 @@ public struct LoadGaugeDial: View {
 
     private let ratio: Double?
 
-    /// `ratio` à `nil` : pas encore de ratio, les graduations restent éteintes et sans aiguille.
+    /// `ratio` at `nil`: no ratio yet, the ticks stay off and there is no needle.
     public init(ratio: Double?) {
         self.ratio = ratio
     }

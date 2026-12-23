@@ -4,7 +4,7 @@ import PulseServices
 import Testing
 @testable import TrainFeature
 
-/// Ce que VoiceOver dit de l'onglet Séance, et les pluriels affichés : des fonctions pures.
+/// What VoiceOver says for the Train tab, and the plurals shown on screen: pure functions.
 @Suite struct TrainTextTests {
     private let bench = ExerciseReference.content(id: "bench-press-barbell")
 
@@ -13,7 +13,7 @@ import Testing
                    durationSeconds: seconds)
     }
 
-    // MARK: Pluriels
+    // MARK: Plurals
 
     @Test func countsUseTheSingularUpToOne() {
         #expect(TrainText.exercises(1) == "1 exercice" && TrainText.exercises(5) == "5 exercices")
@@ -35,7 +35,7 @@ import Testing
         #expect(tonnage.hasSuffix(" kilos") && tonnage.filter(\.isNumber) == "12450")
     }
 
-    // MARK: Séries dites en mots
+    // MARK: Sets spoken in words
 
     @Test func aSetIsSaidWithItsLoadAndValue() {
         #expect(TrainText.spokenSet(of: set(70, reps: 5), loadKind: .external) == "70 kilos, 5 répétitions")
@@ -106,7 +106,7 @@ import Testing
             == "Meilleure série, aucune série")
     }
 
-    // MARK: Historique
+    // MARK: History
 
     @Test func aHistoryRowIsSaidInWords() {
         let line = HistoryLine(id: UUID(), title: "Push", date: Date(timeIntervalSince1970: 0), durationMinutes: 65, workingSets: 12,
@@ -152,7 +152,7 @@ import Testing
         #expect(TrainText.programSummarySpoken(routineCount: 4, sessionsPerWeek: 3) == "4 routines, 3 séances par semaine")
     }
 
-    // MARK: Exercice de routine
+    // MARK: Routine exercise
 
     private func exercise(sets: Int = 3, min: Int = 8, max: Int = 12, rpe: Double = 8, rest: Int = 120,
                           perSet: [SetTarget]? = nil) -> RoutineExercise {
@@ -199,7 +199,7 @@ import Testing
         #expect(TrainText.rangeStepperValue(90, tracksDuration: true) == "1 minute 30")
     }
 
-    // MARK: Correction, bibliothèque, import
+    // MARK: Correction, library, import
 
     @Test func correctionFieldsNameTheirSet() {
         #expect(TrainText.correctionFieldLabel(.weight, setNumber: 2) == "Charge de la série 2, en kilos")
@@ -218,7 +218,7 @@ import Testing
         #expect(TrainText.addSelectionSpoken(count: 3) == "Ajouter 3 exercices")
     }
 
-    /// Sans résultat, le bouton des filtres dit ce qu'il fait : il réinitialise les filtres, ou ferme la feuille.
+    /// With no results, the filters button says what it does: it resets the filters, or closes the sheet.
     @Test func filtersButtonSaysWhatItDoes() {
         #expect(TrainText.libraryResultsAction(count: 12, canReset: true) == "Voir 12 exercices")
         #expect(TrainText.libraryResultsAction(count: 0, canReset: true) == "Réinitialiser les filtres")
@@ -250,7 +250,7 @@ import Testing
         #expect(TrainText.runSummary(RoutineDay(order: 0, name: "Course", kind: .run)) == "Course")
     }
 
-    /// Une course créée dans l'éditeur porte le nom de son type : le résumé ne le répète pas sous son titre.
+    /// A run created in the editor is named after its type: the summary does not repeat it under its title.
     @Test func aRunNamedAfterItsTypeDoesNotRepeatIt() {
         let easy = RunDayEditor.make(order: 0)
         #expect(TrainText.runSummary(easy) == "30 min")
@@ -275,13 +275,13 @@ import Testing
         #expect(TrainText.runGoalValue(.none) == nil && TrainText.runGoalSpoken(.none) == nil)
     }
 
-    /// La correction reprend les échelles de la séance : RPE de série de 6 à 10 par demi-point, effort global de 1 à 10.
+    /// The correction reuses the live session scales: set RPE from 6 to 10 in half-point steps, overall effort from 1 to 10.
     @MainActor @Test func correctionPickersUseTheLiveScalesAndKeepAStoredValue() {
         #expect(RPEPicker.setValues == [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10])
         #expect(RPEPicker.sessionValues == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])
         #expect(RPEPicker.options([6, 6.5, 7], keeping: nil) == [6, 6.5, 7])
         #expect(RPEPicker.options([6, 6.5, 7], keeping: 6.5) == [6, 6.5, 7])
-        // Une valeur de l'ancienne échelle reste affichée plutôt que de laisser le choix vide.
+        // A value from the old scale stays displayed rather than leaving the choice empty.
         #expect(RPEPicker.options([6, 6.5, 7], keeping: 5.5) == [5.5, 6, 6.5, 7])
         #expect(RPEPicker.options(RPEPicker.sessionValues, keeping: 7.5).contains(7.5))
     }

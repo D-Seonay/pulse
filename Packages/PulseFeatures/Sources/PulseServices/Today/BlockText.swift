@@ -1,7 +1,7 @@
 import Foundation
 import PulseDomain
 
-/// Les textes des blocs de programme (#247), partagés par l'accueil, « Pourquoi », le Planning et l'éditeur de programme.
+/// Texts for program blocks (#247), shared by the Today tab, « Pourquoi », Planning and the program editor.
 public enum BlockText {
     /// « Accumulation », « Intensification », « Décharge ».
     public static func phaseName(_ phase: BlockPhase) -> String {
@@ -17,14 +17,14 @@ public enum BlockText {
         line(week, detail: phaseName(week.phase))
     }
 
-    /// « Semaine 3 sur 6, accumulation », pour VoiceOver.
+    /// « Semaine 3 sur 6, accumulation », for VoiceOver.
     public static func weekLineSpoken(_ week: BlockWeek) -> String {
         let phase = phaseName(week.phase).lowercased(with: PulseLocale.current)
         return String(localized: "Semaine \(week.number) sur \(week.total), \(phase)", bundle: .module)
     }
 
-    /// La ligne de la carte « Séance du jour » : la semaine et sa consigne, « Semaine 5 / 6 · Intensification : RPE visé + 0,5 » ;
-    /// la phase seule pendant l'accumulation. `isDeload` : une décharge allège la séance du jour (prévue ou anticipée).
+    /// The line of the « Séance du jour » card: the week and its instruction, « Semaine 5 / 6 · Intensification : RPE visé + 0,5 »;
+    /// the phase alone during accumulation. `isDeload`: a deload lightens today's session (planned or early).
     public static func sessionNote(_ today: BlockToday, isDeload: Bool) -> String {
         switch today.week.phase {
         case .accumulation:
@@ -40,7 +40,7 @@ public enum BlockText {
         }
     }
 
-    /// Une durée de bloc : « 6 semaines ».
+    /// A block duration: « 6 semaines ».
     public static func duration(weeks: Int) -> String {
         String(localized: "\(weeks) semaines", bundle: .module)
     }

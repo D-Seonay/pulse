@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// L'export Hevy n'a pas de fuseau : ses heures sont lues dans celui de l'appareil. Le même fichier réimporté depuis un autre
-/// fuseau (ou importé par un second appareil ailleurs) ne doit pas doubler l'historique (#209).
+/// The Hevy export has no time zone: its times are read in the device's time zone. The same file reimported from another time
+/// zone (or imported by a second device elsewhere) must not double the history (#209).
 struct HevyTimeZoneReimportTests {
     private let workouts = InMemoryWorkoutRepository()
     private let userExercises = InMemoryUserExerciseRepository()
@@ -42,7 +42,7 @@ struct HevyTimeZoneReimportTests {
         try await workouts.sessions(from: .distantPast, to: .distantFuture).count
     }
 
-    /// Une séance « Push » d'un jour de novembre 2026, à 18 h, avec deux séries de développé couché.
+    /// A « Push » session on a day in November 2026, at 18:00, with two sets of bench press.
     private func push(day: Int, weight: String = "60") -> [String] {
         let (start, end) = ("\(day) nov. 2026, 18:00", "\(day) nov. 2026, 19:00")
         return [HevyFixtures.row("Développé Couché (Barre)", title: "Push", start: start, end: end, weight: weight, reps: "8"),
@@ -63,8 +63,7 @@ struct HevyTimeZoneReimportTests {
         #expect(try await sessionCount() == 2)
     }
 
-    /// Deux fois la même séance, deux jours de suite : chacune retrouve la sienne, et une troisième, nouvelle et identique, est
-    /// importée une seule fois.
+    /// Twice the same session, two days in a row: each finds its own, and a third one, new and identical, is imported only once.
     @Test func identicalSessionsOnConsecutiveDaysAreMatchedOneToOne() async throws {
         try await run(csv(push(day: 3), push(day: 4)), in: paris)
         #expect(try await sessionCount() == 2)
@@ -76,8 +75,8 @@ struct HevyTimeZoneReimportTests {
         #expect(try await run(csv(push(day: 3), push(day: 4), push(day: 5)), in: paris).importedSessions == 0)
     }
 
-    /// Deux séances identiques à 24 h d'écart, importées à Tokyo puis réimportées à Los Angeles (17 h de décalage) : la plus
-    /// proche de la première est celle du lendemain. L'appariement suit le décalage commun au fichier, pas la plus proche.
+    /// Two identical sessions 24 h apart, imported in Tokyo then reimported in Los Angeles (17 h offset): the closest to the first
+    /// is the next day's. Matching follows the offset shared by the whole file, not the closest session.
     @Test func identicalSessionsReimportedMoreThanTwelveHoursAwayDoNotCross() async throws {
         let (tokyo, losAngeles) = (Self.calendar("Asia/Tokyo"), Self.calendar("America/Los_Angeles"))
         try await run(csv(push(day: 3), push(day: 4)), in: tokyo)
@@ -87,14 +86,14 @@ struct HevyTimeZoneReimportTests {
         #expect(try await sessionCount() == 3)
     }
 
-    /// Même titre, à quelques heures d'écart, mais d'autres séries : c'est une autre séance, pas un réimport décalé.
+    /// Same title, a few hours apart, but other sets: it is another session, not a shifted reimport.
     @Test func aShiftedSessionWithOtherSetsIsNew() async throws {
         try await run(csv(push(day: 3)), in: paris)
         let other = [HevyFixtures.row("Développé Couché (Barre)", title: "Push", start: "3 nov. 2026, 12:00",
                                       end: "3 nov. 2026, 13:00", weight: "62.5", reps: "8")]
         let preview = try await importer(in: paris).preview(Data(csv(push(day: 3), other).utf8))
         #expect(preview.duplicateCount == 1 && preview.newWorkouts.count == 1)
-        // Un décalage qui n'est pas celui d'un fuseau (un multiple de 15 min) n'est pas un réimport non plus.
+        // An offset that is not a time zone's (a multiple of 15 min) is not a reimport either.
         let odd = [HevyFixtures.row("Développé Couché (Barre)", title: "Push", start: "3 nov. 2026, 12:07",
                                     end: "3 nov. 2026, 13:07", weight: "60", reps: "8"),
                    HevyFixtures.row("Développé Couché (Barre)", title: "Push", start: "3 nov. 2026, 12:07",
@@ -102,7 +101,7 @@ struct HevyTimeZoneReimportTests {
         #expect(try await importer(in: paris).preview(Data(csv(odd).utf8)).newWorkouts.count == 1)
     }
 
-    /// Un exercice ignoré au premier import (le tapis) manque dans la séance enregistrée : elle reste reconnue.
+    /// An exercise ignored at the first import (the treadmill) is missing in the saved session: it is still recognized.
     @Test func aSessionImportedWithoutItsIgnoredExercisesIsStillRecognised() async throws {
         try await run(HevyFixtures.csv, in: paris)
         let stored = try await workouts.sessions(from: .distantPast, to: .distantFuture)
@@ -110,7 +109,7 @@ struct HevyTimeZoneReimportTests {
         #expect(try await importer(in: montreal).preview(Data(HevyFixtures.csv.utf8)).duplicateCount == 2)
     }
 
-    /// Entre l'aperçu et l'import, la même séance est arrivée d'un appareil d'un autre fuseau : l'import ne la double pas.
+    /// Between the preview and the import, the same session arrived from a device in another time zone: the import does not double it.
     @Test func aStalePreviewSkipsASessionImportedElsewhereMeanwhile() async throws {
         let text = csv(push(day: 3))
         let here = importer(in: paris)

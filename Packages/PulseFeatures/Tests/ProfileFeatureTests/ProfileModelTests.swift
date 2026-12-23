@@ -6,7 +6,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un dépôt de séances en mémoire qui compte les lectures, échoue sur demande et peut suspendre la prochaine lecture.
+/// An in-memory session repository that counts reads, fails on demand and can suspend the next read.
 actor ScriptedWorkouts: WorkoutRepository {
     struct Failure: Error {}
 
@@ -18,7 +18,7 @@ actor ScriptedWorkouts: WorkoutRepository {
 
     func setFailing(_ failing: Bool) { self.failing = failing }
 
-    /// La prochaine lecture attend `releaseGate()`.
+    /// The next read waits for `releaseGate()`.
     func armGate() { gateArmed = true }
     var isSuspended: Bool { gate != nil }
     func releaseGate() {
@@ -44,7 +44,7 @@ actor ScriptedWorkouts: WorkoutRepository {
     }
 }
 
-/// Les données stockées ne servent pas à la page Profil : des doublures muettes.
+/// The stored data is not used by the Profile page: silent fakes.
 struct SilentInspector: StoreInspector {
     func counts() async throws -> [StoreTable: Int] { [:] }
     func cloudAccountStatus() async -> CloudAccountStatus { .unknown }
@@ -67,7 +67,7 @@ enum ProfileTestClock {
         return calendar
     }()
 
-    /// Vendredi 20 novembre 2026, midi.
+    /// Friday, November 20, 2026, noon.
     static let now = date(2026, 11, 20, hour: 12)
 
     static func date(_ year: Int, _ month: Int, _ day: Int, hour: Int = 0) -> Date {
@@ -98,7 +98,7 @@ struct ProfileModelTests {
             refreshHealth: {}, appVersion: "1.0.2 (14)", privacyPolicyURL: nil, calendar: calendar, now: clock)
     }
 
-    /// Le profil de Mathéo, trois séances de musculation cette semaine et une pesée mercredi.
+    /// Matheo's profile, three strength sessions this week and a weigh-in on Wednesday.
     private func seed() async throws {
         let onboarded = ProfileTestClock.date(2026, 11, 2, hour: 9)
         try await profiles.save(UserProfile(firstName: "Mathéo", onboardingCompletedAt: onboarded, createdAt: onboarded,
@@ -117,8 +117,8 @@ struct ProfileModelTests {
         ProfileModel(environment: environment) { _ in }
     }
 
-    /// La ligne « Ton année » : annoncée dès 5 séances dans l'année (ici l'année en cours, faute d'année finie), absente sans
-    /// service du bilan ou sous le seuil.
+    /// The « Ton année » row: announced from 5 sessions in the year (here the current year, as there is no finished year),
+    /// absent without the recap service or under the threshold.
     @Test func theYearReviewRowNeedsFiveSessions() async throws {
         try await seed()
         var withReview = environment
@@ -164,7 +164,7 @@ struct ProfileModelTests {
         let model = model()
         await model.load()
         await workouts.setFailing(true)
-        // Le poids, lui, se lirait : la page ne le prend pas sans le résumé.
+        // The weight, though, would be read: the page does not take it without the summary.
         let weighed = ProfileTestClock.date(2026, 11, 19, hour: 7)
         try await measurements.save(BodyMeasurement(date: weighed, weightKg: 77.0, source: .manual, createdAt: weighed,
                                                     updatedAt: weighed))
@@ -211,7 +211,7 @@ struct ProfileModelTests {
         let model = model()
         await workouts.armGate()
         let first = Task { await model.load() }
-        // Borné : une régression qui ne suspend jamais la lecture doit échouer, pas bloquer la suite.
+        // Bounded: a regression that never suspends the read must fail, not block the suite.
         var polls = 0
         while !(await workouts.isSuspended) {
             polls += 1
@@ -224,7 +224,7 @@ struct ProfileModelTests {
             await Task.yield()
         }
 
-        // Deux demandes pendant la lecture (une pesée, un réglage) : elles rendent la main tout de suite et valent une relecture.
+        // Two requests during the read (a weigh-in, a setting): they return immediately and are worth one reload.
         await model.load()
         await model.load()
         #expect(!model.hasLoaded, "Les appels suivants rendent la main sans lire")
@@ -286,7 +286,7 @@ struct ProfileTextTests {
             == ["Squat", "Développé couché", "Soulevé de terre", "Développé militaire"])
     }
 
-    /// #170 : les levés de base sans record ne complètent le mur que jusqu'à quatre lignes.
+    /// #170: main lifts without a record only fill the wall up to four rows.
     @Test func emptyMainLiftsOnlyFillTheWall() {
         func line(_ id: String) -> StrengthRecordLine {
             StrengthRecordLine(exercise: .content(id: id), name: id, kind: .estimatedOneRepMax, value: 100, weightKg: nil, reps: nil,

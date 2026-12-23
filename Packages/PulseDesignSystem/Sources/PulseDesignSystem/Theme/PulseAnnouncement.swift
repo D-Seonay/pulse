@@ -1,26 +1,26 @@
 import SwiftUI
 
-/// Les annonces VoiceOver : ce qui change à l'écran sans que le focus bouge (une erreur, une fin de repos, un record).
+/// VoiceOver announcements: what changes on screen without the focus moving (an error, the end of a rest, a record).
 public enum PulseAnnouncement {
-    /// La priorité d'une annonce. `low` attend que la parole en cours soit finie et ne coupe rien (la valeur d'une touche
-    /// derrière « Repos terminé ») ; `normal` est le défaut ; `high` coupe la parole en cours (une erreur).
+    /// The priority of an announcement. `low` waits for the current speech to finish and cuts nothing (the value of a key
+    /// behind « Repos terminé »); `normal` is the default; `high` cuts the current speech (an error).
     public enum Priority: Sendable {
         case low
         case normal
         case high
     }
 
-    /// Annonce `text`. Une erreur coupe la parole en cours (priorité haute), le reste attend son tour.
+    /// Announces `text`. An error cuts the current speech (high priority), the rest waits its turn.
     public static func post(_ text: String, isError: Bool = false) {
         post(text, priority: isError ? .high : .normal)
     }
 
-    /// Annonce `text` avec la priorité donnée.
+    /// Announces `text` with the given priority.
     public static func post(_ text: String, priority: Priority) {
         AccessibilityNotification.Announcement(message(text, priority: priority)).post()
     }
 
-    /// Le texte de l'annonce, marqué de sa priorité.
+    /// The text of the announcement, marked with its priority.
     static func message(_ text: String, priority: Priority) -> AttributedString {
         var message = AttributedString(text)
         message.accessibilitySpeechAnnouncementPriority = switch priority {
@@ -31,18 +31,18 @@ public enum PulseAnnouncement {
         return message
     }
 
-    /// Annonce une erreur : priorité haute, la parole en cours est coupée.
+    /// Announces an error: high priority, the current speech is cut.
     public static func postError(_ text: String) {
         post(text, isError: true)
     }
 
-    /// Vrai quand la valeur passe à un texte non vide, différent du précédent.
+    /// True when the value changes to a non-empty text, different from the previous one.
     static func shouldAnnounce(from previous: String?, to current: String?) -> Bool {
         guard let current, !current.isEmpty else { return false }
         return current != previous
     }
 
-    /// Vrai quand `message` est un texte non vide et que `id` n'a pas encore été annoncé.
+    /// True when `message` is a non-empty text and `id` has not been announced yet.
     static func shouldAnnounce(_ message: String?, id: AnyHashable, announced: Set<AnyHashable>) -> Bool {
         guard let message, !message.isEmpty else { return false }
         return !announced.contains(id)
@@ -84,19 +84,19 @@ private struct AnnounceOnceModifier: ViewModifier {
 }
 
 public extension View {
-    /// Annonce `message` quand il passe à un texte non vide, différent du précédent. À utiliser pour une erreur ou un
-    /// résultat qui apparaît sous le focus (`isError` coupe la parole en cours).
+    /// Announces `message` when it changes to a non-empty text, different from the previous one. To use for an error or a
+    /// result that appears under the focus (`isError` cuts the current speech).
     func pulseAnnounce(_ message: String?, isError: Bool = false) -> some View {
         modifier(AnnounceModifier(message: message, isError: isError))
     }
 
-    /// Annonce un message d'erreur dès qu'il apparaît ou change, en priorité haute.
+    /// Announces an error message as soon as it appears or changes, with high priority.
     func pulseAnnounceError(_ message: String?) -> some View {
         pulseAnnounce(message, isError: true)
     }
 
-    /// Annonce `message` une seule fois par `id` (la fin d'un repos, un record) : la même valeur revue ne se répète pas.
-    /// `announcesOnAppear` annonce aussi un message déjà là à l'apparition de la vue (un récap chargé avant qu'elle s'affiche).
+    /// Announces `message` only once per `id` (the end of a rest, a record): the same value seen again is not repeated.
+    /// `announcesOnAppear` also announces a message already there when the view appears (a recap loaded before it is shown).
     func pulseAnnounceOnce(_ message: String?, id: some Hashable, isError: Bool = false,
                            announcesOnAppear: Bool = false) -> some View {
         modifier(AnnounceOnceModifier(message: message, id: AnyHashable(id), isError: isError,

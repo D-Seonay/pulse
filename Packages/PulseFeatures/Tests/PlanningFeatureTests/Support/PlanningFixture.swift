@@ -6,7 +6,7 @@ import PulseDomain
 import PulseServices
 import TrainFeature
 
-/// Calendrier grégorien Europe/Paris en français.
+/// Gregorian calendar for Europe/Paris in French.
 enum PlanningClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -15,13 +15,13 @@ enum PlanningClock {
         return calendar
     }()
 
-    /// Un jour de novembre 2026.
+    /// A day of November 2026.
     static func date(day: Int, hour: Int = 0, minute: Int = 0) -> Date {
         calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute))!
     }
 }
 
-/// Les doublures de l'onglet Planning, le mercredi 18 novembre 2026 à midi : Push Pull Legs, course le jeudi, Push le vendredi.
+/// The fakes of the Planning tab, on Wednesday, November 18, 2026 at noon: Push Pull Legs, run on Thursday, Push on Friday.
 @MainActor
 struct PlanningFixture {
     static let push = RoutineDay(order: 0, name: "Push", kind: .strength)
@@ -35,7 +35,7 @@ struct PlanningFixture {
     let scheduled = InMemoryScheduledDayRepository(calendar: PlanningClock.calendar)
     let tracks = InMemoryRunTrackRepository()
     let environment: PlanningEnvironment
-    /// Le service des photos, sur un dépôt en mémoire ; l'environnement ne le reçoit qu'avec `withPhotos`.
+    /// The photo service, on an in-memory repository; the environment only gets it with `withPhotos`.
     let photos: SessionPhotoService
     let now: Date
     let program: Program

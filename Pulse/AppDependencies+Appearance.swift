@@ -3,10 +3,10 @@ import PulsePersistence
 import WidgetFeature
 
 extension AppDependencies {
-    /// L'apparence retenue au dernier lancement, à montrer avant que le profil ne soit lu : celle que le passage du jour et les
-    /// réglages écrivent dans les préférences du groupe d'apps pour les widgets (`WidgetThemeStore`). Sans elle, un profil en
-    /// sombre s'ouvrait sur un éclair clair (#208). Clair sur un magasin en mémoire et dans le mode disque des tests d'interface,
-    /// qui n'écrivent jamais dans le groupe d'apps ; Clair aussi tant que rien n'y est écrit et après une suppression totale.
+    /// The appearance kept at the last launch, to show before the profile is read: the one the day's pass and the
+    /// settings write into the app group preferences for the widgets (`WidgetThemeStore`). Without it, a dark profile
+    /// opened on a light flash (#208). Light on an in-memory store and in the UI tests' disk mode, which never write to
+    /// the app group; Light also while nothing is written there and after a full deletion.
     var launchAppearance: Appearance {
         guard storeMode != .inMemory, !launch.storeOnDisk else { return .light }
         return WidgetThemeStore.appGroup().readAppearance()

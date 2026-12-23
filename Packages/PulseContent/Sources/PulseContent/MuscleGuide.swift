@@ -1,13 +1,13 @@
 import Foundation
 import PulseDomain
 
-/// Ce qu'il faut savoir d'un muscle : où il se trouve, ce qu'il fait, et comment le cibler. En français et en anglais.
+/// What to know about a muscle: where it is, what it does, and how to target it. In French and in English.
 public struct MuscleGuide: Sendable, Equatable {
-    /// Les parties du muscle et où elles se trouvent.
+    /// The parts of the muscle and where they are.
     public var anatomy: LocalizedText
-    /// Ce qu'il fait, en une phrase : le rôle montré sous son nom dans la fiche d'un exercice.
+    /// What it does, in one sentence: the role shown under its name in an exercise detail screen.
     public var function: LocalizedText
-    /// Deux conseils pour le cibler.
+    /// Two tips to target it.
     public var tips: LocalizedList
 
     public init(anatomy: LocalizedText, function: LocalizedText, tips: LocalizedList) {
@@ -18,7 +18,7 @@ public struct MuscleGuide: Sendable, Equatable {
 }
 
 extension Muscle {
-    /// La fiche du muscle.
+    /// The muscle's detail screen.
     public var guide: MuscleGuide {
         MuscleGuide.all[self] ?? MuscleGuide(anatomy: LocalizedText(fr: ""), function: LocalizedText(fr: ""),
                                              tips: LocalizedList(fr: []))

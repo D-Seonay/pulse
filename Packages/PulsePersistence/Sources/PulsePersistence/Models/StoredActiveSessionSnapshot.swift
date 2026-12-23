@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// La séance en cours, locale seulement (spec M2 §5.4).
+/// The session in progress, local only (spec M2 §5.4).
 @Model
 public final class StoredActiveSessionSnapshot {
     public var id: UUID = UUID()

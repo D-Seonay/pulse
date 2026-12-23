@@ -3,7 +3,7 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// Des séances en mémoire pour les aperçus : une séance Hevy en septembre, une séance Hevy et une séance Pulse abandonnée en octobre.
+/// In-memory sessions for previews: a Hevy session in September, a Hevy session and an abandoned Pulse session in October.
 @MainActor
 enum HistoryPreviewSupport {
     static func environment(withSessions: Bool = true) async -> TrainEnvironment {
@@ -60,13 +60,13 @@ enum HistoryPreviewSupport {
             updatedAt: date)
     }
 
-    /// Un identifiant fixe par séance, pour que l'aperçu du détail retrouve la même séance.
+    /// A fixed identifier per session, so that the detail preview finds the same session again.
     private static func stableID(month: Int, day: Int) -> UUID {
         UUID(uuidString: String(format: "00000000-0000-0000-0000-%012d", month * 100 + day)) ?? UUID()
     }
 }
 
-/// Affiche la feuille « Modifier » de la séance Hevy « Push » de l'aperçu.
+/// Shows the « Modifier » sheet of the Hevy session « Push » of the preview.
 struct SessionCorrectionPreviewHost: View {
     @State private var model: SessionDetailModel?
 
@@ -89,7 +89,7 @@ struct SessionCorrectionPreviewHost: View {
     }
 }
 
-/// Affiche l'historique en mémoire dans une pile où toucher une séance ouvre son détail.
+/// Shows the in-memory history in a stack where tapping a session opens its detail.
 struct HistoryPreviewHost: View {
     var withSessions = true
     @State private var environment: TrainEnvironment?
@@ -112,7 +112,7 @@ struct HistoryPreviewHost: View {
     }
 }
 
-/// Affiche le détail de la séance Hevy « Push » de l'aperçu.
+/// Shows the detail of the Hevy session « Push » of the preview.
 struct SessionDetailPreviewHost: View {
     @State private var model: SessionDetailModel?
 

@@ -6,27 +6,27 @@ import PulseServices
 import RunFeature
 import SwiftData
 
-// MARK: - Course
+// MARK: - Run
 
 extension AppDependencies {
-    /// Les adaptateurs de la course, qui changent entre l'app réelle, les modes des tests d'interface et les tests.
+    /// The run adapters, which differ between the real app, the UI test modes and the tests.
     struct RunAdapters {
         var recorder: any RunWorkoutRecording
-        /// Le même objet que `recorder` dans l'app réelle avec Apple Santé ; `nil` sinon.
+        /// The same object as `recorder` in the real app with Apple Health; `nil` otherwise.
         var healthSession: HealthKitRunRecorder?
         var location: any RunLocationTracking
         var announcer: any RunAnnouncing
         var activity: any RunActivityControlling
         var reminders: any RunReminderScheduling
 
-        /// Sans séance HealthKit (Apple Santé absent, scénario de lancement), la course n'écrit rien dans Santé.
+        /// Without a HealthKit session (no Apple Health, launch scenario), the run writes nothing to Health.
         static func live(healthSession: HealthKitRunRecorder?, reminders: any RunReminderScheduling) -> RunAdapters {
             RunAdapters(recorder: healthSession ?? StubRunWorkoutRecorder(access: .unavailable, grantedOnRequest: .unavailable),
                         healthSession: healthSession, location: CoreLocationRunTracker(), announcer: SpeechRunAnnouncer(),
                         activity: RunActivityController(), reminders: reminders)
         }
 
-        /// Aucune localisation, voix, Live Activity, notification ni écriture Santé réelles.
+        /// No real location, voice, Live Activity, notification or Health write.
         static var stubs: RunAdapters {
             RunAdapters(recorder: StubRunWorkoutRecorder(access: .unavailable, grantedOnRequest: .unavailable),
                         healthSession: nil, location: StubRunLocationTracker(), announcer: StubRunAnnouncer(),
@@ -34,23 +34,23 @@ extension AppDependencies {
         }
     }
 
-    /// La course de l'app, assemblée une fois au lancement.
+    /// The app's run, assembled once at launch.
     struct RunDependencies: Sendable {
-        /// Le seul chemin vers la course en cours : l'écran de course, le bandeau « Reprendre la course » et les boutons de la
-        /// Live Activity de course.
+        /// The only path to the run in progress: the run screen, the « Reprendre la course » banner and the run Live Activity
+        /// buttons.
         let service: RunSessionService
-        /// Les tracés des courses Pulse, synchronisés : le récap et le détail d'une séance les lisent.
+        /// The Pulse run tracks, synced: the recap and the session detail screen read them.
         let tracks: any RunTrackRepository
-        /// Les annonces vocales, dans la suite de préférences que la suppression totale vide.
+        /// The voice announcements, in the preferences suite that the full deletion clears.
         let preferences: any RunPreferencesStore
-        /// Les meilleurs segments des courses Pulse (records 5 km, 10 km, semi), en local dans la suite de préférences.
+        /// The best efforts of Pulse runs (5 km, 10 km, half marathon records), local in the preferences suite.
         let bestEfforts: any RunBestEffortStore
-        /// La séance HealthKit de la course, que `AppDelegate` charge de reprendre celle que le système a gardée après un crash ;
-        /// `nil` sans Apple Santé, avec un scénario de lancement, en mode mémoire et dans les tests.
+        /// The run's HealthKit session, which `AppDelegate` has resume the one the system kept after a crash;
+        /// `nil` without Apple Health, with a launch scenario, in memory mode and in tests.
         let healthSession: HealthKitRunRecorder?
 
-        /// `workouts` masque les doublons de la montre : une course Pulse enregistrée garde en magasin la FC du direct.
-        /// `bestEfforts` : le cache des meilleurs segments, partagé avec le passage du jour.
+        /// `workouts` hides the watch duplicates: a recorded Pulse run keeps the live HR in the store.
+        /// `bestEfforts`: the best efforts cache, shared with the day's pass.
         init(_ wiring: Wiring, container: ModelContainer, workouts: any WorkoutRepository, profiles: any ProfileRepository,
              bestEfforts: any RunBestEffortStore) {
             let adapters = wiring.run

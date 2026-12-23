@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// La barre de charge d'entraînement (ratio 7 j / 28 j) en rangée de points, la même dans l'app (`LoadGauge`) et dans les
-/// widgets : creux en sous-charge, pleins dans la zone optimale, gris en vigilance, du signal dans le risque. Les points déjà
-/// parcourus s'allument et un anneau détouré marque le ratio. Éteints, les points du risque restent gris : le signal ne
-/// s'allume que si le ratio entre dans le risque.
+/// The training load bar (7 d / 28 d ratio) as a row of dots, the same in the app (`LoadGauge`) and in the widgets: hollow
+/// when under-loaded, filled in the optimal zone, gray in caution, the signal color in risk. The dots already passed light
+/// up and an outlined ring marks the ratio. When unlit, the risk dots stay gray: the signal only lights up if the ratio
+/// enters the risk zone.
 ///
-/// Avec `pulseMonochrome` (widget teinté, transparent, en veille), tout s'écrit à l'encre du premier plan : l'anneau, le point et
-/// le carré distinguent sous-charge, zone optimale et risque, une opacité plus basse la vigilance.
+/// With `pulseMonochrome` (tinted, clear or standby widget), everything is drawn in the foreground ink: the ring, the dot
+/// and the square tell under-load, optimal zone and risk apart, a lower opacity marks caution.
 public struct LoadGaugeBar: View {
-    /// Les zones de `LoadGaugeGeometry.zoneBounds`, dans l'ordre de la barre.
+    /// The zones of `LoadGaugeGeometry.zoneBounds`, in the order of the bar.
     enum Zone: Int, CaseIterable, Sendable {
         case underTraining
         case optimal
@@ -16,7 +16,7 @@ public struct LoadGaugeBar: View {
         case risk
     }
 
-    /// La forme d'un point de la barre.
+    /// The shape of a dot of the bar.
     enum DotShape: Sendable, Equatable {
         case ring
         case disc
@@ -28,7 +28,7 @@ public struct LoadGaugeBar: View {
     private let markerDiameter: CGFloat
     @Environment(\.pulseMonochrome) private var isMonochrome
 
-    /// `ratio` à `nil` : pas encore de ratio, la barre reste éteinte et sans repère. `markerDiameter` donne aussi sa hauteur.
+    /// `ratio` at `nil`: no ratio yet, the bar stays unlit and without a marker. `markerDiameter` also gives its height.
     public init(ratio: Double?, dotCount: Int = 34, markerDiameter: CGFloat = 20) {
         self.ratio = ratio
         self.dotCount = max(dotCount, 1)
@@ -37,7 +37,7 @@ public struct LoadGaugeBar: View {
 
     public var body: some View {
         Canvas { context, size in
-            // Un calque à part : le repère y découpe les points sans percer ce qui est posé sous la barre.
+            // A separate layer: the marker cuts out the dots there without punching through what sits under the bar.
             context.drawLayer { layer in
                 drawDots(in: &layer, size: size)
                 if let position {
@@ -49,7 +49,7 @@ public struct LoadGaugeBar: View {
         .accessibilityHidden(true)
     }
 
-    /// La place du ratio sur la barre, entre 0 et 1 ; `nil` sans ratio.
+    /// The position of the ratio on the bar, between 0 and 1; `nil` without a ratio.
     private var position: Double? {
         ratio.map { LoadGaugeGeometry.fraction(ratio: $0) }
     }
@@ -78,8 +78,8 @@ public struct LoadGaugeBar: View {
         }
     }
 
-    /// Le repère : un disque découpé dans les points (le fond de la carte passe au travers, quel qu'il soit), un anneau et un
-    /// cœur plein à l'encre.
+    /// The marker: a disc cut out of the dots (the card background shows through, whatever it is), a ring and a filled core
+    /// in ink.
     private func drawMarker(at position: Double, in context: inout GraphicsContext, size: CGSize) {
         let radius = markerDiameter / 2
         let midX = min(max(size.width * position, radius), size.width - radius)
@@ -94,16 +94,16 @@ public struct LoadGaugeBar: View {
         context.fill(Path(ellipseIn: marker.insetBy(dx: core, dy: core)), with: ink)
     }
 
-    // MARK: Règles
+    // MARK: Rules
 
-    /// La zone où tombe un point, d'après sa place sur la barre (0…1).
+    /// The zone where a dot falls, from its position on the bar (0…1).
     nonisolated static func zone(for fraction: Double) -> Zone {
         let bounds = LoadGaugeGeometry.zoneBounds
         let index = (1..<bounds.count).first { fraction < bounds[$0] }.map { $0 - 1 } ?? Zone.allCases.count - 1
         return Zone(rawValue: index) ?? .risk
     }
 
-    /// Un anneau en sous-charge, un point ailleurs ; en monochrome, un carré dans le risque, que la couleur ne dit plus.
+    /// A ring when under-loaded, a dot elsewhere; in monochrome, a square in risk, which color no longer says.
     nonisolated static func shape(for zone: Zone, monochrome: Bool) -> DotShape {
         switch zone {
         case .underTraining: .ring
@@ -112,7 +112,7 @@ public struct LoadGaugeBar: View {
         }
     }
 
-    /// L'encre d'un point en couleur pleine. Le signal seulement pour un point du risque allumé.
+    /// The ink of a dot in full color. The signal only for a lit risk dot.
     nonisolated static func color(for zone: Zone, lit: Bool) -> Color {
         switch zone {
         case .underTraining: PulsePalette.text2
@@ -122,8 +122,8 @@ public struct LoadGaugeBar: View {
         }
     }
 
-    /// L'opacité d'un point : pleine une fois parcouru, pâle au-delà. En monochrome, la vigilance reste en retrait de la zone
-    /// optimale, comme son gris en couleur.
+    /// The opacity of a dot: full once passed, pale beyond. In monochrome, caution stays set back from the optimal zone, like
+    /// its gray in color.
     nonisolated static func opacity(for zone: Zone, lit: Bool, monochrome: Bool) -> Double {
         switch zone {
         case .underTraining: lit ? 0.9 : 0.45

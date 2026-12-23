@@ -3,8 +3,8 @@ import PackageDescription
 
 let package = Package(
     name: "PulseRecoveryEngine",
-    // Reste "fr" : la langue de secours (anglais) vient de l'app, que les modules suivent. Les clés françaises sans valeur
-    // explicite ne produisent pas de fr.lproj ; en "en", un iPhone en français lirait ces textes en anglais.
+    // Stays "fr": the fallback language (English) comes from the app, which the modules follow. French keys without an explicit
+    // value do not produce an fr.lproj; with "en", an iPhone in French would read these texts in English.
     defaultLocalization: "fr",
     platforms: [.iOS(.v26), .macOS(.v15)],
     products: [

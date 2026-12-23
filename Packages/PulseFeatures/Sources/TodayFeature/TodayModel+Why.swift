@@ -3,13 +3,13 @@ import PulseDomain
 import PulseServices
 
 extension TodayModel {
-    /// L'allure cible de la course de la carte, que l'écran « Pourquoi » explique ; `nil` hors d'une carte de course.
+    /// The target pace of the run on the card, which the « Pourquoi » screen explains; `nil` outside a run card.
     var cardPaceTarget: RunPaceTarget? {
         if case .run(let card) = card { card.launch.paceTarget } else { nil }
     }
 
-    /// Pousse l'écran « Pourquoi » : la carte du score, et le raccourci Siri « Voir pourquoi ». Sans effet tant qu'il n'y a pas
-    /// de score du jour à expliquer.
+    /// Pushes the « Pourquoi » screen: the score card, and the Siri shortcut « Voir pourquoi ». No effect while there is no
+    /// score for the day to explain.
     public func openWhy() {
         guard why != nil else { return }
         isShowingWhy = true
@@ -23,13 +23,13 @@ extension TodayModel {
         environment.analytics.track(.recoveryScoreViewed)
     }
 
-    /// Referme l'écran « Pourquoi » : un lien du widget ou du contrôle ramène à l'accueil lui-même.
+    /// Closes the « Pourquoi » screen: a widget or control link brings back to Today itself.
     public func closeWhy() {
         isShowingWhy = false
     }
 
-    /// « Rétablir la séance d'origine » quand la séance ajustée est celle du jour, « Revenir à l'ajustée » sinon ; puis revient
-    /// à l'accueil, qui montre la séance choisie.
+    /// « Rétablir la séance d'origine » when the adjusted session is today's, « Revenir à l'ajustée » otherwise; then returns
+    /// to Today, which shows the chosen session.
     func toggleOriginalSessionFromWhy() async {
         await chooseOriginalSession(session?.status == .adjusted)
         isShowingWhy = false

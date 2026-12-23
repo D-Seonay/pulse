@@ -1,19 +1,18 @@
 import Foundation
 import PulseDomain
 
-/// L'heure habituelle de réveil : la médiane des réveils des 14 dernières nuits, semaine et week-end à part. Pure, et jamais
-/// enregistrée : recalculée depuis le cache local d'Apple Santé, elle ne quitte pas l'iPhone (frontière M8). Une nuit est
-/// rattachée au jour de son réveil, avant midi : pas besoin du cadran qui commence à midi, des minutes après minuit suffisent.
+/// The habitual wake time: the median of the wake times of the last 14 nights, weekdays and weekends apart. Pure, and never
+/// stored: recomputed from the local Apple Health cache, it never leaves the iPhone (M8 boundary). A night is attached to the day
+/// of its wake-up, before noon: no need for the clock that starts at noon, minutes after midnight are enough.
 public enum HabitualWake {
-    /// Sous ce nombre de nuits, un groupe (semaine ou week-end) prend la médiane de toutes les nuits.
+    /// Under this number of nights, a group (weekday or weekend) takes the median of all nights.
     public static let groupMinimumNights = 3
-    /// Sous ce nombre de nuits en tout, pas d'heure habituelle.
+    /// Under this number of nights in total, no habitual time.
     public static let minimumNights = 5
     private static let roundingMinutes = 5
 
-    /// La médiane, arrondie à 5 minutes, des réveils du groupe demandé (week-end : samedi et dimanche, d'après le jour du réveil) ;
-    /// un groupe de moins de `groupMinimumNights` nuits prend la médiane de toutes les nuits, qui en demande `minimumNights` ;
-    /// sinon `nil`.
+    /// The median, rounded to 5 minutes, of the wake times of the requested group (weekend: Saturday and Sunday, by wake-up day); a
+    /// group of fewer than `groupMinimumNights` nights takes the median of all nights, which needs `minimumNights`; otherwise `nil`.
     public static func minutes(wokeUp: [Date], weekend: Bool, calendar: Calendar) -> Int? {
         let all = wokeUp.map { (date: $0, minutes: clockMinutes($0, calendar: calendar)) }
         let group = all.filter { isWeekend($0.date, calendar: calendar) == weekend }.map(\.minutes)

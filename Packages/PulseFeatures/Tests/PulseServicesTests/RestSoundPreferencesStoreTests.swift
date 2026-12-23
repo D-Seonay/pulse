@@ -46,7 +46,7 @@ struct RestSoundPreferencesStoreTests {
         #expect(!memory.recordSound)
     }
 
-    /// La notification de fin de repos lit son son à la racine du paquet de l'app, par son nom de fichier.
+    /// The rest-end notification plays its sound from the root of the app bundle, by its file name.
     @Test func soundFilesAreCafFiles() {
         #expect(PulseSound.restEnd.fileName == "pulse-rest-end.caf")
         #expect(PulseSound.restTick.fileName == "pulse-rest-tick.caf")

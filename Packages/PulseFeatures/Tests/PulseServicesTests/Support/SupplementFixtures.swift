@@ -2,7 +2,7 @@ import Foundation
 import PulseDomain
 import PulseServices
 
-/// Compléments, prises et séances pour les tests des compléments ; le 20 novembre 2026 est un vendredi.
+/// Supplements, intakes and sessions for the supplement tests; November 20, 2026 is a Friday.
 enum SupplementFixtures {
     static let created = TestClock.date("2026-10-01T08:00")
 
@@ -34,7 +34,7 @@ enum SupplementFixtures {
                            calendar: TestClock.calendar)
     }
 
-    /// Un programme Push Pull Legs Push Pull du lundi au vendredi.
+    /// A Push Pull Legs Push Pull program from Monday to Friday.
     static func program() -> Program {
         let push = RoutineDay(order: 0, name: "Push", kind: .strength)
         let pull = RoutineDay(order: 1, name: "Pull", kind: .strength)

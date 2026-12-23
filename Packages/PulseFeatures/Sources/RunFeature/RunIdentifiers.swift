@@ -1,4 +1,4 @@
-/// Les identifiants d'accessibilité des éléments de la course que les tests d'interface lisent.
+/// The accessibility identifiers of the run elements that the UI tests read.
 public enum RunIdentifiers {
     public static let startButton = "run.start"
     public static let cancelButton = "run.cancel"

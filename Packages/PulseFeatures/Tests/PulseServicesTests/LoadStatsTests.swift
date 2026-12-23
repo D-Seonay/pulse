@@ -22,8 +22,8 @@ struct LoadStatsTests {
             distanceMeters: distance, estimatedRPE: isStrength ? nil : rpe, createdAt: start, updatedAt: start)
     }
 
-    /// Cinq semaines : une séance de musculation (60 min, RPE 7) tous les deux jours, une course de 45 min (RPE 6) il y a 3 jours
-    /// et un vélo de 60 min (RPE 8) il y a 12 jours.
+    /// Five weeks: a strength session (60 min, RPE 7) every two days, a 45 min run (RPE 6) 3 days ago
+    /// and a 60 min bike ride (RPE 8) 12 days ago.
     private var fiveWeeks: [WorkoutSession] {
         let strength = stride(from: 0, through: 34, by: 2).map { session(daysAgo: $0, tonnage: 1_000) }
         return strength + [
@@ -32,7 +32,7 @@ struct LoadStatsTests {
         ]
     }
 
-    /// Une séance par jour sur les `days` derniers jours, jour courant compris : ratio 1 dès le 28e jour.
+    /// One session per day over the last `days` days, current day included: ratio 1 from day 28.
     private func daily(days: Int, minutes: Double = 60, rpe: Double = 5, except skipped: Range<Int> = 0..<0) -> [WorkoutSession] {
         (0..<days).filter { !skipped.contains($0) }.map { session(daysAgo: $0, minutes: minutes, rpe: rpe) }
     }
@@ -52,8 +52,8 @@ struct LoadStatsTests {
         #expect(result.today == expected)
     }
 
-    /// Des courses importées d'Apple Santé, plus anciennes que l'onboarding, n'ouvrent pas le ratio : les Stats comptent les
-    /// 28 jours depuis le même début d'historique que l'accueil.
+    /// Runs imported from Apple Health, older than onboarding, do not open the ratio: Stats counts the 28 days from the same
+    /// history start as the Today tab.
     @Test func importedRunsDoNotOpenTheRatio() {
         let runs = [50, 40, 30, 20].map { session(daysAgo: $0, kind: .run, minutes: 45, rpe: 6, distance: 8_000) }
         let result = stats(runs + daily(days: 10), historyDays: 10)
@@ -117,7 +117,7 @@ struct LoadStatsTests {
 
     @Test func totals() {
         let result = stats(fiveWeeks, historyDays: 40, period: .month)
-        // Les séances de musculation des jours 0, 2, …, 28 sont dans les 30 jours.
+        // The strength sessions of days 0, 2, …, 28 are within the 30 days.
         let strengthCount = 15
         let strengthLoad = Double(strengthCount) * 60 * 7
         let total = strengthLoad + 45 * 6 + 60 * 5
@@ -133,8 +133,8 @@ struct LoadStatsTests {
         #expect(result.totals.totalLoad == total)
     }
 
-    /// Une séance comptée sans durée calculable garde son tonnage, sa distance et sa place dans le nombre de séances ; seuls les
-    /// minutes et la charge l'ignorent.
+    /// A session counted with no computable duration keeps its tonnage, its distance and its place in the session count; only the
+    /// minutes and the load ignore it.
     @Test func sessionsWithoutDurationStillCount() {
         func noDuration(daysAgo: Int, kind: SessionKind, status: SessionStatus, tonnage: Double, distance: Double?) -> WorkoutSession {
             let start = day(daysAgo).addingTimeInterval(7 * 3_600)
@@ -155,9 +155,9 @@ struct LoadStatsTests {
         #expect(result.totals.strengthShare == 1)
     }
 
-    /// La première semaine d'une période qui commence en milieu de semaine compte ses séances d'avant la période.
+    /// The first week of a period that starts mid-week counts its sessions from before the period.
     @Test func firstWeeklyBarCoversItsWholeWeek() throws {
-        // Le mois commence le jeudi 22 octobre : la barre du lundi 19 octobre reprend la séance du 20, hors période.
+        // The month starts on Thursday, October 22: the bar of Monday, October 19 includes the session of the 20th, outside the period.
         let monday = TestClock.date("2026-10-19T00:00")
         let before = session(daysAgo: 31)
         #expect(before.startedAt == day(31).addingTimeInterval(7 * 3_600))
@@ -167,7 +167,7 @@ struct LoadStatsTests {
         #expect(first.start == monday)
         #expect(first.strength == 60 * 7)
         #expect(result.totals.sessions == 0)
-        // Les totaux de charge, eux, ignorent la séance d'avant la période.
+        // The load totals, however, ignore the session from before the period.
         #expect(result.totals.totalLoad == 0)
     }
 
@@ -191,7 +191,7 @@ struct LoadStatsTests {
     }
 
     @Test func optimalRatioForTwoWeeks() {
-        // Ratio 1 dès le 28e jour d'historique : 42 jours d'historique donnent 15 jours d'affilée dans la zone.
+        // Ratio 1 from history day 28: 42 days of history give 15 days in a row in the zone.
         #expect(stats(daily(days: 42), historyDays: 42).verdict == .optimal(weeks: 2))
     }
 
@@ -200,7 +200,7 @@ struct LoadStatsTests {
     }
 
     @Test func elevatedForThreeDays() {
-        // Quatre grosses journées : la première fait monter le ratio sans le sortir de la zone, les trois suivantes le dépassent.
+        // Four heavy days: the first one raises the ratio without leaving the zone, the next three exceed it.
         let high = (0..<4).map { session(daysAgo: $0, minutes: 120, rpe: 10) }
         let result = stats(daily(days: 60, except: 0..<4) + high, historyDays: 60)
         #expect(result.verdict == .elevated(days: 3))

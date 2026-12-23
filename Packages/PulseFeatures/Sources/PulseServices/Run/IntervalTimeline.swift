@@ -1,14 +1,14 @@
 import Foundation
 import PulseDomain
 
-/// Un bloc du fractionné tel qu'il est couru : son rang dans `IntervalWorkout.blocks`, son début et, une fois terminé, sa fin,
-/// en temps en mouvement et en distance cumulée.
+/// An intervals block as it is run: its index in `IntervalWorkout.blocks`, its start and, once finished, its end,
+/// in moving time and in cumulative distance.
 public struct IntervalSpan: Sendable, Equatable {
     public var index: Int
     public var block: IntervalBlock
     public var startSeconds: Double
     public var startMeters: Double
-    /// `nil` tant que le bloc est en cours.
+    /// `nil` while the block is in progress.
     public var endSeconds: Double?
     public var endMeters: Double?
 
@@ -23,53 +23,53 @@ public struct IntervalSpan: Sendable, Equatable {
     }
 }
 
-/// Où en est un fractionné à un instant de la course : les blocs déjà courus, celui en cours (`nil` une fois terminé) et la
-/// distance à cet instant.
+/// Where an intervals workout stands at a moment of the run: the blocks already run, the current one (`nil` once finished) and
+/// the distance at that moment.
 public struct IntervalProgress: Sendable, Equatable {
     public var blocks: [IntervalBlock]
     public var repetitions: Int
-    /// Les blocs commencés, dans l'ordre ; le dernier est ouvert tant que le fractionné n'est pas terminé.
+    /// The blocks started, in order; the last one is open until the intervals workout is finished.
     public var spans: [IntervalSpan]
-    /// La distance cumulée à l'instant du calcul ; 0 sans point.
+    /// The cumulative distance at the moment of the computation; 0 with no point.
     public var distanceMeters: Double
-    /// Faux sans aucun point retenu : la distance d'un bloc n'est pas connue.
+    /// False with no point kept: the distance of a block is not known.
     public var hasDistance: Bool
-    /// L'instant en mouvement du calcul.
+    /// The moving time of the computation.
     public var lastSeconds: Double
 
     public var blockCount: Int { blocks.count }
 
-    /// Le bloc en cours ; `nil` une fois le dernier bloc terminé.
+    /// The current block; `nil` once the last block is finished.
     public var current: IntervalSpan? {
         spans.last.flatMap { $0.endSeconds == nil ? $0 : nil }
     }
 
     public var isFinished: Bool { current == nil }
 
-    /// Le bloc qui suit celui en cours ; `nil` pour le dernier bloc ou une fois terminé.
+    /// The block after the current one; `nil` for the last block or once finished.
     public var next: IntervalBlock? {
         guard let current, blocks.indices.contains(current.index + 1) else { return nil }
         return blocks[current.index + 1]
     }
 
-    /// La distance couverte dans `span` : jusqu'à sa fin, ou jusqu'à maintenant pour le bloc en cours.
+    /// The distance covered in `span`: up to its end, or up to now for the current block.
     public func coveredMeters(of span: IntervalSpan) -> Double {
         max(0, (span.endMeters ?? distanceMeters) - span.startMeters)
     }
 
-    /// Ce qu'il reste du bloc en cours s'il se mesure en distance ; `nil` sans distance connue ou pour un bloc en temps.
+    /// What is left of the current block if it is measured in distance; `nil` with no known distance or for a timed block.
     public var remainingMeters: Double? {
         guard let current, case .meters(let meters) = current.block.length, hasDistance else { return nil }
         return max(0, Double(meters) - coveredMeters(of: current))
     }
 
-    /// Ce qu'il reste du bloc en cours à l'instant en mouvement `movingSeconds`, s'il se mesure en temps.
+    /// What is left of the current block at the moving time `movingSeconds`, if it is measured in time.
     public func remainingSeconds(at movingSeconds: Double) -> Double? {
         guard let current, case .seconds(let seconds) = current.block.length else { return nil }
         return max(0, current.startSeconds + Double(seconds) - movingSeconds)
     }
 
-    /// Les efforts commencés, l'effort en cours compris, avec leur temps et leur distance (`nil` sans distance).
+    /// The efforts started, the current effort included, with their time and distance (`nil` with no distance).
     public func efforts(hasDistance: Bool) -> [RunIntervalEffort] {
         spans.filter { $0.block.kind == .effort }.compactMap { span in
             let end = span.endSeconds ?? lastSeconds
@@ -79,8 +79,8 @@ public struct IntervalProgress: Sendable, Equatable {
         }
     }
 
-    /// L'allure de l'effort qui vient de finir, juste avant le bloc en cours (ou en dernier, une fois terminé) ; `nil` si ce
-    /// n'était pas un effort ou sans distance.
+    /// The pace of the effort that just finished, right before the current block (or last, once finished); `nil` if it
+    /// was not an effort or with no distance.
     public var finishedEffortPace: Int? {
         let finished = current == nil ? spans.last : spans.dropLast().last
         guard hasDistance, let last = finished, last.block.kind == .effort, let end = last.endSeconds else { return nil }
@@ -89,14 +89,14 @@ public struct IntervalProgress: Sendable, Equatable {
     }
 }
 
-/// Fait avancer un fractionné bloc par bloc. Pur calcul : le bloc en cours ne dépend que du fractionné, des points (temps en
-/// mouvement et distance cumulée), des gestes « Bloc suivant » (chacun avec son bloc) et du temps en mouvement. Il se recalcule
-/// donc à l'identique après un crash, depuis le brouillon, et une pause le fige, puisque ni le temps en mouvement ni la distance
-/// n'avancent.
+/// Moves an intervals workout forward block by block. Pure computation: the current block depends only on the workout, the points (moving
+/// time and cumulative distance), the « Bloc suivant » taps (each with its block) and the moving time. It is
+/// recomputed identically after a crash, from the draft, and a pause freezes it, since neither the moving time nor the distance
+/// moves.
 public enum IntervalTimeline {
-    /// Un bloc en temps se termine à sa durée ; un bloc en distance quand la distance cumulée atteint son début plus sa longueur
-    /// (instant interpolé entre deux points) ; l'un comme l'autre au premier geste « Bloc suivant » qui le vise, fait après son
-    /// début et avant sa fin. Un bloc se termine à l'instant où sa fin est atteinte : le suivant commence là.
+    /// A timed block ends at its duration; a distance block when the cumulative distance reaches its start plus its length
+    /// (moment interpolated between two points); either one at the first « Bloc suivant » tap that targets it, made after its
+    /// start and before its end. A block ends at the moment its end is reached: the next one starts there.
     public static func progress(of workout: IntervalWorkout, samples: [RunSegmentSample], skips: [RunIntervalSkip],
                                 movingSeconds: Double) -> IntervalProgress {
         let blocks = workout.blocks
@@ -123,10 +123,10 @@ public enum IntervalTimeline {
                                 lastSeconds: movingSeconds)
     }
 
-    /// L'instant du premier geste qui termine le bloc `index`, commencé à `start` et fini de lui-même à `natural` (`nil` tant que
-    /// sa distance n'est pas couverte) ; `nil` sans geste pour lui. Un geste ne compte que fait après le début du bloc et avant
-    /// sa fin : touché juste après la fin d'un bloc (écran en retard d'une seconde, point GPS horodaté avant le geste), il ne
-    /// termine pas le bloc suivant. Un geste sans bloc, d'un ancien brouillon, vise le bloc en cours à son instant.
+    /// The moment of the first tap that ends block `index`, started at `start` and finished by itself at `natural` (`nil` while
+    /// its distance is not covered); `nil` with no tap for it. A tap only counts if made after the start of the block and before
+    /// its end: tapped just after the end of a block (screen one second late, GPS point timestamped before the tap), it does not
+    /// end the next block. A tap without a block, from an old draft, targets the current block at its moment.
     private static func skipEnd(of index: Int, start: Double, natural: Double?, skips: [RunIntervalSkip],
                                 movingSeconds: Double) -> Double? {
         skips.filter { skip in
@@ -136,11 +136,11 @@ public enum IntervalTimeline {
     }
 }
 
-/// La distance cumulée en fonction du temps en mouvement, interpolée entre les points retenus.
+/// The cumulative distance as a function of moving time, interpolated between the points kept.
 private struct DistanceTimeline {
     let samples: [RunSegmentSample]
 
-    /// La distance à l'instant `seconds` : 0 avant le premier point, la dernière distance après le dernier.
+    /// The distance at moment `seconds`: 0 before the first point, the last distance after the last one.
     func meters(at seconds: Double) -> Double {
         guard let upper = samples.firstIndex(where: { $0.seconds >= seconds }) else { return samples.last?.meters ?? 0 }
         guard upper > 0 else { return samples[upper].seconds == seconds ? samples[upper].meters : 0 }
@@ -150,7 +150,7 @@ private struct DistanceTimeline {
         return low.meters + (seconds - low.seconds) / (high.seconds - low.seconds) * (high.meters - low.meters)
     }
 
-    /// L'instant où la distance atteint `meters` ; `nil` si elle n'y est pas encore.
+    /// The moment when the distance reaches `meters`; `nil` if it is not there yet.
     func seconds(reaching meters: Double) -> Double? {
         guard let upper = samples.firstIndex(where: { $0.meters >= meters }) else { return nil }
         guard upper > 0 else { return samples[upper].seconds }

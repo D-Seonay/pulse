@@ -2,15 +2,15 @@ import Foundation
 import PulseDomain
 import Synchronization
 
-/// La fenêtre, en jours, sur laquelle la dernière lecture d'Apple Santé a réussi pour chaque type. Quand `WorkoutHistory` lit une
-/// fenêtre plus large, l'ancre de lecture ne suffit plus : il faut relire une fois en entier.
+/// The window, in days, over which the last Apple Health read succeeded for each type. When `WorkoutHistory` reads a
+/// wider window, the read anchor is no longer enough: a full reread is needed once.
 public protocol HealthReadWindowStore: Sendable {
     func days(for kind: HealthSampleKind) -> Int?
     func save(days: Int, for kind: HealthSampleKind)
 }
 
-/// Fenêtres gardées dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
-/// Les clés vivent dans le domaine de la suite, que la suppression totale vide en entier.
+/// Windows kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
+/// The keys live in the suite's domain, which the full deletion empties entirely.
 public final class UserDefaultsHealthReadWindowStore: HealthReadWindowStore {
     private let suiteName: String?
 
@@ -35,7 +35,7 @@ public final class UserDefaultsHealthReadWindowStore: HealthReadWindowStore {
     }
 }
 
-/// Fenêtres en mémoire, pour les tests et les aperçus.
+/// Windows in memory, for tests and previews.
 public final class InMemoryHealthReadWindowStore: HealthReadWindowStore {
     private let stored = Mutex<[HealthSampleKind: Int]>([:])
 

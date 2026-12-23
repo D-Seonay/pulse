@@ -4,7 +4,7 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Les dépôts en mémoire d'un test de `StatsService`.
+/// The in-memory repositories of a `StatsService` test.
 struct StatsRepositories: Sendable {
     let profiles = InMemoryProfileRepository()
     let programs = InMemoryProgramRepository()
@@ -15,7 +15,7 @@ struct StatsRepositories: Sendable {
     let runEfforts = InMemoryRunBestEffortStore()
     let exerciseSettings = InMemoryExerciseSettingsRepository()
 
-    /// `settings` remplace le dépôt des réglages d'exercice, par exemple pour des doublons ou une lecture qui échoue.
+    /// `settings` replaces the exercise settings repository, for example for duplicates or a read that fails.
     func service(now: Date = StatsFixtures.now, settings: (any ExerciseSettingsRepository)? = nil) -> StatsService {
         StatsService(profiles: profiles, programs: programs, workouts: workouts, recoveries: recoveries, records: records,
                      userExercises: userExercises, library: .bundled, calendar: TestClock.calendar, now: { now },
@@ -31,7 +31,7 @@ extension StatsRepositories {
     }
 }
 
-/// Un exercice d'une séance type : la charge de départ et son gain par semaine.
+/// An exercise of a typical session: the starting load and its gain per week.
 struct StatsLift {
     var id: String
     var name: String
@@ -40,19 +40,19 @@ struct StatsLift {
     var reps: Int
 }
 
-/// Vingt semaines d'entraînement qui finissent le vendredi 20 novembre 2026 : PPL lundi, mardi, mercredi, Push jeudi, course
-/// le samedi avec fréquence cardiaque, un vélo par mois, une semaine manquée (la 12e), 8 séances de musculation importées de
-/// Hevy au début (les semaines 1 et 2), un score par nuit avec des trous.
+/// Twenty weeks of training ending on Friday, November 20, 2026: PPL Monday, Tuesday, Wednesday, Push Thursday, run
+/// on Saturday with heart rate, a bike ride per month, one missed week (the 12th), 8 strength sessions imported from
+/// Hevy at the start (weeks 1 and 2), one score per night with gaps.
 ///
-/// L'objectif hebdomadaire du programme est de 4 : les semaines 1 à 11 réussissent, la 12e est manquée, les semaines 13 à 20
-/// réussissent (la semaine en cours dès le jeudi). La meilleure série (11 semaines, 1 à 11) diffère donc de la série en cours (8).
+/// The program's weekly target is 4: weeks 1 to 11 succeed, the 12th is missed, weeks 13 to 20
+/// succeed (the current week as of Thursday). The best streak (11 weeks, 1 to 11) thus differs from the current streak (8).
 enum StatsFixtures {
     static let now = TestClock.date("2026-11-20T12:00")
     static let weeks = 20
-    /// Le programme : 4 séances de musculation par semaine, la course du samedi en plus.
+    /// The program: 4 strength sessions per week, plus the Saturday run.
     static let weeklyTarget = 4
     static let missedWeek = 12
-    /// Les musculations des semaines 1 et 2 viennent de Hevy : 8 séances.
+    /// The strength sessions of weeks 1 and 2 come from Hevy: 8 sessions.
     static let hevyWeeks = 2
 
     private static var calendar: Calendar { TestClock.calendar }
@@ -76,7 +76,7 @@ enum StatsFixtures {
         StatsLift(id: "standing-calf-raise-machine", name: "Mollets debout", startKg: 60, weeklyKg: 1, reps: 12)
     ]
 
-    /// Le lundi de la semaine `week` (1 à `weeks`), à minuit ; la dernière est la semaine du 16 novembre.
+    /// The Monday of week `week` (1 to `weeks`), at midnight; the last one is the week of November 16.
     static func monday(ofWeek week: Int) -> Date {
         let current = WeekSchedule.weekStart(of: now, calendar: calendar)
         return calendar.date(byAdding: .weekOfYear, value: week - weeks, to: current) ?? current
@@ -87,9 +87,9 @@ enum StatsFixtures {
         return calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day) ?? day
     }
 
-    // MARK: - Séances
+    // MARK: - Sessions
 
-    /// 20 séries : 1 d'échauffement et 4 de travail pour le premier exercice, 5 de travail pour chacun des trois autres.
+    /// 20 sets: 1 warm-up and 4 working sets for the first exercise, 5 working sets for each of the other three.
     static func strengthSession(_ lifts: [StatsLift], title: String, start: Date, week: Int, source: SessionSource = .pulse,
                                 programID: UUID? = nil) -> WorkoutSession {
         var sets: [WorkoutSet] = []
@@ -113,7 +113,7 @@ enum StatsFixtures {
                               durationMinutes: 60, sets: sets, createdAt: start, updatedAt: start)
     }
 
-    /// Une course d'environ 8 km en 45 minutes, avec la fréquence cardiaque moyenne d'Apple Santé.
+    /// A run of about 8 km in 45 minutes, with the average heart rate from Apple Health.
     static func run(start: Date) -> WorkoutSession {
         WorkoutSession(startedAt: start, endedAt: start.addingTimeInterval(2_700), kind: .run, source: .appleHealth,
                        status: .completed, title: "Course", durationMinutes: 45, distanceMeters: 8_000, averageHeartRate: 152,
@@ -149,7 +149,7 @@ enum StatsFixtures {
 
     // MARK: - Scores
 
-    /// Un score par nuit depuis le lundi de la première semaine : une nuit sur 10 absente, une sur 15 estimée par check-in.
+    /// One score per night since the Monday of the first week: one night in 10 missing, one in 15 estimated from the check-in.
     static func recoveries() -> [DailyRecovery] {
         let first = monday(ofWeek: 1)
         let nights = calendar.dateComponents([.day], from: first, to: calendar.startOfDay(for: now)).day ?? 0
@@ -169,7 +169,7 @@ enum StatsFixtures {
         }
     }
 
-    // MARK: - Dépôts
+    // MARK: - Repositories
 
     static func program() -> Program {
         let created = monday(ofWeek: 1)
@@ -182,12 +182,12 @@ enum StatsFixtures {
                        createdAt: created, updatedAt: created)
     }
 
-    /// Les dépôts remplis : le programme actif, les séances, les scores et les records recalculés par `RecordBook`.
+    /// The filled repositories: the active program, the sessions, the scores and the records recomputed by `RecordBook`.
     static func twentyWeeks() async throws -> StatsRepositories {
         let repositories = StatsRepositories()
         let program = program()
         try await repositories.programs.save(program)
-        // L'onboarding vient après la première séance importée : l'historique démarre à la première séance, la semaine 1.
+        // Onboarding comes after the first imported session: the history starts at the first session, week 1.
         let onboarded = monday(ofWeek: 3)
         try await repositories.profiles.save(UserProfile(restWeekdays: [.friday, .sunday], onboardingCompletedAt: onboarded,
                                                          activeProgramID: program.id))

@@ -4,15 +4,15 @@ import PulseDesignSystem
 import PulseDomain
 import PulseServices
 
-/// La pesée ouverte dans la feuille : une nouvelle (`measurementID` nul) ou une saisie manuelle à modifier.
+/// The weigh-in open in the sheet: a new one (`measurementID` nil) or a manual entry to edit.
 public struct WeighInDraft: Identifiable, Equatable {
     public let id: UUID
     public var measurementID: UUID?
-    /// Le poids tapé, virgule ou point.
+    /// The typed weight, comma or point.
     public var weightText: String
     public var date: Date
-    /// Le poids stocké qui a rempli le champ : relu tel quel (même texte), il est gardé, pour qu'une pesée en livres rouverte et
-    /// réenregistrée ne passe pas de 80 kg à 80,01 kg.
+    /// The stored weight that filled the field: read back as is (same text), it is kept, so that a weigh-in in pounds reopened
+    /// and saved again does not go from 80 kg to 80.01 kg.
     public var originalWeightKg: Double?
 
     public init(id: UUID = UUID(), measurementID: UUID? = nil, weightText: String = "", date: Date,
@@ -24,13 +24,13 @@ public struct WeighInDraft: Identifiable, Equatable {
         self.originalWeightKg = originalWeightKg
     }
 
-    /// Le poids tapé dans l'unité de l'app, ramené en kilos : « 78,4 » ou « 78.4 », espaces autour ignorés ; `nil` vide ou
-    /// illisible.
+    /// The typed weight in the app's unit, converted to kilos: « 78,4 » or « 78.4 », surrounding spaces ignored; `nil` if empty
+    /// or unreadable.
     var weightKg: Double? {
         weightKg(units: .current)
     }
 
-    /// Le poids tapé dans l'unité `units`, ramené en kilos.
+    /// The typed weight in the `units` unit, converted to kilos.
     func weightKg(units: PulseUnits) -> Double? {
         if let originalWeightKg, weightText == ProfileUnits.weightText(kilograms: originalWeightKg, units: units) {
             return originalWeightKg
@@ -39,19 +39,19 @@ public struct WeighInDraft: Identifiable, Equatable {
     }
 }
 
-/// L'état de l'écran Poids (spec M7 §14) : la tendance, les mesures de l'année et la feuille de pesée. Toutes les écritures
-/// passent par `BodyService` ; après chacune, `onChanged` recharge la page Profil.
+/// The state of the Weight screen (spec M7 §14): the trend, the year's measurements and the weigh-in sheet. All writes go
+/// through `BodyService`; after each one, `onChanged` reloads the Profile page.
 @MainActor
 @Observable
 public final class WeightModel {
     public private(set) var overview: BodyOverview?
-    /// Les erreurs de l'écran : lecture, suppression.
+    /// The screen's errors: reading, deletion.
     public private(set) var errorMessage: String?
-    /// Un échec de l'écran de plus (lecture, suppression) : la même erreur revue est annoncée à nouveau.
+    /// One more screen failure (reading, deletion): the same error seen again is announced again.
     public private(set) var failureCount = 0
-    /// Un échec de la feuille de plus : le poids refusé deux fois de suite est annoncé deux fois.
+    /// One more sheet failure: a weight rejected twice in a row is announced twice.
     public private(set) var editorFailureCount = 0
-    /// Les erreurs de la feuille (poids refusé, date à venir, écriture ratée), affichées dans la feuille.
+    /// The sheet's errors (rejected weight, future date, failed write), shown in the sheet.
     public private(set) var editorError: String?
     public private(set) var hasLoaded = false
     public private(set) var isSaving = false
@@ -65,12 +65,12 @@ public final class WeightModel {
         self.onChanged = onChanged
     }
 
-    /// « Entre un poids entre 20 et 400 kilos. », ou les bornes en livres quand l'app est en livres.
+    /// « Entre un poids entre 20 et 400 kilos. », or the bounds in pounds when the app is in pounds.
     static var invalidWeightMessage: String {
         ProfileUnits.invalidWeightMessage(units: .current)
     }
 
-    /// Relit les pesées. Une lecture qui échoue garde l'affichage précédent et le dit.
+    /// Reloads the weigh-ins. A read that fails keeps the previous display and says so.
     public func load() async {
         do {
             overview = try await environment.body.overview()
@@ -82,8 +82,8 @@ public final class WeightModel {
         hasLoaded = true
     }
 
-    /// Ouvre la feuille sur une pesée datée de maintenant, préremplie du dernier poids mesuré : le poids bouge peu d'une pesée à
-    /// l'autre. Vide sans pesée.
+    /// Opens the sheet on a weigh-in dated now, prefilled with the last measured weight: weight changes little from one
+    /// weigh-in to the next. Empty with no weigh-in.
     public func startNew() {
         editorError = nil
         let last = overview?.measurements.lazy.compactMap(\.weightKg).first
@@ -91,7 +91,7 @@ public final class WeightModel {
                               date: environment.now(), originalWeightKg: last)
     }
 
-    /// Ouvre la feuille sur une saisie manuelle ; une mesure Apple Santé ne se modifie pas.
+    /// Opens the sheet on a manual entry; an Apple Health measurement is not edited.
     public func edit(_ measurement: BodyMeasurement) {
         guard measurement.source == .manual, let weight = measurement.weightKg else { return }
         editorError = nil
@@ -100,20 +100,20 @@ public final class WeightModel {
                               originalWeightKg: weight)
     }
 
-    /// Ferme la feuille sans enregistrer ; son message part avec elle.
+    /// Closes the sheet without saving; its message goes with it.
     public func closeEditor() {
         editor = nil
         editorError = nil
     }
 
-    /// La feuille a fini de disparaître (« Annuler », balayage, enregistrement) : son message part, sauf si une nouvelle pesée
-    /// s'est ouverte pendant l'animation.
+    /// The sheet has finished disappearing (« Annuler », swipe, save): its message goes, unless a new weigh-in opened during the
+    /// animation.
     public func editorDismissed() {
         if editor == nil { editorError = nil }
     }
 
-    /// Enregistre la feuille. Un poids hors de 20 à 400 kg (tapé dans l'unité de l'app) ou illisible, une date à venir ou une
-    /// écriture ratée gardent la feuille ouverte avec son message.
+    /// Saves the sheet. A weight outside 20 to 400 kg (typed in the app's unit) or unreadable, a future date or a failed write
+    /// keep the sheet open with its message.
     public func save() async {
         guard let draft = editor, !isSaving else { return }
         guard let weight = draft.weightKg, BodyService.weightRange.contains(weight) else {
@@ -150,14 +150,14 @@ public final class WeightModel {
         await onChanged()
     }
 
-    /// Le poids visé tapé dans l'unité de l'app : « 75 » ou « 165,5 » ; un champ vide retire l'objectif. Un poids hors de 20 à
-    /// 400 kg ou illisible, ou une écriture ratée, garde l'objectif d'avant et le dit. Rend le texte du champ après l'écriture.
+    /// The target weight typed in the app's unit: « 75 » or « 165,5 »; an empty field removes the goal. A weight outside 20 to
+    /// 400 kg or unreadable, or a failed write, keeps the previous goal and says so. Returns the field text after the write.
     public func commitTarget(_ text: String) async -> String {
         let units = PulseUnits.current
         let stored = overview?.targetWeightKg
         let storedText = ProfileText.goalFieldText(stored, units: units)
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        // Le texte du poids enregistré, relu tel quel : rien n'est écrit, pour qu'un objectif en livres ne dérive pas.
+        // The saved weight text, read back as is: nothing is written, so that a goal in pounds does not drift.
         guard trimmed != storedText else { return storedText }
         let kilograms: Double?
         if trimmed.isEmpty {
@@ -180,7 +180,7 @@ public final class WeightModel {
         return ProfileText.goalFieldText(overview?.targetWeightKg, units: units)
     }
 
-    /// Supprime une saisie manuelle ; une mesure Apple Santé reste (c'est Apple Santé qui l'efface).
+    /// Deletes a manual entry; an Apple Health measurement stays (Apple Health is what erases it).
     public func delete(_ measurement: BodyMeasurement) async {
         guard measurement.source == .manual else { return }
         do {

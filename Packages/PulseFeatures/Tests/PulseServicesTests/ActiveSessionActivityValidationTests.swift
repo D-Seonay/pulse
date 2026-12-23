@@ -3,8 +3,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// « Valider » de la Live Activity : la série suivante affichée se coche avec sa proposition, la séance réagit comme à la coche
-/// de l'écran de séance, et une activité en retard sur la séance ne coche rien.
+/// « Valider » of the Live Activity: the next set shown is checked off with its suggestion, the session reacts as it does to the
+/// check on the live session screen, and an activity behind the session checks nothing.
 struct ActiveSessionActivityValidationTests {
     private typealias Fix = LiveFixtures
     private let fixture = ActiveSessionFixture()
@@ -25,7 +25,7 @@ struct ActiveSessionActivityValidationTests {
         let set = validated.exercises[0].sets[0]
         #expect(set.completedAt == fixture.clock.now)
         #expect(set.weightKg == proposed.weightKg && set.reps == proposed.reps)
-        // Comme la coche de l'écran : le repos de l'exercice, sa notification, et l'activité qui avance.
+        // Like the check on the screen: the exercise rest, its notification, and the activity that moves forward.
         #expect(validated.rest == LiveRest(startedAt: fixture.clock.now, endsAt: fixture.clock.now.addingTimeInterval(165),
                                            exerciseID: bench.id))
         #expect(await fixture.notifier.scheduled.map(\.message.body) == ["Développé couché à la barre, série 2 : 70 kg × 5"])
@@ -39,7 +39,7 @@ struct ActiveSessionActivityValidationTests {
         let bench = session.exercises[0]
         _ = try await service.validateFromActivity(set: bench.sets[0].id)
         let states = await fixture.activity.states.count
-        // Un second appui sur la même série, ou une série qui n'est pas la suivante : rien ne bouge.
+        // A second tap on the same set, or on a set that is not the next one: nothing moves.
         #expect(try await service.validateFromActivity(set: bench.sets[0].id) == nil)
         #expect(try await service.validateFromActivity(set: session.exercises[1].sets[0].id) == nil)
         #expect(try await fixture.stored()?.doneWorkingSets == 1)
@@ -47,14 +47,14 @@ struct ActiveSessionActivityValidationTests {
     }
 
     @Test func aSetWithoutItsLoadIsNotOffered() async throws {
-        // Sans historique, le développé couché n'a pas de charge proposée : l'app ouvrirait le clavier.
+        // With no history, the bench press has no suggested load: the app would open the keyboard.
         let service = fixture.makeService()
         let session = try await service.start(Fix.launch(Fix.day([Fix.exercise(Fix.bench, order: 0)]), nil))
         let bench = session.exercises[0]
         #expect(session.activityValidation == nil)
         #expect(await fixture.activity.states.last?.nextSetID == nil)
         #expect(try await service.validateFromActivity(set: bench.sets[0].id) == nil)
-        // Une charge saisie dans l'app rend la série validable depuis l'activité.
+        // A load entered in the app makes the set validatable from the activity.
         _ = try await service.apply(.edit(exercise: bench.id, set: bench.sets[0].id, weightKg: 60))
         #expect(await fixture.activity.states.last?.nextSetID == bench.sets[0].id)
         #expect(try await service.validateFromActivity(set: bench.sets[0].id)?.exercises[0].sets[0].weightKg == 60)

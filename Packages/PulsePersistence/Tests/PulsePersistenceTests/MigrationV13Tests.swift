@@ -4,8 +4,8 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Un magasin V12 avec un profil d'avant l'apparence : à l'ouverture en V13, le profil reste, se relit en clair (le papier qu'il
-/// avait), puis accepte une autre apparence.
+/// A V12 store with a profile from before the appearance setting: on opening in V13, the profile stays, reads back as light (the paper it
+/// had), then accepts another appearance.
 @Test func v12StoreOpensAsV13WithALightProfile() async throws {
     let directory = try makeStoreDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -39,7 +39,7 @@ private func makeStoreDirectory() throws -> URL {
     return directory
 }
 
-/// Ouvre un conteneur sans plan de migration sur `synced.store` et `local.store` de `directory`, pour une version figée.
+/// Opens a container with no migration plan on `synced.store` and `local.store` of `directory`, for a frozen version.
 private func makeFrozenContainer(_ version: any VersionedSchema.Type, synced: [any PersistentModel.Type],
                                  local: [any PersistentModel.Type], in directory: URL) throws -> ModelContainer {
     let configurations = [

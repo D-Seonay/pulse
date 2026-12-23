@@ -4,10 +4,10 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// Une page des Paramètres : les réglages d'un sujet, dans une liste stylée comme l'écran Poids et l'éditeur de programme.
-/// Chaque réglage s'écrit dès qu'il change (les champs de texte à la validation ou quand ils perdent le focus) ; un réglage
-/// refusé affiche son message en tête de la page, la liste y remonte pour qu'il se voie, et l'écran revient à la valeur stockée.
-/// Le modèle est celui du sommaire : rien n'est relu en ouvrant la page.
+/// A Settings page: the settings of one topic, in a list styled like the Weight screen and the program editor.
+/// Each setting is written as soon as it changes (text fields on validation or when they lose focus); a refused setting
+/// shows its message at the top of the page, the list scrolls up to it so it is seen, and the screen goes back to the stored value.
+/// The model is the index's: nothing is read again when the page opens.
 struct SettingsPageView: View {
     let page: SettingsPage
     let model: SettingsModel
@@ -21,8 +21,8 @@ struct SettingsPageView: View {
             list
                 .scrollContentBackground(.hidden)
                 .scrollDismissesKeyboard(.interactively)
-                // Un réglage refusé se règle souvent loin en bas : la liste remonte jusqu'à son message.
-                // Le message vient d'être inséré : on attend le tour suivant, que sa ligne existe, avant d'y remonter.
+                // A refused setting is often set far down: the list scrolls up to its message.
+                // The message was just inserted: wait for the next turn, so that its row exists, before scrolling up to it.
                 .onChange(of: model.failureCount) {
                     Task { @MainActor in
                         PulseMotion.perform(.default, reduceMotion: reduceMotion) { proxy.scrollTo(Self.errorID, anchor: .top) }
@@ -32,18 +32,18 @@ struct SettingsPageView: View {
         .pulseScreenBackground(aura: 0.5)
         .navigationTitle(page.title)
         .pulseInlineTitle()
-        // Le message d'une autre page, ou d'une visite précédente, ne suit pas ici ; celui de cette page ne reste pas au sommaire.
+        // The message of another page, or of a previous visit, does not carry here; this page's does not stay on the index.
         .onAppear {
             model.dismissError()
             model.environment.analytics.track(.settingsPageScreen(page.rawValue))
         }
         .onDisappear { model.dismissError() }
         .task {
-            // L'accès à Apple Santé peut avoir été demandé ailleurs (Diagnostic, bannière du check-in) depuis l'ouverture.
+            // Access to Apple Health may have been requested elsewhere (Diagnostic, check-in banner) since the page opened.
             if page == .health { await model.refreshHealthState() }
         }
         .onChange(of: scenePhase) { _, phase in
-            // Au retour des réglages d'iOS, le message sur les notifications suit.
+            // On return from the iOS settings, the message about notifications follows.
             if phase == .active, page == .notifications { Task { await model.refreshNotificationStatus() } }
         }
     }
@@ -66,7 +66,7 @@ struct SettingsPageView: View {
         }
     }
 
-    /// Les sections de la page, dans l'ordre de `SettingsPage.settings`.
+    /// The page's sections, in the order of `SettingsPage.settings`.
     @ViewBuilder
     private func sections(_ profile: UserProfile) -> some View {
         switch page {
@@ -90,7 +90,7 @@ struct SettingsPageView: View {
         }
     }
 
-    /// Les pages du groupe « Entraînement ».
+    /// The pages of the « Entraînement » group.
     @ViewBuilder
     private func trainingSections(_ profile: UserProfile) -> some View {
         switch page {

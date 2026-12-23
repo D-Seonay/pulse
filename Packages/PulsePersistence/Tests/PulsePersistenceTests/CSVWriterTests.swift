@@ -49,7 +49,7 @@ import Testing
                             createdAt: Fixed.t0, updatedAt: Fixed.t0)]
     let tables = CSVTables.tables(from: doc, timeZone: TimeZone(identifier: "Europe/Paris") ?? .current)
     let runTracks = try #require(tables[.runTracks])
-    // Une distance absente reste une case vide : chaque valeur garde le rang de son effort.
+    // A missing distance stays an empty cell: each value keeps the rank of its effort.
     #expect(runTracks.rows.first?[3] == "1|2|3" && runTracks.rows.first?[4] == "92|95.5|90"
         && runTracks.rows.first?[5] == "400||401")
     let days = try #require(tables[.routineDays])
@@ -87,7 +87,7 @@ import Testing
     #expect(CSVTables.readme(for: doc).contains("workout_sets.csv"))
 }
 
-/// Le bloc d'un programme (#247) sort en deux colonnes ; sans bloc, elles restent vides.
+/// A program's block (#247) comes out in two columns; without a block, they stay empty.
 @Test func programsCarryTheirBlock() throws {
     var doc = ExportDocument.empty(exportedAt: Fixed.t0, appVersion: "1.0 (1)", schemaVersion: 18, contentVersion: "1.0.0", locale: "fr_FR")
     var blocked = Sample.program(days: 1)
@@ -100,8 +100,8 @@ import Testing
     #expect(programs.rows.map { [$0[weeks], $0[start]] } == [["6", "2026-12-14"], [nil, nil]])
 }
 
-/// Issue #269 : en anglais, l'en-tête et les descriptions du README sont traduits ; les noms de fichiers et de colonnes ne
-/// changent pas (tableurs et scripts).
+/// Issue #269: in English, the README header and descriptions are translated; file and column names do not
+/// change (spreadsheets and scripts).
 @Test func csvReadmeFollowsTheAppLanguageButNotTheColumns() {
     let doc = ExportDocument.empty(exportedAt: Fixed.t0, appVersion: "1.0 (1)", schemaVersion: 1, contentVersion: "1.0.0", locale: "en_US")
     let timeZone = TimeZone(identifier: "Europe/Paris") ?? .current

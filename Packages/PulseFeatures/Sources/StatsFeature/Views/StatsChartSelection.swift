@@ -3,9 +3,9 @@ import PulseDesignSystem
 import SwiftUI
 
 extension View {
-    /// Toucher ou glisser sur un graphique à axe de dates trace une règle verticale sur la marque la plus proche et écrit sa
-    /// date et ses valeurs au-dessus ; relâcher les masque. `reading` lit la marque la plus proche d'une date
-    /// (`StatsChartReadings`). Rien ne s'anime : la règle suit le doigt, avec ou sans « Réduire les animations ».
+    /// Touching or dragging on a chart with a date axis draws a vertical rule on the nearest mark and writes its date and values
+    /// above it; releasing hides them. `reading` reads the nearest mark to a date (`StatsChartReadings`). Nothing animates: the
+    /// rule follows the finger, with or without « Réduire les animations ».
     func statsChartSelection(_ reading: @escaping (Date) -> StatsChartReading?) -> some View {
         modifier(StatsChartSelectionModifier(reading: reading))
     }
@@ -28,23 +28,23 @@ private struct StatsChartSelectionModifier: ViewModifier {
                                              width: geometry.size.width)
                     }
                 }
-                // L'annotation double les marques et le descripteur que VoiceOver lit déjà : elle est tue, et le doigt passe.
+                // The annotation duplicates the marks and the descriptor VoiceOver already reads: it is silenced, touches pass through.
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }
             .sensoryFeedback(.selection, trigger: current?.date) { _, new in new != nil }
             .onChange(of: current?.date) { previous, _ in
                 guard let current else { return }
-                // Un premier point choisi : le geste est connu, l'astuce du graphique ne se montre plus (issue #100).
+                // A first point is chosen: the gesture is known, so the chart tip no longer shows (issue #100).
                 if previous == nil { StatsTips.performed(.selectChart) }
-                // Glisser sous VoiceOver (double touche maintenue) dit la marque atteinte.
+                // Dragging under VoiceOver (double tap and hold) speaks the mark reached.
                 guard voiceOverEnabled else { return }
                 PulseAnnouncement.post(current.spoken)
             }
     }
 }
 
-/// La règle sur toute la hauteur du tracé et l'annotation en haut, du côté où elle a le plus de place.
+/// The rule spans the full height of the plot and the annotation sits at the top, on the side with the most room.
 private struct StatsSelectionMarker: View {
     let reading: StatsChartReading
     let plot: CGRect
@@ -67,7 +67,7 @@ private struct StatsSelectionMarker: View {
     }
 }
 
-/// La date, puis une valeur par ligne, sur une étiquette de papier cernée d'un filet.
+/// The date, then one value per line, on a paper label outlined with a hairline.
 private struct StatsSelectionLabel: View {
     let reading: StatsChartReading
 

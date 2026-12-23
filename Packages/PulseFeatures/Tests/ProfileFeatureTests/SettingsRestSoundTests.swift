@@ -2,7 +2,7 @@
 import PulseServices
 import Testing
 
-// « Son de fin de repos » et « Bips 3-2-1 » (#186) : des réglages par appareil, écrits dans leur magasin.
+// « Son de fin de repos » and « Bips 3-2-1 » (#186): per-device settings, written in their store.
 extension SettingsModelTests {
     @Test func restSoundTogglesWriteThePreferences() async throws {
         _ = try await storeProfile()

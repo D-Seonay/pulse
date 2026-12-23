@@ -2,8 +2,8 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Les douleurs signalées en cours d'année (#245). Une suppression marque la ligne (`deletedAt`), comme les autres modèles
-/// synchronisés. Deux appareils qui modifient le même épisode hors ligne : le dernier enregistré l'emporte (CloudKit).
+/// Pain reported during the year (#245). A deletion marks the row (`deletedAt`), like the other synced models. Two devices
+/// editing the same episode offline: the last one saved wins (CloudKit).
 @ModelActor
 public actor SwiftDataPainEpisodeRepository: PainEpisodeRepository {
     public func episodes() throws -> [PainEpisode] {

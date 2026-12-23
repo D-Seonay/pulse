@@ -1,17 +1,17 @@
 import PulseDomain
 
-/// Ce que l'écran du jour affiche : la veille avant 4 h, un score, ou le check-in à faire.
+/// What the Today screen shows: yesterday before 04:00, a score, or the check-in to do.
 public enum TodayScore: Sendable, Equatable {
-    /// Avant 4 h, le jour n'a pas commencé : on garde le score de la veille, s'il existe.
+    /// Before 04:00, the day has not started: yesterday's score is kept, if it exists.
     case beforeDayStart(yesterday: DailyRecovery?)
     case scored(DailyRecovery)
-    /// Les données ne suffisent pas ; `missing` liste les facteurs absents.
+    /// The data is not enough; `missing` lists the absent factors.
     case needsCheckIn(missing: [Factor])
 }
 
 public enum DailyScoreError: Error, Equatable {
-    /// Le score du jour est figé : il n'accepte plus de check-in.
+    /// The score of the day is frozen: it no longer accepts a check-in.
     case frozen
-    /// Aucun score aujourd'hui : il n'y a pas de séance ajustée à garder ou à quitter.
+    /// No score today: there is no adjusted session to keep or leave.
     case noScoreToday
 }

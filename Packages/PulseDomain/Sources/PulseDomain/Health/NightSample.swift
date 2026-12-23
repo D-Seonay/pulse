@@ -1,7 +1,7 @@
 import Foundation
 
-/// Résumé du sommeil d'une nuit. Les minutes par phase sont nulles quand la source ne fournit pas de phases ; sinon profond,
-/// léger, paradoxal et sans phase s'additionnent à `asleepMinutes`, et `awakeMinutes` compte l'éveil du bloc principal.
+/// Summary of a night's sleep. Minutes per stage are zero when the source gives no stages; otherwise deep, light, REM and no
+/// stage add up to `asleepMinutes`, and `awakeMinutes` counts the awake time of the main block.
 public struct SleepSummary: Sendable, Equatable, Codable {
     public var asleepMinutes: Int
     public var deepMinutes: Int?
@@ -21,26 +21,26 @@ public struct SleepSummary: Sendable, Equatable, Codable {
     }
 }
 
-/// D'où vient la FC de repos d'une nuit.
+/// Where a night's resting heart rate comes from.
 public enum RestingHeartRateSource: String, Sendable, Equatable, Codable {
-    /// La fréquence cardiaque la plus basse du bloc de sommeil principal (5e centile des mesures endormies).
+    /// The lowest heart rate of the main sleep block (5th percentile of the asleep measurements).
     case overnightLowest
-    /// L'échantillon « FC au repos » d'Apple Santé le plus proche du réveil, faute d'assez de mesures pendant le sommeil.
+    /// The Apple Health « FC au repos » sample closest to waking, for lack of enough measurements during sleep.
     case appleNearWake
 }
 
-/// Les mesures d'une nuit, rattachées au jour de réveil (`day` = minuit local du jour de réveil).
+/// A night's measurements, attached to the wake-up day (`day` = local midnight of the wake-up day).
 public struct NightSample: Sendable, Equatable, Codable {
     public var day: Date
     public var sdnnMs: Double?
-    /// Le nombre de mesures SDNN moyennées dans `sdnnMs` ; `nil` quand il n'est pas connu (fixtures).
+    /// The number of SDNN measurements averaged in `sdnnMs`; `nil` when unknown (fixtures).
     public var sdnnSampleCount: Int?
     public var restingHeartRate: Double?
-    /// D'où vient `restingHeartRate` ; `nil` quand il n'est pas connu (fixtures).
+    /// Where `restingHeartRate` comes from; `nil` when unknown (fixtures).
     public var restingHeartRateSource: RestingHeartRateSource?
-    /// L'échantillon Apple « FC au repos » le plus proche du réveil, gardé même quand `restingHeartRate` est la FC la plus basse
-    /// de la nuit : une nuit sans assez de mesures se compare alors à des valeurs Apple, jamais à des minima nocturnes.
-    /// Recalculé à chaque agrégation, jamais enregistré.
+    /// The Apple « FC au repos » sample closest to waking, kept even when `restingHeartRate` is the lowest heart rate of the
+    /// night: a night without enough measurements is then compared to Apple values, never to night minimums.
+    /// Recomputed at each aggregation, never stored.
     public var appleRestingHeartRate: Double?
     public var sleep: SleepSummary?
 

@@ -7,7 +7,7 @@ import PulseTestSupport
 import Testing
 @testable import TrainFeature
 
-/// Un dépôt de profil illisible.
+/// An unreadable profile repository.
 private actor UnreadableProfileRepository: ProfileRepository {
     enum Failure: Error { case unreadable }
 
@@ -19,7 +19,7 @@ private actor UnreadableProfileRepository: ProfileRepository {
     }
 }
 
-/// PPL : Push lundi et jeudi, Pull mardi et vendredi, Legs mercredi ; `run` ajoute un footing le samedi.
+/// PPL: Push on Monday and Thursday, Pull on Tuesday and Friday, Legs on Wednesday; `run` adds a jog on Saturday.
 func pplProgram(withRun run: Bool = false) -> Program {
     func strength(_ order: Int, _ name: String, _ exerciseID: String) -> RoutineDay {
         RoutineDay(order: order, name: name, kind: .strength, exercises: [
@@ -50,7 +50,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     #expect(model.routines[1].weekdays == [.tuesday, .friday])
     #expect(model.routines[2].weekdays == [.wednesday])
     #expect(model.routines[0].exerciseCount == 2)
-    // 6 séries : 6 × 45 s d'effort, 3 × 120 s et 2 × 90 s de repos (aucun après la dernière série) = 810 s, soit 15 min.
+    // 6 sets: 6 × 45 s of effort, 3 × 120 s and 2 × 90 s of rest (none after the last set) = 810 s, so 15 min.
     #expect(model.routines[0].estimatedMinutes == 15)
     #expect(model.today?.status == .adjusted)
     #expect(model.today?.originalDay?.name == "Push")
@@ -110,7 +110,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     #expect(model.today == nil)
     #expect(!model.showsNoRoutine)
 }
-/// Une écriture arrivée pendant une lecture (import, séance supprimée) : la relecture demandée a lieu après elle (#207).
+/// A write that arrives during a read (import, deleted session): the requested re-read happens after it (#207).
 @MainActor @Test func trainModelRefreshDuringARefreshRereadsAfterIt() async throws {
     let profiles = GatedProfileRepository(base: InMemoryProfileRepository())
     let fixture = TrainFixture(profiles: profiles)
@@ -122,7 +122,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
         return
     }
 
-    // La lecture en cours a lu « aucun profil » ; le programme devient actif avant qu'elle ne finisse.
+    // The read in progress read « aucun profil »; the program becomes active before it finishes.
     let program = pplProgram()
     try await fixture.activate(program)
     await model.refresh()
@@ -139,7 +139,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let fixture = TrainFixture()
     try await fixture.profiles.save(UserProfile(onboardingCompletedAt: fixture.now, createdAt: fixture.now, updatedAt: fixture.now))
     let model = TrainModel(environment: fixture.environment)
-    // Avant la première lecture, rien ne dit qu'il n'y a pas de programme.
+    // Before the first read, nothing says there is no program.
     #expect(!model.hasLoaded && !model.showsNoRoutine)
     await model.refresh()
     #expect(model.hasLoaded && model.showsNoRoutine)
@@ -148,7 +148,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     #expect(model.runSubtitle == "Aucune course au programme")
 }
 
-/// Un programme actif encore sans routine ne se dit pas « aucun programme actif » : le texte dit comment créer la première.
+/// An active program with no routine yet is not reported as « aucun programme actif »: the text says how to create the first one.
 @MainActor @Test func trainModelTellsAnEmptyProgramFromNoProgram() async throws {
     let fixture = TrainFixture()
     let created = TrainClock.date(day: 1, hour: 9)
@@ -172,7 +172,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     #expect(model.runSubtitle.hasSuffix(" · prévue samedi"))
 }
 
-/// Samedi et dimanche sont des jours de repos : la tuile annonce la prochaine séance, Push le lundi.
+/// Saturday and Sunday are rest days: the tile announces the next session, Push on Monday.
 @MainActor @Test func trainModelNamesTheNextSessionOnARestDay() async throws {
     let saturday = TrainFixture(now: TrainClock.date(day: 7, hour: 9))
     try await saturday.activate(pplProgram())
@@ -186,7 +186,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let next = TrainModel(environment: sunday.environment)
     await next.refresh()
     #expect(next.strengthSubtitle == "Repos · prochaine : Push, demain")
-    // #168 : sous le titre « Repos » du Planning, la ligne ne répète pas « Repos ».
+    // #168: under the « Repos » title in Planning, the line does not repeat « Repos ».
     #expect(model.restSubtitle == "Prochaine séance : Push, lundi")
     #expect(next.restSubtitle == "Prochaine séance : Push, demain")
 }

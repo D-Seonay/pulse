@@ -3,12 +3,12 @@ import PulseDomain
 @testable import PulseRecoveryEngine
 import Testing
 
-/// Ligne de base VFC robuste (#115), dette de sommeil (#117), FC de repos nocturne (#118) et ressenti du matin (#119).
+/// Robust HRV baseline (#115), sleep debt (#117), nighttime resting heart rate (#118) and morning feeling (#119).
 @Suite struct RecoveryInsightTests {
     let calculator = RecoveryCalculator(calendar: TestCalendar.paris)
     let day = TestCalendar.day(2026, 11, 20)
 
-    /// 14 nuits à 8 h de sommeil (pas de dette), SDNN 48 à 52 ms mesurée 4 fois, FC repos 50 la plus basse de la nuit.
+    /// 14 nights at 8 h of sleep (no debt), SDNN 48 to 52 ms measured 4 times, resting heart rate 50 the lowest of the night.
     func history(sdnn: (Int) -> Double = { 48 + Double($0 % 5) }, samples: (Int) -> Int? = { _ in 4 },
                  source: RestingHeartRateSource? = .overnightLowest, rhr: Double = 50, apple: Double? = nil) -> [NightSample] {
         (1...14).map { age in
@@ -37,7 +37,7 @@ import Testing
 
     // MARK: - #115
 
-    /// Une nuit aberrante (SDNN 15 ms, alcool ou maladie) dans la quinzaine : le score du lendemain ne bouge presque pas.
+    /// One outlier night (SDNN 15 ms, alcohol or illness) in the fortnight: the next day's score barely moves.
     @Test func oneOutlierNightBarelyMovesTomorrowsScore() throws {
         let clean = try measured(calculator.compute(day: day, today: today(sdnn: 46), history: history()))
         let noisy = try measured(calculator.compute(day: day, today: today(sdnn: 46),
@@ -53,7 +53,7 @@ import Testing
         #expect(result.calibration == .ready, "La calibration compte toujours les 14 nuits valides")
     }
 
-    /// Une montre qui ne mesure qu'une fois par nuit garde sa VFC : faute de 5 nuits bien mesurées, toutes servent.
+    /// A watch that measures only once a night keeps its HRV: without 5 well-measured nights, all of them are used.
     @Test func sparseWatchesKeepTheirBaseline() throws {
         let result = try measured(calculator.compute(day: day, today: today(), history: history(samples: { _ in 1 })))
         #expect(result.missing.isEmpty)
@@ -69,7 +69,7 @@ import Testing
 
     // MARK: - #117
 
-    /// Trois nuits de 5 h 30 puis une nuit de 8 h : le facteur sommeil n'est plus parfait.
+    /// Three nights of 5 h 30 then one night of 8 h: the sleep factor is no longer perfect.
     @Test func threeShortNightsThenAGoodOneLeaveADebt() throws {
         var nights = history()
         for age in 1...3 { nights[age - 1].sleep = .init(asleepMinutes: 330, deepMinutes: 66) }
@@ -94,7 +94,7 @@ import Testing
         #expect(fallback.insight?.restingHeartRateSource == .appleNearWake)
     }
 
-    /// La référence compare ce qui est comparable : une nuit « FC la plus basse » face aux nuits de même source.
+    /// The reference compares what is comparable: a « FC la plus basse » night against nights from the same source.
     @Test func theReferenceUsesNightsOfTheSameSource() throws {
         var nights = history()
         for age in 1...3 {
@@ -105,8 +105,8 @@ import Testing
         #expect(result.factors.first { $0.factor == .restingHeartRate }?.baselineValue == 50)
     }
 
-    /// Une semaine de nuits « FC la plus basse » (50, Apple à 56), puis une nuit trop peu mesurée lue chez Apple (56) : elle se
-    /// compare aux valeurs Apple des mêmes nuits, pas aux minima nocturnes, et ne perd pas 13 points sans que rien n'ait changé.
+    /// A week of « FC la plus basse » nights (50, Apple at 56), then a night too lightly measured read from Apple (56): it is
+    /// compared with the Apple values of the same nights, not with the nighttime minima, and does not lose 13 points for nothing.
     @Test func anAppleNightIsComparedWithTheAppleValuesOfOvernightNights() throws {
         let nights = history(apple: 56)
         let result = try measured(calculator.compute(day: day, today: today(rhr: 56, source: .appleNearWake, apple: 56),
@@ -123,8 +123,8 @@ import Testing
         #expect(result.insight?.restingHeartRateSource == nil)
     }
 
-    /// Le sens inverse : une nuit « FC la plus basse » (50) après une semaine Apple (56) ne gagne pas 100 d'office ; elle compare
-    /// son propre échantillon Apple (57) aux nuits Apple.
+    /// The reverse: a « FC la plus basse » night (50) after an Apple week (56) does not get 100 by default; it compares
+    /// its own Apple sample (57) with the Apple nights.
     @Test func anOvernightNightAfterAppleNightsComparesItsAppleValue() throws {
         let nights = history(source: .appleNearWake, rhr: 56, apple: 56)
         let result = try measured(calculator.compute(day: day, today: today(rhr: 50, apple: 57), history: nights))

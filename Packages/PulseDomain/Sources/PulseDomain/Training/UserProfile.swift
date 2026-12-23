@@ -40,7 +40,7 @@ public enum WeightUnit: String, Sendable, Codable, CaseIterable {
     case lb
 }
 
-/// Règles anti-interférence de la spec V1 §6.5, chacune désactivable.
+/// Anti-interference rules of the V1 spec §6.5, each one can be turned off.
 public enum AntiInterferenceRule: String, Sendable, Codable, CaseIterable {
     case noIntenseRunAfterHeavyLegs
     case sameDayOrdering
@@ -52,30 +52,30 @@ public enum Theme: String, Sendable, Codable, CaseIterable {
     case amethyst
 }
 
-/// L'apparence de l'app (issue #185) : celle du système, ou forcée en clair ou en sombre. Le papier clair reste celui des profils
-/// d'avant ce réglage. La séance en direct et son récap restent noirs quel que soit le choix.
+/// The app's appearance (issue #185): the system's, or forced to light or dark. Light paper remains the one for profiles
+/// from before this setting. The live session and its recap stay black whatever the choice.
 public enum Appearance: String, Sendable, Codable, CaseIterable {
     case system
     case light
     case dark
 }
 
-/// Le profil de l'utilisateur, un seul enregistrement (spec M2 §5.3). `focus` : 0 = force, 1 = endurance.
+/// The user's profile, a single record (spec M2 §5.3). `focus`: 0 = strength, 1 = endurance.
 public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var id: UUID
-    /// Prénom saisi à l'accueil, utilisé pour les salutations. Nul tant qu'il n'est pas renseigné.
+    /// First name entered at the welcome screen, used for greetings. Nil until it is filled in.
     public var firstName: String?
     public var sex: Sex
     public var birthDate: Date?
     public var heightCm: Double?
     public var weightKg: Double?
-    /// Le poids visé, en kilos ; nul tant qu'aucun objectif n'est choisi. Montré sur la courbe et la carte Poids.
+    /// The target weight, in kilograms; nil until a goal is chosen. Shown on the chart and the Weight card.
     public var targetWeightKg: Double?
     public var strengthLevel: TrainingLevel
     public var runningLevel: TrainingLevel
-    /// L'ancienneté en musculation, facultative (issue #150) ; nulle tant qu'elle n'est pas renseignée.
+    /// Strength training experience, optional (issue #150); nil until it is filled in.
     public var trainingAge: TrainingAge?
-    /// Le moment où l'ancienneté a été renseignée : le début de l'entraînement se compte depuis lui.
+    /// When the experience was filled in: the start of training is counted from it.
     public var trainingAgeSetAt: Date?
     public var focus: Double
     public var trainingDaysPerWeek: Int
@@ -87,7 +87,7 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var antiInterferenceRulesDisabled: [AntiInterferenceRule]
     public var upperIncrementKg: Double
     public var lowerIncrementKg: Double
-    /// Le poids de la barre olympique, la barre par défaut.
+    /// The weight of the Olympic bar, the default bar.
     public var barWeightKg: Double
     public var womenBarWeightKg: Double
     public var ezBarWeightKg: Double
@@ -96,21 +96,21 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
     public var defaultRestSeconds: Int
     public var autoWarmupEnabled: Bool
     public var theme: Theme
-    /// Clair, sombre ou celui du système ; clair par défaut, comme l'app avant ce réglage.
+    /// Light, dark or the system's; light by default, like the app before this setting.
     public var appearance: Appearance
     public var morningScoreNotification: Bool
     public var morningScoreDeadlineMinutes: Int?
     public var supplementRemindersEnabled: Bool
     public var restTimerNotificationEnabled: Bool
-    /// Durée de sommeil visée, en minutes. Nulle tant qu'elle n'est pas choisie : `SleepGoal.minutes(of:)` vise alors 8 h.
+    /// Target sleep duration, in minutes. Nil until chosen: `SleepGoal.minutes(of:)` then targets 8 h.
     public var sleepGoalMinutes: Int?
-    /// Heure de lever en semaine, en minutes après minuit. Nulle tant qu'elle n'est pas renseignée.
+    /// Weekday wake-up time, in minutes after midnight. Nil until it is filled in.
     public var weekdayWakeMinutes: Int?
-    /// Heure de lever le week-end, en minutes après minuit. Nulle tant qu'elle n'est pas renseignée.
+    /// Weekend wake-up time, in minutes after midnight. Nil until it is filled in.
     public var weekendWakeMinutes: Int?
-    /// Rappel de coucher, coupé par défaut.
+    /// Bedtime reminder, off by default.
     public var bedtimeReminderEnabled: Bool
-    /// Avance du rappel sur l'heure de coucher, en minutes. Nulle tant qu'elle n'est pas choisie.
+    /// How far ahead of bedtime the reminder fires, in minutes. Nil until chosen.
     public var bedtimeReminderLeadMinutes: Int?
     public var onboardingCompletedAt: Date?
     public var activeProgramID: UUID?
@@ -219,15 +219,15 @@ public struct UserProfile: Sendable, Equatable, Codable, Identifiable {
 }
 
 extension UserProfile {
-    /// Active ou coupe une règle anti-interférence. Les règles coupées restent dans l'ordre de `AntiInterferenceRule.allCases`,
-    /// sans doublon : l'éditeur de programme et les Paramètres écrivent la même liste.
+    /// Turns an anti-interference rule on or off. Disabled rules stay in the order of `AntiInterferenceRule.allCases`,
+    /// without duplicates: the program editor and Settings write the same list.
     public mutating func setRule(_ rule: AntiInterferenceRule, enabled: Bool) {
         var disabled = antiInterferenceRulesDisabled.filter { $0 != rule }
         if !enabled { disabled.append(rule) }
         antiInterferenceRulesDisabled = AntiInterferenceRule.allCases.filter(disabled.contains)
     }
 
-    /// Le poids d'une barre, en kilos.
+    /// The weight of a bar, in kilograms.
     public func barWeightKg(for bar: BarType) -> Double {
         switch bar {
         case .olympic: barWeightKg
@@ -237,7 +237,7 @@ extension UserProfile {
         }
     }
 
-    /// Règle le poids d'une barre.
+    /// Sets the weight of a bar.
     public mutating func setBarWeightKg(_ kilograms: Double, for bar: BarType) {
         switch bar {
         case .olympic: barWeightKg = kilograms
@@ -247,8 +247,8 @@ extension UserProfile {
         }
     }
 
-    /// Renseigne l'ancienneté, note quand, et en déduit le niveau en musculation ; `nil` l'efface avec sa date et garde le
-    /// niveau, celui d'un profil qui n'a jamais eu d'ancienneté.
+    /// Sets the experience, records when, and derives the strength level from it; `nil` clears it with its date and keeps
+    /// the level, that of a profile that never had experience.
     public mutating func setTrainingAge(_ age: TrainingAge?, at date: Date) {
         trainingAge = age
         trainingAgeSetAt = age == nil ? nil : date

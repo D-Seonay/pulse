@@ -5,12 +5,12 @@ import AudioToolbox
 import UIKit
 #endif
 
-/// Retours haptiques. Sans effet hors iOS, pour que le package compile et se teste sur Mac.
+/// Haptic feedback. No effect outside iOS, so that the package builds and tests on Mac.
 ///
-/// La règle, pour ne pas vibrer deux fois : `.sensoryFeedback` dans les styles de bouton, pour l'appui lui-même
-/// (`PressableButtonStyle`, `PillButtonStyle`) ; `PulseHaptics` pour ce que l'appui produit (une sélection qui change, une
-/// série validée, une séance finie), appelé depuis l'action ou le modèle. Une pilule de choix coupe donc son retour d'appui :
-/// la sélection a le sien.
+/// The rule, to avoid vibrating twice: `.sensoryFeedback` in button styles, for the press itself
+/// (`PressableButtonStyle`, `PillButtonStyle`); `PulseHaptics` for what the press produces (a selection that changes, a
+/// validated set, a finished session), called from the action or the model. A choice pill therefore turns off its press
+/// feedback: the selection has its own.
 public enum PulseHaptics {
     @MainActor
     public static func selection() {
@@ -19,7 +19,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Légère, à la modification d'une valeur en séance.
+    /// Light, when a value changes in a session.
     @MainActor
     public static func light() {
         #if os(iOS)
@@ -27,7 +27,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Double, à la validation d'une série.
+    /// Double, when a set is validated.
     @MainActor
     public static func validation() {
         #if os(iOS)
@@ -40,7 +40,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Longue, à la fin du repos.
+    /// Long, at the end of rest.
     @MainActor
     public static func restEnded() {
         #if os(iOS)
@@ -48,7 +48,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Sèche et brève : un tic de compte à rebours, l'ajout d'une série.
+    /// Dry and short: a countdown tick, adding a set.
     @MainActor
     public static func tick() {
         #if os(iOS)
@@ -56,7 +56,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Molle : une série dévalidée ou supprimée, un pas en arrière.
+    /// Soft: a set unvalidated or deleted, a step back.
     @MainActor
     public static func soft() {
         #if os(iOS)
@@ -64,7 +64,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Le succès du système, juste après la double vibration de la validation : la dernière série d'un exercice est faite.
+    /// The system success, right after the double vibration of the validation: the last set of an exercise is done.
     @MainActor
     public static func success() {
         #if os(iOS)
@@ -75,7 +75,7 @@ public enum PulseHaptics {
         #endif
     }
 
-    /// Une montée de trois coups de plus en plus forts puis le succès : toute la séance est faite.
+    /// A rise of three increasingly strong taps then the success: the whole session is done.
     @MainActor
     public static func celebration() {
         #if os(iOS)
@@ -94,7 +94,7 @@ public enum PulseHaptics {
 }
 
 public extension View {
-    /// Clavier numérique décimal pour les champs de mesure (taille, poids).
+    /// Decimal numeric keyboard for measurement fields (height, weight).
     func pulseNumericKeyboard() -> some View {
         #if os(iOS)
         keyboardType(.decimalPad)
@@ -103,7 +103,7 @@ public extension View {
         #endif
     }
 
-    /// Saisie d'un prénom : le type de contenu `givenName` laisse le clavier proposer le prénom de l'utilisateur.
+    /// First name entry: the `givenName` content type lets the keyboard suggest the user's first name.
     func pulseGivenNameField() -> some View {
         #if os(iOS)
         textContentType(.givenName)
@@ -112,7 +112,7 @@ public extension View {
         #endif
     }
 
-    /// Titre de navigation compact, comme les écrans d'onboarding de la maquette.
+    /// Compact navigation title, like the onboarding screens of the mockup.
     func pulseInlineTitle() -> some View {
         #if os(iOS)
         navigationBarTitleDisplayMode(.inline)

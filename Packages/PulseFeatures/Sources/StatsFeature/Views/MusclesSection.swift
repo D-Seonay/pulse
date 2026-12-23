@@ -5,8 +5,8 @@ import PulseDomain
 import PulseServices
 import SwiftUI
 
-/// La vue Muscles (spec M7 §8) : la carte de chaleur face et dos et une barre en trame par muscle travaillé, ceux des groupes
-/// peu sollicités dans la couleur signal et nommés d'une ligne sous la liste, puis l'équilibre pousser / tirer et haut / bas.
+/// The Muscles view (spec M7 §8): the front and back heat map and a halftone bar per muscle worked, those of the
+/// little-worked groups in the signal color and named in one line under the list, then the push / pull and upper / lower balance.
 struct MusclesSection: View {
     let muscles: MuscleStats
     let window: StatsWindow
@@ -19,10 +19,10 @@ struct MusclesSection: View {
     }
 }
 
-// MARK: - Carte et séries par muscle
+// MARK: - Map and sets per muscle
 
-/// La carte de chaleur face et dos, puis une ligne par muscle : son nom, une barre en trame proportionnelle au plus travaillé
-/// et son nombre de séries pondérées, du plus au moins sollicité. Sous la liste, une ligne calme nomme les peu sollicités.
+/// The front and back heat map, then one row per muscle: its name, a halftone bar proportional to the most worked and its
+/// number of weighted sets, from most to least worked. Under the list, a calm line names the little-worked ones.
 private struct MuscleMapCard: View {
     let muscles: MuscleStats
     let window: StatsWindow
@@ -40,7 +40,7 @@ private struct MuscleMapCard: View {
                               label: StatsText.mapSummary(top: muscles.top, period: window.period), height: mapHeight)
                     .frame(maxWidth: .infinity)
                 list(rows)
-                // Sous 30 jours ou sans séance chaque semaine, aucune ligne : ni groupe délaissé, ni faux « tout va bien ».
+                // Under 30 days or with no session each week, no line: neither a neglected group nor a false « tout va bien ».
                 if let names = MuscleRows.lowNames(muscles.neglected) {
                     Divider().overlay(PulsePalette.line)
                     lowLine(names)
@@ -52,7 +52,7 @@ private struct MuscleMapCard: View {
     @ViewBuilder
     private func list(_ rows: [MuscleRow]) -> some View {
         if dynamicTypeSize.isAccessibilitySize {
-            // Aux très grandes tailles, le nom et le nombre sur une ligne, la barre dessous.
+            // At very large sizes, the name and the number on one line, the bar below.
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(rows) { row in
                     VStack(alignment: .leading, spacing: 4) {
@@ -91,7 +91,7 @@ private struct MuscleMapCard: View {
             .foregroundStyle(PulsePalette.text)
     }
 
-    /// La barre : à l'encre, ou dans la couleur signal pour un muscle peu sollicité (le mot est écrit sous la liste).
+    /// The bar: in ink, or in the signal color for a little-worked muscle (the word is written under the list).
     private func bar(_ row: MuscleRow) -> some View {
         DotBar(fraction: row.fraction, color: row.isLow ? PulsePalette.signal : PulsePalette.ink)
             .frame(maxWidth: .infinity)
@@ -103,7 +103,7 @@ private struct MuscleMapCard: View {
             .foregroundStyle(PulsePalette.text2)
     }
 
-    /// « ● Peu sollicités sur 30 jours : pectoraux et abdominaux. » : un point signal, le fait en gras, les noms à la suite.
+    /// « ● Peu sollicités sur 30 jours : pectoraux et abdominaux. »: a signal dot, the fact in bold, the names following.
     private func lowLine(_ names: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Circle()
@@ -134,9 +134,9 @@ private struct MuscleMapCard: View {
     }
 }
 
-// MARK: - Équilibre
+// MARK: - Balance
 
-/// Pousser / tirer et haut / bas : les séries de travail de chaque côté et le verdict, en signal hors de 0,67 – 1,5.
+/// Push / pull and upper / lower: the working sets on each side and the verdict, in signal outside 0.67 – 1.5.
 private struct BalanceCard: View {
     let muscles: MuscleStats
 
@@ -172,9 +172,9 @@ private struct BalanceCard: View {
     }
 }
 
-/// Une ligne d'équilibre : le titre à gauche, « 18 / 9 » et « équilibré » ou « déséquilibré » à droite ; sans série d'aucun
-/// côté, « Pas assez de données ». Le verdict est un mot écrit : la couleur signal ne porte jamais seule l'information.
-/// VoiceOver dit aussi le rapport.
+/// A balance row: the title on the left, « 18 / 9 » and « équilibré » or « déséquilibré » on the right; with no set on either
+/// side, « Pas assez de données ». The verdict is a written word: the signal color never carries the information alone.
+/// VoiceOver also says the ratio.
 private struct BalanceRow: View {
     let title: String
     let spokenTitle: String

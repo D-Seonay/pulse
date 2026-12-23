@@ -1,14 +1,14 @@
 import Foundation
 import SwiftData
 
-/// Dix-huitième version (blocs de programme, #247) : `StoredProgram` gagne le bloc qui l'organise, sa durée en semaines
-/// (`blockWeeks`) et son premier lundi en jour civil (`blockStartDayKey`, « 2026-12-14 »), optionnels : un programme existant
-/// se relit sans bloc. Sans contrainte d'unicité (migration légère, CloudKit). Avant de modifier un modèle partagé, figer sa
-/// copie dans la version précédente et ajouter une version : le test d'empreinte échoue sinon.
+/// Eighteenth version (program blocks, #247): `StoredProgram` gains the block that organizes it, its length in weeks
+/// (`blockWeeks`) and its first Monday as a civil day (`blockStartDayKey`, « 2026-12-14 »), optional: an existing program
+/// reads back without a block. No uniqueness constraint (lightweight migration, CloudKit). Before changing a shared model,
+/// freeze its copy in the previous version and add a version: the fingerprint test fails otherwise.
 public enum PulseSchemaV18: VersionedSchema {
     public static let versionIdentifier = Schema.Version(18, 0, 0)
 
-    /// Les 19 modèles synchronisés, figés en V19 : `StoredExerciseSettings`, qui gagne le favori en V19, par sa copie figée.
+    /// The 19 synced models, frozen in V19: `StoredExerciseSettings`, which gains the favorite in V19, by its frozen copy.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV20.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
         PulseSchemaV19.StoredWorkoutSession.self, PulseSchemaV19.StoredWorkoutSet.self,
@@ -18,7 +18,7 @@ public enum PulseSchemaV18: VersionedSchema {
         StoredPainEpisode.self
     ]
 
-    /// Les 9 modèles locaux, figés en V19.
+    /// The 9 local models, frozen in V19.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -31,7 +31,7 @@ public enum PulseSchemaV18: VersionedSchema {
 }
 
 extension PulseSchemaV18 {
-    /// Copie figée de `StoredExerciseSettings` en V18 (inchangée depuis la V11) : ne pas modifier.
+    /// Frozen copy of `StoredExerciseSettings` in V18 (unchanged since V11): do not modify.
     @Model
     public final class StoredExerciseSettings {
         public var id: UUID = UUID()

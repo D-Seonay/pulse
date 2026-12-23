@@ -1,23 +1,23 @@
 import Foundation
 import PulseDomain
 
-/// Reconnaît, parmi les séances de l'export, celles qui sont déjà en base (#209). L'export Hevy n'a pas de fuseau : ses heures
-/// sont lues dans celui de l'appareil, et le même fichier réimporté ailleurs (voyage, second appareil) donne d'autres instants.
-/// Une séance est donc reconnue de deux façons :
-/// - même titre et début dans la même minute : l'import fait dans ce fuseau ;
-/// - sinon, même titre, début décalé d'un écart de fuseau (un multiple de 15 min, 26 h au plus) et mêmes séries : l'import fait
-///   depuis un autre fuseau. L'écart retenu est celui que partage le plus de séances du fichier, pas le plus proche de chacune :
-///   deux séances identiques à 24 h d'écart, réimportées à 17 h de décalage, ne se croisent pas. Les écarts suivants servent
-///   ensuite ce qui reste (l'écart entre deux fuseaux change d'une heure avec l'heure d'été). Chaque séance en base ne sert
-///   qu'une fois : une séance nouvelle, identique à une autre, reste à importer.
+/// Recognizes, among the sessions of the export, those already in the database (#209). The Hevy export has no time zone: its
+/// times are read in the device's, and the same file imported again elsewhere (trip, second device) gives other instants.
+/// A session is therefore recognized in two ways:
+/// - same title and start within the same minute: the import made in this time zone;
+/// - otherwise, same title, start shifted by a time zone offset (a multiple of 15 min, 26 h at most) and same sets: the
+///   import made from another time zone. The offset kept is the one shared by the most sessions of the file, not the one
+///   closest to each: two identical sessions 24 h apart, imported again with a 17 h shift, do not cross. The next offsets
+///   then serve what remains (the gap between two time zones changes by an hour with daylight saving time). Each session
+///   in the database serves only once: a new session, identical to another, stays to import.
 enum HevyDuplicates {
-    /// Le plus grand écart entre deux fuseaux (UTC−12 à UTC+14).
+    /// The largest gap between two time zones (UTC−12 to UTC+14).
     static let maxShift: TimeInterval = 26 * 3_600
-    /// Les décalages des fuseaux sont des multiples de 15 minutes.
+    /// Time zone offsets are multiples of 15 minutes.
     private static let shiftStepMinutes = 15
 
-    /// Pour chaque séance de `workouts`, l'identifiant de la séance en base qui en est l'import, ou `nil` si elle est nouvelle.
-    /// `claimed` : des séances en base déjà reconnues (par un aperçu précédent), qu'un décalage ne peut plus désigner.
+    /// For each session of `workouts`, the identifier of the session in the database that is its import, or `nil` if it is new.
+    /// `claimed`: sessions in the database already recognized (by a previous preview), which an offset can no longer designate.
     static func matches(_ workouts: [HevyWorkout], in sessions: [WorkoutSession], claimed: Set<UUID> = []) -> [UUID?] {
         let imported = sessions.filter { $0.source == .hevy }
         var byMinute: [SessionKey: UUID] = [:]
@@ -32,7 +32,7 @@ enum HevyDuplicates {
                 pairs[minute(session.startedAt) - minute(workout.startedAt), default: []].append((index, session.id))
             }
         }
-        // Le décalage qui apparie le plus de séances d'abord (à égalité, le plus petit), puis les suivants sur ce qui reste.
+        // The offset that pairs the most sessions first (on a tie, the smallest), then the next ones on what remains.
         while let best = pairs.map({ (shift: $0.key, found: free($0.value, result, taken)) })
             .max(by: { ($0.found.count, -abs($0.shift), $0.shift) < ($1.found.count, -abs($1.shift), $1.shift) }),
             !best.found.isEmpty {
@@ -45,7 +45,7 @@ enum HevyDuplicates {
         return result
     }
 
-    /// Les paires d'un même décalage encore possibles, une séance de l'export et une séance en base ne servant qu'une fois.
+    /// The pairs of one offset still possible, an export session and a database session serving only once.
     private static func free(_ pairs: [(workout: Int, session: UUID)], _ result: [UUID?],
                              _ taken: Set<UUID>) -> [(workout: Int, session: UUID)] {
         var (workouts, sessions): (Set<Int>, Set<UUID>) = ([], taken)
@@ -53,13 +53,13 @@ enum HevyDuplicates {
             .filter { workouts.insert($0.workout).inserted && sessions.insert($0.session).inserted }
     }
 
-    /// Le titre et la minute de début d'une séance de l'export : deux séances qui les partagent n'en font qu'une en base.
+    /// The title and start minute of an export session: two sessions that share them make only one in the database.
     static func sameMinuteKey(of workout: HevyWorkout) -> String {
         "\(minute(workout.startedAt))|\(workout.title)"
     }
 
-    /// Vrai quand `session` peut être l'import de `workout` fait depuis un autre fuseau : même titre, début décalé d'un écart de
-    /// fuseau, et ses séries sont celles de `workout`, exercices ignorés à l'import mis à part.
+    /// True when `session` can be the import of `workout` made from another time zone: same title, start shifted by a time zone
+    /// offset, and its sets are those of `workout`, except for exercises ignored at import.
     static func isShiftedImport(_ session: WorkoutSession, of workout: HevyWorkout) -> Bool {
         guard session.source == .hevy, session.title == workout.title, distance(session, workout) <= maxShift else { return false }
         let shift = minute(session.startedAt) - minute(workout.startedAt)
@@ -77,8 +77,8 @@ enum HevyDuplicates {
         Int((date.timeIntervalSince1970 / 60).rounded(.down))
     }
 
-    /// Vrai quand `stored` est la suite des séries de certains blocs de `blocks`, pris entiers et dans l'ordre : l'import garde
-    /// ou ignore un exercice en entier. `reachable[n]` : les `n` premières séries de `stored` s'obtiennent avec les blocs déjà vus.
+    /// True when `stored` is the sequence of sets of some blocks of `blocks`, taken whole and in order: the import keeps or
+    /// ignores an exercise entirely. `reachable[n]`: the first `n` sets of `stored` can be obtained with the blocks already seen.
     private static func holds(_ stored: [SetValues], blocks: [[SetValues]]) -> Bool {
         var reachable = [true] + Array(repeating: false, count: stored.count)
         for block in blocks where !block.isEmpty {
@@ -99,7 +99,7 @@ enum HevyDuplicates {
         }
     }
 
-    /// Ce qu'une série garde de l'export, des deux côtés de la comparaison.
+    /// What a set keeps from the export, on both sides of the comparison.
     private struct SetValues: Equatable {
         let weightKg: Double?
         let reps: Int?

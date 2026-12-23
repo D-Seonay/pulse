@@ -25,7 +25,7 @@ private enum Texts {
     }
 }
 
-/// Les textes de la vue Séances : écarts, catégories et objectifs.
+/// The texts of the Sessions view: gaps, categories and goals.
 struct StatsSessionsTextTests {
     @Test func rpeDeltaIsInPoints() {
         #expect(StatsText.rpeDelta(StatsComparison(value: 8.2, previous: 7.8), days: 30, previousSessions: 3)
@@ -39,7 +39,7 @@ struct StatsSessionsTextTests {
     }
 
     @Test func aPreviousPeriodWithoutARatedSetIsNamed() {
-        // Des séances la période d'avant, mais aucune série notée : la période existe.
+        // Sessions in the previous period, but no rated set: the period exists.
         let comparison = StatsComparison(value: 7, previous: nil)
         #expect(StatsText.rpeDelta(comparison, days: 30, previousSessions: 2)
             == "aucune série notée sur la période précédente")
@@ -48,7 +48,7 @@ struct StatsSessionsTextTests {
     }
 
     @Test func theGoalsRateIsRoundedDown() {
-        // 249/250 n'est pas 100 % : seul un compte plein l'est.
+        // 249/250 is not 100%: only a full count is.
         #expect(StatsText.goalsRate(GoalTally(reached: 249, total: 250)) == "99 %")
         #expect(StatsText.goalsRate(GoalTally(reached: 250, total: 250)) == "100 %")
         #expect(StatsText.goalsRate(GoalTally(reached: 29, total: 100)) == "29 %")
@@ -80,7 +80,7 @@ struct StatsSessionsTextTests {
     }
 }
 
-/// Les textes des records récents : jour, critère, valeur, gain et pastilles.
+/// The texts of the recent records: day, criterion, value, gain and pills.
 struct StatsRecentRecordsTextTests {
     private let calendar = Texts.calendar
     private let today = Texts.today
@@ -139,7 +139,7 @@ struct StatsRecentRecordsTextTests {
     }
 
     @Test func aCriterionWithoutAFormerBestIsAFirstNotANew() {
-        // « nouveau », expliqué en tête de la vue Records, marque ce qui a été battu dans la période : la carte dit « premier ».
+        // « nouveau », explained at the top of the Records view, marks what was beaten in the period: the card says « premier ».
         #expect(StatsText.firstRecordMark == "premier")
     }
 }

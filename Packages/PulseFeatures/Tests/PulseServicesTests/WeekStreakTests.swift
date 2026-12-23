@@ -8,7 +8,7 @@ struct WeekStreakTests {
     private let calendar = TestClock.calendar
     private let now = TestClock.date("2026-11-18T12:00")
 
-    /// `count` séances de musculation dans la semaine du lundi `monday`, une par jour à partir du lundi.
+    /// `count` strength sessions in the week of Monday `monday`, one per day starting Monday.
     private func week(_ monday: String, count: Int, kind: SessionKind = .strength) -> [WorkoutSession] {
         let start = TestClock.date("\(monday)T18:00")
         return (0..<count).map { offset in
@@ -75,7 +75,7 @@ struct WeekStreakTests {
     }
 
     @Test func bestFindsLongestRunAnywhere() {
-        // Cinq semaines réussies depuis le 17 août, une manquée (21 septembre), puis deux.
+        // Five successful weeks since August 17, one missed (September 21), then two.
         let mondays = ["2026-08-17", "2026-08-24", "2026-08-31", "2026-09-07", "2026-09-14", "2026-09-28", "2026-10-05"]
         let sessions = mondays.flatMap { week($0, count: 3) }
         let result = best(sessions)

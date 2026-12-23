@@ -2,23 +2,23 @@ import Foundation
 import PulseDomain
 import PulseRecoveryEngine
 
-/// Ce qu'il faut démarrer : une routine avec les ajustements du jour, ou une séance libre.
+/// What to start: a routine with the day's adjustments, or a free session.
 public struct SessionLaunch: Sendable, Equatable {
     public var title: String
-    /// Le jour à faire, ajusté ou non ; `nil` pour une séance libre.
+    /// The day to do, adjusted or not; `nil` for a free session.
     public var day: RoutineDay?
-    /// Le jour tel que prévu avant les ajustements de la catégorie : il sert à dire ce que le jour a changé.
+    /// The day as planned before the category adjustments: it is used to say what the day changed.
     public var plannedDay: RoutineDay?
     public var programID: UUID?
     public var applied: [SessionAdjustment]
     public var refused: [SessionAdjustment]
     public var policy: ProgressionPolicy
-    /// Le début et la fin d'une séance passée saisie après coup (spec M4 §19.4) ; `nil` pour une séance en direct.
+    /// The start and end of a past session entered after the fact (spec M4 §19.4); `nil` for a live session.
     public var past: DateInterval?
-    /// Le facteur des charges proposées : 0,9 pendant une semaine de décharge (spec M6 §10), 1 sinon.
+    /// The factor applied to the suggested loads: 0.9 during a deload week (spec M6 §10), 1 otherwise.
     public var loadFactor: Double
-    /// Pendant une décharge, le début de la décharge : les charges partent des séances d'avant, pour que la baisse de 10 % ne
-    /// se cumule pas d'une séance à l'autre.
+    /// During a deload, the start of the deload: loads start from the sessions before it, so that the 10% drop does not
+    /// compound from one session to the next.
     public var historyLimit: Date?
 
     public init(title: String, day: RoutineDay?, plannedDay: RoutineDay? = nil, programID: UUID? = nil,
@@ -35,13 +35,12 @@ public struct SessionLaunch: Sendable, Equatable {
         self.loadFactor = loadFactor
     }
 
-    /// Avec un score et l'adaptation activée, le jour est ajusté par la catégorie. « Séance d'origine » (ou le surmenage,
-    /// qui n'a pas d'autre séance) démarre le jour prévu et refuse les ajustements de la catégorie. Pendant une semaine de
-    /// décharge acceptée ou prévue par le bloc (#247), le jour perd 40 % de ses séries avant tout le reste, ses charges baissent
-    /// de 10 % et ne montent pas ; refusée, la décharge est notée parmi les ajustements refusés (spec M6 §10). Sans décharge, la
-    /// semaine d'intensification d'un bloc (`block`) relève le RPE visé avant les ajustements de la catégorie
-    /// (`BlockSchedule`). `checkIn` est le check-in du jour : sa réponse sur la douleur règle la hausse, score mesuré ou estimé
-    /// (`ProgressionPolicy.make`, #273).
+    /// With a score and adaptation enabled, the day is adjusted by the category. « Séance d'origine » (or overreaching, which has
+    /// no other session) starts the planned day and refuses the category adjustments. During a deload week accepted or planned
+    /// by the block (#247), the day loses 40% of its sets before anything else, its loads drop by 10% and do not go up; if
+    /// refused, the deload is noted among the refused adjustments (spec M6 §10). Without a deload, the intensification week of
+    /// a block (`block`) raises the target RPE before the category adjustments (`BlockSchedule`). `checkIn` is the day's
+    /// check-in: its answer on pain sets the increase, measured or estimated score (`ProgressionPolicy.make`, #273).
     public static func routine(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
                                profile: UserProfile?, checkIn: CheckIn? = nil, deload: DeloadStatus = .none,
                                block: BlockToday? = nil) -> SessionLaunch {
@@ -66,7 +65,7 @@ public struct SessionLaunch: Sendable, Equatable {
     }
 
     // swiftlint:disable function_parameter_count
-    /// Le lancement de `base` (le jour prévu, ou déjà allégé par la décharge) avec les ajustements de la catégorie.
+    /// The launch of `base` (the planned day, or already lightened by the deload) with the category adjustments.
     private static func adapted(_ day: RoutineDay, programID: UUID?, recovery: DailyRecovery?, originalChosen: Bool,
                                 profile: UserProfile?, checkIn: CheckIn?, base: RoutineDay) -> SessionLaunch {
         let adaptationEnabled = profile?.adaptationEnabled ?? true
@@ -90,8 +89,8 @@ public struct SessionLaunch: Sendable, Equatable {
         SessionLaunch(title: String(localized: "Séance libre", bundle: .module), day: nil, policy: policy)
     }
 
-    /// Une séance passée à saisir sur `interval` : la routine telle que prévue, ou une séance vide. Le score de ce jour-là ne
-    /// l'ajuste pas, et la hausse de charge reste permise (« il faut toujours progresser ») **(choix du constructeur)**.
+    /// A past session to enter over `interval`: the routine as planned, or an empty session. That day's score does not
+    /// adjust it, and the load increase stays allowed (« il faut toujours progresser ») **(builder's choice)**.
     public static func past(_ day: RoutineDay?, programID: UUID?, interval: DateInterval) -> SessionLaunch {
         SessionLaunch(title: day?.name ?? String(localized: "Séance libre", bundle: .module), day: day, plannedDay: day,
                       programID: day == nil ? nil : programID, policy: ProgressionPolicy(allowsIncrease: true), past: interval)

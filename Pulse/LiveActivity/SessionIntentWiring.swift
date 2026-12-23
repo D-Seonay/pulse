@@ -5,16 +5,16 @@ import PulseLiveActivity
 import PulseServices
 import RunFeature
 
-/// Branche les boutons −30 s, +30 s, Passer et Valider de la Live Activity sur le seul service de séance de l'app (spec M4 §5.2) : il
-/// enregistre le repos, met l'activité à jour et replanifie la notification ; l'écran ouvert relit ensuite la séance. Les boutons
-/// Pause et Reprendre de la Live Activity de course passent de même par le seul service de course (spec V2a §4.4).
+/// Plugs the Live Activity buttons −30 s, +30 s, Skip and Validate into the app's only session service (spec M4 §5.2): it
+/// records the rest, updates the activity and reschedules the notification; the open screen then rereads the session. The Pause
+/// and Resume buttons of the run Live Activity go the same way through the only run service (spec V2a §4.4).
 @MainActor
 final class SessionIntentWiring {
     private let service: ActiveSessionService
     private let runService: RunSessionService
-    /// La séance des onglets, posée par la racine ; `nil` avant les onglets ou quand un bouton réveille l'app en arrière-plan.
+    /// The tabs' session, set by the root; `nil` before the tabs or when a button wakes the app in the background.
     weak var coordinator: LiveSessionCoordinator?
-    /// La course des onglets, posée par la racine, dans les mêmes cas que `coordinator`.
+    /// The tabs' run, set by the root, in the same cases as `coordinator`.
     weak var runCoordinator: RunCoordinator?
 
     init(service: ActiveSessionService, runService: RunSessionService) {
@@ -22,7 +22,7 @@ final class SessionIntentWiring {
         self.runService = runService
     }
 
-    /// Au lancement, avant qu'une intention ne s'exécute.
+    /// At launch, before an intent runs.
     func install() {
         SessionIntentBridge.handler = { control in
             await self.handle(control)
@@ -35,7 +35,7 @@ final class SessionIntentWiring {
         }
     }
 
-    /// Sans course en cours, le bouton d'une activité périmée ne change rien ; le bandeau et l'écran ouvert relisent la course.
+    /// Without a run in progress, the button of a stale activity changes nothing; the banner and the open screen reread the run.
     func handle(_ control: RunControl) async {
         switch control {
         case .pause: await runService.pause()
@@ -44,14 +44,14 @@ final class SessionIntentWiring {
         await runCoordinator?.refresh()
     }
 
-    /// Sans séance en cours, le bouton d'une activité périmée ne change rien.
+    /// Without a session in progress, the button of a stale activity changes nothing.
     func handle(_ control: RestControl) async {
         _ = try? await service.apply(Self.change(for: control))
         await coordinator?.refresh()
     }
 
-    /// « Valider » coche la série que l'activité affichait, si elle est encore la suivante ; l'écran ouvert relit la séance. Le
-    /// geste fait, son astuce ne se montre plus (issue #100) : l'intention s'exécute ici, où TipKit est configuré.
+    /// « Valider » checks the set the activity was showing, if it is still the next one; the open screen rereads the session. Once the
+    /// gesture is done, its tip no longer shows (issue #100): the intent runs here, where TipKit is configured.
     func validate(set setID: UUID) async {
         if (try? await service.validateFromActivity(set: setID)) != nil {
             LiveSessionTips.performed(.validateFromActivity)
@@ -68,7 +68,7 @@ final class SessionIntentWiring {
     }
 }
 
-/// Les intentions de la Live Activity, déclarées par l'app qui les exécute.
+/// The Live Activity intents, declared by the app that runs them.
 struct PulseAppIntents: AppIntentsPackage {
     static var includedPackages: [any AppIntentsPackage.Type] {
         [PulseLiveActivityIntents.self]

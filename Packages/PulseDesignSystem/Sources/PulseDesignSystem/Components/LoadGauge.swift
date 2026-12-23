@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// La barre de charge d'entraînement (ratio 7 j / 28 j), en rangée de points (`LoadGaugeBar`, la même que dans les widgets) :
-/// creux en sous-charge, pleins et blancs dans la zone optimale, gris en vigilance, du signal dans le risque. Un anneau marque le
-/// ratio et les points déjà parcourus s'allument. Les libellés nomment les zones, la couleur ne porte pas seule le sens.
+/// The training load bar (7 d / 28 d ratio), as a row of dots (`LoadGaugeBar`, the same as in the widgets): hollow when
+/// under-loaded, filled and white in the optimal zone, gray in caution, the signal color in risk. A ring marks the ratio
+/// and the dots already passed light up. The labels name the zones, color does not carry the meaning alone.
 public struct LoadGauge: View {
     private let ratio: Double
     private let accessibilityLabel: String
@@ -22,9 +22,9 @@ public struct LoadGauge: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
-    // MARK: Libellés
+    // MARK: Labels
 
-    /// En ligne tant que les trois libellés tiennent, empilés aux grandes tailles de texte.
+    /// In a row as long as the three labels fit, stacked at large text sizes.
     private var labels: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {

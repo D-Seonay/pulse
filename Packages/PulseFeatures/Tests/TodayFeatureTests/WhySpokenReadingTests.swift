@@ -2,7 +2,7 @@ import PulseDomain
 import Testing
 @testable import TodayFeature
 
-/// La lecture de la nuit telle que VoiceOver la dit : les unités en toutes lettres.
+/// The reading of the night as VoiceOver says it: the units written out in full.
 struct WhySpokenReadingTests {
     @Test func spokenReadingSaysItsUnitsInFull() throws {
         let content = try WhyFixture.content(WhyFixture.recovery())

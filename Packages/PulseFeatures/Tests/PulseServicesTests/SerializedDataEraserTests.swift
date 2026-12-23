@@ -2,7 +2,7 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// Un effaceur qui note ses appels et ce que le widget avait déjà reçu à ce moment-là.
+/// An eraser that notes its calls and what the widget had already received at that moment.
 actor RecordingEraser: DataEraser {
     private let widgets: StubWidgetPublisher
     private(set) var calls: [EraseOptions] = []
@@ -19,8 +19,8 @@ actor RecordingEraser: DataEraser {
 }
 
 struct SerializedDataEraserTests {
-    /// La publication de l'instantané est suspendue : sans file, la suppression passerait avant elle, et le widget
-    /// recevrait le score après l'effacement.
+    /// Publishing the snapshot is suspended: without a queue, the deletion would go before it, and the widget
+    /// would receive the score after the erasure.
     @Test func eraseWaitsForTheRunningRefresh() async throws {
         let gate = Gate()
         let fixture = RefresherFixture(scenario: .goodNight, holdingPublishesAt: gate)

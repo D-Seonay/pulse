@@ -4,26 +4,25 @@ import PulseServices
 import SupplementsFeature
 import TrainFeature
 
-/// Tout ce dont la séance en direct a besoin du dehors : le service de la séance en cours, l'environnement de l'onglet Séance
-/// (bibliothèque en mode choix, fiche d'un exercice), l'autorisation des notifications, les compléments du récap et l'horloge.
+/// Everything the live session needs from outside: the service of the session in progress, the Session tab environment (library in
+/// picker mode, exercise detail screen), notification permission, the recap supplements and the clock.
 public struct LiveSessionEnvironment: Sendable {
     public var service: ActiveSessionService
     public var train: TrainEnvironment
     public var notifications: any NotificationAuthorizing
-    /// Les compléments « autour de la séance » du récap ; `nil` pour une séance saisie après coup, et dans les tests.
+    /// The supplements « autour de la séance » of the recap; `nil` for a session entered after the fact, and in tests.
     public var supplements: SupplementsEnvironment?
     public var calendar: Calendar
     public var now: @Sendable () -> Date
-    /// La demande de note au récap d'une séance terminée ; `nil` pour une saisie après coup, dans les tests et les modes des
-    /// tests d'interface.
+    /// The rating request at the recap of a finished session; `nil` for an after-the-fact entry, in tests and in the UI test modes.
     public var reviewPrompt: ReviewPrompt?
-    /// Ce qui ne se dit qu'une fois par appareil : l'avis « notifications désactivées ». En mémoire par défaut (tests, aperçus,
-    /// séance saisie après coup, qui ne demande rien).
+    /// What is said only once per device: the « notifications désactivées » notice. In memory by default (tests, previews,
+    /// after-the-fact session, which asks nothing).
     public var once: any OnceLog
-    /// La veille de l'écran, l'orientation et le réglage du minuteur de repos en plein écran ; l'iPhone par défaut.
+    /// The screen sleep, the orientation and the setting of the full-screen rest timer; iPhone by default.
     public var restScreen: RestScreenControl
-    /// « Son de fin de repos » et « Bips 3-2-1 », réglés par appareil ; en mémoire par défaut (tests, aperçus, séance saisie
-    /// après coup, qui n'a pas de repos).
+    /// « Son de fin de repos » and « Bips 3-2-1 », set per device; in memory by default (tests, previews, after-the-fact session, which
+    /// has no rest).
     public var soundPreferences: any RestSoundPreferencesStore
 
     public init(service: ActiveSessionService, train: TrainEnvironment, notifications: any NotificationAuthorizing,

@@ -1,20 +1,20 @@
 import SwiftUI
 
-/// Le mouvement de l'app, soumis au réglage « Réduire les animations ». Toute animation et toute transition passe par ici :
-/// avec le réglage actif, une animation disparaît, une transition devient un fondu et les chiffres changent sans rouler.
+/// The motion of the app, subject to the « Réduire les animations » setting. Every animation and every transition goes
+/// through here: with the setting on, an animation disappears, a transition becomes a fade and numbers change without rolling.
 public enum PulseMotion {
-    /// L'animation à jouer : aucune quand « Réduire les animations » est actif.
+    /// The animation to play: none when « Réduire les animations » is on.
     public static func resolved(_ animation: Animation?, reduceMotion: Bool) -> Animation? {
         reduceMotion ? nil : animation
     }
 
-    /// La transition à jouer : un simple fondu quand « Réduire les animations » est actif.
+    /// The transition to play: a plain fade when « Réduire les animations » is on.
     public static func resolved(_ transition: AnyTransition, reduceMotion: Bool) -> AnyTransition {
         reduceMotion ? .opacity : transition
     }
 
-    /// Remplace `withAnimation` : le changement a lieu sans animation quand « Réduire les animations » est actif. Une
-    /// animation en cours est alors arrêtée, comme avec `withAnimation(nil)`.
+    /// Replaces `withAnimation`: the change happens without animation when « Réduire les animations » is on. An animation
+    /// in progress is then stopped, as with `withAnimation(nil)`.
     public static func perform(_ animation: Animation?, reduceMotion: Bool, _ body: () -> Void) {
         withAnimation(resolved(animation, reduceMotion: reduceMotion), body)
     }
@@ -49,17 +49,17 @@ private struct PulseNumericTransitionModifier: ViewModifier {
 }
 
 public extension View {
-    /// `animation(_:value:)`, sans animation quand « Réduire les animations » est actif.
+    /// `animation(_:value:)`, without animation when « Réduire les animations » is on.
     func pulseAnimation(_ animation: Animation?, value: some Equatable) -> some View {
         modifier(PulseAnimationModifier(animation: animation, value: value))
     }
 
-    /// `transition(_:)`, réduite à un fondu quand « Réduire les animations » est actif.
+    /// `transition(_:)`, reduced to a fade when « Réduire les animations » is on.
     func pulseTransition(_ transition: AnyTransition) -> some View {
         modifier(PulseTransitionModifier(transition: transition))
     }
 
-    /// Fait rouler les chiffres quand `value` change, sauf quand « Réduire les animations » est actif.
+    /// Makes the numbers roll when `value` changes, except when « Réduire les animations » is on.
     func pulseNumericTransition(value: Double) -> some View {
         modifier(PulseNumericTransitionModifier(value: value))
     }

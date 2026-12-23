@@ -2,8 +2,8 @@ import PulseDesignSystem
 import PulseDomain
 import SwiftUI
 
-/// La visionneuse d'une photo de corps, en plein écran : l'image et « Supprimer » (avec confirmation), rien d'autre. Ni partage,
-/// ni copie, ni menu contextuel, ni glisser-déposer : une photo de corps ne quitte Pulse que par l'export des réglages.
+/// The viewer of a body photo, full screen: the image and « Supprimer » (with confirmation), nothing else. No sharing,
+/// no copy, no context menu, no drag and drop: a body photo only leaves Pulse through the settings export.
 /// Swiping moves through the other dates of the same pose, oldest on the left; the title gives the pose and date shown.
 struct BodyPhotoViewer: View {
     let model: BodyPhotosModel
@@ -89,8 +89,8 @@ struct BodyPhotoViewer: View {
     }
 }
 
-/// L'image entière d'une photo de corps, lue par le modèle, qui garde le verrou : un cercle pendant la lecture, un fond neutre si
-/// elle ne se lit pas. Elle est oubliée dès que la section se reverrouille.
+/// The full image of a body photo, read by the model, which keeps the lock: a circle while reading, a neutral background if
+/// it cannot be read. It is forgotten as soon as the section relocks.
 struct BodyPhotoImage: View {
     let model: BodyPhotosModel
     let photoID: UUID

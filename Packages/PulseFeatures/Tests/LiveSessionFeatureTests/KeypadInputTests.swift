@@ -125,10 +125,10 @@ import Testing
     }
 }
 
-// MARK: - Durée (issue #153)
+// MARK: - Duration (issue #153)
 
 @Test func aDurationFillsFromTheRightAndPlacesItsColon() {
-    // Comme un minuteur : 1, 3, 0 donnent 1:30, soit 90 secondes.
+    // Like a timer: 1, 3, 0 give 1:30, that is 90 seconds.
     var input = KeypadInput(field: .duration, increment: 2.5)
     input.start(with: nil)
     #expect(input.apply(.digit(1)) == 1)
@@ -139,7 +139,7 @@ import Testing
     #expect(input.text == "1:30")
     #expect(input.apply(.digit(0)) == 780)
     #expect(input.text == "13:00")
-    // Quatre chiffres au plus : 99:59.
+    // Four digits at most: 99:59.
     #expect(input.apply(.digit(5)) == 780)
     #expect(input.text == "13:00")
 }
@@ -163,7 +163,7 @@ import Testing
 }
 
 @Test func secondsTypedPastFiftyNineStillCount() {
-    // « 90 » tapé d'un trait se lit 90 secondes, comme sur un micro-ondes ; affiché 1:30 une fois le champ fermé.
+    // « 90 » typed in one go reads as 90 seconds, like on a microwave; displayed 1:30 once the field is closed.
     var input = KeypadInput(field: .duration, increment: 2.5)
     input.start(with: nil)
     _ = input.apply(.digit(9))
@@ -200,13 +200,13 @@ import Testing
     #expect(KeypadInput.durationText(seconds: 3_600) == "60:00")
 }
 
-// MARK: Livres
+// MARK: Pounds
 
 private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
 
 @Test func inPoundsTheBufferOpensOnTheDisplayedWeightAndCommitsKilograms() {
     var input = KeypadInput(field: .weight, increment: 2.5, units: pounds)
-    // 135 lb stockées en kilos, puis arrondies au centième de kilo : le champ s'ouvre sur « 135 ».
+    // 135 lb stored in kilograms, then rounded to the hundredth of a kilogram: the field opens on « 135 ».
     input.start(with: 61.23)
     #expect(input.text == "135")
     for key: KeypadInput.Key in [.digit(1), .digit(4), .digit(0)] { _ = input.apply(key) }
@@ -216,7 +216,7 @@ private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
 }
 
 @Test func inPoundsTheStepIsTheIncrementInPounds() {
-    // Un incrément de 5 lb fait un pas de 5 lb ; un incrément resté à 2,5 kg, un pas de 5,5 lb (ce que le moteur ajoute).
+    // A 5 lb increment gives a 5 lb step; an increment left at 2.5 kg, a 5.5 lb step (what the engine adds).
     #expect(KeypadInput(field: .weight, increment: 2.5, units: pounds).displayedStep == 5.5)
     var input = KeypadInput(field: .weight, increment: pounds.kilograms(displayed: 5), units: pounds)
     #expect(input.displayedStep == 5)
@@ -227,9 +227,9 @@ private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
     _ = input.apply(.minus)
     _ = input.apply(.minus)
     #expect(input.text == "130")
-    // Un incrément réglé en livres revient rond.
+    // An increment set in pounds comes back round.
     let tenPounds = KeypadInput(field: .weight, increment: pounds.kilograms(displayed: 10), units: pounds)
     #expect(tenPounds.displayedStep == 10)
-    // Les répétitions ne changent pas d'unité.
+    // Reps do not change unit.
     #expect(KeypadInput(field: .reps, increment: 2.5, units: pounds).displayedStep == 1)
 }

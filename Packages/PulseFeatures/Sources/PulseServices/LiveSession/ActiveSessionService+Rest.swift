@@ -1,14 +1,14 @@
 import Foundation
 import PulseDomain
 
-/// Le chrono de repos (spec M4 §15.1), sa notification de fin (§15.2) et la Live Activity (§15.3). Le repos tient dans sa date
-/// de fin : il reste juste après une mise en veille ou une relance.
+/// The rest timer (spec M4 §15.1), its end notification (§15.2) and the Live Activity (§15.3). The rest lives in its end date:
+/// it stays right after a sleep or a relaunch.
 extension ActiveSessionService {
     static let warmUpRestSeconds: TimeInterval = 60
     static let restStepSeconds: TimeInterval = 30
 
-    /// Le repos après le geste. Valider une série lance le repos de l'exercice (60 s pour un échauffement) et remplace celui
-    /// en cours ; dévalider la série qui l'a lancé l'arrête ; −30 s ne remonte jamais avant maintenant.
+    /// The rest after the gesture. Validating a set starts the exercise's rest (60 s for a warm-up) and replaces the one
+    /// in progress; unvalidating the set that started it stops it; −30 s never goes back before now.
     static func rest(after change: LiveSessionChange, before: LiveSession, session: LiveSession, now: Date) -> LiveRest? {
         let current = session.rest
         switch change {
@@ -36,8 +36,8 @@ extension ActiveSessionService {
         }
     }
 
-    /// Replanifie la notification quand le repos ou la série suivante change, l'annule quand le repos s'arrête, et met à jour
-    /// la Live Activity quand ce qu'elle montre change. Une séance passée ne touche à rien.
+    /// Reschedules the notification when the rest or the next set changes, cancels it when the rest stops, and updates
+    /// the Live Activity when what it shows changes. A past session touches nothing.
     func publish(from old: LiveSession, to new: LiveSession) async {
         guard !new.isPastEntry else { return }
         if let rest = new.rest {
@@ -54,12 +54,12 @@ extension ActiveSessionService {
         }
     }
 
-    /// Le réglage « Fin de repos » du profil. Sans profil lisible, la notification garde sa valeur par défaut : activée.
+    /// The « Fin de repos » setting of the profile. Without a readable profile, the notification keeps its default value: on.
     public func restNotificationsEnabled() async -> Bool {
         (try? await profiles.load())?.restTimerNotificationEnabled ?? true
     }
 
-    /// « Repos terminé » ; « Développé couché à la barre, série 2 : 70 kg × 5 ».
+    /// « Repos terminé »; « Développé couché à la barre, série 2 : 70 kg × 5 ».
     static func restEndMessage(for session: LiveSession) -> RestEndMessage {
         let title = String(localized: "Repos terminé", bundle: .module)
         guard let next = session.nextSetParts else { return RestEndMessage(title: title, body: session.title) }
@@ -68,8 +68,8 @@ extension ActiveSessionService {
         return RestEndMessage(title: title, body: body)
     }
 
-    /// Le titre, les dates de la séance et du repos, « Développé couché à la barre · série 2 · 70 kg × 5 », la série que « Valider »
-    /// coche et le compte des séries de travail : chaque série validée ou dévalidée met l'activité à jour.
+    /// The title, the dates of the session and the rest, « Développé couché à la barre · série 2 · 70 kg × 5 », the set that « Valider »
+    /// checks and the count of work sets: each set validated or unvalidated updates the activity.
     static func activityState(for session: LiveSession) -> SessionActivityState {
         let nextSet = session.nextSetParts.map { next in
             next.values.map { String(localized: "\(next.name) · série \(next.number) · \($0)", bundle: .module) }
@@ -83,13 +83,13 @@ extension ActiveSessionService {
 }
 
 extension LiveSession {
-    /// Efface un repos dont la fin est passée.
+    /// Clears a rest whose end has passed.
     mutating func clearRest(endedBy now: Date) {
         if let rest, rest.endsAt <= now { self.rest = nil }
     }
 
-    /// Le repos lancé par la validation de la série : aucun après la dernière série de la séance, ni tant qu'un autre exercice
-    /// du même super set n'a pas fait sa série de travail de ce tour. Un échauffement, hors tour, lance toujours ses 60 s.
+    /// The rest started by validating the set: none after the last set of the session, nor as long as another exercise
+    /// of the same superset has not done its work set of this round. A warm-up, outside the round, always starts its 60 s.
     fileprivate func restStarted(byValidating setID: UUID, of exerciseID: UUID, now: Date) -> LiveRest? {
         guard let exerciseIndex = exercises.firstIndex(where: { $0.id == exerciseID }),
               let setIndex = exercises[exerciseIndex].sets.firstIndex(where: { $0.id == setID }),
@@ -106,7 +106,7 @@ extension LiveSession {
         return LiveRest(startedAt: now, endsAt: now.addingTimeInterval(seconds), exerciseID: exerciseID)
     }
 
-    /// La série qui suit la dernière validée, telle que la notification et la Live Activity la nomment.
+    /// The set after the last validated one, as the notification and the Live Activity name it.
     fileprivate var nextSetParts: NextSetParts? {
         guard let next = nextSet(after: lastCheckedSet) else { return nil }
         let exercise = exercises[next.exerciseIndex]
@@ -115,7 +115,7 @@ extension LiveSession {
     }
 }
 
-/// Le nom de l'exercice, le numéro de la série dans l'exercice, et ses valeurs prévues (« 70 kg × 5 ») s'il y en a.
+/// The exercise name, the set number in the exercise, and its planned values (« 70 kg × 5 ») if there are any.
 private struct NextSetParts {
     var name: String
     var number: Int

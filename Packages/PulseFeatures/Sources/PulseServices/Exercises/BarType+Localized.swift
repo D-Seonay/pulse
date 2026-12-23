@@ -12,7 +12,7 @@ extension BarType {
         }
     }
 
-    /// « barre olympique », « barre femme », « barre EZ », « trap bar » : la barre dans une phrase.
+    /// « barre olympique », « barre femme », « barre EZ », « trap bar »: the bar in a sentence.
     public var spokenName: String {
         switch self {
         case .olympic: String(localized: "barre olympique", bundle: .module)

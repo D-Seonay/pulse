@@ -1,8 +1,8 @@
 import Foundation
 import PulseDomain
 
-/// La régularité d'un complément sur 30 jours (spec M5 §8) : jours pris sur jours dus, depuis sa création. Aujourd'hui ne
-/// compte que s'il est déjà pris.
+/// The consistency of a supplement over 30 days (spec M5 §8): days taken over days due, since its creation. Today counts
+/// only if it is already taken.
 public struct SupplementRegularity: Sendable, Equatable {
     public static let windowDays = 30
 
@@ -14,7 +14,7 @@ public struct SupplementRegularity: Sendable, Equatable {
         self.dueDays = dueDays
     }
 
-    /// De 0 à 1 ; `nil` quand aucun jour n'était dû.
+    /// From 0 to 1; `nil` when no day was due.
     public var rate: Double? {
         dueDays > 0 ? Double(takenDays) / Double(dueDays) : nil
     }

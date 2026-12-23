@@ -5,7 +5,7 @@ import PulseContent
 import PulseDomain
 import PulseServices
 
-/// Calendrier grégorien Europe/Paris en français et dates locales de Paris.
+/// Gregorian calendar for Europe/Paris in French and local Paris dates.
 enum OnboardingClock {
     static let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -26,7 +26,7 @@ enum OnboardingClock {
     }
 }
 
-/// Dépôt de profil dont les enregistrements peuvent échouer à la demande.
+/// Profile repository whose saves can fail on demand.
 actor FlakyProfileRepository: ProfileRepository {
     struct SaveFailure: Error {}
 
@@ -57,7 +57,7 @@ actor FlakyProfileRepository: ProfileRepository {
     }
 }
 
-/// Les doublures d'un parcours d'onboarding, et le modèle construit dessus.
+/// The fakes of an onboarding flow, and the model built on them.
 @MainActor
 struct OnboardingFixture {
     let profiles: any ProfileRepository
@@ -92,7 +92,7 @@ struct OnboardingFixture {
         OnboardingModel(environment: environment)
     }
 
-    /// Un profil terminé, plus ancien que n'importe quel brouillon.
+    /// A finished profile, older than any draft.
     static func completedProfile(firstName: String = "Camille") -> UserProfile {
         UserProfile(firstName: firstName, onboardingCompletedAt: OnboardingClock.date("2026-10-01T09:00"),
                     createdAt: OnboardingClock.date("2026-10-01T08:00"))
@@ -100,7 +100,7 @@ struct OnboardingFixture {
 }
 
 extension OnboardingFixture {
-    /// Mène le parcours jusqu'à l'adoption du programme recommandé.
+    /// Takes the flow up to the adoption of the recommended program.
     static func adoptRecommended(_ model: OnboardingModel) async {
         await model.start()
         await model.begin()

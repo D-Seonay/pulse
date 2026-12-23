@@ -2,21 +2,21 @@ import Foundation
 import PulseDesignSystem
 import PulseDomain
 
-/// Une colonne de la carte de récupération : le facteur, sa mesure de la nuit et l'écart à sa ligne de base.
+/// A column of the recovery card: the factor, its measure of the night and the gap from its baseline.
 public struct FactorDisplay: Sendable, Equatable {
     public var factor: Factor
     public var title: String
     public var value: String
     public var detail: String
-    /// Vrai quand la nuit n'a pas fourni ce facteur : la valeur est un tiret et le détail explique pourquoi.
+    /// True when the night did not provide this factor: the value is a dash and the detail says why.
     public var isMissing: Bool
-    /// Ce que VoiceOver lit de la colonne : le facteur, sa valeur avec son unité dite en toutes lettres et sa référence.
+    /// What VoiceOver reads for the column: the factor, its value with its unit spoken in full and its reference.
     public var accessibilityLabel: String
 }
 
-/// Met en mots les trois facteurs d'un score : sommeil, variabilité cardiaque, fréquence cardiaque au repos.
+/// Puts the three factors of a score into words: sleep, heart rate variability, resting heart rate.
 public enum FactorFormatter {
-    /// Le nombre de nuits avec SDNN valide qu'il faut pour que la VFC compte dans le score.
+    /// The number of nights with a valid SDNN needed for HRV to count in the score.
     private static let hrvNightsNeeded = 5
     private static let dash = "\u{2014}"
 
@@ -24,8 +24,8 @@ public enum FactorFormatter {
         [sleep(recovery), hrv(recovery), restingHeartRate(recovery)]
     }
 
-    /// « Estimé » pour un score issu du check-in, « Sommeil seul » pour un score mesuré sur la nuit sans VFC ni FC de repos,
-    /// « En calibration (9 nuits) » tant que la ligne de base VFC se construit.
+    /// « Estimé » for a score from the check-in, « Sommeil seul » for a score measured on the night without HRV or resting
+    /// heart rate, « En calibration (9 nuits) » while the HRV baseline is being built.
     public static func marker(for recovery: DailyRecovery) -> String? {
         if recovery.isEstimated { return String(localized: "Estimé", bundle: .module) }
         if isSleepOnly(recovery) { return String(localized: "Sommeil seul", bundle: .module) }
@@ -35,8 +35,8 @@ public enum FactorFormatter {
         return nil
     }
 
-    /// « estimé », « d'après ton sommeil seul », « en calibration, 9 nuits » : le marqueur tel que VoiceOver le dit, sans
-    /// parenthèses.
+    /// « estimé », « d'après ton sommeil seul », « en calibration, 9 nuits »: the marker as VoiceOver says it, without
+    /// parentheses.
     public static func spokenMarker(for recovery: DailyRecovery) -> String? {
         if recovery.isEstimated { return String(localized: "estimé", bundle: .module) }
         if isSleepOnly(recovery) { return String(localized: "d'après ton sommeil seul", bundle: .module) }
@@ -48,18 +48,18 @@ public enum FactorFormatter {
         return nil
     }
 
-    /// Un score mesuré sur le sommeil seul (`RecoveryCalculator.isEnoughForScore`) : ni VFC ni FC de repos cette nuit.
+    /// A score measured on sleep alone (`RecoveryCalculator.isEnoughForScore`): neither HRV nor resting heart rate tonight.
     static func isSleepOnly(_ recovery: DailyRecovery) -> Bool {
         !recovery.isEstimated && !recovery.missingFactors.contains(.sleep)
             && recovery.missingFactors.contains(.hrv) && recovery.missingFactors.contains(.restingHeartRate)
     }
 
-    // MARK: - Facteurs
+    // MARK: - Factors
 
     private static func sleep(_ recovery: DailyRecovery) -> FactorDisplay {
         let title = String(localized: "Sommeil", bundle: .module)
         guard let minutes = recovery.asleepMinutes, !recovery.missingFactors.contains(.sleep) else {
-            // Du sommeil enregistré mais pas de facteur : la nuit est incomplète (moins de 3 h, `SleepGoal.isIncompleteNight`).
+            // Sleep recorded but no factor: the night is incomplete (under 3 h, `SleepGoal.isIncompleteNight`).
             let incomplete = recovery.asleepMinutes.map(SleepGoal.isIncompleteNight(asleepMinutes:)) == true
             let detail = incomplete ? String(localized: "nuit incomplète", bundle: .module) : noDataDetail
             return missing(.sleep, title: title, spokenTitle: title, detail: detail)
@@ -117,13 +117,13 @@ public enum FactorFormatter {
                       accessibilityLabel: String(localized: "\(spokenTitle), \(detail)", bundle: .module))
     }
 
-    // MARK: - Parlé
+    // MARK: - Spoken
 
     private static func spokenLabel(_ title: String, _ value: String, _ detail: String) -> String {
         String(localized: "\(title), \(value), \(detail)", bundle: .module)
     }
 
-    /// La part de sommeil profond en pour cent, `nil` sans phases ou sans sommeil.
+    /// The deep sleep share in percent, `nil` without stages or without sleep.
     private static func deepShare(minutes: Int, deep: Int?) -> Int? {
         guard let deep, minutes > 0 else { return nil }
         return Int((Double(deep) / Double(minutes) * 100).rounded())
@@ -148,7 +148,7 @@ public enum FactorFormatter {
         return String(localized: "comme ta ligne de base", bundle: .module)
     }
 
-    // MARK: - Textes
+    // MARK: - Texts
 
     private static var noDataDetail: String {
         String(localized: "pas de donnée cette nuit", bundle: .module)
@@ -158,7 +158,7 @@ public enum FactorFormatter {
         String(localized: "ligne de base en cours", bundle: .module)
     }
 
-    /// La VFC absente alors que sa ligne de base n'a pas ses 5 nuits : « ligne de base en cours, 3 sur 5 nuits ».
+    /// HRV missing while its baseline does not have its 5 nights: « ligne de base en cours, 3 sur 5 nuits ».
     private static func pendingBaselineDetail(_ recovery: DailyRecovery) -> String? {
         guard case .calibrating(let nights) = recovery.calibration, nights < hrvNightsNeeded else { return nil }
         return String(localized: "ligne de base en cours, \(nights) sur \(hrvNightsNeeded) nuits", bundle: .module)

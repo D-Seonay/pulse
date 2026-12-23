@@ -5,7 +5,7 @@ import SwiftUI
 import Testing
 @testable import TrainFeature
 
-/// Les saisies de charge et de distance de l'onglet Séance dans l'unité affichée : stockées en kilos et en kilomètres.
+/// Load and distance inputs of the Train tab in the displayed unit: stored in kilograms and kilometers.
 @Suite struct TrainUnitsTests {
     private let kilos = PulseUnits(weightUnit: .kg, measurementSystem: .metric)
     private let pounds = PulseUnits(weightUnit: .lb, measurementSystem: .metric)
@@ -15,7 +15,7 @@ import Testing
         let stored = pounds.kilograms(displayed: 135)
         #expect(TrainUnits.displayedWeight(61.23, units: pounds) == 135)
         #expect(TrainUnits.displayedWeight(nil, units: pounds) == nil)
-        // Relire la valeur affichée garde la charge stockée ; une autre valeur est convertie en kilos.
+        // Reading the displayed value back keeps the stored load; any other value is converted to kilograms.
         #expect(TrainUnits.storedWeight(displayed: 135, previous: 61.23, units: pounds) == 61.23)
         #expect(TrainUnits.storedWeight(displayed: 135, previous: nil, units: pounds) == stored)
         #expect(TrainUnits.storedWeight(displayed: nil, previous: 61.23, units: pounds) == nil)
@@ -27,7 +27,7 @@ import Testing
         #expect(TrainUnits.incrementText(2.5, units: pounds) == "5,5 lb")
         #expect(TrainUnits.incrementText(2.5, units: kilos) == "2,5 kg")
         #expect(TrainUnits.incrementSpoken(pounds.kilograms(displayed: 5), units: pounds) == "5 livres")
-        // Le stepper avance d'un pas dans les deux sens : 5 lb → 5,25 lb → 5 lb, sans rester bloqué ni réécrire la valeur.
+        // The stepper moves one step in both directions: 5 lb → 5.25 lb → 5 lb, without getting stuck or rewriting the value.
         var stored = pounds.kilograms(displayed: 5)
         let binding = Binding(get: { stored }, set: { stored = $0 })
         let shown = TrainUnits.incrementBinding(binding, units: pounds)
@@ -37,7 +37,7 @@ import Testing
         #expect(shown.wrappedValue == 5)
         #expect(TrainUnits.incrementRange(units: kilos) == 0.25...20)
         #expect(TrainUnits.incrementRange(units: pounds) == 0.75...44)
-        // Un incrément en livres est enregistré exactement : 5 lb restent 5 lb, pas 2,25 kg.
+        // An increment in pounds is saved exactly: 5 lb stay 5 lb, not 2.25 kg.
         let five = IncrementStore.clamped(pounds.kilograms(displayed: 5), units: pounds)
         #expect(abs(pounds.displayedWeight(kilograms: five) - 5) < 0.000_001)
         #expect(IncrementStore.clamped(2.3, units: kilos) == 2.25)
@@ -62,7 +62,7 @@ import Testing
         #expect(ExerciseHistory.weightText(61.23, isAssisted: true, units: pounds) == "\u{2212}135")
     }
 
-    /// #165 : l'unité des séries, une fois par exercice, seulement s'il a une série chargée.
+    /// #165: the sets unit, once per exercise, only if it has a loaded set.
     @MainActor @Test func sessionBlockUnitSaysWhatTheNumbersAre() {
         func set(kg: Double?, reps: Int? = nil, seconds: Int? = nil) -> WorkoutSet {
             WorkoutSet(order: 0, exercise: .content(id: "bench-press-barbell"), exerciseName: "Exercice", setType: .working,

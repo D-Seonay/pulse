@@ -11,7 +11,7 @@ struct LoadDropRuleTests {
                         repsMax: range.upperBound, targetRPE: 8, restSeconds: 90)
     }
 
-    /// Une série faite ; `planned` : les répétitions proposées ce jour-là, le bas de la fourchette 8–12 par défaut.
+    /// A completed set; `planned`: the reps proposed that day, the bottom of the 8–12 range by default.
     private func done(_ weight: Double?, _ reps: Int?, type: SetType = .working, seconds: Int? = nil,
                       planned: Int? = 8) -> WorkoutSet {
         WorkoutSet(order: 0, exercise: .content(id: "exercise"), exerciseName: "Exercice", setType: type, plannedReps: planned,
@@ -24,14 +24,14 @@ struct LoadDropRuleTests {
                           plateau: plateau)
     }
 
-    // MARK: - Reprise après une douleur (#245)
+    // MARK: - Comeback after a pain (#245)
 
     @Test func anExerciseBackAfterAPainDropsTenPercent() {
         let painReturn = LoadDropRule.drop(daysSinceLast: 10, recentSets: [], exercise: routine(), tracksDuration: false,
                                            painReturn: true)
         #expect(painReturn == LoadDrop(reason: .painReturn, percent: 10))
         #expect(painReturn?.text == "Reprise après ta douleur : −10 %")
-        // Une pause de plus de quatre semaines garde sa propre baisse ; la reprise après douleur passe avant le plateau.
+        // A break of more than four weeks keeps its own drop; the comeback after pain comes before the plateau.
         #expect(LoadDropRule.drop(daysSinceLast: 60, recentSets: [], exercise: routine(), tracksDuration: false,
                                   painReturn: true)?.reason == .layoff(weeks: 8))
         #expect(LoadDropRule.drop(daysSinceLast: 10, recentSets: [], exercise: routine(), tracksDuration: false, plateau: true,
@@ -51,10 +51,10 @@ struct LoadDropRuleTests {
                                   painReturn: true, illnessReturn: true)?.reason == .illnessReturn)
     }
 
-    // MARK: - Reprise
+    // MARK: - Comeback
 
     @Test func theLayoffCurveStepsUpWithTheWeeksOff() {
-        // Overload (§7.10, Bosquet 2013) : rien jusqu'à quatre semaines, puis −5 % (4–8), −10 % (8–12), −15 % (12–16), −20 %.
+        // Overload (§7.10, Bosquet 2013): nothing up to four weeks, then −5% (4–8), −10% (8–12), −15% (12–16), −20%.
         let days = [0, 14, 28, 29, 56, 57, 84, 85, 112, 113, 300]
         #expect(days.map(LoadDropRule.layoffPercent(daysSinceLast:)) == [nil, nil, nil, 5, 5, 10, 10, 15, 15, 20, 20])
     }
@@ -62,11 +62,11 @@ struct LoadDropRuleTests {
     @Test func thePauseIsCountedInCalendarDays() throws {
         var paris = Calendar(identifier: .gregorian)
         paris.timeZone = try #require(TimeZone(identifier: "Europe/Paris"))
-        // Lundi 19 h, puis deux lundis plus tard à 18 h 30 : 14 jours de calendrier, même s'il manque une demi-heure.
+        // Monday 19:00, then two Mondays later at 18:30: 14 calendar days, even though half an hour is missing.
         let monday = try #require(paris.date(from: DateComponents(year: 2026, month: 11, day: 2, hour: 19)))
         let twoMondaysLater = try #require(paris.date(from: DateComponents(year: 2026, month: 11, day: 16, hour: 18, minute: 30)))
         #expect(LoadDropRule.calendarDays(from: monday, to: twoMondaysLater, calendar: paris) == 14)
-        // Dimanche 23 h puis lundi 1 h : un jour.
+        // Sunday 23:00 then Monday 01:00: one day.
         let sunday = try #require(paris.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 23)))
         let mondayNight = try #require(paris.date(from: DateComponents(year: 2026, month: 11, day: 2, hour: 1)))
         #expect(LoadDropRule.calendarDays(from: sunday, to: mondayNight, calendar: paris) == 1)
@@ -81,8 +81,8 @@ struct LoadDropRuleTests {
     }
 
     @Test func aLayoffOfJustOverFourWeeksSaysSo() {
-        // 29 à 34 jours : quatre semaines pleines, mais au-delà de la règle des quatre semaines. « Reprise après 4 semaines »
-        // laisserait croire qu'une pause de quatre semaines suffit.
+        // 29 to 34 days: four full weeks, but beyond the four-week rule. « Reprise après 4 semaines »
+        // would suggest that a four-week break is enough.
         #expect(drop(days: 29)?.text == "Reprise après plus de 4 semaines : −5 %")
         #expect(drop(days: 34)?.text == "Reprise après plus de 4 semaines : −5 %")
         #expect(drop(days: 35)?.text == "Reprise après 5 semaines : −5 %")
@@ -116,7 +116,7 @@ struct LoadDropRuleTests {
         #expect(lowered == [ProposedSet(weightKg: 90, reps: 8), ProposedSet(weightKg: 90, reps: 8)])
     }
 
-    // MARK: - Échecs répétés
+    // MARK: - Repeated failures
 
     @Test func twoSessionsInARowUnderTheRangeDropFivePercent() throws {
         let recent = [[done(60, 7), done(60, 8), done(60, 8)], [done(60, 6), done(60, 8), done(60, 9)]]
@@ -151,45 +151,45 @@ struct LoadDropRuleTests {
     }
 
     @Test func pastSetsAreJudgedAgainstTheirOwnTarget() {
-        // Un squat fait en 5 × 5, ajouté en séance avec la fourchette par défaut (8–12) ou passé à un programme en 8–12 :
-        // 5 répétitions sur 5 prévues ne sont pas des échecs.
+        // A squat done as 5 × 5, added to a session with the default range (8–12) or moved to an 8–12 program:
+        // 5 reps out of 5 planned are not failures.
         let fiveByFive = [[done(100, 5, planned: 5), done(100, 5, planned: 5)], [done(100, 5, planned: 5), done(100, 5, planned: 5)]]
         #expect(drop(days: 3, recent: fiveByFive) == nil)
-        // Sous les 5 prévues, deux fois : un échec, même lu avec la fourchette 8–12.
+        // Below the 5 planned, twice: a failure, even read with the 8–12 range.
         let missedFives = [[done(100, 4, planned: 5), done(100, 5, planned: 5)], [done(100, 4, planned: 5), done(100, 5, planned: 5)]]
         #expect(drop(days: 3, recent: missedFives)?.percent == 5)
-        // Une proposition au-dessus du bas de la fourchette (9 prévues, 8 faites) reste dans la fourchette.
+        // A proposal above the bottom of the range (9 planned, 8 done) stays within the range.
         #expect(drop(days: 3, recent: [[done(60, 8, planned: 9)], [done(60, 8, planned: 9)]]) == nil)
     }
 
     @Test func withoutAPastTargetTheMissRuleStaysQuiet() {
-        // Une série sans proposition enregistrée (importée, saisie sans proposition) ne dit pas quelle était la cible.
+        // A set without a saved proposal (imported, entered without a proposal) does not say what the target was.
         #expect(drop(days: 3, recent: [[done(60, 5, planned: nil)], [done(60, 5, planned: nil)]]) == nil)
-        // Un exercice tenu n'enregistre pas sa durée prévue.
+        // A held exercise does not record its planned duration.
         let held = [[done(10, nil, seconds: 25, planned: nil)], [done(10, nil, seconds: 20, planned: nil)]]
         #expect(LoadDropRule.drop(daysSinceLast: 3, recentSets: held, exercise: routine(range: 30...60), tracksDuration: true) == nil)
     }
 
-    // MARK: - Charges baissées
+    // MARK: - Lowered loads
 
     @Test func aLoweredLoadIsRoundedAndAlwaysAtLeastOneStepDown() {
         #expect(LoadDropRule.lower(100, factor: 0.85, incrementKg: 2.5, rounding: bar) == 85)
         #expect(LoadDropRule.lower(60, factor: 0.95, incrementKg: 2.5, rounding: bar) == 57.5)
-        // 19 kg n'existe pas : l'haltère descend d'un cran.
+        // 19 kg does not exist: the dumbbell goes down one step.
         #expect(LoadDropRule.lower(20, factor: 0.95, incrementKg: 2, rounding: .increment) == 18)
-        // La barre seule ne descend pas.
+        // The bar alone does not go down.
         #expect(LoadDropRule.lower(20, factor: 0.8, incrementKg: 2.5, rounding: bar) == 20)
     }
 
     @Test func aSmallLoadNeverDropsToZeroNorByFarMoreThanTheRule() {
-        // Un haltère de 2 kg au pas de 2 kg, une machine à 5 kg au pas de 5 kg : jamais 0 kg.
+        // A 2 kg dumbbell at a 2 kg step, a 5 kg machine at a 5 kg step: never 0 kg.
         #expect(LoadDropRule.lower(2, factor: 0.8, incrementKg: 2, rounding: .increment) == 2)
         #expect(LoadDropRule.lower(5, factor: 0.85, incrementKg: 5, rounding: .increment) == 5)
-        // 4 kg → 2 kg, ce serait −50 % pour une règle à −5 % : la charge reste.
+        // 4 kg → 2 kg would be −50% for a −5% rule: the load stays.
         #expect(LoadDropRule.lower(4, factor: 0.95, incrementKg: 2, rounding: .increment) == 4)
-        // Un cran d'au plus deux fois la baisse voulue passe : 10 kg −20 % au pas de 2,5 → 7,5 kg.
+        // A step of at most twice the wanted drop passes: 10 kg −20% at a 2.5 step → 7.5 kg.
         #expect(LoadDropRule.lower(10, factor: 0.8, incrementKg: 2.5, rounding: .increment) == 7.5)
-        // 2,5 kg sous le pas de 2,5 kg après une pause de six semaines : jamais sous la plus petite charge.
+        // 2.5 kg under a 2.5 kg step after a six-week break: never under the smallest load.
         #expect(LoadDropRule.lower(2.5, factor: 0.8, incrementKg: 2.5, rounding: .increment) == 2.5)
     }
 

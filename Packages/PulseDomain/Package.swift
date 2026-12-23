@@ -6,9 +6,9 @@ let package = Package(
     platforms: [.iOS(.v26), .macOS(.v15)],
     products: [
         .library(name: "PulseDomain", targets: ["PulseDomain"]),
-        // Tests seulement : français fixé dans le processus de test, et lecture en anglais à la demande (#95).
+        // Tests only: French fixed in the test process, and reading in English on demand (#95).
         .library(name: "PulseLocaleTesting", targets: ["PulseLocaleTesting"]),
-        // Tests seulement : les mêmes vérifications pour un vrai dépôt et pour sa doublure en mémoire (#216).
+        // Tests only: the same checks for a real repository and for its in-memory fake (#216).
         .library(name: "PulseRepositoryContracts", targets: ["PulseRepositoryContracts"])
     ],
     targets: [

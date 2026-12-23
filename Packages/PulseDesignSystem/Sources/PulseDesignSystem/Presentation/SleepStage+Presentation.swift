@@ -1,10 +1,10 @@
 import PulseDomain
 import SwiftUI
 
-/// Le nom et le motif d'une phase de sommeil, communs à l'écran Nuit et aux barres de Stats. Aucune couleur : chaque phase a
-/// son motif à l'encre (`InkPattern`), lisible en clair comme en sombre et avec un daltonisme. Le nom est toujours écrit à côté.
+/// The name and pattern of a sleep stage, shared by the Night screen and the Stats bars. No color: each stage has its own
+/// ink pattern (`InkPattern`), readable in light and dark and with color blindness. The name is always written next to it.
 public extension SleepStage {
-    /// Les rangées de l'hypnogramme, de haut en bas.
+    /// The hypnogram rows, from top to bottom.
     static let chartOrder: [SleepStage] = [.awake, .rem, .core, .deep]
 
     var displayName: String {
@@ -18,8 +18,8 @@ public extension SleepStage {
         }
     }
 
-    /// Le motif à l'encre de la phase, le même dans l'hypnogramme, la répartition d'une nuit et les barres de Stats : profond
-    /// plein, léger en trame de points, paradoxal en hachures, éveil en contour vide ; le temps sans phase, à l'encre pâle.
+    /// The ink pattern of the stage, the same in the hypnogram, a night's breakdown and the Stats bars: deep is solid, light is
+    /// a dot halftone, REM is hatching, awake is an empty outline; time with no stage is in pale ink.
     var inkPattern: InkPattern {
         switch self {
         case .deep: .solid

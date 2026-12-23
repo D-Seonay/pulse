@@ -1,6 +1,6 @@
 import Foundation
 
-/// La régularité du coucher : l'écart moyen des heures d'endormissement à leur médiane. Pure, et jamais enregistrée (frontière M8).
+/// Bedtime regularity: the mean deviation of fall-asleep times from their median. Pure, and never stored (M8 boundary).
 public enum BedtimeRegularity {
     public static let windowNights = 14
     public static let minimumNights = 5
@@ -10,8 +10,8 @@ public enum BedtimeRegularity {
         case regular, fairlyRegular, irregular
     }
 
-    /// L'écart moyen à la médiane, en minutes arrondies à 5, sur un cadran qui commence à midi (23:30 et 00:30 sont à une heure l'un
-    /// de l'autre, pas à 23 heures) ; `nil` sous `minimumNights` nuits.
+    /// The mean deviation from the median, in minutes rounded to 5, on a clock that starts at noon (23:30 and 00:30 are one hour apart,
+    /// not 23 hours); `nil` under `minimumNights` nights.
     public static func minutes(fellAsleep: [Date], calendar: Calendar) -> Int? {
         guard fellAsleep.count >= minimumNights else { return nil }
         let times = fellAsleep.map { HabitualBedtime.dialMinutes($0, calendar: calendar) }.sorted()
@@ -23,7 +23,7 @@ public enum BedtimeRegularity {
         return Int((meanGap / Double(roundingMinutes)).rounded()) * roundingMinutes
     }
 
-    /// Régulier jusqu'à 30 min d'écart, assez régulier jusqu'à 60, irrégulier au-delà.
+    /// Regular up to 30 min of deviation, fairly regular up to 60, irregular beyond.
     public static func level(minutes: Int) -> Level {
         if minutes <= 30 { return .regular }
         return minutes <= 60 ? .fairlyRegular : .irregular

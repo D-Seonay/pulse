@@ -1,8 +1,8 @@
 import Foundation
 
-/// Ce que l'utilisateur note de sa soirée, en un tap : ce qui peut peser sur la nuit et que la montre ne voit pas (issue #139).
-/// Le catalogue est fixe ; l'ordre des cas est celui de l'affichage. Une valeur inconnue (version plus récente de l'app sur un
-/// autre appareil) est ignorée à la lecture.
+/// What the user notes about their evening, in one tap: what can weigh on the night and that the watch does not see (issue #139).
+/// The catalog is fixed; the order of the cases is the display order. An unknown value (newer app version on another
+/// device) is ignored when reading.
 public enum JournalTag: String, Sendable, Codable, CaseIterable, Identifiable {
     case alcohol
     case stress
@@ -14,16 +14,16 @@ public enum JournalTag: String, Sendable, Codable, CaseIterable, Identifiable {
     case nap
     case soreness
     case disturbedNight
-    /// « Rien de particulier » : une soirée notée sans rien de marquant (issue #143). Exclusif des autres tags ; il sert de
-    /// référence aux écarts, sans écart à lui.
+    /// « Rien de particulier »: an evening logged with nothing notable (issue #143). Exclusive with the other tags; it serves as
+    /// the reference for deviations, with no deviation of its own.
     case nothing
 
     public var id: String { rawValue }
 
-    /// Les tags qui décrivent quelque chose : tous sauf `nothing`.
+    /// The tags that describe something: all except `nothing`.
     public static var notable: [JournalTag] { allCases.filter { $0 != .nothing } }
 
-    /// `next` rendu cohérent : `nothing` qui vient d'être choisi retire les autres ; un autre tag choisi retire `nothing`.
+    /// `next` made consistent: a newly chosen `nothing` removes the others; any other chosen tag removes `nothing`.
     public static func exclusive(_ next: Set<JournalTag>, previous: Set<JournalTag>) -> Set<JournalTag> {
         guard next.contains(.nothing) else { return next }
         if !previous.contains(.nothing) { return [.nothing] }
@@ -31,17 +31,17 @@ public enum JournalTag: String, Sendable, Codable, CaseIterable, Identifiable {
         return others.isEmpty ? next : others
     }
 
-    /// Les tags lus de valeurs brutes, sans doublon ni valeur inconnue, dans l'ordre du catalogue.
+    /// The tags read from raw values, without duplicates or unknown values, in catalog order.
     public static func ordered(_ raw: some Sequence<String>) -> [JournalTag] {
         let known = Set(raw.compactMap(JournalTag.init(rawValue:)))
         return allCases.filter(known.contains)
     }
 }
 
-/// Le journal d'un jour civil : les tags de la soirée et une note libre courte. `day` est le jour de la soirée (minuit local) :
-/// les tags d'hier soir pèsent sur le score de ce matin, le jour suivant.
+/// The journal of a civil day: the evening's tags and a short free note. `day` is the day of the evening (local midnight):
+/// last night's tags weigh on this morning's score, the following day.
 public struct JournalEntry: Sendable, Equatable, Codable, Identifiable {
-    /// La note est tronquée à cette longueur à l'enregistrement : un mot sur la journée, pas un journal intime.
+    /// The note is truncated to this length when saved: a word about the day, not a diary.
     public static let noteLimit = 280
 
     public var id: UUID
@@ -60,12 +60,12 @@ public struct JournalEntry: Sendable, Equatable, Codable, Identifiable {
         self.updatedAt = updatedAt
     }
 
-    /// Vrai sans tag ni note : rien à garder.
+    /// True with no tag and no note: nothing to keep.
     public var isEmpty: Bool {
         tags.isEmpty && (note?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
     }
 
-    /// La note sans espaces autour, coupée à `noteLimit` caractères ; `nil` si elle est vide.
+    /// The note trimmed of surrounding spaces, cut to `noteLimit` characters; `nil` if it is empty.
     public static func cleanedNote(_ note: String?) -> String? {
         guard let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
         return String(trimmed.prefix(noteLimit))

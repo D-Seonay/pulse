@@ -2,7 +2,7 @@ import Foundation
 @testable import PulseDomain
 import Testing
 
-/// Les semaines d'un bloc (#247) : accumulation, une semaine d'intensification, une semaine de décharge, puis fini.
+/// The weeks of a block (#247): accumulation, one intensification week, one deload week, then finished.
 @Suite struct TrainingBlockTests {
     private let calendar: Calendar = {
         var calendar = Calendar(identifier: .gregorian)
@@ -40,7 +40,7 @@ import Testing
         }
         #expect(week.number == 3 && week.total == 6 && week.phase == .accumulation)
         #expect(week.start == date("2026-12-28", hour: 0) && week.end == date("2027-01-04", hour: 0))
-        // Le dimanche soir de la dernière semaine, la décharge court encore ; le lundi suivant, le bloc est fini.
+        // On the Sunday evening of the last week, the deload is still running; the following Monday, the block is finished.
         if case .running(let last)? = block.position(on: date("2027-01-24", hour: 23), calendar: calendar) {
             #expect(last.number == 6 && last.phase == .deload)
         } else {
@@ -51,7 +51,7 @@ import Testing
     }
 
     @Test func weeksSurviveTheDaylightSavingChange() {
-        // Le passage à l'heure d'été (29 mars 2026) ne décale pas les lundis.
+        // The switch to daylight saving time (March 29, 2026) does not shift the Mondays.
         let block = TrainingBlock(weeks: 4, startDayKey: "2026-03-23")
         #expect(block.week(2, calendar: calendar)?.start == date("2026-03-30", hour: 0))
         #expect(block.end(calendar: calendar) == date("2026-04-20", hour: 0))

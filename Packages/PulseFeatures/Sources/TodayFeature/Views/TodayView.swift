@@ -6,12 +6,12 @@ import PulseServices
 import SupplementsFeature
 import SwiftUI
 
-/// L'onglet « Aujourd'hui » : en-tête, carte de récupération (ou check-in), séance du jour, charge d'entraînement et tendances,
-/// avec sa feuille de mobilité et l'écran « Pourquoi », poussé dans sa pile de navigation. L'action principale du jour
-/// (`TodayPrimaryAction` : « Démarrer », la mobilité, la course ou la reprise) est ancrée en bas de l'écran : elle reste sous
-/// le pouce, quelle que soit la position du défilement. « Démarrer » rend la séance à lancer à l'app, qui ouvre l'écran en
-/// direct ; « Reprendre la séance » lui demande de rouvrir celle en cours ; « Démarrer la course » rend la course à lancer.
-/// La carte Compléments, sous la séance, ouvre l'écran Compléments dans la même pile.
+/// The « Aujourd'hui » tab: header, recovery card (or check-in), today's session, training load and trends,
+/// with its mobility sheet and the « Pourquoi » screen, pushed onto its navigation stack. The day's main action
+/// (`TodayPrimaryAction`: « Démarrer », mobility, the run or the resume) is docked at the bottom of the screen: it stays under
+/// the thumb, whatever the scroll position. « Démarrer » hands the session to start back to the app, which opens the live
+/// screen; « Reprendre la séance » asks it to reopen the one in progress; « Démarrer la course » hands back the run to start.
+/// The Supplements card, under the session, opens the Supplements screen in the same stack.
 public struct TodayView: View {
     private let model: TodayModel
     private let supplements: SupplementsModel?
@@ -19,19 +19,19 @@ public struct TodayView: View {
     private let onStartSession: (SessionLaunch) -> Void
     private let onResumeSession: () -> Void
     private let onStartRun: (RunLaunch) -> Void
-    /// Sans programme, « Créer une routine » : l'app ouvre l'onglet Séance.
+    /// Without a program, « Créer une routine »: the app opens the Session tab.
     private let onCreateRoutine: () -> Void
-    /// Une séance rattrapée depuis la carte change le plan : l'app replanifie les rappels qui en dépendent.
+    /// A session caught up from the card changes the plan: the app reschedules the reminders that depend on it.
     private let onPlanChanged: () -> Void
-    /// « Voir le bilan » de l'entrée du dimanche soir et du lundi : l'app ouvre le bilan de cette semaine (son lundi). Sans lui,
-    /// l'entrée n'apparaît pas.
+    /// « Voir le bilan » of the Sunday evening and Monday entry: the app opens that week's recap (its Monday). Without it,
+    /// the entry does not appear.
     private let onOpenWeekReview: ((Date) -> Void)?
-    /// L'écran Compléments poussé ; l'app le tient pour qu'un rappel touché l'ouvre. Sans lui, l'accueil garde le sien.
+    /// The pushed Supplements screen; the app holds it so a tapped reminder opens it. Without it, the Today tab keeps its own.
     private let showsSupplements: Binding<Bool>?
     @State private var localShowsSupplements = false
-    /// Le modèle de l'écran Nuit, créé au toucher de la tuile Sommeil : il garde la nuit affichée tant que l'écran reste poussé.
+    /// The Night screen model, created when the Sleep tile is touched: it keeps the displayed night while the screen stays pushed.
     @State private var nightModel: NightModel?
-    /// Le carnet, créé au toucher du lien de la carte « Hier soir » : il garde ses pages tant qu'il reste poussé.
+    /// The log, created when the « Hier soir » card link is touched: it keeps its pages while it stays pushed.
     @State private var carnetModel: CarnetModel?
 
     public init(model: TodayModel, supplements: SupplementsModel? = nil, showsSupplements: Binding<Bool>? = nil,
@@ -72,7 +72,7 @@ public struct TodayView: View {
                 .navigationDestination(isPresented: $model.isShowingNight) {
                     if let nightModel {
                         NightScreen(model: nightModel)
-                            // Le passage du jour vient de relire Apple Santé : la nuit arrivée entre-temps s'affiche (#208).
+                            // The day's run just reread Apple Health: the night that arrived in the meantime is shown (#208).
                             .onChange(of: model.lastSync) { Task { await nightModel.load() } }
                     }
                 }
@@ -93,17 +93,17 @@ public struct TodayView: View {
                 }
             }
         }
-        // Le score qui arrive ou change sous le focus (lecture Santé, check-in validé) est dit à voix haute.
+        // The score that arrives or changes under the focus (Health read, check-in submitted) is spoken aloud.
         .onChange(of: model.score) { old, new in
             if let announcement = TodayModel.scoreAnnouncement(old: old, new: new) {
                 PulseAnnouncement.post(announcement)
             }
         }
-        // Un rappel de coucher touché ouvre l'écran Nuit ; sans nuit dans le cache, l'accueil reste affiché.
+        // A tapped bedtime reminder opens the Night screen; without a night in the cache, the Today tab stays shown.
         .onChange(of: model.nightRequests) {
             if model.canOpenNight { openNight() }
         }
-        // Le retour au premier plan est rafraîchi par la racine de l'app, quel que soit l'onglet affiché.
+        // The return to the foreground is refreshed by the app root, whatever tab is shown.
         .task {
             await model.refresh()
             await supplements?.load()
@@ -156,21 +156,21 @@ public struct TodayView: View {
         }
     }
 
-    /// L'action de la tuile Sommeil, seulement quand elle montre une nuit. Propriété typée plutôt qu'un ternaire sur une
-    /// référence de méthode : le compilateur Release échoue sur ce dernier (voir PlanningView, 969406b).
+    /// The Sleep tile action, only when it shows a night. A typed property rather than a ternary on a
+    /// method reference: the Release compiler fails on the latter (see PlanningView, 969406b).
     private var openNightAction: (() -> Void)? {
         guard model.canOpenNight else { return nil }
         return { openNight() }
     }
 
-    /// Pousse l'écran Nuit sur la nuit qui s'est terminée ce matin (ou la plus récente).
+    /// Pushes the Night screen on the night that ended this morning (or the most recent).
     private func openNight() {
         let environment = model.environment
         nightModel = NightModel(service: environment.nights, initialDay: environment.now(), calendar: environment.calendar)
         model.isShowingNight = true
     }
 
-    /// Pousse le carnet, sur une lecture neuve.
+    /// Pushes the log, on a fresh read.
     private func openCarnet() {
         carnetModel = model.makeCarnet()
         model.isShowingCarnet = carnetModel != nil
@@ -180,8 +180,8 @@ public struct TodayView: View {
         showsSupplements ?? $localShowsSupplements
     }
 
-    /// Le bouton ancré : « Démarrer » lance la séance de la carte, la mobilité ouvre sa feuille, la course part, la séance en
-    /// cours se rouvre.
+    /// The docked button: « Démarrer » starts the card's session, mobility opens its sheet, the run starts, the session in
+    /// progress reopens.
     private func perform(_ action: TodayPrimaryAction) {
         switch action {
         case .startSession: startSession()
@@ -197,8 +197,8 @@ public struct TodayView: View {
         }
     }
 
-    /// Depuis l'écran « Pourquoi » : la séance s'ouvre en plein écran et l'écran se referme derrière elle, l'accueil revient
-    /// à la fin de la séance.
+    /// From the « Pourquoi » screen: the session opens full screen and the screen closes behind it, the Today tab returns
+    /// at the end of the session.
     private func startSessionFromWhy() {
         model.closeWhy()
         startSession()
@@ -209,17 +209,17 @@ public struct TodayView: View {
         onResumeSession()
     }
 
-    /// L'accès à Apple Santé n'a jamais été demandé (étape passée à l'onboarding) : la bannière du check-in offre de le
-    /// connecter ; `nil` sinon, la bannière parle des données de nuit qui manquent.
+    /// Apple Health access was never requested (step skipped in onboarding): the check-in banner offers to
+    /// connect it; `nil` otherwise, the banner talks about the missing night data.
     private var healthOffer: CheckInHealthOffer? {
         guard !model.healthAccessRequested else { return nil }
         return CheckInHealthOffer(connect: { Task { await model.connectHealth() } }, isConnecting: model.isConnectingHealth,
                                   errorMessage: model.healthAccessError)
     }
 
-    /// Les données ne suffisent pas : le check-in prend la place de la carte de récupération, la séance reste dessous. Il porte
-    /// son titre de section, comme les Tendances : avec ou sans la bannière Santé, l'accueil dit ce qu'il demande. L'erreur
-    /// d'enregistrement s'affiche juste au-dessus du bouton du check-in.
+    /// The data is not enough: the check-in takes the place of the recovery card, the session stays below. It carries
+    /// its section title, like Trends: with or without the Health banner, the Today tab says what it asks. The
+    /// saving error is shown right above the check-in button.
     @ViewBuilder
     private var recoveryOrCheckIn: some View {
         if case .needsCheckIn(let missing) = model.score {
@@ -230,7 +230,7 @@ public struct TodayView: View {
                     Task { await model.submitCheckIn() }
                 }
             }
-            // Le message apparaît sous le focus, sur un conteneur qui reste là : l'annonce suit son changement.
+            // The message appears under the focus, on a container that stays there: the announcement follows its change.
             .pulseAnnounceError(model.errorMessage)
             .pulseAnnounceError(model.healthAccessError)
         } else {
@@ -240,7 +240,7 @@ public struct TodayView: View {
     }
 }
 
-/// L'action principale du jour, ancrée en bas de l'écran : son libellé, son icône, et l'identifiant qu'elle portait dans la carte.
+/// The day's main action, docked at the bottom of the screen: its label, its icon, and the identifier it had in the card.
 private struct TodayPrimaryButton: View {
     let action: TodayPrimaryAction
     let perform: (TodayPrimaryAction) -> Void
@@ -256,7 +256,7 @@ private struct TodayPrimaryButton: View {
     }
 }
 
-/// « Bonjour Mathéo », la date, la pastille « Synchro 08:00 » qui relance la lecture et le bouton du profil.
+/// « Bonjour Mathéo », the date, the « Synchro 08:00 » pill that restarts the read and the profile button.
 private struct TodayHeader: View {
     let model: TodayModel
     let onOpenProfile: () -> Void
@@ -294,7 +294,7 @@ private struct TodayHeader: View {
             Task { await model.refresh() }
         } label: {
             HStack(spacing: PulseSpacing.sm) {
-                // Pendant la lecture, un indicateur à la place du point : la touche a bien été prise en compte.
+                // During the read, an indicator in place of the dot: the touch was taken into account.
                 if model.isLoading {
                     ProgressView()
                         .controlSize(.mini)
@@ -311,7 +311,7 @@ private struct TodayHeader: View {
             .frame(minHeight: 32)
             .background(PulsePalette.surface.opacity(0.6), in: Capsule())
             .overlay(Capsule().strokeBorder(PulsePalette.strokeStrong, lineWidth: 1))
-            // La pastille reste à 32 points ; la cible tactile monte à 44.
+            // The pill stays at 32 points; the touch target goes up to 44.
             .padding(.vertical, 6)
             .contentShape(Rectangle())
         }
@@ -329,7 +329,7 @@ private struct TodayHeader: View {
 }
 
 private extension View {
-    /// L'accueil a son propre en-tête : la barre de navigation n'apparaît que sur l'écran poussé. Sans effet sur Mac.
+    /// The Today tab has its own header: the navigation bar only appears on the pushed screen. No effect on Mac.
     func hidingNavigationBar() -> some View {
         #if os(iOS)
         toolbar(.hidden, for: .navigationBar)

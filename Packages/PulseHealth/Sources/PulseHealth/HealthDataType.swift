@@ -1,6 +1,6 @@
 import Foundation
 
-/// Les types Apple Santé que Pulse lit en V1 (spec §7).
+/// The Apple Health types that Pulse reads in V1 (spec §7).
 public enum HealthDataType: String, CaseIterable, Sendable, Identifiable {
     case sleepAnalysis
     case hrvSDNN
@@ -12,7 +12,7 @@ public enum HealthDataType: String, CaseIterable, Sendable, Identifiable {
 
     public var id: String { rawValue }
 
-    /// Titre affiché, en français.
+    /// Displayed title, in French.
     public var title: String {
         switch self {
         case .sleepAnalysis: String(localized: "Sommeil", bundle: .module)
@@ -26,11 +26,11 @@ public enum HealthDataType: String, CaseIterable, Sendable, Identifiable {
     }
 }
 
-/// Le dernier échantillon reçu pour un type, avec sa source : ce que l'écran de diagnostic affiche.
+/// The latest sample received for a type, with its source: what the diagnostics screen shows.
 public struct HealthSamplePoint: Sendable, Equatable {
     public let type: HealthDataType
     public let date: Date
-    /// Valeur formatée avec son unité (« 52 ms », « 49 bpm », « 7 h 30 », « 5,2 km », « 78,4 kg », « 46,2 mL/kg/min »).
+    /// Value formatted with its unit (« 52 ms », « 49 bpm », « 7 h 30 », « 5,2 km », « 78,4 kg », « 46,2 mL/kg/min »).
     public let valueText: String
     public let sourceName: String
     public let sourceBundleID: String

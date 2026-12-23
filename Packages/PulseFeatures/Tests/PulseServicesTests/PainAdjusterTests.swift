@@ -4,8 +4,8 @@ import PulseDomain
 import PulseServices
 import Testing
 
-/// La séance du jour sans les exercices qui sollicitent une zone douloureuse (#245) : remplacés quand le contenu a un remplaçant,
-/// retirés sinon, le programme enregistré intact.
+/// The day's session without the exercises that work a painful area (#245): replaced when the content has a replacement,
+/// removed otherwise, the saved program left intact.
 struct PainAdjusterTests {
     private typealias Fix = LiveFixtures
     private let fly = ExerciseReference.content(id: "dumbbell-fly")
@@ -20,7 +20,7 @@ struct PainAdjusterTests {
     @Test func aRiskyExerciseIsReplacedAndOneWithoutReplacementRemoved() throws {
         let day = Fix.day([Fix.exercise(Fix.bench, order: 0), Fix.exercise(fly, order: 1), Fix.exercise(overheadPress, order: 2)])
         let adjusted = adjust(day, active: [.shoulders])
-        // Les écartés de l'écarté (développés militaires) sollicitent tous l'épaule : le développé militaire part.
+        // The ones set aside from the one set aside (overhead presses) all work the shoulder: the overhead press goes.
         #expect(adjusted.day.exercises.map(\.exercise) == [Fix.bench, .content(id: "pec-deck-machine")])
         #expect(adjusted.day.exercises.map(\.order) == [0, 1])
         #expect(adjusted.day.exercises[1].id == day.exercises[1].id && adjusted.day.id == day.id)
@@ -38,7 +38,7 @@ struct PainAdjusterTests {
     }
 
     @Test func onlyTheActiveEpisodesSetAnExerciseAside() {
-        // Une douleur du profil seule ne retire rien : elle a déjà réglé l'adoption, l'exercice gardé reste.
+        // A profile pain alone removes nothing: it already settled the adoption, the kept exercise stays.
         let day = Fix.day([Fix.exercise(fly)])
         let untouched = adjust(day, active: [], avoiding: [.shoulders])
         #expect(untouched.day == day && untouched.changes.isEmpty)

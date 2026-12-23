@@ -4,25 +4,25 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Une ligne par ajustement du moteur, avec ce qu'il change en pratique ; ou la raison pour laquelle il n'y en a pas. Les jours
-/// optimaux et normaux, les hausses de charge du jour suivent ; un jour de fatigue, les charges restent celles de la dernière fois,
-/// sauf une baisse du jour, qui se dit toujours.
+/// One line per engine adjustment, with what it changes in practice; or the reason why there is none. On optimal
+/// and normal days, the day's load increases follow; on a fatigue day, loads stay those of last time,
+/// except a decrease of the day, which is always said.
 enum WhyChanges {
     typealias Change = WhyContent.Change
 
-    /// `listsLoads` faux : la séance est faite, les charges du jour ne sont plus d'actualité. `painHold` : la réponse douleur du
-    /// check-in quand elle ferme à elle seule la hausse (`painHold(checkIn:recovery:)`).
+    /// `listsLoads` false: the session is done, the day's loads are no longer relevant. `painHold`: the check-in pain answer
+    /// when it alone closes the increase (`painHold(checkIn:recovery:)`).
     static func make(recovery: DailyRecovery, session: TodaySession, directory: ExerciseDirectory,
                      loadAdjustments: [SessionAdjustment]?, listsLoads: Bool = true, painHold: Int? = nil) -> [Change] {
         guard let original = session.originalDay else {
             return [Change(pill: "✓", title: String(localized: "Pas de séance aujourd'hui : rien à ajuster.", bundle: .module),
                            detail: nil)]
         }
-        // Dans l'ordre où les consignes s'appliquent (`BlockSchedule`) : douleurs, décharge ou bloc, puis score du jour.
+        // In the order the instructions apply (`BlockSchedule`): pains, deload or block, then the day's score.
         let pains = painChanges(session.painChanges, directory: directory) + blockChanges(session)
         guard let adjusted = session.adjusted, !adjusted.adjustments.isEmpty else {
             let nothing = Change(pill: "✓", title: String(localized: "Rien à alléger aujourd'hui.", bundle: .module), detail: nil)
-            // Une douleur, une décharge ou le bloc a déjà changé la séance : « rien à alléger » le contredirait.
+            // A pain, a deload or the block already changed the session: « rien à alléger » would contradict it.
             return (pains.isEmpty ? [nothing] : pains) + (listsLoads ? loadChanges(recovery.category, plannedDay: session.plannedDay,
                                                                                    adjustments: loadAdjustments,
                                                                                    painHold: painHold) : [])
@@ -32,9 +32,9 @@ enum WhyChanges {
                                                            adjustments: loadAdjustments, painHold: painHold) : [])
     }
 
-    /// La décharge du jour et la consigne de la semaine du bloc (#247) : décharge prévue ou anticipée (ACWR), semaine de
-    /// décharge prévue rendue normale par une décharge anticipée récente, ou intensification. Rien pendant l'accumulation, qui
-    /// n'ajoute rien à la progression habituelle.
+    /// The day's deload and the block week's instruction (#247): planned or anticipated deload (ACWR), planned
+    /// deload week made normal by a recent anticipated deload, or intensification. Nothing during accumulation, which
+    /// adds nothing to the usual progression.
     static func blockChanges(_ session: TodaySession) -> [Change] {
         guard session.originalDay?.kind == .strength else { return [] }
         if session.isPlannedDeload, let week = session.block?.week {
@@ -66,8 +66,8 @@ enum WhyChanges {
         return []
     }
 
-    /// Une ligne par exercice qu'une douleur en cours a remplacé ou retiré (#245) : « Écarté aux haltères remplacé par
-    /// Écarté à la machine : épaule douloureuse ». La première dit que le programme, lui, ne change pas.
+    /// One line per exercise an ongoing pain replaced or removed (#245): « Écarté aux haltères remplacé par
+    /// Écarté à la machine : épaule douloureuse ». The first says the program itself does not change.
     static func painChanges(_ changes: [PainChange], directory: ExerciseDirectory) -> [Change] {
         changes.enumerated().map { index, change in
             let pill = if case .removed = change.kind { "\u{2212}1" } else { "→" }
@@ -101,7 +101,7 @@ enum WhyChanges {
                           detail: String(localized: "La séance prévue reste disponible avec « Rétablir la séance d'origine ».",
                                          bundle: .module))
         case .swapIntervalsForEasy:
-            // Un fractionné guidé échangé : la raison donne sa durée estimée, le détail dit comment elle se calcule.
+            // A swapped guided intervals session: the reason gives its estimated duration, the detail says how it is calculated.
             return Change(pill: "→", title: title, detail: adjustment.value == nil ? nil : estimatedDurationDetail)
         case .lighterIntervals:
             let removed = PulseFormat.integer(abs(adjustment.value ?? 1), unit: nil)
@@ -118,20 +118,20 @@ enum WhyChanges {
         case .load:
             return loadChange(adjustment)
         case .deload, .blockIntensification:
-            // Le score du jour ne les produit pas : la décharge et le bloc ont leurs lignes (`blockChanges`).
+            // The day's score does not produce them: the deload and the block have their own lines (`blockChanges`).
             return Change(pill: "•", title: title, detail: nil)
         }
     }
 
-    // MARK: - Détails
+    // MARK: - Details
 
-    /// Comment se calcule la durée de la sortie facile qui remplace un fractionné guidé.
+    /// How the duration of the easy run that replaces a guided intervals session is calculated.
     private static var estimatedDurationDetail: String {
         String(localized: "Durée estimée : échauffement, efforts, récupérations et retour au calme, un effort en distance à 6 min/km.",
                bundle: .module)
     }
 
-    /// « Une série en moins sur : A, B et C. » ; « Des séries en moins sur : … » si l'un des exercices en a perdu plusieurs.
+    /// « Une série en moins sur : A, B et C. »; « Des séries en moins sur : … » if one of the exercises lost several.
     private static func lostSets(adjusted: AdjustedSession, original: RoutineDay, directory: ExerciseDirectory) -> String? {
         let lost = original.exercises.sorted { $0.order < $1.order }.compactMap { exercise -> (name: String, sets: Int)? in
             guard let after = adjusted.day.exercises.first(where: { $0.id == exercise.id }), after.sets < exercise.sets else {
@@ -147,8 +147,8 @@ enum WhyChanges {
         return String(localized: "Une série en moins sur : \(names).", bundle: .module)
     }
 
-    /// « 2 min 45 au lieu de 2 min sur A. » : le premier exercice de la séance.
-    /// `spoken` : « 2 minutes 45 au lieu de 2 minutes sur A. » (les unités en toutes lettres).
+    /// « 2 min 45 au lieu de 2 min sur A. »: the first exercise of the session.
+    /// `spoken`: « 2 minutes 45 au lieu de 2 minutes sur A. » (units spelled out).
     private static func longerRest(adjusted: AdjustedSession, original: RoutineDay, directory: ExerciseDirectory,
                                    spoken: Bool = false) -> String? {
         guard let first = adjusted.day.exercises.min(by: { $0.order < $1.order }),
@@ -159,13 +159,13 @@ enum WhyChanges {
         return String(localized: "\(new) au lieu de \(old) sur \(name).", bundle: .module)
     }
 
-    // MARK: - Charges
+    // MARK: - Loads
 
-    /// Les jours optimaux et normaux de musculation disent les hausses du jour, ou pourquoi il n'y en a pas ; sans calcul des
-    /// charges (aucune lecture de l'historique), un jour normal garde « Charges inchangées ». Un jour de fatigue aussi. Une
-    /// baisse du jour (reprise, plateau, échecs répétés) se dit toujours, même hausse fermée : elle remplace « Charges
-    /// inchangées », qui serait faux pour l'exercice baissé.
-    /// Un jour optimal ou normal où la douleur du check-in ferme la hausse (`painHold`), la ligne le dit, suivie des baisses.
+    /// Optimal and normal strength days say the day's increases, or why there are none; without load calculation
+    /// (no history read), a normal day keeps « Charges inchangées ». So does a fatigue day. A decrease
+    /// of the day (restart, plateau, repeated failures) is always said, even with a closed increase: it replaces « Charges
+    /// inchangées », which would be wrong for the decreased exercise.
+    /// On an optimal or normal day where check-in pain closes the increase (`painHold`), the line says so, followed by the decreases.
     private static func loadChanges(_ category: RecoveryCategory, plannedDay: PlannedDay,
                                     adjustments: [SessionAdjustment]?, painHold: Int?) -> [Change] {
         guard case .strength = plannedDay else { return [] }
@@ -177,7 +177,7 @@ enum WhyChanges {
             guard let adjustments else { return category == .normal ? [unchangedLoads] : [] }
             return adjustments.isEmpty ? [noIncrease] : adjustments.map(loadChange)
         case .moderateFatigue:
-            // Seules les baisses : un jour de fatigue ne monte rien, même si on lui donnait une hausse.
+            // Only the decreases: a fatigue day raises nothing, even if it was given an increase.
             let drops = (adjustments ?? []).filter { ($0.value ?? 0) < 0 }
             return drops.isEmpty ? [unchangedLoads] : drops.map(loadChange)
         case .overreached:
@@ -185,7 +185,7 @@ enum WhyChanges {
         }
     }
 
-    /// La raison porte le nom de l'exercice ; la pastille, l'écart de charge dans l'unité de l'app : « +2,5 », « −5 »
+    /// The reason carries the exercise name; the pill, the load gap in the app's unit: « +2,5 », « −5 »
     /// (assistance), « 0 ».
     private static func loadChange(_ adjustment: SessionAdjustment) -> Change {
         let delta = adjustment.value ?? 0
@@ -198,8 +198,8 @@ enum WhyChanges {
         return Change(pill: pill, title: adjustment.reason, detail: nil)
     }
 
-    /// La réponse douleur du check-in quand elle ferme à elle seule la hausse du jour (`ProgressionPolicy.checkInPainBlocks`,
-    /// #273) : « Douleur aiguë » (0), ou « Marquées » (1) pour un score estimé. `nil` sans check-in ou quand elle ne ferme rien.
+    /// The check-in pain answer when it alone closes the day's increase (`ProgressionPolicy.checkInPainBlocks`,
+    /// #273): « Douleur aiguë » (0), or « Marquées » (1) for an estimated score. `nil` without a check-in or when it closes nothing.
     static func painHold(checkIn: CheckIn?, recovery: DailyRecovery) -> Int? {
         guard let pain = checkIn?.answers.pain, ProgressionPolicy.checkInPainBlocks(pain, recovery: recovery) else { return nil }
         return pain

@@ -1,7 +1,7 @@
 @testable import PulseDesignSystem
 import Testing
 
-/// Le balayage de la grille de l'année : une vague qui fait grandir les colonnes de gauche à droite.
+/// The sweep of the year grid: a wave that grows the columns from left to right.
 struct YearDotGridTests {
     @Test func theSweepGoesFromNothingToEverything() {
         #expect(YearDotGrid.revealScale(column: 0, columns: 53, reveal: 0) == 0)

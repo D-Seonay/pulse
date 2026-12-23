@@ -8,20 +8,20 @@ private let paris: Calendar = {
     return calendar
 }()
 
-/// 27 novembre 2026, à `hour`:`minute` à Paris.
+/// November 27, 2026, at `hour`:`minute` in Paris.
 private func at(_ hour: Int, _ minute: Int, day: Int = 27) -> Date {
     paris.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour, minute: minute)) ?? .distantPast
 }
 
-/// Relit si la porte le dit, et note la fin de la relecture.
+/// Reloads if the gate says so, and records the end of the reload.
 private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool {
     guard gate.beginReload(at: date, calendar: paris) else { return false }
     gate.endReload(at: date)
     return true
 }
 
-/// La relecture demandée par un écran qui vient d'écrire (#207) : elle part toujours, et l'enregistrement qui l'a causée ne fait
-/// pas relire une seconde fois au retour au premier plan suivant.
+/// The reload requested by a screen that just wrote (#207): it always goes ahead, and the save that caused it does not make the
+/// next return to the foreground reload a second time.
 @Test func aRequestedReloadIsNotRedoneByTheNextActivation() {
     var gate = ActivationReloadGate()
     #expect((activate(&gate, at: at(9, 0)) as Bool))
@@ -75,7 +75,7 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     #expect(!(activate(&gate, at: at(9, 2)) as Bool))
 }
 
-/// Les écritures faites par la relecture elle-même ne relancent pas une relecture au retour suivant.
+/// The writes made by the reload itself do not trigger a reload at the next return.
 @Test func changesDuringTheReloadAreItsOwn() {
     var gate = ActivationReloadGate()
     let started = gate.beginReload(at: at(9, 0), calendar: paris)
@@ -85,8 +85,8 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     #expect(!(activate(&gate, at: at(9, 1)) as Bool))
 }
 
-/// Un import iCloud (le check-in fait sur l'iPad) arrive pendant la relecture, après qu'elle a lu l'accueil : le retour suivant
-/// relit, une seule fois.
+/// An iCloud import (the check-in done on the iPad) arrives during the reload, after it read Today: the next return reloads,
+/// once.
 @Test func anExternalChangeDuringTheReloadIsKept() {
     var gate = ActivationReloadGate()
     let started = gate.beginReload(at: at(9, 0), calendar: paris)
@@ -97,7 +97,7 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     #expect(!(activate(&gate, at: at(9, 2)) as Bool))
 }
 
-/// Un changement extérieur noté avant le retour est lu par la relecture de ce retour : il ne relance pas le suivant.
+/// An external change noted before the return is read by the reload of that return: it does not trigger the next one.
 @Test func anExternalChangeBeforeTheReloadIsConsumedByIt() {
     var gate = ActivationReloadGate()
     #expect((activate(&gate, at: at(9, 0)) as Bool))
@@ -106,7 +106,7 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     #expect(!(activate(&gate, at: at(9, 2)) as Bool))
 }
 
-/// Un retour pendant une relecture en cours ne la double pas.
+/// A return during a reload in progress does not double it.
 @Test func anActivationDuringAReloadIsSkipped() {
     var gate = ActivationReloadGate()
     let first = gate.beginReload(at: at(9, 0), calendar: paris)
@@ -115,7 +115,7 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     gate.endReload(at: at(9, 0))
 }
 
-/// L'horloge a reculé (réglage manuel, fuseau) : la dernière relecture est « dans le futur », on relit.
+/// The clock went back (manual setting, time zone): the last reload is « dans le futur », so we reload.
 @Test func aClockThatWentBackReloads() {
     var gate = ActivationReloadGate()
     #expect((activate(&gate, at: at(9, 0)) as Bool))

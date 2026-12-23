@@ -3,13 +3,13 @@ import PulseDomain
 import PulseRecoveryEngine
 import PulseServices
 
-/// Des séances en cours écrites à la main pour le récap, l'enregistrement et l'abandon : elles commencent à 8 h, l'heure
-/// de départ de l'horloge d'`ActiveSessionFixture`.
+/// Hand-written in-progress sessions for the recap, saving and abandoning: they start at 8:00, the clock's start time
+/// in `ActiveSessionFixture`.
 enum FinishFixtures {
     static let start = TestClock.date("2026-11-02T08:00")
 
-    /// Une série aux valeurs données, validée à `time` si elle est donnée ; sa proposition vaut ses valeurs sauf `proposed`.
-    /// Hors échauffement, la proposition est aussi l'objectif figé au lancement (un exercice déjà fait), sauf `hasGoal: false`.
+    /// A set with the given values, validated at `time` if given; its proposal equals its values except `proposed`.
+    /// Outside warm-ups, the proposal is also the goal frozen at launch (an exercise already done), except `hasGoal: false`.
     static func set(_ weightKg: Double?, _ reps: Int?, type: SetType = .working, at time: String? = nil, rpe: Double? = nil,
                     proposed: ProposedSet? = nil, hasGoal: Bool = true) -> LiveSet {
         let proposal = proposed ?? ProposedSet(weightKg: weightKg, reps: reps)
@@ -17,7 +17,7 @@ enum FinishFixtures {
                        completedAt: time.map(TestClock.date), goal: type == .warmup || !hasGoal ? nil : proposal)
     }
 
-    /// Échauffement 20 × 10 (8:10), 60 × 12 (8:20) et 72,5 × 5 (8:40, proposé 70 × 5) validés, puis 72,5 × 5 non validée.
+    /// Warm-ups 20 × 10 (8:10), 60 × 12 (8:20) and 72.5 × 5 (8:40, proposed 70 × 5) validated, then 72.5 × 5 not validated.
     static func benchSets(rpes: (Double?, Double?) = (nil, nil)) -> [LiveSet] {
         [set(20, 10, type: .warmup, at: "2026-11-02T08:10"),
          set(60, 12, at: "2026-11-02T08:20", rpe: rpes.0),
@@ -48,14 +48,14 @@ enum FinishFixtures {
 }
 
 extension ActiveSessionFixture {
-    /// Enregistre la séance dans le snapshot, comme après une relance, et rend un service neuf.
+    /// Saves the session in the snapshot, as after a relaunch, and returns a new service.
     func resume(_ session: LiveSession) async throws -> ActiveSessionService {
         try await store.save(ActiveSessionSnapshot(id: session.id, startedAt: session.startedAt, updatedAt: session.lastActionAt,
                                                    payload: try session.encoded()))
         return makeService()
     }
 
-    /// Le profil d'un onboarding terminé le 1er septembre : le ratio aigu / chronique a assez d'historique.
+    /// The profile of an onboarding finished on September 1: the acute / chronic ratio has enough history.
     func completeOnboarding() async throws {
         try await profiles.save(UserProfile(onboardingCompletedAt: TestClock.date("2026-09-01T08:00"), createdAt: .t0,
                                             updatedAt: .t0))

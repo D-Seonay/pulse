@@ -4,8 +4,8 @@ import PulseServices
 import SwiftUI
 import TrainFeature
 
-/// L'onglet Planning (spec M6 §7, maquette `planning`) : la bande des 7 jours, la carte du jour et son lancement, la semaine en
-/// une carte de sept lignes avec ses déplacements, puis le mois et la série. Une séance validée s'ouvre d'une touche.
+/// The Planning tab (spec M6 §7, mockup `planning`): the 7-day strip, the day card and its start button, the week as a card of
+/// seven rows with their moves, then the month and the streak. A completed session opens with a tap.
 public struct PlanningView: View {
     private let model: PlanningModel
     private let train: TrainModel
@@ -14,13 +14,13 @@ public struct PlanningView: View {
     private let onStartRun: ((RunLaunch) -> Void)?
     private let onPlanChanged: () -> Void
     @State private var path: [PlanningDestination] = []
-    /// Le jour prévu touché dans le calendrier du mois : au retour sur l'onglet, la liste « Cette semaine » défile jusqu'à lui.
+    /// The planned day tapped in the month calendar: on returning to the tab, the « Cette semaine » list scrolls to it.
     @State private var pendingDay: Date?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// `train` donne la séance du jour ajustée au score et son lancement, comme l'onglet Séance ; `onStartSession` démarre la
-    /// séance rendue ; `onResumeSession` rouvre celle en cours. `onStartRun` démarre la course rendue : sans lui, la carte du jour
-    /// n'offre pas « Courir ». `onPlanChanged` dit à l'app qu'un déplacement a changé la semaine, pour relire les autres onglets.
+    /// `train` gives the day's session adjusted to the score and its launch, like the Session tab; `onStartSession` starts the
+    /// session returned; `onResumeSession` reopens the one in progress. `onStartRun` starts the run returned: without it, the day
+    /// card does not offer « Courir ». `onPlanChanged` tells the app that a move changed the week, to reload the other tabs.
     public init(model: PlanningModel, train: TrainModel, onStartSession: @escaping (SessionLaunch) -> Void,
                 onResumeSession: @escaping () -> Void, onStartRun: ((RunLaunch) -> Void)? = nil,
                 onPlanChanged: @escaping () -> Void = {}) {
@@ -43,7 +43,7 @@ public struct PlanningView: View {
             .navigationDestination(for: PlanningDestination.self, destination: destination)
         }
         .task { await refresh() }
-        // Revenir d'un détail relit la semaine : une séance a pu être corrigée.
+        // Coming back from a detail screen reloads the week: a session may have been corrected.
         .onChange(of: path) { Task { await refresh() } }
         .confirmationDialog(movingTitle, isPresented: isMoving, titleVisibility: .visible) {
             if let day = model.moving {
@@ -73,8 +73,8 @@ public struct PlanningView: View {
         await train.refresh()
     }
 
-    /// Après un déplacement, la semaine est déjà relue : la séance du jour et son lancement, qui viennent de l'onglet Séance, le
-    /// sont à leur tour, puis l'app relit les autres onglets.
+    /// After a move, the week is already reloaded: the day's session and its launch, which come from the Session tab, are reloaded
+    /// in turn, then the app reloads the other tabs.
     private func planChanged() async {
         await train.refresh()
         onPlanChanged()
@@ -108,10 +108,10 @@ public struct PlanningView: View {
         }
     }
 
-    /// La bande, la carte du jour, la semaine et l'entrée du mois, une fois la semaine lue : avant, ce serait une semaine vide.
+    /// The strip, the day card, the week and the month entry, once the week is read: before that, it would be an empty week.
     @ViewBuilder
     private func loaded(proxy: ScrollViewProxy) -> some View {
-        // Sept colonnes ne tiennent pas au-delà de `xxxLarge`, et la liste « Cette semaine » donne les mêmes jours en grand.
+        // Seven columns do not fit beyond `xxxLarge`, and the « Cette semaine » list gives the same days in large size.
         WeekStrip(model: model) { day in select(day, proxy: proxy) }
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         // While a break covers today, its card takes the day's place: there is no session to start.
@@ -141,7 +141,7 @@ public struct PlanningView: View {
         }
     }
 
-    /// Un jour de la bande ouvre son détail s'il en a un ; sinon la liste « Cette semaine » défile jusqu'à lui.
+    /// A day of the strip opens its detail screen if it has one; otherwise the « Cette semaine » list scrolls to it.
     private func select(_ day: PlanningDay, proxy: ScrollViewProxy) {
         if let destination = model.destination(for: day) {
             path.append(destination)
@@ -150,7 +150,7 @@ public struct PlanningView: View {
         }
     }
 
-    /// Le bouton « Courir » de la carte du jour, seulement quand l'app sait lancer une course.
+    /// The « Courir » button of the day card, only when the app can start a run.
     private var startRunAction: (() -> Void)? {
         guard onStartRun != nil else { return nil }
         return { startRun() }
@@ -216,7 +216,7 @@ public struct PlanningView: View {
         return PlanningText.streakRow(weeks: streak.streak, count: week.count, target: week.target)
     }
 
-    /// Lance la séance du jour de l'onglet Séance ; avec une séance déjà en cours, la rouvre.
+    /// Starts the day's session from the Session tab; with a session already in progress, reopens it.
     private func start() {
         if train.activeSessionTitle != nil {
             onResumeSession()
@@ -225,7 +225,7 @@ public struct PlanningView: View {
         }
     }
 
-    /// Lance la course du jour, comme « Courir » de l'onglet Séance ; avec une séance déjà en cours, la rouvre.
+    /// Starts the day's run, like « Courir » on the Session tab; with a session already in progress, reopens it.
     private func startRun() {
         if train.activeSessionTitle != nil {
             onResumeSession()
@@ -234,7 +234,7 @@ public struct PlanningView: View {
         }
     }
 
-    /// « Garder le jour prévu » : rend le jour à la semaine type, puis relit la séance du jour.
+    /// « Garder le jour prévu »: gives the day back to the template week, then reloads the day's session.
     private func keepPlanned(_ day: PlanningDay) {
         Task {
             await model.keepPlanned(day)
@@ -254,7 +254,7 @@ public struct PlanningView: View {
         }
     }
 
-    /// Une case du mois : pousse le détail de la séance faite, ou revient à la semaine sur le jour prévu.
+    /// A cell of the month: pushes the detail screen of the session done, or goes back to the week on the planned day.
     private func selectInMonth(_ action: MonthDayAction) {
         switch action {
         case .open(let destination):
@@ -276,7 +276,7 @@ public struct PlanningView: View {
 }
 
 extension View {
-    /// L'onglet a son propre en-tête : la barre de navigation n'apparaît que sur les écrans poussés. Sans effet sur Mac.
+    /// The tab has its own header: the navigation bar only appears on pushed screens. No effect on Mac.
     func hidingNavigationBar() -> some View {
         #if os(iOS)
         toolbar(.hidden, for: .navigationBar)

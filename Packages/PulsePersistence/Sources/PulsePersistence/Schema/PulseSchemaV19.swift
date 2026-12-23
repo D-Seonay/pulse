@@ -2,14 +2,14 @@ import Foundation
 import PulseDomain
 import SwiftData
 
-/// Dix-neuvième version (exercices favoris) : `StoredExerciseSettings` gagne `isFavorite`, un booléen faux par défaut : les
-/// réglages existants se relisent sans favori. Sans contrainte d'unicité (migration légère, CloudKit). Avant de modifier un
-/// modèle partagé, figer sa copie dans la version précédente et ajouter une version : le test d'empreinte échoue sinon.
+/// Nineteenth version (favorite exercises): `StoredExerciseSettings` gains `isFavorite`, a boolean that is false by default:
+/// existing settings read back without a favorite. No uniqueness constraint (lightweight migration, CloudKit). Before
+/// changing a shared model, freeze its copy in the previous version and add a version: the fingerprint test fails otherwise.
 public enum PulseSchemaV19: VersionedSchema {
     public static let versionIdentifier = Schema.Version(19, 0, 0)
 
-    /// Les 19 modèles synchronisés, figés en V20 : `StoredWorkoutSet`, qui gagne la distance en V20, par sa copie figée ;
-    /// `StoredWorkoutSession`, liée aux séries par sa relation, avec elle.
+    /// The 19 synced models, frozen in V20: `StoredWorkoutSet`, which gains the distance in V20, by its frozen copy;
+    /// `StoredWorkoutSession`, tied to the sets by its relationship, with it.
     static let syncedModels: [any PersistentModel.Type] = [
         PulseSchemaV20.StoredProfile.self, StoredProgram.self, StoredRoutineDay.self, StoredRoutineExercise.self, StoredUserExercise.self,
         PulseSchemaV19.StoredWorkoutSession.self, PulseSchemaV19.StoredWorkoutSet.self, StoredScheduledDay.self,
@@ -18,7 +18,7 @@ public enum PulseSchemaV19: VersionedSchema {
         StoredSessionPhoto.self, StoredJournalEntry.self, StoredPainEpisode.self
     ]
 
-    /// Les 9 modèles locaux, figés en V20.
+    /// The 9 local models, frozen in V20.
     static let localModels: [any PersistentModel.Type] = [
         StoredCachedHealthSample.self, StoredHealthQueryAnchor.self, StoredActiveSessionSnapshot.self,
         StoredRecoveryReading.self, StoredImportedWorkout.self, StoredImportedBodyMeasurement.self,
@@ -31,7 +31,7 @@ public enum PulseSchemaV19: VersionedSchema {
 }
 
 extension PulseSchemaV19 {
-    /// Copie figée de `StoredWorkoutSession` en V19 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredWorkoutSession` in V19 (unchanged since V3): do not modify.
     @Model
     public final class StoredWorkoutSession {
         public var id: UUID = UUID()
@@ -62,7 +62,7 @@ extension PulseSchemaV19 {
         public init() {}
     }
 
-    /// Copie figée de `StoredWorkoutSet` en V19 (inchangée depuis la V3) : ne pas modifier.
+    /// Frozen copy of `StoredWorkoutSet` in V19 (unchanged since V3): do not modify.
     @Model
     public final class StoredWorkoutSet {
         public var id: UUID = UUID()

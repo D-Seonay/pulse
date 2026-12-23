@@ -1,20 +1,20 @@
 import Foundation
 import PulseDomain
 
-/// Erreur de chargement du contenu embarqué.
+/// Error while loading the bundled content.
 public enum ContentError: Error, Equatable {
     case missingResource(String)
     case decoding(file: String, detail: String)
 }
 
-/// Le contenu embarqué : exercices et modèles de programme, chargés une fois depuis le bundle (spec M2 §4.5).
+/// The bundled content: exercises and program templates, loaded once from the bundle (spec M2 §4.5).
 public struct ContentLibrary: Sendable {
     public let contentVersion: String
     public let exercises: [Exercise]
     public let programTemplates: [ProgramTemplate]
-    /// Noms d'exercices Hevy (repliés par `SearchText.fold`) vers un identifiant du contenu.
+    /// Hevy exercise names (folded by `SearchText.fold`) mapped to a content identifier.
     public let hevyNames: [String: String]
-    /// Les illustrations des exercices (#183), partagées entre exercices du même mouvement.
+    /// The exercise illustrations (#183), shared between exercises of the same movement.
     public let illustrations: [ExerciseIllustration]
     private let exercisesByID: [String: Exercise]
     private let templatesByID: [String: ProgramTemplate]
@@ -32,7 +32,7 @@ public struct ContentLibrary: Sendable {
         self.hevyNames = Dictionary(hevyNames.map { (SearchText.fold($0.key), $0.value) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// Les exercices non retirés.
+    /// The exercises that are not retired.
     public var activeExercises: [Exercise] {
         exercises.filter { !$0.retired }
     }
@@ -49,25 +49,25 @@ public struct ContentLibrary: Sendable {
         illustrationsByID[id]
     }
 
-    /// L'illustration de l'exercice, ou `nil` quand il n'en a pas (l'écran se replie alors sur le symbole du mouvement).
+    /// The exercise's illustration, or `nil` when it has none (the screen then falls back on the movement symbol).
     public func illustration(for exercise: Exercise) -> ExerciseIllustration? {
         exercise.illustration.flatMap(illustration(id:))
     }
 
-    /// L'illustration d'un exercice du contenu, par son identifiant.
+    /// The illustration of a content exercise, by its identifier.
     public func illustration(forExerciseID id: String) -> ExerciseIllustration? {
         exercise(id: id).flatMap(illustration(for:))
     }
 
-    /// L'identifiant du contenu associé à un nom d'exercice Hevy, sans tenir compte de la casse, des accents ni de la ponctuation.
+    /// The content identifier matching a Hevy exercise name, ignoring case, accents and punctuation.
     public func exerciseID(forHevyName name: String) -> String? {
         hevyNames[SearchText.fold(name)]
     }
 
-    /// Le bundle de ressources du package (pour les tests).
+    /// The package's resource bundle (for tests).
     public static var resourceBundle: Bundle { .module }
 
-    /// Le contenu du bundle ; un contenu invalide est fatal (les tests de validation l'empêchent d'arriver là).
+    /// The bundle content; invalid content is fatal (the validation tests keep it from getting here).
     public static let bundled: ContentLibrary = {
         do {
             return try load(from: resourceBundle)
@@ -76,8 +76,8 @@ public struct ContentLibrary: Sendable {
         }
     }()
 
-    /// Lit `exercises.json`, `hevy-exercises.json`, `programs.json`, puis `Programs/<id>.json` pour chaque identifiant listé, et
-    /// les illustrations, facultatives.
+    /// Reads `exercises.json`, `hevy-exercises.json`, `programs.json`, then `Programs/<id>.json` for each listed identifier, and
+    /// the illustrations, which are optional.
     public static func load(from bundle: Bundle) throws -> ContentLibrary {
         let catalog: ExerciseCatalog = try decode("exercises", from: bundle)
         let index: ProgramIndex = try decode("programs", from: bundle)
@@ -86,9 +86,9 @@ public struct ContentLibrary: Sendable {
         return ContentLibrary(catalog: catalog, templates: templates, hevyNames: hevy.names, illustrations: loadIllustrations(from: bundle))
     }
 
-    /// Les illustrations du bundle (#183). Elles ne sont qu'un décor : un fichier absent ou illisible est journalisé et donne zéro
-    /// illustration (les écrans se replient sur le symbole du mouvement) au lieu de bloquer le lancement. Le validateur, lui,
-    /// signale chaque référence orpheline, donc les tests échouent.
+    /// The bundle's illustrations (#183). They are only decoration: a missing or unreadable file is logged and yields zero
+    /// illustrations (screens fall back on the movement symbol) instead of blocking launch. The validator, for its part,
+    /// reports each orphan reference, so the tests fail.
     public static func loadIllustrations(from bundle: Bundle) -> [ExerciseIllustration] {
         guard let url = bundle.url(forResource: "exercise-illustrations", withExtension: "json") else {
             log.error("exercise-illustrations.json absent du bundle : aucune illustration")
@@ -102,7 +102,7 @@ public struct ContentLibrary: Sendable {
         }
     }
 
-    /// Les illustrations d'un `exercise-illustrations.json` ; aucune si le fichier ne se décode pas.
+    /// The illustrations of an `exercise-illustrations.json`; none if the file does not decode.
     public static func decodeIllustrations(_ data: Data) -> [ExerciseIllustration] {
         do {
             return try JSONDecoder().decode(IllustrationCatalog.self, from: data).illustrations

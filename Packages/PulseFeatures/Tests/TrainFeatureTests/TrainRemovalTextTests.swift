@@ -1,8 +1,8 @@
 import Testing
 @testable import TrainFeature
 
-/// Issue #330 : les confirmations de « Retirer le bloc » et « Retirer l'objectif » disent ce qui disparaît et que ça ne se
-/// défait pas ; le bouton « Retirer » d'une série corrigée se dit avec son numéro.
+/// Issue #330: the confirmations for « Retirer le bloc » and « Retirer l'objectif » say what disappears and that it cannot be
+/// undone; the « Retirer » button of a corrected set is spoken with its number.
 @Suite struct TrainRemovalTextTests {
     @Test func theBlockMessageNamesTheBlock() {
         #expect(TrainText.blockRemovalMessage("6 semaines, dès le lundi 5 janvier")

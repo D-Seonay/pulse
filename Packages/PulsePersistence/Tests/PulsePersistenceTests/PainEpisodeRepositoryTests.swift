@@ -4,7 +4,7 @@ import PulseDomain
 import SwiftData
 import Testing
 
-/// Une suppression marque la ligne au lieu de l'effacer : le miroir CloudKit propage la suppression aux autres appareils.
+/// A deletion marks the row instead of erasing it: the CloudKit mirror propagates the deletion to the other devices.
 @Test func deletingAPainEpisodeMarksItsRow() async throws {
     let container = try TestContainer.make()
     let repository = SwiftDataPainEpisodeRepository(modelContainer: container)
@@ -16,8 +16,8 @@ import Testing
     #expect(try await repository.episodes().isEmpty)
 }
 
-/// Une zone écrite par une version plus récente n'est pas rattachée à une autre : l'épisode est ignoré. Une intensité inconnue se
-/// lit « douleur ».
+/// An area written by a newer version is not attached to another one: the episode is ignored. An unknown intensity reads
+/// as « douleur ».
 @Test func unknownPainValuesAreReadSafely() async throws {
     let container = try TestContainer.make()
     let context = ModelContext(container)

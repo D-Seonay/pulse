@@ -1,14 +1,14 @@
 import Foundation
 import Synchronization
 
-/// Les réglages de la course, gardés par appareil : pour l'instant, les annonces vocales à chaque kilomètre.
+/// The run settings, kept per device: for now, the voice announcements at each kilometer.
 public protocol RunPreferencesStore: Sendable {
-    /// Vrai par défaut, tant que l'utilisateur ne les a pas coupées.
+    /// True by default, as long as the user has not turned them off.
     var announcesKilometres: Bool { get }
     func setAnnouncesKilometres(_ on: Bool)
 }
 
-/// Réglages gardés dans `UserDefaults`. Seul le nom de la suite est retenu : `UserDefaults` n'est pas `Sendable`.
+/// Settings kept in `UserDefaults`. Only the suite name is kept: `UserDefaults` is not `Sendable`.
 public final class UserDefaultsRunPreferencesStore: RunPreferencesStore {
     static let announcesKilometresKey = "pulse.run.announcesKilometres"
 
@@ -31,7 +31,7 @@ public final class UserDefaultsRunPreferencesStore: RunPreferencesStore {
     }
 }
 
-/// Réglages en mémoire, pour les tests et les aperçus.
+/// In-memory settings, for tests and previews.
 public final class InMemoryRunPreferencesStore: RunPreferencesStore {
     private let announces: Mutex<Bool>
 

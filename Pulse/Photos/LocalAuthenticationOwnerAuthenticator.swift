@@ -2,18 +2,18 @@ import Foundation
 import LocalAuthentication
 import PulseDomain
 
-/// Face ID, Touch ID ou le code de l'iPhone, pour déverrouiller les photos de corps. Un nouveau contexte à chaque appel : une
-/// authentification réussie n'en ouvre jamais une seconde.
+/// Face ID, Touch ID or the iPhone passcode, to unlock the body photos. A new context on every call: a successful
+/// authentication never opens a second one.
 struct LocalAuthenticationOwnerAuthenticator: DeviceOwnerAuthenticating {
-    /// Faux seulement quand l'iPhone n'a pas de code. Tout autre échec (biométrie bloquée ou non configurée) laisse le verrou
-    /// en place : la demande retombe alors sur le code, et la section ne s'ouvre jamais sans lui.
+    /// False only when the iPhone has no passcode. Any other failure (biometrics locked or not set up) leaves the lock in
+    /// place: the request then falls back to the passcode, and the section never opens without it.
     func isAvailable() async -> Bool {
         var error: NSError?
         guard !LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return true }
         return !Self.isPasscodeNotSet(error)
     }
 
-    /// Une annulation ou un échec vaut un refus.
+    /// A cancellation or a failure counts as a refusal.
     func authenticate(reason: String) async -> Bool {
         do {
             return try await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)

@@ -1,17 +1,16 @@
-/// Publie l'instantané du jour pour le widget et l'écran verrouillé. Implémenté par l'app au-dessus du groupe d'apps partagé.
+/// Publishes the day's snapshot for the widget and the Lock Screen. Implemented by the app on top of the shared app group.
 public protocol WidgetPublishing: Sendable {
-    /// Remplace l'instantané publié et demande au widget de se recharger.
+    /// Replaces the published snapshot and asks the widget to reload.
     func publish(_ snapshot: WidgetSnapshot) async
-    /// Partage l'ambiance choisie (Ivoire ou Acier) avec les widgets, et les recharge si elle a changé.
+    /// Shares the chosen theme (Ivory or Steel) with the widgets, and reloads them if it changed.
     func publishTheme(_ theme: Theme) async
-    /// Partage l'apparence choisie (Clair, Sombre ou Système) avec les widgets de l'écran d'accueil, et les recharge si elle a
-    /// changé.
+    /// Shares the chosen appearance (Light, Dark or System) with the Home Screen widgets, and reloads them if it changed.
     func publishAppearance(_ appearance: Appearance) async
-    /// Efface l'instantané, l'ambiance et l'apparence partagées (suppression totale des données).
+    /// Clears the shared snapshot, theme and appearance (full data deletion).
     func clear() async
 }
 
-/// Doublure qui garde les instantanés, les ambiances et les apparences publiés, dans l'ordre, et compte les effacements.
+/// A fake that keeps the published snapshots, themes and appearances, in order, and counts the clears.
 public actor StubWidgetPublisher: WidgetPublishing {
     public private(set) var published: [WidgetSnapshot] = []
     public private(set) var publishedThemes: [Theme] = []

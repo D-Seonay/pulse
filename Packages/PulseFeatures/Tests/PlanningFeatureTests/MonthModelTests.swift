@@ -28,7 +28,7 @@ struct MonthModelTests {
         #expect(model.action(for: try day(model, 23)) == nil, "Au-delà de la semaine, rien ne montre le jour prévu")
     }
 
-    /// L'astuce « Touche une case » attend un calendrier où une case au moins ouvre quelque chose (issue #100).
+    /// The « Touche une case » tip waits for a calendar where at least one cell opens something (issue #100).
     @Test func theDayTipWaitsForASelectableDay() async throws {
         let fixture = PlanningFixture()
         try await fixture.activate()

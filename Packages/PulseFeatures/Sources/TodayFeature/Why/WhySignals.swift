@@ -14,30 +14,30 @@ extension DailyRecovery {
         }
     }
 
-    /// Les facteurs que la nuit a fournis, dans l'ordre VFC, FC au repos, sommeil.
+    /// The factors the night provided, in the order HRV, resting heart rate, sleep.
     var presentFactors: [Factor] {
         Factor.allCases.filter { !missingFactors.contains($0) && subScore(of: $0) != nil }
     }
 }
 
-/// Les signaux du score : les trois sous-scores de la nuit, ou les trois réponses du check-in, et la formule qui les pondère.
+/// The signals of the score: the three sub-scores of the night, or the three check-in answers, and the formula that weights them.
 enum WhySignals {
     struct Result: Equatable {
         var signals: [WhyContent.Signal]
         var formula: String
     }
 
-    /// Les poids du score de check-in, sommeil 40 / douleurs 35 / motivation 25 (`CheckInScorer`).
+    /// The weights of the check-in score, sleep 40 / soreness 35 / motivation 25 (`CheckInScorer`).
     private static let checkInWeights = [40, 35, 25]
 
     static func make(recovery: DailyRecovery, checkIn: CheckIn?) -> Result {
         recovery.isEstimated ? estimated(recovery, checkIn: checkIn) : measured(recovery)
     }
 
-    // MARK: - Score mesuré
+    // MARK: - Measured score
 
-    /// Les poids nominaux 50 / 25 / 25, renormalisés sur les facteurs présents, en pourcentages entiers. La formule donne le score
-    /// mesuré : le ressenti du matin s'affiche à part (`WhyDetails.feeling`).
+    /// The nominal weights 50 / 25 / 25, renormalized over the present factors, in whole percentages. The formula gives the measured
+    /// score: the morning check-in is shown apart (`WhyDetails.feeling`).
     private static func measured(_ recovery: DailyRecovery) -> Result {
         let present = recovery.presentFactors
         let total = present.reduce(0) { $0 + RecoveryCalculator.nominalWeight(for: $1) }
@@ -61,14 +61,14 @@ enum WhySignals {
         }
     }
 
-    /// Le titre dit en toutes lettres quand l'affiché abrège (« FC »).
+    /// The title spelled out when the displayed one abbreviates (« FC »).
     private static func spokenTitle(of factor: Factor) -> String? {
         factor == .restingHeartRate ? String(localized: "Fréquence cardiaque au repos", bundle: .module) : nil
     }
 
-    // MARK: - Score estimé
+    // MARK: - Estimated score
 
-    /// Sans les réponses (le check-in n'a pas pu être relu), le score est dit sans détail.
+    /// Without the answers (the check-in could not be read back), the score is stated without detail.
     private static func estimated(_ recovery: DailyRecovery, checkIn: CheckIn?) -> Result {
         guard let answers = checkIn?.answers else {
             let score = WhyContent.rounded(recovery.score)
@@ -84,13 +84,13 @@ enum WhySignals {
         return Result(signals: signals, formula: formula(terms: terms, result: recovery.score))
     }
 
-    /// Une réponse du check-in : la question, son titre court et la valeur de 0 à 4.
+    /// One check-in answer: the question, its short title and the value from 0 to 4.
     private struct Answer {
         var title: String
         var question: CheckInQuestion
         var value: Int
 
-        /// Une réponse vaut 25 par cran, comme dans `CheckInScorer`.
+        /// An answer is worth 25 per step, as in `CheckInScorer`.
         var score: Int { min(4, max(0, value)) * 25 }
 
         /// « Sommeil : Bon ».
@@ -100,7 +100,7 @@ enum WhySignals {
         }
     }
 
-    // MARK: - Formule
+    // MARK: - Formula
 
     /// « Score = 50 % × 59 + 25 % × 58 + 25 % × 56 = 58 ».
     private static func formula(terms: [(weight: Int, score: Int)], result: Double) -> String {
