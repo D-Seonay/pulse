@@ -45,28 +45,95 @@ struct CalibrationView: View {
     }
 }
 
-/// The reading of the 60 days of Apple Health: a progress bar and a sentence.
+/// Reading the last 60 days of Apple Health: each signal is ticked off as it is read, then the score. Ticks are paced so each
+/// one shows, but never run ahead of the real progress.
 private struct ReadingView: View {
     let progress: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shownDone = 0
+
+    /// The pause between two ticks when several arrive at once.
+    private static let tickInterval: Duration = .milliseconds(220)
 
     var body: some View {
-        VStack(spacing: 16) {
+        let items = ReadingChecklist.items
+        let target = ReadingChecklist.doneCount(progress: min(max(progress, 0), 1))
+        VStack(alignment: .leading, spacing: PulseSpacing.xl) {
             Spacer()
-            ProgressView(value: min(max(progress, 0), 1))
-                .tint(PulsePalette.text)
-                .frame(maxWidth: 240)
-            Text(String(localized: "Lecture de tes nuits…", bundle: .module))
-                .font(.headline)
-                .foregroundStyle(PulsePalette.text)
-            Text(String(localized: "Pulse calcule ta récupération de ce matin.", bundle: .module))
-                .font(.subheadline)
-                .foregroundStyle(PulsePalette.text2)
+            OnboardingTitle(
+                title: String(localized: "Lecture de tes nuits…", bundle: .module),
+                subtitle: String(localized: "Pulse calcule ta récupération de ce matin.", bundle: .module))
+                .pulseEntrance(order: 0)
+            VStack(alignment: .leading, spacing: PulseSpacing.md) {
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                    ReadingChecklistRow(title: item.title, state: state(of: index))
+                        .pulseEntrance(order: index + 1)
+                }
+            }
             Spacer()
             Spacer()
         }
         .padding(PulseMetrics.spacing)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(String(localized: "Lecture de tes nuits…", bundle: .module)))
+        .accessibilityValue(Text(progress.formatted(.percent.precision(.fractionLength(0)))))
+        .sensoryFeedback(.impact(weight: .light), trigger: shownDone)
+        .task(id: target) { await catchUp(to: target) }
+    }
+
+    private func state(of index: Int) -> ReadingChecklistRow.State {
+        if index < shownDone { return .done }
+        return index == shownDone ? .current : .pending
+    }
+
+    /// Ticks one line at a time up to `target`; at once with reduced motion. A newer target cancels this run and carries on.
+    private func catchUp(to target: Int) async {
+        guard !reduceMotion else {
+            shownDone = max(shownDone, target)
+            return
+        }
+        while shownDone < target {
+            try? await Task.sleep(for: Self.tickInterval)
+            if Task.isCancelled { return }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { shownDone += 1 }
+        }
+    }
+}
+
+/// One line of the reading checklist: an empty ring, a pulsing dotted ring while it is being read, a filled tick once read.
+private struct ReadingChecklistRow: View {
+    enum State {
+        case pending
+        case current
+        case done
+    }
+
+    let title: String
+    let state: State
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: PulseSpacing.md) {
+            Image(systemName: symbol)
+                .font(.title3)
+                .foregroundStyle(state == .pending ? PulsePalette.muted : PulsePalette.text)
+                .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+                .symbolEffect(.pulse, isActive: state == .current && !reduceMotion)
+                .frame(width: 28)
+            Text(title)
+                .font(.body)
+                .foregroundStyle(state == .pending ? PulsePalette.muted : PulsePalette.text)
+            Spacer(minLength: 0)
+        }
+    }
+
+    private var symbol: String {
+        switch state {
+        case .pending: "circle"
+        case .current: "circle.dotted"
+        case .done: "checkmark.circle.fill"
+        }
     }
 }
 
