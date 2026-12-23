@@ -50,15 +50,15 @@ describe("public page redirects", () => {
 });
 
 describe("App Store addresses", () => {
-  it("opens the same listing in each language, with the campaign parameters on the badges only", () => {
+  it("opens the French listing in French and the visitor's own store in English, with the campaign parameters on the badges only", () => {
     expect(APP_STORE_URLS.fr).toBe("https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826");
-    expect(APP_STORE_URLS.en).toBe(`${APP_STORE_URLS.fr}?l=en-GB`);
+    expect(APP_STORE_URLS.en).toBe("https://apps.apple.com/app/id6829265826");
     expect(APP_STORE_CAMPAIGN_URLS.fr).toBe(`${APP_STORE_URLS.fr}?pt=129703446&ct=site&mt=8`);
-    expect(APP_STORE_CAMPAIGN_URLS.en).toBe(`${APP_STORE_URLS.fr}?l=en-GB&pt=129703446&ct=site&mt=8`);
+    expect(APP_STORE_CAMPAIGN_URLS.en).toBe(`${APP_STORE_URLS.en}?pt=129703446&ct=site&mt=8`);
   });
-  it("never sends a visitor to the American or British store, where the app is not published yet (#193)", () => {
-    for (const url of [...Object.values(APP_STORE_URLS), ...Object.values(APP_STORE_CAMPAIGN_URLS)]) {
-      expect(url).not.toMatch(/apps\.apple\.com\/(us|gb)\//);
+  it("names no country in the English addresses: Apple opens the visitor's store (#193)", () => {
+    for (const url of [APP_STORE_URLS.en, APP_STORE_CAMPAIGN_URLS.en]) {
+      expect(url).not.toMatch(/apps\.apple\.com\/[a-z]{2}\//);
     }
   });
 });

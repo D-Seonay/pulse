@@ -5,18 +5,15 @@ export const APP_STORE_URL = `https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%
 
 // App Store Connect campaign link (Analytics › Acquisition › Campaigns): downloads coming from the site are counted
 // there under « site ». Only the badges use it; the structured data keeps the listing's canonical URL.
-// The parameters go on the French listing's URL: the form Apple generates (/app/apple-store/id…, without a country)
-// answers 404 in a desktop browser, whereas this one opens the listing everywhere and keeps pt and ct.
 export const APP_STORE_PROVIDER_TOKEN = "129703446";
 const CAMPAIGN_PARAMETERS = `pt=${APP_STORE_PROVIDER_TOKEN}&ct=site&mt=8`;
 export const APP_STORE_CAMPAIGN_URL = `${APP_STORE_URL}?${CAMPAIGN_PARAMETERS}`;
 
-// The listing as seen from the English page: the same listing, displayed in English (`l=en-GB`, the English (U.K.)
-// localization of docs/app-store/fiche.md §5 ter). The URL without a country (https://apps.apple.com/app/id…) would
-// be more accurate for a visitor outside France, but it answers 404 in a desktop browser as long as the app is not in
-// the US store (issue #193, checked on December 6, 2026): to revisit once #193 is settled.
-export const APP_STORE_URL_EN = `${APP_STORE_URL}?l=en-GB`;
-export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}&${CAMPAIGN_PARAMETERS}`;
+// The English page names no country: the App Store opens the visitor's own store on an iPhone, and the US listing in a
+// desktop browser. The app is in the US, UK, Irish, Australian and Canadian stores (issue #193, checked on
+// December 23, 2026).
+export const APP_STORE_URL_EN = `https://apps.apple.com/app/id${APP_STORE_ID}`;
+export const APP_STORE_CAMPAIGN_URL_EN = `${APP_STORE_URL_EN}?${CAMPAIGN_PARAMETERS}`;
 
 /** The listing's canonical URL, for the structured data. */
 export const APP_STORE_URLS: Record<Locale, string> = { fr: APP_STORE_URL, en: APP_STORE_URL_EN };

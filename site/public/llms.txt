@@ -45,6 +45,7 @@
 - Site en anglais : https://pulserecovery.app/en
 - Guides : https://pulserecovery.app/guides
 - App Store : https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826
+- App Store en anglais : https://apps.apple.com/app/id6829265826
 - Politique de confidentialité : https://pulserecovery.app/confidentialite
 - Politique de confidentialité en anglais : https://pulserecovery.app/en/privacy
 - Support : https://pulserecovery.app/support
