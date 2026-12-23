@@ -1,6 +1,6 @@
 # What can be checked without a simulator: the lint, the package tests, the app build (Release, then Debug with its test
 # targets) and the site (lint, type check, tests, build).
-# The app target's tests and the UI tests need a simulator: they are left to Xcode Cloud (issue #97).
+# The app target's tests and the UI tests need a simulator: they run in tests-app.yml (issue #97).
 #
 # The workflow always starts, and the `Fichiers modifiés` job decides which jobs run: a job set aside by its `if` is
 # reported as "skipped", which the branch protection counts as passed. A `paths` filter on the workflow would instead
