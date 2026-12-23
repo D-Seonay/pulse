@@ -37,6 +37,11 @@ final class OnboardingFlowUITests: XCTestCase {
         // Le cadran dit le score et la catégorie d'un seul élément (VoiceOver) : le libellé contient le nom de la catégorie.
         XCTAssertTrue(calibrationScore.label.localizedCaseInsensitiveContains("forme optimale"))
 
+        // The UI test wiring declines notifications: the first tap turns the switch off and says so under it, the screen
+        // stays open, and the second tap finishes without asking again.
+        tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)
+        let declinedNote = app.descendants(matching: .any).matching(identifier: "onboarding.calibration.notificationNote")
+        XCTAssertTrue(declinedNote.firstMatch.waitForExistence(timeout: 5), "No note after the declined notification")
         tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)
 
         // Même cadran que sur la calibration : `staticText` grâce au trait ajouté sur la jauge.

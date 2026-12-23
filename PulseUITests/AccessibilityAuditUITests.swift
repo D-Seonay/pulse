@@ -78,6 +78,11 @@ final class AccessibilityAuditUITests: XCTestCase {
         tapWhenHittable(app.buttons["onboarding.constraints.continue"], in: app)
         tapWhenHittable(app.buttons["onboarding.program.adopt"], in: app)
         XCTAssertTrue(app.staticTexts["onboarding.calibration.score"].waitForExistence(timeout: 15))
+        // The UI test wiring declines notifications: the first tap turns the switch off and says so under it, the screen
+        // stays open, and the second tap finishes without asking again.
+        tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)
+        let declinedNote = app.descendants(matching: .any).matching(identifier: "onboarding.calibration.notificationNote")
+        XCTAssertTrue(declinedNote.firstMatch.waitForExistence(timeout: 5), "No note after the declined notification")
         tapWhenHittable(app.buttons["onboarding.calibration.finish"], in: app)
     }
 

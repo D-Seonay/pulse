@@ -204,6 +204,7 @@ struct ScoredView: View {
                         .font(.footnote)
                         .foregroundStyle(model.notificationsDeclined ? PulsePalette.text2 : PulsePalette.muted)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier(OnboardingIdentifiers.notificationNote)
                 }
             }
         }

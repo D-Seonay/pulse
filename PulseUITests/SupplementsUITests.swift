@@ -98,7 +98,9 @@ final class SupplementsUITests: XCTestCase {
         tapWhenHittable(app.buttons["supplements.add"], in: app)
         let name = app.textFields["supplements.form.name"]
         tapWhenHittable(name, in: app)
-        name.typeText("Créatine")
+        // Return closes the keyboard. Left open, it covers « Ajouter mon poids », and one swipe then scrolls the form by more
+        // than the part still visible: the button goes from under the keyboard to above the title bar without ever showing.
+        name.typeText("Créatine\n")
 
         let perKg = app.switches["supplements.form.perKg"]
         XCTAssertTrue(perKg.waitForExistence(timeout: 5))

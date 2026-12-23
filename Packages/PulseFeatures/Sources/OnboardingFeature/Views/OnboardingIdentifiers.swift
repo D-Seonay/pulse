@@ -10,5 +10,6 @@ public enum OnboardingIdentifiers {
     public static let calibrationScore = "onboarding.calibration.score"
     public static let checkInSubmit = "onboarding.calibration.checkInSubmit"
     public static let calibrationFinish = "onboarding.calibration.finish"
+    public static let notificationNote = "onboarding.calibration.notificationNote"
     public static let hevyImport = "onboarding.calibration.hevyImport"
 }
