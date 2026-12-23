@@ -61,7 +61,8 @@ import Testing
 
     @Test func liveDependenciesFallBackToStubWhenHealthKitUnavailable() {
         let deps = AppDependencies.live()
-        #expect(deps.calendar == .current)
+        // The live wiring follows the iPhone's time zone: an auto-updating calendar, which never equals `.current`.
+        #expect(deps.calendar == .autoupdatingCurrent)
     }
 }
 // swiftlint:enable force_unwrapping
