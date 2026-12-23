@@ -103,7 +103,7 @@ struct RegionUnitsTests {
         for feet in 3...8 {
             for inches in 0..<12 {
                 let centimeters = ImperialHeight.centimeters(feet: feet, inches: inches, replacing: nil) ?? 0
-                #expect(HeightLimits.centimeters.contains(centimeters), "\(feet) pi \(inches) po")
+                #expect(HeightLimits.centimeters.contains(centimeters), "\(feet) ft \(inches) in")
             }
         }
     }

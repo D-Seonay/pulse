@@ -37,7 +37,7 @@ struct DataChangeTests {
         let session = try await fixture.log(on: TrainClock.date(day: 1, hour: 18), sets: [LoggedSet(weightKg: 60, reps: 8)])
         let model = SessionDetailModel(environment: changes.environment(of: fixture), sessionID: session.id)
         await model.load()
-        #expect(changes.calls == 0, "Lire une séance ne change rien")
+        #expect(changes.calls == 0, "Reading a session changes nothing")
 
         try await model.delete()
         #expect(changes.calls == 1)
@@ -57,11 +57,11 @@ struct DataChangeTests {
         let model = HevyImportModel(environment: changes.environment(of: fixture))
         await model.read(Data(HevyFixtures.csv.utf8))
         model.choose(.content(id: "triceps-pushdown-cable"), for: "Extension Triceps Poulie Haute")
-        #expect(changes.calls == 0, "Lire le fichier n'importe rien")
+        #expect(changes.calls == 0, "Reading the file imports nothing")
 
         await model.start()
         guard case .done = model.step else {
-            Issue.record("import non terminé")
+            Issue.record("import not finished")
             return
         }
         #expect(changes.calls == 1)
@@ -82,7 +82,7 @@ struct DataChangeTests {
         let untouched = CustomExerciseModel(environment: changes.environment(of: fixture), draft: nil, editing: exercise)
         untouched.restSeconds = 150
         let renamed = try await untouched.save()
-        #expect(changes.calls == 0, "Sans changement du type de charge, rien à recalculer")
+        #expect(changes.calls == 0, "Without a change of load type, nothing to recompute")
         #expect(try await recordSets(of: reference) == before)
 
         // From external load to assistance: 40 kg of help is better than 60.
@@ -90,7 +90,7 @@ struct DataChangeTests {
         model.loadKind = .assisted
         _ = try await model.save()
         #expect(changes.calls == 1)
-        #expect(try await recordSets(of: reference) != before, "Les records suivent le nouveau type de charge")
+        #expect(try await recordSets(of: reference) != before, "The records follow the new load type")
     }
 
     /// The exercise is saved even if the records recomputation fails: the tabs re-read anyway.

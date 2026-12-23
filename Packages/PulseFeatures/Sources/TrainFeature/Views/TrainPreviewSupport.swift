@@ -96,36 +96,36 @@ struct TrainPreviewHost: View {
     }
 }
 
-#Preview("Lundi Push, ajustée") {
+#Preview("Monday Push, adjusted") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9), category: .moderateFatigue)
 }
 
-#Preview("Lundi Push, sans score") {
+#Preview("Monday Push, no score") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9))
 }
 
-#Preview("Jour de repos") {
+#Preview("Rest day") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 3, hour: 9))
 }
 
-#Preview("Course et musculation") {
+#Preview("Running and strength") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9), templateID: "runner-strength")
 }
 
-#Preview("Séance en cours") {
+#Preview("Session in progress") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9), sessionRunning: true)
 }
 
-#Preview("Sans programme") {
+#Preview("No program") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9), templateID: nil)
 }
 
-#Preview("Lundi Push, ajustée, accessibilité XL") {
+#Preview("Monday Push, adjusted, accessibility XL") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9), category: .moderateFatigue)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Séance en cours, accessibilité XL") {
+#Preview("Session in progress, accessibility XL") {
     TrainPreviewHost(now: TrainPreviewSupport.date(day: 2, hour: 9), sessionRunning: true)
         .dynamicTypeSize(.accessibility3)
 }

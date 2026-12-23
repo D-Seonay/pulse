@@ -103,7 +103,7 @@ struct LoadWidgetSmallViewBody: View {
     static let bounds: [Double] = [0.8, 1.3]
 }
 
-#Preview("Petit Charge Widget") {
+#Preview("Small Load Widget") {
     LoadWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .padding(16)
         .frame(width: 158, height: 158)
@@ -112,7 +112,7 @@ struct LoadWidgetSmallViewBody: View {
         .background(PulsePalette.background)
 }
 
-#Preview("Petit Charge Widget, monochrome") {
+#Preview("Small Load Widget, monochrome") {
     LoadWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .environment(\.pulseMonochrome, true)
         .padding(16)
@@ -121,7 +121,7 @@ struct LoadWidgetSmallViewBody: View {
         .environment(\.colorScheme, .dark)
 }
 
-#Preview("Petit Charge Widget, accessibilité 3") {
+#Preview("Small Load Widget, accessibility 3") {
     LoadWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .padding(16)

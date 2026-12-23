@@ -67,7 +67,7 @@ struct OnboardingWeekPlanTests {
     @Test func theDefaultProposalIsWhatGetsAdopted() async throws {
         let fixture = OnboardingFixture()
         let model = await modelAtGoals(fixture)
-        #expect(model.requestedRuns == 1, "3 séances, curseur au milieu : 2 de musculation et 1 sortie")
+        #expect(model.requestedRuns == 1, "3 sessions, slider in the middle: 2 strength sessions and 1 run")
         #expect(proposal(model) == Counts(strength: 2, runs: 1))
         #expect(text(proposal(model)) == "2 séances de musculation et 1 sortie")
         await model.continueFromGoals()
@@ -78,7 +78,7 @@ struct OnboardingWeekPlanTests {
         // Monday, Wednesday, Friday: the shortened week stays spread out.
         #expect(names(program) == ["Full Body A", nil, "Sortie facile", nil, "Full Body B", nil, nil])
         #expect(program.days.map(\.name) == ["Full Body A", "Full Body B", "Full Body C", "Sortie facile"],
-                "Full Body C reste dans le programme, à placer plus tard")
+                "Full Body C stays in the program, to be placed later")
         let run = try #require(program.days.first { $0.kind == .run })
         #expect(run.runType == .easy && run.runTargetMinutes == 30)
         #expect(program.sessionsPerWeek == 3)
@@ -112,7 +112,7 @@ struct OnboardingWeekPlanTests {
         for expected in table {
             let fixture = OnboardingFixture()
             let model = await modelAtGoals(fixture, focus: expected.focus, days: expected.days)
-            let context = Comment(rawValue: "curseur \(expected.focus), \(expected.days) séances")
+            let context = Comment(rawValue: "slider \(expected.focus), \(expected.days) sessions")
             #expect(proposal(model) == expected.week, context)
             #expect(text(proposal(model)) == expected.text, context)
             await model.continueFromGoals()
@@ -150,7 +150,7 @@ struct OnboardingWeekPlanTests {
                     await model.continueFromConstraints()
                     await model.adoptProgram()
                     let program = try await adopted(fixture)
-                    let context = Comment(rawValue: "curseur \(Double(step) / 10), \(days) séances, repos \(rest.map(\.rawValue))")
+                    let context = Comment(rawValue: "slider \(Double(step) / 10), \(days) sessions, rest \(rest.map(\.rawValue))")
                     let week = counts(program)
                     #expect(week == proposed, context)
                     #expect(text(proposed) == text(week), context)
@@ -168,24 +168,24 @@ struct OnboardingWeekPlanTests {
         let template = try #require(ContentLibrary.bundled.programTemplates.first { $0.id == program.templateID })
         let whole = try whole(program.templateID, rest: rest)
         let own = counts(whole)
-        #expect(week.sessions <= days || week.sessions == own.sessions, "Pas plus de séances que demandé : \(context)")
+        #expect(week.sessions <= days || week.sessions == own.sessions, "No more sessions than requested: \(context)")
         if week.sessions > days {
-            #expect(names(program) == names(whole), "Un modèle déjà au-dessus de la demande reste tel quel : \(context)")
+            #expect(names(program) == names(whole), "A template already above the request stays as it is: \(context)")
         }
         for weekday in rest {
-            #expect(program.weekLayout[weekday.index] == nil, "Rien sur un repos obligatoire : \(context)")
+            #expect(program.weekLayout[weekday.index] == nil, "Nothing on a mandatory rest day: \(context)")
         }
         if template.canBeShortened {
             let asked = max(1, days - model.requestedRuns)
-            #expect(week.strength == min(own.strength, asked), "Les premières routines seulement : \(context)")
+            #expect(week.strength == min(own.strength, asked), "Only the first routines: \(context)")
         } else {
             for (index, name) in names(whole).enumerated() where name != nil {
-                #expect(names(program)[index] == name, "Un modèle entier ne perd aucune séance : \(context)")
+                #expect(names(program)[index] == name, "A whole template loses no session: \(context)")
             }
         }
-        #expect(week.runs >= own.runs && week.runs <= max(own.runs, model.requestedRuns), "Les sorties : \(context)")
+        #expect(week.runs >= own.runs && week.runs <= max(own.runs, model.requestedRuns), "The runs: \(context)")
         #expect(program.days.filter { $0.kind == .strength }.count == template.days.filter { $0.kind == .strength }.count,
-                "Aucune routine ne quitte le programme : \(context)")
+                "No routine leaves the program: \(context)")
     }
 
     @Test func movingTheSlidersChangesTheProposalAndTheAdoptedWeekTogether() async throws {
@@ -203,9 +203,9 @@ struct OnboardingWeekPlanTests {
         model.profile.focus = 0.8
         model.profile.trainingDaysPerWeek = 5
         #expect(model.requestedRuns == 4)
-        #expect(proposal(model) == Counts(strength: 2, runs: 3), "Renforcement coureur remplit déjà les 5 séances")
+        #expect(proposal(model) == Counts(strength: 2, runs: 3), "Renforcement coureur already fills the 5 sessions")
         model.profile.trainingDaysPerWeek = 6
-        #expect(proposal(model) == Counts(strength: 2, runs: 4), "Une séance de plus : une sortie de plus")
+        #expect(proposal(model) == Counts(strength: 2, runs: 4), "One more session: one more run")
         await model.continueFromGoals()
         await model.continueFromConstraints()
         await model.adoptProgram()

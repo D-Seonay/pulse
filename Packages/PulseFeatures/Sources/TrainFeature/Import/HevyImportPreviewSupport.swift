@@ -55,32 +55,32 @@ private struct HevyImportPreviewHost: View {
     }
 }
 
-#Preview("Choix du fichier") {
+#Preview("File choice") {
     HevyImportPreviewHost(stage: .intro)
 }
 
-#Preview("Résumé") {
+#Preview("Summary") {
     HevyImportPreviewHost(stage: .summary)
 }
 
-#Preview("Correspondance") {
+#Preview("Mapping") {
     HevyImportPreviewHost(stage: .mapping)
 }
 
-#Preview("Bilan") {
+#Preview("Result") {
     HevyImportPreviewHost(stage: .done)
 }
 
-#Preview("Fichier refusé") {
+#Preview("File rejected") {
     HevyImportPreviewHost(stage: .failed)
 }
 
-#Preview("Correspondance, accessibilité XL") {
+#Preview("Mapping, accessibility XL") {
     HevyImportPreviewHost(stage: .mapping)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Bilan, accessibilité XL") {
+#Preview("Result, accessibility XL") {
     HevyImportPreviewHost(stage: .done)
         .dynamicTypeSize(.accessibility3)
 }

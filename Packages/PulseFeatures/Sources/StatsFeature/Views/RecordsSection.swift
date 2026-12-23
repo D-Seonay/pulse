@@ -243,19 +243,19 @@ private struct RunRecordsCard: View {
 }
 
 #if DEBUG
-#Preview("Records, 30 jours") {
+#Preview("Records, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in
         RecordsSection(records: snapshot.records, window: window) { _ in }
     }
 }
 
-#Preview("Records, sans historique") {
+#Preview("Records, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in
         RecordsSection(records: snapshot.records, window: window) { _ in }
     }
 }
 
-#Preview("Records, accessibilité 3") {
+#Preview("Records, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in
         RecordsSection(records: snapshot.records, window: window) { _ in }
     }

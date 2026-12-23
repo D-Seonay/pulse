@@ -88,16 +88,16 @@ struct ExerciseIllustrationTests {
     func implausiblePoses() {
         var backwards = standing
         backwards.legs = [PoseLeg(thigh: 90, shin: 40)]
-        #expect(PosePlausibility.frameIssues(backwards, view: .side).contains { $0.hasPrefix("genou") })
+        #expect(PosePlausibility.frameIssues(backwards, view: .side).contains { $0.hasPrefix("knee") })
         var elbow = standing
         elbow.arms = [PoseArm(upper: 90, fore: 270)]
-        #expect(PosePlausibility.frameIssues(elbow, view: .side).contains { $0.hasPrefix("coude") })
+        #expect(PosePlausibility.frameIssues(elbow, view: .side).contains { $0.hasPrefix("elbow") })
         var broken = standing
         broken.torso = .nan
-        #expect(PosePlausibility.frameIssues(broken, view: .side) == ["valeur non finie"])
+        #expect(PosePlausibility.frameIssues(broken, view: .side) == ["non-finite value"])
         var sunk = curl()
         sunk.start.at = PosePoint(x: 50, y: 90)
-        #expect(PosePlausibility.issues(in: sunk).contains { $0.contains("sous le sol") })
+        #expect(PosePlausibility.issues(in: sunk).contains { $0.contains("below the ground") })
         #expect(PosePlausibility.kneeFlexion(PoseLeg(thigh: 10, shin: 115)) == 105)
         #expect(PosePlausibility.hipFlexion(PoseLeg(thigh: 0, shin: 90), torso: -90) == 90)
         #expect(PosePlausibility.shoulderFlexion(PoseArm(upper: -90, fore: -90), torso: -90) == 180)
@@ -115,20 +115,20 @@ struct ExerciseIllustrationTests {
         var behind = forward
         behind.end.arms = [PoseArm(upper: -260, fore: -62, upperScale: 0.8)]
         #expect(PosePlausibility.frameIssues(behind.end, view: .side).isEmpty)
-        #expect(PosePlausibility.issues(in: behind).contains { $0.hasPrefix("t = 0,5 : coude") })
+        #expect(PosePlausibility.issues(in: behind).contains { $0.hasPrefix("t = 0.5: elbow") })
     }
 
     @Test("an abducted arm may look bent backwards from the side; the flag survives interpolation")
     func abductedArm() throws {
         let rack = PoseKeyframe(at: PosePoint(x: 52, y: 76.4), torso: -90, arms: [PoseArm(upper: 120, fore: -76, foreScale: 0.62)],
                                 legs: [PoseLeg(thigh: 90, shin: 90)])
-        #expect(PosePlausibility.frameIssues(rack, view: .side).contains { $0.hasPrefix("coude") })
+        #expect(PosePlausibility.frameIssues(rack, view: .side).contains { $0.hasPrefix("elbow") })
         var abducted = rack
         abducted.arms = [PoseArm(upper: 120, fore: -76, foreScale: 0.62, abducted: true)]
         #expect(PosePlausibility.frameIssues(abducted, view: .side).isEmpty)
         var folded = abducted
         folded.arms = [PoseArm(upper: 120, fore: -60, abducted: true)]
-        #expect(PosePlausibility.frameIssues(folded, view: .side).contains { $0.hasPrefix("coude") })
+        #expect(PosePlausibility.frameIssues(folded, view: .side).contains { $0.hasPrefix("elbow") })
         let middle = PoseKeyframe.interpolate(standing, abducted, progress: 0.5, view: .side)
         #expect(middle.arms.allSatisfy { $0.abducted == true })
         let arm = try JSONDecoder().decode(PoseArm.self, from: Data(#"{"upper": 120, "fore": -76, "abducted": true}"#.utf8))

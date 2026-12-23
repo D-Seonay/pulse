@@ -135,7 +135,7 @@ private func benchSession(day offset: Int, status: SessionStatus, sets: [Workout
     #expect(try await repo.lastSets(for: bench).map(\.actualReps) == [6])
     try await repo.delete(id: before.id)
     try await repo.delete(id: refused.id)
-    #expect(try await repo.lastSets(for: bench).isEmpty, "Sans séance hors décharge, pas de référence")
+    #expect(try await repo.lastSets(for: bench).isEmpty, "Without a session outside a deload, no reference")
 }
 
 // MARK: - Sessions imported from Apple Health: local store

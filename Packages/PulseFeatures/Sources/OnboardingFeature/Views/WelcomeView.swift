@@ -66,7 +66,7 @@ struct WelcomeView: View {
     }
 }
 
-#Preview("Bienvenue, accessibilité XL") {
+#Preview("Welcome, accessibility XL") {
     ZStack {
         PulsePalette.background.ignoresSafeArea()
         AuraBackground().ignoresSafeArea()

@@ -81,7 +81,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(try await records(fixture, on: "2026-11-02T00:00") == [measured])
         let day = TestClock.date("2026-11-02T00:00")
         #expect(try await fixture.repository.checkIns(from: day, to: TestClock.date("2026-11-03T00:00")).isEmpty,
-                "Le ressenti refusé n'est pas enregistré : la passe de midi ne le reprend pas")
+                "The refused feeling is not saved: the midday pass does not pick it up")
     }
 
     /// How the user feels can lighten the session (lower category), never make it harder.
@@ -97,7 +97,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         #expect(adjusted.category == RecoveryCategory(score: adjusted.score))
         let great = try await fixture.service.saveCheckIn(CheckInAnswers(sleep: 4, pain: 4, motivation: 4), plannedDay: monday,
                                                           now: now)
-        #expect(great.category == measured.category, "Un bon ressenti ne fait jamais monter la catégorie")
+        #expect(great.category == measured.category, "A good feeling never raises the category")
     }
 
     @Test func checkInStoresAdjustments() async throws {
@@ -156,7 +156,7 @@ struct DailyScoreSessionTests: DailyScoreTesting {
         await gate.open()
         let measured = try scored(try await update.value)
         let adjusted = try await checkIn.value
-        #expect(!adjusted.isEstimated, "Le check-in arrivé après la mesure s'y ajoute comme ressenti")
+        #expect(!adjusted.isEstimated, "The check-in that arrives after the measurement is added to it as the feeling")
         #expect(adjusted.id == measured.id)
         #expect(try await repository.dailyRecoveries(from: now.addingTimeInterval(-86_400), to: now.addingTimeInterval(86_400)).count == 1)
     }

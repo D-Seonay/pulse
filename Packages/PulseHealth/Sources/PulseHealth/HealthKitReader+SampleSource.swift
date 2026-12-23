@@ -38,7 +38,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
     }
 
     private func biologicalSex() -> Sex? {
-        guard let sex = logger.attempt("Lecture du sexe en échec", { try store.biologicalSex().biologicalSex }) else { return nil }
+        guard let sex = logger.attempt("Reading the sex failed", { try store.biologicalSex().biologicalSex }) else { return nil }
         switch sex {
         case .female: return .female
         case .male: return .male
@@ -49,7 +49,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
     }
 
     private func birthDate() -> Date? {
-        guard let components = logger.attempt("Lecture de la date de naissance en échec", { try store.dateOfBirthComponents() }) else {
+        guard let components = logger.attempt("Reading the date of birth failed", { try store.dateOfBirthComponents() }) else {
             return nil
         }
         return (components.calendar ?? Calendar(identifier: .gregorian)).date(from: components)
@@ -64,7 +64,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
         do {
             return try await descriptor.result(for: store).first?.quantity.doubleValue(for: unit)
         } catch {
-            logger.failure("Lecture de la dernière mesure en échec", error)
+            logger.failure("Reading the last measurement failed", error)
             return nil
         }
     }
@@ -178,7 +178,7 @@ extension HealthKitReader: HealthSampleSource, HealthWorkoutSource, HealthBodySo
 
     /// An unreadable anchor is the same as a missing one: the read starts again from zero.
     private static func decodedAnchor(_ data: Data) -> HKQueryAnchor? {
-        let anchor = logger.attempt("Ancre Apple Santé illisible") {
+        let anchor = logger.attempt("Apple Health anchor unreadable") {
             try NSKeyedUnarchiver.unarchivedObject(ofClass: HKQueryAnchor.self, from: data)
         }
         return anchor ?? nil

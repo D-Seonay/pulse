@@ -11,7 +11,7 @@ struct WidgetUnitsStoreTests {
         let suiteName = "fr.seonay.pulse.tests.widget-units.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName) }
         guard let defaults = UserDefaults(suiteName: suiteName) else {
-            Issue.record("Suite de préférences indisponible")
+            Issue.record("Preferences suite unavailable")
             return
         }
         try body(WidgetUnitsStore(suiteName: suiteName), defaults)

@@ -24,11 +24,11 @@ import Testing
     #expect(PulsePalette.inkLightRGBA == PulseRGBA(hex: 0x0B0B0A) && PulsePalette.inkRGBA == PulseRGBA(hex: 0xFFFFFF))
     for paper in [PulsePalette.backgroundLightRGBA, PulsePalette.surfaceLightRGBA] {
         let ratio = Contrast.ratio(light, on: paper)
-        #expect(ratio >= 3, "clair : \(ratio)")
+        #expect(ratio >= 3, "light: \(ratio)")
     }
     for black in [PulsePalette.backgroundRGBA, PulsePalette.surfaceRGBA] {
         let ratio = Contrast.ratio(dark, on: black)
-        #expect(ratio >= 3, "sombre : \(ratio)")
+        #expect(ratio >= 3, "dark: \(ratio)")
     }
 }
 

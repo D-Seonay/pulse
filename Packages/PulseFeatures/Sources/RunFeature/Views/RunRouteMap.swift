@@ -38,7 +38,7 @@ public struct RunRouteMap: View {
 }
 
 #if DEBUG
-#Preview("Tracé") {
+#Preview("Route") {
     RunRouteMap(points: RunPreviewSupport.loop())
         .frame(height: 240)
         .clipShape(RoundedRectangle(cornerRadius: PulseMetrics.radius, style: .continuous))

@@ -30,7 +30,7 @@ struct FitnessAgeServiceTests {
         source.vo2Max = [sample(30.9, daysAgo: 4), sample(30.9, daysAgo: 30), sample(27.9, daysAgo: 120), sample(27.9, daysAgo: 150)]
 
         guard case .estimate(let estimate) = try await service(source).reading() else {
-            Issue.record("Une mesure récente donne un âge de forme")
+            Issue.record("A recent measurement gives a fitness age")
             return
         }
         #expect(estimate.age == FitnessAge(years: 35))
@@ -64,7 +64,7 @@ struct FitnessAgeServiceTests {
         // VO2 max already requested: nothing to offer, even if Pulse did not remember the access request.
         source.needsVO2MaxRequest = false
         guard case .estimate = try await service(source, healthWasRequested: false).reading() else {
-            Issue.record("Un type déjà demandé est lu")
+            Issue.record("A type already requested is read")
             return
         }
     }
@@ -85,7 +85,7 @@ struct FitnessAgeServiceTests {
     @Test func fullScenariosCarryAVO2MaxHistory() async throws {
         try await profiles.save(UserProfile(sex: .male, birthDate: TestClock.date("1998-03-14T00:00"), createdAt: now, updatedAt: now))
         guard case .estimate(let estimate) = try await service(source(.goodNight)).reading() else {
-            Issue.record("Le scénario complet a des mesures de VO2 max")
+            Issue.record("The full scenario has VO2 max measurements")
             return
         }
         #expect(estimate.age == FitnessAge(years: 27))

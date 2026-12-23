@@ -12,7 +12,7 @@ struct DiagnosticReportsEraser: DataEraser {
         do {
             try await reports.removeAll()
         } catch {
-            logger.failure("Rapports de diagnostic non effacés", error)
+            logger.failure("Diagnostic reports not erased", error)
         }
     }
 }

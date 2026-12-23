@@ -235,25 +235,25 @@ private struct AttendanceDot: View {
 }
 
 #if DEBUG
-#Preview("Assiduité, 30 jours") {
+#Preview("Consistency, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in
         AttendanceSection(attendance: snapshot.attendance, window: window)
     }
 }
 
-#Preview("Assiduité, 1 an") {
+#Preview("Consistency, 1 year") {
     StatsSectionPreview(period: .year) { snapshot, window in
         AttendanceSection(attendance: snapshot.attendance, window: window)
     }
 }
 
-#Preview("Assiduité, sans historique") {
+#Preview("Consistency, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in
         AttendanceSection(attendance: snapshot.attendance, window: window)
     }
 }
 
-#Preview("Assiduité, accessibilité 3") {
+#Preview("Consistency, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in
         AttendanceSection(attendance: snapshot.attendance, window: window)
     }

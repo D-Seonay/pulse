@@ -110,7 +110,7 @@ struct StatsModelTests {
         #expect(await workouts.reads == 2)
         let reload = model.reloadTask
         model.period = .year
-        #expect(model.reloadTask == reload, "Rechoisir la même période ne lance aucune relecture")
+        #expect(model.reloadTask == reload, "Choosing the same period again starts no reload")
         #expect(await workouts.reads == 2)
     }
 
@@ -123,7 +123,7 @@ struct StatsModelTests {
         while !(await workouts.isSuspended) {
             polls += 1
             guard polls < 10_000 else {
-                Issue.record("La lecture ne s'est jamais suspendue")
+                Issue.record("The read never suspended")
                 await workouts.releaseGate()
                 await first.value
                 return
@@ -133,11 +133,11 @@ struct StatsModelTests {
 
         await model.load()
         await model.load()
-        #expect(await workouts.reads == 1, "Les appels suivants rendent la main sans lire")
+        #expect(await workouts.reads == 1, "The following calls return without reading")
         await workouts.releaseGate()
         await first.value
 
-        #expect(await workouts.reads == 2, "Une seule relecture, après la première")
+        #expect(await workouts.reads == 2, "A single reload, after the first read")
         #expect(model.errorMessage == nil && model.hasLoaded)
     }
 
@@ -150,7 +150,7 @@ struct StatsModelTests {
         while !(await workouts.isSuspended) {
             polls += 1
             guard polls < 10_000 else {
-                Issue.record("La lecture ne s'est jamais suspendue")
+                Issue.record("The read never suspended")
                 await workouts.releaseGate()
                 await first.value
                 return
@@ -210,7 +210,7 @@ struct StatsModelTests {
         while !(await yearWorkouts.isSuspended) {
             polls += 1
             guard polls < 10_000 else {
-                Issue.record("Le bilan de l'année ne s'est jamais suspendu")
+                Issue.record("The year review never suspended")
                 await yearWorkouts.releaseGate()
                 await first.value
                 return
@@ -237,12 +237,12 @@ struct StatsModelTests {
         model.period = .week
         await model.reloadTask?.value
 
-        #expect(model.snapshot?.period == .month, "L'écran garde son dernier état")
+        #expect(model.snapshot?.period == .month, "The screen keeps its last state")
         #expect(model.errorMessage == "Pulse n'a pas pu lire tes statistiques.")
         #expect(model.failureCount == 1)
         model.period = .quarter
         await model.reloadTask?.value
-        #expect(model.failureCount == 2, "Un échec répété change de nouveau l'état annoncé")
+        #expect(model.failureCount == 2, "A repeated failure changes the announced state again")
 
         await workouts.setFailing(false)
         await model.load()

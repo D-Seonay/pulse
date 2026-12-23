@@ -344,7 +344,7 @@ public enum ShareCardIdentifiers {
 }
 
 #if DEBUG
-#Preview("Feuille, séance") {
+#Preview("Sheet, session") {
     ShareCardSheet(content: .previewSession)
 }
 #endif

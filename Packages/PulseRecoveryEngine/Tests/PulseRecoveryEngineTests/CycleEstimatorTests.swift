@@ -55,7 +55,7 @@ import Testing
         #expect(CycleEstimator.averageLength([44, 44]) == 40)
         #expect(CycleEstimator.averageLength([19, 18]) == 21)
         #expect(CycleEstimator.averageLength([30]) == 28)
-        #expect(CycleEstimator.averageLength([20, 30, 30, 30, 30, 30, 30]) == 30, "Seuls les six derniers comptent")
+        #expect(CycleEstimator.averageLength([20, 30, 30, 30, 30, 30, 30]) == 30, "Only the last six count")
     }
 
     /// A 60-day interval means unlogged periods: it counts neither in the mean nor in the luteal phases.
@@ -71,10 +71,10 @@ import Testing
     @Test func phasesAcrossA28DayCycle() {
         let phases = (1...36).map { CycleEstimator.phase(cycleDay: $0, periodDays: 5, length: 28) }
         #expect(phases[0..<5].allSatisfy { $0 == .menstrual })
-        #expect(phases[5..<12].allSatisfy { $0 == .follicular }, "Jours 6 à 12")
-        #expect(phases[12..<15].allSatisfy { $0 == .ovulation }, "Jours 13 à 15 : 28 − 14, plus ou moins 1 jour")
-        #expect(phases[15..<35].allSatisfy { $0 == .luteal }, "Jours 16 à 35 : jusqu'à 7 jours de retard")
-        #expect(phases[35] == nil, "Au-delà, les règles suivantes n'ont sans doute pas été notées")
+        #expect(phases[5..<12].allSatisfy { $0 == .follicular }, "Days 6 to 12")
+        #expect(phases[12..<15].allSatisfy { $0 == .ovulation }, "Days 13 to 15: 28 − 14, plus or minus 1 day")
+        #expect(phases[15..<35].allSatisfy { $0 == .luteal }, "Days 16 to 35: up to 7 days late")
+        #expect(phases[35] == nil, "Beyond that, the next period was probably not logged")
     }
 
     @Test func ovulationFollowsTheAverageLength() {
@@ -110,7 +110,7 @@ import Testing
         let result = try #require(estimate(flow))
         #expect(result.periodStarts == [TestCalendar.shift(day, by: -5)])
         #expect(result.lastPeriodEnd == TestCalendar.shift(day, by: -2))
-        #expect(result.phase == .follicular, "Jour 6, après le dernier jour de règles noté")
+        #expect(result.phase == .follicular, "Day 6, after the last logged period day")
     }
 
     /// Luteal phase of a 30-day cycle: from day 18 (the day after ovulation, 16 ± 1) to day 30.

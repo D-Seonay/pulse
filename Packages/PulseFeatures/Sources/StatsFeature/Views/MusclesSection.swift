@@ -220,19 +220,19 @@ private struct BalanceRow: View {
 }
 
 #if DEBUG
-#Preview("Muscles, 30 jours") {
+#Preview("Muscles, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in MusclesSection(muscles: snapshot.muscles, window: window) }
 }
 
-#Preview("Muscles, 7 jours") {
+#Preview("Muscles, 7 days") {
     StatsSectionPreview(period: .week) { snapshot, window in MusclesSection(muscles: snapshot.muscles, window: window) }
 }
 
-#Preview("Muscles, sans historique") {
+#Preview("Muscles, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in MusclesSection(muscles: snapshot.muscles, window: window) }
 }
 
-#Preview("Muscles, accessibilité 3") {
+#Preview("Muscles, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in MusclesSection(muscles: snapshot.muscles, window: window) }
         .dynamicTypeSize(.accessibility3)
 }

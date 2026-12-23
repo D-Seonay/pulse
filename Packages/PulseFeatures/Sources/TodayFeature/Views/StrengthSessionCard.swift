@@ -158,7 +158,7 @@ private struct SessionOverview: View {
 }
 
 #if DEBUG
-#Preview("Séance, accessibilité 3") {
+#Preview("Session, accessibility 3") {
     ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             StrengthSessionCard(card: StrengthCard(

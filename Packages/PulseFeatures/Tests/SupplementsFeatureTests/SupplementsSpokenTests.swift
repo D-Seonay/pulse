@@ -172,7 +172,7 @@ struct SupplementsAnnouncementTests {
         await model.toggle(item)
         let errors = log.entries.filter(\.isError).map(\.text)
         #expect(errors == ["Pulse n'a pas pu enregistrer ta prise.", "Pulse n'a pas pu enregistrer ta prise."])
-        #expect(log.entries.filter { !$0.isError }.isEmpty, "Une prise ratée ne dit pas « pris »")
+        #expect(log.entries.filter { !$0.isError }.isEmpty, "A failed intake does not say « pris »")
     }
 }
 
@@ -225,9 +225,9 @@ extension SupplementsAnnouncementTests {
         await repository.setFailingSupplementSaves(true)
         model.startNew()
         await save("Créatine")
-        #expect(model.editor != nil, "Le formulaire reste ouvert")
+        #expect(model.editor != nil, "The form stays open")
         #expect(model.editorError == "Pulse n'a pas pu enregistrer le complément.")
-        #expect(model.errorMessage == nil, "L'écran derrière le formulaire n'affiche rien")
+        #expect(model.errorMessage == nil, "The screen behind the form displays nothing")
         #expect(log.entries.map(\.text) == ["Pulse n'a pas pu enregistrer le complément."])
         #expect(log.entries.allSatisfy { $0.isError })
         await repository.setFailingSupplementSaves(false)
@@ -241,7 +241,7 @@ extension SupplementsAnnouncementTests {
     @Test func loadFailuresAreSilentUnlessAskedFor() async throws {
         await repository.setFailingReads(true)
         await model.load()
-        #expect(log.entries.isEmpty, "La carte de l'accueil n'affiche pas d'erreur : elle reste muette")
+        #expect(log.entries.isEmpty, "The Today card displays no error: it stays silent")
         await model.load(announcesFailure: true)
         #expect(log.entries.map(\.text) == ["Pulse n'a pas pu lire tes compléments."])
         #expect(log.entries.allSatisfy { $0.isError })

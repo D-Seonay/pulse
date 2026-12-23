@@ -12,9 +12,9 @@ struct TemplateRecommenderTests {
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 6, templates: templates) == "ppl-6")
         #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 3, templates: templates) == "full-body")
         #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 4, templates: templates) == "full-body",
-                "4 séances au milieu du curseur : 2 de musculation, plus près de Full Body que de Haut / Bas")
+                "4 sessions at the middle of the slider: 2 strength sessions, closer to Full Body than to Upper / Lower")
         #expect(TemplateRecommender.recommendedID(focus: 0.35, daysPerWeek: 6, templates: templates) == "upper-lower",
-                "6 séances côté force : 4 de musculation")
+                "6 sessions on the strength side: 4 strength sessions")
         #expect(TemplateRecommender.recommendedID(focus: 0.9, daysPerWeek: 3, templates: templates) == "runner-strength")
     }
 
@@ -27,7 +27,7 @@ struct TemplateRecommenderTests {
         for focus in stride(from: 0.0, through: 1.0, by: 0.05) {
             for days in 2...7 {
                 #expect(TemplateRecommender.recommendedID(focus: focus, daysPerWeek: days, templates: templates) != "hyrox",
-                        "focus \(focus), \(days) séances")
+                        "focus \(focus), \(days) sessions")
             }
         }
     }
@@ -45,7 +45,7 @@ struct TemplateRecommenderTests {
 
     @Test func closestStrengthDayCountWins() {
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 5, templates: templates) == "ppl-3",
-                "4 séances de musculation : plus près de 3 que de 6")
+                "4 strength sessions: closer to 3 than to 6")
         #expect(TemplateRecommender.recommendedID(focus: 0, daysPerWeek: 5, templates: templates) == "ppl-6")
         #expect(TemplateRecommender.recommendedID(focus: 0.2, daysPerWeek: 2, templates: templates) == "ppl-3")
     }
@@ -60,7 +60,7 @@ struct TemplateRecommenderTests {
                                    suggestedWeek: days.map(\.id) + [String?](repeating: nil, count: 7 - strengthDays))
         }
         let pair = [template("two", strengthDays: 2), template("four", strengthDays: 4)]
-        #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 6, templates: pair) == "two", "3 de musculation")
+        #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 6, templates: pair) == "two", "3 strength sessions")
         #expect(TemplateRecommender.recommendedID(focus: 0.5, daysPerWeek: 6, templates: pair.reversed()) == "four")
     }
 

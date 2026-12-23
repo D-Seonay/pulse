@@ -35,7 +35,7 @@ struct NightModelTests {
         model.goBack()
         #expect(model.current?.night.day == NightFixtures.date(2026, 11, 10))
         model.goForward()
-        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 18), "les nuits vides entre les deux sont sautées")
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 18), "the empty nights between the two are skipped")
         #expect(model.canGoForward == false && model.canGoBack)
         model.goForward()
         #expect(model.current?.night.day == NightFixtures.date(2026, 11, 18))
@@ -55,7 +55,7 @@ struct NightModelTests {
 
         try await cache.insert(NightFixtures.samples(wakingOn: 2026, 11, 19, now: now))
         await model.load()
-        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 17), "Une nuit choisie reste affichée")
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 17), "A chosen night stays displayed")
         #expect(model.canGoForward)
 
         model.goForward()
@@ -63,7 +63,7 @@ struct NightModelTests {
         #expect(model.current?.night.day == NightFixtures.date(2026, 11, 19))
         try await cache.insert(NightFixtures.samples(wakingOn: 2026, 11, 20, now: now))
         await model.load()
-        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 20), "Sur la plus récente, l'écran suit la nouvelle nuit")
+        #expect(model.current?.night.day == NightFixtures.date(2026, 11, 20), "On the most recent one, the screen follows the new night")
     }
 
     @Test func emptyServiceLeavesNoCurrentNight() async throws {

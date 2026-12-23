@@ -50,7 +50,7 @@ struct OnboardingTodayPreviewTests {
         await OnboardingFixture.adoptRecommended(model)
         // November 2, 2026 is a Monday: the recommended template places a strength session there.
         guard case .strength(let day) = model.todayPlan else {
-            Issue.record("Une séance de musculation était attendue, pas \(String(describing: model.todayPlan))")
+            Issue.record("A strength session was expected, not \(String(describing: model.todayPlan))")
             return
         }
         #expect(!day.name.isEmpty)

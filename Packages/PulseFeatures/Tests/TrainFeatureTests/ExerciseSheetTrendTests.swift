@@ -23,7 +23,7 @@ private func risingFixture() async throws -> TrainFixture {
     let model = ExerciseSheetModel(environment: fixture.environment, reference: bench)
     await model.load()
     guard case .rising(let rate) = model.trendState else {
-        Issue.record("Tendance attendue en hausse, obtenue \(model.trendState)")
+        Issue.record("Rising trend expected, got \(model.trendState)")
         return
     }
     #expect(rate > 0)
@@ -45,7 +45,7 @@ private func risingFixture() async throws -> TrainFixture {
     #expect(!model.asksTrainingAge)
     // Eight weeks at +2.5 kg seen after three and a half years: the slope would be huge, the cap of 4% per month bounds it.
     guard case .rising(let rate) = model.trendState, let current = model.projection.first?.value else {
-        Issue.record("Tendance attendue en hausse")
+        Issue.record("Rising trend expected")
         return
     }
     #expect(abs(rate - current * 0.04) < 1e-9)
@@ -85,7 +85,7 @@ private func risingFixture() async throws -> TrainFixture {
     #expect(model.longTermGoal == LongTermGoal(weightKg: 85, reps: 5, setAt: fixture.now))
     #expect(try await fixture.environment.exerciseSettings.settings(for: bench)?.longTermGoal?.weightKg == 85)
     guard case .expected = model.goalStatus else {
-        Issue.record("Date attendue, obtenu \(String(describing: model.goalStatus))")
+        Issue.record("Date expected, got \(String(describing: model.goalStatus))")
         return
     }
     #expect(model.goalStatusText?.hasPrefix("Vers ") == true)

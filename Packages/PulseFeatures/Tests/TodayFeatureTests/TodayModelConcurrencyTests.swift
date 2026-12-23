@@ -46,18 +46,18 @@ struct TodayModelConcurrencyTests {
             secondDone.isSet = true
         }
         await letSecondCallRun(done: secondDone) { await source.nightReads > 1 }
-        #expect(secondDone.isSet, "L'appel pendant la lecture rend la main tout de suite")
-        #expect(await source.nightReads == 1, "Aucune lecture en parallèle")
+        #expect(secondDone.isSet, "The call during the read returns right away")
+        #expect(await source.nightReads == 1, "No read in parallel")
         let third = Task { await model.refresh() }
         await third.value
         await gate.open()
         await first.value
         await second.value
 
-        #expect(await source.nightReads == 2, "Une seule relecture, après la première")
+        #expect(await source.nightReads == 2, "A single reload, after the first read")
         #expect(!model.isLoading)
         guard case .scored = model.score else {
-            Issue.record("Un score était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A score was expected, got \(String(describing: model.score))")
             return
         }
     }
@@ -85,7 +85,7 @@ struct TodayModelConcurrencyTests {
 
         #expect(await recovery.checkInSaves == 1)
         guard case .scored(let estimated) = model.score else {
-            Issue.record("Un score estimé était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("An estimated score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(estimated.isEstimated)
@@ -101,7 +101,7 @@ struct TodayModelConcurrencyTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
 
@@ -119,7 +119,7 @@ struct TodayModelConcurrencyTests {
         await checkIn.value
 
         guard case .scored(let estimated) = model.score else {
-            Issue.record("Le score estimé devait rester affiché, obtenu \(String(describing: model.score))")
+            Issue.record("The estimated score had to stay displayed, got \(String(describing: model.score))")
             return
         }
         #expect(estimated.isEstimated)

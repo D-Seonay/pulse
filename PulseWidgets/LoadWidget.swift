@@ -51,13 +51,13 @@ private struct LoadWidgetEntryView: View {
     }
 }
 
-#Preview("Petit Charge", as: .systemSmall) {
+#Preview("Small Load", as: .systemSmall) {
     LoadWidget()
 } timeline: {
     LoadEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("Circulaire Charge", as: .accessoryCircular) {
+#Preview("Circular Load", as: .accessoryCircular) {
     LoadWidget()
 } timeline: {
     LoadEntry(date: .now, content: .sample(at: .now, calendar: .current))

@@ -71,20 +71,20 @@ private struct ReadingView: View {
 }
 
 #if DEBUG
-#Preview("Bonne nuit") {
+#Preview("Good night") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .calibration, scenario: .goodNight))
 }
 
-#Preview("Trois nuits") {
+#Preview("Three nights") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .calibration, scenario: .threeNights))
 }
 
-#Preview("Bonne nuit, accessibilité XL") {
+#Preview("Good night, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .calibration, scenario: .goodNight))
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Trois nuits, accessibilité XL") {
+#Preview("Three nights, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .calibration, scenario: .threeNights))
         .dynamicTypeSize(.accessibility3)
 }

@@ -23,14 +23,14 @@ struct SettingsPagesTests {
 
     @Test func everyFormerSettingIsOnExactlyOnePage() {
         let former = Self.formerSections.flatMap(\.settings)
-        #expect(Set(former).count == former.count, "L'ancienne liste ne cite aucun réglage deux fois")
-        #expect(Set(former) == Set(SettingID.allCases), "Aucun réglage ajouté ni retiré")
+        #expect(Set(former).count == former.count, "The old list names no setting twice")
+        #expect(Set(former) == Set(SettingID.allCases), "No setting added or removed")
         for setting in former {
             let pages = SettingsPage.allCases.filter { $0.settings.contains(setting) }
             #expect(pages.count == 1, "\(setting.rawValue) : \(pages.map(\.rawValue))")
         }
         let onPages = SettingsPage.allCases.flatMap(\.settings)
-        #expect(onPages.count == former.count, "Aucune page ne cite un réglage deux fois")
+        #expect(onPages.count == former.count, "No page names a setting twice")
         #expect(Set(onPages) == Set(former))
     }
 

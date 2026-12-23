@@ -36,7 +36,7 @@ public struct RecoveryScenario: Codable, Sendable {
             let container = try decoder.singleValueContainer()
             let text = try container.decode(String.self)
             guard let date = formatter.date(from: text) else {
-                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Date attendue au format YYYY-MM-DD : \(text)")
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Date expected in the YYYY-MM-DD format: \(text)")
             }
             return date
         }

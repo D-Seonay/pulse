@@ -48,7 +48,7 @@ struct CoalescedReloadTests {
 
         reload.request()
         await reload.task?.value
-        #expect(counter.reloads == 2, "Une demande après la fin relit de nouveau")
+        #expect(counter.reloads == 2, "A request after the end reloads again")
     }
 
     @Test func requestsDuringAReloadAreWorthOneMore() async {
@@ -57,7 +57,7 @@ struct CoalescedReloadTests {
         let reload = CoalescedReload { await counter.reload() }
         reload.request()
         guard await counter.waitUntilHeld() else {
-            Issue.record("La relecture ne s'est jamais suspendue")
+            Issue.record("The reload never suspended")
             return
         }
 

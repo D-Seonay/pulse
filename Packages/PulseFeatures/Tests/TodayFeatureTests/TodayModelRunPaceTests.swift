@@ -14,7 +14,7 @@ struct TodayModelRunPaceTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .run(let empty) = model.card else {
-            Issue.record("Une carte de course était attendue, obtenu \(model.card)")
+            Issue.record("A run card was expected, got \(model.card)")
             return
         }
         #expect(empty.pace == nil)
@@ -25,7 +25,7 @@ struct TodayModelRunPaceTests {
             title: "Course", durationMinutes: 30, distanceMeters: 5_000, createdAt: start, updatedAt: start))
         await model.refresh()
         guard case .run(let card) = model.card else {
-            Issue.record("Une carte de course était attendue, obtenu \(model.card)")
+            Issue.record("A run card was expected, got \(model.card)")
             return
         }
         // A 5 km in 30:00: pace 6:00/km, the easy outing aims for 7:00 to 7:30/km.

@@ -76,7 +76,7 @@ public struct OnboardingFlowView: View {
 }
 
 #if DEBUG
-#Preview("Parcours") {
+#Preview("Flow") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .welcome))
 }
 #endif

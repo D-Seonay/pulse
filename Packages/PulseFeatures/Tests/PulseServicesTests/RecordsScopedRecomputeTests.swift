@@ -176,7 +176,7 @@ struct RecordsScopedRecomputeTests {
             let source: SessionSource = step.isMultiple(of: 7) ? .hevy : .pulse
             try await finish(Self.session(String(format: "2026-11-%02dT%02d:%02d", day, 6 + step % 12, step), sets, source: source,
                                           status: status))
-            try await expectTheSameRecords("étape \(step)")
+            try await expectTheSameRecords("step \(step)")
         }
         #expect(try await scoped.records.records(for: nil).count > 20)
     }

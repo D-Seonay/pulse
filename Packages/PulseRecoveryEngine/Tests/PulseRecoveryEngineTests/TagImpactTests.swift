@@ -134,7 +134,7 @@ private func alcoholScenario(taggedEvenings: Int = 12) -> (entries: [JournalEntr
     let impact = try #require(TagImpactAnalyzer.impacts(entries: entries, recoveries: recoveries, calendar: calendar).first)
     let hrv = try #require(impact.effects.first { $0.metric == .hrv })
     #expect(impact.hasEnoughData && hrv.taggedCount == 10)
-    #expect(abs(hrv.effectSize) >= TagImpactAnalyzer.notableEffectSize, "l'ancien seuil l'aurait dit net")
+    #expect(abs(hrv.effectSize) >= TagImpactAnalyzer.notableEffectSize, "the old threshold would have called it clear")
     #expect(abs(hrv.taggedMean - hrv.otherMean) < TagImpactAnalyzer.notableStandardErrors * hrv.standardError)
     #expect(!hrv.isNotable && impact.notableEffects.isEmpty)
 }

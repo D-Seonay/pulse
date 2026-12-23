@@ -66,9 +66,9 @@ actor CoreLocationRunTracker: RunLocationTracking {
                     }
                 }
                 // A requested stop cancels the task; without cancellation, the system closed the stream.
-                if !Task.isCancelled { logger.error("Flux de localisation de la course terminé par le système") }
+                if !Task.isCancelled { logger.error("Run location stream ended by the system") }
             } catch {
-                if !Task.isCancelled { logger.failure("Flux de localisation de la course interrompu", error) }
+                if !Task.isCancelled { logger.failure("Run location stream interrupted", error) }
             }
             continuation.finish()
         }

@@ -70,7 +70,7 @@ private struct TodaySessionWidgetEntryView: View {
     }
 }
 
-#Preview("Moyen Séance", as: .systemMedium) {
+#Preview("Medium Session", as: .systemMedium) {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))
@@ -78,13 +78,13 @@ private struct TodaySessionWidgetEntryView: View {
     TodaySessionEntry(date: .now, content: .make(snapshot: nil, at: .now, calendar: .current))
 }
 
-#Preview("Rectangulaire Séance", as: .accessoryRectangular) {
+#Preview("Rectangular Session", as: .accessoryRectangular) {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("En ligne Séance", as: .accessoryInline) {
+#Preview("Inline Session", as: .accessoryInline) {
     TodaySessionWidget()
 } timeline: {
     TodaySessionEntry(date: .now, content: .sample(at: .now, calendar: .current))

@@ -11,7 +11,7 @@ struct RunActivityController: RunActivityControlling {
         do {
             _ = try Activity.request(attributes: Self.attributes(for: state), content: Self.content(for: state))
         } catch {
-            logger.failure("Live Activity de la course refusée", error)
+            logger.failure("Run Live Activity refused", error)
         }
     }
 

@@ -71,23 +71,23 @@ private struct FixedSleepCache: HealthSampleCache {
 }
 // swiftlint:enable force_unwrapping
 
-#Preview("Nuit typique") {
+#Preview("Typical night") {
     NavigationStack { NightScreen(model: NightPreviewSupport.model(.typical)) }
 }
 
-#Preview("Nuit sans phases") {
+#Preview("Night without stages") {
     NavigationStack { NightScreen(model: NightPreviewSupport.model(.unstaged)) }
 }
 
-#Preview("Nuit avec sieste") {
+#Preview("Night with a nap") {
     NavigationStack { NightScreen(model: NightPreviewSupport.model(.nap)) }
 }
 
-#Preview("Nuit en partie sans phase") {
+#Preview("Night partly without stages") {
     NavigationStack { NightScreen(model: NightPreviewSupport.model(.partlyUnstaged)) }
 }
 
-#Preview("Nuit, accessibilité 3") {
+#Preview("Night, accessibility 3") {
     NavigationStack { NightScreen(model: NightPreviewSupport.model(.typical)) }
         .dynamicTypeSize(.accessibility3)
 }

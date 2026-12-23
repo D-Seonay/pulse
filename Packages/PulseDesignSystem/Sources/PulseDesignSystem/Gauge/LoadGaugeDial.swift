@@ -42,7 +42,7 @@ public struct LoadGaugeDial: View {
     }
 }
 
-#Preview("Cadran de charge") {
+#Preview("Load dial") {
     HStack(spacing: 16) {
         LoadGaugeDial(ratio: 0.6)
         LoadGaugeDial(ratio: 1.12)

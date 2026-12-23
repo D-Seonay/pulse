@@ -69,7 +69,7 @@ public enum PulseFormat {
 
     /// « 42 % » in French, « 42% » in English, from an already written number.
     public static func percent(_ number: String) -> String {
-        String(localized: "\(number) %", bundle: .module, comment: "Pourcentage : espace avant % en français, aucune en anglais")
+        String(localized: "\(number) %", bundle: .module, comment: "Percentage: a space before % in French, none in English")
     }
 
     /// « +5 bpm », « −3 bpm », « 0 bpm ».

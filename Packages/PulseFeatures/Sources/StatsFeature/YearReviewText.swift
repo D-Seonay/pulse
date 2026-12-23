@@ -74,7 +74,7 @@ enum YearReviewText {
         guard kilograms >= 1_000 else { return units.weight(kilograms, maxFractionDigits: 0, grouped: true) }
         let tonnes = kilograms / 1_000
         let number = PulseFormat.grouped(tonnes, maxFractionDigits: tonnes >= 100 ? 0 : 1)
-        return String(localized: "\(number) t", bundle: .module, comment: "Tonnes : le tonnage d'une année")
+        return String(localized: "\(number) t", bundle: .module, comment: "Tonnes: a year's tonnage")
     }
 
     /// « 640 km » above 100 km, « 48,2 km » below; in miles according to the setting.

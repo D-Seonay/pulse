@@ -59,6 +59,6 @@ import Testing
     #expect(off < first)
     #expect(first < maximum)
     #expect(maximum == 1)
-    #expect(MuscleMapView.monochromeOpacity(for: .upperChest, levels: levels) == nil, "Une surimpression éteinte ne se dessine pas")
+    #expect(MuscleMapView.monochromeOpacity(for: .upperChest, levels: levels) == nil, "An overlay that is off is not drawn")
     #expect(MuscleMapView.monochromeOpacity(for: .frontDeltoid, levels: levels) != nil)
 }

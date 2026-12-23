@@ -74,7 +74,7 @@ private actor GatedJournalRepository: JournalRepository {
 
     model.note = "Dîner tard, couché tôt"
     await model.commitNote()
-    #expect(await journal.saves == 2, "Une note changée s'enregistre de nouveau")
+    #expect(await journal.saves == 2, "A changed note is saved again")
 }
 
 private func effect(_ metric: TagImpactMetric, tagged: Double, other: Double, size: Double) -> TagImpactEffect {

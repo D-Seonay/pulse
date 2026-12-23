@@ -62,7 +62,7 @@ struct TodaySessionWidgetRectangularViewBody: View {
     }
 }
 
-#Preview("Séance Rectangulaire") {
+#Preview("Rectangular Session") {
     TodaySessionWidgetRectangularView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .frame(width: 164, height: 66)
         .padding(8)
@@ -72,7 +72,7 @@ struct TodaySessionWidgetRectangularViewBody: View {
         .background(.black)
 }
 
-#Preview("Séance Rectangulaire, accessibilité 3") {
+#Preview("Rectangular Session, accessibility 3") {
     TodaySessionWidgetRectangularView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .frame(width: 164, height: 66)

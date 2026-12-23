@@ -120,7 +120,7 @@ public enum ExportCoding {
             let container = try decoder.singleValueContainer()
             let text = try container.decode(String.self)
             guard let date = formatter.date(from: text) else {
-                throw DecodingError.dataCorruptedError(in: container, debugDescription: "Date ISO 8601 attendue : \(text)")
+                throw DecodingError.dataCorruptedError(in: container, debugDescription: "ISO 8601 date expected: \(text)")
             }
             return date
         }

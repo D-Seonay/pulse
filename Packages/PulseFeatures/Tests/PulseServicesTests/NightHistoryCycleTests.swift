@@ -95,13 +95,13 @@ struct NightHistoryCycleTests {
         let snapshot = await NightHistory(source: source, cache: InMemoryHealthSampleCache(), calendar: calendar)
             .refresh(now: now, cycle: cycle)
 
-        #expect(snapshot.nights.count == 60, "Les nuits de l'écran et des autres bases ne changent pas")
+        #expect(snapshot.nights.count == 60, "The nights of the screen and of the other baselines do not change")
         #expect(snapshot.cycleNights.map(\.day) == (62...74).reversed().map(daysAgo))
         #expect(snapshot.cycleNights.allSatisfy { $0.sdnnMs == 45 && $0.appleRestingHeartRate == 56 && $0.sleep != nil })
         for signal in [NightSignal.sdnn, .restingHeartRate, .sleep] {
             #expect(source.lastRead(of: signal)?.start == daysAgo(110))
         }
-        #expect(source.lastRead(of: .heartRate)?.start == daysAgo(11), "La fréquence cardiaque brute garde ses 10 jours")
+        #expect(source.lastRead(of: .heartRate)?.start == daysAgo(11), "The raw heart rate keeps its 10 days")
 
         let nights = snapshot.cycleNights + snapshot.nights
         let tonight = try #require(nights.last)
@@ -198,7 +198,7 @@ struct NightHistoryCycleTests {
         let again = await history.refresh(now: now, cycle: cycle)
         #expect(source.lastRead(of: .sdnn)?.anchored == true)
         #expect(source.lastRead(of: .sleep)?.anchored == true)
-        #expect(again.cycleNights == widened.cycleNights, "Les nuits anciennes viennent du cache")
+        #expect(again.cycleNights == widened.cycleNights, "The old nights come from the cache")
 
         source.clearReads()
         _ = await history.refresh(now: now)

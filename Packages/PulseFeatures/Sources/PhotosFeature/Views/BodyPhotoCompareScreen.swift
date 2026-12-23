@@ -268,11 +268,11 @@ private struct ComparePreview: View {
     }
 }
 
-#Preview("Comparer") {
+#Preview("Compare") {
     ComparePreview()
 }
 
-#Preview("Comparer, accessibilité 3") {
+#Preview("Compare, accessibility 3") {
     ComparePreview()
         .dynamicTypeSize(.accessibility3)
 }

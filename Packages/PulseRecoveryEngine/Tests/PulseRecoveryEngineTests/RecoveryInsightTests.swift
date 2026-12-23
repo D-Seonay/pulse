@@ -50,7 +50,7 @@ import Testing
         let result = try measured(calculator.compute(day: day, today: today(), history: sparse))
         #expect(result.insight?.hrvBaselineNights == 11)
         #expect(result.insight?.hrvSetAsideNights == 3)
-        #expect(result.calibration == .ready, "La calibration compte toujours les 14 nuits valides")
+        #expect(result.calibration == .ready, "The calibration still counts the 14 valid nights")
     }
 
     /// A watch that measures only once a night keeps its HRV: without 5 well-measured nights, all of them are used.
@@ -151,7 +151,7 @@ import Testing
         #expect(with.feeling?.points == -5)
         #expect(abs(with.score - (without.score - 5)) < 1e-9)
         #expect(with.category == RecoveryCategory(score: with.score))
-        #expect(with.factors == without.factors, "Les sous-scores restent ceux de la mesure")
+        #expect(with.factors == without.factors, "The sub-scores remain those of the measurement")
     }
 
     @Test func aGoodFeelingNeverLiftsTheCategory() throws {

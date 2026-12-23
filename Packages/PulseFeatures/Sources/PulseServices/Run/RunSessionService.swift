@@ -214,7 +214,7 @@ public actor RunSessionService {
         do {
             try await drafts.save(draft)
         } catch {
-            logger.failure("Premier brouillon de course non enregistré", error)
+            logger.failure("First run draft not saved", error)
         }
         // No forgotten-run reminder at start: it waits for the first retained point (see `ActiveRun.watchesForgetting`).
         publish()

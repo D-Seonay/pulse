@@ -202,11 +202,11 @@ extension RunGoalKind {
 }
 
 #if DEBUG
-#Preview("Course : sortie facile") {
+#Preview("Run: easy run") {
     RunDayEditorPreviewHost()
 }
 
-#Preview("Course : sortie facile, accessibilité XL") {
+#Preview("Run: easy run, accessibility XL") {
     RunDayEditorPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

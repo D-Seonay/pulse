@@ -46,18 +46,18 @@ struct PlanningModelTests {
         await profiles.armGate()
         let first = Task { await model.load() }
         guard await profiles.waitUntilSuspended() else {
-            Issue.record("La lecture ne s'est jamais suspendue")
+            Issue.record("The read never suspended")
             return
         }
 
         // The read in progress read « aucun profil »; the program is adopted before it finishes.
         try await fixture.activate()
         await model.load()
-        #expect(!model.hasLoaded, "L'appel pendant la lecture rend la main sans lire")
+        #expect(!model.hasLoaded, "The call during the read returns without reading")
         await profiles.releaseGate()
         await first.value
 
-        #expect(model.today?.routine?.name == "Legs", "La relecture demandée voit le programme adopté entre-temps")
+        #expect(model.today?.routine?.name == "Legs", "The requested reload sees the program adopted in the meantime")
         #expect(model.hasLoaded && model.errorMessage == nil)
     }
 
@@ -81,7 +81,7 @@ struct PlanningModelTests {
 
         let legs = model.days[2]
         #expect(model.targets(for: legs).map { model.dayNumber($0) } == ["19", "20", "21", "22"])
-        #expect(model.targets(for: model.days[1]).isEmpty, "Un jour passé ne bouge pas")
+        #expect(model.targets(for: model.days[1]).isEmpty, "A past day does not move")
         await model.swap(legs, with: model.days[5])
 
         #expect(model.days[5].routine?.name == "Legs")
@@ -127,7 +127,7 @@ struct PlanningModelTests {
         await model.save()
         let saved = try #require(try await fixture.workouts.session(id: run.id))
         #expect(saved.overallRPE == 8 && saved.note == "Vent de face" && !model.hasChanges)
-        #expect(changes.count == 1, "Le RPE compte dans la charge : les autres onglets se relisent (#207)")
+        #expect(changes.count == 1, "RPE counts in the load: the other tabs reload (#207)")
     }
 
     private func track(for session: WorkoutSession, points: Int = 3, splits: Int = 1) -> RunTrack {

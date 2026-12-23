@@ -183,20 +183,20 @@ struct SettingsPagePreview: View {
     }
 }
 
-#Preview("Paramètres") {
+#Preview("Settings") {
     SettingsPreviewHost()
 }
 
-#Preview("Paramètres, très grand texte") {
+#Preview("Settings, very large text") {
     SettingsPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Paramètres, notifications coupées") {
+#Preview("Settings, notifications off") {
     SettingsPreviewHost(notificationsDenied: true)
 }
 
-#Preview("Paramètres, page Matériel") {
+#Preview("Settings, Equipment page") {
     SettingsPreviewHost(page: .equipment)
 }
 #endif

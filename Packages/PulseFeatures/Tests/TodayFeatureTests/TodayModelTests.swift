@@ -13,13 +13,13 @@ struct TodayModelTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .scored(let recovery) = model.score else {
-            Issue.record("Un score était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(recovery.category == .optimal)
         #expect(model.session?.plannedDay == .strength(program.days[0]))
         guard case .strength(let card) = model.card else {
-            Issue.record("Une carte de musculation était attendue, obtenu \(model.card)")
+            Issue.record("A strength card was expected, got \(model.card)")
             return
         }
         #expect(card.title == "Push")
@@ -41,7 +41,7 @@ struct TodayModelTests {
         #expect(model.sessionLaunch(startsOriginal: false) == nil)
         await model.refresh()
         guard case .strength = model.card else {
-            Issue.record("Une carte de musculation était attendue, obtenu \(model.card)")
+            Issue.record("A strength card was expected, got \(model.card)")
             return
         }
     }
@@ -62,7 +62,7 @@ struct TodayModelTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .rest(let next, let suggestsMobility) = model.card else {
-            Issue.record("Un repos était attendu, obtenu \(model.card)")
+            Issue.record("A rest day was expected, got \(model.card)")
             return
         }
         #expect(next?.weekday == .wednesday)
@@ -78,7 +78,7 @@ struct TodayModelTests {
 
     @Test func canOpenNightOnlyWithASleepValue() async {
         let model = TodayFixture().makeModel()
-        #expect(!model.canOpenNight, "avant la première lecture, la tuile n'a rien à ouvrir")
+        #expect(!model.canOpenNight, "before the first read, the tile has nothing to open")
         await model.refresh()
         #expect(model.canOpenNight)
 
@@ -146,13 +146,13 @@ struct TodayModelTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
         model.checkIn.selection = [.sleep: 3, .pain: 3, .motivation: 3]
         await model.submitCheckIn()
         guard case .scored(let recovery) = model.score else {
-            Issue.record("Un score estimé était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("An estimated score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(recovery.isEstimated)
@@ -177,7 +177,7 @@ struct TodayModelTests {
         fixture.clock.set("2026-11-03T08:00")
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
         #expect(model.checkIn.selection.isEmpty)
@@ -211,7 +211,7 @@ struct TodayModelTests {
         model.checkIn.selection = [.sleep: 3]
         await model.submitCheckIn()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Le check-in devait rester à faire, obtenu \(String(describing: model.score))")
+            Issue.record("The check-in had to remain to be done, got \(String(describing: model.score))")
             return
         }
     }
@@ -230,14 +230,14 @@ struct TodayModelTests {
         #expect(!model.scoreFailed)
         await model.refresh()
         let scored = model.score
-        #expect(!model.scoreFailed, "Un score calculé n'est pas un échec")
+        #expect(!model.scoreFailed, "A computed score is not a failure")
         #expect(model.lastSync == TodayClock.date("2026-11-02T08:00"))
 
         await fixture.source.setFails(true)
         fixture.clock.set("2026-11-02T09:00")
         await model.refresh()
         guard case .scored(let recovery) = model.score, case .scored(let first)? = scored else {
-            Issue.record("Le score en cache était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("The cached score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(recovery.category == .optimal)

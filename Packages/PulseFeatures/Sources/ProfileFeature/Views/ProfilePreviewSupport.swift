@@ -183,16 +183,16 @@ struct ProfilePreviewHost: View {
     }
 }
 
-#Preview("Profil") {
+#Preview("Profile") {
     ProfilePreviewHost()
 }
 
-#Preview("Profil, très grand texte") {
+#Preview("Profile, very large text") {
     ProfilePreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Profil, nouvel utilisateur") {
+#Preview("Profile, new user") {
     ProfilePreviewHost(withHistory: false)
 }
 #endif

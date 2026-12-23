@@ -73,19 +73,19 @@ private struct StreakWidgetEntryView: View {
     }
 }
 
-#Preview("Petit Streak", as: .systemSmall) {
+#Preview("Small Streak", as: .systemSmall) {
     StreakWidget()
 } timeline: {
     StreakEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("Circulaire Streak", as: .accessoryCircular) {
+#Preview("Circular Streak", as: .accessoryCircular) {
     StreakWidget()
 } timeline: {
     StreakEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("En ligne Streak", as: .accessoryInline) {
+#Preview("Inline Streak", as: .accessoryInline) {
     StreakWidget()
 } timeline: {
     StreakEntry(date: .now, content: .sample(at: .now, calendar: .current))

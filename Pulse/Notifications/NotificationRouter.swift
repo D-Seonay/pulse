@@ -92,7 +92,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
         let userInfo = response.notification.request.content.userInfo
         if let refusal = Self.refusedWrite(action: response.actionIdentifier, userInfo: userInfo,
                                            storageUnavailable: storageUnavailable) {
-            logger.notice("Action de notification refusée : le magasin ne s'est pas ouvert")
+            logger.notice("Notification action refused: the store did not open")
             await announceRefusal(refusal)
             return
         }
@@ -102,7 +102,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
             do {
                 _ = try await supplements.take(supplementID: intake.id, day: intake.day)
             } catch {
-                logger.failure("Prise de complément depuis la notification non enregistrée", error)
+                logger.failure("Supplement intake from the notification not saved", error)
             }
             await router.supplementsChanged()
             return
@@ -112,7 +112,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
             // A background answer cannot open the app: a refused check-in (yesterday's notification tapped after midnight,
             // a measured score already there) is reported nowhere, and Today asks for the day's check-in again on opening.
             if await checkIns?.answer(answer, day: day) == false {
-                logger.notice("Réponse rapide de check-in non enregistrée (autre jour ou check-in refusé)")
+                logger.notice("Quick check-in reply not saved (another day or check-in refused)")
             }
             return
         }

@@ -98,7 +98,7 @@ struct RunSessionIntervalTests {
         await fixture.tick(after: 5)
         await fixture.service.skipIntervalBlock(index: 1)
         await fixture.tick(after: 30)
-        #expect(fixture.ticks.intervals == [RunSessionService.intervalTick], "Une seconde tant que le fractionné dure")
+        #expect(fixture.ticks.intervals == [RunSessionService.intervalTick], "One second as long as the intervals last")
         await fixture.tick(after: 5)
         await fixture.service.skipIntervalBlock(index: 3)
         #expect(await fixture.service.current()?.interval?.isFinished == true)

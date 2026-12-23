@@ -42,11 +42,11 @@ import Testing
     let noisy = try #require(HRVBaseline(sdnnValuesMs: withOutlier))
     #expect(abs(noisy.typicalSDNNMs - clean.typicalSDNNMs) < 1)
     #expect(abs(noisy.zScore(sdnnMs: 45) - clean.zScore(sdnnMs: 45)) < 0.6)
-    #expect(noisy.zScore(sdnnMs: 45) < -1, "Une baisse de 10 % reste visible malgré la nuit aberrante")
+    #expect(noisy.zScore(sdnnMs: 45) < -1, "A 10% drop stays visible despite the outlier night")
 }
 
 @Test func aNightNeedsTwoSamplesToBeWellSampled() {
     #expect(HRVBaseline.isWellSampled(sampleCount: 1) == false)
     #expect(HRVBaseline.isWellSampled(sampleCount: 2))
-    #expect(HRVBaseline.isWellSampled(sampleCount: nil), "Un nombre inconnu (fixtures, anciennes données) passe")
+    #expect(HRVBaseline.isWellSampled(sampleCount: nil), "An unknown count (fixtures, old data) passes")
 }

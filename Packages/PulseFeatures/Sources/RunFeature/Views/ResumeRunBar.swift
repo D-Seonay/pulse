@@ -64,13 +64,13 @@ public struct ResumeRunBar: View {
 }
 
 #if DEBUG
-#Preview("Reprendre la course") {
+#Preview("Resume the run") {
     ResumeRunBar(snapshot: RunPreviewSupport.snapshot(), onResume: {})
         .padding()
         .background(PulsePalette.background)
 }
 
-#Preview("Reprendre la course, accessibilité 3") {
+#Preview("Resume the run, accessibility 3") {
     ResumeRunBar(snapshot: RunPreviewSupport.snapshot(paused: true), onResume: {})
         .padding()
         .background(PulsePalette.background)

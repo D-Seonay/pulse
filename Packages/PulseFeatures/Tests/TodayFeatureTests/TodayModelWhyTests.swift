@@ -118,7 +118,7 @@ struct TodayModelWhyTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .done = model.card else {
-            Issue.record("Une séance faite était attendue, obtenu \(model.card)")
+            Issue.record("A done session was expected, got \(model.card)")
             return
         }
         let why = try #require(model.why)

@@ -70,7 +70,7 @@ struct DotScaleGeometryTests {
     @Test func aMarkerOffTheScaleOrMissingLeavesNoRing() {
         for marker in [nil, 17, 19, 81, 84] as [Int?] {
             let scale = dots(32, marker: marker)
-            #expect(scale.allSatisfy { $0 == .filled || $0 == .faint }, "anneau pour \(String(describing: marker))")
+            #expect(scale.allSatisfy { $0 == .filled || $0 == .faint }, "ring for \(String(describing: marker))")
         }
         // The bounds are on the scale.
         #expect(dots(32, marker: 20)[0] == .filledRing)

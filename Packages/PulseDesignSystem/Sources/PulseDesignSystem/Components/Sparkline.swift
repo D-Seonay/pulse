@@ -84,7 +84,7 @@ public struct Sparkline: View {
     }
 }
 
-#Preview("Sparkline, avec trous") {
+#Preview("Sparkline, with gaps") {
     VStack(alignment: .leading, spacing: 20) {
         Sparkline(values: [42, 44, 41, 47, 49, 46, 52], color: PulsePalette.ok)
         Sparkline(values: [60, 58, nil, nil, 55, 57, 52], color: PulsePalette.warn)

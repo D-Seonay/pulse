@@ -309,25 +309,25 @@ private struct WeighInPreviewHost: View {
     }
 }
 
-#Preview("Poids") {
+#Preview("Weight") {
     WeightPreviewHost()
 }
 
-#Preview("Poids, très grand texte") {
+#Preview("Weight, very large text") {
     WeightPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Nouvelle pesée, très grand texte") {
+#Preview("New weigh-in, very large text") {
     WeighInPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Poids, sans mesure") {
+#Preview("Weight, no measurement") {
     WeightPreviewHost(withHistory: false)
 }
 
-#Preview("Nouvelle pesée") {
+#Preview("New weigh-in") {
     WeighInPreviewHost()
 }
 #endif

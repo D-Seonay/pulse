@@ -47,7 +47,7 @@ public final class HealthWorkoutExporter: Sendable {
         do {
             id = try await writer.save(entry)
         } catch {
-            logger.failure("Séance non écrite dans Apple Santé", error)
+            logger.failure("Session not written to Apple Health", error)
             return session
         }
         var written = session
@@ -56,14 +56,14 @@ public final class HealthWorkoutExporter: Sendable {
             try await workouts.save(written)
         } catch {
             // Without a saved identifier, the workout could no longer be deleted with the session: we remove it.
-            logger.failure("Identifiant Apple Santé de la séance non enregistré", error)
+            logger.failure("Apple Health identifier of the session not saved", error)
             await removeWorkout(id: id)
             return session
         }
         do {
             return try await workouts.session(id: session.id) ?? written
         } catch {
-            logger.failure("Séance écrite non relue", error)
+            logger.failure("Written session not read back", error)
             return written
         }
     }
@@ -102,7 +102,7 @@ public final class HealthWorkoutExporter: Sendable {
         do {
             try await writer.deleteWorkout(id: id)
         } catch {
-            logger.failure("Entraînement Apple Santé non supprimé", error)
+            logger.failure("Apple Health workout not deleted", error)
         }
     }
 

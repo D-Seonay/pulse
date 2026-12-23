@@ -46,7 +46,7 @@ import Testing
         let sdnn = typicalSDNN + [TimedSample(date: d(2026, 11, 19, 19, 15), value: 80), .init(date: d(2026, 11, 19, 21, 0), value: 90)]
         let n = aggregator.night(for: day, sdnn: sdnn, restingHeartRate: [], sleep: typicalSleep + [doze])
         #expect(n.sdnnMs == 50)
-        #expect(n.sleep?.asleepMinutes == 480, "L'assoupissement reste compté dans le sommeil")
+        #expect(n.sleep?.asleepMinutes == 480, "The doze stays counted in the sleep")
     }
 
     /// A nap at 10:00: the measurement from the awake morning and the one from the nap stay out of the mean.
@@ -176,7 +176,7 @@ import Testing
         let n = aggregator.night(for: day, sdnn: [], restingHeartRate: rhr, heartRate: heartRate, sleep: typicalSleep)
         #expect(n.restingHeartRate == 52)
         #expect(n.restingHeartRateSource == .overnightLowest)
-        #expect(n.appleRestingHeartRate == 58, "L'échantillon Apple reste, pour comparer une nuit trop peu mesurée")
+        #expect(n.appleRestingHeartRate == 58, "The Apple sample stays, to compare a night measured too little")
     }
 
     @Test func tooFewOvernightHeartRatesFallBackToApple() {

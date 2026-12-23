@@ -67,15 +67,15 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
     }
 
     public func image(of photoID: UUID) async throws -> PhotoImage? {
-        guard let image = logger.attempt("Photo de corps illisible", { try Data(contentsOf: imageURL(photoID)) }),
-              let thumbnail = logger.attempt("Vignette illisible", { try Data(contentsOf: thumbnailURL(photoID)) }) else { return nil }
+        guard let image = logger.attempt("Body photo unreadable", { try Data(contentsOf: imageURL(photoID)) }),
+              let thumbnail = logger.attempt("Thumbnail unreadable", { try Data(contentsOf: thumbnailURL(photoID)) }) else { return nil }
         return PhotoImage(image: image, thumbnail: thumbnail)
     }
 
     /// Only the thumbnail file (a few tens of KB), not the whole image (about 600 KB): the photo list reads one per photo. Same
     /// protected folder, same foreground read; `nil` if the thumbnail cannot be read.
     public func thumbnail(of photoID: UUID) async throws -> Data? {
-        logger.attempt("Vignette illisible", { try Data(contentsOf: thumbnailURL(photoID)) })
+        logger.attempt("Thumbnail unreadable", { try Data(contentsOf: thumbnailURL(photoID)) })
     }
 
     public func save(_ photo: BodyPhoto, image: PhotoImage) async throws {
@@ -228,8 +228,8 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
     /// Unreadable bytes: `unreadable` (transient). Bytes read but not decodable: the index is rebuilt and rewritten.
     private func readIndex() throws -> IndexState {
         guard FileManager.default.fileExists(atPath: indexURL.path) else { return .absent }
-        guard let data = logger.attempt("Index des photos illisible", { try Data(contentsOf: indexURL) }) else { return .unreadable }
-        if let entries = logger.attempt("Index des photos abîmé", { try Self.decoder.decode([BodyPhoto].self, from: data) }) {
+        guard let data = logger.attempt("Photo index unreadable", { try Data(contentsOf: indexURL) }) else { return .unreadable }
+        if let entries = logger.attempt("Photo index damaged", { try Self.decoder.decode([BodyPhoto].self, from: data) }) {
             return .decoded(entries)
         }
         return .decoded(try rebuildIndex(from: data))
@@ -275,7 +275,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
             do {
                 try FileManager.default.copyItem(at: imageURL(photo.id), to: thumbnailURL(photo.id))
             } catch {
-                logger.failure("Vignette de remplacement non copiée", error)
+                logger.failure("Replacement thumbnail not copied", error)
             }
         }
         try writeIndex(entries)
@@ -309,7 +309,7 @@ public actor FileBodyPhotoStore: BodyPhotoStore {
         do {
             try removeIfPresent(url)
         } catch {
-            logger.failure("Fichier de photo non supprimé", error)
+            logger.failure("Photo file not deleted", error)
         }
     }
 

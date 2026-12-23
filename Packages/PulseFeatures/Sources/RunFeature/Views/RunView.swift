@@ -198,22 +198,22 @@ struct RunAnnouncesButton: View {
 }
 
 #if DEBUG
-#Preview("Course en cours") {
+#Preview("Run in progress") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator()
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Course en pause") {
+#Preview("Run paused") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator(paused: true)
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Localisation refusée") {
+#Preview("Location denied") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator(locationDenied: true)
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Course, accessibilité 3") {
+#Preview("Run, accessibility 3") {
     @Previewable @State var coordinator = RunPreviewSupport.runningCoordinator()
     RunFlowView(model: coordinator.model())
         .dynamicTypeSize(.accessibility3)

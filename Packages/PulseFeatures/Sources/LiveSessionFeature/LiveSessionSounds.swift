@@ -83,7 +83,7 @@ final class RestSoundPlayer {
             try session.setActive(true)
         } catch {
             // Without the `.ambient` category, the sound could ignore the silent switch: none is played.
-            Self.logger.failure("Session audio du son de repos refusée", error)
+            Self.logger.failure("Audio session of the rest sound refused", error)
             return
         }
         release?.cancel()
@@ -124,7 +124,7 @@ final class RestSoundPlayer {
     private func player(for sound: PulseSound) -> AVAudioPlayer? {
         if let player = players[sound] { return player }
         guard let url = Bundle.main.url(forResource: sound.fileName, withExtension: nil) else { return nil }
-        guard let player = Self.logger.attempt("Lecture du son de repos", { try AVAudioPlayer(contentsOf: url) }) else { return nil }
+        guard let player = Self.logger.attempt("Playing the rest sound", { try AVAudioPlayer(contentsOf: url) }) else { return nil }
         player.prepareToPlay()
         players[sound] = player
         return player
@@ -132,7 +132,7 @@ final class RestSoundPlayer {
 
     /// Releases the session: the music of other apps comes back up (`.notifyOthersOnDeactivation`).
     private func releaseSession() {
-        _ = Self.logger.attempt("Fin de la session audio du son de repos") {
+        _ = Self.logger.attempt("Ending the audio session of the rest sound") {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }

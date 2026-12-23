@@ -25,7 +25,7 @@ struct MorningNotificationRefreshTests {
         _ = await fixture.refresher.refresh(origin: .background)
         let partial = try #require(try await fixture.score(on: "2026-11-02T00:00"))
         #expect(partial.missingFactors == [.sleep] && !partial.isEstimated && partial.asleepMinutes == nil)
-        #expect(await fixture.notifications.fireDates == [nineOClock], "Planifiée pour 9 h, pas envoyée")
+        #expect(await fixture.notifications.fireDates == [nineOClock], "Scheduled for 9:00, not sent")
         #expect(fixture.activity.lastNotifiedDay() == nil)
         #expect(fixture.activity.pendingMorningScoreDate() == nineOClock)
 
@@ -35,7 +35,7 @@ struct MorningNotificationRefreshTests {
         let complete = try #require(try await fixture.score(on: "2026-11-02T00:00"))
         #expect(complete.missingFactors.isEmpty)
         let announced = await fixture.notifications.scheduled
-        #expect(await fixture.notifications.fireDates == [nineOClock, nil], "Remplacée par un envoi immédiat")
+        #expect(await fixture.notifications.fireDates == [nineOClock, nil], "Replaced by an immediate delivery")
         #expect(announced.last?.body.hasPrefix("\(Int(complete.score)) · ") == true)
         #expect(fixture.activity.lastNotifiedDay() == TestClock.date("2026-11-02T00:00"))
 
@@ -43,7 +43,7 @@ struct MorningNotificationRefreshTests {
             fixture.clock.set(later)
             _ = await fixture.refresher.refresh(origin: .background)
         }
-        #expect(await fixture.notifications.scheduled == announced, "Jamais deux fois le même jour")
+        #expect(await fixture.notifications.scheduled == announced, "Never twice on the same day")
     }
 
     /// Scenario A: watch not worn at night, measurements delivered at 07:30, nothing after that. The planned notification rings
@@ -58,7 +58,7 @@ struct MorningNotificationRefreshTests {
         source.deliver(.complete)
         fixture.clock.set("2026-11-02T09:20")
         _ = await fixture.refresher.refresh(origin: .background)
-        #expect(await fixture.notifications.fireDates == [nineOClock], "Elle a sonné à 9 h : rien de plus")
+        #expect(await fixture.notifications.fireDates == [nineOClock], "It rang at 9:00: nothing more")
     }
 
     /// No pass before 09:00: the first one, between 09:00 and the ceiling, announces the partial score right away.
@@ -103,7 +103,7 @@ struct MorningNotificationRefreshTests {
         source.deliver(.complete)
         fixture.clock.set("2026-11-02T07:40")
         _ = await fixture.refresher.refresh(origin: .background)
-        #expect(await fixture.notifications.fireDates == [nineOClock], "Le score a été vu dans l'app : rien ne sonne")
+        #expect(await fixture.notifications.fireDates == [nineOClock], "The score was seen in the app: nothing rings")
     }
 }
 

@@ -118,7 +118,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     await profiles.armGate()
     let first = Task { await model.refresh() }
     guard await profiles.waitUntilSuspended() else {
-        Issue.record("La lecture ne s'est jamais suspendue")
+        Issue.record("The read never suspended")
         return
     }
 
@@ -126,11 +126,11 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let program = pplProgram()
     try await fixture.activate(program)
     await model.refresh()
-    #expect(model.isRefreshing, "L'appel pendant la lecture rend la main sans lire")
+    #expect(model.isRefreshing, "The call during the read returns without reading")
     await profiles.releaseGate()
     await first.value
 
-    #expect(model.program?.id == program.id, "La relecture demandée voit le programme activé entre-temps")
+    #expect(model.program?.id == program.id, "The requested reload sees the program activated in the meantime")
     #expect(!model.isRefreshing && model.hasLoaded)
 }
 // swiftlint:enable force_unwrapping
@@ -224,7 +224,7 @@ func pplProgram(withRun run: Bool = false) -> Program {
     let fixture = TrainFixture()
     try await fixture.activate(pplProgram())
     let model = TrainModel(environment: fixture.environment)
-    #expect(model.hasHistory, "Rien d'affiché avant la première lecture")
+    #expect(model.hasHistory, "Nothing displayed before the first read")
     await model.refresh()
     #expect(!model.hasHistory)
     try await fixture.log(on: TrainClock.date(day: 2, hour: 18), sets: [LoggedSet(weightKg: 60, reps: 8)])

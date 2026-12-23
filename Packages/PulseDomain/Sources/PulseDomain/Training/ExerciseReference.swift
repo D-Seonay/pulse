@@ -39,7 +39,7 @@ extension ExerciseReference: Codable {
             self = .user(id: user)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                                                    debugDescription: "Référence d'exercice attendue : {\"content\": …} ou {\"user\": …}"))
+                                                    debugDescription: "Exercise reference expected: {\"content\": …} or {\"user\": …}"))
         }
     }
 

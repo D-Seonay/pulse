@@ -143,7 +143,7 @@ public struct ResumeSessionLabel: View {
 }
 
 #if DEBUG
-#Preview("Bandeau de séance, hors repos et en repos") {
+#Preview("Session banner, outside rest and during rest") {
     let now = Date()
     let rest = LiveRest(startedAt: now.addingTimeInterval(-42), endsAt: now.addingTimeInterval(48), exerciseID: UUID())
     let running = LiveSession(title: "Push", startedAt: now.addingTimeInterval(-720), lastActionAt: now)

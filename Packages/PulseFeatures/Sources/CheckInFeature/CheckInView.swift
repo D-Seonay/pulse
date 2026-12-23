@@ -283,43 +283,43 @@ public struct CheckInQuestions: View {
     }
 }
 
-#Preview("Vide") {
+#Preview("Empty") {
     CheckInView(form: CheckInForm(), onSubmit: { _ in })
 }
 
-#Preview("Pas de données de nuit, vérifier l'accès") {
+#Preview("No night data, check the access") {
     CheckInView(form: CheckInForm(), onSubmit: { _ in })
         .environment(\.checkInHealthCheck, {})
 }
 
-#Preview("Apple Santé jamais demandé") {
+#Preview("Apple Health never requested") {
     CheckInView(form: CheckInForm(), healthOffer: CheckInHealthOffer(connect: {}), onSubmit: { _ in })
 }
 
-#Preview("Vide, accessibilité 3") {
+#Preview("Empty, accessibility 3") {
     CheckInView(form: CheckInForm(), onSubmit: { _ in })
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Rempli, accessibilité 3") {
+#Preview("Filled, accessibility 3") {
     let form = CheckInForm()
     form.selection = [.sleep: 3, .pain: 3, .motivation: 3]
     return CheckInView(form: form, onSubmit: { _ in })
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Rempli") {
+#Preview("Filled") {
     let form = CheckInForm()
     form.selection = [.sleep: 3, .pain: 3, .motivation: 3]
     return CheckInView(form: form, onSubmit: { _ in })
 }
 
-#Preview("Rempli, échec de l'enregistrement") {
+#Preview("Filled, save failed") {
     let form = CheckInForm()
     form.selection = [.sleep: 3, .pain: 3, .motivation: 3]
     return CheckInView(form: form, errorMessage: "Pulse n'a pas pu enregistrer ton check-in.", onSubmit: { _ in })
 }
 
-#Preview("Variabilité seule, pas de nuit") {
+#Preview("Variability only, no night") {
     CheckInView(form: CheckInForm(), missing: [.restingHeartRate, .sleep], onSubmit: { _ in })
 }

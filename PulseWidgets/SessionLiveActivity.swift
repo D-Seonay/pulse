@@ -75,25 +75,25 @@ extension PulseSessionAttributes.ContentState {
     }
 }
 
-#Preview("Verrouillé, accessibilité 3") {
+#Preview("Lock Screen, accessibility 3") {
     SessionLockScreenView(state: SessionActivityModel(content: .resting, isStale: false))
         .background(PulsePalette.liveBackground)
         .environment(\.dynamicTypeSize, .accessibility3)
 }
 
-#Preview("Verrouillé hors repos, accessibilité 3") {
+#Preview("Lock Screen outside rest, accessibility 3") {
     SessionLockScreenView(state: SessionActivityModel(content: .working, isStale: false))
         .background(PulsePalette.liveBackground)
         .environment(\.dynamicTypeSize, .accessibility3)
 }
 
-#Preview("Verrouillé, apparence claire du système") {
+#Preview("Lock Screen, system light appearance") {
     SessionLockScreenView(state: SessionActivityModel(content: .resting, isStale: false))
         .background(PulsePalette.liveBackground)
         .environment(\.colorScheme, .light)
 }
 
-#Preview("Verrouillé", as: .content, using: PulseSessionAttributes.preview) {
+#Preview("Lock Screen", as: .content, using: PulseSessionAttributes.preview) {
     SessionLiveActivity()
 } contentStates: {
     PulseSessionAttributes.ContentState.resting
@@ -109,7 +109,7 @@ extension PulseSessionAttributes.ContentState {
     PulseSessionAttributes.ContentState.free
 }
 
-#Preview("Étendue", as: .dynamicIsland(.expanded), using: PulseSessionAttributes.preview) {
+#Preview("Expanded", as: .dynamicIsland(.expanded), using: PulseSessionAttributes.preview) {
     SessionLiveActivity()
 } contentStates: {
     PulseSessionAttributes.ContentState.resting
@@ -117,7 +117,7 @@ extension PulseSessionAttributes.ContentState {
     PulseSessionAttributes.ContentState.free
 }
 
-#Preview("Minimale", as: .dynamicIsland(.minimal), using: PulseSessionAttributes.preview) {
+#Preview("Minimal", as: .dynamicIsland(.minimal), using: PulseSessionAttributes.preview) {
     SessionLiveActivity()
 } contentStates: {
     PulseSessionAttributes.ContentState.resting

@@ -43,12 +43,12 @@ public struct RunSplitsList: View {
 }
 
 #if DEBUG
-#Preview("Temps par km") {
+#Preview("Time per km") {
     RunSplitsList(splits: RunPreviewSupport.splits)
         .padding()
 }
 
-#Preview("Temps par km, accessibilité 3") {
+#Preview("Time per km, accessibility 3") {
     RunSplitsList(splits: RunPreviewSupport.splits)
         .padding()
         .dynamicTypeSize(.accessibility3)

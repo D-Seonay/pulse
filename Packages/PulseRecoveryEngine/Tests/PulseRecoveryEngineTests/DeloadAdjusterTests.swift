@@ -14,7 +14,7 @@ struct DeloadAdjusterTests {
 
     @Test func removesFortyPercentOfTheSets() {
         let adjusted = DeloadAdjuster.apply(day(sets: [4, 4, 3, 3, 3, 3]))
-        #expect(adjusted.removedSets == 8, "40 % de 20 séries")
+        #expect(adjusted.removedSets == 8, "40% of 20 sets")
         #expect(adjusted.day.exercises.map(\.sets).reduce(0, +) == 12)
         #expect(adjusted.day.exercises.allSatisfy { $0.sets >= 1 })
         #expect(adjusted.adjustments.map(\.kind) == [.deload])
@@ -24,7 +24,7 @@ struct DeloadAdjusterTests {
         let original = day(sets: [5, 3, 3], groups: [nil, 1, 1])
         let adjusted = DeloadAdjuster.apply(original)
         #expect(adjusted.day.exercises.map(\.id) == original.exercises.map(\.id))
-        #expect(adjusted.day.exercises[1].sets == adjusted.day.exercises[2].sets, "Un super set perd ses séries ensemble")
+        #expect(adjusted.day.exercises[1].sets == adjusted.day.exercises[2].sets, "A superset loses its sets together")
     }
 
     @Test func leavesARunDayUntouched() {

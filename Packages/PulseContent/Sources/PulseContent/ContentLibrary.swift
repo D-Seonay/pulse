@@ -72,7 +72,7 @@ public struct ContentLibrary: Sendable {
         do {
             return try load(from: resourceBundle)
         } catch {
-            fatalError("Contenu Pulse invalide : \(error)")
+            fatalError("Invalid Pulse content: \(error)")
         }
     }()
 
@@ -91,13 +91,13 @@ public struct ContentLibrary: Sendable {
     /// reports each orphan reference, so the tests fail.
     public static func loadIllustrations(from bundle: Bundle) -> [ExerciseIllustration] {
         guard let url = bundle.url(forResource: "exercise-illustrations", withExtension: "json") else {
-            log.error("exercise-illustrations.json absent du bundle : aucune illustration")
+            log.error("exercise-illustrations.json missing from the bundle: no illustration")
             return []
         }
         do {
             return decodeIllustrations(try Data(contentsOf: url))
         } catch {
-            log.failure("Lecture de exercise-illustrations.json", error)
+            log.failure("Reading exercise-illustrations.json", error)
             return []
         }
     }
@@ -107,7 +107,7 @@ public struct ContentLibrary: Sendable {
         do {
             return try JSONDecoder().decode(IllustrationCatalog.self, from: data).illustrations
         } catch {
-            log.failure("Décodage de exercise-illustrations.json", error)
+            log.failure("Decoding exercise-illustrations.json", error)
             return []
         }
     }

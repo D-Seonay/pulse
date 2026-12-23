@@ -87,7 +87,7 @@ public enum PersistenceStack {
         do {
             try DayKeyRepair.run(in: ModelContext(container), calendar: .autoupdatingCurrent, now: Date())
         } catch {
-            logger.failure("Réparation des jours civils impossible", error)
+            logger.failure("Cannot repair the calendar days", error)
         }
     }
 

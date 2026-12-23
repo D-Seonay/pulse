@@ -50,7 +50,7 @@ extension SupplementService {
             do {
                 try await health.deleteSupplementSample(id: sample)
             } catch {
-                logger.failure("Prise de complément non retirée d'Apple Santé", error)
+                logger.failure("Supplement intake not removed from Apple Health", error)
             }
         }
         return true
@@ -95,7 +95,7 @@ extension SupplementService {
         do {
             id = try await health.save(SupplementHealthEntry(intakeID: intake.id, type: type, amount: amount, date: intake.takenAt))
         } catch {
-            logger.failure("Prise de complément non écrite dans Apple Santé", error)
+            logger.failure("Supplement intake not written to Apple Health", error)
             return nil
         }
         var written = intake
@@ -112,12 +112,12 @@ extension SupplementService {
         do {
             try await supplements.save(written)
         } catch {
-            logger.failure("Prise écrite dans Apple Santé mais non marquée : échantillon retiré", error)
+            logger.failure("Intake written to Apple Health but not marked: sample removed", error)
             guard let health, let sample = written.healthKitUUID.flatMap(UUID.init(uuidString:)) else { return }
             do {
                 try await health.deleteSupplementSample(id: sample)
             } catch {
-                logger.failure("Échantillon de complément non retiré d'Apple Santé", error)
+                logger.failure("Supplement sample not removed from Apple Health", error)
             }
         }
     }

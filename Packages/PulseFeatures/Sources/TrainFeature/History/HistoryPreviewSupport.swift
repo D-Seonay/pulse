@@ -132,29 +132,29 @@ struct SessionDetailPreviewHost: View {
     }
 }
 
-#Preview("Historique") {
+#Preview("History") {
     HistoryPreviewHost()
 }
 
-#Preview("Historique vide") {
+#Preview("Empty history") {
     HistoryPreviewHost(withSessions: false)
 }
 
-#Preview("Détail d'une séance Hevy") {
+#Preview("Detail of a Hevy session") {
     SessionDetailPreviewHost()
 }
 
-#Preview("Historique, accessibilité XL") {
+#Preview("History, accessibility XL") {
     HistoryPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Détail d'une séance, accessibilité XL") {
+#Preview("Session detail, accessibility XL") {
     SessionDetailPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Correction d'une séance, accessibilité XL") {
+#Preview("Editing a session, accessibility XL") {
     SessionCorrectionPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

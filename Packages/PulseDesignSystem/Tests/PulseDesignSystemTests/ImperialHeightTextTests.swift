@@ -27,7 +27,7 @@ struct ImperialHeightTextTests {
         #expect(ImperialHeightText.spokenInches(0) == "0 pouce")
     }
 
-    @Test("en anglais : ft, in, feet, inches")
+    @Test("in English: ft, in, feet, inches")
     func english() {
         AppLanguage.inEnglish {
             #expect(ImperialHeightText.feet(5) == "5 ft")

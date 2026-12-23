@@ -316,23 +316,23 @@ private struct ShareBar: View {
 }
 
 #if DEBUG
-#Preview("Charge, 30 jours") {
+#Preview("Load, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in LoadSection(load: snapshot.load, window: window) }
 }
 
-#Preview("Charge, 7 jours") {
+#Preview("Load, 7 days") {
     StatsSectionPreview(period: .week) { snapshot, window in LoadSection(load: snapshot.load, window: window) }
 }
 
-#Preview("Charge, 1 an") {
+#Preview("Load, 1 year") {
     StatsSectionPreview(period: .year) { snapshot, window in LoadSection(load: snapshot.load, window: window) }
 }
 
-#Preview("Charge, sans historique") {
+#Preview("Load, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in LoadSection(load: snapshot.load, window: window) }
 }
 
-#Preview("Charge, accessibilité 3") {
+#Preview("Load, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in LoadSection(load: snapshot.load, window: window) }
         .dynamicTypeSize(.accessibility3)
 }

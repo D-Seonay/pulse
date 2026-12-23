@@ -150,11 +150,11 @@ private struct FitnessAgeDetailPreview: View {
     }
 }
 
-#Preview("Âge de forme, détail") {
+#Preview("Fitness age, detail") {
     FitnessAgeDetailPreview()
 }
 
-#Preview("Âge de forme, détail, accessibilité 5") {
+#Preview("Fitness age, detail, accessibility 5") {
     FitnessAgeDetailPreview()
         .dynamicTypeSize(.accessibility5)
 }

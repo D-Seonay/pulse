@@ -237,7 +237,7 @@ struct ProfileStepView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .profile))
 }
 
-#Preview("Profil, accessibilité XL") {
+#Preview("Profile, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .profile))
         .dynamicTypeSize(.accessibility3)
 }

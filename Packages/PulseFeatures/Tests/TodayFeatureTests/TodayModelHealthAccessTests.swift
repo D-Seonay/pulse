@@ -32,7 +32,7 @@ struct TodayModelHealthAccessTests {
 
     private func needsCheckIn(_ model: TodayModel) -> Bool {
         if case .needsCheckIn = model.score { return true }
-        Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+        Issue.record("A check-in was expected, got \(String(describing: model.score))")
         return false
     }
 
@@ -54,7 +54,7 @@ struct TodayModelHealthAccessTests {
         #expect(model.healthAccessRequested && model.healthAccessError == nil && !model.isConnectingHealth)
         // Today re-read itself as on returning to the foreground: the measured score replaces the check-in, without restarting the app.
         guard case .scored(let recovery) = model.score else {
-            Issue.record("Un score mesuré était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A measured score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(!recovery.isEstimated)

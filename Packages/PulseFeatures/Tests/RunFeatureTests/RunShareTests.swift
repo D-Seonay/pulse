@@ -22,7 +22,7 @@ private let sunday = ISO8601DateFormatter().date(from: "2026-11-22T09:00:00+01:0
     #expect(card.metrics.map(\.label) == ["Distance", "En mouvement", "Allure", "Dénivelé"])
     #expect(card.metrics.map(\.value) == ["8,42 km", "46:10", "5'29\"/km", "+42 m"])
     guard case .route(let points) = card.visual else {
-        Issue.record("La carte d'une course avec un tracé le dessine.")
+        Issue.record("The card of a run with a route draws it.")
         return
     }
     #expect(points.count == 3)

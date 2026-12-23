@@ -108,13 +108,13 @@ private enum TrendTilesPreview {
     ]
 }
 
-#Preview("Tuiles de tendance") {
+#Preview("Trend tiles") {
     TrendTilesView(tiles: TrendTilesPreview.tiles)
         .padding()
         .background(PulsePalette.background)
 }
 
-#Preview("Tuiles de tendance, accessibilité 3") {
+#Preview("Trend tiles, accessibility 3") {
     TrendTilesView(tiles: TrendTilesPreview.tiles)
         .padding()
         .background(PulsePalette.background)

@@ -35,7 +35,7 @@ struct SessionCardStateTests {
 
     private func strength(_ state: SessionCardState) -> StrengthCard? {
         if case .strength(let card) = state { return card }
-        Issue.record("Une carte de musculation était attendue, obtenu \(state)")
+        Issue.record("A strength card was expected, got \(state)")
         return nil
     }
 
@@ -100,7 +100,7 @@ struct SessionCardStateTests {
 
     private func run(_ state: SessionCardState) -> RunCard? {
         if case .run(let card) = state { return card }
-        Issue.record("Une carte de course était attendue, obtenu \(state)")
+        Issue.record("A run card was expected, got \(state)")
         return nil
     }
 
@@ -113,7 +113,7 @@ struct SessionCardStateTests {
     /// A guided intervals run under moderate fatigue: the card shows the lightened intervals, and the run starts with it.
     @Test func guidedIntervalsUnderFatigueLoseRepetitions() throws {
         guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day = RunDayEditor.setIntervals(IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400),
@@ -137,7 +137,7 @@ struct SessionCardStateTests {
     /// card and in the launched run (10 min, 2 km at 6 min/km, 10 min: 32 min).
     @Test func singleGuidedRepetitionUnderFatigueRunsTheEstimatedDuration() throws {
         guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day = RunDayEditor.setIntervals(IntervalWorkout(warmupMinutes: 10, repetitions: 1, effort: .meters(2_000),
@@ -198,7 +198,7 @@ struct SessionCardStateTests {
     @Test func restDaySuggestsMobilityUnder65() throws {
         let rest = try plan("ppl-3", on: "2026-11-03T08:00")
         guard case .rest(let next) = rest else {
-            Issue.record("Un repos était attendu, obtenu \(rest)")
+            Issue.record("A rest day was expected, got \(rest)")
             return
         }
         #expect(next?.weekday == .wednesday)
@@ -218,7 +218,7 @@ struct SessionCardStateTests {
     @Test @MainActor func restDayNamesTomorrow() throws {
         let rest = try plan("ppl-3", on: "2026-11-03T08:00")
         guard case .rest(let found) = rest, let next = found else {
-            Issue.record("Un repos avec une prochaine séance était attendu, obtenu \(rest)")
+            Issue.record("A rest day with a next session was expected, got \(rest)")
             return
         }
         #expect(SessionCard.nextSessionText(next, today: .tuesday) == "Prochaine séance : \(next.day.name), demain")
@@ -254,7 +254,7 @@ struct SessionCardStateTests {
     @Test func aDoneSessionLeavesARestDayAlone() throws {
         let state = try card(on: "2026-11-03T08:00", score: 80, done: doneCard)
         guard case .rest = state else {
-            Issue.record("Un repos était attendu, obtenu \(state)")
+            Issue.record("A rest day was expected, got \(state)")
             return
         }
     }

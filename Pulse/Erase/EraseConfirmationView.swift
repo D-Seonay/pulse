@@ -5,7 +5,7 @@ import SwiftUI
 /// A failure keeps the sheet open with its message; it closes (and `onErased` fires) only once everything is deleted.
 struct EraseConfirmationView: View {
     static var confirmationWord: String {
-        String(localized: "SUPPRIMER", comment: "Mot à taper, en capitales, pour confirmer l'effacement de toutes les données")
+        String(localized: "SUPPRIMER", comment: "Word to type, in capitals, to confirm erasing all the data")
     }
 
     let model: DataDebugModel

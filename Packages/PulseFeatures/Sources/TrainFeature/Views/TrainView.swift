@@ -285,7 +285,7 @@ private struct TrainHeader: View {
                 .pulseEyebrow(PulsePalette.text2)
             // The tab title, its own key: « Séance » in French, « Train » in English like the tab bar, while
             // « Séance » elsewhere is said « Workout ».
-            Text(String(localized: "Séance (onglet)", defaultValue: "Séance", bundle: .module, comment: "Titre de l'onglet Séance"))
+            Text(String(localized: "Séance (onglet)", defaultValue: "Séance", bundle: .module, comment: "Title of the « Séance » tab"))
                 .font(PulseFont.title(.largeTitle, weight: .semibold))
                 .tracking(-0.6)
                 .foregroundStyle(PulsePalette.text)

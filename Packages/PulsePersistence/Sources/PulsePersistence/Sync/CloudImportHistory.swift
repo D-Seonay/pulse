@@ -98,7 +98,7 @@ public actor CloudImportHistory: ModelActor {
         }
         try saveState(state)
         if !authors.isEmpty {
-            logger.debug("Import iCloud : auteurs \(authors.sorted().joined(separator: ", "), privacy: .public)")
+            logger.debug("iCloud import: authors \(authors.sorted().joined(separator: ", "), privacy: .public)")
         }
         return unknown ? nil : names
     }
@@ -128,7 +128,7 @@ public actor CloudImportHistory: ModelActor {
     /// An unreadable state (format changed) starts over from zero: the next read returns `nil`.
     private func loadState() -> State {
         guard let data = stateStore.load() else { return State() }
-        return logger.attempt("Jetons de l'historique des imports illisibles") {
+        return logger.attempt("Import history tokens unreadable") {
             try JSONDecoder().decode(State.self, from: data)
         } ?? State()
     }

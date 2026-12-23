@@ -28,7 +28,7 @@ struct RunCardPaceTests {
 
     private func run(_ state: SessionCardState) -> RunCard? {
         if case .run(let card) = state { return card }
-        Issue.record("Une carte de course était attendue, obtenu \(state)")
+        Issue.record("A run card was expected, got \(state)")
         return nil
     }
 
@@ -85,7 +85,7 @@ struct RunCardPaceTests {
 
     @Test func guidedIntervalsShowTheEffortPace() throws {
         guard case .run(var day) = try plan("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day = RunDayEditor.setIntervals(.standard, in: day)

@@ -93,7 +93,7 @@ private struct LoadingView: View {
 }
 
 #if DEBUG
-#Preview("Chargement, accessibilité 3") {
+#Preview("Loading, accessibility 3") {
     LoadingView()
         .dynamicTypeSize(.accessibility3)
 }

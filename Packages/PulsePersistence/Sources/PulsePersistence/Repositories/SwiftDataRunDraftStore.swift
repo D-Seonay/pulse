@@ -18,13 +18,13 @@ public actor SwiftDataRunDraftStore: RunDraftStore {
         let id = header.id
         let chunks = try modelContext.fetch(FetchDescriptor<StoredRunDraftChunk>(
             predicate: #Predicate { $0.draftID == id }, sortBy: [SortDescriptor(\.order)]))
-        let points = chunks.map { chunk in logger.attempt("Points d'un paquet du brouillon illisibles") { try chunk.decodedPoints() } }
-        let heartRates = chunks.map { chunk in logger.attempt("FC d'un paquet du brouillon illisibles") { try chunk.decodedHeartRates() } }
+        let points = chunks.map { chunk in logger.attempt("Points of a draft batch unreadable") { try chunk.decodedPoints() } }
+        let heartRates = chunks.map { chunk in logger.attempt("Heart rates of a draft batch unreadable") { try chunk.decodedHeartRates() } }
         draft.points = points.flatMap { $0 ?? [] }
         draft.heartRates = heartRates.flatMap { $0 ?? [] }
         if points.contains(where: { $0 == nil }) || heartRates.contains(where: { $0 == nil }) {
             // A rewrite that fails does not hold back the resume: the re-read draft is returned, the next save tries again.
-            logger.attempt("Brouillon de course non réécrit après un paquet illisible") {
+            logger.attempt("Run draft not rewritten after an unreadable batch") {
                 try rewrite(draft)
                 try modelContext.saveOrRollback()
             }

@@ -291,7 +291,7 @@ private struct ChoicePillsPreview: View {
     ChoicePillsPreview()
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     ChoicePillsPreview()
         .dynamicTypeSize(.accessibility3)
 }

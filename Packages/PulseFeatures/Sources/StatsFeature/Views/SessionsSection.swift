@@ -226,15 +226,15 @@ private struct RoutinesCard: View {
 }
 
 #if DEBUG
-#Preview("Séances, 30 jours") {
+#Preview("Sessions, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in SessionsSection(sessions: snapshot.sessions, window: window) }
 }
 
-#Preview("Séances, sans historique") {
+#Preview("Sessions, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in SessionsSection(sessions: snapshot.sessions, window: window) }
 }
 
-#Preview("Séances, accessibilité 3") {
+#Preview("Sessions, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in SessionsSection(sessions: snapshot.sessions, window: window) }
         .dynamicTypeSize(.accessibility3)
 }

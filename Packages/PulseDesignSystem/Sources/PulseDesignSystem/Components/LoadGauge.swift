@@ -56,7 +56,7 @@ public struct LoadGauge: View {
     private static var riskLabel: String { String(localized: "Risque", bundle: .module) }
 }
 
-#Preview("Jauge de charge") {
+#Preview("Load gauge") {
     VStack(spacing: 28) {
         LoadGauge(ratio: 0.6, accessibilityLabel: "Charge 0,6 : sous-entraînement")
         LoadGauge(ratio: 1.12, accessibilityLabel: "Charge 1,12 : zone optimale")

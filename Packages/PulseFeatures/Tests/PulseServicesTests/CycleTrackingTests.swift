@@ -103,7 +103,7 @@ struct CycleTrackingTests {
         #expect(await cycle.context(at: now)?.phase == .luteal)
         cycle.disable()
         try? await cycle.enable()
-        #expect(await cycle.context(at: now) == nil, "Couper oublie la lecture gardée")
+        #expect(await cycle.context(at: now) == nil, "Turning it off forgets the kept reading")
     }
 
     /// The day pass tells a setting that is off apart from a Health store it could not read (#291).

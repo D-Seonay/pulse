@@ -50,7 +50,7 @@ struct HealthAccessView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .health))
 }
 
-#Preview("Apple Santé, accessibilité XL") {
+#Preview("Apple Health, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .health))
         .dynamicTypeSize(.accessibility3)
 }

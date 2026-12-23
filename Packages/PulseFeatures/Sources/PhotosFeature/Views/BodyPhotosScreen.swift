@@ -322,20 +322,20 @@ private struct BodyPhotosPreviewHost: View {
     }
 }
 
-#Preview("Photos de corps") {
+#Preview("Body photos") {
     BodyPhotosPreviewHost()
 }
 
-#Preview("Photos de corps, accessibilité 3") {
+#Preview("Body photos, accessibility 3") {
     BodyPhotosPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Photos de corps, verrouillées") {
+#Preview("Body photos, locked") {
     BodyPhotosPreviewHost(lockEnabled: true, authentication: PreviewOwnerAuthentication(succeeds: false))
 }
 
-#Preview("Photos de corps, sans code") {
+#Preview("Body photos, no passcode") {
     BodyPhotosPreviewHost(authentication: PreviewOwnerAuthentication(available: false))
 }
 #endif

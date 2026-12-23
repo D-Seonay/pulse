@@ -254,7 +254,7 @@ struct WeekReviewRow: View {
 }
 
 #if DEBUG
-#Preview("Bilan de la semaine") {
+#Preview("Week review") {
     @Previewable @State var model: WeekReviewModel?
     Group {
         if let model { WeekReviewScreen(model: model) }

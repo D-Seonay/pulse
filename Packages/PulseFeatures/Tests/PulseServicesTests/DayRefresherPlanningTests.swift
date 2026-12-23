@@ -14,7 +14,7 @@ struct DayRefresherPlanningTests {
         #expect(snapshot.streak == WidgetStreak(weeks: 0, completed: 0, target: 3))
         let next = try #require(snapshot.nextSession)
         #expect(next.kind == .strength && next.date > TestClock.date("2026-11-02T23:59"))
-        #expect(snapshot.loadRatio == nil, "Pas encore 28 jours d'historique")
+        #expect(snapshot.loadRatio == nil, "Not yet 28 days of history")
     }
 
     @Test func thePassAppliesTheRulesBeforePlanningTheDay() async throws {
@@ -26,7 +26,7 @@ struct DayRefresherPlanningTests {
         let refresh = await fixture.refresher.refresh(origin: .foreground)
 
         guard case .rest = refresh.plannedDay else {
-            Issue.record("Le fractionné du jeudi, au lendemain des jambes faites, doit partir : \(refresh.plannedDay)")
+            Issue.record("Thursday's intervals, the day after the legs were done, must move: \(refresh.plannedDay)")
             return
         }
         let lines = try await fixture.scheduled.days(from: .distantPast, to: .distantFuture)
@@ -66,7 +66,7 @@ struct DayRefresherPlanningTests {
         async let swap: Void = service.swap(TestClock.date("2026-11-02T00:00"), TestClock.date("2026-11-03T00:00"))
         try await Task.sleep(for: .milliseconds(100))
         #expect(try await fixture.scheduled.days(from: .distantPast, to: .distantFuture).isEmpty,
-                "L'échange attend la fin du passage en cours")
+                "The swap waits for the end of the pass in progress")
 
         await gate.open()
         _ = await refresh
@@ -75,7 +75,7 @@ struct DayRefresherPlanningTests {
         #expect(lines.count == 2 && lines.allSatisfy { $0.moveReason == .user })
         let next = await fixture.refresher.refresh(origin: .foreground)
         guard case .rest = next.plannedDay else {
-            Issue.record("Le passage suivant lit l'échange : le Push du lundi est parti au mardi, \(next.plannedDay)")
+            Issue.record("The next pass reads the swap: Monday's Push has moved to Tuesday, \(next.plannedDay)")
             return
         }
     }
@@ -92,13 +92,13 @@ struct DayRefresherPlanningTests {
         await gate.waitForArrival()
         async let refresh = fixture.refresher.refresh(origin: .foreground)
         try await Task.sleep(for: .milliseconds(100))
-        #expect(await fixture.widgets.published.isEmpty, "Le passage attend la fin de l'échange")
+        #expect(await fixture.widgets.published.isEmpty, "The pass waits for the end of the swap")
 
         await gate.open()
         try await swap
         let result = await refresh
         guard case .rest = result.plannedDay else {
-            Issue.record("Le passage lit la semaine échangée : le Push du lundi est parti au mardi, \(result.plannedDay)")
+            Issue.record("The pass reads the swapped week: Monday's Push has moved to Tuesday, \(result.plannedDay)")
             return
         }
     }

@@ -132,7 +132,7 @@ struct MyDataModelTests {
         await model.exportJSON()
         await model.exportCSV()
 
-        #expect(model.failureCount == 2, "La même erreur deux fois : deux annonces")
+        #expect(model.failureCount == 2, "The same error twice: two announcements")
     }
 
     @Test func cloudTextCoversEveryStatus() {

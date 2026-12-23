@@ -86,7 +86,7 @@ public actor RecordsRepair {
             try await recompute()
         } catch {
             hasExternalChange = hasExternalChange || hadExternalChange
-            logger.failure("Recalcul complet des records non fait", error)
+            logger.failure("Full recomputation of the records not done", error)
             return false
         }
         store.setRepairedVersion(appVersion)

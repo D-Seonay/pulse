@@ -34,8 +34,8 @@ struct BlockReviewTests {
                         session("2026-11-14T18:00", program: programID, status: .abandoned),
                         session("2026-11-30T18:00", program: programID, records: 1)]
         let review = try #require(BlockReviewer.review(program: program(), sessions: sessions, now: now, calendar: calendar))
-        #expect(review.sessionsDone == 2, "Les séances terminées du programme, pendant le bloc")
-        #expect(review.records == 3, "Les records des séances terminées pendant le bloc, tous programmes confondus")
+        #expect(review.sessionsDone == 2, "The program's finished sessions, during the block")
+        #expect(review.records == 3, "The records of the sessions finished during the block, all programs combined")
     }
 
     @Test func noReviewBeforeTheEndNorThreeWeeksAfter() {

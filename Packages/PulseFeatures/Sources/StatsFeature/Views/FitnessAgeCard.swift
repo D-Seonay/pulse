@@ -255,16 +255,16 @@ private struct FitnessAgeCardPreview: View {
     }
 }
 
-#Preview("Âge de forme, états") {
+#Preview("Fitness age, states") {
     FitnessAgeCardPreview()
 }
 
-#Preview("Âge de forme, sombre") {
+#Preview("Fitness age, dark") {
     FitnessAgeCardPreview()
         .preferredColorScheme(.dark)
 }
 
-#Preview("Âge de forme, accessibilité 5") {
+#Preview("Fitness age, accessibility 5") {
     FitnessAgeCardPreview()
         .dynamicTypeSize(.accessibility5)
 }

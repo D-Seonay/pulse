@@ -96,7 +96,7 @@ public final class DataChangeObserver: @unchecked Sendable {
         do {
             names = try await importedEntities()
         } catch {
-            logger.failure("Historique de l'import iCloud illisible", error)
+            logger.failure("iCloud import history unreadable", error)
             names = nil
         }
         if names?.isEmpty == true { return ifNothing }

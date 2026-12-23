@@ -168,13 +168,13 @@ import Testing
         #expect(thirteen.calibration == .calibrating(nights: 13))
         let spread = try measured(calculator.compute(day: day, today: today,
                                                      history: twentyEightNights(without: Set(stride(from: 1, through: 27, by: 2)))))
-        #expect(spread.calibration == .ready, "14 nuits valides, une sur deux")
+        #expect(spread.calibration == .ready, "14 valid nights, every other one")
         let older = (29...60).map {
             NightSample(day: TestCalendar.shift(day, by: -$0), sdnnMs: 50, restingHeartRate: 50, sleep: nil)
         }
         let beyond = try measured(calculator.compute(day: day, today: today,
                                                      history: twentyEightNights(without: Set(14...28)) + older))
-        #expect(beyond.calibration == .calibrating(nights: 13), "Les nuits d'avant les 28 jours ne comptent pas")
+        #expect(beyond.calibration == .calibrating(nights: 13), "The nights from before the 28 days do not count")
     }
 
     /// Only the calibration looks at 28 days: the mean and the standard deviation stay those of the previous 14 nights.

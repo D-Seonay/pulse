@@ -10,12 +10,12 @@ extension AppDependencies {
     /// The preferred store does not open: the error is logged (nothing else would show it, the app restarts in memory), then the
     /// message shown to the user.
     static func storeFailureMessage(logging error: any Error) -> String {
-        logger.failure("Magasin SwiftData non ouvert, repli en mémoire", error)
+        logger.failure("SwiftData store not opened, falling back to memory", error)
         return String(localized: "Le stockage n'a pas pu être ouvert ; les données ne seront pas conservées.")
     }
 
     static func crash(_ error: (any Error)?) -> Never {
-        fatalError("Impossible de créer le conteneur SwiftData : \(error.map { String(describing: $0) } ?? "inconnu")")
+        fatalError("Cannot create the SwiftData container: \(error.map { String(describing: $0) } ?? "unknown")")
     }
 
     /// The full recompute of records, once per app version and after an iCloud import (#214); the repaired version lives in the

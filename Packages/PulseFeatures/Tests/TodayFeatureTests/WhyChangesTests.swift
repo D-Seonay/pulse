@@ -184,7 +184,7 @@ struct WhyChangesTests {
 
     @Test func guidedIntervalsLoseRepetitionsOnFatigue() throws {
         guard case .run(var day) = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day.runIntervals = IntervalWorkout(warmupMinutes: 10, repetitions: 8, effort: .meters(400), recoverySeconds: 90,
@@ -196,7 +196,7 @@ struct WhyChangesTests {
 
     @Test func singleGuidedRepetitionIsSwappedForAnEasyRunOfItsEstimatedDuration() throws {
         guard case .run(var day) = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00") else {
-            Issue.record("Une course était attendue")
+            Issue.record("A run was expected")
             return
         }
         day.runTargetMinutes = nil

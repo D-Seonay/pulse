@@ -126,7 +126,7 @@ struct WeekReviewTextTests {
         if case .muscles(let levels) = card.visual {
             #expect(!levels.isEmpty)
         } else {
-            Issue.record("La carte montre les muscles de la semaine")
+            Issue.record("The card shows the week's muscles")
         }
         #expect(card.fileName == "Pulse - Du 16 novembre au 22 novembre.png")
     }

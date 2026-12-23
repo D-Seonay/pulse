@@ -41,7 +41,7 @@ struct AntiInterferenceServiceTests {
         #expect(first[1].moveReasonText == "Déplacée : 36 h après les jambes" && first[1].kind == .run)
 
         try await service.apply(nights: [])
-        #expect(try await lines() == first, "Un second passage ne réécrit rien")
+        #expect(try await lines() == first, "A second pass rewrites nothing")
 
         let overview = try await planning.overview()
         #expect(overview.days[3].routine == nil && overview.days[5].routine?.id == Fixture.intervals.id)
@@ -67,7 +67,7 @@ struct AntiInterferenceServiceTests {
         try await profiles.save(profile)
         try await service.apply(nights: [])
         #expect(try await lines().map(\.date) == [Fixture.day("2026-11-19"), Fixture.day("2026-11-21")],
-                "Le jeudi est passé : le samedi garde la course qui en est partie, sinon elle disparaîtrait")
+                "Thursday is past: Saturday keeps the run that left it, otherwise it would disappear")
     }
 
     @Test func keepingThePlannedDayRestoresBothDaysAndLocksThem() async throws {
@@ -81,11 +81,11 @@ struct AntiInterferenceServiceTests {
 
         try await service.apply(nights: [])
         overview = try await planning.overview()
-        #expect(overview.days[3].routine?.id == Fixture.intervals.id, "Le refus vaut pour cette date")
+        #expect(overview.days[3].routine?.id == Fixture.intervals.id, "The refusal holds for this date")
 
         try await planning.restoreWeek()
         try await service.apply(nights: [])
-        #expect(try await planning.overview().days[5].routine?.id == Fixture.intervals.id, "Rétablir rend la main aux règles")
+        #expect(try await planning.overview().days[5].routine?.id == Fixture.intervals.id, "Restoring hands control back to the rules")
     }
 
     @Test func keepingADayWithoutRuleLineIsRefused() async throws {
@@ -125,6 +125,6 @@ struct AntiInterferenceServiceTests {
         try await planning.swap(Fixture.day("2026-11-19"), Fixture.day("2026-11-21"))
         try await service.apply(nights: [])
         let routines = try await planning.overview().days.map(\.routine?.id)
-        #expect(routines[3] == Fixture.intervals.id && routines[5] == nil, "L'échange de l'utilisateur tient")
+        #expect(routines[3] == Fixture.intervals.id && routines[5] == nil, "The user's swap holds")
     }
 }

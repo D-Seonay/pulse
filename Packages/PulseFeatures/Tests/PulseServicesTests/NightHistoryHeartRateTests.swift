@@ -58,6 +58,6 @@ struct NightHistoryHeartRateTests {
         #expect(tonight?.restingHeartRate == 44)
         #expect(tonight?.restingHeartRateSource == .overnightLowest)
         let yesterday = snapshot.nights.dropLast().last
-        #expect(yesterday?.restingHeartRateSource == .appleNearWake, "Sans fréquence cardiaque brute, l'échantillon Apple")
+        #expect(yesterday?.restingHeartRateSource == .appleNearWake, "Without raw heart rate, the Apple sample")
     }
 }

@@ -49,7 +49,7 @@ struct PlateCalculatorTests {
         // 135 lb entered, stored in kilograms then rounded to the hundredth of a kilogram: 61.23 kg.
         let result = PlateCalculator.load(targetKg: 61.23, barKg: lb(45), availablePlatesKg: platesKg, units: pounds)
         guard case .exact(let loading) = result else {
-            Issue.record("Chargement attendu exact, obtenu \(result)")
+            Issue.record("Exact loading expected, got \(result)")
             return
         }
         #expect(loading.perSide.map { pounds.editableWeight(kilograms: $0) } == [45])
@@ -58,7 +58,7 @@ struct PlateCalculatorTests {
         // 230 lb: 45 + 45 + 2.5 per side, no remainder.
         let heavier = PlateCalculator.load(targetKg: lb(230), barKg: lb(45), availablePlatesKg: platesKg, units: pounds)
         guard case .exact(let other) = heavier else {
-            Issue.record("Chargement attendu exact, obtenu \(heavier)")
+            Issue.record("Exact loading expected, got \(heavier)")
             return
         }
         #expect(other.perSide.map { pounds.editableWeight(kilograms: $0) } == [45, 45, 2.5])

@@ -109,7 +109,7 @@ struct ConstraintsStepView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .constraints))
 }
 
-#Preview("Contraintes, accessibilité XL") {
+#Preview("Constraints, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .constraints))
         .dynamicTypeSize(.accessibility3)
 }

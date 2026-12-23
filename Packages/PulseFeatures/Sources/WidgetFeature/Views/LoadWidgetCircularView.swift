@@ -40,7 +40,7 @@ struct LoadWidgetCircularViewBody: View {
     }
 }
 
-#Preview("Circulaire Charge") {
+#Preview("Circular Load") {
     LoadWidgetCircularView(content: .sample(at: .now, calendar: .current))
         .frame(width: 76, height: 76)
         .background(.white.opacity(0.18), in: Circle())
@@ -49,7 +49,7 @@ struct LoadWidgetCircularViewBody: View {
         .background(.black)
 }
 
-#Preview("Circulaire Charge, accessibilité 3") {
+#Preview("Circular Load, accessibility 3") {
     LoadWidgetCircularView(content: .sample(at: .now, calendar: .current))
         .dynamicTypeSize(.accessibility3)
         .frame(width: 76, height: 76)

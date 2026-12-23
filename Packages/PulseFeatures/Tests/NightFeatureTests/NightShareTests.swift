@@ -17,7 +17,7 @@ import Testing
     #expect(card.metrics.map(\.label) == ["Endormi", "Profond", "Paradoxal", "Léger"])
     #expect(card.metrics.map(\.value) == ["7 h 30", "1 h 30", "1 h", "5 h"])
     guard case .hypnogram(let hypnogram) = card.visual else {
-        Issue.record("Une nuit avec des phases dessine son hypnogramme.")
+        Issue.record("A night with stages draws its hypnogram.")
         return
     }
     #expect(hypnogram.rows == ["Éveil", "Paradoxal", "Léger", "Profond"])
