@@ -7,6 +7,9 @@ import XCTest
 final class AccessibilityAuditUITests: XCTestCase {
     private static let maxSwipes = 6
 
+    /// What the audits found, one line per finding, all screens together.
+    @MainActor private var findings: [String] = []
+
     override func setUpWithError() throws {
         continueAfterFailure = false
     }
@@ -64,6 +67,8 @@ final class AccessibilityAuditUITests: XCTestCase {
         tapWhenHittable(app.buttons["live.finish"], in: app)
         XCTAssertTrue(app.buttons["recap.later"].waitForExistence(timeout: 15))
         try audit(app, screen: "Récap de séance")
+
+        XCTAssertTrue(findings.isEmpty, "\(findings.count) accessibility findings:\n" + findings.joined(separator: "\n"))
     }
 
     // MARK: Parcours
@@ -94,18 +99,25 @@ final class AccessibilityAuditUITests: XCTestCase {
 
     // MARK: Audit
 
-    /// Passe tous les types d'audit sur l'écran affiché, et nomme l'écran dans le message d'échec.
+    /// Runs every audit type on the displayed screen and keeps each finding: the test reports the whole list at the end, since
+    /// stopping at the first one would cost a full run per finding.
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
-        try XCTContext.runActivity(named: "Audit d'accessibilité : \(screen)") { _ in
+        try XCTContext.runActivity(named: "Accessibility audit: \(screen)") { _ in
+            var screenFindings: [String] = []
             try app.performAccessibilityAudit { issue in
-                // Seul écart écarté : un défaut de contraste sur un élément décoratif, c'est-à-dire sans texte ni action
-                // (image ou conteneur sans libellé), comme la trame de points « Argentique » (`HalftoneField`, cachée à
-                // VoiceOver) qui n'a aucune information à lire. Le contraste d'un texte ou d'un bouton, même posé sur la
-                // trame, reste signalé. Tout autre type d'audit n'est jamais écarté.
-                guard issue.auditType == .contrast, let element = issue.element else { return false }
-                return (element.elementType == .image || element.elementType == .other) && element.label.isEmpty
+                let element = issue.element
+                // The only finding left out: a contrast issue on a decorative element, one without text nor action (an image
+                // or a container without a label), such as the halftone (`HalftoneField`, hidden from VoiceOver).
+                if issue.auditType == .contrast, let element,
+                   element.elementType == .image || element.elementType == .other, element.label.isEmpty {
+                    return true
+                }
+                let name = element.map { "\"\($0.label)\" [\($0.identifier)] \($0.frame)" } ?? "no element"
+                screenFindings.append("\(screen): \(issue.compactDescription): \(name)")
+                return true
             }
+            findings += screenFindings
         }
     }
 
