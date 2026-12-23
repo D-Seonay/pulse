@@ -57,14 +57,15 @@ final class AccessibilityAuditUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["profile.screen"].waitForExistence(timeout: 10))
         try audit(app, screen: "Profil")
 
-        // Séance libre : l'écran de séance en direct, puis le récap après « Terminer ».
-        openTab("Séance", in: app)
-        tapWhenHittable(app.buttons["train.free"], in: app)
+        // The planned session: the live screen, then the recap. The recap needs a validated set: without one, « Terminer »
+        // offers to give the session up instead (#205).
+        openTab("Aujourd'hui", in: app)
+        tapWhenHittable(app.buttons["today.session.start"], in: app, timeout: 15)
         XCTAssertTrue(app.buttons["live.finish"].waitForExistence(timeout: 15))
         try audit(app, screen: "Séance en direct")
-
-        // Une séance libre n'a aucune série prévue : « Terminer » mène directement au récap, sans confirmation.
+        validateFirstSet(in: app)
         tapWhenHittable(app.buttons["live.finish"], in: app)
+        tapWhenHittable(app.buttons["Terminer quand même"], in: app)
         XCTAssertTrue(app.buttons["recap.later"].waitForExistence(timeout: 15))
         try audit(app, screen: "Récap de séance")
 
@@ -97,6 +98,21 @@ final class AccessibilityAuditUITests: XCTestCase {
         tapWhenHittable(app.tabBars.buttons[name], in: app, timeout: 10)
     }
 
+    /// Without any history, the first check opens the keypad: a weight, the reps, then the check validates the set.
+    @MainActor
+    private func validateFirstSet(in app: XCUIApplication) {
+        let check = app.buttons["live.exercise.0.set.0.check"]
+        tapWhenHittable(check, in: app, timeout: 15)
+        for key in ["6", "0", "next", "8"] {
+            tapWhenHittable(app.buttons["live.key.\(key)"], in: app)
+        }
+        app.buttons["Fermer le clavier"].tap()
+        XCTAssertTrue(app.buttons["live.key.next"].waitForNonExistence(timeout: 5), "The keypad stays open")
+        tapWhenHittable(check, in: app)
+        let validated = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "validée"), object: check)
+        XCTAssertEqual(XCTWaiter().wait(for: [validated], timeout: 10), .completed, "The first set is not validated")
+    }
+
     // MARK: Audit
 
     /// Runs every audit type on the displayed screen and keeps each finding: the test reports the whole list at the end, since
@@ -117,6 +133,8 @@ final class AccessibilityAuditUITests: XCTestCase {
                 screenFindings.append("\(screen): \(issue.compactDescription): \(name)")
                 return true
             }
+            // Printed at once: a later step that fails does not lose them.
+            screenFindings.forEach { print("Accessibility finding: \($0)") }
             findings += screenFindings
         }
     }
