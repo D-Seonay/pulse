@@ -1,8 +1,9 @@
-# Les tests qui demandent un simulateur iOS (issue #97) : ceux de la cible app et des packages sur simulateur (plan PulseUnit),
-# puis les tests d'interface. Ce workflow ne se lance qu'à la demande (onglet Actions, ou `gh workflow run "Tests de l'app"`) :
-# au premier passage, le 6 décembre 2026, 176 tests ont échoué sur le simulateur de la machine de CI (le processus de test
-# n'y est pas vu comme français) et le lanceur des tests d'interface s'est arrêté avant de démarrer. Le passage de nuit et le
-# déclenchement sur pull request viendront quand il sera vert (voir #97).
+# The tests that need an iOS simulator (#97): the app target and the packages on a simulator (plan PulseUnit), then the
+# UI tests. Launched by hand for now (Actions tab, or `gh workflow run "Tests de l'app" --ref <branch>`).
+#
+# First run, 6 December 2026: 176 tests failed (the package tests run inside Apple's `xctest` tool there, which declares
+# English, and the app's locale followed it) and the UI test runner stopped before it started. The locale is fixed in
+# `PulseLocalePin`; `scripts/run-simulator-tests.sh` boots the simulator before the tests and keeps the full logs.
 name: Tests de l'app
 
 on:
@@ -16,9 +17,9 @@ permissions:
   contents: read
 
 env:
-  # Le Xcode du poste de développement (27.0) : le même compilateur que les builds envoyés à TestFlight.
+  # The Xcode of the development machine (27.0): the same compiler as the builds sent to TestFlight.
   DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
-  DEST: platform=iOS Simulator,name=iPhone 17
+  SIMULATOR_NAME: iPhone 17
 
 jobs:
   unit:
@@ -26,17 +27,18 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 90
     steps:
-      # actions/checkout v5.1.0, épinglé par SHA : une étiquette peut être déplacée, pas un commit.
+      # actions/checkout v5.1.0, pinned by SHA: a tag can be moved, a commit cannot.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Simulateurs disponibles
-        run: xcrun simctl list devices available | grep -i iphone || true
       - name: Plan PulseUnit
-        run: |
-          set -o pipefail
-          xcodebuild test -scheme Pulse -testPlan PulseUnit -destination "$DEST" \
-            -resultBundlePath "$RUNNER_TEMP/PulseUnit.xcresult" 2>&1 | tee "$RUNNER_TEMP/unit.log" | grep -E "^(Test (Case|Suite)|✘|✔|◇ Test run|\*\*|error:|.*(recorded an issue|failed|passed) )" || true
-          tail -5 "$RUNNER_TEMP/unit.log"
-          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/unit.log"
+        run: scripts/run-simulator-tests.sh PulseUnit "$RUNNER_TEMP/unit"
+      # actions/upload-artifact v7.0.2, pinned by SHA.
+      - name: Keep the logs and the result bundle
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: unit-tests
+          path: ${{ runner.temp }}/unit
+          retention-days: 7
 
   ui:
     name: Tests d'interface
@@ -44,10 +46,12 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-      - name: Tests d'interface (PulseUITests)
-        run: |
-          set -o pipefail
-          xcodebuild test -scheme Pulse -testPlan Pulse -only-testing:PulseUITests -destination "$DEST" \
-            -resultBundlePath "$RUNNER_TEMP/PulseUI.xcresult" 2>&1 | tee "$RUNNER_TEMP/ui.log" | grep -E "^(Test (Case|Suite)|\*\*|error:|.*(failed|passed) )" || true
-          tail -5 "$RUNNER_TEMP/ui.log"
-          grep -q "\*\* TEST SUCCEEDED \*\*" "$RUNNER_TEMP/ui.log"
+      - name: UI tests (PulseUITests)
+        run: scripts/run-simulator-tests.sh Pulse "$RUNNER_TEMP/ui" -only-testing:PulseUITests
+      - name: Keep the logs and the result bundle
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ui-tests
+          path: ${{ runner.temp }}/ui
+          retention-days: 7
