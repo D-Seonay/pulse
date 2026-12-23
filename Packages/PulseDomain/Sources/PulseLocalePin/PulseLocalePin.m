@@ -1,8 +1,8 @@
-// Tests seulement : fixe le français et la région France dans le processus de test, quelle que soit la langue du Mac ou du
-// simulateur. Les tests vérifient des textes français ; sans ce réglage, un Mac en anglais lirait les catalogues en anglais.
-// La langue des catalogues n'obéit pas aux préférences posées une fois le processus lancé (elle est lue au démarrage de l'outil
-// de test, avant le chargement des tests) : la recherche d'une chaîne sans langue imposée est donc redirigée vers le français,
-// ou vers la langue posée pour le fil courant (`PulseLocalePinSetThreadLanguage`).
+// Tests only: pins French and the France region in the test process, whatever the language of the Mac or of the simulator.
+// The tests check French texts; without this, a Mac set to English would read the catalogs in English. The catalog language
+// ignores preferences set once the process is running (it is read when the test tool starts, before the tests are loaded):
+// a string lookup with no imposed language is therefore redirected to French, or to the language set for the current
+// thread (`PulseLocalePinSetThreadLanguage`).
 #import "PulseLocalePin.h"
 #import <objc/runtime.h>
 
@@ -36,9 +36,12 @@ static NSString *PulseLocalePinLookup(NSBundle *bundle, SEL selector, NSString *
 
 typedef NSArray *(*PreferredFunction)(id, SEL);
 
+// The main bundle answers with the pinned language even when it carries no such localization. On a simulator the package
+// tests run inside Apple's `xctest` tool, whose only declared localization is English: without this, the app's locale would
+// follow the tool and read English while the catalogs stay French (#97).
 static NSArray *PulseLocalePinPreferred(NSBundle *bundle, SEL selector) {
     NSString *language = PulseLocalePinLanguage();
-    if ([bundle.localizations containsObject:language]) {
+    if (bundle == NSBundle.mainBundle || [bundle.localizations containsObject:language]) {
         return @[ language ];
     }
     return ((PreferredFunction)originalPreferred)(bundle, selector);
