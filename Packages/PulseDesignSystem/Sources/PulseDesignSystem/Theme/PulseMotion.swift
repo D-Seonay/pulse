@@ -64,3 +64,54 @@ public extension View {
         modifier(PulseNumericTransitionModifier(value: value))
     }
 }
+
+// MARK: - Staggered entrance
+
+/// Entrance timing for blocks that rise into place one after the other when a screen appears.
+public enum PulseEntrance {
+    /// Delay before the first block moves, so it starts once the screen transition is under way.
+    public static let initialDelay: Double = 0.08
+    /// Gap between two consecutive blocks.
+    public static let step: Double = 0.06
+    /// Blocks past this rank share its delay: a long form must not keep the reader waiting.
+    public static let maxOrder = 6
+    /// Vertical distance a block travels, in points.
+    public static let offset: CGFloat = 14
+
+    /// The delay of the block at `order`, capped at `maxOrder`; a negative order counts as the first block.
+    public static func delay(order: Int) -> Double {
+        initialDelay + Double(min(max(order, 0), maxOrder)) * step
+    }
+}
+
+private struct PulseEntranceModifier: ViewModifier {
+    let order: Int
+    let isEnabled: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isVisible = false
+
+    func body(content: Content) -> some View {
+        let shown = isVisible || !isEnabled || reduceMotion
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown ? 0 : PulseEntrance.offset)
+            .onAppear {
+                guard !isVisible else { return }
+                guard isEnabled, !reduceMotion else {
+                    isVisible = true
+                    return
+                }
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.86).delay(PulseEntrance.delay(order: order))) {
+                    isVisible = true
+                }
+            }
+    }
+}
+
+public extension View {
+    /// Fades the view in and lifts it into place when it appears, after the delay of its rank (`order`, from 0).
+    /// Shown at once when `isEnabled` is false or when « Réduire les animations » is on.
+    func pulseEntrance(order: Int, isEnabled: Bool = true) -> some View {
+        modifier(PulseEntranceModifier(order: order, isEnabled: isEnabled))
+    }
+}

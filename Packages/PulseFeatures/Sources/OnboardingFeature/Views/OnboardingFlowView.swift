@@ -18,11 +18,11 @@ public struct OnboardingFlowView: View {
                     header
                     content
                         .id(model.step)
-                        .pulseTransition(.opacity)
+                        .pulseTransition(Self.stepTransition(movedBack: model.movedBack))
                 }
             }
         }
-        .pulseAnimation(.easeInOut(duration: 0.25), value: model.step)
+        .pulseAnimation(.spring(response: 0.45, dampingFraction: 0.88), value: model.step)
         .task { await model.start() }
         .task(id: model.step) { await stepDidChange() }
     }
@@ -67,6 +67,18 @@ public struct OnboardingFlowView: View {
         case .calibration: CalibrationView(model: model)
         }
     }
+
+    /// The next screen slides in from the side it comes from (trailing going forward, leading going back) while the
+    /// previous one fades out where it stands: a removed view keeps the transition it was drawn with, so a slide-out could
+    /// head the wrong way right after a change of direction. Reduced motion turns it into a fade (`pulseTransition`).
+    static func stepTransition(movedBack: Bool) -> AnyTransition {
+        .asymmetric(
+            insertion: .offset(x: movedBack ? -stepSlideDistance : stepSlideDistance).combined(with: .opacity),
+            removal: .opacity)
+    }
+
+    /// How far, in points, a new screen travels as it slides in.
+    static let stepSlideDistance: CGFloat = 56
 
     /// Un profil terminé a pu arriver d'iCloud ; et une reprise sur la calibration doit la relancer d'elle-même.
     private func stepDidChange() async {
