@@ -1,5 +1,5 @@
 DEST = platform=iOS Simulator,name=iPhone 17
-# Plan de test du schéma Pulse : Pulse (tous les tests) ou PulseUnit (sans les tests d'interface).
+# Test plan of the Pulse scheme: Pulse (all the tests) or PulseUnit (without the UI tests).
 PLAN ?= Pulse
 .PHONY: test test-packages test-app build-app check-versions build-release lint
 test: lint test-packages test-app
@@ -32,7 +32,7 @@ test-app:
 lint:
 	@wanted=$$(tr -d '[:space:]' < .swiftlint-version); found=$$(swiftlint version); \
 	if [ "$$found" != "$$wanted" ]; then \
-		echo "warning: SwiftLint $$found sur ce poste, la CI utilise $$wanted (.swiftlint-version)." >&2; \
+		echo "warning: SwiftLint $$found on this machine, the CI uses $$wanted (.swiftlint-version)." >&2; \
 	fi
 	swiftlint lint --strict
 	scripts/check-info-plist.sh

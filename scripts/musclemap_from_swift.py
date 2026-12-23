@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Convertit les silhouettes MuscleMap (fichiers Swift amont) vers le JSON embarqué par PulseDesignSystem.
+"""Converts the MuscleMap silhouettes (upstream Swift files) to the JSON bundled by PulseDesignSystem.
 
-Usage : python3 -I scripts/musclemap_from_swift.py <dossier Sources/MuscleMap/Data> <musclemap.json>
+Usage: python3 -I scripts/musclemap_from_swift.py <Sources/MuscleMap/Data directory> <musclemap.json>
 
-Lit `{Female,Male}{Front,Back}Paths.swift` (https://github.com/melihcolpan/MuscleMap, commit
-d53ddf4d480b65979f1008b203e6b6eda0e67e54) et réécrit le JSON en gardant sa mention de licence.
+Reads `{Female,Male}{Front,Back}Paths.swift` (https://github.com/melihcolpan/MuscleMap, commit
+d53ddf4d480b65979f1008b203e6b6eda0e67e54) and rewrites the JSON, keeping its license notice.
 """
 import json
 import os
 import re
 import sys
 
-# Les régions de `MuscleMapRegion` ; les 13 premières sont en surimpression (`isOverlay`).
+# The regions of `MuscleMapRegion`; the first 13 are overlays (`isOverlay`).
 OVERLAYS = {
     "frontDeltoid", "hipFlexors", "innerQuad", "lowerAbs", "lowerChest", "lowerTrapezius", "outerQuad",
     "rearDeltoid", "rhomboids", "serratus", "upperAbs", "upperChest", "upperTrapezius",
@@ -20,10 +20,10 @@ REGIONS = OVERLAYS | {
     "abs", "adductors", "biceps", "calves", "chest", "deltoids", "forearm", "gluteal", "hamstring", "lowerBack",
     "obliques", "quadriceps", "rotatorCuff", "tibialis", "trapezius", "triceps", "upperBack",
 }
-# Les parties dessinées en couleur de corps.
+# The parts drawn in the body color.
 BODY = {"neck", "head", "hair", "hands", "knees", "ankles", "feet"}
 
-# Les `BodyViewBox` de `BodyPathData.swift` amont : x, y, largeur, hauteur.
+# The `BodyViewBox` values of the upstream `BodyPathData.swift`: x, y, width, height.
 VIEW_BOXES = {
     ("female", "front"): [0, 0, 650, 1450],
     ("female", "back"): [823, 0, 650, 1450],
@@ -36,7 +36,7 @@ KEYS = ("common", "left", "right")
 
 
 def read_parts(path):
-    """Les calques du fichier, dans son ordre : (nom, tracés `common` puis `left` puis `right`)."""
+    """The layers of the file, in its order: (name, paths of `common` then `left` then `right`)."""
     with open(path, encoding="utf-8") as handle:
         source = handle.read()
     parts = []
@@ -47,23 +47,23 @@ def read_parts(path):
         elif slug in BODY:
             name = "body"
         else:
-            raise SystemExit(f"{path}: partie inconnue « {slug} »")
+            raise SystemExit(f"{path}: unknown part '{slug}'")
         paths = []
         for key in KEYS:
             array = re.search(rf"\b{key}:\s*\[(.*?)\]", fields, re.S)
             if array:
                 paths += re.findall(r'"([^"]+)"', array.group(1))
         if not paths:
-            raise SystemExit(f"{path}: « {slug} » sans tracé")
+            raise SystemExit(f"{path}: '{slug}' has no path")
         parts.append({"name": name, "paths": paths})
     if not parts:
-        raise SystemExit(f"{path}: aucune partie lue")
+        raise SystemExit(f"{path}: no part read")
     return parts
 
 
 def read_side(directory, figure, side):
     parts = read_parts(os.path.join(directory, f"{figure.capitalize()}{side.capitalize()}Paths.swift"))
-    # Les surimpressions se dessinent par-dessus les régions de base : elles passent en dernier, dans l'ordre du fichier.
+    # Overlays are drawn on top of the base regions: they come last, in the order of the file.
     layers = [p for p in parts if p["name"] not in OVERLAYS] + [p for p in parts if p["name"] in OVERLAYS]
     body, regions = [], {}
     for layer in layers:
