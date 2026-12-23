@@ -131,6 +131,9 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
     /// The sticky footer rides on top of the keyboard, where the keyboard's own « OK » button lands on « Continuer »: it steps
     /// aside while the keyboard is up.
     @State private var keyboardIsVisible = false
+    /// Once the screen's opening cascade is over, blocks that show up later (an answer revealing a section, an error) appear
+    /// at once instead of waiting for their rank.
+    @State private var entranceIsOver = false
 
     var body: some View {
         Group {
@@ -150,6 +153,10 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
             }
         }
         .pulseAnnounceError(errorMessage)
+        .task {
+            try? await Task.sleep(for: .seconds(1))
+            entranceIsOver = true
+        }
         #if os(iOS)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             keyboardIsVisible = true
@@ -163,7 +170,12 @@ struct OnboardingScreen<Content: View, Footer: View>: View {
     private func scroll(footerInside: Bool) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                content
+                // Each block rises into place after the one above it; the footer, with the main action, never waits.
+                Group(subviews: content) { blocks in
+                    ForEach(Array(blocks.enumerated()), id: \.element.id) { order, block in
+                        block.pulseEntrance(order: order, isEnabled: !entranceIsOver)
+                    }
+                }
                 if footerInside { footerBlock }
             }
             .padding(.horizontal, PulseMetrics.spacing)

@@ -23,3 +23,12 @@ import Testing
     PulseMotion.perform(nil, reduceMotion: false) { runs += 1 }
     #expect(runs == 3)
 }
+
+@Test func entranceDelaysGrowByRankThenStop() {
+    #expect(PulseEntrance.delay(order: 0) == PulseEntrance.initialDelay)
+    #expect(PulseEntrance.delay(order: 1) > PulseEntrance.delay(order: 0))
+    #expect(PulseEntrance.delay(order: PulseEntrance.maxOrder + 5) == PulseEntrance.delay(order: PulseEntrance.maxOrder))
+    #expect(PulseEntrance.delay(order: -3) == PulseEntrance.delay(order: 0))
+    // The last block starts moving well under half a second after the screen appears.
+    #expect(PulseEntrance.delay(order: PulseEntrance.maxOrder) < 0.5)
+}
