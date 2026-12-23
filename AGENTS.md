@@ -61,6 +61,7 @@ Everything below runs without a simulator.
   - **Manual steps for the maintainer**: anything only he can do (CloudKit schema deployment, App Store Connect, a setting on his iPhone).
   - **To check on iPhone**: what could not be verified without a device.
 - When a lot that changes the app is finished and verified: push, open the pull request and upload a TestFlight build so he can test it. Do not offer a menu of options. A lot that changes no app code (documentation, CI, site) needs no build.
+- `master` is protected: a commit lands only once the five CI checks are green on it, and the rule applies to administrators too. When the maintainer says to merge while the checks are still running, queue the merge with `gh pr merge <number> --auto --merge`. Never lift the protection to go faster.
 
 ## Data model and CloudKit
 
