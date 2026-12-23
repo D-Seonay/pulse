@@ -9,7 +9,7 @@ export function generateStaticParams() {
   return GUIDES_BY_LOCALE.fr.map((guide) => ({ slug: guide.slug }));
 }
 
-/** La carte d'un guide : la même trame que l'accueil, avec les deux lignes de titre du guide. */
+/** A guide's card: the same halftone as the home page, with the guide's two title lines. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const guide = guideBySlug((await params).slug, "fr");
   return ogCard({

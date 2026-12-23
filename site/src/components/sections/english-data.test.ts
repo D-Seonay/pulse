@@ -26,7 +26,7 @@ describe("FEATURES_EN", () => {
         expect(feature[key], `${feature.id}.${key}`).not.toBe(FEATURES[index][key]);
         expect(feature[key], `${feature.id}.${key}`).not.toContain("—");
       }
-      // Autant de puces qu'en français, chacune traduite : le même sens, puce pour puce.
+      // As many bullets as in French, each one translated: the same meaning, bullet for bullet.
       expect(feature.points, feature.id).toHaveLength(FEATURES[index].points.length);
       for (const [position, point] of feature.points.entries()) {
         expect(point.trim(), feature.id).not.toBe("");
@@ -57,7 +57,7 @@ describe("FEATURES_EN", () => {
     expect(frames[0].alt).toBe(TODAY_SCREEN_ALT_EN);
     expect(frames[1].alt).toMatch(/shown in French/);
     expect(frames[3].alt).not.toMatch(/French/);
-    // La page française garde toujours ses captures.
+    // The French page always keeps its captures.
     expect(contactFrames("fr", ["today"])[0].src).toBe("/screens/today.jpg");
   });
 

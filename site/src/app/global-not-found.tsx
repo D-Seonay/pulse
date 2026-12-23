@@ -19,12 +19,12 @@ const homeLink =
   "focus-ring mt-7 inline-flex h-12 items-center rounded-full bg-ink px-6 text-[15px] font-medium text-paper transition-colors hover:bg-ink/85";
 
 /**
- * La page 404 : le nombre en points d'encre, un tracé de pouls plat des deux côtés, et le chemin de l'accueil.
- * Avec une mise en page racine par langue, aucune mise en page ne peut l'accueillir : c'est la page 404 globale
- * (`experimental.globalNotFound` dans next.config.ts), avec son propre document. Next.js la sert telle quelle pour
- * toute adresse inconnue, sans lui dire laquelle : elle ne peut pas suivre la langue de l'adresse (/en). Elle parle
- * donc les deux, le français d'abord (le document, comme la racine), l'anglais ensuite avec son propre `lang`, chacun
- * avec le lien vers son accueil.
+ * The 404 page: the number in ink dots, a flat pulse trace on each side, and the way back to the home page.
+ * With one root layout per language, no layout can host it: it is the global 404 page
+ * (`experimental.globalNotFound` in next.config.ts), with its own document. Next.js serves it as is for
+ * any unknown URL, without saying which one: it cannot follow the URL's language (/en). So it speaks
+ * both, French first (the document, like the root), then English with its own `lang`, each
+ * with the link to its home page.
  */
 export default function GlobalNotFound() {
   return (

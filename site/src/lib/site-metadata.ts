@@ -4,9 +4,9 @@ import { HOME_LANGUAGES, HOME_PATH, OG_LOCALE, type Locale } from "./i18n";
 import { appleItunesMeta, PAGE_META } from "./seo";
 
 /**
- * Les métadonnées d'une mise en page racine, dans sa langue. Ni adresse canonique ni `hreflang` ici : une page qui
- * définit ses propres `alternates` remplace ceux de la mise en page, et les autres (mentions légales) en hériteraient
- * à tort. Chaque accueil les pose avec `homeAlternates`.
+ * The metadata of a root layout, in its language. No canonical URL and no `hreflang` here: a page that
+ * defines its own `alternates` replaces the layout's, and the others (legal notice) would wrongly inherit
+ * them. Each home page sets them with `homeAlternates`.
  */
 export function rootMetadata(locale: Locale): Metadata {
   const { title, description } = PAGE_META[locale];
@@ -28,7 +28,7 @@ export function rootMetadata(locale: Locale): Metadata {
   };
 }
 
-/** L'adresse canonique d'un accueil et les `hreflang` des deux versions (fr, en, x-default). */
+/** A home page's canonical URL and the `hreflang` entries of both versions (fr, en, x-default). */
 export function homeAlternates(locale: Locale): NonNullable<Metadata["alternates"]> {
   return { canonical: HOME_PATH[locale], languages: HOME_LANGUAGES };
 }

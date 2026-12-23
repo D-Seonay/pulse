@@ -1,9 +1,9 @@
 import type { Locale } from "@/lib/i18n";
 
 /**
- * Les textes d'interface des sections (titres, liens, libellés), dans les deux langues. Les données longues ont leur
- * fichier (features-data, faq-data, numbers-data). L'anglais reprend les mots de la fiche anglaise
- * (docs/app-store/fiche.md, §5 bis) et de l'app en anglais ; rien ici ne promet plus que le build publié.
+ * The sections' interface texts (titles, links, labels), in both languages. Long data has its own
+ * file (features-data, faq-data, numbers-data). The English reuses the words of the English App Store listing
+ * (docs/app-store/fiche.md, §5 bis) and of the app in English; nothing here promises more than the published build.
  */
 const FR = {
   nav: {
@@ -16,11 +16,11 @@ const FR = {
       { href: "#fonctionnalites", label: "Fonctionnalités" },
       { href: "#confidentialite", label: "Confidentialité" },
       { href: "#faq", label: "FAQ" },
-      // Une page à part : le lien ne prend pas le préfixe des ancres.
+      // A separate page: the link does not take the anchors' prefix.
       { href: "/guides", label: "Guides" },
     ],
   },
-  /** Le lien vers l'autre version de la page, écrit dans la langue d'arrivée. */
+  /** The link to the page's other version, written in the destination language. */
   otherLanguage: { locale: "en" as Locale, label: "English", short: "EN" },
   badge: {
     label: "Télécharger Pulse dans l'App Store",
@@ -29,7 +29,7 @@ const FR = {
   hero: {
     available: "Disponible sur iPhone",
     soon: "Bientôt sur iPhone",
-    /** La réserve sur les pays, sous le badge : rien à dire en français, la fiche française est ouverte. */
+    /** The caveat about countries, under the badge: nothing to say in French, the French listing is open. */
     storeNote: null as string | null,
     title: ["Ta nuit décide", "de ta séance."],
     lead: "Un score de récupération chaque matin, des séances de muscu guidées et tes compléments au même endroit.",
@@ -74,9 +74,9 @@ const FR = {
     title: "Du réveil à la dernière série.",
     intro:
       "Le score du matin décide, le reste suit : ta nuit en détail, ta soirée, ta séance, ta course, ton programme, tes statistiques, tes compléments et tes widgets.",
-    /** Rien à préciser en français : les écrans sont dans la langue de la page. */
+    /** Nothing to add in French: the screens are in the page's language. */
     screensNote: null as string | null,
-    /** La même note une fois les captures anglaises posées : seuls les écrans dessinés restent en français. */
+    /** The same note once the English captures are in place: only the drawn screens remain in French. */
     drawnScreensNote: null as string | null,
     sheetEyebrow: "Planche contact",
     sheetTitle: "Toute la pellicule.",
@@ -179,7 +179,7 @@ const EN: SiteCopy = {
   hero: {
     available: "Available on iPhone",
     soon: "Coming soon to iPhone",
-    // L'app n'est pas encore dans le store américain ni britannique : à retirer une fois l'issue #193 réglée.
+    // The app is not yet in the US or UK store: to remove once issue #193 is settled.
     storeNote: "Not yet on the App Store in every country.",
     title: ["Your night decides", "your workout."],
     lead: "A recovery score every morning, guided strength workouts and your supplements in one place.",
@@ -305,7 +305,7 @@ const EN: SiteCopy = {
 
 export const COPY: Record<Locale, SiteCopy> = { fr: FR, en: EN };
 
-/** L'adresse d'un lien du menu : une ancre de l'accueil prend `anchorBase` (« / » hors de l'accueil), une page non. */
+/** The URL of a menu link: a home page anchor takes `anchorBase` (« / » outside the home page), a page does not. */
 export function linkHref(anchorBase: string, href: string): string {
   return href.startsWith("/") ? href : `${anchorBase}${href}`;
 }

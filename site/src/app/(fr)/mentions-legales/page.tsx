@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: "Mentions légales",
   description,
   alternates: { canonical: LEGAL_PATH.fr, languages: LEGAL_LANGUAGES },
-  // Le partage de la page porte son titre et son adresse, pas ceux de l'accueil hérités de la mise en page.
+  // Sharing the page carries its own title and URL, not the home page's inherited from the layout.
   openGraph: {
     type: "website",
     siteName: "Pulse",

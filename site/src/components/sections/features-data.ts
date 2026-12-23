@@ -6,8 +6,8 @@
  * description (docs/app-store/fiche.md, §5): nothing here may promise more than the
  * published build does.
  *
- * Chaque fonctionnalité tient en une accroche courte suivie de quelques puces, au tutoiement, sans superlatif ; le
- * français et l'anglais disent la même chose, puce pour puce.
+ * Each feature is a short hook followed by a few bullets, addressed with the informal « tu », with no superlative;
+ * French and English say the same thing, bullet for bullet.
  */
 import type { Locale } from "@/lib/i18n";
 import type { ScreenName } from "@/lib/screens";
@@ -18,9 +18,9 @@ export type Feature = {
   /** Monospace caption above the title, like the legend of a print. */
   eyebrow: string;
   title: string;
-  /** L'accroche : une phrase, ce que la fonctionnalité fait pour toi. */
+  /** The hook: one sentence, what the feature does for you. */
   lead: string;
-  /** Le détail, une puce par idée. */
+  /** The detail, one bullet per idea. */
   points: string[];
   /** A raw capture of public/screens (src/lib/screens.ts), or null when the visual is drawn in HTML and CSS. */
   screen: ScreenName | null;
@@ -28,7 +28,7 @@ export type Feature = {
   alt: string;
 };
 
-/** Tout le texte d'une fonctionnalité, l'accroche puis les puces. */
+/** All of a feature's text, the hook then the bullets. */
 export const featureText = (feature: Feature): string => [feature.lead, ...feature.points].join(" ");
 
 /**
@@ -169,16 +169,16 @@ export const FEATURES: Feature[] = [
 ];
 
 /**
- * Les textes alternatifs anglais décrivent l'écran tel qu'il est. Une capture encore française le dit à l'affichage
- * (`capture`, src/lib/screens.ts : « …, shown in French: … ») ; les écrans dessinés, eux, restent en français et le
- * disent dans leur texte.
+ * The English alt texts describe the screen as it is. A capture that is still French says so when displayed
+ * (`capture`, src/lib/screens.ts: « …, shown in French: … »); the drawn screens themselves remain in French and
+ * say so in their text.
  */
 export const TODAY_SCREEN_ALT_EN =
   "Pulse's Today screen: a recovery score of 58 out of 100, moderate fatigue, estimated. Under the score, what's missing: no sleep or resting heart rate data for last night, and the variability baseline still building.";
 
 /**
- * Les neuf mêmes fonctionnalités en anglais, mêmes identifiants et même ordre : une réécriture courte de la
- * description anglaise de la fiche (docs/app-store/fiche.md, §5 bis), avec ses mots (workout, PRs, baseline…).
+ * The same nine features in English, same identifiers and same order: a short rewrite of the listing's English
+ * description (docs/app-store/fiche.md, §5 bis), with its words (workout, PRs, baseline…).
  */
 export const FEATURES_EN: Feature[] = [
   {

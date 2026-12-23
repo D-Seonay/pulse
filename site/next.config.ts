@@ -4,18 +4,18 @@ import { assertPublishable, CONTACT_EMAIL, PUBLIC_PAGE_REDIRECTS } from "./src/l
 import { listEnglishScreens } from "./src/lib/english-screens";
 import { securityHeaders } from "./src/lib/security-headers";
 
-// Fait échouer le build de production Vercel tant que CONTACT_EMAIL est vide.
+// Fails the Vercel production build as long as CONTACT_EMAIL is empty.
 assertPublishable(process.env, CONTACT_EMAIL);
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   env: {
-    // Les captures anglaises déjà posées dans public/screens/en/ : la page anglaise les montre à la place des
-    // françaises (src/lib/screens.ts).
+    // The English captures already placed in public/screens/en/: the English page shows them instead of the French
+    // ones (src/lib/screens.ts).
     PULSE_EN_SCREENS: listEnglishScreens(path.join(process.cwd(), "public")).join(","),
   },
   experimental: {
-    // Une mise en page racine par langue (app/(fr), app/(en)) : la page 404 est globale, avec son propre document.
+    // One root layout per language (app/(fr), app/(en)): the 404 page is global, with its own document.
     globalNotFound: true,
   },
   images: {
@@ -27,8 +27,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders({ dev: process.env.NODE_ENV === "development" }) }];
   },
-  // pulserecovery.app/confidentialite et /support, et /en/privacy et /en/support pour leur version anglaise : les
-  // adresses que l'app, la fiche App Store et le site connaissent.
+  // pulserecovery.app/confidentialite and /support, and /en/privacy and /en/support for their English version: the
+  // URLs that the app, the App Store listing and the site know.
   async redirects() {
     return PUBLIC_PAGE_REDIRECTS.map((redirect) => ({ ...redirect, permanent: false }));
   },

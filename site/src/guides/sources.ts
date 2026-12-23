@@ -1,8 +1,8 @@
 import type { GuideSource } from "./types";
 
 /**
- * Une étude citée par un guide, liée par une recherche PubMed sur son titre : PubMed ouvre directement la notice quand le titre
- * correspond à une seule étude, sans dépendre d'un identifiant recopié à la main.
+ * A study cited by a guide, linked through a PubMed search on its title: PubMed opens the record directly when the
+ * title matches a single study, without depending on an identifier copied by hand.
  */
 export function study(reference: string, title: string): GuideSource {
   return {

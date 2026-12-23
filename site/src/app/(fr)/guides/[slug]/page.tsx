@@ -6,7 +6,7 @@ import { guideMetadata } from "@/lib/guide-seo";
 
 type Props = { params: Promise<{ slug: string }> };
 
-/** Chaque guide est rendu au build ; une adresse inconnue répond 404 (src/proxy.ts). */
+/** Each guide is rendered at build time; an unknown URL answers 404 (src/proxy.ts). */
 export function generateStaticParams() {
   return GUIDES_BY_LOCALE.fr.map((guide) => ({ slug: guide.slug }));
 }

@@ -1,8 +1,8 @@
 import type { Locale } from "@/lib/i18n";
 
 /**
- * Les adresses des guides de chaque langue, sans leur contenu : `proxy.ts` les lit à chaque requête vers /guides/… et
- * /en/guides/…, sans charger le texte des guides. Un test vérifie que ces listes suivent GUIDES_BY_LOCALE.
+ * The guide slugs of each language, without their content: `proxy.ts` reads them on every request to /guides/… and
+ * /en/guides/…, without loading the guides' text. A test checks that these lists follow GUIDES_BY_LOCALE.
  */
 export const GUIDE_SLUGS: Record<Locale, readonly string[]> = {
   fr: [

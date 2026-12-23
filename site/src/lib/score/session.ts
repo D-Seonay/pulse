@@ -13,7 +13,7 @@ export const SAMPLE_PUSH: Exercise[] = [
   { name: "Dips", sets: 3, reps: 10, rpe: 8, restSeconds: 90 },
 ];
 
-/** La même séance, avec les noms anglais des exercices. */
+/** The same session, with the exercises' English names. */
 export const SAMPLE_PUSH_EN: Exercise[] = SAMPLE_PUSH.map((exercise, index) => ({
   ...exercise,
   name: ["Bench Press", "Overhead Press", "Cable Fly", "Dips"][index],
@@ -21,7 +21,7 @@ export const SAMPLE_PUSH_EN: Exercise[] = SAMPLE_PUSH.map((exercise, index) => (
 
 export const samplePush = (locale: Locale): Exercise[] => (locale === "en" ? SAMPLE_PUSH_EN : SAMPLE_PUSH);
 
-/** Les raisons affichées, dans les mots de l'app (SessionAdjuster) pour chaque langue. */
+/** The displayed reasons, in the app's words (SessionAdjuster) for each language. */
 const REASONS: Record<
   Locale,
   { rest: (seconds: number) => string; volume: (before: number, after: number) => string; cap: string; mobility: (minutes: number) => string }
@@ -46,7 +46,7 @@ const FATIGUE_RPE_CAP = 7.5;
 const VOLUME_REDUCTION = 0.2;
 const MOBILITY_MINUTES = 20;
 
-/** Retire environ 20 % des séries : séries décroissantes puis ordre, jamais sous 1 série. */
+/** Removes about 20% of the sets: by decreasing set count, then by order, never below 1 set. */
 function reduceVolume(exercises: Exercise[], ratio: number): { exercises: Exercise[]; removedSets: number } {
   const total = exercises.reduce((sum, e) => sum + e.sets, 0);
   const target = Math.round(total * ratio);

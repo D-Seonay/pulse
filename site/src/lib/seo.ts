@@ -34,7 +34,7 @@ const FEATURE_LIST = [
   "En français et en anglais",
 ];
 
-/** Les mêmes lignes pour la page anglaise, dans les mots de la fiche anglaise (docs/app-store/fiche.md §5 bis). */
+/** The same lines for the English page, in the words of the English listing (docs/app-store/fiche.md §5 bis). */
 const FEATURE_LIST_EN = [
   "A recovery score every morning, from the sleep, heart rate variability (HRV) and resting heart rate read from Apple Health",
   "A three-question check-in when you have no watch",
@@ -50,8 +50,8 @@ const FEATURE_LIST_EN = [
 ];
 
 /**
- * Ce que chaque version de l'accueil dit d'elle-même : le nom de la fiche dans sa langue (§5, et §5 bis pour le nom
- * anglais publié), le titre (moins de 60 caractères) et la description (moins de 160) de la page.
+ * What each version of the home page says about itself: the listing's name in its language (§5, and §5 bis for the
+ * published English name), the page's title (under 60 characters) and description (under 160).
  */
 export const PAGE_META: Record<
   Locale,
@@ -74,7 +74,7 @@ export const PAGE_META: Record<
   },
 };
 
-/** Les langues de l'app depuis la 1.0.6. */
+/** The app's languages since 1.0.6. */
 const APP_LANGUAGES: Locale[] = ["fr", "en"];
 
 /**
@@ -136,12 +136,12 @@ export function homeJsonLd(siteUrl: string, locale: Locale = "fr"): object {
   };
 }
 
-/** Bannière Smart App Banner de Safari : seulement une fois l'app disponible. */
+/** Safari's Smart App Banner: only once the app is available. */
 export function appleItunesMeta(live: boolean): Record<string, string> {
   return live ? { "apple-itunes-app": `app-id=${APP_STORE_ID}` } : {};
 }
 
-/** JSON sérialisé pour un <script type="application/ld+json"> : `<` est échappé pour ne jamais fermer la balise. */
+/** JSON serialized for a <script type="application/ld+json">: `<` is escaped so it never closes the tag. */
 export function jsonLdScript(data: object): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }

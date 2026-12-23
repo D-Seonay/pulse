@@ -8,7 +8,7 @@ export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 const size = OG_SIZE;
 
-/** Le titre du héros et sa légende, dans chaque langue, et le texte alternatif de la carte. */
+/** The hero title and its caption, in each language, and the card's alt text. */
 export const OG_TEXT: Record<Locale, { alt: string; title: [string, string]; caption: string }> = {
   fr: {
     alt: "Pulse : ta nuit décide de ta séance. Un score de récupération chaque matin.",
@@ -25,7 +25,7 @@ export const OG_TEXT: Record<Locale, { alt: string; title: [string, string]; cap
 const PAPER = "#efece5";
 const INK = "#141414";
 const MUTED = "#68655f";
-// Le rouge posé sur le papier, celui de l'app en mode clair (--color-signal-paper de globals.css).
+// The red laid on paper, the app's own in light mode (--color-signal-paper in globals.css).
 const SIGNAL = "#c02b08";
 
 /**
@@ -121,7 +121,7 @@ export async function ogCard({
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-            {/* next/og dessine avec des balises HTML : next/image n'y a pas cours. */}
+            {/* next/og draws with HTML tags: next/image does not apply there. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={iconSrc} width={88} height={88} alt="" style={{ borderRadius: 20 }} />
             <div style={{ display: "flex", fontSize: 52, letterSpacing: -2, WebkitTextStroke: `1.5px ${INK}` }}>

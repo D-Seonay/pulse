@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { Locale } from "@/lib/i18n";
 
-/** Ce qui relie les deux versions d'un même guide : la même clé en français et en anglais. */
+/** What links the two versions of one guide: the same key in French and in English. */
 export type GuideKey =
   | "sleep"
   | "hrv"
@@ -14,43 +14,43 @@ export type GuideKey =
   | "restBetweenSets"
   | "recoveryScore";
 
-/** Une source citée en bas d'un guide : l'étude ou le texte, et un lien qui s'ouvre partout (PubMed, site officiel). */
+/** A source cited at the end of a guide: the study or text, and a link that opens anywhere (PubMed, official site). */
 export type GuideSource = { label: string; url: string };
 
-/** Une partie d'un guide : son ancre (pour le sommaire), son titre et son texte. */
+/** A section of a guide: its anchor (for the table of contents), its title and its text. */
 export type GuideSection = { id: string; title: string; content: ReactNode };
 
-/** Une question de fin de guide. La réponse est du texte simple : elle sert aussi aux données structurées. */
+/** A question at the end of a guide. The answer is plain text: it also feeds the structured data. */
 export type GuideQuestion = { question: string; answer: string };
 
 /**
- * Un guide : une page qui répond à une question que des gens tapent dans un moteur de recherche, puis montre ce que
- * Pulse fait de cette question. Rien n'y promet plus que le build publié, et rien n'y tient lieu d'avis médical.
+ * A guide: a page that answers a question people type into a search engine, then shows what Pulse does with that
+ * question. Nothing in it promises more than the published build, and nothing in it stands in for medical advice.
  */
 export type Guide = {
   key: GuideKey;
   locale: Locale;
   slug: string;
-  /** Le titre de la page (h1). */
+  /** The page title (h1). */
   title: string;
-  /** Le titre de l'onglet et du résultat de recherche, sans « | Pulse » (le gabarit l'ajoute) : 50 caractères au plus. */
+  /** The tab and search result title, without « | Pulse » (the template adds it): 50 characters at most. */
   metaTitle: string;
-  /** La description du résultat de recherche : 160 caractères au plus. */
+  /** The search result's description: 160 characters at most. */
   description: string;
-  /** La réponse courte, en tête de page : ce qu'il faut retenir si on ne lit que ça. */
+  /** The short answer, at the top of the page: what to remember if this is all one reads. */
   answer: string;
-  /** Les deux lignes du titre de la carte Open Graph. */
+  /** The two title lines of the Open Graph card. */
   ogTitle: [string, string];
-  /** Date de publication et de dernière mise à jour, au format AAAA-MM-JJ. */
+  /** Publication date and last update date, in YYYY-MM-DD format. */
   published: string;
   updated: string;
-  /** Le temps de lecture annoncé, en minutes. */
+  /** The announced reading time, in minutes. */
   minutes: number;
   sections: GuideSection[];
-  /** Ce que Pulse fait de la question : un titre et un paragraphe, fidèles à l'app publiée. */
+  /** What Pulse does with the question: a title and a paragraph, faithful to the published app. */
   pulse: { title: string; text: string };
   faq: GuideQuestion[];
   sources: GuideSource[];
-  /** Les guides proposés en fin de page, par leur clé. */
+  /** The guides suggested at the end of the page, by their key. */
   related: GuideKey[];
 };

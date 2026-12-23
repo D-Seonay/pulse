@@ -36,7 +36,7 @@ describe("the captures of the app", () => {
     expect(parseScreenList(undefined)).toEqual([]);
     expect(parseScreenList("")).toEqual([]);
     expect(parseScreenList("stats, today,nope")).toEqual(["today", "stats"]);
-    // Sans PULSE_EN_SCREENS (les tests), aucune capture anglaise.
+    // Without PULSE_EN_SCREENS (the tests), no English capture.
     expect(ENGLISH_SCREENS).toEqual([]);
   });
 
