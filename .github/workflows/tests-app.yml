@@ -1,5 +1,6 @@
 # The tests that need an iOS simulator (#97): the app target and the packages on a simulator (plan PulseUnit), then the
-# UI tests. Launched by hand for now (Actions tab, or `gh workflow run "Tests de l'app" --ref <branch>`).
+# UI tests. They take about 45 minutes, too long for every pull request: they run each night on `master`, and by hand on a
+# branch (Actions tab, or `gh workflow run tests-app.yml --ref <branch>`).
 #
 # First run, 6 December 2026: 176 tests failed (the package tests run inside Apple's `xctest` tool there, which declares
 # English, and the app's locale followed it) and the UI test runner stopped before it started. The locale is fixed in
@@ -8,6 +9,9 @@ name: Tests de l'app
 
 on:
   workflow_dispatch:
+  schedule:
+    # Every night at 02:17 UTC, away from the full hour, when GitHub delays scheduled runs the most.
+    - cron: "17 2 * * *"
 
 concurrency:
   group: tests-app-${{ github.ref }}
