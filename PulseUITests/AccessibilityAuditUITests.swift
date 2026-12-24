@@ -166,25 +166,20 @@ final class AccessibilityAuditUITests: XCTestCase {
                 return true
             }
             findings.merge(screenFindings) { $0 + $1 }
-            describeUnnamedFindings(unnamedKinds, in: app, screen: screen)
+            if unnamedKinds.contains(.hitRegion) { printSmallControls(in: app, screen: screen) }
         }
     }
 
-    /// Helps find what an unnamed finding is about: the hittable controls under 44 pt for a hit area, and the whole element
-    /// tree, with the frames, for anything else.
+    /// Helps find what an unnamed hit area finding is about: the hittable controls under 44 pt.
     @MainActor
-    private func describeUnnamedFindings(_ kinds: XCUIAccessibilityAuditType, in app: XCUIApplication, screen: String) {
-        guard !kinds.isEmpty else { return }
-        if kinds.contains(.hitRegion) {
-            let controls = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [
-                XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.menuButton.rawValue,
-                XCUIElement.ElementType.link.rawValue, XCUIElement.ElementType.textField.rawValue
-            ])).allElementsBoundByIndex
-            for control in controls where control.isHittable && (control.frame.width < 44 || control.frame.height < 44) {
-                print("Accessibility small control: \(screen): \"\(control.label)\" [\(control.identifier)] \(control.frame)")
-            }
+    private func printSmallControls(in app: XCUIApplication, screen: String) {
+        let controls = app.descendants(matching: .any).matching(NSPredicate(format: "elementType IN %@", [
+            XCUIElement.ElementType.button.rawValue, XCUIElement.ElementType.menuButton.rawValue,
+            XCUIElement.ElementType.link.rawValue, XCUIElement.ElementType.textField.rawValue
+        ])).allElementsBoundByIndex
+        for control in controls where control.isHittable && (control.frame.width < 44 || control.frame.height < 44) {
+            print("Accessibility small control: \(screen): \"\(control.label)\" [\(control.identifier)] \(control.frame)")
         }
-        print("Accessibility tree: \(screen):\n\(app.debugDescription)")
     }
 
     // MARK: Helpers
