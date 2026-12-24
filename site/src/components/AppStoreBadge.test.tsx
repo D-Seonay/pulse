@@ -21,12 +21,12 @@ describe("AppStoreBadge", () => {
     expect(screen.queryByText("Bientôt sur l'App Store")).not.toBeInTheDocument();
   });
 
-  it("follows the language: the English artwork, an English name and the listing shown in English", () => {
+  it("follows the language: the English artwork, an English name and the visitor's own store", () => {
     const { container } = render(<AppStoreBadge locale="en" live placement="hero" />);
     const link = screen.getByRole("link", { name: "Download Pulse on the App Store" });
     expect(link).toHaveAttribute(
       "href",
-      "https://apps.apple.com/fr/app/pulse-r%C3%A9cup%C3%A9ration-muscu/id6829265826?l=en-GB&pt=129703446&ct=site&mt=8",
+      "https://apps.apple.com/app/id6829265826?pt=129703446&ct=site&mt=8",
     );
     expect(link).toHaveAttribute("data-umami-event", "app-store");
     expect(link).toHaveAttribute("data-umami-event-locale", "en");

@@ -147,7 +147,7 @@ describe.each(ALL.map((guide) => [guide.locale, guide.slug] as const))("the %s p
   it("offers the App Store badge of its language, counted as a guide click", () => {
     const badge = doc.querySelector('a[data-umami-event="app-store"][data-umami-event-placement="guide"]');
     expect(badge?.getAttribute("href")).toMatch(/^https:\/\/apps\.apple\.com\//);
-    if (guide.locale === "en") expect(badge?.getAttribute("href")).toContain("l=en-GB");
+    if (guide.locale === "en") expect(badge?.getAttribute("href")).toContain("apps.apple.com/app/id6829265826");
   });
 
   it("marks up the questions it shows, word for word, in its language", () => {

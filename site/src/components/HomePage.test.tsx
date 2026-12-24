@@ -104,17 +104,17 @@ describe("HomePage, English version", () => {
     expect(fr.body.textContent).not.toContain("shown in French");
   });
 
-  it("puts the English badge on every App Store link, toward the listing shown in English", () => {
+  it("puts the English badge on every App Store link, toward the visitor's own store", () => {
     const links = [...en.querySelectorAll('a[href^="https://apps.apple.com"]')];
     expect(links.length).toBeGreaterThanOrEqual(3);
     for (const link of links) {
-      expect(link.getAttribute("href")).toContain("l=en-GB");
+      expect(link.getAttribute("href")).toContain("https://apps.apple.com/app/id6829265826");
       expect(link.getAttribute("href")).toContain("pt=129703446&ct=site&mt=8");
       expect(link.getAttribute("aria-label")).toBe("Download Pulse on the App Store");
       expect(link.querySelector("img")?.getAttribute("src")).toBe("/badges/app-store-en.svg");
     }
     for (const link of fr.querySelectorAll('a[href^="https://apps.apple.com"]')) {
-      expect(link.getAttribute("href")).not.toContain("l=en-GB");
+      expect(link.getAttribute("href")).toContain("https://apps.apple.com/fr/");
       expect(link.querySelector("img")?.getAttribute("src")).toBe("/badges/app-store-fr.svg");
     }
   });
@@ -144,12 +144,11 @@ describe("HomePage, English version", () => {
     expect(faq.inLanguage).toBe("en");
   });
 
-  it("says « Available on iPhone » in the hero, with the caveat on countries next to the badge (#193)", () => {
+  it("says « Available on iPhone » in the hero, without a caveat on countries next to the badge (#193)", () => {
     const hero = en.querySelector("#top")!;
     expect(hero.textContent).toContain("Available on iPhone");
     expect(hero.textContent).not.toContain("·");
-    expect(hero.querySelector(".dev-badge")?.textContent).toContain("Not yet on the App Store in every country.");
-    expect(fr.querySelector("#top .dev-badge p")).toBeNull();
+    for (const doc of [en, fr]) expect(doc.querySelector("#top .dev-badge p")).toBeNull();
   });
 
   it("shows the App Store badge before the title, and the badge only fades in", () => {

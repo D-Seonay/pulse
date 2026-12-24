@@ -29,8 +29,6 @@ const FR = {
   hero: {
     available: "Disponible sur iPhone",
     soon: "Bientôt sur iPhone",
-    /** The caveat about countries, under the badge: nothing to say in French, the French listing is open. */
-    storeNote: null as string | null,
     title: ["Ta nuit décide", "de ta séance."],
     lead: "Un score de récupération chaque matin, des séances de muscu guidées et tes compléments au même endroit.",
     scoreLink: "Voir comment marche le score ↓",
@@ -179,8 +177,6 @@ const EN: SiteCopy = {
   hero: {
     available: "Available on iPhone",
     soon: "Coming soon to iPhone",
-    // The app is not yet in the US or UK store: to remove once issue #193 is settled.
-    storeNote: "Not yet on the App Store in every country.",
     title: ["Your night decides", "your workout."],
     lead: "A recovery score every morning, guided strength workouts and your supplements in one place.",
     scoreLink: "See how the score works ↓",
