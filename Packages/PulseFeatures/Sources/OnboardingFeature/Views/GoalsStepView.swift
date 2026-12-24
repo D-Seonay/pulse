@@ -76,7 +76,7 @@ struct GoalsStepView: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .goals))
 }
 
-#Preview("Objectifs, accessibilité XL") {
+#Preview("Goals, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .goals))
         .dynamicTypeSize(.accessibility3)
 }

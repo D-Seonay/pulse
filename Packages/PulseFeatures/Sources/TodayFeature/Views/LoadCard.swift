@@ -95,20 +95,20 @@ struct LoadCard: View {
     }
 }
 
-#Preview("Charge, ratio 1,12") {
+#Preview("Load, ratio 1.12") {
     LoadCard(content: .ratio(value: 1.12, valueText: "1,12", zoneTitle: "Zone optimale",
                              advice: "Tu peux maintenir ce rythme cette semaine."))
         .padding()
         .background(PulsePalette.background)
 }
 
-#Preview("Charge, cachée") {
+#Preview("Load, hidden") {
     LoadCard(content: .hidden)
         .padding()
         .background(PulsePalette.background)
 }
 
-#Preview("Charge, accessibilité 3") {
+#Preview("Load, accessibility 3") {
     LoadCard(content: .ratio(value: 1.7, valueText: "1,7", zoneTitle: "Risque de blessure",
                              advice: "Ta charge a bondi : allège les prochains jours."))
         .padding()

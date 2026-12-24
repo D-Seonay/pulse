@@ -18,7 +18,7 @@ public enum IntervalLength: Sendable, Equatable, Hashable, Codable {
             self = .meters(meters)
         } else {
             throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath,
-                                                    debugDescription: "Une durée ou une distance est attendue"))
+                                                    debugDescription: "A duration or a distance is expected"))
         }
     }
 

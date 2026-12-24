@@ -128,7 +128,7 @@ struct HevyImportPlannerTests {
         #expect(preview.names.first { $0.name == "Écarté (Machine)" }?.isSure == true)
         #expect(choice("Shrug (Haltère)", in: preview) == .user(id: shrug.id))
         #expect(preview.names.first { $0.name == "Shrug (Haltère)" }?.isSure == false)
-        if case .create = choice("Curl Marteau", in: preview) {} else { Issue.record("Curl Marteau doit proposer une création") }
+        if case .create = choice("Curl Marteau", in: preview) {} else { Issue.record("Curl Marteau must offer a creation") }
     }
 
     @Test func userExerciseMatchesTheFoldedNameAndSkipsArchivedOnes() throws {
@@ -138,7 +138,7 @@ struct HevyImportPlannerTests {
         #expect(try choice("Shrug (Haltère)", in: plan(text, userExercises: [shrug])) == .user(id: shrug.id))
         shrug.isArchived = true
         if case .create = try choice("Shrug (Haltère)", in: plan(text, userExercises: [shrug])) {} else {
-            Issue.record("un exercice archivé ne doit pas être proposé")
+            Issue.record("an archived exercise must not be offered")
         }
     }
 
@@ -163,10 +163,10 @@ struct HevyImportPlannerTests {
         ]
         let preview = try plan(text, userExercises: [archived], remembered: remembered, library: library)
         // Removed: the memory is dropped, and the table no longer points to a proposed exercise.
-        if case .create = choice("Écarté (Machine)", in: preview) {} else { Issue.record("exercice retiré") }
+        if case .create = choice("Écarté (Machine)", in: preview) {} else { Issue.record("removed exercise") }
         #expect(preview.names.first { $0.name == "Écarté (Machine)" }?.isSure == false)
-        if case .create = choice("A", in: preview) {} else { Issue.record("identifiant inconnu") }
-        if case .create = choice("B", in: preview) {} else { Issue.record("exercice perso inconnu") }
+        if case .create = choice("A", in: preview) {} else { Issue.record("unknown identifier") }
+        if case .create = choice("B", in: preview) {} else { Issue.record("unknown custom exercise") }
         #expect(choice("C", in: preview) == .user(id: archived.id))
         #expect(choice("D", in: preview) == .create(draft))
         #expect(choice("E", in: preview) == .ignore)

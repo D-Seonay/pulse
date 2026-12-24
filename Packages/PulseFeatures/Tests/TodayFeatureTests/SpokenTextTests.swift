@@ -155,7 +155,7 @@ struct SpokenTextTests {
     @Test(arguments: Muscle.allCases)
     func muscleMapSummaryUsesTheAppsMuscleNames(muscle: Muscle) {
         let text = MuscleMapSummary.text(levels: [muscle: .light])
-        #expect(text.hasPrefix(muscle.localizedName), "\(muscle) : « \(text) » ne commence pas par « \(muscle.localizedName) »")
+        #expect(text.hasPrefix(muscle.localizedName), "\(muscle): « \(text) » does not start with « \(muscle.localizedName) »")
     }
 
     @Test func muscleMapSummaryFollowsTheSessionWeights() {

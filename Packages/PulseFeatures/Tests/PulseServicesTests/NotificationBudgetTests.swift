@@ -41,7 +41,7 @@ struct NotificationBudgetTests {
         let singles: [NotificationBudget.Kind] = [.storageRefusal, .restEnd, .morningScore, .runForgotten, .weekReview]
         let singleCount = singles.map { NotificationBudget.budget(for: $0) }.reduce(0, +)
 
-        #expect(bedtimeCount == NotificationBudget.budget(for: .bedtime), "La veille et sept soirs à venir")
+        #expect(bedtimeCount == NotificationBudget.budget(for: .bedtime), "The evening before and seven evenings to come")
         #expect(supplementCount == NotificationBudget.budget(for: .supplements))
         #expect(checkInCount <= NotificationBudget.budget(for: .checkIn))
         #expect(photoCount <= NotificationBudget.budget(for: .bodyPhoto))

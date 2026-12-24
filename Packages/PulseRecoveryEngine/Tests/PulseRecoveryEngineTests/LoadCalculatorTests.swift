@@ -59,7 +59,7 @@ import Testing
         #expect(LoadCalculator.minimumBaseSessions == 3)
         #expect(calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 14, 20]), asOf: day))
         #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 20]), asOf: day))
-        #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 14, 21]), asOf: day), "Le jour −21 est hors de la base")
+        #expect(!calculator.hasTrainingBase(sessions: sessions(daysAgo: [7, 14, 21]), asOf: day), "Day −21 is outside the baseline")
         #expect(!calculator.hasTrainingBase(sessions: [], asOf: day))
     }
 
@@ -80,6 +80,6 @@ import Testing
         let lateInTheDay = [LoadSession(date: TestCalendar.date(2026, 11, 21, 21, 30), minutes: 60, rpe: 7),
                             LoadSession(date: TestCalendar.date(2026, 11, 8, 6, 0), minutes: 60, rpe: 7)]
         #expect(calculator.hasTrainingBase(sessions: sessions(daysAgo: [14]) + lateInTheDay, asOf: day),
-                "Les bornes se comptent en jours calendaires : le 21 au soir est le jour −7, le 8 au matin le jour −20")
+                "The bounds are counted in calendar days: the evening of the 21st is day −7, the morning of the 8th is day −20")
     }
 }

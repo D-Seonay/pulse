@@ -18,7 +18,7 @@ import Testing
         case ("needsCheckIn", .needsCheckIn(let missing)):
             #expect(missing == scenario.expected.missing)
         default:
-            Issue.record("outcome inattendu pour \(name): \(outcome)")
+            Issue.record("unexpected outcome for \(name): \(outcome)")
         }
     }
 

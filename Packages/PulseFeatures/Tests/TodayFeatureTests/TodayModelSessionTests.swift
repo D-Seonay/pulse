@@ -10,7 +10,7 @@ import Testing
 struct TodayModelSessionTests {
     private func strength(_ model: TodayModel) -> StrengthCard? {
         if case .strength(let card) = model.card { return card }
-        Issue.record("Une carte de musculation était attendue, obtenu \(model.card)")
+        Issue.record("A strength card was expected, got \(model.card)")
         return nil
     }
 
@@ -166,7 +166,7 @@ struct TodayModelSessionTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .run(let toDo) = model.card else {
-            Issue.record("Une carte de course était attendue, obtenu \(model.card)")
+            Issue.record("A run card was expected, got \(model.card)")
             return
         }
         #expect(!toDo.isDone)
@@ -177,7 +177,7 @@ struct TodayModelSessionTests {
             title: "Fractionné", durationMinutes: 30, distanceMeters: 6_000, createdAt: start, updatedAt: start))
         await model.refresh()
         guard case .run(let done) = model.card else {
-            Issue.record("Une carte de course était attendue, obtenu \(model.card)")
+            Issue.record("A run card was expected, got \(model.card)")
             return
         }
         #expect(done.isDone)
@@ -257,7 +257,7 @@ struct TodayModelSessionTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
         let now = fixture.clock.now

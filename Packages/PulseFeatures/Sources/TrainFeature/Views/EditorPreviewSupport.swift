@@ -81,28 +81,28 @@ struct RunDayEditorPreviewHost: View {
     }
 }
 
-#Preview("Programme : PPL en 3 jours") {
+#Preview("Program: PPL in 3 days") {
     ProgramEditorPreviewHost()
 }
 
-#Preview("Programme : course et musculation") {
+#Preview("Program: running and strength") {
     ProgramEditorPreviewHost(templateID: "runner-strength")
 }
 
-#Preview("Programme : aucun") {
+#Preview("Program: none") {
     ProgramEditorPreviewHost(templateID: nil)
 }
 
-#Preview("Routine : Push") {
+#Preview("Routine: Push") {
     RoutineEditorPreviewHost()
 }
 
-#Preview("Routine : Push, exercice déplié, accessibilité XL") {
+#Preview("Routine: Push, exercise expanded, accessibility XL") {
     RoutineEditorPreviewHost(expandsFirstExercise: true)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Programme : PPL en 3 jours, accessibilité XL") {
+#Preview("Program: PPL in 3 days, accessibility XL") {
     ProgramEditorPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

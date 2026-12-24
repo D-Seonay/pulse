@@ -86,11 +86,11 @@ struct StorageUnavailableView: View {
 }
 
 #if DEBUG
-#Preview("Stockage indisponible") {
+#Preview("Storage unavailable") {
     StorageUnavailableView(canRetry: false) {}
 }
 
-#Preview("Stockage indisponible, lecture à refaire, accessibilité 3") {
+#Preview("Storage unavailable, read to redo, accessibility 3") {
     StorageUnavailableView(canRetry: true) {}
         .dynamicTypeSize(.accessibility3)
 }

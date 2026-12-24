@@ -137,7 +137,7 @@ struct StreakWidgetSmallViewBody: View {
     }
 }
 
-#Preview("Petit Streak Widget") {
+#Preview("Small Streak Widget") {
     let amber = PulsePalette.accent(for: .amber)
     StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .foregroundStyle(Color(amber.accentInk))
@@ -155,7 +155,7 @@ struct StreakWidgetSmallViewBody: View {
 }
 
 // The system foreground, without the gradient: what the extension sets in StandBy, tinted or clear.
-#Preview("Petit Streak Widget, monochrome sans fond") {
+#Preview("Small Streak Widget, monochrome without background") {
     StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .foregroundStyle(.primary)
         .padding(16)
@@ -164,7 +164,7 @@ struct StreakWidgetSmallViewBody: View {
         .environment(\.colorScheme, .dark)
 }
 
-#Preview("Petit Streak Widget, accessibilité 3") {
+#Preview("Small Streak Widget, accessibility 3") {
     let amber = PulsePalette.accent(for: .amber)
     StreakWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)

@@ -61,14 +61,14 @@ extension ResumeSessionBar {
     }
 }
 
-#Preview("Reprendre la séance, accessibilité 3") {
+#Preview("Resume the session, accessibility 3") {
     ResumeSessionBar(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
         .padding()
         .background(PulsePalette.background)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Reprendre la séance") {
+#Preview("Resume the session") {
     ResumeSessionBar(session: ResumeSessionBar.previewSession, onResume: {}, onAbandon: {})
         .padding()
         .background(PulsePalette.background)

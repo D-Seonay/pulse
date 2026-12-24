@@ -132,16 +132,16 @@ struct ViewedPhoto: Identifiable {
 }
 
 #if DEBUG
-#Preview("Photos de séance") {
+#Preview("Session photos") {
     PhotosPreviewHost(count: 4) { SessionPhotosSection(model: $0).padding() }
 }
 
-#Preview("Photos, accessibilité 3") {
+#Preview("Photos, accessibility 3") {
     PhotosPreviewHost(count: 3) { SessionPhotosSection(model: $0).padding() }
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Aucune photo") {
+#Preview("No photo") {
     PhotosPreviewHost(count: 0) { SessionPhotosSection(model: $0).padding() }
 }
 

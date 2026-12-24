@@ -162,11 +162,11 @@ public struct MobilitySheet: View {
     }
 }
 
-#Preview("Mobilité") {
+#Preview("Mobility") {
     MobilitySheet()
 }
 
-#Preview("Mobilité, accessibilité 3") {
+#Preview("Mobility, accessibility 3") {
     MobilitySheet()
         .dynamicTypeSize(.accessibility3)
 }

@@ -69,7 +69,7 @@ extension View {
 }
 
 #if DEBUG
-#Preview("Accessoire « Reprendre la séance »") {
+#Preview("« Reprendre la séance » accessory") {
     TabView {
         Tab("Aujourd'hui", systemImage: "sun.max") {
             Color.clear

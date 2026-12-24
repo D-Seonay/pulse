@@ -93,7 +93,7 @@ public struct MuscleMapView: View {
     }
 }
 
-#Preview("Séance Push") {
+#Preview("Push session") {
     MuscleMapView(
         levels: [.chest: 4, .triceps: 3, .frontDeltoid: 2],
         label: MuscleMapSummary.text(levels: [.chest: .maximum, .triceps: .strong, .frontDelts: .moderate]),
@@ -103,7 +103,7 @@ public struct MuscleMapView: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Silhouette d'homme") {
+#Preview("Male silhouette") {
     MuscleMapView(
         levels: [.chest: 4, .triceps: 3, .frontDeltoid: 2],
         label: MuscleMapSummary.text(levels: [.chest: .maximum, .triceps: .strong, .frontDelts: .moderate]),
@@ -114,7 +114,7 @@ public struct MuscleMapView: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     MuscleMapView(
         levels: [.chest: 4, .triceps: 3, .frontDeltoid: 2],
         label: MuscleMapSummary.text(levels: [.chest: .maximum, .triceps: .strong, .frontDelts: .moderate]),

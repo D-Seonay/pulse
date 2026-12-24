@@ -43,7 +43,7 @@ struct PlateRoundingKilogramsTests {
                 }
             }
         }
-        #expect(differences.isEmpty, "\(differences.count) écarts, dont \(differences.prefix(5))")
+        #expect(differences.isEmpty, "\(differences.count) differences, including \(differences.prefix(5))")
     }
 
     @Test func incrementLoadsAreTheSameAsBefore() {
@@ -56,6 +56,6 @@ struct PlateRoundingKilogramsTests {
                 }
             }
         }
-        #expect(differences.isEmpty, "\(differences.count) écarts, dont \(differences.prefix(5))")
+        #expect(differences.isEmpty, "\(differences.count) differences, including \(differences.prefix(5))")
     }
 }

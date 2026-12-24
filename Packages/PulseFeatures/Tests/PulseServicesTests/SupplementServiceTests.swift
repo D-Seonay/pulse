@@ -181,6 +181,6 @@ struct SupplementServiceTests {
         let days = await reminders.reminders.map(\.day)
         #expect(!days.contains(friday) && days.first == saturday)
         #expect(await reminders.reminders.first?.fireDate == TestClock.date("2026-11-21T17:30"))
-        #expect(try await moved.overview().items.isEmpty, "Le vendredi devient un jour de repos")
+        #expect(try await moved.overview().items.isEmpty, "Friday becomes a rest day")
     }
 }

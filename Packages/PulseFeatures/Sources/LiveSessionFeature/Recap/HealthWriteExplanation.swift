@@ -53,13 +53,13 @@ struct HealthWriteExplanation: View {
 }
 
 #if DEBUG
-#Preview("Explication Apple Santé") {
+#Preview("Apple Health explanation") {
     Color.black.sheet(isPresented: .constant(true)) {
         HealthWriteExplanation {}
     }
 }
 
-#Preview("Explication Apple Santé, accessibilité XL") {
+#Preview("Apple Health explanation, accessibility XL") {
     Color.black.sheet(isPresented: .constant(true)) {
         HealthWriteExplanation {}
             .dynamicTypeSize(.accessibility3)

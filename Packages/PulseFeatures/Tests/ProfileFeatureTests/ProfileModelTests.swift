@@ -171,12 +171,12 @@ struct ProfileModelTests {
 
         await model.load()
 
-        #expect(model.summary?.sessionsTotal == 3, "L'écran garde son dernier état")
-        #expect(model.body?.trend.current == 78.4, "Le poids et le résumé viennent de la même lecture")
+        #expect(model.summary?.sessionsTotal == 3, "The screen keeps its last state")
+        #expect(model.body?.trend.current == 78.4, "The weight and the summary come from the same read")
         #expect(model.errorMessage == "Pulse n'a pas pu lire ton profil.")
         #expect(model.failureCount == 1)
         await model.load()
-        #expect(model.failureCount == 2, "La même erreur une seconde fois : annoncée à nouveau")
+        #expect(model.failureCount == 2, "The same error a second time: announced again")
 
         await workouts.setFailing(false)
         let start = ProfileTestClock.date(2026, 11, 19, hour: 18)
@@ -196,14 +196,14 @@ struct ProfileModelTests {
 
         profile.theme = .amethyst
         await model.settingsSaved(profile)
-        #expect(await workouts.reads == 1, "Le thème n'est pas dans le résumé")
+        #expect(await workouts.reads == 1, "The theme is not in the summary")
 
         profile.firstName = "Théo"
         try await profiles.save(profile)
         await model.settingsSaved(profile)
         #expect(await workouts.reads == 2)
         #expect(model.summary?.firstName == "Théo")
-        #expect(saved.profiles.map(\.firstName) == ["Mathéo", "Théo"], "L'app reçoit chaque profil enregistré")
+        #expect(saved.profiles.map(\.firstName) == ["Mathéo", "Théo"], "The app receives each saved profile")
     }
 
     @Test func loadDuringALoadRereadsOnceAfterIt() async throws {
@@ -216,7 +216,7 @@ struct ProfileModelTests {
         while !(await workouts.isSuspended) {
             polls += 1
             guard polls < 10_000 else {
-                Issue.record("La lecture ne s'est jamais suspendue")
+                Issue.record("The read never suspended")
                 await workouts.releaseGate()
                 await first.value
                 return
@@ -227,12 +227,12 @@ struct ProfileModelTests {
         // Two requests during the read (a weigh-in, a setting): they return immediately and are worth one reload.
         await model.load()
         await model.load()
-        #expect(!model.hasLoaded, "Les appels suivants rendent la main sans lire")
+        #expect(!model.hasLoaded, "The following calls return without reading")
         #expect(await workouts.reads == 1)
         await workouts.releaseGate()
         await first.value
 
-        #expect(await workouts.reads == 2, "Une seule relecture, après la première")
+        #expect(await workouts.reads == 2, "A single reload, after the first read")
         #expect(model.summary?.sessionsTotal == 3 && model.hasLoaded)
     }
 }

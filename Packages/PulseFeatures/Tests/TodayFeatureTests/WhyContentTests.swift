@@ -179,7 +179,7 @@ struct WhyContentTests {
     @Test func runDayUnderFatigueDoesNotLightenASession() throws {
         let run = try WhyFixture.plannedDay("runner-strength", on: "2026-11-05T08:00")
         guard case .run = run else {
-            Issue.record("runner-strength doit prévoir une course le jeudi")
+            Issue.record("runner-strength must plan a run on Thursday")
             return
         }
         let content = try WhyFixture.content(WhyFixture.recovery(), plannedDay: run)

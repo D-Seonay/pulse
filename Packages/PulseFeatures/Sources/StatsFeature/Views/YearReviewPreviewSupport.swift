@@ -122,13 +122,13 @@ enum YearReviewPreviewSupport {
     }
 }
 
-#Preview("Bilan de l'année") {
+#Preview("Year review") {
     if let model = YearReviewPreviewSupport.model() {
         YearReviewScreen(model: model)
     }
 }
 
-#Preview("Depuis le 24 novembre") {
+#Preview("Since November 24") {
     if let model = YearReviewPreviewSupport.model(sinceNovember: true) {
         YearReviewScreen(model: model)
     }

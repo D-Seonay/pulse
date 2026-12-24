@@ -35,7 +35,7 @@ import Testing
         #expect(block.position(on: date("2026-12-13"), calendar: calendar) == .upcoming(start: date("2026-12-14", hour: 0)))
         let third = try #require(block.position(on: date("2026-12-30"), calendar: calendar))
         guard case .running(let week) = third else {
-            Issue.record("La semaine 3 devrait courir")
+            Issue.record("Week 3 should be running")
             return
         }
         #expect(week.number == 3 && week.total == 6 && week.phase == .accumulation)
@@ -44,7 +44,7 @@ import Testing
         if case .running(let last)? = block.position(on: date("2027-01-24", hour: 23), calendar: calendar) {
             #expect(last.number == 6 && last.phase == .deload)
         } else {
-            Issue.record("La semaine 6 devrait courir")
+            Issue.record("Week 6 should be running")
         }
         #expect(block.position(on: date("2027-01-25"), calendar: calendar) == .finished(end: date("2027-01-25", hour: 0)))
         #expect(block.position(on: date("2027-03-01"), calendar: calendar) == .finished(end: date("2027-01-25", hour: 0)))

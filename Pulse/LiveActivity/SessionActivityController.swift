@@ -11,7 +11,7 @@ struct SessionActivityController: SessionActivityControlling {
         do {
             _ = try Activity.request(attributes: Self.attributes(for: state), content: Self.content(for: state))
         } catch {
-            logger.failure("Live Activity de la séance refusée", error)
+            logger.failure("Session Live Activity refused", error)
         }
     }
 

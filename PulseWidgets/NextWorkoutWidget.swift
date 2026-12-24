@@ -52,13 +52,13 @@ private struct NextWorkoutWidgetEntryView: View {
     }
 }
 
-#Preview("Petit Prochaine séance", as: .systemSmall) {
+#Preview("Small Next session", as: .systemSmall) {
     NextWorkoutWidget()
 } timeline: {
     NextWorkoutEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("En ligne Prochaine séance", as: .accessoryInline) {
+#Preview("Inline Next session", as: .accessoryInline) {
     NextWorkoutWidget()
 } timeline: {
     NextWorkoutEntry(date: .now, content: .sample(at: .now, calendar: .current))

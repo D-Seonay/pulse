@@ -42,20 +42,20 @@ public struct LiveCameraButton: View {
 }
 
 #if DEBUG
-#Preview("Bouton photo, 0 photo") {
+#Preview("Photo button, 0 photos") {
     PhotosPreviewHost(count: 0) { LiveCameraButton(model: $0).padding() }
 }
 
-#Preview("Bouton photo, 6 photos") {
+#Preview("Photo button, 6 photos") {
     PhotosPreviewHost(count: 6) { LiveCameraButton(model: $0).padding() }
 }
 
-#Preview("Bouton photo, 0 photo, accessibilité 3") {
+#Preview("Photo button, 0 photos, accessibility 3") {
     PhotosPreviewHost(count: 0) { LiveCameraButton(model: $0).padding() }
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Bouton photo, 6 photos, accessibilité 3") {
+#Preview("Photo button, 6 photos, accessibility 3") {
     PhotosPreviewHost(count: 6) { LiveCameraButton(model: $0).padding() }
         .dynamicTypeSize(.accessibility3)
 }

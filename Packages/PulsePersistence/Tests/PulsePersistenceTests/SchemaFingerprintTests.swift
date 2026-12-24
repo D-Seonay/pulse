@@ -355,7 +355,7 @@ private func checkFingerprint(of schema: Schema, against name: String, filePath:
         return
     }
     guard let url = Bundle.module.url(forResource: name, withExtension: "txt", subdirectory: "Fixtures") else {
-        Issue.record("Fichier de référence \(name).txt introuvable. \(drift)")
+        Issue.record("Reference file \(name).txt not found. \(drift)")
         return
     }
     let expected = try String(contentsOf: url, encoding: .utf8)

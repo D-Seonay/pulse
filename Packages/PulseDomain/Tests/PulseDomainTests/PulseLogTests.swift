@@ -11,12 +11,12 @@ struct PulseLogTests {
 
     @Test("attempt returns the value when nothing fails")
     func attemptReturnsValue() {
-        #expect(log.attempt("lecture") { 42 } == 42)
+        #expect(log.attempt("read") { 42 } == 42)
     }
 
     @Test("attempt returns nil after an error, like try?")
     func attemptSwallowsError() {
-        let value: Int? = log.attempt("lecture") { throw Boom() }
+        let value: Int? = log.attempt("read") { throw Boom() }
         #expect(value == nil)
     }
 

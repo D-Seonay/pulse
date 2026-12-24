@@ -44,7 +44,7 @@ struct ProgramEditorBlockTests {
         let model = ProgramEditorModel(environment: fixture.environment)
         for template in model.templates {
             try await model.adopt(template.id)
-            #expect(model.program?.block == nil, "\(template.id) est dispensé de bloc")
+            #expect(model.program?.block == nil, "\(template.id) is exempt from blocks")
         }
     }
 }

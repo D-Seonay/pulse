@@ -123,7 +123,7 @@ private func draft(id: UUID, seconds: Int) -> RunDraft {
         row.updatedAt = last.updatedAt
         try legacy.save()
     }
-    print("Brouillon à 2 h : avant \(before) (\(row.payload?.count ?? 0) octets réécrits), après \(after)")
+    print("Draft at 2 h: before \(before) (\(row.payload?.count ?? 0) bytes rewritten), after \(after)")
     #expect(try await store.load() == last)
 }
 

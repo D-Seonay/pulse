@@ -223,7 +223,7 @@ private struct GaugePreviewRow: View {
     }
 }
 
-#Preview("Large, sur la dalle tramée") {
+#Preview("Large, on the halftone slab") {
     ScrollView {
         OpalCard(heat: 70) { GaugePreviewRow(style: .large, cardColor: PulsePalette.opal).frame(maxWidth: .infinity) }
             .padding()
@@ -231,7 +231,7 @@ private struct GaugePreviewRow: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     OpalCard(heat: 70) {
         RecoveryGauge(score: 58, category: .moderateFatigue, style: .large, cardColor: PulsePalette.opal)
             .frame(maxWidth: .infinity)
@@ -241,7 +241,7 @@ private struct GaugePreviewRow: View {
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Compact, sur fond sombre") {
+#Preview("Compact, on a dark background") {
     GaugePreviewRow(style: .compact, cardColor: PulsePalette.surface)
         .foregroundStyle(PulsePalette.text)
         .padding()

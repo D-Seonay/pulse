@@ -40,7 +40,7 @@ struct StreakWidgetCircularViewBody: View {
     }
 }
 
-#Preview("Streak Circulaire") {
+#Preview("Circular Streak") {
     StreakWidgetCircularView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .frame(width: 76, height: 76)
         .background(.white.opacity(0.18), in: Circle())
@@ -49,7 +49,7 @@ struct StreakWidgetCircularViewBody: View {
         .background(.black)
 }
 
-#Preview("Streak Circulaire, accessibilité 3") {
+#Preview("Circular Streak, accessibility 3") {
     StreakWidgetCircularView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .frame(width: 76, height: 76)

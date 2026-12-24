@@ -40,7 +40,7 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         do {
             try await store.requestAuthorization(toShare: Self.supplementTypes, read: [])
         } catch {
-            logger.failure("Demande d'écriture des compléments en échec", error)
+            logger.failure("Write request for the supplements failed", error)
         }
         return await supplementWriteAccess()
     }
@@ -69,7 +69,7 @@ extension HealthKitWorkoutWriter: SupplementHealthWriting {
         do {
             return try await descriptor.result(for: store).first?.uuid
         } catch {
-            logger.failure("Lecture de la prise déjà écrite en échec", error)
+            logger.failure("Reading the intake already written failed", error)
             return nil
         }
     }

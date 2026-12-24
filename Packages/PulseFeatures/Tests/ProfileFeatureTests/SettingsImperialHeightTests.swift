@@ -20,6 +20,6 @@ extension SettingsModelTests {
         #expect(model.profile?.heightCm.map { abs($0 - 180.34) < 0.000_1 } == true)
 
         await model.commitImperialHeight(nil)
-        #expect(model.profile?.heightCm == nil, "« — » efface la taille")
+        #expect(model.profile?.heightCm == nil, "« — » clears the height")
     }
 }

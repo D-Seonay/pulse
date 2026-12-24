@@ -128,11 +128,11 @@ private struct PastSessionFormPreview: View {
     }
 }
 
-#Preview("Séance passée") {
+#Preview("Past session") {
     PastSessionFormPreview()
 }
 
-#Preview("Séance passée, accessibilité XL") {
+#Preview("Past session, accessibility XL") {
     PastSessionFormPreview()
         .dynamicTypeSize(.accessibility3)
 }

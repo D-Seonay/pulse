@@ -90,7 +90,7 @@ struct StateMark: View {
     .background(PulsePalette.background)
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     VStack(alignment: .leading, spacing: 10) {
         CategoryBadge(category: .normal, marker: "En calibration (9 nuits)")
         CategoryBadge(category: .overreached, marker: "Estimé")
@@ -101,7 +101,7 @@ struct StateMark: View {
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Sur carte opale") {
+#Preview("On an opal card") {
     OpalCard {
         VStack(alignment: .leading, spacing: 10) {
             CategoryBadge(category: .optimal, onOpal: true)

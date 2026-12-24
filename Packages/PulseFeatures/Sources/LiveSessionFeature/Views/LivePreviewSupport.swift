@@ -136,33 +136,33 @@ private struct LivePreviewHost: View {
     }
 }
 
-#Preview("Séance neuve") {
+#Preview("New session") {
     LivePreviewHost(scenario: .fresh)
 }
 
-#Preview("Repos en cours") {
+#Preview("Rest in progress") {
     LivePreviewHost(scenario: .resting)
 }
 
-#Preview("Clavier sur la charge") {
+#Preview("Keyboard on the load") {
     LivePreviewHost(scenario: .keypad)
 }
 
-#Preview("Séance passée") {
+#Preview("Past session") {
     LivePreviewHost(scenario: .past)
 }
 
-#Preview("Repos en plein écran") {
+#Preview("Full-screen rest") {
     LivePreviewHost(scenario: .restFullScreen)
 }
 
 #if os(iOS)
-#Preview("Repos en plein écran, paysage", traits: .landscapeLeft) {
+#Preview("Full-screen rest, landscape", traits: .landscapeLeft) {
     LivePreviewHost(scenario: .restFullScreen)
 }
 #endif
 
-#Preview("Repos en plein écran, accessibilité XL") {
+#Preview("Full-screen rest, accessibility XL") {
     LivePreviewHost(scenario: .restFullScreen)
         .dynamicTypeSize(.accessibility3)
 }
@@ -185,17 +185,17 @@ private struct LiveSheetPreviewHost<Content: View>: View {
     }
 }
 
-#Preview("Accessibilité XL") {
+#Preview("Accessibility XL") {
     LivePreviewHost(scenario: .keypad)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Repos en cours, accessibilité XL") {
+#Preview("Rest in progress, accessibility XL") {
     LivePreviewHost(scenario: .resting)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("RPE, accessibilité XL") {
+#Preview("RPE, accessibility XL") {
     // As in the screen: the pills stop at `accessibility1`.
     VStack {
         Spacer()
@@ -209,14 +209,14 @@ private struct LiveSheetPreviewHost<Content: View>: View {
     .preferredColorScheme(.dark)
 }
 
-#Preview("Disques, accessibilité XL") {
+#Preview("Plates, accessibility XL") {
     LiveSheetPreviewHost { model in
         PlateCalculatorSheet(model: model, exerciseID: model.session.exercises[0].id)
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Remplacer, accessibilité XL") {
+#Preview("Replace, accessibility XL") {
     LiveSheetPreviewHost { model in
         ReplaceExerciseSheet(model: model, exercise: model.session.exercises[0])
     }

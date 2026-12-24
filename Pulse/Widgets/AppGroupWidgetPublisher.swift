@@ -20,7 +20,7 @@ struct AppGroupWidgetPublisher: WidgetPublishing {
         do {
             changed = try file?.write(snapshot) ?? false
         } catch {
-            logger.failure("Instantané du widget non écrit", error)
+            logger.failure("Widget snapshot not written", error)
             return
         }
         guard changed else { return }
@@ -45,7 +45,7 @@ struct AppGroupWidgetPublisher: WidgetPublishing {
         do {
             try file?.delete()
         } catch {
-            logger.failure("Instantané du widget non effacé", error)
+            logger.failure("Widget snapshot not erased", error)
         }
         reloadTimelines()
     }

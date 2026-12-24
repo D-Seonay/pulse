@@ -61,12 +61,12 @@ struct TodayModelNewDayTests {
 
         fixture.clock.set("2026-11-02T10:00")
         await model.refresh()
-        #expect(model.feeling.selection == [.sleep: 3, .pain: 2], "Le même jour, les réponses en cours restent")
+        #expect(model.feeling.selection == [.sleep: 3, .pain: 2], "On the same day, the answers in progress stay")
 
         fixture.clock.set("2026-11-03T08:00")
         await model.refresh()
         #expect(model.checkIn.selection.isEmpty)
-        #expect(model.feeling.selection.isEmpty, "Le ressenti d'hier ne se retrouve pas coché le lendemain")
+        #expect(model.feeling.selection.isEmpty, "Yesterday's feeling is not found checked the next day")
     }
 
     @Test func yesterdaysScoreIsDroppedWhenTodaysCannotBeComputed() async {
@@ -75,7 +75,7 @@ struct TodayModelNewDayTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .scored = model.score else {
-            Issue.record("Un score était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(!model.factors.isEmpty)
@@ -84,7 +84,7 @@ struct TodayModelNewDayTests {
         fixture.clock.set("2026-11-03T08:00")
         await model.refresh()
 
-        #expect(model.score == nil, "Le score d'hier ne passe pas pour celui du jour")
+        #expect(model.score == nil, "Yesterday's score does not pass for today's")
         #expect(model.scoreFailed)
         #expect(model.factors.isEmpty && model.marker == nil)
     }
@@ -100,7 +100,7 @@ struct TodayModelNewDayTests {
         fixture.clock.set("2026-11-02T09:00")
         await model.refresh()
 
-        #expect(model.score == shown && shown != nil, "Le score du jour reste affiché")
+        #expect(model.score == shown && shown != nil, "Today's score stays displayed")
         #expect(model.scoreFailed)
     }
 }
@@ -123,11 +123,11 @@ struct TodayModelDataChangeTests {
         let counter = Counter()
         let model = model(TodayFixture(scenario: .threeNights), counting: counter)
         await model.refresh()
-        #expect(counter.calls == 0, "Une lecture ne change rien")
+        #expect(counter.calls == 0, "A read changes nothing")
 
         model.checkIn.selection = [.sleep: 3, .pain: 3]
         await model.submitCheckIn()
-        #expect(counter.calls == 0, "Un check-in incomplet n'écrit rien")
+        #expect(counter.calls == 0, "An incomplete check-in writes nothing")
 
         model.checkIn.selection = [.sleep: 3, .pain: 3, .motivation: 3]
         await model.submitCheckIn()

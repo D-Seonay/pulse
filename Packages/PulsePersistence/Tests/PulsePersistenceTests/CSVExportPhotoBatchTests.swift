@@ -54,9 +54,9 @@ struct CSVExportPhotoBatchTests {
         #expect(reference.keys.filter { $0.hasPrefix("photos/") }.count == 7)
         for size in [1, 2, 3, 8] {
             let files = try await exportedFiles(box, batchSize: size)
-            #expect(Set(files.keys) == Set(reference.keys), "lots de \(size)")
+            #expect(Set(files.keys) == Set(reference.keys), "batches of \(size)")
             for (path, data) in reference {
-                #expect(files[path] == data, "lots de \(size) : \(path)")
+                #expect(files[path] == data, "batches of \(size): \(path)")
             }
         }
     }

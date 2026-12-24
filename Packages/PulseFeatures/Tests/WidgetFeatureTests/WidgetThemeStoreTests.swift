@@ -10,7 +10,7 @@ struct WidgetThemeStoreTests {
         let suiteName = "fr.seonay.pulse.tests.widget-theme.\(UUID().uuidString)"
         defer { UserDefaults(suiteName: suiteName)?.removePersistentDomain(forName: suiteName) }
         guard let defaults = UserDefaults(suiteName: suiteName) else {
-            Issue.record("Suite de préférences indisponible")
+            Issue.record("Preferences suite unavailable")
             return
         }
         try body(WidgetThemeStore(suiteName: suiteName), defaults)
@@ -47,7 +47,7 @@ struct WidgetThemeStoreTests {
             #expect(store.write(Appearance.system))
             #expect(store.readAppearance() == .system)
             #expect(!store.write(Appearance.system))
-            #expect(store.read() == .amber, "L'apparence ne touche pas l'ambiance")
+            #expect(store.read() == .amber, "The appearance does not touch the mood")
             defaults.set("sépia", forKey: WidgetThemeStore.appearanceKey)
             #expect(store.readAppearance() == .light)
             store.write(Appearance.dark)

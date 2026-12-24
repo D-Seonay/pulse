@@ -71,7 +71,7 @@ struct RunDayEditorTests {
         #expect(result.days.map(\.id) == [push, runID])
         let run = try #require(result.days.last)
         #expect(run.kind == .run && run.runType == .easy && run.runTargetMinutes == 30 && run.order == 1)
-        #expect(result.weekLayout == [UUID?](repeating: nil, count: 7), "Un jour ajouté n'entre pas seul dans la semaine")
+        #expect(result.weekLayout == [UUID?](repeating: nil, count: 7), "An added day does not enter the week on its own")
         #expect(result.sessionsPerWeek == 0 && result.updatedAt == .t1)
     }
 

@@ -32,7 +32,7 @@ struct WhySpokenReadingTests {
         for night in nights {
             let spoken = try WhyFixture.content(night).spokenReading
             for forbidden in ["bpm", " h ", "h 0", "min "] {
-                #expect(!spoken.contains(forbidden), "« \(spoken) » contient « \(forbidden) »")
+                #expect(!spoken.contains(forbidden), "« \(spoken) » contains « \(forbidden) »")
             }
         }
     }

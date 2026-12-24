@@ -58,7 +58,7 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
 
         try FileManager.default.removeItem(at: directory.appendingPathComponent("\(photo.id.uuidString).jpg"))
         #expect(try await store.thumbnail(of: photo.id) == image.thumbnail)
-        #expect(try await store.thumbnail(of: UUID()) == nil, "Une photo inconnue n'a pas de vignette")
+        #expect(try await store.thumbnail(of: UUID()) == nil, "An unknown photo has no thumbnail")
     }
 
     @Test func saveWithSameIDReplaces() async throws {
@@ -347,12 +347,12 @@ private func indexEntries(in directory: URL) throws -> [BodyPhoto] {
         for url in exported {
             scanned += 1
             let name = url.path.replacingOccurrences(of: output.path, with: "")
-            #expect(!forbidden.contains { name.contains($0) }, "nom de fichier : \(name)")
+            #expect(!forbidden.contains { name.contains($0) }, "file name: \(name)")
             let data = try Data(contentsOf: url)
-            #expect(data.range(of: image.image) == nil && data.range(of: image.thumbnail) == nil, "octets de l'image : \(name)")
+            #expect(data.range(of: image.image) == nil && data.range(of: image.thumbnail) == nil, "image bytes: \(name)")
             let text = String(bytes: data, encoding: .utf8) ?? ""
-            #expect(!forbidden.contains { text.contains($0) }, "contenu : \(name)")
+            #expect(!forbidden.contains { text.contains($0) }, "content: \(name)")
         }
     }
-    #expect(scanned >= 4, "le test doit avoir lu des fichiers : JSON, CSV, photos de séance et archive")
+    #expect(scanned >= 4, "the test must have read files: JSON, CSV, session photos and archive")
 }

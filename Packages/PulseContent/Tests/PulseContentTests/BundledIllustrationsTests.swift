@@ -137,10 +137,10 @@ private func library(_ exercises: [Exercise], illustrations: [ExerciseIllustrati
     let issues = ContentValidator.issues(in: library(exercises, illustrations: [illustration("standing"), illustration("unused"), broken]),
                                          ignoring: countRules)
     let messages = issues.filter { $0.rule == .illustration }.map(\.description)
-    #expect(messages.contains { $0.contains("p-2") && $0.contains("illustration inconnue : missing") })
-    #expect(messages.contains { $0.contains("unused") && $0.contains("utilisée par aucun exercice") })
-    #expect(messages.contains { $0.contains("broken") && $0.contains("anglaise manquante") })
-    #expect(messages.contains { $0.contains("broken") && $0.contains("genou") })
+    #expect(messages.contains { $0.contains("p-2") && $0.contains("unknown illustration: missing") })
+    #expect(messages.contains { $0.contains("unused") && $0.contains("used by no exercise") })
+    #expect(messages.contains { $0.contains("broken") && $0.contains("English description missing") })
+    #expect(messages.contains { $0.contains("broken") && $0.contains("knee") })
     #expect(!messages.contains { $0.contains("[illustration] standing") })
 }
 

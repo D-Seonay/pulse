@@ -72,7 +72,7 @@ extension StatsModelTests {
 
         // The full scenario: 46.5 mL/kg/min over 90 days, without a profile (average of the two curves: 20 years or less).
         guard case .estimate(let estimate) = model.fitnessAge else {
-            Issue.record("Le scénario complet donne un âge de forme")
+            Issue.record("The full scenario gives a fitness age")
             return
         }
         #expect(estimate.vo2Max == 46.5 && estimate.sex == .unspecified)
@@ -94,7 +94,7 @@ extension StatsModelTests {
         await model.authorizeFitnessAge()
         #expect(await source.requests == 1)
         guard case .estimate(let estimate) = model.fitnessAge else {
-            Issue.record("La demande passée, la carte est relue")
+            Issue.record("Once the request is done, the card is reloaded")
             return
         }
         #expect(estimate.age == FitnessAge(years: 35))

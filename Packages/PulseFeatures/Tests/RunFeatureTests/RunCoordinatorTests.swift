@@ -113,7 +113,7 @@ struct RunCoordinatorTests {
             if await fixture.service.current()?.gps == .ready { return now }
             try await Task.sleep(for: .milliseconds(2))
         }
-        Issue.record("Le point n'a jamais été traité")
+        Issue.record("The point was never processed")
         return now
     }
 

@@ -33,7 +33,7 @@ private struct WeekWidgetEntryView: View {
     }
 }
 
-#Preview("Grand Semaine", as: .systemLarge) {
+#Preview("Large Week", as: .systemLarge) {
     WeekWidget()
 } timeline: {
     WeekEntry(date: .now, content: .sample(at: .now, calendar: .current))

@@ -241,14 +241,14 @@ private func leftOpenSession(_ fixture: LiveFixture, until time: String) async t
     flow.cancelForgotten()
     fixture.clock.set("2026-11-03T10:30")
     await coordinator.refresh()
-    #expect(flow.forgotten == nil, "3 h pile après la réponse : pas encore")
+    #expect(flow.forgotten == nil, "Exactly 3 h after the answer: not yet")
     fixture.clock.set("2026-11-03T10:31")
     await coordinator.refresh()
     let prompt = try #require(flow.forgotten)
     #expect(prompt.suggestedEnd == LiveClock.date("2026-11-02T08:02") && prompt.isOnResume)
     flow.cancelForgotten()
     await coordinator.refresh()
-    #expect(flow.forgotten == nil, "La seconde réponse vaut à son tour 3 h")
+    #expect(flow.forgotten == nil, "The second answer is in turn worth 3 h")
 }
 
 @MainActor @Test func returningToTheTabsDoesNotAsk() async throws {

@@ -146,11 +146,11 @@ private struct ViewerPreview: View {
     }
 }
 
-#Preview("Visionneuse") {
+#Preview("Viewer") {
     ViewerPreview()
 }
 
-#Preview("Visionneuse, accessibilité 3") {
+#Preview("Viewer, accessibility 3") {
     ViewerPreview()
         .dynamicTypeSize(.accessibility3)
 }

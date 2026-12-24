@@ -42,7 +42,7 @@ import Testing
                                             sleep: .init(asleepMinutes: asleep, deepMinutes: 70))
                     guard case .measured(let result) = calculator.compute(day: day, today: today, history: history,
                                                                           checkIn: checkIn) else {
-                        Issue.record("score mesuré attendu")
+                        Issue.record("measured score expected")
                         return
                     }
                     #expect(result.score == result.score.rounded())

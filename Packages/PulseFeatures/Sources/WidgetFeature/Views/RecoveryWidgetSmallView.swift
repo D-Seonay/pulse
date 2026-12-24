@@ -48,7 +48,7 @@ public struct RecoveryWidgetSmallView: View {
     }
 }
 
-#Preview("Séance allégée, sur opale") {
+#Preview("Lightened session, on opal") {
     RecoveryWidgetSmallView(content: .sample(at: Date(timeIntervalSinceReferenceDate: 0), calendar: Calendar(identifier: .gregorian)))
         .foregroundStyle(PulsePalette.opalInk)
         .padding(16)
@@ -57,7 +57,7 @@ public struct RecoveryWidgetSmallView: View {
         .padding()
 }
 
-#Preview("Pas encore prêt, monochrome sombre") {
+#Preview("Not ready yet, dark monochrome") {
     RecoveryWidgetSmallView(content: .make(snapshot: nil, at: Date(timeIntervalSinceReferenceDate: 0),
                                            calendar: Calendar(identifier: .gregorian)))
         .padding(16)
@@ -67,7 +67,7 @@ public struct RecoveryWidgetSmallView: View {
         .padding()
 }
 
-#Preview("Séance allégée, sur opale, accessibilité 3") {
+#Preview("Lightened session, on opal, accessibility 3") {
     RecoveryWidgetSmallView(content: .sample(at: Date(timeIntervalSinceReferenceDate: 0), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .foregroundStyle(PulsePalette.opalInk)

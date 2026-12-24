@@ -56,7 +56,7 @@ import Testing
         #expect(model.errorMessage != nil)
         #expect(model.isLoading == false)
         #expect(model.outcome == nil)
-        #expect(model.rows.isEmpty == false, "les lignes restent affichées, vides, même en erreur")
+        #expect(model.rows.isEmpty == false, "the rows stay displayed, empty, even on error")
     }
 
     @Test func liveDependenciesFallBackToStubWhenHealthKitUnavailable() {

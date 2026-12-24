@@ -293,19 +293,19 @@ private struct WhyPreviewHost: View {
     }
 }
 
-#Preview("Score mesuré, fatigue") {
+#Preview("Measured score, fatigue") {
     WhyPreviewHost(scenario: .badNight)
 }
 
-#Preview("Score estimé") {
+#Preview("Estimated score") {
     WhyPreviewHost(scenario: .threeNights, answers: [.sleep: 3, .pain: 3, .motivation: 3])
 }
 
-#Preview("Surmenage") {
+#Preview("Overreaching") {
     WhyPreviewHost(scenario: .threeNights, answers: [.sleep: 0, .pain: 1, .motivation: 0])
 }
 
-#Preview("Score mesuré, accessibilité 3") {
+#Preview("Measured score, accessibility 3") {
     WhyPreviewHost(scenario: .badNight)
         .dynamicTypeSize(.accessibility3)
 }

@@ -65,7 +65,7 @@ struct ProfileWeightSpokenTests {
         #expect(text.hasPrefix("Poids et corps, "))
         #expect(text.contains("tendance sur 7 jours"))
         #expect(text.contains("masse grasse 17,5 pour cent, le 18 novembre"))
-        for banned in ["kg", "·", "nov.", "−"] { #expect(!text.contains(banned), "« \(banned) » dans \(text)") }
+        for banned in ["kg", "·", "nov.", "−"] { #expect(!text.contains(banned), "« \(banned) » in \(text)") }
     }
 
     @Test func weightCardWithoutWeighInGivesTheReason() {
@@ -241,7 +241,7 @@ struct SettingsSpokenTests {
     }
 
     @Test func sleepSettingsAreSpokenInWords() {
-        #expect(ProfileText.clockSpoken(minutes: 420) == "7 heures", "Un réveil choisi à 07:00")
+        #expect(ProfileText.clockSpoken(minutes: 420) == "7 heures", "A wake-up time chosen at 07:00")
         #expect(ProfileText.followsNightsSpoken(habitual: 420) == "Selon mes nuits, 7 heures")
         #expect(ProfileText.followsNightsSpoken(habitual: nil) == "Selon mes nuits")
         #expect(ProfileText.sleepGoalSpoken(minutes: 450) == "7 heures 30 minutes")
@@ -256,7 +256,7 @@ struct SettingsSpokenTests {
     @Test func settingsErrorsHaveNoAbbreviations() {
         for error in [SettingsError.invalidHeight, .invalidIncrement, .invalidRest, .invalidDeadline, .invalidPlates, .noProfile] {
             let message = SettingsModel.message(for: error)
-            for banned in [" cm", " kg", " s.", " h "] { #expect(!message.contains(banned), "« \(banned) » dans \(message)") }
+            for banned in [" cm", " kg", " s.", " h "] { #expect(!message.contains(banned), "« \(banned) » in \(message)") }
         }
         #expect(WeightModel.invalidWeightMessage == "Entre un poids entre 20 et 400 kilos.")
     }

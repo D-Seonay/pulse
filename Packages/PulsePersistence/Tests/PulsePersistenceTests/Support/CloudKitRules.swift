@@ -11,25 +11,25 @@ enum CloudKitRules {
             for attribute in entity.attributes {
                 let name = "\(entity.name).\(attribute.name)"
                 if !attribute.isOptional && attribute.defaultValue == nil {
-                    result.append("\(name) : ni optionnel ni pourvu d'une valeur par défaut")
+                    result.append("\(name): neither optional nor given a default value")
                 }
                 if attribute.isUnique {
-                    result.append("\(name) : contrainte d'unicité")
+                    result.append("\(name): uniqueness constraint")
                 }
             }
             if !entity.uniquenessConstraints.isEmpty {
-                result.append("\(entity.name) : contrainte d'unicité sur l'entité")
+                result.append("\(entity.name): uniqueness constraint on the entity")
             }
             for relationship in entity.relationships {
                 let name = "\(entity.name).\(relationship.name)"
                 if !relationship.isOptional {
-                    result.append("\(name) : relation non optionnelle")
+                    result.append("\(name): non-optional relationship")
                 }
                 if relationship.inverseName == nil && relationship.inverseKeyPath == nil {
-                    result.append("\(name) : relation sans inverse")
+                    result.append("\(name): relationship without an inverse")
                 }
                 if relationship.deleteRule == .deny {
-                    result.append("\(name) : règle de suppression deny")
+                    result.append("\(name): deny delete rule")
                 }
             }
         }

@@ -243,16 +243,16 @@ private struct MyDataPreviewHost: View {
     }
 }
 
-#Preview("Mes données") {
+#Preview("My data") {
     MyDataPreviewHost(privacyPolicyURL: URL(string: "https://example.com/confidentialite"))
 }
 
-#Preview("Mes données, très grand texte") {
+#Preview("My data, very large text") {
     MyDataPreviewHost(privacyPolicyURL: URL(string: "https://example.com/confidentialite"))
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Mes données, Release") {
+#Preview("My data, Release") {
     MyDataPreviewHost(withDebug: false)
 }
 #endif

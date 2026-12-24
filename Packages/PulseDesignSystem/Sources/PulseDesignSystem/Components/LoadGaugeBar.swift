@@ -133,7 +133,7 @@ public struct LoadGaugeBar: View {
     }
 }
 
-#Preview("Barre de charge, couleur et monochrome") {
+#Preview("Load bar, color and monochrome") {
     VStack(spacing: 24) {
         LoadGaugeBar(ratio: 1.12)
         LoadGaugeBar(ratio: 1.7)

@@ -40,7 +40,7 @@ struct LicensesView: View {
 }
 
 #if DEBUG
-#Preview("Licences") {
+#Preview("Licenses") {
     NavigationStack {
         LicensesView()
     }

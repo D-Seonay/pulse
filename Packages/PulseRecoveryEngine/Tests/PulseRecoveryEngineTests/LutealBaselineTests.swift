@@ -54,11 +54,11 @@ import Testing
         #expect(factor(.hrv, of: luteal)?.baselineValue.map { Int($0.rounded()) } == 45)
         #expect(factor(.restingHeartRate, of: luteal)?.baselineValue == 56)
         #expect(factor(.restingHeartRate, of: luteal)?.score == 100)
-        #expect(luteal.score > plain.score, "L'écart lutéal n'est plus lu comme de la fatigue")
+        #expect(luteal.score > plain.score, "The luteal gap is no longer read as fatigue")
         #expect(luteal.insight?.hrvBaselineNights == 25)
         #expect(luteal.insight?.cycle == CycleInsight(phase: .luteal, hrvComparedToCycles: true,
                                                       restingHeartRateComparedToCycles: true))
-        #expect(luteal.calibration == plain.calibration, "Le cycle ne touche pas à la calibration")
+        #expect(luteal.calibration == plain.calibration, "The cycle does not touch the calibration")
     }
 
     @Test func otherPhasesKeepTheUsualBaseline() throws {

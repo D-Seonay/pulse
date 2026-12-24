@@ -9,7 +9,7 @@ enum CodableColumn {
     private static let reportedUnreadable = OSAllocatedUnfairLock(initialState: Set<String>())
 
     static func encode<T: Encodable>(_ value: T) -> Data? {
-        logger.attempt("Colonne JSON non encodée") { try JSONEncoder().encode(value) }
+        logger.attempt("JSON column not encoded") { try JSONEncoder().encode(value) }
     }
 
     static func decode<T: Decodable>(_ type: T.Type, from data: Data?, default fallback: T) -> T {
@@ -19,7 +19,7 @@ enum CodableColumn {
         } catch {
             let name = String(describing: type)
             if reportedUnreadable.withLock({ $0.insert(name).inserted }) {
-                logger.failure("Colonne JSON illisible", error)
+                logger.failure("JSON column unreadable", error)
             }
             return fallback
         }

@@ -13,7 +13,7 @@ struct HealthKitTypeSetsTests {
     ])
     func workoutRouteComesWithItsWorkout(_ name: String, _ types: Set<HKObjectType>) {
         guard types.contains(HKSeriesType.workoutRoute()) else { return }
-        #expect(types.contains(HKWorkoutType.workoutType()), "\(name) : le tracé sans l'entraînement")
+        #expect(types.contains(HKWorkoutType.workoutType()), "\(name): the route without the workout")
     }
 
     /// The fitness age reads VO2 max: it is part of the access request, like the other types read.

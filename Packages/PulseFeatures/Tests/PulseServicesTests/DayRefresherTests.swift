@@ -126,7 +126,7 @@ struct DayRefresherTests {
 
         let refresh = await fixture.refresher.refresh(origin: .foreground)
 
-        #expect(refresh.plannedDay.routineDay == nil, "Push a été déplacée : lundi devient un repos")
+        #expect(refresh.plannedDay.routineDay == nil, "Push was moved: Monday becomes a rest day")
         let runs = try await fixture.workouts.sessions(from: .distantPast, to: .distantFuture)
         #expect(runs.count == 9 && runs.allSatisfy { $0.source == .appleHealth && $0.kind == .run })
     }

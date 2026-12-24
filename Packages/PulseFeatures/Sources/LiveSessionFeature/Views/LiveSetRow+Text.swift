@@ -30,13 +30,13 @@ extension LiveSetRow {
         case .working: "\(index + 1)"
         case .warmup:
             String(localized: "É", bundle: .module,
-                   comment: "Pastille d'une série d'échauffement, une seule lettre : l'initiale de « échauffement » (warm-up)")
+                   comment: "Badge of a warm-up set, a single letter: the initial of « échauffement » (warm-up)")
         case .drop:
             String(localized: "D", bundle: .module,
-                   comment: "Pastille d'une série dégressive, une seule lettre : l'initiale de « dégressive » (drop set)")
+                   comment: "Badge of a drop set, a single letter: the initial of « dégressive » (drop set)")
         case .failure:
             String(localized: "X", bundle: .module,
-                   comment: "Pastille d'une série à l'échec, une seule lettre (failure)")
+                   comment: "Badge of a set to failure, a single letter (failure)")
         }
     }
 

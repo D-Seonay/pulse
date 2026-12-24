@@ -195,7 +195,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
     }
 }
 
-#Preview("Moyen Séance du jour") {
+#Preview("Medium Today's session") {
     TodaySessionWidgetMediumView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .padding(16)
         .frame(width: 338, height: 158)
@@ -204,7 +204,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
         .background(PulsePalette.background)
 }
 
-#Preview("Moyen Séance du jour, monochrome") {
+#Preview("Medium Today's session, monochrome") {
     TodaySessionWidgetMediumView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .environment(\.pulseMonochrome, true)
         .padding(16)
@@ -213,7 +213,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
         .environment(\.colorScheme, .dark)
 }
 
-#Preview("Moyen Séance du jour, pas encore prête") {
+#Preview("Medium Today's session, not ready yet") {
     TodaySessionWidgetMediumView(content: .make(snapshot: nil, at: Date(), calendar: Calendar(identifier: .gregorian)))
         .padding(16)
         .frame(width: 338, height: 158)
@@ -222,7 +222,7 @@ struct TodaySessionWidgetMediumViewBody<StartButton: View>: View {
         .background(PulsePalette.background)
 }
 
-#Preview("Moyen Séance du jour, accessibilité 3") {
+#Preview("Medium Today's session, accessibility 3") {
     TodaySessionWidgetMediumView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .padding(16)

@@ -7,7 +7,7 @@ extension UNUserNotificationCenter {
         do {
             try await add(request)
         } catch {
-            logger.failure("Notification non programmée", error)
+            logger.failure("Notification not scheduled", error)
         }
     }
 }

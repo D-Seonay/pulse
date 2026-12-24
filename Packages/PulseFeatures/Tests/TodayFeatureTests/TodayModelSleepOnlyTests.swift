@@ -12,7 +12,7 @@ struct TodayModelSleepOnlyTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .scored(let recovery) = model.score else {
-            Issue.record("Un score sur le sommeil seul était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A sleep-only score was expected, got \(String(describing: model.score))")
             return
         }
         #expect(!recovery.isEstimated)

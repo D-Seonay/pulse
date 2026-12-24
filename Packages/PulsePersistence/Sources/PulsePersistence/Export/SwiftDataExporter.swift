@@ -13,7 +13,7 @@ public struct SwiftDataExporter: DataExporter {
     /// next one. A missing folder is not an error; a failure is logged, the next export will empty the folder.
     public static func removeLeftoverExports(in directory: URL = SwiftDataExporter.exportsDirectory) {
         guard FileManager.default.fileExists(atPath: directory.path) else { return }
-        logger.attempt("Exports précédents non retirés") { try FileManager.default.removeItem(at: directory) }
+        logger.attempt("Previous exports not removed") { try FileManager.default.removeItem(at: directory) }
     }
 
     /// At launch, for several folders (#288): the app also passes those of the body photo archives and GPX files, which
@@ -31,7 +31,7 @@ public struct SwiftDataExporter: DataExporter {
                 guard let values = try? entry.resourceValues(forKeys: keys) else { continue }
                 let latest = [values.creationDate, values.contentModificationDate].compactMap { $0 }.max()
                 guard let latest, latest < launch else { continue }
-                logger.attempt("Export précédent non retiré") { try FileManager.default.removeItem(at: entry) }
+                logger.attempt("Previous export not removed") { try FileManager.default.removeItem(at: entry) }
             }
         }
     }

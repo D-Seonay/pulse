@@ -44,7 +44,7 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         do {
             try await store.requestAuthorization(toShare: HealthKitWorkoutWriter.shared, read: [])
         } catch {
-            logger.failure("Demande d'écriture de la course en échec", error)
+            logger.failure("Write request for the run failed", error)
         }
         return await writeAccess()
     }
@@ -138,7 +138,7 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         do {
             return try await descriptor.result(for: store).first?.uuid
         } catch {
-            logger.failure("Lecture de la course déjà écrite en échec", error)
+            logger.failure("Reading the run already written failed", error)
             return nil
         }
     }
@@ -209,7 +209,7 @@ public final class HealthKitRunRecorder: NSObject, RunWorkoutRecording, @uncheck
         do {
             recovered = try await store.recoverActiveWorkoutSession()
         } catch {
-            logger.failure("Reprise de la séance de course impossible", error)
+            logger.failure("Cannot resume the run session", error)
             return false
         }
         guard let recovered, Self.isAlive(recovered) else { return false }
@@ -304,7 +304,7 @@ extension HealthKitRunRecorder: HKWorkoutSessionDelegate, HKLiveWorkoutBuilderDe
     }
 
     public func workoutSession(_ workoutSession: HKWorkoutSession, didFailWithError error: any Error) {
-        logger.failure("Séance de course en échec", error)
+        logger.failure("Run session failed", error)
         endHeartRates(of: workoutSession)
     }
 

@@ -50,13 +50,13 @@ final class OnboardingFlowUITests: XCTestCase {
     /// Waits for the element, scrolls it up until it is hittable (at most `maxSwipes` times), then taps it.
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Element not found: \(element)")
         var swipes = 0
         while !element.isHittable, swipes < Self.maxSwipes {
             app.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(element.isHittable, "Élément non touchable après \(swipes) défilements : \(element)")
+        XCTAssertTrue(element.isHittable, "Element not hittable after \(swipes) swipes: \(element)")
         element.tap()
     }
 }

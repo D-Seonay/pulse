@@ -131,70 +131,70 @@ struct TodayPreviewHost: View {
     }
 }
 
-#Preview("Bonne nuit, lundi Push") {
+#Preview("Good night, Monday Push") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Bonne nuit, accessibilité 3") {
+#Preview("Good night, accessibility 3") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .optimal)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Charge 1,12, zone optimale") {
+#Preview("Load 1.12, optimal zone") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .optimal)
 }
 
-#Preview("Charge 1,7, risque de blessure") {
+#Preview("Load 1.7, injury risk") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .risk)
 }
 
-#Preview("Mauvaise nuit, Push allégé") {
+#Preview("Bad night, lightened Push") {
     TodayPreviewHost(scenario: .badNight, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Surmenage, mobilité ou repos") {
+#Preview("Overreaching, mobility or rest") {
     TodayPreviewHost(scenario: .threeNights, now: TodayPreviewSupport.date(day: 2, hour: 8), seeded: TodayPreviewSupport.overreached)
 }
 
-#Preview("Repos sous 65") {
+#Preview("Rest below 65") {
     TodayPreviewHost(scenario: .badNight, now: TodayPreviewSupport.date(day: 3, hour: 8))
 }
 
-#Preview("Fractionné en fatigue") {
+#Preview("Intervals under fatigue") {
     TodayPreviewHost(scenario: .badNight, now: TodayPreviewSupport.date(day: 5, hour: 8), templateID: "runner-strength")
 }
 
-#Preview("Sans VFC") {
+#Preview("No HRV") {
     TodayPreviewHost(scenario: .missingHRV, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Check-in (trois nuits)") {
+#Preview("Check-in (three nights)") {
     TodayPreviewHost(scenario: .threeNights, now: TodayPreviewSupport.date(day: 2, hour: 8))
 }
 
-#Preview("Check-in, accessibilité 3") {
+#Preview("Check-in, accessibility 3") {
     TodayPreviewHost(scenario: .threeNights, now: TodayPreviewSupport.date(day: 2, hour: 8))
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Charge 1,7, accessibilité 3") {
+#Preview("Load 1.7, accessibility 3") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), load: .risk)
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Jour de repos") {
+#Preview("Rest day") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 3, hour: 8))
 }
 
-#Preview("Jour de course") {
+#Preview("Run day") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), templateID: "runner-strength")
 }
 
-#Preview("Sans programme") {
+#Preview("No program") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 8), templateID: nil)
 }
 
-#Preview("Avant 4 h") {
+#Preview("Before 4 a.m.") {
     TodayPreviewHost(scenario: .goodNight, now: TodayPreviewSupport.date(day: 2, hour: 3))
 }
 #endif

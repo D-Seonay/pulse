@@ -39,7 +39,7 @@ public final class StoredRunDraft {
 
     /// The header (chunked format) or the whole draft (format from before V9); `nil` if it can no longer be read.
     func decodedPayload() -> RunDraft? {
-        payload.flatMap { data in logger.attempt("Brouillon de course illisible") { try JSONDecoder().decode(RunDraft.self, from: data) } }
+        payload.flatMap { data in logger.attempt("Run draft unreadable") { try JSONDecoder().decode(RunDraft.self, from: data) } }
     }
 }
 

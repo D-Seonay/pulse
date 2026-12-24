@@ -80,7 +80,7 @@ import Testing
             let result = try result(on: day, nights: 100, cycle: context(flow, on: day))
             #expect(result.insight?.cycle == CycleInsight(phase: .luteal, hrvComparedToCycles: true,
                                                           restingHeartRateComparedToCycles: true))
-            #expect(result.insight?.hrvBaselineNights == 26, "Les deux dernières phases lutéales, 13 nuits chacune")
+            #expect(result.insight?.hrvBaselineNights == 26, "The last two luteal phases, 13 nights each")
             #expect(restingBaseline(result) == 56)
         }
     }
@@ -119,12 +119,12 @@ import Testing
             let day = TestCalendar.shift(currentStart, by: cycleDay - 1)
             let estimate = try #require(CycleEstimator.estimate(flowDays: flow, on: day, calendar: TestCalendar.paris))
             let cycle = try #require(estimate.context)
-            #expect(cycle.phase == .luteal, "Jour \(cycleDay)")
+            #expect(cycle.phase == .luteal, "Day \(cycleDay)")
             #expect(cycle.previousLutealPhases.count == 2)
-            #expect(RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: TestCalendar.paris).count == 1, "Jour \(cycleDay)")
+            #expect(RecoveryCalculator.lutealBaselinePhases(of: cycle, calendar: TestCalendar.paris).count == 1, "Day \(cycleDay)")
             let result = try result(on: day, nights: 110, cycle: cycle)
-            #expect(result.insight?.cycle?.hrvComparedToCycles == false, "Jour \(cycleDay)")
-            #expect(result.insight?.cycle?.restingHeartRateComparedToCycles == false, "Jour \(cycleDay)")
+            #expect(result.insight?.cycle?.hrvComparedToCycles == false, "Day \(cycleDay)")
+            #expect(result.insight?.cycle?.restingHeartRateComparedToCycles == false, "Day \(cycleDay)")
         }
     }
 }

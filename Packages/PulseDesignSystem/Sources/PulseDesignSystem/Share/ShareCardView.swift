@@ -381,20 +381,20 @@ extension ShareCardContent {
     ShareCardView(content: .previewRecord, format: .story)
 }
 
-#Preview("Nuit, story") {
+#Preview("Night, story") {
     ShareCardView(content: .previewNight, format: .story)
 }
 
-#Preview("Séance, story") {
+#Preview("Session, story") {
     ShareCardView(content: .previewSession, format: .story)
 }
 
-#Preview("Sticker, séance") {
+#Preview("Sticker, session") {
     ShareCardView(content: .previewSession, format: .story, isSticker: true)
         .background(Color.gray)
 }
 
-#Preview("Course, publication") {
+#Preview("Run, post") {
     ShareCardView(content: .previewRun, format: .post)
 }
 #endif

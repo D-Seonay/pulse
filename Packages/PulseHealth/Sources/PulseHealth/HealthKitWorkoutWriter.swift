@@ -36,7 +36,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         do {
             try await store.requestAuthorization(toShare: Self.shared, read: [])
         } catch {
-            logger.failure("Demande d'écriture Apple Santé en échec", error)
+            logger.failure("Apple Health write request failed", error)
         }
         return await writeAccess()
     }
@@ -73,7 +73,7 @@ public final class HealthKitWorkoutWriter: WorkoutHealthWriting, HealthErasing, 
         do {
             return try await descriptor.result(for: store).first?.uuid
         } catch {
-            logger.failure("Lecture de la séance déjà écrite en échec", error)
+            logger.failure("Reading the session already written failed", error)
             return nil
         }
     }

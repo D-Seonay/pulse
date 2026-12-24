@@ -88,7 +88,7 @@ public struct DotScale: View {
     }
 }
 
-#Preview("Échelle en points") {
+#Preview("Dot scale") {
     let labels = [DotScaleLabel(index: 0, text: "20"), DotScaleLabel(index: 10, text: "40"), DotScaleLabel(index: 20, text: "60"),
                   DotScaleLabel(index: 30, text: "80 ans")]
     VStack(spacing: 28) {

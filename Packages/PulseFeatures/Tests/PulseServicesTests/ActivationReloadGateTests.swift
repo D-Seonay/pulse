@@ -27,7 +27,7 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     #expect((activate(&gate, at: at(9, 0)) as Bool))
     gate.noteSave()
     let started = gate.beginRequestedReload()
-    #expect(started, "Elle part même sans échéance")
+    #expect(started, "It starts even without a deadline")
     gate.noteSave()
     gate.endReload(at: at(9, 1))
     #expect(!(activate(&gate, at: at(9, 2)) as Bool))
@@ -38,7 +38,7 @@ private func activate(_ gate: inout ActivationReloadGate, at date: Date) -> Bool
     var gate = ActivationReloadGate()
     let activation = gate.beginReload(at: at(9, 0), calendar: paris)
     let requested = gate.beginRequestedReload()
-    #expect(activation && !requested, "La relecture en cours garde la porte")
+    #expect(activation && !requested, "The reload in progress keeps the gate")
     gate.endReload(at: at(9, 0))
     #expect(!gate.isReloading)
 }

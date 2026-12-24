@@ -32,12 +32,12 @@ final class AccessibilityAuditUITests: XCTestCase {
 
         // Today: the score dial is shown once onboarding is done.
         XCTAssertTrue(app.staticTexts["today.score"].waitForExistence(timeout: 15))
-        try audit(app, screen: "Aujourd'hui")
+        try audit(app, screen: "Today")
 
         // Session (the tab that trains): the « Séance libre » entry is also used further down.
         openTab("Séance", in: app)
         XCTAssertTrue(app.buttons["train.free"].waitForExistence(timeout: 10))
-        try audit(app, screen: "Séance")
+        try audit(app, screen: "Train")
 
         openTab("Planning", in: app)
         XCTAssertTrue(app.buttons["planning.today.start"].waitForExistence(timeout: 10)
@@ -52,18 +52,18 @@ final class AccessibilityAuditUITests: XCTestCase {
         openTab("Profil", in: app)
         // The profile header (`profile.screen`): specific to the Profile tab.
         XCTAssertTrue(app.descendants(matching: .any)["profile.screen"].waitForExistence(timeout: 10))
-        try audit(app, screen: "Profil")
+        try audit(app, screen: "Profile")
 
         // Free session: the live session screen, then the recap after « Terminer ».
         openTab("Séance", in: app)
         tapWhenHittable(app.buttons["train.free"], in: app)
         XCTAssertTrue(app.buttons["live.finish"].waitForExistence(timeout: 15))
-        try audit(app, screen: "Séance en direct")
+        try audit(app, screen: "Live session")
 
         // A free session has no planned set: « Terminer » leads straight to the recap, without confirmation.
         tapWhenHittable(app.buttons["live.finish"], in: app)
         XCTAssertTrue(app.buttons["recap.later"].waitForExistence(timeout: 15))
-        try audit(app, screen: "Récap de séance")
+        try audit(app, screen: "Session recap")
     }
 
     // MARK: Flow
@@ -92,7 +92,7 @@ final class AccessibilityAuditUITests: XCTestCase {
     /// Runs all audit types on the displayed screen, and names the screen in the failure message.
     @MainActor
     private func audit(_ app: XCUIApplication, screen: String) throws {
-        try XCTContext.runActivity(named: "Audit d'accessibilité : \(screen)") { _ in
+        try XCTContext.runActivity(named: "Accessibility audit: \(screen)") { _ in
             try app.performAccessibilityAudit { issue in
                 // The only discrepancy dropped: a contrast defect on a decorative element, that is, one with no text or action
                 // (image or container without a label), like the « Argentique » dot halftone (`HalftoneField`, hidden from
@@ -110,13 +110,13 @@ final class AccessibilityAuditUITests: XCTestCase {
     /// hittable, at most `maxSwipes` times, before tapping it.
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Element not found: \(element)")
         var swipes = 0
         while !element.isHittable, swipes < Self.maxSwipes {
             app.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(element.isHittable, "Élément non touchable après \(swipes) défilements : \(element)")
+        XCTAssertTrue(element.isHittable, "Element not hittable after \(swipes) swipes: \(element)")
         element.tap()
     }
 }

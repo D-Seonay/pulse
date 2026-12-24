@@ -42,20 +42,20 @@ enum SupplementsPreviewSupport {
     }
 }
 
-#Preview("Compléments") {
+#Preview("Supplements") {
     NavigationStack {
         SupplementsView(model: SupplementsPreviewSupport.model())
     }
 }
 
-#Preview("Compléments, très grand texte") {
+#Preview("Supplements, very large text") {
     NavigationStack {
         SupplementsView(model: SupplementsPreviewSupport.model())
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Fiche d'un complément") {
+#Preview("Supplement detail") {
     @Previewable @State var model = SupplementsPreviewSupport.model()
     NavigationStack {
         if let creatine = model.overview.supplements.first {
@@ -65,14 +65,14 @@ enum SupplementsPreviewSupport {
     .task { await model.load() }
 }
 
-#Preview("Nouveau complément, très grand texte") {
+#Preview("New supplement, very large text") {
     NavigationStack {
         SupplementFormView(model: SupplementsPreviewSupport.model(), editing: nil)
     }
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Carte de l'accueil, très grand texte") {
+#Preview("Today card, very large text") {
     let model = SupplementsPreviewSupport.model()
     SupplementsCard(model: model) {}
         .padding()
@@ -80,7 +80,7 @@ enum SupplementsPreviewSupport {
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Carte de l'accueil") {
+#Preview("Today card") {
     let model = SupplementsPreviewSupport.model()
     SupplementsCard(model: model) {}
         .padding()

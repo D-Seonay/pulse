@@ -16,7 +16,7 @@ struct TodayModelStartWithoutCheckInTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
         #expect(model.canStartWithoutCheckIn)
@@ -40,7 +40,7 @@ struct TodayModelStartWithoutCheckInTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .needsCheckIn = model.score else {
-            Issue.record("Un check-in était attendu, obtenu \(String(describing: model.score))")
+            Issue.record("A check-in was expected, got \(String(describing: model.score))")
             return
         }
         #expect(!model.canStartWithoutCheckIn)

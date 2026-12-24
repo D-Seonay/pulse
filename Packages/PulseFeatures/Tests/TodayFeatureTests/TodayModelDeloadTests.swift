@@ -42,7 +42,7 @@ struct TodayModelDeloadTests {
         await model.decideDeload(true)
         #expect(model.deloadOffer == nil)
         guard case .strength(let card) = model.card else {
-            Issue.record("Une carte de musculation était attendue, obtenu \(model.card)")
+            Issue.record("A strength card was expected, got \(model.card)")
             return
         }
         #expect(card.badge == .deload && card.title == "Push, décharge")
@@ -77,7 +77,7 @@ struct TodayModelDeloadTests {
         let model = fixture.makeModel()
         await model.refresh()
         guard case .ratio(let value, _, _, _) = model.load else {
-            Issue.record("Un ratio était attendu, obtenu \(model.load)")
+            Issue.record("A ratio was expected, got \(model.load)")
             return
         }
         #expect(value == 1)
@@ -98,9 +98,9 @@ struct TodayModelDeloadTests {
         await model.refresh()
         #expect(model.deloadOffer == nil)
         guard case .ratio(let value, _, _, _) = model.load else {
-            Issue.record("Un ratio était attendu, obtenu \(model.load)")
+            Issue.record("A ratio was expected, got \(model.load)")
             return
         }
-        #expect(value > 1.5, "Le ratio reste affiché")
+        #expect(value > 1.5, "The ratio stays displayed")
     }
 }

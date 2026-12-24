@@ -66,18 +66,18 @@ extension PulseRunAttributes.ContentState {
     }
 }
 
-#Preview("Verrouillé, accessibilité 3") {
+#Preview("Lock Screen, accessibility 3") {
     RunLockScreenView(state: RunActivityModel(sessionID: UUID(), content: .paused))
         .background(PulsePalette.liveBackground)
         .environment(\.dynamicTypeSize, .accessibility3)
 }
 
-#Preview("Verrouillé, interrompue") {
+#Preview("Lock Screen, interrupted") {
     RunLockScreenView(state: RunActivityModel(sessionID: UUID(), content: .running, isStale: true))
         .background(PulsePalette.liveBackground)
 }
 
-#Preview("Verrouillé", as: .content, using: PulseRunAttributes.preview) {
+#Preview("Lock Screen", as: .content, using: PulseRunAttributes.preview) {
     RunLiveActivity()
 } contentStates: {
     PulseRunAttributes.ContentState.running
@@ -92,14 +92,14 @@ extension PulseRunAttributes.ContentState {
     PulseRunAttributes.ContentState.paused
 }
 
-#Preview("Étendue", as: .dynamicIsland(.expanded), using: PulseRunAttributes.preview) {
+#Preview("Expanded", as: .dynamicIsland(.expanded), using: PulseRunAttributes.preview) {
     RunLiveActivity()
 } contentStates: {
     PulseRunAttributes.ContentState.running
     PulseRunAttributes.ContentState.paused
 }
 
-#Preview("Minimale", as: .dynamicIsland(.minimal), using: PulseRunAttributes.preview) {
+#Preview("Minimal", as: .dynamicIsland(.minimal), using: PulseRunAttributes.preview) {
     RunLiveActivity()
 } contentStates: {
     PulseRunAttributes.ContentState.running

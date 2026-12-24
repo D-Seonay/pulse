@@ -335,7 +335,7 @@ struct WeekPreviewLegend: View {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .program))
 }
 
-#Preview("Programme, accessibilité XL") {
+#Preview("Program, accessibility XL") {
     OnboardingFlowView(model: OnboardingPreviewSupport.model(step: .program))
         .dynamicTypeSize(.accessibility3)
 }

@@ -102,7 +102,7 @@ struct NextWorkoutWidgetSmallViewBody: View {
     }
 }
 
-#Preview("Petit Prochaine séance Widget") {
+#Preview("Small Next session Widget") {
     NextWorkoutWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .padding(16)
         .frame(width: 158, height: 158)
@@ -111,7 +111,7 @@ struct NextWorkoutWidgetSmallViewBody: View {
         .background(PulsePalette.background)
 }
 
-#Preview("Petit Prochaine séance Widget, monochrome") {
+#Preview("Small Next session Widget, monochrome") {
     NextWorkoutWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .environment(\.pulseMonochrome, true)
         .padding(16)
@@ -120,7 +120,7 @@ struct NextWorkoutWidgetSmallViewBody: View {
         .environment(\.colorScheme, .dark)
 }
 
-#Preview("Petit Prochaine séance Widget, accessibilité 3") {
+#Preview("Small Next session Widget, accessibility 3") {
     NextWorkoutWidgetSmallView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .padding(16)

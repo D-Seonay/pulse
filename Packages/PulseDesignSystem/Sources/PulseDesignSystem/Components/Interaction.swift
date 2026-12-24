@@ -303,7 +303,7 @@ private struct DockedActionBar<Content: View>: View {
     }
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     VStack(alignment: .leading, spacing: 14) {
         PulseSectionHeader("Mes routines") {
             Button("Mon programme") {}.buttonStyle(PillButtonStyle())
@@ -317,7 +317,7 @@ private struct DockedActionBar<Content: View>: View {
     .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Composants d'interaction") {
+#Preview("Interaction components") {
     ScrollView {
         VStack(alignment: .leading, spacing: 14) {
             PulseSectionHeader("Mes routines") {

@@ -357,6 +357,6 @@ struct WorkoutHistorySourceDuplicatesTests {
         try await workouts.save(session("garmin", note: "Jambes lourdes"))
         await source.set(alwaysFullRead: true)
         await history.refresh(now: now)
-        #expect(try await imported() == ["garmin"], "La séance annotée reste, son double sans saisie part")
+        #expect(try await imported() == ["garmin"], "The annotated session stays, its duplicate without input goes")
     }
 }

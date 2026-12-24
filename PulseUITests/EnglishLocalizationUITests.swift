@@ -46,14 +46,14 @@ final class EnglishLocalizationUITests: XCTestCase {
 
         for tab in Self.tabs {
             let button = app.tabBars.buttons[tab.name]
-            XCTAssertTrue(button.waitForExistence(timeout: 15), "Onglet anglais introuvable : \(tab.name)")
+            XCTAssertTrue(button.waitForExistence(timeout: 15), "English tab not found: \(tab.name)")
             guard button.exists else { continue }
             button.tap()
             _ = app.descendants(matching: .any)[tab.screen].waitForExistence(timeout: 10)
             var seen: Set<String> = []
             for swipe in 0...Self.maxSwipes {
                 for label in visibleTexts(in: app) where seen.insert(label).inserted {
-                    XCTAssertFalse(looksFrench(label), "Texte français dans l'onglet \(tab.name) : « \(label) »")
+                    XCTAssertFalse(looksFrench(label), "French text in the \(tab.name) tab: « \(label) »")
                 }
                 guard swipe < Self.maxSwipes else { break }
                 app.swipeUp()

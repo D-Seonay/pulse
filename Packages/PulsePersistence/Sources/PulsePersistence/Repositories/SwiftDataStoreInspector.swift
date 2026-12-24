@@ -24,7 +24,7 @@ public struct SwiftDataStoreInspector: StoreInspector {
         do {
             status = try await CKContainer(identifier: PersistenceStack.cloudContainerIdentifier).accountStatus()
         } catch {
-            logger.failure("État du compte iCloud illisible", error)
+            logger.failure("iCloud account status unreadable", error)
             status = nil
         }
         switch status {

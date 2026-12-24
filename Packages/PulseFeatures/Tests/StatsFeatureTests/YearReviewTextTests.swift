@@ -88,7 +88,7 @@ struct YearReviewTextTests {
         let closing = YearReviewShare.content(.closing, review: full, calendar: calendar)
         #expect(closing.metrics.count == 4)
         guard case .yearGrid(let weeks, let highlighted) = closing.visual else {
-            Issue.record("La page de fin montre la grille de l'année")
+            Issue.record("The closing page shows the year's grid")
             return
         }
         #expect(weeks.count == full.regularity.weeks.count)

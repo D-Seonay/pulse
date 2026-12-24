@@ -20,7 +20,7 @@ public struct RecoveryWidgetCircularView: View {
     }
 }
 
-#Preview("Score du jour") {
+#Preview("Today's score") {
     RecoveryWidgetCircularView(content: .sample(at: Date(timeIntervalSinceReferenceDate: 0), calendar: Calendar(identifier: .gregorian)))
         .frame(width: 76, height: 76)
         .background(.white.opacity(0.18), in: Circle())
@@ -29,7 +29,7 @@ public struct RecoveryWidgetCircularView: View {
         .background(.black)
 }
 
-#Preview("Pas encore prêt") {
+#Preview("Not ready yet") {
     RecoveryWidgetCircularView(content: .make(snapshot: nil, at: Date(timeIntervalSinceReferenceDate: 0),
                                               calendar: Calendar(identifier: .gregorian)))
         .frame(width: 76, height: 76)

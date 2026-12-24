@@ -30,7 +30,7 @@ struct BlockScheduleTests {
                                                      calendar: calendar))
         #expect(sixth.isPlannedDeload)
         #expect(BlockSchedule.today(block: block, profile: nil, now: TestClock.date("2026-12-14T08:00"), calendar: calendar) == nil,
-                "Le bloc fini ne recommence pas")
+                "The finished block does not start again")
         #expect(BlockSchedule.today(block: nil, profile: nil, now: TestClock.date("2026-11-18T10:00"), calendar: calendar) == nil)
     }
 
@@ -76,9 +76,9 @@ struct BlockScheduleTests {
                                      ("2026-12-04T08:00", false), ("2026-12-05T08:00", false), ("2026-11-27T08:00", false)] {
             let early = profile(accepted: accepted)
             let today = try #require(BlockSchedule.today(block: block, profile: early, now: now, calendar: calendar))
-            #expect(today.plannedDeloadSkipped == replaces, "Acceptée le \(accepted)")
+            #expect(today.plannedDeloadSkipped == replaces, "Accepted on \(accepted)")
             #expect(Deload.status(profile: early, block: block, now: now, calendar: calendar).isActive == !replaces,
-                    "Acceptée le \(accepted)")
+                    "Accepted on \(accepted)")
         }
     }
 

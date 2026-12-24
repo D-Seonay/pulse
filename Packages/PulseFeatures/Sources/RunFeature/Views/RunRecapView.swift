@@ -193,12 +193,12 @@ struct RunRecapView: View {
 }
 
 #if DEBUG
-#Preview("Récap") {
+#Preview("Recap") {
     @Previewable @State var coordinator = RunPreviewSupport.recapCoordinator()
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Récap, accessibilité 3") {
+#Preview("Recap, accessibility 3") {
     @Previewable @State var coordinator = RunPreviewSupport.recapCoordinator()
     RunFlowView(model: coordinator.model())
         .dynamicTypeSize(.accessibility3)

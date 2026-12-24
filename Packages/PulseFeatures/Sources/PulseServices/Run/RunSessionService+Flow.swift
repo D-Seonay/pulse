@@ -76,7 +76,7 @@ extension RunSessionService {
         let lostSignal = event == .unavailable && active.gps != .searching
         if lostSignal {
             active.gps = .searching
-            logger.notice("Course : position indisponible, retour en recherche du signal")
+            logger.notice("Run: location unavailable, back to searching for the signal")
         }
         var effects: RunEffects?
         if becomesStationary, !active.isPaused {
@@ -161,7 +161,7 @@ extension RunSessionService {
     /// without promising the distance will come back. A point received resets the restart count to zero.
     func handlePointsEnded(for sessionID: UUID?) {
         guard var active = run, active.sessionID == sessionID else { return }
-        logger.error("Course : flux de localisation terminé avant la fin de la course")
+        logger.error("Run: location stream ended before the end of the run")
         active.isStationary = false
         active.gps = .searching
         let attempt = active.locationRestarts
@@ -169,7 +169,7 @@ extension RunSessionService {
         active.locationRestarts += 1
         if delay == nil {
             active.positionUnavailable = true
-            logger.error("Course : localisation non relancée, la course continue au temps")
+            logger.error("Run: location not restarted, the run continues on time alone")
         }
         run = active
         publish()
@@ -211,7 +211,7 @@ extension RunSessionService {
         guard var active = run, !active.isPaused else { return }
         let date = now()
         let lostSignal = active.dropSignalIfSilent(at: date)
-        if lostSignal { logger.notice("Course : plus de point GPS, retour en recherche du signal") }
+        if lostSignal { logger.notice("Run: no more GPS points, back to searching for the signal") }
         var effects = RunEffects(generation: active.generation)
         let events = active.intervalEvents(at: date)
         if !events.isEmpty, preferences.announcesKilometres { effects.texts = events.map(spokenText) }

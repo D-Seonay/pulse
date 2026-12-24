@@ -93,7 +93,7 @@ import Testing
     @Test func twentyRecordedMinutesLeaveTheSleepFactorOut() throws {
         guard case .measured(let partial) = calculator.compute(day: day, today: today(asleep: 20), history: history()),
               case .measured(let none) = calculator.compute(day: day, today: today(asleep: nil), history: history()) else {
-            Issue.record("score mesuré attendu")
+            Issue.record("measured score expected")
             return
         }
         #expect(partial.missing == [.sleep])
@@ -106,7 +106,7 @@ import Testing
     @Test func theThresholdIsThreeHours() throws {
         guard case .measured(let below) = calculator.compute(day: day, today: today(asleep: 179), history: history()),
               case .measured(let atThreshold) = calculator.compute(day: day, today: today(asleep: 180), history: history()) else {
-            Issue.record("score mesuré attendu")
+            Issue.record("measured score expected")
             return
         }
         #expect(below.missing == [.sleep])

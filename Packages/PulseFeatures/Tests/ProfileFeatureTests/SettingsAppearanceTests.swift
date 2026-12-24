@@ -12,7 +12,7 @@ extension SettingsModelTests {
         let saved = SavedProfiles()
         let model = SettingsModel(environment: environment()) { saved.profiles.append($0) }
         await model.load()
-        #expect(model.profile?.appearance == .light, "Un profil d'avant le réglage reste sur papier")
+        #expect(model.profile?.appearance == .light, "A profile from before the setting stays on paper")
 
         await model.update { $0.appearance = .dark }
         await model.update { $0.appearance = .system }

@@ -47,7 +47,7 @@ extension AppDependencies {
         do {
             try await seeder.seed(seed)
         } catch {
-            fatalError("Impossible de créer les données de départ du test : \(error)")
+            fatalError("Cannot create the test's seed data: \(error)")
         }
     }
 }

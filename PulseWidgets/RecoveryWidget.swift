@@ -56,19 +56,19 @@ private struct RecoveryWidgetEntryView: View {
     }
 }
 
-#Preview("Petit", as: .systemSmall) {
+#Preview("Small", as: .systemSmall) {
     RecoveryWidget()
 } timeline: {
     RecoveryEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("Circulaire", as: .accessoryCircular) {
+#Preview("Circular", as: .accessoryCircular) {
     RecoveryWidget()
 } timeline: {
     RecoveryEntry(date: .now, content: .sample(at: .now, calendar: .current))
 }
 
-#Preview("En ligne", as: .accessoryInline) {
+#Preview("Inline", as: .accessoryInline) {
     RecoveryWidget()
 } timeline: {
     RecoveryEntry(date: .now, content: .sample(at: .now, calendar: .current))

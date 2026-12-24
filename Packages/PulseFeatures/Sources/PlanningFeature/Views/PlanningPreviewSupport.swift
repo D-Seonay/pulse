@@ -158,25 +158,25 @@ private struct ActivityPreviewHost: View {
     PlanningPreviewHost()
 }
 
-#Preview("Planning, accessibilité XL") {
+#Preview("Planning, accessibility XL") {
     PlanningPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Mois et régularité") {
+#Preview("Month and regularity") {
     MonthPreviewHost()
 }
 
-#Preview("Mois et régularité, accessibilité XL") {
+#Preview("Month and regularity, accessibility XL") {
     MonthPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Détail d'une course") {
+#Preview("Run detail") {
     ActivityPreviewHost()
 }
 
-#Preview("Détail d'une course, accessibilité XL") {
+#Preview("Run detail, accessibility XL") {
     ActivityPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

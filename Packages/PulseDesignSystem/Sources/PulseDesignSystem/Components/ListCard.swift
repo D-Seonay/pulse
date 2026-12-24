@@ -50,7 +50,7 @@ public extension View {
     }
 }
 
-#Preview("Carte de lignes") {
+#Preview("Card of rows") {
     PulseListCard {
         Text("Bibliothèque d'exercices").font(.headline).pulseListRow()
         Text("Historique").font(.headline).pulseListRow(tinted: true)

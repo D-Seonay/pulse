@@ -125,7 +125,7 @@ private struct WeekdayToggleRowPreview: View {
     WeekdayToggleRowPreview()
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     WeekdayToggleRowPreview()
         .dynamicTypeSize(.accessibility3)
 }

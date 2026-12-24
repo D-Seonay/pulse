@@ -52,20 +52,20 @@ private struct FinishFlowPreviewHost: View {
     }
 }
 
-#Preview("Récap") {
+#Preview("Recap") {
     RecapPreviewHost()
 }
 
-#Preview("Récap, accessibilité XL") {
+#Preview("Recap, accessibility XL") {
     RecapPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Terminer") {
+#Preview("Finish") {
     FinishFlowPreviewHost()
 }
 
-#Preview("Terminer, accessibilité XL") {
+#Preview("Finish, accessibility XL") {
     FinishFlowPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }

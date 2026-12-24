@@ -85,15 +85,15 @@ final class LiveSessionResumeUITests: XCTestCase {
         waitUntilValidated(firstCheck)
 
         let ring = app.buttons["live.rest.ring"]
-        XCTAssertTrue(ring.waitForExistence(timeout: 5), "Pas de bandeau de repos après la validation")
+        XCTAssertTrue(ring.waitForExistence(timeout: 5), "No rest banner after the validation")
         ring.tap()
         let skip = app.buttons["live.restFull.skip"]
-        XCTAssertTrue(skip.waitForExistence(timeout: 5), "Le plein écran ne s'est pas ouvert")
+        XCTAssertTrue(skip.waitForExistence(timeout: 5), "The full screen did not open")
         XCTAssertTrue(app.buttons["live.restFull.close"].exists)
         skip.tap()
 
-        XCTAssertTrue(skip.waitForNonExistence(timeout: 5), "Le plein écran reste ouvert après « Passer »")
-        XCTAssertTrue(ring.waitForNonExistence(timeout: 5), "Le repos continue après « Passer »")
+        XCTAssertTrue(skip.waitForNonExistence(timeout: 5), "The full screen stays open after « Passer »")
+        XCTAssertTrue(ring.waitForNonExistence(timeout: 5), "The rest continues after « Passer »")
         XCTAssertTrue(app.buttons["live.exercise.0.set.1.check"].waitForExistence(timeout: 5))
     }
 
@@ -108,7 +108,7 @@ final class LiveSessionResumeUITests: XCTestCase {
         let close = app.buttons["Fermer le clavier"]
         XCTAssertTrue(close.waitForExistence(timeout: 5))
         close.tap()
-        XCTAssertTrue(app.buttons["live.key.next"].waitForNonExistence(timeout: 5), "Le clavier reste ouvert")
+        XCTAssertTrue(app.buttons["live.key.next"].waitForNonExistence(timeout: 5), "The keyboard stays open")
     }
 
     @MainActor
@@ -119,7 +119,7 @@ final class LiveSessionResumeUITests: XCTestCase {
     @MainActor
     private func tapKey(_ name: String, in app: XCUIApplication) {
         let key = app.buttons["live.key.\(name)"]
-        XCTAssertTrue(key.waitForExistence(timeout: 5), "Touche introuvable : \(name)")
+        XCTAssertTrue(key.waitForExistence(timeout: 5), "Key not found: \(name)")
         key.tap()
     }
 
@@ -136,13 +136,13 @@ final class LiveSessionResumeUITests: XCTestCase {
     /// Waits for the element, scrolls it up until it is hittable (at most `maxSwipes` times), then taps it.
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Element not found: \(element)")
         var swipes = 0
         while !element.isHittable, swipes < Self.maxSwipes {
             app.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(element.isHittable, "Élément non touchable après \(swipes) défilements : \(element)")
+        XCTAssertTrue(element.isHittable, "Element not hittable after \(swipes) swipes: \(element)")
         element.tap()
     }
 }

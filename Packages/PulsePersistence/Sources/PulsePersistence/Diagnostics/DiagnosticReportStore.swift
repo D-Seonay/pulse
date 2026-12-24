@@ -90,7 +90,7 @@ public actor DiagnosticReportStore {
             do {
                 try FileManager.default.removeItem(at: url)
             } catch {
-                logger.failure("Rapport de diagnostic non supprimé", error)
+                logger.failure("Diagnostic report not deleted", error)
             }
         }
     }

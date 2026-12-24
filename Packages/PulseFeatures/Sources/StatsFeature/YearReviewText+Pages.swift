@@ -82,8 +82,8 @@ extension YearReviewText {
         if volume.tonnageKg > 0 {
             // « 412,3 t soulevées », « 850 kg soulevés »: the agreement follows the unit.
             let inTonnes = PulseUnits.current.weightUnit == .kg && volume.tonnageKg >= 1_000
-            let label = inTonnes ? String(localized: "soulevées", bundle: .module, comment: "Des tonnes soulevées")
-                : String(localized: "soulevés", bundle: .module, comment: "Des kilos ou des livres soulevés")
+            let label = inTonnes ? String(localized: "soulevées", bundle: .module, comment: "Tonnes lifted")
+                : String(localized: "soulevés", bundle: .module, comment: "Kilos or pounds lifted")
             lines.append(Line(value: tonnage(kilograms: volume.tonnageKg), label: label))
         }
         if volume.runMeters > 0 {

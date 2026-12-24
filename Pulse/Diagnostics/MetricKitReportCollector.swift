@@ -37,7 +37,7 @@ final class MetricKitReportCollector: NSObject, MXMetricManagerSubscriber, Senda
                 do {
                     _ = try await store.save(json)
                 } catch {
-                    logger.failure("Rapport MetricKit non enregistré", error)
+                    logger.failure("MetricKit report not saved", error)
                 }
             }
             background.end()

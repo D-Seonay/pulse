@@ -344,19 +344,19 @@ private struct CategoriesCard: View {
 }
 
 #if DEBUG
-#Preview("Biométrie, 30 jours") {
+#Preview("Biometrics, 30 days") {
     StatsSectionPreview(period: .month) { snapshot, window in BiometrySection(biometry: snapshot.biometry, window: window) }
 }
 
-#Preview("Biométrie, 1 an") {
+#Preview("Biometrics, 1 year") {
     StatsSectionPreview(period: .year) { snapshot, window in BiometrySection(biometry: snapshot.biometry, window: window) }
 }
 
-#Preview("Biométrie, sans historique") {
+#Preview("Biometrics, no history") {
     StatsSectionPreview(withHistory: false) { snapshot, window in BiometrySection(biometry: snapshot.biometry, window: window) }
 }
 
-#Preview("Biométrie, accessibilité 3") {
+#Preview("Biometrics, accessibility 3") {
     StatsSectionPreview(period: .month) { snapshot, window in BiometrySection(biometry: snapshot.biometry, window: window) }
         .dynamicTypeSize(.accessibility3)
 }

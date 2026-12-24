@@ -238,11 +238,11 @@ private struct AddSheetPreview: View {
     }
 }
 
-#Preview("Ajout d'une photo de corps") {
+#Preview("Adding a body photo") {
     AddSheetPreview()
 }
 
-#Preview("Ajout d'une photo de corps, accessibilité 3") {
+#Preview("Adding a body photo, accessibility 3") {
     AddSheetPreview()
         .dynamicTypeSize(.accessibility3)
 }

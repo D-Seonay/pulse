@@ -64,9 +64,9 @@ public final class HealthKitBackgroundDelivery: @unchecked Sendable {
             // logged (#216), otherwise nothing would say why the morning score no longer arrives with the app closed.
             store.enableBackgroundDelivery(for: type, frequency: .immediate) { enabled, error in
                 if let error {
-                    logger.failure("Livraison Apple Santé en arrière-plan non activée", error)
+                    logger.failure("Apple Health background delivery not enabled", error)
                 } else if !enabled {
-                    logger.notice("Livraison Apple Santé en arrière-plan refusée")
+                    logger.notice("Apple Health background delivery refused")
                 }
             }
             return query

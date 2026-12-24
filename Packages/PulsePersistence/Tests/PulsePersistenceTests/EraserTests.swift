@@ -119,7 +119,7 @@ private struct EraseFixture {
         guard case .delete(let deletion) = change else { return nil }
         return deletion.changedPersistentIdentifier.entityName
     }
-    #expect(syncedCount == 34, "jeu d'exemple : 34 enregistrements synchronisés sur les 17 tables")
+    #expect(syncedCount == 34, "sample set: 34 synced records across the 17 tables")
     #expect(deletes.filter { syncedEntities.contains($0) }.count == syncedCount)
 }
 

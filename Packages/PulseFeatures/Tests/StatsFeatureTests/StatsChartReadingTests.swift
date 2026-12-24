@@ -27,8 +27,8 @@ struct StatsChartReadingTests {
         }
         #expect(nearest(Self.day(10, hour: 20)) == 10)
         #expect(nearest(Self.day(11, hour: 6)) == 12)
-        #expect(nearest(Self.day(1)) == 10, "Avant le premier point, le premier")
-        #expect(nearest(Self.day(30)) == 15, "Après le dernier, le dernier")
+        #expect(nearest(Self.day(1)) == 10, "Before the first point, the first one")
+        #expect(nearest(Self.day(30)) == 15, "After the last one, the last one")
         #expect(StatsChartReadings.nearest([StatsPoint](), to: Self.day(1), unit: nil, calendar: Self.calendar, at: \.date) == nil)
     }
 
@@ -62,7 +62,7 @@ struct StatsChartReadingTests {
         #expect(week.title == "Semaine du 9 nov.")
         #expect(week.lines == ["Musculation 2\u{202F}140", "Course 650"])
         #expect(week.spoken == "Semaine du 9 novembre, Musculation 2\u{202F}140, Course 650")
-        #expect(week.date > Self.day(12) && week.date < Self.day(14), "La règle tombe au milieu de la semaine")
+        #expect(week.date > Self.day(12) && week.date < Self.day(14), "The rule mark lands in the middle of the week")
         let empty = try #require(StatsChartReadings.load(bars, at: Self.day(18), bucket: .week, calendar: Self.calendar))
         #expect(empty.lines == ["Aucune charge"])
         let daily = try #require(StatsChartReadings.load(bars, at: Self.day(9, hour: 10), bucket: .day, calendar: Self.calendar))

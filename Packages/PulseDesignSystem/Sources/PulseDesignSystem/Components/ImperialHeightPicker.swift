@@ -122,7 +122,7 @@ private extension View {
 }
 
 #if DEBUG
-#Preview("Taille en pieds et pouces") {
+#Preview("Height in feet and inches") {
     VStack(alignment: .leading, spacing: 16) {
         ImperialHeightPicker(title: "Taille", centimeters: 180) { _ in }
         ImperialHeightPicker(title: "Taille", centimeters: nil) { _ in }

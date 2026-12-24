@@ -10,7 +10,7 @@ extension HealthKitReader: HealthFitnessSource {
         do {
             return try await store.statusForAuthorizationRequest(toShare: [], read: [HKQuantityType(.vo2Max)]) == .shouldRequest
         } catch {
-            logger.failure("État de la demande d'accès à la VO2 max illisible", error)
+            logger.failure("Status of the VO2 max access request unreadable", error)
             return false
         }
     }

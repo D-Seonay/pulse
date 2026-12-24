@@ -78,7 +78,7 @@ public actor BodyPhotoService {
             do {
                 try await store.delete(photoID: replacing)
             } catch {
-                logger.failure("Ancienne photo de corps non supprimée", error)
+                logger.failure("Old body photo not deleted", error)
             }
         }
         return photo

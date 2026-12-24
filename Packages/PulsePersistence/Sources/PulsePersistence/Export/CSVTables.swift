@@ -52,7 +52,7 @@ struct CSVFormat: @unchecked Sendable {
             var container = encoder.singleValueContainer()
             try container.encode(dates.string(from: date))
         }
-        let data = logger.attempt("Export CSV : valeur JSON non encodée") { try encoder.encode(value) }
+        let data = logger.attempt("CSV export: JSON value not encoded") { try encoder.encode(value) }
         return data.flatMap { String(bytes: $0, encoding: .utf8) }
     }
 
@@ -116,7 +116,7 @@ public enum CSVTables {
         lines += StoreTable.exported.map { table in
             let file = "\(table.fileName).csv"
             return String(localized: "\(file) : \(description(of: table))", bundle: .module,
-                          comment: "Une ligne du README de l'export : le fichier, puis ce qu'il contient")
+                          comment: "A line of the export's README: the file, then what it contains")
         }
         return lines.joined(separator: "\n") + "\n"
     }

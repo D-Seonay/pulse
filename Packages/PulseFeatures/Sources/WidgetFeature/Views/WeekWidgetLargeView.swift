@@ -200,7 +200,7 @@ struct WeekWidgetLargeViewBody: View {
     }
 }
 
-#Preview("Grand Semaine") {
+#Preview("Large Week") {
     WeekWidgetLargeView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .padding(16)
         .frame(width: 338, height: 338)
@@ -209,7 +209,7 @@ struct WeekWidgetLargeViewBody: View {
         .background(PulsePalette.background)
 }
 
-#Preview("Grand Semaine, monochrome") {
+#Preview("Large Week, monochrome") {
     WeekWidgetLargeView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .environment(\.pulseMonochrome, true)
         .padding(16)
@@ -218,7 +218,7 @@ struct WeekWidgetLargeViewBody: View {
         .environment(\.colorScheme, .dark)
 }
 
-#Preview("Grand Semaine, accessibilité 3") {
+#Preview("Large Week, accessibility 3") {
     WeekWidgetLargeView(content: .sample(at: Date(), calendar: Calendar(identifier: .gregorian)))
         .dynamicTypeSize(.accessibility3)
         .padding(16)

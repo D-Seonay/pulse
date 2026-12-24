@@ -46,7 +46,7 @@ struct WeightModelTests {
         #expect(await model.commitTarget(" 74,5 ") == "74,5")
         #expect(model.overview?.targetWeightKg == 74.5 && model.errorMessage == nil)
         #expect(try await profiles.load()?.targetWeightKg == 74.5)
-        #expect(changes.value == 1, "La page Profil se recharge après l'écriture")
+        #expect(changes.value == 1, "The Profile page reloads after the write")
 
         // The same text read again: nothing is written.
         #expect(await model.commitTarget("74,5") == "74,5")
@@ -86,19 +86,19 @@ struct WeightModelTests {
         #expect(saved.weightKg == 78.4 && saved.source == .manual && saved.date == ProfileTestClock.now)
         #expect(model.overview?.trend.current == 78.4)
         #expect(model.editor == nil && model.editorError == nil && model.errorMessage == nil)
-        #expect(changes.value == 1, "La page Profil se recharge après l'écriture")
+        #expect(changes.value == 1, "The Profile page reloads after the write")
 
         model.startNew()
         model.editor?.weightText = "77.9"
         await model.save()
-        #expect(model.overview?.measurements.count == 2, "Le point vaut la virgule")
+        #expect(model.overview?.measurements.count == 2, "A point counts as a comma")
     }
 
     @Test func newWeighInStartsFromTheLastWeight() async throws {
         let (model, _) = model()
         await model.load()
         model.startNew()
-        #expect(model.editor?.weightText == "", "Sans pesée, la feuille s'ouvre vide")
+        #expect(model.editor?.weightText == "", "Without a weigh-in, the sheet opens empty")
         model.editor?.weightText = "78,4"
         await model.save()
         model.startNew()
@@ -117,8 +117,8 @@ struct WeightModelTests {
             await model.save()
 
             #expect(model.editorError == message, "« \(text) »")
-            #expect(model.errorMessage == nil, "L'erreur de la feuille reste dans la feuille")
-            #expect(model.editor?.weightText == text, "La feuille reste ouverte")
+            #expect(model.errorMessage == nil, "The sheet's error stays in the sheet")
+            #expect(model.editor?.weightText == text, "The sheet stays open")
         }
         #expect(try await measurements.measurements(from: .distantPast, to: .distantFuture).isEmpty)
         #expect(changes.value == 0)
@@ -141,7 +141,7 @@ struct WeightModelTests {
 
         model.editor?.date = ProfileTestClock.now
         await model.save()
-        #expect(model.editor == nil && model.editorError == nil && changes.value == 1, "Maintenant est accepté")
+        #expect(model.editor == nil && model.editorError == nil && changes.value == 1, "Now is accepted")
     }
 
     @Test func failedSaveKeepsSheetAndSkipsReload() async throws {
@@ -159,7 +159,7 @@ struct WeightModelTests {
 
         #expect(model.editorError == "Pulse n'a pas pu enregistrer ta pesée.")
         #expect(model.errorMessage == nil)
-        #expect(model.editor?.weightText == "78,4", "La feuille reste ouverte")
+        #expect(model.editor?.weightText == "78,4", "The sheet stays open")
         #expect(changes.value == 0)
     }
 
@@ -170,7 +170,7 @@ struct WeightModelTests {
         model.editor?.weightText = "12"
         await model.save()
         model.editorDismissed()
-        #expect(model.editorError != nil, "Une feuille encore ouverte garde son message")
+        #expect(model.editorError != nil, "A sheet still open keeps its message")
 
         model.editor = nil
         model.editorDismissed()
@@ -212,7 +212,7 @@ struct WeightModelTests {
         await model.load()
 
         model.edit(health)
-        #expect(model.editor == nil, "Une mesure Apple Santé ne se modifie pas")
+        #expect(model.editor == nil, "An Apple Health measurement cannot be edited")
         await model.delete(health)
         #expect(changes.value == 0)
         await model.delete(manual)
@@ -293,7 +293,7 @@ struct WeightModelFailureTests {
         let first = model.editorFailureCount
         await model.save()
         #expect(model.editorError == WeightModel.invalidWeightMessage)
-        #expect(model.editorFailureCount == first + 1, "La même erreur, annoncée une seconde fois")
-        #expect(first == 1 && model.failureCount == 0, "Les erreurs de la feuille ne touchent pas celles de l'écran")
+        #expect(model.editorFailureCount == first + 1, "The same error, announced a second time")
+        #expect(first == 1 && model.failureCount == 0, "The sheet's errors do not touch the screen's")
     }
 }

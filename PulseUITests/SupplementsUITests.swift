@@ -43,7 +43,7 @@ final class SupplementsUITests: XCTestCase {
         let predicate = NSPredicate(format: "label CONTAINS %@", "sur 1 pris")
         expectation(for: predicate, evaluatedWith: summary)
         waitForExpectations(timeout: 5)
-        XCTAssertTrue(summary.label.hasPrefix("1"), "Prise non comptée : \(summary.label)")
+        XCTAssertTrue(summary.label.hasPrefix("1"), "Intake not counted: \(summary.label)")
     }
 
     /// #181: the « Collagène » chip, the last of the row, prefills the name; the dose is still to be entered.
@@ -65,7 +65,7 @@ final class SupplementsUITests: XCTestCase {
         tapWhenHittable(app.buttons["supplements.card"], in: app, timeout: 15)
         tapWhenHittable(app.buttons["supplements.add"], in: app)
         let pill = app.buttons["Collagène"]
-        XCTAssertTrue(pill.waitForExistence(timeout: 5), "Pastille « Collagène » introuvable")
+        XCTAssertTrue(pill.waitForExistence(timeout: 5), "« Collagène » pill not found")
         // The chip row scrolls horizontally: we drag it to the last one.
         let row = app.scrollViews.containing(.button, identifier: "Collagène").firstMatch
         var swipes = 0
@@ -76,7 +76,7 @@ final class SupplementsUITests: XCTestCase {
         pill.tap()
 
         XCTAssertEqual(app.textFields["supplements.form.name"].value as? String, "Collagène")
-        XCTAssertFalse(app.buttons["supplements.form.save"].isEnabled, "Sans dose, « Enregistrer » reste inactif")
+        XCTAssertFalse(app.buttons["supplements.form.save"].isEnabled, "Without a dose, « Enregistrer » stays disabled")
     }
 
     /// #182: without a weight, « Dose selon mon poids » is grayed out; a weigh-in added from the form enables it, and the ratio
@@ -102,7 +102,7 @@ final class SupplementsUITests: XCTestCase {
 
         let perKg = app.switches["supplements.form.perKg"]
         XCTAssertTrue(perKg.waitForExistence(timeout: 5))
-        XCTAssertFalse(perKg.isEnabled, "Sans poids, la dose selon le poids reste grisée")
+        XCTAssertFalse(perKg.isEnabled, "Without a weight, the weight-based dose stays grayed out")
         tapWhenHittable(app.buttons["supplements.form.addWeight"], in: app)
         let weight = app.textFields["supplements.weighIn.field"]
         tapWhenHittable(weight, in: app)
@@ -120,8 +120,8 @@ final class SupplementsUITests: XCTestCase {
         ratio.typeText("0,1")
 
         let preview = app.descendants(matching: .any).matching(identifier: "supplements.form.preview").firstMatch
-        XCTAssertTrue(preview.waitForExistence(timeout: 5), "Aperçu du calcul introuvable")
-        XCTAssertTrue(preview.label.contains("7,5"), "Dose calculée inattendue : \(preview.label)")
+        XCTAssertTrue(preview.waitForExistence(timeout: 5), "Calculation preview not found")
+        XCTAssertTrue(preview.label.contains("7,5"), "Unexpected computed dose: \(preview.label)")
         tapWhenHittable(app.buttons["supplements.form.save"], in: app)
         let check = app.descendants(matching: .any).matching(identifier: "supplements.check.Créatine").firstMatch
         XCTAssertTrue(check.waitForExistence(timeout: 10))
@@ -129,13 +129,13 @@ final class SupplementsUITests: XCTestCase {
 
     @MainActor
     private func tapWhenHittable(_ element: XCUIElement, in app: XCUIApplication, timeout: TimeInterval = 5) {
-        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Élément introuvable : \(element)")
+        XCTAssertTrue(element.waitForExistence(timeout: timeout), "Element not found: \(element)")
         var swipes = 0
         while !element.isHittable, swipes < Self.maxSwipes {
             app.swipeUp()
             swipes += 1
         }
-        XCTAssertTrue(element.isHittable, "Élément non touchable après \(swipes) défilements : \(element)")
+        XCTAssertTrue(element.isHittable, "Element not hittable after \(swipes) swipes: \(element)")
         element.tap()
     }
 }

@@ -116,7 +116,7 @@ private struct FocusSliderPreview: View {
     FocusSliderPreview()
 }
 
-#Preview("Accessibilité 3") {
+#Preview("Accessibility 3") {
     FocusSliderPreview()
         .dynamicTypeSize(.accessibility3)
 }

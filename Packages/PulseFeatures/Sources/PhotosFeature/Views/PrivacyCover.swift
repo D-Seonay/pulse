@@ -131,20 +131,20 @@ extension View {
 }
 
 #if DEBUG
-#Preview("Cache, verrouillé") {
+#Preview("Cover, locked") {
     PrivacyCover(onUnlock: {})
 }
 
-#Preview("Cache, verrouillé, accessibilité 3") {
+#Preview("Cover, locked, accessibility 3") {
     PrivacyCover(onUnlock: {})
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Cache, app inactive") {
+#Preview("Cover, inactive app") {
     PrivacyCover(isLocked: false)
 }
 
-#Preview("Cache, verrouillé, sombre") {
+#Preview("Cover, locked, dark") {
     PrivacyCover(onUnlock: {})
         .preferredColorScheme(.dark)
 }

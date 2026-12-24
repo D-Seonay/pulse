@@ -190,12 +190,12 @@ struct RunAnnouncesToggle: View {
 }
 
 #if DEBUG
-#Preview("Départ") {
+#Preview("Start") {
     @Previewable @State var coordinator = RunPreviewSupport.startCoordinator()
     RunFlowView(model: coordinator.model())
 }
 
-#Preview("Départ, accessibilité 3") {
+#Preview("Start, accessibility 3") {
     @Previewable @State var coordinator = RunPreviewSupport.startCoordinator()
     RunFlowView(model: coordinator.model())
         .dynamicTypeSize(.accessibility3)

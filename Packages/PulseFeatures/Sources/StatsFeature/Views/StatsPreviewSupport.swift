@@ -228,11 +228,11 @@ struct StatsSectionPreview<Content: View>: View {
     }
 }
 
-#Preview("Stats, Charge") {
+#Preview("Stats, Load") {
     StatsPreviewHost()
 }
 
-#Preview("Stats, Biométrie") {
+#Preview("Stats, Biometrics") {
     StatsPreviewHost(view: .biometry)
 }
 
@@ -240,16 +240,16 @@ struct StatsSectionPreview<Content: View>: View {
     StatsPreviewHost(view: .records)
 }
 
-#Preview("Stats, nouvel utilisateur") {
+#Preview("Stats, new user") {
     StatsPreviewHost(withHistory: false)
 }
 
-#Preview("Stats, accessibilité 3") {
+#Preview("Stats, accessibility 3") {
     StatsPreviewHost()
         .dynamicTypeSize(.accessibility3)
 }
 
-#Preview("Stats, Biométrie, accessibilité 3") {
+#Preview("Stats, Biometrics, accessibility 3") {
     StatsPreviewHost(view: .biometry)
         .dynamicTypeSize(.accessibility3)
 }

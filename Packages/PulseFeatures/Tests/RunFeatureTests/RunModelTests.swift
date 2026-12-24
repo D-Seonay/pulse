@@ -172,7 +172,7 @@ struct RunModelTests {
         await model.start()
         let progress = try #require(model.snapshot?.interval)
         #expect(model.takeStartAnnouncement() == RunText.spokenText(for: .interval(progress)))
-        #expect(model.takeStartAnnouncement() == nil, "Une seule fois")
+        #expect(model.takeStartAnnouncement() == nil, "Only once")
     }
 
     @Test func voiceOverLeavesTheFirstBlockToTheVoice() async throws {

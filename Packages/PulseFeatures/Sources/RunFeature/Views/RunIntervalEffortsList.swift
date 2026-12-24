@@ -47,12 +47,12 @@ public struct RunIntervalEffortsList: View {
 }
 
 #if DEBUG
-#Preview("Efforts du fractionné") {
+#Preview("Interval efforts") {
     RunIntervalEffortsList(efforts: RunPreviewSupport.intervalEfforts)
         .padding()
 }
 
-#Preview("Efforts, accessibilité 3") {
+#Preview("Efforts, accessibility 3") {
     RunIntervalEffortsList(efforts: RunPreviewSupport.intervalEfforts)
         .padding()
         .dynamicTypeSize(.accessibility3)

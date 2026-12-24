@@ -150,6 +150,6 @@ struct InMemoryTrainingRepositoriesTests {
         #expect(try await repository.lastSets(for: bench).map(\.actualReps) == [6])
         try await repository.delete(id: before.id)
         try await repository.delete(id: refused.id)
-        #expect(try await repository.lastSets(for: bench).isEmpty, "Sans séance hors décharge, pas de référence")
+        #expect(try await repository.lastSets(for: bench).isEmpty, "Without a session outside a deload, no reference")
     }
 }

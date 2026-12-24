@@ -18,7 +18,7 @@ public final class CloudKitSyncMonitor: CloudSyncMonitoring, @unchecked Sendable
     public init(suiteName: String?, center: NotificationCenter? = .default) {
         defaults = suiteName.flatMap(UserDefaults.init(suiteName:)) ?? .standard
         let stored = defaults.data(forKey: Self.defaultsKey).flatMap { data in
-            logger.attempt("État de synchro illisible") { try JSONDecoder().decode(CloudSyncStatus.self, from: data) }
+            logger.attempt("Sync state unreadable") { try JSONDecoder().decode(CloudSyncStatus.self, from: data) }
         }
         state = OSAllocatedUnfairLock(initialState: stored ?? CloudSyncStatus())
         self.center = center
@@ -45,7 +45,7 @@ public final class CloudKitSyncMonitor: CloudSyncMonitoring, @unchecked Sendable
             status.record(event)
             return status
         }
-        if let data = logger.attempt("État de synchro non encodé", { try JSONEncoder().encode(status) }) {
+        if let data = logger.attempt("Sync state not encoded", { try JSONEncoder().encode(status) }) {
             defaults.set(data, forKey: Self.defaultsKey)
         }
     }

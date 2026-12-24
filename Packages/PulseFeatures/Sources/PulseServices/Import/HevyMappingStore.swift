@@ -25,14 +25,14 @@ public final class UserDefaultsHevyMappingStore: HevyMappingStore {
     /// Unreadable choices count as an empty table: the import then proposes its matches again.
     public func load() -> [String: HevyMappingChoice] {
         guard let data = defaults.data(forKey: Self.key) else { return [:] }
-        let choices = logger.attempt("Correspondances Hevy illisibles") {
+        let choices = logger.attempt("Hevy mappings unreadable") {
             try JSONDecoder().decode([String: HevyMappingChoice].self, from: data)
         }
         return choices ?? [:]
     }
 
     public func save(_ choices: [String: HevyMappingChoice]) {
-        guard let data = logger.attempt("Correspondances Hevy non encodées", { try JSONEncoder().encode(choices) }) else { return }
+        guard let data = logger.attempt("Hevy mappings not encoded", { try JSONEncoder().encode(choices) }) else { return }
         defaults.set(data, forKey: Self.key)
     }
 }

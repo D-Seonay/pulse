@@ -32,7 +32,7 @@ struct CloudImportHistoryTests {
         context.insert(StoredRunDraft(id: UUID()))
         try context.save()
         let history = history()
-        #expect(try await history.importedEntityNames() == nil, "La première lecture ne sait pas ce qui précède")
+        #expect(try await history.importedEntityNames() == nil, "The first read does not know what comes before")
         return history
     }
 
@@ -51,7 +51,7 @@ struct CloudImportHistoryTests {
         #expect(names.contains(String(describing: StoredWorkoutSession.self)))
         #expect(names.contains(String(describing: StoredWorkoutSet.self)))
         #expect(DataChangeObserver.affectsRecords(importedEntities: names))
-        #expect(try await history.importedEntityNames() == [], "Déjà lu : la lecture suivante repart de là")
+        #expect(try await history.importedEntityNames() == [], "Already read: the next read starts again from there")
     }
 
     /// Supplements or the score coming from iCloud do not touch the records.

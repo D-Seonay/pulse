@@ -21,21 +21,21 @@ import Testing
 
 @Test func theRulesSeeARequiredAttributeWithoutDefault() {
     #expect(CloudKitRules.violations(in: Schema([CloudKitProbeRequired.self]))
-        == ["CloudKitProbeRequired.name : ni optionnel ni pourvu d'une valeur par défaut"])
+        == ["CloudKitProbeRequired.name: neither optional nor given a default value"])
 }
 
 @Test func theRulesSeeAUniqueAttribute() {
     // A unique attribute reads twice: on the attribute, and in its entity's constraints (where `#Unique` also lives).
     #expect(CloudKitRules.violations(in: Schema([CloudKitProbeUnique.self])) == [
-        "CloudKitProbeUnique : contrainte d'unicité sur l'entité", "CloudKitProbeUnique.id : contrainte d'unicité"
+        "CloudKitProbeUnique.id: uniqueness constraint", "CloudKitProbeUnique: uniqueness constraint on the entity"
     ])
 }
 
 @Test func theRulesSeeARelationshipThatIsRequiredWithoutInverseOrDenied() {
     #expect(CloudKitRules.violations(in: Schema([CloudKitProbeOwner.self, CloudKitProbeChild.self])) == [
-        "CloudKitProbeOwner.children : relation non optionnelle",
-        "CloudKitProbeOwner.children : relation sans inverse",
-        "CloudKitProbeOwner.children : règle de suppression deny"
+        "CloudKitProbeOwner.children: deny delete rule",
+        "CloudKitProbeOwner.children: non-optional relationship",
+        "CloudKitProbeOwner.children: relationship without an inverse"
     ])
 }
 
@@ -45,5 +45,5 @@ import Testing
 
 /// Local models keep their uniqueness constraints: the rule applies only to the synced store.
 @Test func localModelsMayKeepUniqueAttributes() {
-    #expect(CloudKitRules.violations(in: Schema(PersistenceStack.localModels)).contains { $0.contains("contrainte d'unicité") })
+    #expect(CloudKitRules.violations(in: Schema(PersistenceStack.localModels)).contains { $0.contains("uniqueness constraint") })
 }
